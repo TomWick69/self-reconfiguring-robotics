@@ -49,6 +49,15 @@
   </div>
   <div class="line"><strong id="status">Planning</strong><span id="activity"></span></div>
   <div id="scores" class="metrics"></div>
+  <section class="panel inspector" id="drivePanel" hidden>
+    <div class="sectionhead"><h2>Motion and power</h2><span id="driveState" class="mono"></span></div>
+    <div class="graph">
+      <div><canvas id="speedPlot" width="820" height="260" aria-label="Speed profile over one cell"></canvas>
+        <div id="driveInfo" class="small"></div></div>
+      <div><div class="over">Episode energy</div><div id="breakdown"></div>
+      <div class="small" id="balance"></div></div>
+    </div>
+  </section>
   <div class="panel inspector">
     <div class="sectionhead"><h2>Contact graph</h2><button class="link" id="jump">Next transfer →</button></div>
     <div class="graph"><canvas id="detail" width="820" height="360" aria-label="Current module contact graph and next transfer"></canvas>
@@ -63,9 +72,15 @@
 <aside>
   <div class="panel setup">
    <div class="sectionhead"><h2>Planner</h2><span class="mono" id="size"></span></div>
-   <label>Strategy<select id="policy"><option value="joint">Joint A* · clearance</option><option value="point">Joint A* · point bound</option><option value="zero">Uniform cost</option><option value="fixed">Fixed body</option><option value="reactive">Reactive</option><option value="greedy">Greedy</option></select></label>
-   <div class="pair"><label>Modules<input type="number" id="n" min="4" max="16" step="1"></label><label>Battery (EU)<input type="number" id="battery" min="0" max="10000" step="0.01"></label></div>
+   <label>Strategy<select id="policy"><option value="coupled">Joint A* · coupled</option><option value="joint">Joint A* · clearance</option><option value="point">Joint A* · point bound</option><option value="zero">Uniform cost</option><option value="fixed">Fixed body</option><option value="reactive">Reactive</option><option value="greedy">Greedy</option></select></label>
+   <div class="pair"><label>Modules<input type="number" id="n" min="4" max="16" step="1"></label><label>Battery (<span id="energyUnit">EU</span>)<input type="number" id="battery" min="0" max="10000" step="0.01"></label></div>
    <label>Robot profile<select id="profile"></select></label>
+   <label>Motion costs<select id="physics"><option value="study">Study model · EU</option><option value="si">Floor dynamics · joules</option></select></label>
+   <details id="tuning" hidden><summary>Floor and motor settings</summary>
+    <div id="parameters" class="pair"></div>
+    <button class="link" id="nominal">Restore profile values</button>
+    <p class="small">Mass, force and idle power are per module. Acceleration is limited by both grip and motor force. Values are illustrative.</p>
+   </details>
    <div class="pair"><label>Initial shape<select id="initial"><option value="compact">Compact</option><option value="slim">Two rows</option><option value="line">Line</option><option value="upright">Upright</option></select></label><label>Sensor range<select id="vision"><option value="0">Full map</option><option value="1">1 cell</option><option value="2">2 cells</option><option value="3">3 cells</option><option value="5">5 cells</option><option value="8">8 cells</option></select></label></div>
    <hr>
    <div class="sectionhead"><h2>Cost weights</h2><button id="defaultWeights" class="link">Study defaults</button></div>

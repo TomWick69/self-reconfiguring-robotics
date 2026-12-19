@@ -57,6 +57,14 @@ th{color:var(--muted);font-weight:550}td .link{display:inline-flex}
 .inspector{margin-top:16px}.graph{display:grid;grid-template-columns:1.1fr 1fr;gap:22px;align-items:center}
 #detail{background:#f1f6f4;outline:none;border-radius:8px;cursor:default}
 #phase{width:100%;margin:0 0 6px}#phaseText{font-family:var(--mono);font-size:12px}
+#speedPlot{background:#f1f6f4;outline:none;border-radius:8px;cursor:default;margin-bottom:7px}
+#breakdown>div{display:grid;grid-template-columns:80px 1fr 75px;align-items:center;margin:10px 0;font-size:13px}
+#breakdown b{text-align:right;font:13px var(--mono)}
+#breakdown i{height:7px;border-radius:4px;background:var(--teal)}
+#breakdown>div:nth-child(2) i{background:#336da6}
+#breakdown>div:nth-child(3) i{background:#c4763b}
+#tuning{padding:10px;background:#f4f8f6;border:0;border-radius:6px}
+#parameters{row-gap:0}
 @media(max-width:630px){.graph{grid-template-columns:1fr;gap:12px}}
 @media(min-width:1350px){main{grid-template-columns:minmax(0,1fr) 338px}.panel{padding:21px 23px}}
 @media(min-width:1001px) and (max-height:820px){main{margin-top:14px}.bar{height:57px}.title{margin-bottom:9px}.world{max-width:calc((100vh - 319px) * 1.778);margin:auto;width:calc(100% - 30px);min-width:580px}.legend{padding:9px 15px}.tools{padding:7px 14px}.player{padding:8px 13px}.line{margin:10px 1px}.metrics{padding:10px 0}}

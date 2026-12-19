@@ -10,6 +10,26 @@ function linked(body){
   for(const i of reached)body.forEach((q,j)=>{if(near(q,body[i]))reached.add(j)});
   return reached.size===body.length;
 }
+// Integrate positive tractive force over acceleration, cruising and braking
+// distances independently of the motion model's work/energy calculation.
+function checkMotion(o,failed,a,steps,attach,detach){
+  const p=L.dynamics.parameters(o.profile,o.physics),m=a.motion;
+  const count=a.D?o.n:1,mass=count*p.mass,active=count-Number(a.D&&failed);
+  const limit=active*Math.min(p.force,9.81*p.grip*p.mass),drag=9.81*mass*p.rolling;
+  assert(m&&!m.blocked&&limit>drag);
+  const acceleration=Math.min(p.accel,(limit-drag)/mass);
+  const distance=Math.min(p.pitch/2,p.speed**2/(2*acceleration));
+  const peak=Math.sqrt(2*acceleration*distance);
+  const cruise=p.pitch-2*distance;
+  const t=2*peak/acceleration+cruise/peak;
+  const work=(drag+mass*acceleration)*distance+drag*cruise+Math.max(0,drag-mass*acceleration)*distance;
+  assert(Math.abs(t-m.duration)<1e-7&&Math.abs(work-m.work)<1e-7&&Math.abs(peak-m.peak)<1e-7);
+  const profile=L.profiles[o.profile];
+  const t100=t*100*steps+15*(attach+detach);
+  const e100=100*steps*work/p.efficiency+a.T*p.idle*o.n+attach*profile.attach+detach*profile.detach;
+  assert(a.T>=t100-1e-6&&a.T<t100+1+1e-6);
+  assert(a.E>=e100-1e-6&&a.E<e100+1+1e-6);
+}
 function audit(map,run){
   const o=run.options,lib=L.catalog(o.n,o.library),p=L.profiles[o.profile],{W,H}=map;
   const asPair=v=>[v%W,Math.floor(v/W)];
@@ -30,7 +50,9 @@ function audit(map,run){
     if(f.lock!==null)assert(has(b,abs(f.lock)));
     if(a?.D){
       assert(last.s===f.s&&near(asPair(last.p),asPair(f.p)));
-      drives++;energy+=p.drive*o.n+(last.lock===null?0:20);time+=p.time;
+      drives++;
+      if(o.physics){checkMotion(o,last.lock!==null,a,1,0,0);energy+=a.E;time+=a.T}
+      else {energy+=p.drive*o.n+(last.lock===null?0:20);time+=p.time}
       risk+=Number(b.some((q,i)=>!linked(b.filter((_,j)=>i!==j))));
     }else if(a){
       assert(f.p===last.p&&a.fromCell!==last.lock);
@@ -55,8 +77,9 @@ function audit(map,run){
       }
       assert(has(b,cur)&&core.every(q=>has(b,q))&&!has(core,cur));
       assert(a.steps===steps&&a.attach===attach&&a.detach===detach&&a.turns===turns);
-      energy+=steps*p.step+attach*p.attach+detach*p.detach;
-      time+=35*steps+15*(attach+detach);risk+=turns;contacts+=attach+detach;moves++;
+      if(o.physics){checkMotion(o,last.lock!==null,a,steps,attach,detach);energy+=a.E;time+=a.T}
+      else {energy+=steps*p.step+attach*p.attach+detach*p.detach;time+=35*steps+15*(attach+detach)}
+      risk+=turns;contacts+=attach+detach;moves++;
     }else assert(f.p===map.start);
     const [wd,we,wt,wr]=o.weights;
     assert(f.E===energy&&f.T===time&&f.D===drives&&f.R===risk);
@@ -65,6 +88,7 @@ function audit(map,run){
     last=f;prior=b;
   }
   assert.equal(run.ok,last.p===map.goal&&last.s===lib.home);
+  for(const k of ['E','J','D','R','T','transfers','steps'])assert.equal(run.metrics[k],last[k]);
   assert.equal(run.metrics.transfers,moves);
   assert.equal(run.metrics.attach+run.metrics.detach,contacts);
   return {checked,frames:run.frames.length};

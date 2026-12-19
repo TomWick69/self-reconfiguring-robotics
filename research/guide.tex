@@ -8,7 +8,7 @@
 \bigtitle{How a modular robot chooses\\its shape and route}
 \deck{An interactive companion to the research paper}
 
-Open \cmd{Morph Lab.html} in a modern desktop browser. Everything runs locally. The first scene has a wall with three openings. A mint block of twelve modules starts on the left. The mission ends when every module fills the gold outline on the right in the original compact arrangement.
+Open \cmd{Morph Lab.html} in a modern desktop browser. Everything runs locally. Leave \textbf{Study model} selected for the first walkthrough. The first scene has a wall with three openings. A mint block of twelve modules starts on the left. The mission ends when every module fills the gold outline on the right in the original compact arrangement.
 
 \fig{1}{fork}{\textbf{One mission, three plans.} Each drawing shows the body during crossing. The route line follows its upper-left module. The central opening is just one cell tall.}
 
@@ -112,7 +112,7 @@ Minimum height & Drives & Drive bound & Shape bound & Combined\\\midrule
 The smallest combined value is a lower bound because every feasible route belongs to one of the three rows. The planner repeats this idea for width and for the filled square at the anchor. It keeps the strongest of the bounds. In this example the height estimate happens to equal the true optimum. In a winding maze it can underestimate the effort needed to turn and reshape again.
 
 \subsection*{Verify the effect}
-Return to the opening example with \textbf{Reset} and click \textbf{Compare planners}. Compare Joint \Astar{}, Point bound and Uniform cost. They search the same motion graph. In the reference run all three returned 586.80. They expanded 90, 12,137 and 56,489 labels respectively. A label is one candidate arrival with its own score and energy use.
+Return to the opening example with \textbf{Reset} and click \textbf{Compare planners}. Compare Clearance \Astar{}, Point bound and Uniform cost. They search the same motion graph. In the reference run all three returned 586.80. They expanded 90, 12,137 and 56,489 labels respectively. A label is one candidate arrival with its own score and energy use.
 
 \boxnote{Read a stopped run carefully}{A search limit means the allotted work ran out. A fixed-body failure may disappear when transfers are allowed. A failed exact search with no limit proves infeasibility only for that map, shape library, allowed traces, goal and budget.}
 
@@ -176,5 +176,28 @@ The final command rebuilds the standalone simulator after source changes. The RE
 
 \subsection*{Before using hardware}
 Measure drive, turn and docking work separately, including failed attempts. Check whether the proposed connector sustains the point-contact corner. Test localization error, stopping distance and command latency before relying on a one-cell sensor margin. These are open engineering tasks outside this simulation.
+\page{Dynamics and coupled planning}
+\section{Try the upgraded planner and floor model}
+\subsection*{See why two bottlenecks matter}
+Import \cmd{examples/coupled-elbow.json} and click \textbf{Compare planners}. A horizontal opening calls for a low body. The next vertical opening calls for a narrow one. Coupled \Astar{} prices the need to visit both kinds of shapes and considers both visit orders. On the reference map, the new planner expanded 279 labels and the earlier Clearance \Astar{} expanded 5,784. Both returned the same score, 572.92. The extra preprocessing can take longer than it saves on an easy map.
+
+\subsection*{Give the motors limits}
+Choose \textbf{Three routes} and reset the demonstration. Leave the distance weight at 5. Change \textbf{Motion costs} from Study model to Floor dynamics. The battery field now means joules. The simulator keeps its numeric value and does not convert study units into physical energy. The reference rover now chooses the wide detour with no transfers. Stopping and starting a single module repeatedly also consumes idle power in the other eleven.
+
+Open \textbf{Floor and motor settings}. The reference module weighs 0.30 kg. The grid pitch is 0.10 m. On a level floor, twelve motors can provide at most 7.80 N under the default grip. Rolling resistance costs about 0.88 N. The configured acceleration cap of 1.75 m/s$^2$ is reachable, so the robot accelerates, briefly cruises at 0.40 m/s and brakes. One step takes about 0.479 s before rounding.
+
+\begin{center}\small\sffamily
+\begin{tabularx}{\linewidth}{@{}p{.32\linewidth}X@{}}
+\toprule
+Change one setting & Expected observation \\\midrule
+Reduce Motor to 0.25 N & A lower acceleration limit produces a triangular speed curve. More time is spent powering the electronics.\\
+Set Grip to 0.01 & Traction cannot overcome rolling resistance. The robot stays at the start. Restore profile values to reset the controls.\\
+Import \cmd{floor-dynamics.json} & The single-file crossing needs 16 transfers. Inspect the motor, electronics and connector energy after the mission.\\
+Import \cmd{grip-loss.json} & The robot has enough grip to start. After four drives one motor fails and the others cannot tow it on this floor.\\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\boxnote{What to measure next}{The speed plot describes one cell and the energy bars cover the whole episode. The model stops at cell boundaries and assumes ideal support. Calibrate rolling resistance, motor limits, idle draw and connector work on a real module before interpreting the estimates as hardware predictions.}
 \end{document}
 

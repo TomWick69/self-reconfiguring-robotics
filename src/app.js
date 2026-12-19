@@ -8,13 +8,13 @@ const icons={chart:'M3 19h18M5 16V8M12 16V3M19 16v-5',reset:'M3 4v6h6M3 10a9 9 0
 function icon(k){return '<svg viewBox="0 0 24 24" height="17" width="17" fill="'+(['play','pause'].includes(k)?'currentColor':'none')+'" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="'+icons[k]+'"/></svg>'}
 document.querySelectorAll('[data-icon]').forEach(e=>e.outerHTML=icon(e.dataset.icon));
 const tips={
- fork:'Keep 12 modules and the rover. Set Distance to 1, 5, then 25 to switch between the wide detour, two-row crossing and single file.',
+ fork:'Keep 12 modules and the rover. In Study mode, set Distance to 1, 5, then 25 to switch between the wide detour, two-row crossing and single file.',
  tunnel:'Watch the last row peel away. Compare the clearance bound with the point bound and check the expansion counts.',
  hidden:'Only nearby cells are known. Turn on Truth to see the walls hidden from the robot. Choose Full map to compare.',
  maze:'Try a six-module robot and then a larger one. The staggered gates force changes in both route and shape.',
  elbow:'The second opening is vertical. Switch to the low-profile library to see how a shape restriction affects feasibility.',
  open:'Click the seed to generate a fresh warehouse layout. Drag a wall across the planned route to force a new search.',
- fault:'After four actions a motor fails. The striped module must ride in its current slot. Try setting Motor loss to 0.',
+ fault:'After four actions a motor fails. The pink module must ride in its current slot. Try setting Motor loss to 0.',
  door:'At action 7 the two smaller openings close. The planner sees the change immediately with a full map.',
  sealed:'Even single file cannot get through. Use Erase to open one cell across the wall, then run the mission.',
  blank:'Select Wall and drag to draw. Place the start and destination using their upper-left cells. Export to keep this setup.'
@@ -26,7 +26,31 @@ $('weights').innerHTML=labels.map((s,i)=>'<label>'+s+'<input aria-label="'+s+' w
 const fields=['n','profile','policy','vision','battery','failure','initial','shutter','library','limit'];
 let map,o,run,lib,idx=0,frac=0,playing=false,prev=0,mode='view',drag=false,hover=-1,timer,worker,comp;
 const unit=v=>(v/100).toFixed(2),number=v=>v.toLocaleString('en-US');
-const names={joint:'Joint A*',point:'Point bound',zero:'Uniform cost',fixed:'Fixed body',greedy:'Greedy',reactive:'Reactive'};
+const names={coupled:'Coupled A*',joint:'Clearance A*',point:'Point bound',zero:'Uniform cost',fixed:'Fixed body',greedy:'Greedy',reactive:'Reactive'};
+const energyUnit=()=>o.physics?'J':'EU';
+let solving=false;
+const inputs={mass:'Mass (kg)',pitch:'Pitch (m)',force:'Motor (N)',speed:'Speed (m/s)',grip:'Grip μ',rolling:'Rolling coeff.',accel:'Accel. (m/s²)',efficiency:'Efficiency',idle:'Idle (W)'};
+for(const [key,title] of Object.entries(inputs)){
+  const label=document.createElement('label'),input=document.createElement('input');
+  input.type='number';input.required=true;input.id='si-'+key;input.step='any';
+  label.append(title,input);$('parameters').append(label);
+  input.onchange=()=>{
+    if(!input.reportValidity())return;
+    const params={...o.physics,[key]:input.valueAsNumber};
+    try{L.dynamics.parameters(o.profile,params)}catch(e){notice(e.message);showPhysics();return}
+    o.physics=params;solve()
+  }
+}
+function showPhysics(){
+  $('physics').value=o.physics?'si':'study';$('energyUnit').textContent=energyUnit();
+  $('tuning').hidden=!o.physics;
+  if(o.physics){
+    const p=L.dynamics.parameters(o.profile,o.physics);
+    for(const k of Object.keys(inputs))$('si-'+k).value=p[k];
+  }
+}
+$('physics').onchange=()=>{o.physics=$('physics').value==='si'?{}:null;showPhysics();solve()};
+$('nominal').onclick=()=>{o.physics={};showPhysics();solve()};
 const code=$('kernel').textContent+
   '\nonmessage=({data:d})=>{try{const r=Lab.simulate(d.map,d.o);postMessage(d.stats?{metrics:r.metrics,ok:r.ok,reason:r.reason}:r)}catch(e){postMessage({error:e.message})}}';
 const workerUrl=URL.createObjectURL(new Blob([code],{type:'text/javascript'}));
@@ -40,10 +64,10 @@ function populate(){
   $('scenario').value=map.kind;$('tip').textContent=map.custom?'This is an imported or edited map. Reset returns to the original preset. Export to save any further changes.':tips[map.kind];
   $('truthLabel').style.display=o.vision?'flex':'none';
   $('advanced').open=!!(o.failure||o.shutter||o.library!=='full');
-  showWeights()
+  showWeights();showPhysics()
 }
 function preset(k,seed=0){
-  o={...L.defaults,weights:k==='fork'?[5,4,2,1]:L.defaults.weights.slice()};
+  o={...L.defaults,policy:'coupled',weights:k==='fork'?[5,4,2,1]:L.defaults.weights.slice()};
   if(k==='hidden')o.vision=3;
   if(k==='fault'||k==='door')o.profile='cargo';
   if(k==='fault')o.failure=4;if(k==='door')o.shutter=7;
@@ -56,6 +80,7 @@ function defer(){clearTimeout(timer);timer=setTimeout(solve,140)}
 for(const k of fields)$(k).onchange=()=>{
   const e=$(k);if(!e.reportValidity())return;
   o[k]=typeof L.defaults[k]==='number'?Number(e.value):e.value;
+  if(k==='profile')showPhysics();
   $('truthLabel').style.display=o.vision?'flex':'none';solve()
 };
 labels.forEach((_,i)=>$('w'+i).oninput=e=>{o.weights[i]=+e.target.value;showWeights();defer()});
@@ -66,22 +91,28 @@ function notice(msg=''){$('notice').textContent=msg;$('notice').hidden=!msg}
 function setPlay(v){
   playing=v;prev=0;$('play').innerHTML=icon(v?'pause':'play');$('play').ariaLabel=v?'Pause':'Play';
 }
+function cancel(){
+  clearTimeout(timer);
+  if(solving){worker.terminate();worker=null;solving=false}
+}
 function solve(){
-  clearTimeout(timer);worker?.terminate();setPlay(false);run=null;idx=frac=0;
+  cancel();setPlay(false);run=null;idx=frac=0;
+  $('drivePanel').hidden=true;
   $('status').className='';$('status').textContent='Planning…';$('activity').textContent='';
   $('events').replaceChildren();$('scores').replaceChildren();$('summary').textContent='';
   $('position').textContent='0 / 0';$('timeline').value=0;
   function error(m){$('status').textContent='Check setup';$('status').className='fail';notice(m);draw()}
   try{
     L.validate(map,o);lib=L.catalog(o.n,o.library);$('size').textContent=lib.shapes.length+' shapes';
-    draw();notice('Computing mission…');worker=new Worker(workerUrl);
+    draw();notice('Computing mission…');worker??=new Worker(workerUrl);solving=true;
     worker.onmessage=({data})=>{
+      solving=false;
       if(data.error)return error(data.error);
       run=data;notice();$('timeline').max=run.frames.length-1;
       if(!run.ok&&run.frames.length===1)notice(run.reason+'. Try changing the map, battery or strategy.');
       report();seek(0)
     };
-    worker.onerror=e=>error('Could not start the solver. '+e.message);
+    worker.onerror=e=>{cancel();error('Could not start the solver. '+e.message)};
     worker.postMessage({map,o})
   }catch(e){error(e.message)}
 }
@@ -97,7 +128,9 @@ function report(){
     if(!list.length)continue;
     const b=document.createElement('button'),t=document.createElement('b');t.textContent='Act '+i;b.append(t,list.join('   '));b.onclick=()=>{seek(i);$('grid').scrollIntoView({block:'center'})};$('events').append(b)
   }
-  $('scores').innerHTML=[['Cost J',unit(m.J)],['Energy (EU)',unit(m.E)],['Time (s)',unit(m.T)],['Drive cells',m.D],['Transfers',m.transfers]].map(([k,v])=>'<div><span>'+k+'</span><b>'+v+'</b></div>').join('');
+  $('scores').innerHTML=[['Score',unit(m.J)],['Energy ('+energyUnit()+')',unit(m.E)],['Time (s)',unit(m.T)],['Drive cells',m.D],['Transfers',m.transfers]].map(([k,v])=>'<div><span>'+k+'</span><b>'+v+'</b></div>').join('');
+  $('drivePanel').hidden=!o.physics;
+  if(o.physics)powerTotals();
 }
 function describe(){
   if(!run)return;
@@ -105,14 +138,15 @@ function describe(){
   $('position').textContent=idx+' / '+(run.frames.length-1);
   $('timeline').value=idx;
   const action=last?(run.ok?'Arrived':run.reason):(!run.frames[idx+1].act.D?'Transferring one module':(playing?'Driving':'Ready'));
-  $('activity').textContent=action+'   ·   '+s.w+' × '+s.h+' footprint   ·   '+unit(Math.round(o.battery*100)-f.E)+' EU left   ·   '+unit(f.T)+' s elapsed';
+  $('activity').textContent=action+'   ·   '+s.w+' × '+s.h+' footprint   ·   '+unit(Math.round(o.battery*100)-f.E)+' '+energyUnit()+' left   ·   '+unit(f.T)+' s elapsed';
   const a=run.frames[idx+1]?.act;
   $('phase').disabled=!a||!!a.D;
   $('jump').disabled=!run.frames.slice(idx+2).some(t=>!t.act.D);
   $('actionName').textContent=!a?'Final state':(a.D?'Drive one cell':'Transfer to ['+lib.shapes[run.frames[idx+1].s].rows.join(', ')+']');
   const edges=s.cells.reduce((n,q)=>n+Number(s.cells.includes(q+1))+Number(s.cells.includes(q+L.S)),0);
   $('actionInfo').textContent='Rows ['+s.rows.join(', ')+'] · '+edges+' docked links. '+(s.fragile?'A single module can separate this body. ':'No single module separates this body. ')+
-    (a?'Next action costs '+unit(a.E)+' EU and '+unit(a.T)+' s. ':'')+(a&&!a.D?a.steps+' cell steps, '+a.attach+' new links and '+a.detach+' releases.':'');
+    (a?'Next action costs '+unit(a.E)+' '+energyUnit()+' and '+unit(a.T)+' s. ':'')+(a&&!a.D?a.steps+' cell steps, '+a.attach+' new links and '+a.detach+' releases.':'');
+  if(o.physics)plotMotion(a,f);
 }
 function seek(i){if(!run)return;setPlay(false);frac=0;idx=Math.max(0,Math.min(run.frames.length-1,i));describe();draw()}
 $('timeline').oninput=e=>seek(+e.target.value);
@@ -126,13 +160,14 @@ function clock(now){
   if(playing&&run){
     const elapsed=prev?Math.min(100,now-prev):0;prev=now;
     const a=run.frames[idx+1].act;
-    frac+=elapsed*Number($('speed').value)/(a.D?225:a.steps*215);
+    frac+=elapsed*Number($('speed').value)/(a.motion?a.T*10:a.D?225:a.steps*215);
     if(frac>=1){idx++;frac=0;if(idx===run.frames.length-1)setPlay(false);describe()}
     draw()
   }
   requestAnimationFrame(clock)
 }
 requestAnimationFrame(clock);
+function phase(a){return Math.min(1-1e-9,L.dynamics.progress(a,frac))}
 function draw(){
   if(!map)return;
   graph();
@@ -195,7 +230,7 @@ function draw(){
   const sh=f?lib.shapes[f.s]:initial;
   if(sh){
     const [x,y]=pos(f?.p??map.start),a=nxt?.act,[xx,yy]=pos(nxt?.p??map.start);
-    const dx=a?.D?(xx-x)*frac:0,dy=a?.D?(yy-y)*frac:0;
+    const u=phase(a),dx=a?.D?(xx-x)*u:0,dy=a?.D?(yy-y)*u:0;
     for(const q of sh.cells){
       if(a&&!a.D&&a.fromCell===q)continue;
       const [i,j]=L.xy(q),lock=f?.lock===q;tile(x+i+dx,y+j+dy,lock?'#ff8e98':'#61e6bf',lock)
@@ -203,7 +238,7 @@ function draw(){
     if(a&&!a.D){
       const pts=[a.fromCell,...a.trace.flatMap(t=>t.via===null?[t.to]:[t.via,t.to])].map(L.xy);
       path(pts.map(([i,j])=>[x+i+.5,y+j+.5]),'#ffa569',.105,[.15,.2]);
-      const k=frac*(pts.length-1),j=Math.floor(k),v=k-j;
+      const k=u*(pts.length-1),j=Math.floor(k),v=k-j;
       tile(x+pts[j][0]*(1-v)+pts[j+1][0]*v,y+pts[j][1]*(1-v)+pts[j+1][1]*v,'#ffa269')
     }
   }
@@ -229,7 +264,7 @@ function pointer(e){
 }
 canvas.onpointerdown=e=>{
   if(mode==='view')return;
-  setPlay(false);canvas.setPointerCapture(e.pointerId);drag=true;run=null;worker?.terminate();notice();pointer(e)
+  setPlay(false);canvas.setPointerCapture(e.pointerId);drag=true;run=null;cancel();notice();pointer(e)
 };
 canvas.onpointermove=pointer;
 canvas.onpointerup=canvas.onpointercancel=()=>{if(drag){drag=false;solve()}};
@@ -238,8 +273,8 @@ function dialog(title,html){$('modalTitle').textContent=title;$('content').inner
 $('modal').onclose=()=>comp?.terminate();$('close').onclick=()=>$('modal').close();
 $('compare').onclick=()=>{
   setPlay(false);describe();
-  dialog('Same mission, six searches','<p>Every planner starts from the same grid, profile and battery. Select a strategy to replay it.</p><table><thead><tr><th>Planner</th><th>Outcome</th><th>Cost</th><th>EU</th><th>Time (s)</th><th>Moves¹</th><th>Expanded</th><th>ms</th></tr></thead><tbody id="rows"></tbody></table><p class="small" id="progress"></p><p class="small">¹ Single-module transfers. Physical totals are shown for completed runs. Milliseconds measure planning on this device. An incomplete run can reflect a policy, battery or search limit. Under partial sensing, plans are exact only for the current optimistic map under the joint searches.</p>');
-  const queue=['joint','point','fixed','reactive','greedy','zero'];comp=new Worker(workerUrl);
+  dialog('Same mission, seven searches','<p>Every planner starts from the same grid, profile and battery. Select a strategy to replay it.</p><table><thead><tr><th>Planner</th><th>Outcome</th><th>Cost</th><th>'+energyUnit()+'</th><th>Time (s)</th><th>Moves¹</th><th>Expanded</th><th>ms</th></tr></thead><tbody id="rows"></tbody></table><p class="small" id="progress"></p><p class="small">¹ Single-module transfers. Physical totals are shown for completed runs. Milliseconds measure planning on this device. An incomplete run can reflect a policy, battery or search limit. Under partial sensing, plans are exact only for the current optimistic map under the joint searches.</p>');
+  const queue=['coupled','joint','point','fixed','reactive','greedy','zero'];comp=new Worker(workerUrl);
   function next(){
     const k=queue.shift();$('progress').textContent=k?'Running '+names[k]+'…':'Comparison complete.';
     if(!k){comp.terminate();return}
@@ -256,9 +291,11 @@ $('compare').onclick=()=>{
 };
 $('guide').onclick=()=>dialog('How the model works',
 '<p><b>Goal.</b> Place every module inside the gold outline in the compact shape. Position is the top-left module. The dotted path shows the current plan for that module. The solid line shows travel so far.</p>'+
-'<p><b>Playback.</b> Play animates unit drive steps and perimeter transfers. Scrub or step to a docked state. The orange module follows the marked path. The meters under the map are episode totals. The line above them tracks the current frame. Playback speed is illustrative.</p>'+
+'<p><b>Playback.</b> Play animates unit drive steps and perimeter transfers. Scrub or step to a docked state. The orange module follows the marked path. The meters under the map are episode totals. The line above them tracks the current frame. The SI model uses stop-to-stop motion and docking pauses. Study-mode playback is illustrative.</p>'+
 '<p><b>Mechanics.</b> The body can translate in four directions. A single outer module may slide over two supports or round a corner with an ideal point tether. All other modules stay face-connected. A pink module has lost its motor. It can ride with the body but cannot transfer. Low-profile shapes never exceed the compact height. Short reach allows at most four cell steps per transfer.</p>'+
-'<p><b>Cost.</b> D counts whole-body steps. E is estimated energy in model units. T is simulated seconds. R counts corner turns and drive steps in a shape with a cut vertex. The weights price these quantities. Battery is a separate hard limit. Keep Energy or Time positive.</p>'+
+'<p><b>Floor dynamics.</b> Select this under Motion costs for a flat surface with wheel traction, acceleration limits and idle power. The same battery number is now interpreted in joules. These are synthetic parameters. The corner support remains idealized.</p>'+
+'<p><b>Planning.</b> Coupled A* prices both horizontal and vertical clearances together and checks connected regions on hard searches. Clearance A* reproduces the paper. A stronger bound may take longer on small problems.</p>'+
+'<p><b>Cost.</b> D counts whole-body steps. E is estimated energy in study units or joules. T is simulated seconds. R counts corner turns and drive steps in a shape with a cut vertex. The weights price these quantities. Battery is a separate hard limit. Keep Energy or Time positive.</p>'+
 '<p><b>Sensing.</b> Local sensors see square neighborhoods around every module, even behind walls. Unknown cells are assumed free until sensed. Truth reveals the world to you only. Editing restarts the experiment. Use seed 0 for the reference map.</p>'+
 '<p><b>Scope.</b> Joint A* optimizes over this finite shape and motion library for each known snapshot. No global guarantee applies with surprises. Profiles change actuation costs. Forces, real connector tolerances and torque require experimental validation.</p>');
 $('save').onclick=()=>{
@@ -307,7 +344,7 @@ function graph(){
   let dot=null,active=[];
   $('phase').value=moving?frac:0;
   if(moving){
-    const t=frac*a.steps,k=Math.floor(t),r=t-k;
+    const t=phase(a)*a.steps,k=Math.floor(t),r=t-k;
     dot=pts[k].map((v,i)=>v+(pts[k+1][i]-v)*r);
     let n=0,turn=false;
     for(const s of a.trace){
@@ -334,4 +371,39 @@ $('jump').onclick=()=>{
 $('phase').oninput=e=>{
   if(!run)return;setPlay(false);frac=Math.min(.999999,+e.target.value);describe();draw()
 };
+
+
+function powerTotals(){
+  const m=run.metrics,totals={Motors:0,Electronics:0,Connectors:0};
+  for(const {act:a} of run.frames)if(a){
+    totals.Motors+=a.propulsion;totals.Electronics+=a.idle;totals.Connectors+=a.latch;
+  }
+  const raw=Object.values(totals).reduce((s,x)=>s+x,0);
+  $('breakdown').innerHTML=Object.entries(totals).map(([key,v])=>
+    '<div><span>'+key+'</span><i style="width:'+(raw?100*v/raw:0)+'%"></i><b>'+v.toFixed(2)+' J</b></div>').join('');
+  $('balance').textContent='Accounting includes '+Math.max(0,m.E/100-raw).toFixed(2)+' J of upward rounding across actions.';
+}
+function plotMotion(action,f){
+  const model=L.dynamics.model(o,f.lock!==null);
+  const s=action?.motion||model.drive;
+  const ctx=$('speedPlot').getContext('2d');
+  ctx.clearRect(0,0,820,260);
+  ctx.fillStyle='#22415c';ctx.font='23px Segoe UI, Arial';
+  $('driveState').textContent=s.blocked?'Stalled':action&&!action.D?'Transfer · one step':'Drive · one cell';
+  const forces=s.available.toFixed(2)+' N available, '+s.resistance.toFixed(2)+' N rolling resistance.';
+  if(s.blocked){
+    ctx.fillText('Insufficient force to roll',55,131);
+    $('driveInfo').textContent=forces;return
+  }
+  const span=682*s.ramp/s.duration;
+  const pts=[[60,195],[60+span,65],[742-span,65],[742,195]];
+  ctx.beginPath();for(const [x,y] of pts)ctx.lineTo(x,y);
+  ctx.fillStyle='#c0e7d9';ctx.fill();ctx.lineWidth=5;ctx.strokeStyle='#00755c';ctx.stroke();
+  ctx.beginPath();ctx.moveTo(60,195);ctx.lineTo(742,195);ctx.lineWidth=2;ctx.strokeStyle='#63838a';ctx.stroke();
+  ctx.fillStyle='#22415c';ctx.fillText(s.peak.toFixed(3)+' m/s peak',60,41);
+  ctx.fillText('0 s',60,231);ctx.textAlign='right';
+  ctx.fillText(s.duration.toFixed(3)+' s',742,231);
+  ctx.fillText(s.cruise>1e-7?'Trapezoidal':'Triangular',742,41);ctx.textAlign='left';
+  $('driveInfo').textContent=forces+' Acceleration '+s.acceleration.toFixed(2)+' m/s². Stops at each cell.';
+}
 

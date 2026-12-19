@@ -63,7 +63,7 @@ for(let seed=1;seed<=120;seed++){
   const o={...L.defaults,n,battery:seed<=90?2+Math.floor(6*rand()):20,profile:['rover','cargo','latch'][Math.floor(rand()*3)],
     weights:[Math.floor(8*rand()),1,2,Math.floor(3*rand())]};
   const best=oracle(map,n,o,lib);
-  for(const policy of ['joint','point','zero']){
+  for(const policy of ['joint','point','zero','coupled']){
     const run=L.simulate(map,{...o,policy});audit(map,run);
     assert.equal(run.ok?run.metrics.J:Infinity,best,'oracle disagreement seed '+seed);
     if(policy==='joint'&&run.ok){successes++;if(run.metrics.transfers)changed++}

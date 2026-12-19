@@ -28,7 +28,9 @@ for name,num in [('missions',2381),('stress',1440),('platforms',216)]:
         assert (r['ok']=='1')==(r['reason']=='solved')
 assert totals==dict(frames=243068,checked=106309,violations=0),totals
 if verified:
-    data={'engineSHA256':engine_hash,'repeatMatchesExcludingTiming':verified,**totals}
+    data={'engineSHA256':engine_hash,
+          'dynamicsSHA256':hashlib.sha256((root/'src'/'dynamics.js').read_bytes()).hexdigest(),
+          'repeatMatchesExcludingTiming':verified,**totals}
     (out/'replication.json').write_text(json.dumps(data,indent=2)+'\n',encoding='utf8')
 print('Scores, budgets and counts verified.',totals,'Repeated rows',verified)
 

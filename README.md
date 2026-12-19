@@ -7,6 +7,16 @@
 - [Main and paired statistics](results/summary.csv) and [motion-model results](results/mechanics.csv)
 - [Example missions](examples/) and [source code](src/)
 
+## Planner and dynamics update
+
+The browser and CLI start new missions with **Coupled A***. The original **Clearance A*** remains available for reproducing the paper. Saved files retain their strategy. The direct JavaScript API defaults to `joint` for compatibility with the original batch experiments. Use `simulate(map, {policy: 'coupled', physics: {}})` for both upgrades.
+
+- Coupled planning prices a route's minimum width and height together. It excludes anchors with insufficient capacity for the whole body. On difficult searches it also finds connected regions in which each shape can travel without transferring a module. Transfers between regions provide a stronger lower bound while the exact search still checks the entire motion.
+- Choose **Motion costs → Floor dynamics** to price actions in joules. Expand **Floor and motor settings** to vary module mass, pitch, grip, rolling resistance, motor force, speed, acceleration, efficiency and idle power. The budget keeps its numeric value. There is no measured conversion from study energy units to joules.
+- [The paired evaluation](results/optimization.csv) covers 288 original known-map missions and 54 additional dynamics missions. The two exact planners agreed on every feasibility decision and every solved cost. On the 288 study tasks, total label expansions fell from 1,276,175 to 310,609. Summed planning time fell from 12.09 to 3.56 seconds in this run. The main savings come from hard maps. Coupled search was faster in 132 of 288 comparisons. See the paper's two appendices for the proof and limitations.
+
+Try importing [the right-angle maze](examples/coupled-elbow.json), [a physical cost example](examples/floor-dynamics.json) or [a traction failure](examples/grip-loss.json). The last example is deliberately infeasible after a motor fails.
+
 ## First experiment
 
 1. Start **Three routes** with 12 modules. Press Play or use the arrow buttons. The initial distance weight is 5. The robot travels in two rows and spends 48.70 estimated energy units.
@@ -35,7 +45,7 @@ These are model results. The solver guarantees minimal weighted score only in th
 | Full or local sensing | Local sensors share perfect square-radius observations without occlusion. Unknown space is planned as free until observed. |
 | Motor loss | At the specified action boundary, the last row-major module loses self-motion. It cannot transfer but can ride with the body. |
 | Gate closure | A one-time closure on maps with gate cells. An occupancy interlock prevents closure on the robot. |
-| Battery | A hard cap on estimated actuation energy. No idle, sensor or processor energy is charged. |
+| Battery | Hard cap in EU for the original study or joules for floor dynamics. Only floor dynamics includes idle power. |
 | Search limit | Per planning call. A limit is inconclusive. A solver can also fail because its motion graph, strategy or remaining budget excludes all routes. |
 
 A pose with any cut vertex adds one exposure unit per drive. Every corner transition adds one more. This proxy is not calibrated to a failure probability. The goal requires the complete compact arrangement, including a disabled passenger. A fixed body that starts in a different shape cannot restore compact form. The policy comparison benchmarks always start compact.
@@ -46,10 +56,13 @@ These commands use Node.js with no npm dependencies. The tested version was 26.1
 
 ```sh
 node run.js
+node run.js --physics
+node run.js examples/coupled-elbow.json --compare
 node run.js examples/battery-49.json --compare
 node run.js examples/clutter-106.json
 node run.js examples/short-reach.json --episode > replay.json
 node tests/check.js
+node tests/advanced.js
 ```
 
 The CLI audits each run. A stopped run reports the cost spent so far. The standalone file imports the same JSON format. The saved episode is for inspection, and importing recomputes the mission from the inputs. Use the example JSON files as templates. Coordinates are zero-based, with x to the right, y downward and cell index x + W*y. The walls array is row-major with one for a wall and zero for free. The door array lists optional cells to close. Browser import accepts a 5–120 by 5–100 grid and a version 1 file up to 16 MB. Sensor range 0 means full map. For a hand-built map set kind to blank, seed to 0, door to an empty list and choose both anchors. The optional settings object is named options. Examples contain every field.
@@ -74,6 +87,7 @@ $env:MORPH_RESULTS = 'tmp/repeat'
 node research/benchmark.js
 node research/stress.js
 node research/platforms.js
+node research/compare.js
 python research/verify.py tmp/repeat
 Remove-Item Env:MORPH_RESULTS
 ```
@@ -87,6 +101,7 @@ Without MORPH_RESULTS the benchmark scripts overwrite their own CSVs in results.
 | `results/missions.csv` | 2,381 rows. Groups static, online, failure, gate, pose, sweep, budget and examples. Main benchmark seeds 1–12. |
 | `results/stress.csv` | 1,440 additional trials. Seeds 101–120, 12/24/36 placed rectangles, 8/12 modules, full map or radius 2/5, four strategies. The rover and study prices are held fixed. |
 | `results/platforms.csv` | 216 trials. Seeds 0–5, three map families, four sizes and three motion models. Full map, rover, joint planner, weights [5,4,2,1]. |
+| `results/optimization.csv` | 342 pairs comparing the two joint planners. The score column uses display units. Time is in milliseconds. A blank score means no complete plan. The compare script checks feasibility, scores and replay independently of the historical CSV comparison. |
 | `results/summary.csv` | Sections for run summaries, common-success comparisons, scaling, map families, starting poses and resampling intervals. |
 | `results/mechanics.csv` | Completion counts and replay checks by map family and mechanical restriction. |
 | `results/checks.json` | Unit and small-instance reference results. The energy-layer oracle shares the action library and is independent of the planner's queue and heuristic. |
@@ -98,6 +113,7 @@ In the raw CSVs `E` is hundredths of an energy unit, `T` and `reshapeTime` are h
 ## Extending the project
 
 - Edit `src/engine.js` for the motion rules, profiles, sensors, cost or generator. Keep the audit and proofs in sync with any changes.
+- Edit `src/dynamics.js` for the optional flat-floor motion and energy estimates. Every cell is a rest-to-rest stroke. The motor work uses positive tractive power only, with no regenerative braking. All units consume idle power through the modeled action. Contact work uses illustrative connector costs. Durations and charges round upward per action in 0.01 s and 0.01 J increments. The model assumes ideal corner support and ignores gradients, coupler forces, slip transients and impact dynamics. No parameters have been hardware-calibrated.
 - Edit `src/lab.html`, `src/style.css` and `src/app.js` for the interface. Run `node build.js` after any source change. The HTML embeds the engine used by Node.
 - Add new experiments by requiring `./src/engine` and using `simulate(map, options)`. Call `require('./tests/audit')(map, result)` to replay a result independently. Study `research/stress.js` for a generator outside the engine.
 - The current local shape offsets use stride 64 and the validated size range. Increasing the range also requires reviewing encoding, complexity, shape counts, memory and browser controls. A new primitive that changes the anchor during reconfiguration requires a new lower-bound proof.

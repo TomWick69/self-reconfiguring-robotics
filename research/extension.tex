@@ -1,0 +1,50 @@
+\page{Algorithm update}
+\appendix
+\section{Coupled clearance and connected regions}
+The original search in Sections 3--7 is retained as \textbf{Clearance A*}. The updated simulator offers \textbf{Coupled A*}. Both use the same transitions and nondominated battery labels. Consider a route passing first through a horizontal slit and then a vertical one. The two independent tests in Section 3 can each price an excursion from the compact body and back, missing the cost of getting from one thin body to the other.
+
+\subsection*{Price both visits on the same walk}
+Let $i$ and $j$ be the minimum height and width among the docked shapes of a suffix. The two minima may occur at different anchors. Search all positive pairs bounded above by the corresponding dimensions of both current and goal shapes. Define $H_i$ and $W_j$ as the sets of shapes with height exactly $i$ and width exactly $j$. For either price $m$, use
+\[
+ A_m(s,U,V)=\min_{u\in U,\,v\in V}
+ [\delta_m(s,u)+\delta_m(u,v)+\delta_m(v,g)].
+\]
+For $d_{ij}$ run a reverse flood from the goal retaining anchors with at least $i$ free cells down and $j$ across. Also exclude anchors unable to contain $n$ modules. To test capacity, take successive rightward free runs from that anchor down the first column. The sum of their running minima is the largest area of a partition at that anchor, since rows cannot grow. Stop when the sum reaches $n$ or the minimum reaches zero.
+
+Use the larger of the square-footprint bound in Section 3 and
+\[
+ \min_{i,j}\Big[b_m d_{ij}(p)+
+   \min\{A_m(s,H_i,W_j),\,A_m(s,W_j,H_i)\}\Big].
+\]
+Every real suffix supplies one pair and one visit order. Its anchor walk survives the capacity and dimension tests. Its shape walk visits both sets in that order. The two charges cover disjoint actions. Minimizing gives an admissible estimate, even when the same shape realizes both minima. Reverse searches seeded by the one-visit tables compute both orders. Shape tables are cached by library, costs, fault state and model.
+
+\subsection*{Pay for a stronger check only when needed}
+After $\max(1200,\lceil WHS/110\rceil)$ expansions, group each shape's valid anchors into connected components under drives. Here $S$ is the shape count. Assign zero price to motion inside each component. Connect components of adjacent shapes when their anchors overlap and charge the transfer price. Ignoring the actual sweep here only adds possibilities. Every real drive stays inside one component and every real transfer maps to an arc. The relaxed distance therefore lower-bounds transfer cost. Add the shortest capacity-filtered anchor distance times $b_m$ and take the maximum with the previous bound. Reprice queued labels and repeat the battery test. The final search still checks every swept cell. The threshold is an engineering choice, with up to $WHS$ placement identifiers stored for the component check.
+
+\page{Dynamics and validation}
+\section{Ground motion and paired tests}
+The optional floor model assumes identical wheeled units on a level surface. For a stroke of length $d$, $q$ units of mass $m$ move and $k$ are powered. A failed passenger contributes mass but no propulsion. With motor limit $F$, grip $\mu$, rolling coefficient $c$, acceleration cap $a_c$ and speed cap $v_c$, use $M=qm$, $g_0=9.81$ m/s$^2$ and
+\[
+ F_{\rm avail}=k\min(F,\mu m g_0),\qquad
+ F_r=c M g_0,\qquad a=\min\{a_c,(F_{\rm avail}-F_r)/M\}.
+\]
+If $a\le10^{-8}$ m/s$^2$, disable the motion. Each cell starts and ends at rest. Symmetric acceleration and braking give peak speed $v=\min(v_c,\sqrt{ad})$, duration $d/v+v/a$ and braking distance $b=v^2/(2a)$. The positive wheel work without energy recovery is
+\[
+ W_+=Mv^2/2+F_r(d-b)+\max(0,F_r b-Mv^2/2).
+\]
+The last term covers braking phases where rolling resistance alone would slow the body too quickly. The controller divides work by efficiency and adds all modules' idle power times action duration plus connector work. A corner takes two strokes and each changed contact adds 0.15 s. Time and energy are rounded up per action to hundredths. Connector energy reuses the numerical study coefficients as illustrative joules. The system has no measured motor curves, impacts, load redistribution, wheel slip dynamics or validation of the corner tether.
+
+\subsection*{Paired comparison with the original planner}
+\begin{center}\small\sffamily
+\begin{tabular*}{.96\linewidth}{@{\extracolsep{\fill}}lrrrr@{}}
+\toprule
+Model & Pairs & Both solved & Clearance expansions & Coupled expansions\\\midrule
+Study costs &288&278&1,276,175&310,609\\
+Floor dynamics &54&53&56,657&25,435\\\bottomrule
+\end{tabular*}
+\end{center}
+\captext{\textbf{Table 5.} Both planners agreed on every feasibility decision and every solved score. The 288 cases reuse the original known-map study. The 54 additional cases cross six families, sizes 6, 8 and 12 and seeds 0--2 paired with the three profiles. The budget is 200 EU or 200 joules respectively.}
+
+In the 288 study pairs, coupled search cut total expansions by 75.66\%. On the same machine in alternating order, summed planning time fell from 12.09 to 3.56 seconds. Median times were 1.51 and 1.48 ms. Coupled search was faster on only 132 maps. Its gains concentrated in hard problems, particularly at 16 modules. Timings include table construction on cache misses. This is a solver speed comparison, not a reduction in mission energy.
+
+\captext{\textbf{Model sources and reproduction.} See MathWorks on \href{https://www.mathworks.com/help/robotics/ug/design-a-trajectory-with-velocity-limits-using-a-trapezoidal-velocity-profile.html}{trapezoidal velocity profiles} and \href{https://www.mathworks.com/help/sdl/ref/rollingresistance.html}{rolling resistance}. The coefficients here are assumptions. Run \cmd{node research/compare.js} for the paired CSV and \cmd{node tests/advanced.js} for motion and uniform-cost checks.}
