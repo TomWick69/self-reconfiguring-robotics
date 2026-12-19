@@ -29,6 +29,30 @@ with sync_playwright() as pw:
         slider('budget',0);assert not p.evaluate('r.ok')
         slider('budget',40)
         if key=='cube':
+            # Narrow slot starts with a corner transfer. Simulate a first
+            # frame timestamp 12 ms before the click, then use real frames.
+            assert p.evaluate("i===0 && frames[1].act.name==='Round edge'")
+            p.locator('#play').evaluate("""btn=>btn.addEventListener('click',()=>{
+                const raf=window.requestAnimationFrame,early=performance.now()-12;
+                window.requestAnimationFrame=callback=>{
+                    window.requestAnimationFrame=raf;
+                    return raf.call(window,()=>callback(early))
+                }
+            },{capture:true,once:true})""")
+            p.click('#play')
+            p.wait_for_function('fraction!==0 || i>0',timeout=10000)
+            assert p.evaluate('fraction>=0') and not errors,errors
+            p.click('#play')
+            assert p.evaluate('!timer && i<frames.length-1')
+            p.select_option('#speed','5')
+            p.click('#play')
+            p.wait_for_function('!timer && i===frames.length-1',timeout=20000)
+            assert 'Goal' in p.inner_text('#state') and not errors,errors
+            p.click('#play')
+            p.wait_for_function('timer && i>0 && i<frames.length-1',timeout=10000)
+            p.click('#play')
+            slider('step',0)
+            p.select_option('#speed','1')
             p.select_option('#layer','3')
             assert '3' in p.inner_text('#plane')
             p.select_option('#layer','')

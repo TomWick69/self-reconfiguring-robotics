@@ -109,7 +109,9 @@ function samplePose(m,f,next,t){
   const mode=m.modes[f.s],a=next?.act,to=next&&m.modes[next.s],PI=Math.PI;
   function turn([x,y,z],ang){return [x*Math.cos(ang)-y*Math.sin(ang),x*Math.sin(ang)+y*Math.cos(ang),z]}
   function path(pts){
-    const s=t*(pts.length-1),j=Math.min(pts.length-2,Math.floor(s));return lerp(pts[j],pts[j+1],s-j)
+    const s=Math.max(0,Math.min(1,t))*(pts.length-1);
+    const j=Math.min(pts.length-2,Math.floor(s));
+    return lerp(pts[j],pts[j+1],s-j)
   }
   return mode.body.map((v,id)=>{
     let angle=m.key==='track'?(f.s>>1)*PI/2:0,at=v;
@@ -195,10 +197,15 @@ $('change').onclick=()=>{stop();const j=frames.findIndex((f,k)=>k>i+1&&!f.act.D&
 $('play').onclick=()=>{
   if(timer)return stop();if(i===frames.length-1)show(0);
   $('play').innerHTML=icon('pause');$('play').ariaLabel='Pause';
-  let prev=performance.now();
+  // The first frame timestamp can predate the click. Use the animation
+  // clock for both endpoints, including when resuming a paused transfer.
+  let prev=null;
   function tick(now){
     const a=frames[i+1].act;
-    fraction+=Math.min(160,now-prev)*+$('speed').value/(a.dz?(a.speed==='sprint'?850:1150):a.D?(a.T===1?300:510):Math.max(720,a.T*210));prev=now;
+    const elapsed=prev===null?0:Math.max(0,Math.min(160,now-prev));
+    prev=now;
+    const duration=a.dz?(a.speed==='sprint'?850:1150):a.D?(a.T===1?300:510):Math.max(720,a.T*210);
+    fraction+=elapsed*+$('speed').value/duration;
     if(fraction>=1){show(i+1);if(i===frames.length-1)return stop()}
     else redraw();
     timer=requestAnimationFrame(tick)
