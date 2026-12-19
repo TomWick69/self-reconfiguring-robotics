@@ -38,8 +38,10 @@ with sync_playwright() as pw:
             p.check('#truth');p.uncheck('#truth')
         if k=='sealed':assert p.evaluate('!run.ok')
     p.click('[data-mode=wall]')
-    p.locator('#grid').click(position={'x':270,'y':70});ready()
-    assert p.evaluate("map.walls.reduce((a,b)=>a+b)===1")
+    # Click a known cell in the rotated map. Screen pixels depend on the camera.
+    x,y=p.evaluate("stage.project([10,10,0])")
+    p.locator('#grid').click(position={'x':x,'y':y});ready()
+    assert p.evaluate("map.walls[10+10*map.W]===1 && map.walls.reduce((a,b)=>a+b)===1")
     p.click('[data-mode=view]')
     p.set_input_files('#file',tmp/'roundtrip.json')
     p.wait_for_function("run?.metrics.J===58680")

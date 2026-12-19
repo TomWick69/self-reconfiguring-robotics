@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title><!--TITLE--> · Morph Lab</title>
+<style>/*CSS*/</style>
+</head>
+<body class="<!--KIND-->">
+<header>
+  <div class="brand"><svg viewBox="0 0 36 38" aria-hidden="true"><path d="M2 10 18 1l7 4-16 9zm9 5 16-9 7 4-16 9z" fill="#ff793e"/><path d="M2 12l7 4v9l2 1v-9l6 3.5v16L2 28z" fill="#ed4b13"/><path d="M19 20.5 34 12v7l-9 5v2l9-5v7l-15 8.5z" fill="#ff6328"/></svg>Morph Lab</div>
+  <nav><a href="Morph%20Lab.html" class="lab"><span data-icon="cube"></span>Simulator</a><a href="Robot%20Atlas.html" class="atlas"><span data-icon="stack"></span>Robot Atlas</a></nav>
+  <div class="spacer"></div>
+  <button id="guide" title="Help and controls" aria-label="Help and controls"><span data-icon="help"></span></button>
+  <button id="load" title="Import mission" aria-label="Import mission"><span data-icon="import"></span><span>Import</span></button><input id="file" type="file" accept=".json" hidden>
+  <button id="<!--EXPORT-->" title="Export mission" aria-label="Export mission"><span data-icon="export"></span><span>Export</span></button>
+  <button id="compare" class="dark" title="Compare planners"><span data-icon="chart"></span><span><!--COMPARE--></span></button>
+</header>
+<main>
+<section class="workspace">
+ <div class="world">
+  <canvas id="grid" tabindex="0" aria-label="Interactive 3D map. Drag to orbit, right-drag to pan, scroll to zoom. Select a module to inspect."></canvas>
+  <div id="pins"><span id="startPin">Start</span><span id="goalPin">Goal</span></div>
+  <div class="title">
+    <div class="row"><select aria-label="Scenario" id="scenario"><!--SCENARIOS--></select>
+     <!--SEED--><button id="reset" class="plain" title="Reset scenario and settings" aria-label="Reset scenario"><span data-icon="reset"></span></button>
+    </div>
+    <div class="row subline"><strong id="status" role="status">Planning</strong><span id="dimensions"></span><span id="modified" hidden>Edited</span></div>
+  </div>
+  <div class="camera row">
+    <select id="layer" aria-label="Layer" hidden><option value="">All layers</option><option value="follow">Follow body</option></select>
+    <div class="viewselect"><span data-icon="cube"></span><select id="view" aria-label="Camera view"><option value="angled">3D view</option><option value="iso">Isometric</option><option value="top">Top view</option><option value="side">Side view</option><option value="front">Front view</option><option value="free" disabled>Free orbit</option></select></div>
+    <button id="expand" title="Expand workspace (F)" aria-label="Expand workspace"><span data-icon="expand"></span></button>
+  </div>
+  <div class="modes rail" role="group" aria-label="Map tools">
+    <button data-mode="view" class="active" title="Orbit and inspect (V)" aria-label="Orbit and inspect"><span data-icon="cursor"></span></button>
+    <button data-mode="pan" title="Pan (P)" aria-label="Pan"><span data-icon="pan"></span></button>
+    <hr>
+    <button data-mode="wall" title="Draw walls (W)" aria-label="Draw walls"><span data-icon="wall"></span></button>
+    <button data-mode="erase" title="Erase walls (E)" aria-label="Erase walls"><span data-icon="erase"></span></button>
+    <button data-mode="start" title="Place start (S)" aria-label="Place start"><span data-icon="start"></span></button>
+    <button data-mode="goal" title="Place goal (G)" aria-label="Place goal"><span data-icon="flag"></span></button>
+    <hr>
+    <label title="Show planned and traveled routes"><input type="checkbox" id="route" checked aria-label="Show plan"><span data-icon="route"></span></label>
+    <label title="X-ray walls (X)"><input type="checkbox" id="xray" aria-label="X-ray walls"><span data-icon="stack"></span></label>
+    <label id="truthLabel" title="Reveal hidden obstacles" hidden><input type="checkbox" id="truth" aria-label="Reveal hidden obstacles"><span data-icon="eye"></span></label>
+  </div>
+  <div id="notice" role="status" hidden></div>
+  <div class="rail zoom">
+    <button id="focus" title="Follow robot (R)" aria-label="Follow robot"><span data-icon="focus"></span></button>
+    <button id="fit" title="Fit map (0)" aria-label="Fit map"><span data-icon="fit"></span></button>
+    <hr>
+    <button id="plus" title="Zoom in (+)" aria-label="Zoom in"><span data-icon="plus"></span></button>
+    <button id="minus" title="Zoom out (−)" aria-label="Zoom out"><span data-icon="minus"></span></button>
+  </div>
+  <div id="pick" hidden><button id="dismiss" aria-label="Close selection">×</button><strong id="picked"></strong><div id="pickedInfo"></div><button id="track" class="link">Follow module</button></div>
+  <div class="corner"><button id="axes" title="Reset orientation" aria-label="Reset orientation"><svg viewBox="-35 -35 70 70"></svg></button>
+    <div id="cursor"></div>
+  </div>
+  <div class="legend"><span><i></i>Robot</span><span><i class="goal"></i>Goal</span><span><i class="wall"></i>Wall</span><span><i class="path"></i>Plan</span><span id="extraKey" hidden></span></div>
+ </div>
+ <div class="transport">
+   <div class="player">
+    <button id="<!--BACK-->" title="Previous action (left arrow)" aria-label="Previous action"><span data-icon="back"></span></button>
+    <button id="play" title="Play or pause (space)" aria-label="Play"><span data-icon="play"></span></button>
+    <button id="next" title="Next action (right arrow)" aria-label="Next action"><span data-icon="next"></span></button>
+    <span id="position">0 / 0</span>
+    <div class="scrub"><div id="ticks"></div><input type="range" id="<!--STEP-->" min="0" max="100" value="0" aria-label="Action"></div>
+    <select id="speed" aria-label="Speed"><option value="0.4">0.4×</option><option selected value="1">1×</option><option value="2">2×</option><option value="5">5×</option></select>
+   </div>
+   <div id="scores" class="metrics"></div>
+ </div>
+</section>
+<aside>
+ <div class="tabs"><button class="active" data-scroll="config"><span data-icon="settings"></span>Setup</button><button data-scroll="inspect"><span data-icon="pulse"></span>Inspect</button><button data-scroll="journal"><span data-icon="log"></span>Log</button></div>
+ <div class="panes" id="panes">
+  <div class="panel setup" id="config">
+    <div class="sectionhead"><h2>Robot</h2><span id="size"></span></div>
+    <div class="preview">
+      <canvas id="modelView" aria-label="3D robot preview. Drag to rotate."></canvas>
+      <button id="enlarge" aria-label="Focus robot" title="Focus robot in map"><span data-icon="focus"></span></button>
+    </div>
+    <!--CONFIG-->
+  </div>
+  <div class="panel" id="inspect"><div class="sectionhead"><h2>Live state</h2></div><div id="activity"></div></div>
+  <!--INSPECT-->
+  <div class="panel" id="journal"><div class="sectionhead"><h2>Mission log</h2></div><span class="mono" id="summary"></span>
+  <div class="small" id="hint">Select a log entry to jump to that action.</div><div id="events"></div></div>
+ </div>
+ <!--FOOT-->
+</aside>
+</main>
+<dialog id="modal"><div class="sectionhead"><h2 id="modalTitle"></h2><button id="close" aria-label="Close">✕</button></div><div id="content"></div></dialog>
+<!--LICENSE-->
+<script>/*THREE*/</script>
+<script id="kernel">/*ENGINE*/</script>
+<script>/*SCENE*/</script>
+<script>/*UI*/</script>
+<script>/*APP*/</script>
+</body></html>

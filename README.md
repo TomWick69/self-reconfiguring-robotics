@@ -1,6 +1,23 @@
 # Morph Lab
 
-**Open [Morph Lab.html](Morph%20Lab.html) in Chrome or Edge.** The simulator is a single offline file with no server, package install or external asset requests. You can copy it to another computer. Large searches run in a browser worker. Changing a setting restarts the episode.
+**Open [Morph Lab.html](Morph%20Lab.html) in Chrome or Edge with WebGL 2 enabled.** Choose [Robot Atlas](Robot%20Atlas.html) in the header to explore five other mechanisms. Each page works offline with its own embedded assets. Keep both files side by side for navigation. Large Morph Lab searches run in a browser worker. Editing the mission restarts the episode. Export the mission before switching pages to keep your changes.
+
+## Explore the 3D simulator
+
+| Task | Controls |
+| --- | --- |
+| Look around | Drag empty space to orbit. Right-drag or Shift-drag to pan. Scroll or pinch to zoom. On touchscreens use two fingers to pan. |
+| Frame the scene | Use the camera menu for angled, isometric, top, side and front views. Click the axes to restore the default angle. Press **0** to fit the map or **F** for a larger workspace. |
+| Inspect the robot | Click a module to pause and inspect its coordinates. Select **Follow module** or press **R** to follow. Drag the smaller 3D preview to turn it independently. |
+| Edit | At action 0, drag the robot to move the start. Drag the green goal tiles to reposition the target. The toolbar supports **V** for orbit, **P** for pan, **W** for wall, **E** for erase, **S** for start and **G** for goal. Release to replan. |
+| See inside | Press **X** to make walls translucent. In the cube model choose all layers, follow the body, or isolate one z level. Select the intended layer before painting. In locally sensed missions the eye icon reveals hidden walls to the viewer. |
+| Replay | Use Space to play or pause and the arrow keys to step. The small marks along the timeline indicate non-drive actions. **Inspect** shows live state and **Log** jumps to specific events. Each page imports its own exported JSON files. |
+
+The models and maps are built from geometry in [view.js](src/view.js). Walls, planned paths, module identities, sensor observations and motion traces come from the existing planners. Planar robots stay on a plane even when seen from an angle. The sliding cube model plans in three axes. The illustrated chassis, wheels and latches have no effect on collision checks or force calculations. Atlas animation interpolates the discrete actions. Its timing is for playback, with the modeled time reported separately.
+
+Run `node build.js` to rebuild both standalone files. For static hosting, `node build.js --site` also writes `output/site/index.html` and `output/site/atlas.html`. Serve those together. The [renderer and font](src/vendor/) are bundled locally under their included licenses. No dependency install is needed to build. To check the browser interactions, run `python tests/browser.py`, `python tests/atlas_browser.py` and `python tests/scene.py` with Playwright and Chrome installed.
+
+## Research materials
 
 - [Research paper](output/pdf/paper.pdf) and [editable LaTeX](research/paper.tex)
 - [Worked experiment guide](output/pdf/guide.pdf) and [editable LaTeX](research/guide.tex)
@@ -69,7 +86,7 @@ Try importing [the right-angle maze](examples/coupled-elbow.json), [a physical c
 1. Start **Three routes** with 12 modules. Press Play or use the arrow buttons. The initial distance weight is 5. The robot travels in two rows and spends 48.70 estimated energy units.
 2. Set Distance to 1, then 25. The wide detour and single-file route should appear. Study defaults uses 1. Reset restores the demo.
 3. Compare planners on the same map. Select a row to replay it. Totals below the map cover the computed episode. The status line reports the current frame.
-4. Jump to a transfer using the contact graph. Scrub the small slider for individual cell steps. Green points are modules, deep blue marks supports and orange marks the mover. A pink point is a disabled motor being towed.
+4. Choose Inspect and jump to a transfer using the contact graph. Scrub the small slider for individual cell steps. In the graph, green points are modules, deep blue marks supports and orange marks the mover. In the 3D scene the moving unit turns gold. Pink identifies a disabled motor being towed.
 5. Choose Blind alley to hide unseen cells. Truth is a display option. Map edits and new seeds restart the mission. Use Export to save a map before resetting it. The two anchors indicate the top-left occupied cells.
 
 ## What was measured

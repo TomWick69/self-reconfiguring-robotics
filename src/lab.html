@@ -1,80 +1,8 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Morph Lab · Modular navigation</title>
-<style>/*CSS*/</style>
-</head>
-<body>
-<header><div class="bar">
-  <div class="brand"><svg width="35" height="35" viewBox="0 0 36 36" aria-hidden="true"><g fill="currentColor"><rect x="1" y="12" width="11" height="11" rx="2"/><rect x="14" y="12" width="11" height="11" rx="2"/><rect x="14" y="25" width="11" height="10" rx="2"/></g><path d="M26 0h10v10H26z" fill="#019976"/></svg>Morph Lab</div>
-  <span class="sub">Modular robot simulator</span>
-  <div class="spacer"></div>
-  <button id="load">Import</button><input id="file" type="file" accept=".json" hidden>
-  <button id="save">Export</button>
-  <button id="compare" class="dark"><span data-icon="chart"></span> Compare planners</button>
-</div></header>
-<main>
-<section class="workspace">
-  <div class="title">
-   <div><div class="over">Experiment</div><select aria-label="Scenario" id="scenario"></select></div>
-   <div class="spacer"></div>
-   <button id="regen" title="Generate another map with the next seed"><span data-icon="dice"></span><span id="seed">Seed 0</span></button>
-   <button id="reset" title="Restore this preset"><span data-icon="reset"></span>Reset</button>
-  </div>
-  <div class="stage">
-   <div class="tools"><div class="modes" role="group" aria-label="Grid tools">
-    <button data-mode="view" class="active"><span data-icon="cursor"></span>Inspect</button>
-    <button data-mode="wall"><span data-icon="wall"></span>Wall</button>
-    <button data-mode="erase"><span data-icon="erase"></span>Erase</button>
-    <button data-mode="start">Start</button>
-    <button data-mode="goal">Goal</button>
-    </div>
-    <div class="spacer"></div>
-    <label><input type="checkbox" id="route" checked> Plan</label>
-    <label id="truthLabel"><input type="checkbox" id="truth"> Truth</label>
-   </div>
-   <div class="world"><canvas id="grid" width="1440" height="810" aria-label="Robot grid. Use the tools above to edit the map."></canvas>
-    <div id="notice" role="status" hidden></div></div>
-   <div class="legend"><span><i></i>Robot</span><span><i class="goal"></i>Goal</span><span><i class="wall"></i>Wall</span><span><i class="transfer"></i>Moving module</span>
-    <div class="spacer"></div><span id="cursor">48 × 27</span></div>
-   <div class="player">
-     <button id="back" title="Previous action (left arrow)" aria-label="Previous action"><span data-icon="back"></span></button>
-     <button id="play" title="Play or pause (space)" aria-label="Play"><span data-icon="play"></span></button>
-     <button id="next" title="Next action (right arrow)" aria-label="Next action"><span data-icon="next"></span></button>
-     <input type="range" id="timeline" min="0" max="100" value="0" aria-label="Action">
-     <span id="position">0 / 0</span>
-     <select id="speed" aria-label="Speed"><option value="0.4">0.4×</option><option selected value="1">1×</option><option value="2">2×</option><option value="5">5×</option></select>
-   </div>
-  </div>
-  <div class="line"><strong id="status">Planning</strong><span id="activity"></span></div>
-  <div id="scores" class="metrics"></div>
-  <section class="panel inspector" id="drivePanel" hidden>
-    <div class="sectionhead"><h2>Motion and power</h2><span id="driveState" class="mono"></span></div>
-    <div class="graph">
-      <div><canvas id="speedPlot" width="820" height="260" aria-label="Speed profile over one cell"></canvas>
-        <div id="driveInfo" class="small"></div></div>
-      <div><div class="over">Episode energy</div><div id="breakdown"></div>
-      <div class="small" id="balance"></div></div>
-    </div>
-  </section>
-  <div class="panel inspector">
-    <div class="sectionhead"><h2>Contact graph</h2><button class="link" id="jump">Next transfer →</button></div>
-    <div class="graph"><canvas id="detail" width="820" height="360" aria-label="Current module contact graph and next transfer"></canvas>
-    <div><strong id="actionName"></strong><p class="small" id="actionInfo"></p>
-      <input type="range" min="0" max="1" step=".001" value="0" id="phase" aria-label="Inspect a transfer">
-      <div class="small" id="phaseText"></div>
-    </div></div>
-  </div>
-  <div class="panel details"><div class="sectionhead"><h2>Mission log</h2><span class="mono" id="summary"></span></div>
-  <div class="small" id="hint">Select a log entry to jump to that action.</div><div id="events"></div></div>
-</section>
-<aside>
-  <div class="panel setup">
-   <div class="sectionhead"><h2>Planner</h2><span class="mono" id="size"></span></div>
-   <label>Strategy<select id="policy"><option value="coupled">Joint A* · coupled</option><option value="joint">Joint A* · clearance</option><option value="point">Joint A* · point bound</option><option value="zero">Uniform cost</option><option value="fixed">Fixed body</option><option value="reactive">Reactive</option><option value="greedy">Greedy</option></select></label>
+<select id="profile" aria-label="Robot profile" class="robotChoice"></select>
+
    <div class="pair"><label>Modules<input type="number" id="n" min="4" max="16" step="1"></label><label>Battery (<span id="energyUnit">EU</span>)<input type="number" id="battery" min="0" max="10000" step="0.01"></label></div>
-   <label>Robot profile<select id="profile"></select></label>
+   <hr><div class="sectionhead"><h2>Planner</h2></div>
+   <label>Strategy<select id="policy"><option value="coupled">Joint A* · coupled</option><option value="joint">Joint A* · clearance</option><option value="point">Joint A* · point bound</option><option value="zero">Uniform cost</option><option value="fixed">Fixed body</option><option value="reactive">Reactive</option><option value="greedy">Greedy</option></select></label>
    <label>Motion costs<select id="physics"><option value="study">Study model · EU</option><option value="si">Floor dynamics · joules</option></select></label>
    <details id="tuning" hidden><summary>Floor and motor settings</summary>
     <div id="parameters" class="pair"></div>
@@ -93,13 +21,24 @@
     <label>Motion model<select id="library"><option value="full">Full perimeter motion</option><option value="horizontal">Low-profile frame</option><option value="short">Short reach · 4 steps max</option></select></label>
     <label>Search limit per plan<input type="number" id="limit" min="1" max="1000000"></label>
    </details>
-   <button class="primary" id="solve">Recompute mission <span data-icon="arrow"></span></button>
+<div class="note"><p id="tip"></p></div>
+<!--INSPECT-->
+<section class="panel inspector" id="drivePanel" hidden>
+    <div class="sectionhead"><h2>Motion and power</h2><span id="driveState" class="mono"></span></div>
+    <div class="graph">
+      <div><canvas id="speedPlot" width="820" height="260" aria-label="Speed profile over one cell"></canvas>
+        <div id="driveInfo" class="small"></div></div>
+      <div><div class="over">Episode energy</div><div id="breakdown"></div>
+      <div class="small" id="balance"></div></div>
+    </div>
+  </section>
+  <div class="panel inspector">
+    <div class="sectionhead"><h2>Contact graph</h2><button class="link" id="jump">Next transfer →</button></div>
+    <div class="graph"><canvas id="detail" width="820" height="360" aria-label="Current module contact graph and next transfer"></canvas>
+    <div><strong id="actionName"></strong><p class="small" id="actionInfo"></p>
+      <input type="range" min="0" max="1" step=".001" value="0" id="phase" aria-label="Inspect a transfer">
+      <div class="small" id="phaseText"></div>
+    </div></div>
   </div>
-  <div class="panel note"><div class="over">Try this</div><p id="tip"></p>
-  <button id="guide" class="link">How the model works <span aria-hidden="true">↗</span></button></div>
-</aside>
-</main>
-<dialog id="modal"><div class="sectionhead"><h2 id="modalTitle"></h2><button id="close" aria-label="Close">✕</button></div><div id="content"></div></dialog>
-<script id="kernel">/*ENGINE*/</script>
-<script>/*APP*/</script>
-</body></html>
+<!--FOOT-->
+<div class="foot"><button class="primary" id="solve"><span data-icon="reset"></span>Recompute mission</button></div>

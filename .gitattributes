@@ -1,3 +1,6 @@
 * text=auto eol=lf
 *.pdf binary
 *.zip binary
+*.woff2 binary
+/src/vendor/three.js linguist-vendored -diff
+/*.html linguist-generated -diff

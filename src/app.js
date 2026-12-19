@@ -1,12 +1,5 @@
 'use strict';
-const $=id=>document.getElementById(id),L=Lab,ctx=$('grid').getContext('2d');
-const icons={chart:'M3 19h18M5 16V8M12 16V3M19 16v-5',reset:'M3 4v6h6M3 10a9 9 0 1 1 2 8',
-  cursor:'M4 3l6 17 3-7 7-3z',wall:'M3 5h18v14H3zM3 12h18M12 5v7M8 12v7m8 0v-7',
-  erase:'M3 13l10-10 8 8-9 9H9zM8 9l8 7M12 20h10',arrow:'M4 12h16M14 6l6 6-6 6',
-  play:'M6 4l13 8-13 8z',pause:'M7 4h3v16H7zM14 4h3v16h-3z',next:'M4 5l11 7-11 7zM19 5v14',
-  back:'M20 5L9 12l11 7zM5 5v14',dice:'M3 3h18v18H3zM7 7h1m4 5h1m4 5h1'};
-function icon(k){return '<svg viewBox="0 0 24 24" height="17" width="17" fill="'+(['play','pause'].includes(k)?'currentColor':'none')+'" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="'+icons[k]+'"/></svg>'}
-document.querySelectorAll('[data-icon]').forEach(e=>e.outerHTML=icon(e.dataset.icon));
+const L=Lab;
 const tips={
  fork:'Keep 12 modules and the rover. In Study mode, set Distance to 1, 5, then 25 to switch between the wide detour, two-row crossing and single file.',
  tunnel:'Watch the last row peel away. Compare the clearance bound with the point bound and check the expansion counts.',
@@ -24,7 +17,7 @@ for(const [id,x] of Object.entries(L.profiles))$('profile').add(new Option(x.nam
 const labels=['Distance','Energy','Time','Risk'];
 $('weights').innerHTML=labels.map((s,i)=>'<label>'+s+'<input aria-label="'+s+' weight" id="w'+i+'" type="range" min="0" max="'+(i?12:30)+'"><output id="v'+i+'"></output></label>').join('');
 const fields=['n','profile','policy','vision','battery','failure','initial','shutter','library','limit'];
-let map,o,run,lib,idx=0,frac=0,playing=false,prev=0,mode='view',drag=false,hover=-1,timer,worker,comp;
+let map,o,run,lib,idx=0,frac=0,playing=false,prev=0,timer,worker,comp;
 const unit=v=>(v/100).toFixed(2),number=v=>v.toLocaleString('en-US');
 const names={coupled:'Coupled A*',joint:'Clearance A*',point:'Point bound',zero:'Uniform cost',fixed:'Fixed body',greedy:'Greedy',reactive:'Reactive'};
 const energyUnit=()=>o.physics?'J':'EU';
@@ -55,14 +48,14 @@ const code=$('kernel').textContent+
   '\nonmessage=({data:d})=>{try{const r=Lab.simulate(d.map,d.o);postMessage(d.stats?{metrics:r.metrics,ok:r.ok,reason:r.reason}:r)}catch(e){postMessage({error:e.message})}}';
 const workerUrl=URL.createObjectURL(new Blob([code],{type:'text/javascript'}));
 function showWeights(){
-  o.weights.forEach((v,i)=>{$('v'+i).value=v;$('w'+i).max=Math.max(v,i?12:30);$('w'+i).value=v});
+  o.weights.forEach((v,i)=>{$('v'+i).value=v;$('w'+i).max=Math.max(v,i?12:30);$('w'+i).value=v;fill($('w'+i))});
   $('objective').textContent='J = '+o.weights.map((v,i)=>v+'DETR'[i]).join(' + ');
 }
 function populate(){
   for(const k of fields)$(k).value=o[k];
   $('seed').textContent='Seed '+map.seed;
   $('scenario').value=map.kind;$('tip').textContent=map.custom?'This is an imported or edited map. Reset returns to the original preset. Export to save any further changes.':tips[map.kind];
-  $('truthLabel').style.display=o.vision?'flex':'none';
+  $('truthLabel').hidden=!o.vision;
   $('advanced').open=!!(o.failure||o.shutter||o.library!=='full');
   showWeights();showPhysics()
 }
@@ -81,13 +74,12 @@ for(const k of fields)$(k).onchange=()=>{
   const e=$(k);if(!e.reportValidity())return;
   o[k]=typeof L.defaults[k]==='number'?Number(e.value):e.value;
   if(k==='profile')showPhysics();
-  $('truthLabel').style.display=o.vision?'flex':'none';solve()
+  $('truthLabel').hidden=!o.vision;solve()
 };
 labels.forEach((_,i)=>$('w'+i).oninput=e=>{o.weights[i]=+e.target.value;showWeights();defer()});
 $('defaultWeights').onclick=()=>{o.weights=L.defaults.weights.slice();showWeights();solve()};
 $('route').onchange=$('truth').onchange=()=>draw();
 $('solve').onclick=()=>solve();
-function notice(msg=''){$('notice').textContent=msg;$('notice').hidden=!msg}
 function setPlay(v){
   playing=v;prev=0;$('play').innerHTML=icon(v?'pause':'play');$('play').ariaLabel=v?'Pause':'Play';
 }
@@ -96,7 +88,7 @@ function cancel(){
   if(solving){worker.terminate();worker=null;solving=false}
 }
 function solve(){
-  cancel();setPlay(false);run=null;idx=frac=0;
+  cancel();setPlay(false);run=null;idx=frac=0;revision++;stage.dismiss();position(0,0);ticks([]);
   $('drivePanel').hidden=true;
   $('status').className='';$('status').textContent='Planning…';$('activity').textContent='';
   $('events').replaceChildren();$('scores').replaceChildren();$('summary').textContent='';
@@ -108,7 +100,7 @@ function solve(){
     worker.onmessage=({data})=>{
       solving=false;
       if(data.error)return error(data.error);
-      run=data;notice();$('timeline').max=run.frames.length-1;
+      run=data;labelFrames();revision++;ticks(run.frames);notice();$('timeline').max=run.frames.length-1;
       if(!run.ok&&run.frames.length===1)notice(run.reason+'. Try changing the map, battery or strategy.');
       report();seek(0)
     };
@@ -135,7 +127,7 @@ function report(){
 function describe(){
   if(!run)return;
   const f=run.frames[idx],s=lib.shapes[f.s],last=idx===run.frames.length-1;
-  $('position').textContent=idx+' / '+(run.frames.length-1);
+  position(idx,run.frames.length-1);
   $('timeline').value=idx;
   const action=last?(run.ok?'Arrived':run.reason):(!run.frames[idx+1].act.D?'Transferring one module':(playing?'Driving':'Ready'));
   $('activity').textContent=action+'   ·   '+s.w+' × '+s.h+' footprint   ·   '+unit(Math.round(o.battery*100)-f.E)+' '+energyUnit()+' left   ·   '+unit(f.T)+' s elapsed';
@@ -152,10 +144,6 @@ function seek(i){if(!run)return;setPlay(false);frac=0;idx=Math.max(0,Math.min(ru
 $('timeline').oninput=e=>seek(+e.target.value);
 $('back').onclick=()=>seek(idx-1);$('next').onclick=()=>seek(idx+1);
 $('play').onclick=()=>{if(!run||run.frames.length<2)return;if(idx===run.frames.length-1)seek(0);setPlay(!playing);describe()};
-window.onkeydown=e=>{
-  if($('modal').open||!['BODY','CANVAS'].includes(e.target.tagName))return;
-  const k={ArrowRight:'next',ArrowLeft:'back',' ':'play'}[e.key];if(k){e.preventDefault();$(k).click()}
-};
 function clock(now){
   if(playing&&run){
     const elapsed=prev?Math.min(100,now-prev):0;prev=now;
@@ -168,108 +156,66 @@ function clock(now){
 }
 requestAnimationFrame(clock);
 function phase(a){return Math.min(1-1e-9,L.dynamics.progress(a,frac))}
+
+function stopAction(){setPlay(false);describe()}
+function redraw(){draw()}
+let revision=0,ids=[];
+function editMap(k,p,phase){
+  if(phase==='commit'){
+    if(p!==undefined)solve();
+    return
+  }
+  cancel();run=null;idx=frac=0;notice();map.custom=true;
+  if(k==='start'||k==='goal')map[k]=p;
+  else map.walls[p]=+(k==='wall');
+  revision++;draw()
+}
+// Identity follows the transferred module, even when the row order changes.
+function labelFrames(){
+  ids=[];
+  let current;
+  for(const [i,f] of run.frames.entries()){
+    if(!i)current=new Map(lib.shapes[f.s].cells.map((q,j)=>[q,j]));
+    if(i&& !f.act.D){
+      const next=new Map(current);next.set(f.act.toCell,current.get(f.act.fromCell));
+      next.delete(f.act.fromCell);current=next
+    }
+    ids.push(current)
+  }
+}
 function draw(){
   if(!map)return;
-  graph();
-  const {W,H}=map,w=$('grid').width,h=Math.round(w*H/W),c=w/W;
-  if($('grid').height!==h)$('grid').height=h;
-  ctx.setTransform(c,0,0,c,0,0);
+  graph();dimensions(map);
   const f=run?.frames[idx],nxt=run?.frames[idx+1],vis=new Set(),known=new Set();
   if(run&&o.vision)for(let j=0;j<=idx;j++){
     for(const p of run.frames[j].seen)vis.add(p);
     for(const p of run.frames[j].found)known.add(p)
   }
-  const reveal=!f||!o.vision||$('truth').checked||mode!=='view';
-  function rect(x,y,w,h,col,r=0){
-    ctx.fillStyle=col;if(r){ctx.beginPath();ctx.roundRect(x,y,w,h,r);ctx.fill()}else ctx.fillRect(x,y,w,h)
-  }
-  function path(points,color,width,dash=[]){
-    ctx.beginPath();ctx.strokeStyle=color;ctx.lineWidth=width;ctx.setLineDash(dash);
-    for(const [x,y] of points)ctx.lineTo(x,y);
-    ctx.stroke();ctx.setLineDash([]);
-  }
-  const pos=p=>[p%W,Math.floor(p/W)],center=p=>pos(p).map(v=>v+.5);
-  rect(0,0,W,H,'#132d3b');ctx.lineJoin='round';ctx.lineCap='round';
-  for(let p=0;p<W*H;p++){
-    const [x,y]=pos(p),unseen=f&&o.vision&&!vis.has(p);
-    if(unseen&&!reveal)rect(x,y,1,1,'#0c1e29');
-    const wall=reveal?map.walls[p]||(f?.gate&&map.door?.includes(p)):known.has(p);
-    if(wall){
-      rect(x+.014,y+.014,.972,.972,unseen?'#3a4e60':'#506a7b',.07);
-      rect(x+.075,y+.07,.85,.8,unseen?'#40586b':'#5d7889',.06);
-      path([[x+.16,y+.7],[x+.68,y+.18]],'#446072',.05)
-    }else rect(x+.47,y+.47,.06,.06,'#3e5a65')
-  }
-  for(let i=0;i<=W;i++)path([[i,0],[i,H]],i%5?'#28424e66':'#35536099',.025);
-  for(let j=0;j<=H;j++)path([[0,j],[W,j]],j%5?'#28424e66':'#35536099',.025);
-  const label=(p,s,col,offset=-.6)=>{
-    const [x,y]=pos(p);ctx.fillStyle=col;ctx.font='600 .64px "Segoe UI", Arial';ctx.textAlign='left';
-    ctx.fillText(s,Math.min(W-4,x),y>1?y+offset:y+1.3);
-  };
+  const reveal=!f||!o.vision||$('truth').checked||!['view','pan'].includes(mode);
+  const pos=p=>[p%map.W,Math.floor(p/map.W)];
   const home=lib?.shapes[lib.home],initial=lib?.shapes[lib[o.initial==='compact'?'home':o.initial]];
-  function outline(p,sh,col){
-    if(!sh)return;const [x,y]=pos(p);
-    const pts=[[x,y],[x+sh.w,y]];
-    sh.rows.forEach((r,j)=>pts.push([x+r,y+j+1],[x+(sh.rows[j+1]||0),y+j+1]));
-    pts.push([x,y]);path(pts,col,.1,[.29,.22]);
-  }
-  if(f&&$('route').checked){
-    const hist=run.history.findLast(a=>a.tick<=idx);
-    if(hist)path(hist.route.slice(idx-hist.tick).map(center),'#9fc8f8',.14,[.29,.37]);
-    path(run.frames.slice(0,idx+1).map(t=>center(t.p)),'#49cca9',.135);
-  }
-  if(idx>0)outline(map.start,initial,'#55bda2');
-  outline(map.goal,home,'#ffbe65');label(map.goal,'GOAL','#ffd28b');
-  if(!idx)label(map.start,'START','#91f9d8');
-  function tile(x,y,col,locked=false){
-    rect(x+.035,y+.05,.93,.93,'#071e28',.18);rect(x+.057,y+.035,.886,.88,col,.15);
-    rect(x+.24,y+.22,.52,.51,locked?'#6c3545':'#114952',.12);
-    rect(x+.36,y+.34,.28,.27,col,.065);
-    if(locked)path([[x+.19,y+.78],[x+.8,y+.17]],'#fffbdf',.09);
-  }
-  const sh=f?lib.shapes[f.s]:initial;
+  const coord=(p,q)=>{const [x,y]=pos(p),[i,j]=L.xy(q);return [x+i,y+j,0]};
+  const cells=(p,sh)=>sh?.cells.map(q=>coord(p,q))||[];
+  const sh=f?lib.shapes[f.s]:initial,parts=[],transfer=[];
   if(sh){
-    const [x,y]=pos(f?.p??map.start),a=nxt?.act,[xx,yy]=pos(nxt?.p??map.start);
-    const u=phase(a),dx=a?.D?(xx-x)*u:0,dy=a?.D?(yy-y)*u:0;
-    for(const q of sh.cells){
-      if(a&&!a.D&&a.fromCell===q)continue;
-      const [i,j]=L.xy(q),lock=f?.lock===q;tile(x+i+dx,y+j+dy,lock?'#ff8e98':'#61e6bf',lock)
-    }
-    if(a&&!a.D){
-      const pts=[a.fromCell,...a.trace.flatMap(t=>t.via===null?[t.to]:[t.via,t.to])].map(L.xy);
-      path(pts.map(([i,j])=>[x+i+.5,y+j+.5]),'#ffa569',.105,[.15,.2]);
-      const k=u*(pts.length-1),j=Math.floor(k),v=k-j;
-      tile(x+pts[j][0]*(1-v)+pts[j+1][0]*v,y+pts[j][1]*(1-v)+pts[j+1][1]*v,'#ffa269')
+    const anchor=f?.p??map.start,a=nxt?.act,u=phase(a),[x,y]=pos(anchor),[xx,yy]=pos(nxt?.p??anchor);
+    for(const [i,q] of sh.cells.entries()){
+      let at=coord(anchor,q);const moving=a&&!a.D&&q===a.fromCell;
+      if(moving){
+        const path=[a.fromCell,...a.trace.flatMap(t=>t.via===null?[t.to]:[t.via,t.to])];
+        transfer.push(...path.map(q=>coord(anchor,q)));
+        const t=u*(path.length-1),k=Math.floor(t);
+        at=transfer[k].map((v,j)=>v+(transfer[k+1][j]-v)*(t-k));
+      }else if(a?.D){at[0]+=(xx-x)*u;at[1]+=(yy-y)*u}
+      parts.push({id:f?ids[idx].get(q):i,at,moving,locked:f?.lock===q})
     }
   }
-  if(hover>=0){const [x,y]=pos(hover);rect(x,y,1,1,'#ffffff33')}
+  const hist=run?.history.findLast(a=>a.tick<=idx);
+  stage.update({map,parts,key:o.profile,history:run?.frames.slice(0,idx+1).map(t=>t.p)||[],
+    route:hist?.route.slice(idx-hist.tick)||[],transfer,index:idx,end:run?.ok&&!nxt,
+    start:cells(map.start,initial),goal:cells(map.goal,home),gate:f?.gate,known,reveal,visible:o.vision&&f?vis:null,
+    terrain:[revision,o.vision?idx:0,!!f?.gate,reveal].join('/'),overlay:[revision,idx,$('route').checked].join('/')})
 }
-
-
-const canvas=$('grid');
-document.querySelectorAll('[data-mode]').forEach(b=>b.onclick=()=>{
-  mode=b.dataset.mode;if(mode!=='view')setPlay(false);
-  document.querySelectorAll('[data-mode]').forEach(e=>e.classList.toggle('active',e===b));draw()
-});
-function pointer(e){
-  const b=canvas.getBoundingClientRect(),x=Math.floor((e.clientX-b.left)*map.W/b.width),y=Math.floor((e.clientY-b.top)*map.H/b.height);
-  hover=x<0||y<0||x>=map.W||y>=map.H?-1:y*map.W+x;
-  if(hover<0)return;
-  $('cursor').textContent='x '+x+'   y '+y;
-  if(drag&&mode!=='view'){
-    map.custom=true;
-    if(mode==='start'||mode==='goal')map[mode]=hover;else map.walls[hover]=+(mode==='wall');
-  }
-  draw();
-}
-canvas.onpointerdown=e=>{
-  if(mode==='view')return;
-  setPlay(false);canvas.setPointerCapture(e.pointerId);drag=true;run=null;cancel();notice();pointer(e)
-};
-canvas.onpointermove=pointer;
-canvas.onpointerup=canvas.onpointercancel=()=>{if(drag){drag=false;solve()}};
-canvas.onpointerleave=()=>{hover=-1;$('cursor').textContent=map.W+' × '+map.H;draw()};
-function dialog(title,html){$('modalTitle').textContent=title;$('content').innerHTML=html;$('modal').showModal()}
 $('modal').onclose=()=>comp?.terminate();$('close').onclick=()=>$('modal').close();
 $('compare').onclick=()=>{
   setPlay(false);describe();
@@ -289,9 +235,9 @@ $('compare').onclick=()=>{
   }
   next()
 };
-$('guide').onclick=()=>dialog('How the model works',
-'<p><b>Goal.</b> Place every module inside the gold outline in the compact shape. Position is the top-left module. The dotted path shows the current plan for that module. The solid line shows travel so far.</p>'+
-'<p><b>Playback.</b> Play animates unit drive steps and perimeter transfers. Scrub or step to a docked state. The orange module follows the marked path. The meters under the map are episode totals. The line above them tracks the current frame. The SI model uses stop-to-stop motion and docking pauses. Study-mode playback is illustrative.</p>'+
+$('guide').onclick=()=>dialog('How the model works',controls+
+'<p><b>Goal.</b> Place every module inside the green target in the compact shape. Position is the top-left module. The dotted path shows the current plan for that module. The solid line shows travel so far.</p>'+
+'<p><b>Playback.</b> Play animates unit drive steps and perimeter transfers. Scrub or step to a docked state. The gold module follows the marked path. The meters under the map are episode totals. The Inspect panel tracks the current frame. The SI model uses stop-to-stop motion and docking pauses. Study-mode playback is illustrative.</p>'+
 '<p><b>Mechanics.</b> The body can translate in four directions. A single outer module may slide over two supports or round a corner with an ideal point tether. All other modules stay face-connected. A pink module has lost its motor. It can ride with the body but cannot transfer. Low-profile shapes never exceed the compact height. Short reach allows at most four cell steps per transfer.</p>'+
 '<p><b>Floor dynamics.</b> Select this under Motion costs for a flat surface with wheel traction, acceleration limits and idle power. The same battery number is now interpreted in joules. These are synthetic parameters. The corner support remains idealized.</p>'+
 '<p><b>Planning.</b> Coupled A* prices both horizontal and vertical clearances together and checks connected regions on hard searches. Clearance A* reproduces the paper. A stronger bound may take longer on small problems.</p>'+
@@ -315,9 +261,6 @@ $('file').onchange=async e=>{
   }catch(err){notice('Import failed. '+err.message)}
   e.target.value=''
 };
-preset('fork');
-
-
 // A second projection makes the stationary contact graph and the supported
 // path of the moving module visible even on the largest boards.
 function graph(){
@@ -359,7 +302,7 @@ function graph(){
     g.setLineDash([]);
     for(const v of active)link(L.xy(v),dot,'#c6571f',.07);
     $('phaseText').textContent=(turn?'Corner tether':'Slide rail')+' · step '+(k+1)+' / '+a.steps+' · drag to inspect';
-  }else $('phaseText').textContent='Green edges show side contacts.';
+  }else $('phaseText').textContent='Edges show side contacts.';
   for(const v of core)node(L.xy(v),f.lock===v?'#ab2f54':active.includes(v)?'#22415c':'#008568');
   if(dot)node(dot,'#dd692d')
 }
@@ -406,4 +349,8 @@ function plotMotion(action,f){
   ctx.fillText(s.cruise>1e-7?'Trapezoidal':'Triangular',742,41);ctx.textAlign='left';
   $('driveInfo').textContent=forces+' Acceleration '+s.acceleration.toFixed(2)+' m/s². Stops at each cell.';
 }
+
+
+
+preset('fork');
 
