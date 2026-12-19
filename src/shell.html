@@ -3,6 +3,18 @@
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title><!--TITLE--> · Morph Lab</title>
+<script>
+// Select before first paint. The fragment also works for offline browsers
+// that isolate the two local documents in separate storage areas.
+(()=>{
+  let theme=location.hash.match(/^#(dark|light)$/)?.[1];
+  try{
+    if(theme)localStorage.setItem('morph-theme',theme);
+    else theme=localStorage.getItem('morph-theme')
+  }catch{}
+  document.documentElement.dataset.theme=theme||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light')
+})();
+</script>
 <style>/*CSS*/</style>
 </head>
 <body class="<!--KIND-->">
@@ -10,6 +22,7 @@
   <div class="brand"><svg viewBox="0 0 36 38" aria-hidden="true"><path d="M2 10 18 1l7 4-16 9zm9 5 16-9 7 4-16 9z" fill="#ff793e"/><path d="M2 12l7 4v9l2 1v-9l6 3.5v16L2 28z" fill="#ed4b13"/><path d="M19 20.5 34 12v7l-9 5v2l9-5v7l-15 8.5z" fill="#ff6328"/></svg>Morph Lab</div>
   <nav><a href="Morph%20Lab.html" class="lab"><span data-icon="cube"></span>Simulator</a><a href="Robot%20Atlas.html" class="atlas"><span data-icon="stack"></span>Robot Atlas</a></nav>
   <div class="spacer"></div>
+  <button id="theme" title="Toggle dark mode" aria-label="Dark mode" aria-pressed="false"></button>
   <button id="guide" title="Help and controls" aria-label="Help and controls"><span data-icon="help"></span></button>
   <button id="load" title="Import mission" aria-label="Import mission"><span data-icon="import"></span><span>Import</span></button><input id="file" type="file" accept=".json" hidden>
   <button id="<!--EXPORT-->" title="Export mission" aria-label="Export mission"><span data-icon="export"></span><span>Export</span></button>

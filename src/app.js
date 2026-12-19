@@ -303,7 +303,7 @@ function graph(){
     for(const v of active)link(L.xy(v),dot,'#c6571f',.07);
     $('phaseText').textContent=(turn?'Corner tether':'Slide rail')+' · step '+(k+1)+' / '+a.steps+' · drag to inspect';
   }else $('phaseText').textContent='Edges show side contacts.';
-  for(const v of core)node(L.xy(v),f.lock===v?'#ab2f54':active.includes(v)?'#22415c':'#008568');
+  for(const v of core)node(L.xy(v),f.lock===v?'#ef4f82':active.includes(v)?(isDark()?'#78a1ff':'#22415c'):(isDark()?'#11a887':'#008568'));
   if(dot)node(dot,'#dd692d')
 }
 $('jump').onclick=()=>{
@@ -331,7 +331,7 @@ function plotMotion(action,f){
   const s=action?.motion||model.drive;
   const ctx=$('speedPlot').getContext('2d');
   ctx.clearRect(0,0,820,260);
-  ctx.fillStyle='#22415c';ctx.font='23px Segoe UI, Arial';
+  ctx.fillStyle=isDark()?'#dbe6fa':'#22415c';ctx.font='23px Segoe UI, Arial';
   $('driveState').textContent=s.blocked?'Stalled':action&&!action.D?'Transfer · one step':'Drive · one cell';
   const forces=s.available.toFixed(2)+' N available, '+s.resistance.toFixed(2)+' N rolling resistance.';
   if(s.blocked){
@@ -341,9 +341,9 @@ function plotMotion(action,f){
   const span=682*s.ramp/s.duration;
   const pts=[[60,195],[60+span,65],[742-span,65],[742,195]];
   ctx.beginPath();for(const [x,y] of pts)ctx.lineTo(x,y);
-  ctx.fillStyle='#c0e7d9';ctx.fill();ctx.lineWidth=5;ctx.strokeStyle='#00755c';ctx.stroke();
+  ctx.fillStyle=isDark()?'#144a45':'#c0e7d9';ctx.fill();ctx.lineWidth=5;ctx.strokeStyle=isDark()?'#50ddba':'#00755c';ctx.stroke();
   ctx.beginPath();ctx.moveTo(60,195);ctx.lineTo(742,195);ctx.lineWidth=2;ctx.strokeStyle='#63838a';ctx.stroke();
-  ctx.fillStyle='#22415c';ctx.fillText(s.peak.toFixed(3)+' m/s peak',60,41);
+  ctx.fillStyle=isDark()?'#dbe6fa':'#22415c';ctx.fillText(s.peak.toFixed(3)+' m/s peak',60,41);
   ctx.fillText('0 s',60,231);ctx.textAlign='right';
   ctx.fillText(s.duration.toFixed(3)+' s',742,231);
   ctx.fillText(s.cruise>1e-7?'Trapezoidal':'Triangular',742,41);ctx.textAlign='left';

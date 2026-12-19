@@ -11,8 +11,10 @@ const rules={
  track:'Three pods move forward and backward along their current heading. They can turn in place with clearance and fold from a wide stance into a single line. The white chevron indicates heading.',
  hex:'One pod moves on an ideal radial guide. The whole assembly can turn in 60° steps. A drive reserves the two flanking hexagons for every translated tile.',
  dock:'Three fixed units form a connected bar. The fourth can temporarily release, drive around the bar within a local bay and redock. Its actual route determines the transfer price.',
- cube:'A rigid two-cube base carries a third cube that slides and traverses corners. Whole-body travel in three axes is idealized. Use the layer menu for individual cross-sections. The end view at right shows yz at the wall midpoint.'
+ cube:'The base follows the highest terrain under its bottom cubes. Telescoping skids reach one layer down. To step up, it lifts before crossing. Once the rear clears the edge it lowers to the floor. Transfers require both fixed cubes to sit flush. Use Raised crossing to see the skids in action.'
 };
+const stepMap=new Option('Raised crossing','step');
+$('scenario').add(stepMap);
 
 let task,r,frames,i=0,timer=0,b,minimum,alt,fraction=0,revision=0;
 function stop(){
@@ -21,11 +23,16 @@ function stop(){
 }
 function stopAction(){stop()}
 function load(m){
-  const kind=$('scenario').value,key=$('model').value;
+  const key=$('model').value;
+  stepMap.hidden=stepMap.disabled=key!=='cube';
+  if(stepMap.disabled&&$('scenario').value==='step')$('scenario').value='slot';
+  const kind=$('scenario').value;
   $('seed').disabled=kind==='open'||kind==='sealed';
-  task=F.compile(m||F.world(key,kind,$('seed').disabled?0:+$('seed').value));
+  const map=m||F.world(key,kind,$('seed').disabled?0:+$('seed').value);
+  F.settleHome(map);task=F.compile(map);
   $('layer').hidden=!task.m.space;$('layer').value='';
   $('title').textContent=task.m.name;$('rule').textContent=rules[key];
+  $('tryIt').textContent=key==='cube'?'Try Raised crossing. Seed 0 has a single ledge. Seed 5 has a six-cell platform. The gold skids extend to the lower surface.':'Steering stays available. Try the hexagonal pods with budgets of 18 and 20.';
   revision++;solve()
 }
 function solve(){
@@ -83,13 +90,14 @@ function show(j){
   }).join('');
   $('form').textContent=mode.label+' · '+mode.body.length+' modules';
   $('state').className=r.ok?'':'warn';
-  $('state').textContent=!r.ok?'No feasible route at this budget':next?'Next · '+next.act.name:'Goal reached in the starting shape';
+  $('state').textContent=!task.valid?'Invalid start or goal':!r.ok?'No feasible route at this budget':next?'Next · '+next.act.name:'Goal reached in the starting shape';
   $('why').textContent=!r.ok?(minimum===41?'No route within the 0–40 range. Try another layout or unlock the shape.':'First feasible budget is '+minimum+'.'):
     next?'This action uses '+next.act.E+' energy and '+next.act.T+' time units. Anchor ('+at.join(', ')+').':'Completed '+i+' actions, including '+r.plan.filter(x=>!x.act.D&&x.act.kind!=='turn').length+' internal changes.';
 
   $('change').disabled=!frames.slice(i+2).some(t=>!t.act.D&&t.act.kind!=='turn');
   $('activity').textContent=$('state').textContent+' · '+$('why').textContent;
-  notice(r.ok?'':task.valid?$('why').textContent:'Start or goal overlaps a wall or grid edge.');
+  if(!task.valid)$('why').textContent=m.space?'Move the anchors to clear terrain with a height difference of at most one cell.':'Start or goal overlaps a wall or grid edge.';
+  notice(r.ok?'':$('why').textContent);
   redraw()
 }
 function layer(){
@@ -130,23 +138,49 @@ function samplePose(m,f,next,t){
     return {id,at,moving:moving&&a.kind!=='turn',angle}
   })
 }
+// A one-pitch climb has two phases. Interpolating all three coordinates
+// together would cut through the riser and violate the swept-volume check.
+function stridePoint(a,b,t){
+  if(a[2]===b[2])return lerp(a,b,t);
+  const peak=Math.max(a[2],b[2]),c=(b[2]>a[2]?a:b).slice();c[2]=peak;
+  return t<.5?lerp(a,c,2*t):lerp(c,b,2*t-1)
+}
+// Split each sliding skid at terrain boundaries. Each contact patch reaches
+// exactly the grounded column below it throughout the horizontal stroke.
+function skids(parts,base,ground,W){
+  const out=[];
+  for(const {at:[x,y,z],moving} of parts){
+    if(moving||Math.abs(z-base)>1e-7)continue;
+    for(let u=Math.floor(x);u<=Math.ceil(x);u++)for(let v=Math.floor(y);v<=Math.ceil(y);v++){
+      const w=1-Math.abs(x-u),d=1-Math.abs(y-v),bottom=ground[u+W*v];
+      if(w>1e-6&&d>1e-6&&z>bottom+1e-6)out.push({x:(u+x)/2,y:(v+y)/2,w,d,bottom,top:z})
+    }
+  }
+  return out
+}
 function redraw(){
   const {map,m,g}=task,f=frames[i],next=frames[i+1],a=next?.act,at=g.coords[f.p];
   const shift=a?.D?m.modes[f.s].shifts.find(x=>g.offset(f.p,x.d)===next.p):null;
   const sweep=(shift?.sweep||a?.path||a?.sweep||[]).map(v=>add(at,v));
   const home=p=>m.modes[0].body.map(v=>add(g.coords[p],v));
-  const anchor=a?.D?lerp(at,g.coords[next.p],fraction):at;
-  const parts=samplePose(m,f,next,fraction).map(p=>({...p,at:add(anchor,p.at)}));
+  const anchor=a?.D?stridePoint(at,g.coords[next.p],fraction):at;
+  const parts=m.space&&!task.poses[f.s][f.p]?[]:samplePose(m,f,next,fraction).map(p=>({...p,at:add(anchor,p.at)}));
+  const pads=m.space?skids(parts,anchor[2],task.ground,map.W):[];
+  // The guide remains attached to the common edge during the two legs
+  // of a corner transfer, even at the outer voxel.
+  const tether=m.space&&a?.name==='Round edge'&&parts.length?
+    add(anchor,lerp(m.modes[f.s].body[2],m.modes[next.s].body[2],.5)):null;
+  if(m.space)$('plane').textContent=layer()===null?'Base z = '+Number(anchor[2].toFixed(2)):'Layer '+layer();
   dimensions(map);
-  stage.update({map,parts,key:m.key,index:i,end:r.ok&&!next,start:home(map.start),goal:home(map.goal),sweep,
+  stage.update({map,parts,pads,tether,ground:task.ground,key:m.key,index:i,end:r.ok&&!next,start:home(map.start),goal:home(map.goal),sweep,
     history:frames.slice(0,i+1).map(t=>t.p),route:frames.slice(i).map(t=>t.p),level:layer(),reveal:true,
     terrain:[revision,layer()].join('/'),overlay:[revision,i,layer(),$('route').checked].join('/')})
 }
 
 function editMap(k,p,phase){
   const m=task.map;
-  if(phase==='commit'){if(p!==undefined){task=F.compile(m);solve()}return}
-  if(k==='start'||k==='goal')m[k]=p;
+  if(phase==='commit'){if(p!==undefined){F.settleHome(m);task=F.compile(m);solve()}return}
+  if(k==='start'||k==='goal'){m[k]=p;F.settleHome(m)}
   else m.walls[p]=+(k==='wall');
   m.custom=true;revision++;
   frames=[{p:m.start,s:0}];i=0;fraction=0;redraw()
@@ -164,7 +198,7 @@ $('play').onclick=()=>{
   let prev=performance.now();
   function tick(now){
     const a=frames[i+1].act;
-    fraction+=Math.min(160,now-prev)*+$('speed').value/(a.D?(a.T===1?300:510):Math.max(720,a.T*210));prev=now;
+    fraction+=Math.min(160,now-prev)*+$('speed').value/(a.dz?(a.speed==='sprint'?850:1150):a.D?(a.T===1?300:510):Math.max(720,a.T*210));prev=now;
     if(fraction>=1){show(i+1);if(i===frames.length-1)return stop()}
     else redraw();
     timer=requestAnimationFrame(tick)
@@ -173,7 +207,7 @@ $('play').onclick=()=>{
 };
 $('export').onclick=()=>{
   const a=document.createElement('a');
-  const data={key:task.m.key,kind:task.map.kind,seed:task.map.seed,budget:b,fixed:$('locked').checked,result:r,
+  const data={version:2,key:task.m.key,kind:task.map.kind,seed:task.map.seed,budget:b,fixed:$('locked').checked,result:r,
     map:{...task.map,walls:Array.from(task.map.walls)}};
   a.href=URL.createObjectURL(new Blob([JSON.stringify(data,null,2)],{type:'application/json'}));
   a.download='atlas-'+data.key+'-'+data.kind+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)
@@ -185,13 +219,15 @@ $('file').onchange=async e=>{
     if(f.size>16000000)throw Error('File exceeds 16 MB.');
     const d=JSON.parse(await f.text()),m=F.world(d.key,d.kind,d.seed);
     if(!Number.isInteger(d.budget)||d.budget<0||d.budget>40||typeof d.fixed!=='boolean')throw Error('Use a Robot Atlas mission.');
-    if(d.map){
+    const legacy=d.key==='cube'&&d.version!==2;
+    if(d.map&&!(legacy&&!d.map.custom)){
       const {start,goal,walls}=d.map;
       if(!Array.isArray(walls))throw Error('Invalid walls');
       F.grid({...m,start,goal,walls});
       Object.assign(m,{start,goal,walls:Uint8Array.from(walls),custom:!!d.map.custom})
     }
     $('model').value=d.key;$('scenario').value=d.kind;$('seed').value=d.seed;$('locked').checked=d.fixed;$('budget').value=d.budget;load(m)
+    if(legacy&&task.valid&&r.ok)notice('Legacy cube mission replanned with grounded anchors. Press Play to inspect.');
   }catch(err){notice('Import failed. '+err.message)}
   e.target.value=''
 };

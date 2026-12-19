@@ -67,6 +67,25 @@ for i,(a,title) in enumerate(zip(axs,['01   Before','02   During the swing','03 
     a.scatter([-.5],[.5],s=29,color=ink,edgecolor='white',lw=.9,zorder=9)
     if i==1:a.plot([-.5,.48],[1.5,1.5],color=orange,lw=1.6,ls='--')
 f.subplots_adjust(wspace=.14);save('hinge-check')
+# Side views of the planner's home shape on a two-cell step (seed 1).
+f,axs=plt.subplots(1,4,figsize=(8.7,1.59))
+for ax,left,title in zip(axs,[0,1,3,4],['Approach','Climb','Rear at lip','Return to floor']):
+    ax.set(aspect='equal',xlim=(-.68,5.68),ylim=(-.47,3.25))
+    ax.axis('off')
+    ax.set_title(title,fontsize=10,fontweight='bold',loc='left')
+    ax.add_patch(Rectangle((-.5,-.26),6,.26,fc=slate))
+    for x in [2,3]:
+        ax.add_patch(Rectangle((x-.5,0),1,1,fc='#90a4ae',ec='white',lw=.8))
+    h=lambda x:int(2<=x<=3)
+    z=max(h(left),h(left+1))
+    for x in [left,left+1]:
+        if z>h(x):
+            ax.add_patch(Rectangle((x-.13,0),.26,z,fc=orange))
+            ax.add_patch(Rectangle((x-.41,0),.82,.16,fc=orange))
+        square(ax,x,z+.5,green)
+    square(ax,left,z+1.5,ink)
+    ax.text(2.5,-.81,'z = '+str(z),ha='center',fontsize=9,color=slate)
+f.subplots_adjust(wspace=.12);save('support-steps')
 rows=list(csv.DictReader((root/'results'/'family-study.csv').open()))
 f,(a,b)=plt.subplots(1,2,figsize=(8.6,2.65),gridspec_kw={'width_ratios':[1.07,1]})
 for i,(key,label) in enumerate(zip(data,['Hinged','Tracked','Hexagonal','Redocking','Cubic'])):

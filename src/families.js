@@ -8,7 +8,9 @@ const neg=v=>v.map(a=>-a);
 const add=(v,u)=>v.map((a,i)=>a+u[i]);
 const square=[X,Y,neg(X),neg(Y)];
 const hex=[X,Y,[-1,1,0],neg(X),neg(Y),[1,-1,0]];
-const spatial=[...square,Z,neg(Z)];
+// One horizontal stride may include a supported climb or descent. This
+// symmetric superset also defines adjacency in the relaxed bound.
+const spatial=square.flatMap(([x,y])=>[0,1,-1].map(z=>[x,y,z]));
 function rotate([x,y,z],turns,axial=false){
   for(let i=0;i<turns;i++)[x,y]=axial?[-y,x+y]:[-y,x];
   return [x,y,z];
@@ -91,21 +93,57 @@ function model(key){
   return {key,name:names[key],modes,dirs,axial,space};
 }
 function world(key,kind='slot',seed=0){
-  if(!['open','sealed','slot','fork','clutter'].includes(kind)||!Number.isInteger(seed)||seed<0||seed>5)
+  if((!['open','sealed','slot','fork','clutter'].includes(kind)&&!(key==='cube'&&kind==='step'))||!Number.isInteger(seed)||seed<0||seed>5)
     throw Error('Expected a map name and seed from 0 to 5');
-  const W=19,H=13,D=key==='cube'?5:1,z=D>>1,N=W*H*D;
+  const W=19,H=13,D=key==='cube'?5:1,z=0,N=W*H*D;
   const walls=new Uint8Array(N),index=(x,y,k)=>x+W*(y+H*k);
   const start=index(3,6,z),goal=index(15,6,z),rand=L.rng(seed+101);
-  const y0=6+[0,-1,1,-2,2,-3][seed],z0=D===1?0:1+seed%3;
+  const y0=6+[0,-1,1,-2,2,-3][seed],z0=D===1?0:1-seed%2;
   for(let k=0;k<D;k++)for(let y=0;y<H;y++)for(let x=6;x<=12;x++){
     const aperture=Math.abs(y-y0)<=(key==='hex'?1:0)&&k===z0;
     const bypass=y0>6?y>=1&&y<=4:y>=8&&y<=11;
     let b=false;
-    if(kind==='clutter')b=rand()<.10+.025*seed;
+    if(kind==='step')b=k===0&&x>=7&&x<=7+seed;
+    else if(kind==='clutter')b=(!k||walls[index(x,y,k-1)])&&rand()<(k?.5:.10+.025*seed);
     else if(kind!=='open')b=kind==='sealed'||(!aperture&&!(kind==='fork'&&bypass));
     walls[index(x,y,k)]=+b;
   }
   return {key,kind,seed,W,H,D,walls,start,goal};
+}
+// Terrain is the uninterrupted solid column rising from the floor. A
+// suspended obstacle still blocks motion but cannot act as a foundation.
+function heights({W,H,D,walls}){
+  const n=W*H;
+  return Uint16Array.from({length:n},(_,p)=>{
+    let z=0;while(z<D&&walls[p+z*n])z++;return z
+  })
+}
+// Every bottom module has a one-pitch telescoping skid. At rest at least
+// one skid is fully retracted. There is no state with spare air underneath.
+function stance(map,ground,p,body){
+  const {W,H}=map,x=p%W,y=Math.floor(p/W)%H;
+  let low=Infinity,high=0;
+  for(const [dx,dy,dz] of body)if(!dz){
+    if(x+dx<0||x+dx>=W||y+dy<0||y+dy>=H)return null;
+    const h=ground[x+dx+W*(y+dy)];
+    low=Math.min(low,h);high=Math.max(high,h)
+  }
+  return high-low<=1?{low,high}:null
+}
+// Ground the home shape after an edit or a legacy import. The solver
+// itself rejects unsupported inputs, including elevated start/goal poses.
+function settleHome(map){
+  if(map.key!=='cube')return;
+  const ground=heights(map),n=map.W*map.H;
+  for(const k of ['start','goal']){
+    const p=map[k]%n,z=stance(map,ground,p,[O,X])?.high??0;
+    map[k]=p+(z<map.D?z:0)*n
+  }
+}
+function stride(v,dz){
+  if(!dz)return v;
+  return {D:1,dz,kind:'step',speed:v.name,name:(dz>0?'Climb':'Descend')+' · '+v.name,
+    ...tariff(v.E+(dz>0?2:1),v.T+2)}
 }
 function grid(map){
   const {W,H,D,walls}=map,N=W*H*D;
@@ -143,7 +181,11 @@ function redock(g,p,from,to){
 function compile(map){
   const m=model(map.key),g=grid(map),{N}=g,{modes}=m;
   if(!m.space&&map.D!==1)throw Error('A planar robot needs one layer');
-  const poses=modes.map(a=>Uint8Array.from(g.coords,(_,p)=>+g.clear(p,a.body)));
+  const ground=m.space?heights(map):null;
+  const supports=m.space?modes.map(a=>Array.from(ground,(_,p)=>stance(map,ground,p,a.body))):null;
+  const layer=map.W*map.H;
+  const poses=modes.map((a,s)=>Uint8Array.from(g.coords,([,,z],p)=>
+    +(g.clear(p,a.body)&&(!ground||supports[s][p%layer]?.high===z))));
   const arcs=Array.from({length:N*modes.length},()=>[]);
   for(let s=0;s<modes.length;s++){
     const a=modes[s];
@@ -152,8 +194,18 @@ function compile(map){
       for(const {d,sweep} of a.shifts){
         const target=g.offset(p,d);
         if(!poses[s][target]||!g.clear(p,sweep))continue;
-        for(const v of drives)list.push({p:target,s,act:v});
+        if(m.space){
+          const src=supports[s][p%layer],dst=supports[s][target%layer];
+          const peak=Math.max(src.high,dst.high);
+          if(peak-Math.min(src.low,dst.low)>1)continue;
+          // Lift before moving over a riser, lower only after clearing it.
+          // The horizontal stroke sweeps exactly these two footprints.
+          if(!g.clear(p%layer+layer*peak,a.body)||!g.clear(target%layer+layer*peak,a.body))continue;
+        }
+        for(const v of drives)list.push({p:target,s,act:m.space?stride(v,d[2]):v});
       }
+      // Park the two fixed modules flush on the terrain before a transfer.
+      if(ground&&(ground[p%layer]!==g.coords[p][2]||ground[p%layer+1]!==g.coords[p][2]))continue;
       for(const e of a.actions){
         if(!poses[e.to][p]||!g.clear(p,e.sweep))continue;
         let act=e;
@@ -166,7 +218,7 @@ function compile(map){
       }
     }
   }
-  return {map,m,g,poses,arcs,N,valid:!!(poses[0][map.start]&&poses[0][map.goal])};
+  return {map,m,g,ground,poses,arcs,N,valid:!!(poses[0][map.start]&&poses[0][map.goal])};
 }
 // Projection bound for arbitrary mode footprints. For each starting mode,
 // sort the price of visiting any one mode on the way home. A real suffix
@@ -215,4 +267,4 @@ function solve(task,budget,{fixed=false,zero=false,limit=Infinity}={}){
   for(const k of ['E','T','J','D'])result[k]=result.plan.reduce((x,a)=>x+a.act[k],0);
   return result;
 }
-module.exports={model,world,compile,solve,names,grid};
+module.exports={model,world,compile,solve,names,grid,heights,settleHome};

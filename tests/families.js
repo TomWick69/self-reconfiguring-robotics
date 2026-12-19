@@ -24,6 +24,37 @@ assert(!H.arcs[a].some(e=>e.p===a+1));
 const cube=setup('cube');wall(cube,-1,0,1);
 const C=F.compile(cube);assert(C.poses[0][cube.start]&&C.poses[5][cube.start]);
 assert(!changes(C).some(e=>e.s===5));
+// Unsupported start, goal and free vertical translation are all illegal.
+const plane=cube.W*cube.H;
+for(const k of ['start','goal']){
+  const m=setup('cube');m[k]+=plane;assert(!F.solve(F.compile(m),40).ok)
+}
+assert(!C.poses[0][cube.start+plane]);
+assert(!C.arcs[cube.start].some(e=>e.p===cube.start+plane));
+// A correctly priced ascent and descent are both mandatory, even at
+// maximum battery. The rear skid must clear the ledge before lowering.
+for(let seed=0;seed<6;seed++){
+  const task=F.compile(F.world('cube','step',seed)),r=F.solve(task,40);
+  assert(r.ok);A.replay(task,r,40);
+  assert.deepEqual(r.plan.filter(x=>x.act.dz).map(x=>x.act.dz),[1,-1]);
+  for(const {p} of r.plan){
+    const [x,,z]=task.g.coords[p];assert.equal(z,+(x<=7+seed&&x+1>=7))
+  }
+  assert(!F.solve(task,14).ok);assert(F.solve(task,15).ok);
+}
+// A two-cell cliff cannot be mounted. A low ceiling over the source
+// blocks the lift even when a raised target and the source both fit.
+const cliff=F.world('cube','step');
+for(let y=0;y<cliff.H;y++)cliff.walls[8+y*cliff.W+plane]=1;
+assert(!F.solve(F.compile(cliff),1000).ok);
+const roof=setup('cube');wall(roof,2,0);wall(roof,0,0,2);
+const R=F.compile(roof),raised=roof.start+1+plane;
+assert(R.poses[0][roof.start]&&R.poses[0][raised]);
+assert(!R.arcs[roof.start].some(e=>e.p===raised));
+assert(!R.arcs[raised].some(e=>e.p===roof.start));
+// A floating shelf cannot serve as a foundation.
+const shelf=setup('cube');wall(shelf,0,0,1);wall(shelf,1,0,1);
+assert(!F.compile(shelf).poses[0][shelf.start+2*plane]);
 // A parked module must use a longer free-space path around the blocker.
 const dock=setup('dock');assert.equal(changes(F.compile(dock))[0].act.E,5);
 wall(dock,2,1);assert.equal(changes(F.compile(dock))[0].act.E,7);
@@ -65,4 +96,4 @@ for(let seed=1;seed<=60;seed++){
     assert.equal(r.reason==='solved'?r.plan.reduce((s,v)=>s+v.act.J,0):Infinity,exact);
   }
 }
-console.log('Five motion regressions and 240 general graph/budget comparisons passed.');
+console.log('Mechanism, grounding, climb, descent and 240 graph/budget checks passed.');

@@ -25,7 +25,7 @@ We examine nine published platforms. Separately, we test 234 configurations of t
 \sub{The engineering answer}
 Reuse the energy-constrained search when the robot can be described by a finite state graph with reliable motion checks. Rebuild the movement rules whenever the connections, swept volume or driving constraints differ. In particular, a robot may have a body shape that fits through a doorway while having no feasible way to form that body nearby.
 
-\boxnote{Reading the evidence}{Pages 2--5 connect published machines to the planning assumptions. Pages 6--8 give the algorithm and the motion rules. Pages 9--12 give the tests, results and limits. Open \cmd{Robot Atlas.html} to replay the five research models offline.}
+\boxnote{Reading the evidence}{Pages 2--5 connect published machines to the planning assumptions. Pages 6--9 give the algorithm and motion rules. Page 9 explains the correction to cube travel. Pages 10--13 give the tests, results and limits. Open \cmd{Robot Atlas.html} to replay the five models offline.}
 
 \page{What transfers}
 \section{Three questions about compatibility}
@@ -44,7 +44,7 @@ hTrihex & Hexagonal pods & Replace the guide with actual hinges.\\
 Omni-Pi-tent & Docking pod & Validate alignment and permitted releases.\\
 STORM & Tracked chassis & Model the switch between track sets.\\
 SMORES-EP & Docking pod & Track face pose and individual batteries.\\
-EM-Cube & Cubic carrier & Validate support and base locomotion.\\
+EM-Cube & Sliding cubes & Validate support and base locomotion.\\
 3D M-Blocks & Voxel grid only & Model impulse, pivot and recapture.\\
 PARTS & No direct match & Add closure and load-bearing constraints.\\
 KARAKASA & No direct match & Add footing, balance and gait phase.\\
@@ -99,7 +99,7 @@ The Penn platform has two wheels, pan and tilt joints and electro-permanent conn
 \sub{EM-Cube and 3D M-Blocks \enspace / \enspace two kinds of cube}
 EM-Cube experiments include linear walking and transitions around convex and concave features \cite{em}. Romanishin et al.\ describe 3D M-Blocks that pivot using internal angular momentum and magnetic attachment \cite{mblocks}. A drawing made of voxels could describe either system at rest.
 
-A surface slide requires the correct supporting neighbors. A momentum-driven pivot also depends on the pivot edge, angular momentum, release timing and capture at the next face. Our three-cube example checks slides and guided corners on an ideal carrier. The carrier supplies whole-body travel in three dimensions. The example offers no evidence that unassisted cubes could fly or sustain these loads under gravity.
+A surface slide requires the correct supporting neighbors. A momentum-driven pivot also depends on the pivot edge, angular momentum, release timing and capture at the next face. Our three-cube example adds hypothetical telescoping skids for ground travel. Neither cited platform is assumed to have these skids. Their load capacity and control would require separate validation.
 
 \rulegap
 \sub{PARTS \enspace / \enspace deformable triangular cells}
@@ -143,7 +143,7 @@ For every graph meeting these conditions, the shared exact label search returns 
 The standard \Astar{} principle \cite{astar} and resource-constrained path search \cite{rc} let us separate the shared label logic from the mechanism. The new models use a different geometric lower bound from Morph Lab's original height and width tests. It needs no top-left row ordering.
 
 \sub{Project the problem onto position and mode}
-Write a pose as $(p,s)$, where $p$ is an anchor and $s$ a finite shape and orientation mode. For the following estimate each edge either moves the anchor by one lattice step with constant mode, or changes the mode at a stationary anchor. A machine with combined actions can still use Proposition 1 with a zero bound.
+Write a pose as $(p,s)$ with anchor $p$ and shape or orientation mode $s$. An edge either takes one drive stride at constant mode or changes mode at a stationary anchor. The relaxed cube graph includes all four planar strides paired with each $\Delta z\in\{-1,0,1\}$. Omitting the combined strides could overprice a climb. A machine changing mode and anchor together can use Proposition 1 with a zero bound.
 
 For one metric $m\in\{J,E\}$, let $b_m$ be the least drive price. Delete obstacles from the mode graph and use lower prices for any variable-cost edge. Write $c_m(i,j)$ for the resulting directed shortest cost between modes. At current mode $s$ and home mode $g$, define
 \[
@@ -163,7 +163,7 @@ Disconnected entries have infinite distance. We build the tables separately for 
 \boxnote{Computational cost}{With $K$ modes and $N$ anchors, the mode closure takes $O(K^3)$ time. At most $K^2$ distinct threshold floods are needed per metric. Each flood visits at most $N$ anchors, with up to $K$ pose checks per anchor in this implementation. The largest new library has 18 modes. These small libraries make the preprocessing practical.}
 
 \sub{How much work did the bound save?}
-On the 100 model--layout pairs at budget 40, a zero-bound run expanded 651,567 labels. The new estimate reduced the total to 56,995, a 91.3\% reduction with identical answers. Totals fell in each of the five families. The cube model accounted for 341,999 avoided expansions. These figures exclude constructing the graphs and bound tables. They do not establish a wall-clock speedup.
+On the 100 model--layout pairs at budget 40, a zero-bound run expanded 383,648 labels. The estimate reduced the total to 56,492, an 85.3\% reduction with identical answers. Totals fell in each family. The cube model accounted for 74,583 avoided expansions. These figures exclude graph and bound construction. They do not establish a wall-clock speedup.
 
 \page{Motion witnesses}
 \section{How the five models move}
@@ -179,7 +179,27 @@ On the 100 model--layout pairs at budget 40, a zero-bound run expanded 651,567 l
 \sub{Hexagons and cubes}
 \textbf{Hexagonal pods.} A central unit has one fixed and one orbiting neighbor. On a unit pitch, the latter moves radially out to 1.30 pitches, through a $60^\circ$ arc, then back. Triangle, curve and bar have six headings each. An orbit or yaw reserves the radius-two hex neighborhood. A straight hex translation checks the two flanking cells per tile as well as the endpoints.
 
-\textbf{Cubic carrier.} Two fixed cubes support a third at one of six positions on a prescribed surface cycle. Slides use two faces. A corner move retains an ideal edge tether and checks the outer voxel. A carrier allows six axial translations. Each move is serial. No unmodeled lift, gravity or magnetic impact is inferred.
+\textbf{Sliding cubes.} Two fixed cubes guide a third through six positions. Slides use two faces. A corner move retains an ideal edge tether and checks the outer voxel. The two fixed units must sit flush on the terrain before a transfer. Travel and transfer are serial.
+
+\page{Terrain support}
+\section{Why the cubes must come down}
+The earlier model allowed a carrier to move freely in six axial directions. A collision-free body could therefore cross a wall and remain suspended. Connected modules can still lack a load path to the ground. We replace free vertical travel with a support constraint on every pose and a motion witness for every stride.
+
+\fig{1}{support-steps}{\textbf{Figure 8.} Side view of the raised crossing. Orange marks a telescoping skid. At the lip one module still rests on the obstacle. After the rear clears it, the skids retract and the base returns to the floor.}
+
+\sub{Height follows the terrain}
+Let $h(c)$ be the number of consecutive solid voxels starting at the floor in horizontal column $c$. A suspended shelf can obstruct motion but cannot act as a foundation in this model. Let $P$ contain the columns of all bottom modules in the current pose, including a third cube when carried alongside the base. Require an unoccupied body and
+\[
+  z=\max_{c\in P} h(c),\qquad 0\le z-h(c)\le 1\quad(c\in P).
+\]
+The difference is the extension of a one-pitch skid. At least one bottom cube rests directly on the terrain. A flat floor thus admits only $z=0$. The vertical coordinate of an upper cube is still $z+1$.
+
+\sub{Lift, traverse and lower}
+A stride moves one cell horizontally without changing mode. For the destination footprint $P'$ compute $z'$ by the same rule. Set $H=\max(z,z')$. Reject the stride if $H-\min_{P\cup P'}h>1$. Check both body footprints at height $H$ as well as both resting poses. Along a unit axis translation these endpoint voxels cover the swept volume of the aligned body. This catches, for example, a ceiling above a legal departure pose that blocks the lift.
+
+An uphill stride extends the supports before translating. A downhill stride translates before lowering. Independent sliding pads follow the terrain under each overlapping part of a bottom face. Their reach is bounded by the union test. The lower endpoint is mandatory, so the planner cannot buy a cheaper route by skipping descent. A climb adds two energy and two time ticks. A descent adds one energy and two time ticks.
+
+\boxnote{Scope and falsification}{These ideal supports model geometric contact. They assume sufficient actuation and omit tipping, friction and impact dynamics. On six full-width barriers one to six cells long, the test robot climbed once and descended once. All six required at least 15 energy ticks. A two-cell cliff without an intermediate step was impassable.}
 
 \page{Original platform matrix}
 \section{Checking the original square planner}
@@ -213,9 +233,9 @@ All 234 configurations could use the bypass. None crossed the sealed wall. The s
 \page{Experimental design}
 \section{How we tested the new mechanisms}
 \sub{One protocol, five motion graphs}
-All anchors start at $(3,6)$ and finish at $(15,6)$ in the initial mode, including the initial heading. Planar grids contain $19\times13$ cells. The cube grid adds five layers and starts and ends on layer two. Hex coordinates are axial. Four square directions, six axial neighbors or six voxel directions define adjacency. The tracked model further restricts the drive direction.
+All anchors start at $(3,6)$ and finish at $(15,6)$ in the initial mode and heading. Grids contain $19\times13$ cells. The cube grid has five layers with both endpoints on the floor. Cube strides follow terrain height. Other grids use four square or six axial neighbors, with heading restrictions for tracks.
 
-For each mechanism we use one empty and one sealed map, six slot offsets, six corresponding bypass layouts and six clutter seeds. This yields 20 layouts per model. The obstacle strip spans columns 6--12. Slot centers use rows $6,5,7,4,8,3$. The aperture is one cell high, except for the hex model's three rows of clearance. A cubic slot occupies one layer, cycling through layers 1--3. Clutter uses independent pseudorandom wall draws in the strip with rates from 0.10 to 0.225. The task families are comparable, but the worlds and physical scales are not identical.
+Each model has 20 layouts. One is empty and one sealed. Six slot offsets, six bypass layouts and six clutter seeds use columns 6--12. Slots occupy one row (three for hexagons) centered on $6,5,7,4,8,3$. Cube slots alternate between layers 1 and 0. Clutter starts with floor occupancy rates from 0.10 to 0.225. Each occupied cube column extends another layer with probability 0.5 until it stops or fills the grid. The revised cube layouts replace the suspended-carrier tests. The six additional barrier checks are outside the benchmark.
 
 \sub{Costs and comparison policy}
 We test every integer budget $B=0,\ldots,40$ with $J=E+2T$. The two drive speeds create a real score--energy tradeoff. Values are illustrative ticks. Scores should be compared within a model on a fixed map.
@@ -230,7 +250,8 @@ Fold both pods &4&8&Tracked chassis\\
 Yaw one heading &2&2&Tracks or hexagons\\
 Orbit one increment &2&3&Hexagons\\
 Redock after $\ell$ steps &$\ell+2$&$\ell+2$&Independent pod\\
-Slide / round edge &1 / 2&2 / 3&Cubes\\\bottomrule
+Slide / round edge &1 / 2&2 / 3&Cubes\\
+Climb / descent surcharge &$+2$ / $+1$&$+2$ / $+2$&Cubes\\\bottomrule
 \end{tabular*}
 \end{center}
 \captext{\textbf{Table 3.} In the docking relaxation, $\ell$ is at least three by Manhattan distance. During planning the actual shortest free path is charged. At budget 40 a locked comparator forbids internal changes while retaining steering and both drive speeds.}
@@ -240,7 +261,7 @@ For every graph we set $C[0,s]=0$ and other entries to infinity. In increasing e
 
 \page{Results}
 \section{Completion, cost and the effect of the budget}
-Across 4,100 model--layout--budget combinations, the reference and planner agreed on 1,947 solved optimum scores and 2,153 infeasibility decisions. No run reached a search limit. The budget levels on one graph are related measurements. They are not independent maps.
+Across 4,100 model--layout--budget combinations, the reference and planner agreed on 1,950 solved optimum scores and 2,150 infeasibility decisions. No run reached a search limit. The budget levels on one graph are related measurements. They are not independent maps.
 \begin{center}\small\sffamily
 \begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrrr@{}}
 \toprule
@@ -249,16 +270,16 @@ Four hinged squares &415&13&19&6&0\\
 Tracked chassis &261&9&19&12&1\\
 Hexagonal pods &411&15&18&8&5\\
 Mobile docking pod &403&13&19&7&1\\
-Cubic carrier &457&13&19&8&2\\\midrule
-Total &1,947&63&94&41&9\\\bottomrule
+Sliding cubes &460&13&19&6&0\\\midrule
+Total &1,950&63&94&39&7\\\bottomrule
 \end{tabular*}
 \end{center}
 \captext{\textbf{Table 4.} The first column after the name covers all budgets. The last four cover budget 40 only, with 20 layouts per row. Reshaped counts adaptive solutions that changed internal shape. Lower score counts strict improvements among missions both methods completed.}
 
-\fig{.96}{family-results}{\textbf{Figure 8.} Left, locked (gray) and adaptive (green) completions at budget 40. Right, the hexagonal robot's best score versus battery allowance on the central slot. Lower is better. Empty space below budget 18 means infeasible.}
+\fig{.96}{family-results}{\textbf{Figure 9.} Left, locked (gray) and adaptive (green) completions at budget 40. Right, the hexagonal robot's best score versus battery allowance on the central slot. Lower is better. Empty space below budget 18 means infeasible.}
 
 \sub{What changed in the 31 additional completions?}
-The internal shape change unlocked 24 slot crossings and seven clutter tasks. All five sealed cases were correctly rejected. One hexagonal clutter case also failed at budget 40. Among the 63 shared completions the score improved in nine and tied in 54. A cheaper adaptive optimum can never be ruled out by a successful rigid-body plan. Conversely, because adaptive search includes the locked edges, it cannot have a worse optimum on the same fully known graph.
+The internal shape change unlocked 24 slot crossings and seven clutter tasks. All five sealed cases were correctly rejected. One hexagonal clutter case also failed at budget 40. Among the 63 shared completions the score improved in seven and tied in 56. Because adaptive search includes the locked edges, it cannot have a worse optimum on the same fully known graph.
 
 \boxnote{Replay the switch}{Choose Three hexagonal pods, Narrow slot, seed 0 in the atlas. At 18 units, 18 cruise moves retain the triangle, so $J=18+2(54)=126$. At 20 units, four orbit steps reshape and restore the body. Twelve cruise moves complete the crossing, giving $J=20+2(48)=116$. Two more energy ticks buy a shorter route.}
 
@@ -282,7 +303,7 @@ Is the world static? & A gate closes during a transfer. & Model time and safe in
 \captext{\textbf{Table 5.} Decisions that have to be made for each device. Per-module batteries, load-bearing stability and interruption during a primitive are outside the present implementation.}
 
 \sub{Additional checks and limitations}
-A separate reverse relaxation checked 328,214 finite state--metric estimates against exact unrestricted distances without finding an overestimate. The shared search also matched Bellman--Ford on 240 small graph--budget pairs with directed arcs, zero-price cycles and simultaneous position and mode changes. These checks establish consistency with the discrete graph. An incorrect action catalogue could still mislead both solvers.
+A separate reverse relaxation checked 198,256 finite state--metric estimates against exact unrestricted distances without finding an overestimate. The shared search also matched Bellman--Ford on 240 small graph--budget pairs with directed arcs, zero-price cycles and simultaneous position and mode changes. These checks establish consistency with the discrete graph. An incorrect action catalogue could still mislead both solvers.
 
 The map study is deterministic and deliberately includes bottlenecks. It does not estimate real-world reliability. None of the illustrative costs was fitted to the photographed machines. Experiments with uncertain perception, real actuator limits, dynamic instability or stochastic docking failures would need new state variables and physical measurements.
 
@@ -311,6 +332,6 @@ From the project folder run \cmd{node tests/families.js} to test the motion rule
 \bibitem{astar} P. E. Hart, N. J. Nilsson and B. Raphael. A formal basis for the heuristic determination of minimum cost paths. \emph{IEEE Transactions on Systems Science and Cybernetics} 4, 100--107 (1968). \doi{10.1109/TSSC.1968.300136}.
 \bibitem{rc} S. Ahmadi, G. Tack, D. D. Harabor and P. Kilby. A fast exact algorithm for the resource constrained shortest path problem. \emph{AAAI} 35, 12217--12224 (2021). \doi{10.1609/aaai.v35i14.17450}.
 \end{thebibliography}
-\captext{Figures 2--6 are credited to the original authors in their captions and used under \lic. Figures 1, 7 and 8 are generated from the geometry and results of this study. No affiliation or endorsement is implied.}
+\captext{Figures 2--6 are credited to the original authors in their captions and used under \lic. Figures 1, 7, 8 and 9 are generated from the geometry and results of this study. No affiliation or endorsement is implied.}
 \endgroup
 \end{document}

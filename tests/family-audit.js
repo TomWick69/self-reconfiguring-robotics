@@ -61,10 +61,23 @@ function replay(task,result,budget){
     for(const i of reach)body.forEach((v,j)=>{if(neighbors(minus(v,body[i])))reach.add(j)});
     assert.equal(reach.size,body.length);
   }
+  // Derive terrain independently from the occupancy array, including
+  // overhangs. Never use the planner's cached stance or height values.
+  function foundation([x,y]){
+    let h=0;for(;h<D&&walls[x+W*(y+h*H)]===1;h++);
+    return h
+  }
+  function contacts(p,body){
+    const pads=body.filter(v=>!v[2]).map(v=>foundation(plus(p,v)));
+    assert.equal(Math.max(...pads),pos(p)[2]);
+    assert(Math.min(...pads)>=pos(p)[2]-1);
+    return pads
+  }
   function pose(p,s){
     const body=m.modes[s].body;
     assert.equal(new Set(body.map(String)).size,body.length);
     for(const v of body)clear(plus(p,v));connected(body);
+    if(m.space)contacts(p,body)
   }
   let p=map.start,s=0,e=0,t=0,d=0;
   pose(p,s);
@@ -73,13 +86,26 @@ function replay(task,result,budget){
     pose(next.p,next.s);
     let price;
     if(a.D){
-      const diff=minus(pos(next.p),pos(p));assert(s===next.s&&neighbors(diff));
+      const diff=minus(pos(next.p),pos(p));assert(s===next.s);
+      if(m.space){
+        assert.equal(Math.abs(diff[0])+Math.abs(diff[1]),1);
+        assert(Math.abs(diff[2])<=1);
+        assert.equal(a.dz||0,diff[2]);
+        const peak=Math.max(pos(p)[2],pos(next.p)[2]);
+        for(const anchor of [p,next.p]){
+          assert(contacts(anchor,u.body).every(h=>peak-h<=1));
+          for(const q of u.body){
+            const [x,y]=plus(anchor,q);clear([x,y,peak+q[2]])
+          }
+        }
+      }else assert(neighbors(diff));
       if(m.key==='track')assert(diff[(s>>1)%2]!==0);
       if(m.axial)for(const off of u.body)for(let x=-1;x<=1;x++)for(let y=-1;y<=1;y++){
         const w=[x,y,0];if(neighbors(w)&&neighbors(minus(w,diff)))
           clear(plus(p,w.map((c,i)=>c+off[i])));
       }
-      d++;price=a.name==='sprint'?[3,1]:[1,3];
+      d++;price=(a.speed||a.name)==='sprint'?[3,1]:[1,3];
+      if(diff[2]){price[0]+=diff[2]>0?2:1;price[1]+=2}
     }else{
       assert.equal(p,next.p);
       assert(u.actions.some(z=>z.to===next.s&&a.name===z.name));
@@ -99,6 +125,7 @@ function replay(task,result,budget){
         price=[a.path.length+1,a.path.length+1];
       }else if(m.key==='cube'){
         const from=u.body[2],to=v.body[2],core=u.body.slice(0,2);
+        assert(core.every(q=>foundation(plus(p,q))===pos(p)[2]));
         connected(core);
         if(norm(minus(from,to))===1){assert(!a.sweep.length);price=[1,2]}
         else{

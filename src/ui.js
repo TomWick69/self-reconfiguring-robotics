@@ -7,6 +7,8 @@ const icons={chart:'M3 19h18M5 16V8M12 16V3M19 16v-5',reset:'M3 4v6h6M3 10a9 9 0
   back:'M20 5L9 12l11 7zM5 5v14',dice:'M3 3h18v18H3zM7 7h1m4 5h1m4 5h1',cube:'M12 2 3 7v10l9 5 9-5V7zM3 7l9 5 9-5m-9 5v10M7.5 4.5l9 5',stack:'M2 7l10-5 10 5-10 5zM2 12l10 5 10-5M2 17l10 5 10-5',
   settings:'M3 6h3m4 0h11M3 12h10m4 0h4M3 18h5m4 0h9M6 4h4v4H6zM13 10h4v4h-4zM8 16h4v4H8z',pulse:'M2 12h5l3-9 4 18 3-9h5',log:'M4 5h1M4 12h1M4 19h1M9 5h11M9 12h11M9 19h11',
   import:'M4 14v6h16v-6M12 3v12m-5-5 5 5 5-5',export:'M4 14v6h16v-6M12 15V3m-5 5 5-5 5 5',
+  moon:'M20.8 14A9 9 0 0 1 10 3.2 9 9 0 1 0 20.8 14Z',
+  sun:'M17 12a5 5 0 1 1-10 0 5 5 0 1 1 10 0M12 1v2M12 21v2M1 12h2M21 12h2M4 4l1.5 1.5M18.5 18.5 20 20M20 4l-1.5 1.5M5.5 18.5 4 20',
   help:'M22 12A10 10 0 1 1 2 12a10 10 0 1 1 20 0M9 9a3 3 0 1 1 4.4 2.7c-1 .5-1.4 1-1.4 2.3m0 3h.01',
   expand:'M3 9V3h6m6 0h6v6m0 6v6h-6m-6 0H3v-6',shrink:'M3 9h6V3m6 0v6h6m0 6h-6v6m-6 0v-6H3',
   focus:'M4 12a8 8 0 1 0 16 0 8 8 0 1 0-16 0M12 1v5m0 12v5M1 12h5m12 0h5M10 12a2 2 0 1 0 4 0 2 2 0 1 0-4 0',
@@ -20,6 +22,25 @@ function icon(k){return '<svg viewBox="0 0 24 24" height="17" width="17" fill="'
 document.querySelectorAll('[data-icon]').forEach(e=>e.outerHTML=icon(e.dataset.icon));
 
 let mode='view';
+const isDark=()=>document.documentElement.dataset.theme==='dark';
+function themeButton(){
+  $('theme').innerHTML=icon(isDark()?'sun':'moon');
+  $('theme').setAttribute('aria-pressed',String(isDark()));
+  $('theme').title='Switch to '+(isDark()?'light':'dark')+' mode';
+  if(location.protocol==='file:'&&(isDark()||location.hash||$('theme').dataset.changed)){
+    for(const a of document.querySelectorAll('nav a'))a.hash=document.documentElement.dataset.theme
+  }
+}
+themeButton();
+$('theme').onclick=()=>{
+  const theme=isDark()?'light':'dark';
+  document.documentElement.dataset.theme=theme;
+  try{localStorage.setItem('morph-theme',theme)}catch{}
+  if(location.hash==='#light'||location.hash==='#dark')history.replaceState(null,'','#'+theme);
+  $('theme').dataset.changed=1;themeButton();stage.recolor();
+  if(atlasPage)redraw();
+  else {draw();describe()}
+};
 const atlasPage=document.body.classList.contains('atlas');
 const progressBar=$(atlasPage?'step':'timeline');
 const controls='<p><b>Explore.</b> Drag to orbit. Right-drag or Shift-drag to pan. Scroll or pinch to zoom. Drag the robot preview to turn it. Click a module to inspect and follow it.</p>'+
