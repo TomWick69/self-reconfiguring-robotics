@@ -1,0 +1,1073 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Robot atlas · Morph Lab</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f2f5f3;color:#16313c;font:15px/1.46 "Segoe UI",Arial,sans-serif}
+header,main{max-width:1250px;width:94%;margin:auto}header,.bar,.play,.legend,.price{display:flex;align-items:center;gap:14px}
+header{padding:20px 0;border-bottom:1px solid #cddbd7;margin-bottom:23px}header strong{font-size:22px;letter-spacing:-.8px}
+small,.micro{font:600 12px Consolas,monospace;letter-spacing:1px;text-transform:uppercase;color:#08715c}
+h1,h2,p{margin:0}h1{font-size:29px;letter-spacing:-.8px}h2{font-size:17px}
+p{font-size:14px;color:#4b646e;margin:8px 0}label{display:block;font-size:13px;font-weight:600}
+select,button,input{font:inherit;color:inherit;accent-color:#00755c;cursor:pointer;min-width:0}
+select,button{background:white;border:1px solid #cddbd7;font-weight:600;border-radius:7px;padding:9px 10px}
+button:hover{background:#eef7f2}button:disabled{opacity:.4}select{display:block;margin-top:5px;width:100%}
+header span{color:#627681;border-left:1px solid #cddbd7;padding-left:14px}.spacer{flex:1}
+.layout{display:grid;grid-template-columns: minmax(0,1fr) 308px;gap:22px;align-items:start}
+.card{padding:18px 20px;background:white;border-radius:13px;border:1px solid #d5e1de;margin-bottom:14px}
+.world{border-radius:13px;overflow:hidden;background:#0f2632;color:#e3edf2;margin-top:14px}
+svg{width:100%;display:block}#grid{max-height:54vh;min-height:270px}
+.legend{padding:13px 18px;gap:18px;flex-wrap:wrap;font-size:12px;color:#c6dce4}
+.play{background:white;color:#16313c;padding:13px;gap:7px}
+#step{flex:1;min-width:50px}#play{color:white;background:#00755c;width:78px}output{font:13px Consolas,monospace}
+.controls{display:grid;grid-template-columns:1fr 70px;gap:10px;margin:14px 0}#budget{width:100%}
+.price{gap:0;border-bottom:1px solid #d5e1de;padding:12px 0;justify-content:space-between}
+.price b{font-size:22px;font-variant-numeric:tabular-nums}.price label{color:#506774}
+#info{margin-top:12px}.action{margin:16px 0 12px;min-height:60px}
+#state{font-weight:600;font-size:16px}#why{margin:4px 0;font-size:14px}.warn{color:#9d3e11}
+#locked{margin:13px 5px 0 0}#shape{height:112px;margin:5px auto}a{color:#00755c}
+footer{padding:8px 0 30px;color:#536774;font-size:13px}.micro{display:block;margin-bottom:4px}
+#cost{font-size:13px}#layer{width:125px;margin:0;font-size:13px}#layer[hidden]{display:none}
+@media(max-width:800px){.layout{grid-template-columns:1fr}aside{grid-row:1;display:grid;grid-template-columns:1fr 1fr;gap:10px}.card{padding:13px;margin-bottom:0}header{margin-bottom:10px}#grid{min-height:0}.legend{gap:10px}.play{padding:9px}h1{font-size:24px}}
+@media(max-width:550px){aside{display:block}aside .card{margin-bottom:8px}.play button{padding:7px}header span,#shape{display:none}header{padding:10px 0}.layout{gap:6px}#model{margin-bottom:4px}.legend{font-size:11px}.price b{font-size:18px}#play{width:auto}.bar{flex-wrap:wrap}}
+</style>
+<header><strong>Morph Lab</strong><span>Robot atlas</span><div class="spacer"></div><small>Study companion</small></header>
+<main><div class="layout"><section>
+<div class="bar"><h1 id="title"></h1><div class="spacer"></div><select id="layer" aria-label="Layer" hidden><option value="">Follow body</option></select></div>
+<div class="world">
+<svg id="grid" role="img" aria-label="Robot, route and obstacles"></svg>
+<div class="legend"><span style="color:#67ebc3">■ Robot</span><span style="color:#ffcb6e">□ Goal</span><span>··· Anchor path</span><span style="color:#ffa272">■ Next sweep</span><div class="spacer"></div><span id="plane"></span></div>
+<div class="play"><button id="prev" aria-label="Previous action">←</button><button id="play">Play</button><button id="next" aria-label="Next action">→</button>
+<input id="step" type="range" min="0" max="0" value="0" aria-label="Action index"><output id="position"></output></div>
+</div>
+<div class="action" aria-live="polite"><div id="state"></div><p id="why"></p></div>
+<div class="card"><h2>What the model permits</h2><p id="rule"></p>
+<p>Frames show stable poses. Orange cells mark the next reserved area or the docking path. Intermediate positions are checked by the model. The drawing omits continuous hardware dynamics.</p></div>
+</section>
+<aside>
+<div class="card"><label>Mechanism<select id="model"></select></label>
+<div class="controls"><label>Map<select id="scenario"><option value="slot">Narrow slot</option><option value="fork">Bypass</option><option value="clutter">Clutter</option><option value="open">Open floor</option><option value="sealed">Sealed</option></select></label>
+<label>Seed<select id="seed"></select></label></div>
+<div class="bar"><label for="budget">Energy allowance</label><div class="spacer"></div><output id="cap">40</output></div>
+<input id="budget" type="range" min="0" max="40" value="40">
+<label><input type="checkbox" id="locked"> Lock internal shape</label>
+<p>Turns remain available on robots that can steer. Try the hexagonal pods at budgets 18 and 20.</p>
+</div>
+<div class="card"><div class="micro">Current pose</div><svg id="shape" role="img" aria-label="Current form"></svg>
+<div id="form"></div><div class="price" id="stats"></div>
+<p id="cost">Score = energy + 2 × time. Both quantities use illustrative units.</p>
+<p id="info"></p><button id="export">Export mission</button></div></aside></div>
+<footer>These five models use the same battery-constrained search as Morph Lab. They represent mechanisms, without claiming performance on particular hardware. See the companion paper for the tests and assumptions.</footer></main>
+<script>/* Horizontal, ground-supported stop-to-stop model. SI units internally.
+ * The optimizer uses integer hundredths of joules and seconds per action. */
+(function(root){
+'use strict';
+const machines={
+  rover:{mass:0.30,force:0.65,speed:0.40},
+  cargo:{mass:0.70,force:1.00,speed:0.23},
+  latch:{mass:0.25,force:0.70,speed:0.48}
+};
+const ranges={
+  mass:[0.01,10],pitch:[0.01,1],force:[0.01,100],speed:[0.01,5],
+  grip:[0,1.5],rolling:[0,0.4],accel:[0.01,10],efficiency:[0.05,1],idle:[0,5]
+};
+function parameters(profile,changes={}){
+  if(!Object.hasOwn(machines,profile)||!changes||typeof changes!=='object'||Array.isArray(changes))
+    throw Error('Invalid physics parameters.');
+  const p={...machines[profile],pitch:0.1,grip:0.5,rolling:0.025,accel:1.75,efficiency:0.72,idle:0.08,...changes};
+  for(const key of Object.keys(p)){
+    if(!Object.hasOwn(ranges,key))throw Error('Unknown physics parameter '+key);
+    const [low,high]=ranges[key];
+    if(!Number.isFinite(p[key])||p[key]<low||p[key]>high)
+      throw Error(key+' must be in the range '+low+' to '+high+'.');
+  }
+  return p;
+}
+function stroke(p,moving,powered){
+  const mass=p.mass*moving,weight=mass*9.81;
+  const motor=p.force*powered,traction=9.81*p.mass*powered*p.grip;
+  const resistance=weight*p.rolling,available=Math.min(motor,traction);
+  const acceleration=Math.min(p.accel,(available-resistance)/mass);
+  const info={mass,available,resistance,motor,traction,acceleration};
+  // Numerical guard for a vanishing drive margin at static equilibrium.
+  if(acceleration<=1e-8)return {...info,blocked:true,acceleration:0};
+  const peak=Math.min(p.speed,Math.sqrt(p.pitch*acceleration));
+  const ramp=peak/acceleration,cruise=Math.max(0,p.pitch/peak-ramp);
+  const brakingDistance=0.5*peak*ramp,kinetic=0.5*mass*peak*peak;
+  // Positive motor work only. During gentle deceleration the drive may
+  // still have to overcome part of rolling resistance. No regeneration.
+  const work=kinetic+resistance*(p.pitch-brakingDistance)+
+    Math.max(0,resistance*brakingDistance-kinetic);
+  return {...info,blocked:false,peak,ramp,cruise,duration:2*ramp+cruise,
+    work,batteryWork:work/p.efficiency,pitch:p.pitch};
+}
+function model(o,failed){
+  const p=parameters(o.profile,o.physics);
+  return {p,idle:p.idle*o.n,drive:stroke(p,o.n,o.n-Number(failed)),single:stroke(p,1,1)};
+}
+function action(model,profile,edge){
+  const motion=edge?model.single:model.drive;
+  if(motion.blocked)return null;
+  const steps=edge?edge.steps:1;
+  const contacts=edge?edge.attach+edge.detach:0;
+  const latch=edge?(edge.attach*profile.attach+edge.detach*profile.detach)/100:0;
+  const T=Math.ceil(100*steps*motion.duration)+15*contacts;
+  const propulsion=motion.batteryWork*steps,idle=T/100*model.idle;
+  const E=Math.ceil(100*(propulsion+idle+latch));
+  return {E,T,motion,propulsion,idle,latch};
+}
+// Distance fraction of a single cell as a function of elapsed SI time.
+function position(s,t){
+  if(t<=0)return 0;
+  if(t>=s.duration)return 1;
+  if(t<s.ramp)return 0.5*s.acceleration*t*t/s.pitch;
+  if(t<s.ramp+s.cruise)return s.peak*(t-0.5*s.ramp)/s.pitch;
+  return 1-0.5*s.acceleration*(s.duration-t)**2/s.pitch;
+}
+// Elapsed action fraction -> path fraction. Stop at each change of
+// direction, release before each primitive and re-latch after it.
+function progress(a,f){
+  if(!a?.motion)return f;
+  if(f<=0||f>=1)return f<=0?0:1;
+  let t=f*a.T/100;
+  if(a.D)return position(a.motion,t);
+  let i=0;
+  for(const step of a.trace){
+    t-=0.15*step.detach;
+    for(let count=step.via===null?1:2;count>0;count--){
+      if(t<=a.motion.duration)return (i+position(a.motion,t))/a.steps;
+      i++;t-=a.motion.duration;
+    }
+    t-=0.15*step.attach;
+  }
+  return 1;
+}
+const api={parameters,model,action,stroke,position,progress};
+if(typeof module!=='undefined'&&module.exports)module.exports=api;else root.Dynamics=api;
+})(globalThis);
+
+/* Lattice Lab | deterministic browser + Node planning kernel. No dependencies. */
+(function (root) {
+'use strict';
+const dynamics=typeof module!=='undefined'&&module.exports?require('./dynamics'):root.Dynamics;
+const S=64, dirs=[1,S,-1,-S], xy=p=>[p-S*Math.floor((p+24)/S),Math.floor((p+24)/S)];
+const key=(x,y)=>x+S*y;
+class Queue {
+  constructor(less=(a,b)=>a.f<b.f){this.v=[]; this.less=less}
+  push(a) {
+    let i=this.v.length; this.v.push(a);
+    while(i>0){const j=(i-1)>>1;if(!this.less(a,this.v[j])) break;
+      this.v[i]=this.v[j];i=j}
+    this.v[i]=a;
+  }
+  pop(){
+    const v=this.v,b=v[0],e=v.pop();
+    if(v.length){let i=0,j=1;while(j<v.length){
+      if(j+1<v.length && this.less(v[j+1],v[j])) j++;
+      if(!this.less(v[j],e)) break;
+      v[i]=v[j]; i=j;j=2*i+1;
+    }v[i]=e}
+    return b;
+  }
+}
+const profiles={
+ rover:{name:'Omni rover',drive:7,step:12,attach:8,detach:6,time:100},
+ cargo:{name:'Cargo crawler',drive:12,step:8,attach:5,detach:5,time:155},
+ latch:{name:'Magnetic train',drive:4,step:19,attach:25,detach:18,time:80}
+};
+const defaults={n:12,profile:'rover',policy:'joint',vision:0,battery:200,weights:[1,4,2,1],
+  failure:0,shutter:0,initial:'compact',library:'full',limit:350000,physics:null};
+function connected(a){
+  if(!a.length)return false;
+  const rem=new Set(a),q=[a[0]];rem.delete(a[0]);
+  for(const p of q)for(const d of dirs)if(rem.delete(p+d))q.push(p+d);
+  return rem.size===0;
+}
+function* partitions(n,cap=n,prefix=[]){
+  if(!n){yield prefix;return}
+  for(let a=Math.min(cap,n);a;a--)yield* partitions(n-a,a,prefix.concat(a))
+}
+function pack(n,w=Math.ceil(Math.sqrt(n))){
+  const a=[];while(n>0){a.push(Math.min(w,n));n-=w}return a
+}
+function transpose(rows){
+  return Array.from({length:rows[0]},(_,x)=>rows.filter(w=>w>x).length);
+}
+function shape(rows,id=0){
+  const cells=rows.flatMap((w,y)=>Array.from({length:w},(_,x)=>key(x,y)));
+  return {id,rows,cells,w:rows[0],h:rows.length,
+    fragile:+cells.some(p=>!connected(cells.filter(c=>c!==p))),
+    square:rows.filter((w,i)=>w>=i+1).length,edges:[]};
+}
+// A module moves along an exposed pair of faces, or around a convex corner.
+// At a corner the path visits the empty outer cell. Its inner corner touches
+// the stationary support. Parent arcs retain this cell for validation/playback.
+function perimeter(core,start,end){
+  const c=new Set(core),q=new Queue(),seen=new Map();
+  q.push({p:start,f:0,prev:null});seen.set(start,0);
+  while(q.v.length){
+    const top=q.pop(),p=top.p;
+    if(top.f!==seen.get(p))continue;
+    if(p===end){
+      const trace=[];
+      for(let a=top;a.prev;a=a.prev)trace.push({from:a.prev.p,to:a.p,via:a.via,support:a.support});
+      return trace.reverse();
+    }
+    for(const d of dirs){
+      const support=p+d;if(!c.has(support))continue;
+      for(const t of (Math.abs(d)===1?[S,-S]:[1,-1])){
+        if(c.has(p+t))continue;
+        const slide=c.has(support+t),to=slide?p+t:support+t;
+        const f=top.f+(slide?1:2);
+        if((seen.get(to)??Infinity)<=f)continue;
+        seen.set(to,f);q.push({f,p:to,via:slide?null:p+t,support,prev:top});
+      }
+    }
+  }
+  return null;
+}
+function arc(a,b,core,trace){
+  const c=new Set(core),sweep=new Set();
+  let attach=0,detach=0,turns=0;
+  for(const step of trace){
+    const {from,to,via}=step;
+    if(via!==null){turns++;sweep.add(via)}
+    sweep.add(to);
+    const before=dirs.map(d=>from+d).filter(x=>c.has(x));
+    const after=dirs.map(d=>to+d).filter(x=>c.has(x));
+    // Retain the common corner tether. Sliding transfers all contacts.
+    step.attach=after.filter(x=>!before.includes(x)).length;
+    step.detach=before.filter(x=>!after.includes(x)).length;
+    attach+=step.attach;detach+=step.detach;
+  }
+  a.edges.push({to:b.id,fromCell:trace[0].from,toCell:trace.at(-1).to,
+    sweep:[...sweep].map(xy),steps:trace.length+turns,turns,attach,detach,trace});
+}
+const catalogs=new Map();
+function catalog(n,library='full'){
+  if(!Number.isInteger(n)||n<4||n>16)throw Error('Select 4 to 16 modules.');
+  const tag=n+'/'+library;if(catalogs.has(tag))return catalogs.get(tag);
+  const rows=pack(n),all=[...partitions(n)].filter(r=>library!=='horizontal'||r.length<=rows.length);
+  const shapes=all.map(shape),idOf=r=>all.findIndex(a=>String(a)===String(r));
+  const cores=new Map();
+  for(const a of shapes)for(let y=0;y<a.h;y++){
+    if(a.rows[y]===a.rows[y+1])continue;
+    const p=key(a.rows[y]-1,y),core=a.cells.filter(v=>v!==p),tag=core.join('.');
+    if(!cores.has(tag))cores.set(tag,[]);
+    for(const [b,q] of cores.get(tag)){
+      const path=perimeter(core,p,q);if(!path)continue;
+      // The short-reach machine must fully dock after at most four cell
+      // steps. A corner uses two steps. All larger transfers are unavailable.
+      if(library==='short'&&path.reduce((n,t)=>n+(t.via===null?1:2),0)>4)continue;
+      arc(a,b,core,path);
+      arc(b,a,core,path.slice().reverse().map(t=>({from:t.to,to:t.from,via:t.via,
+        support:t.via===null?t.support+t.to-t.from:t.support})));
+    }
+    cores.get(tag).push([a,p]);
+  }
+  const lib={shapes,home:idOf(rows),line:idOf([n]),slim:idOf(pack(n,Math.ceil(n/2))),upright:idOf(transpose(rows))};
+  catalogs.set(tag,lib);return lib;
+}
+const score=(m,w)=>m.D*100*w[0]+m.E*w[1]+m.T*w[2]+m.R*100*w[3];
+function costs(lib,opt,lock){
+  const p=profiles[opt.profile],w=opt.weights;
+  const model=opt.physics?dynamics.model(opt,lock!==null):null;
+  const drive=model?dynamics.action(model,p,null):{E:opt.n*p.drive+(lock===null?0:20),T:p.time};
+  const drives=[],edges=[];
+  for(const a of lib.shapes){
+    const m={D:1,...drive,R:a.fragile};
+    drives.push(drive?{...m,J:score(m,w)}:null);
+    edges.push(a.edges.filter(t=>t.fromCell!==lock&&!model?.single.blocked).map(t=>{
+      const charge=model?dynamics.action(model,p,t):{E:t.steps*p.step+t.attach*p.attach+t.detach*p.detach,
+        T:t.steps*35+15*(t.attach+t.detach)};
+      const m={D:0,...charge,R:t.turns};
+      return {...t,...m,J:score(m,w)};
+    }))
+  }
+  return {drives,edges,model};
+}
+function distances(adj,seeds){
+  const d=new Float64Array(adj.length).fill(Infinity),q=new Queue();
+  for(const [p,f] of seeds)if(f<d[p]){d[p]=f;q.push({p,f})}
+  while(q.v.length){
+    const a=q.pop();if(a.f>d[a.p])continue;
+    for(const [p,c] of adj[a.p]){
+      const f=a.f+c;if(f>=d[p])continue;
+      d[p]=f;q.push({p,f})
+    }
+  }return d
+}
+// Fold the price of reaching the goal shape into a multi-source reverse search.
+function abstract(lib,cost,metric,enhanced,coupled){
+  const adj=lib.shapes.map(()=>[]),home=lib.shapes[lib.home];
+  cost.edges.forEach((es,i)=>es.forEach(e=>adj[e.to].push([i,e[metric]])));
+  const end=distances(adj,[[home.id,0]]),bounds={};
+  if(enhanced)for(const k of ['h','w','square']){
+    bounds[k]=[null];
+    for(let t=1;t<=home[k];t++){
+      const seeds=lib.shapes.filter(s=>s[k]===t).map(s=>[s.id,end[s.id]]);
+      bounds[k].push(distances(adj,seeds));
+    }
+  }
+  const pairs=[];
+  if(coupled){
+    // A suffix must attain BOTH minimum dimensions. Charge the transfers
+    // once by relaxing the two possible orders of those visits.
+    function via(k,t,tail){
+      const seeds=[];
+      for(const a of lib.shapes)if(a[k]===t)seeds.push([a.id,tail[a.id]]);
+      return distances(adj,seeds);
+    }
+    for(let h=1;h<=home.h;h++)for(let w=1;w<=home.w;w++){
+      const hw=via('h',h,bounds.w[w]),wh=via('w',w,bounds.h[h]);
+      for(let i=0;i<hw.length;i++)hw[i]=Math.min(hw[i],wh[i]);
+      pairs.push({h,w,price:hw});
+    }
+  }
+  return {drive:cost.drives[0]?Math.min(...cost.drives.map(x=>x[metric])):0,end,bounds,pairs};
+}
+// Shape prices do not depend on occupancy. Keep the last few parameter
+// sets, including actuator state, so revisiting a setting is inexpensive.
+const priceCache=new WeakMap();
+function prepare(lib,opt,lock){
+  const coupled=opt.policy==='coupled',enhanced=coupled||opt.policy==='joint';
+  let cache=priceCache.get(lib);
+  if(!cache)priceCache.set(lib,cache=new Map());
+  const tag=JSON.stringify([opt.n,opt.profile,profiles[opt.profile],opt.weights,lock,enhanced,coupled,opt.physics]);
+  if(cache.has(tag))return cache.get(tag);
+  const cost=costs(lib,opt,lock);
+  const table={cost,J:abstract(lib,cost,'J',enhanced,coupled),E:abstract(lib,cost,'E',enhanced,coupled)};
+  if(cache.size>=6)cache.delete(cache.keys().next().value);
+  cache.set(tag,table);return table;
+}
+function raster(map,walls){
+  const {W,H}=map,N=W*H,right=new Uint8Array(N),down=new Uint8Array(N),square=new Uint8Array(N);
+  for(let p=N-1;p>=0;p--)if(!walls[p]){
+    const next=(p+1)%W;
+    right[p]=1+(next?right[p+1]:0);down[p]=1+(down[p+W]||0);
+    square[p]=Math.min(right[p],down[p],1+(next?square[p+W+1]||0:0));
+  }
+  return {w:right,h:down,square};
+}
+function flood(W,H,goal,clear,t){
+  const d=new Int32Array(W*H).fill(1000000);
+  if(clear[goal]<t)return d;
+  const q=new Int32Array(W*H);let i=0,j=0;q[j++]=goal;d[goal]=0;
+  while(i<j){
+    const p=q[i++],x=p%W;
+    for(let z=0;z<4;z++){
+      if((z===0&&x===W-1)||(z===2&&!x))continue;
+      const to=p+(z===0?1:z===1?W:z===2?-1:-W);
+      if(clear[to]>=t&&d[to]===1000000){d[to]=d[p]+1;q[j++]=to}
+    }
+  }return d
+}
+function coupledBounds(map,c,pre,lib,opt){
+  const {W,H,goal}=map,N=W*H,home=lib.shapes[lib.home];
+  const valid=new Uint8Array(N),mask=new Uint8Array(N);
+  // The largest partition at p uses the running minimum of free row
+  // lengths. If its area is too small no shape can ever visit p.
+  for(let p=0;p<N;p++){
+    let area=0,width=opt.n;
+    for(let q=p;q<N&&width&&area<opt.n;q+=W){
+      width=Math.min(width,c.w[q]);area+=width;
+    }
+    valid[p]=+(area>=opt.n);
+  }
+  const walks=pre.J.pairs.map(({h,w})=>{
+    for(let p=0;p<N;p++)mask[p]=valid[p]&&c.h[p]>=h&&c.w[p]>=w;
+    return flood(W,H,goal,mask,1);
+  });
+  const squares=[null,walks[0]];
+  for(let t=2;t<=home.square;t++){
+    for(let p=0;p<N;p++)mask[p]=valid[p]&&c.square[p]>=t;
+    squares.push(flood(W,H,goal,mask,1));
+  }
+  const indices=lib.shapes.map(s=>{
+    const a=[];
+    pre.J.pairs.forEach(({h,w},i)=>{if(h<=s.h&&w<=s.w)a.push(i)});
+    return a;
+  });
+  function bound(p,s,metric){
+    const a=pre[metric],ids=indices[s];
+    let h=Infinity;
+    for(let j=0;j<ids.length;j++){
+      const i=ids[j],d=walks[i][p];
+      if(d!==1000000)h=Math.min(h,d*a.drive+a.pairs[i].price[s]);
+    }
+    if(h===Infinity)return h;
+    let square=Infinity;
+    for(let t=Math.min(home.square,lib.shapes[s].square);t>=1;t--){
+      const d=squares[t][p];
+      if(d!==1000000)square=Math.min(square,d*a.drive+a.bounds.square[t][s]);
+    }
+    return Math.max(h,square);
+  }
+  return {c,point:walks[0],bound};
+}
+function relaxation(map,walls,pre,lib,opt){
+  const {W,H,goal}=map,c=raster(map,walls),home=lib.shapes[lib.home];
+  if(opt.policy==='coupled')return coupledBounds(map,c,pre,lib,opt);
+  const point=flood(W,H,goal,c.w,1),maps={};
+  const filters=Object.keys(pre.J.bounds);
+  for(const k of filters){
+    maps[k]=[null,point];
+    for(let t=2;t<=home[k];t++)maps[k].push(flood(W,H,goal,c[k],t));
+  }
+  function bound(p,s,metric){
+    if(opt.policy==='zero')return 0;
+    const a=pre[metric];
+    if(point[p]===1000000)return Infinity;
+    let h=point[p]*a.drive+a.end[s];
+    for(const k of filters){
+      let best=Infinity;
+      const cap=Math.min(home[k],lib.shapes[s][k]);
+      for(let t=1;t<=cap;t++){
+        const d=maps[k][t][p];
+        if(d===1000000)break;
+        best=Math.min(best,d*a.drive+a.bounds[k][t][s]);
+      }
+      if(best>h)h=best
+    }
+    return h;
+  }
+  return {c,point,bound};
+}
+function fits(rows,p,W,H,c){
+  if(p<0||p+W*(rows.length-1)>=W*H)return false;
+  for(const w of rows){if(c.w[p]<w)return false;p+=W}
+  return true;
+}
+// Collapse each connected component of valid placements of a single
+// shape into a node. Drives inside it are free. Any shared placement can
+// host a transfer here, even when the real swept trace would not fit.
+// Scanline spans let us find component overlaps without testing every
+// transfer at every cell. Only build this graph on difficult searches.
+function regions(map,lib,c,cost){
+  const {W,H,goal}=map,N=W*H;
+  const owner=new Int32Array(N*lib.shapes.length).fill(-1);
+  const queue=new Int32Array(N),spans=[],scoreArcs=[],energyArcs=[];
+  for(const s of lib.shapes){
+    const base=N*s.id,n=N-W*(s.h-1),runs=[];
+    for(let p=0;p<n;p++){
+      if(c.w[p]<s.w||c.h[p]<s.h)continue;
+      let y=1;
+      while(y<s.h&&c.w[p+y*W]>=s.rows[y])y++;
+      if(y===s.h)owner[base+p]=-2;
+    }
+    for(let p=0;p<n;p++){
+      if(owner[base+p]===-2){
+        const id=scoreArcs.length;scoreArcs.push([]);energyArcs.push([]);
+        owner[base+p]=id;queue[0]=p;let tail=1;
+        for(let i=0;i<tail;i++){
+          const v=queue[i],x=v%W;
+          for(let j=0;j<4;j++){
+            if((j===0&&!x)||(j===1&&x===W-1))continue;
+            const u=v+(j===0?-1:j===1?1:j===2?W:-W);
+            if(u>=0&&u<n&&owner[base+u]===-2){
+              owner[base+u]=id;queue[tail++]=u;
+            }
+          }
+        }
+      }
+      const id=owner[base+p];
+      if(id<0)continue;
+      const left=p;
+      while(p+1<n&&owner[base+p+1]===id)p++;
+      runs.push({left,right:p,id});
+    }
+    spans.push(runs);
+  }
+  for(const a of lib.shapes)for(const edge of cost.edges[a.id]){
+    const u=spans[a.id],v=spans[edge.to];
+    let prevU=-1,prevV=-1;
+    for(let i=0,j=0;i<u.length&&j<v.length;){
+      const x=u[i],y=v[j];
+      if(x.left<=y.right&&y.left<=x.right&&(x.id!==prevU||y.id!==prevV)){
+        scoreArcs[y.id].push([x.id,edge.J]);energyArcs[y.id].push([x.id,edge.E]);
+        prevU=x.id;prevV=y.id;
+      }
+      if(x.right<=y.right)i++;
+      if(y.right<=x.right)j++;
+    }
+  }
+  const target=owner[lib.home*N+goal];
+  return {owner,J:distances(scoreArcs,[[target,0]]),E:distances(energyArcs,[[target,0]])};
+}
+function clearSweep(edge,p,W,H,walls){
+  const x=p%W,y=Math.floor(p/W);
+  for(const [dx,dy] of edge.sweep)
+    if(x+dx<0||x+dx>=W||y+dy<0||y+dy>=H||walls[p+dx+dy*W])return false;
+  return true;
+}
+function search(map,walls,lib,opt,pre,start,budget){
+  const {W,H,goal}=map,N=W*H,{cost}=pre,{policy}=opt;
+  if(!cost.drives[start.s]&&start.p!==goal)
+    return {plan:[],reason:'insufficient drive force or traction',expanded:0,created:0,pruned:0,dominated:0,regions:0};
+  const {point,c,bound}=relaxation(map,walls,pre,lib,opt);
+  const valid=fits(lib.shapes[start.s].rows,start.p,W,H,c)&&fits(lib.shapes[lib.home].rows,goal,W,H,c);
+  const regionAt=policy==='coupled'?Math.max(1200,Math.ceil(N*lib.shapes.length/110)):Infinity;
+  return labelSearch({
+    N,start,goal:{p:goal,s:lib.home},budget,valid,limit:opt.limit,point,
+    greedy:policy==='greedy',bound,regionAt,
+    tighten(){
+      const region=regions(map,lib,c,cost);
+      return {count:region.J.length,price:(p,id,m)=>point[p]*pre[m].drive+region[m][region.owner[id]]};
+    },
+    expand(p,s,offer){
+      const sh=lib.shapes[s];let downhill=false;
+      if(cost.drives[s])for(const d of [1,W,-1,-W]){
+        if((d===1&&p%W===W-1)||(d===-1&&p%W===0)||!fits(sh.rows,p+d,W,H,c))continue;
+        if(point[p+d]<point[p])downhill=true;
+        offer(p+d,s,cost.drives[s]);
+      }
+      if(policy==='fixed'||(policy==='reactive'&&downhill))return;
+      for(const a of cost.edges[s])if(clearSweep(a,p,W,H,walls))offer(p,a.to,a);
+    }
+  });
+}
+// Shared resource-constrained search. Robot adapters own geometry, action
+// legality, costs and lower bounds. A zero bound is the portable fallback.
+// A state key is s*N + p. Expand synchronously calls offer(p,s,{J,E,...}).
+function labelSearch({N,start,goal,budget,expand,bound=()=>0,valid=true,limit=Infinity,
+                      greedy=false,point=null,regionAt=Infinity,tighten=null}){
+  function checkState(p,s){
+    if(!Number.isInteger(p)||p<0||p>=N||!Number.isInteger(s)||s<0||!Number.isSafeInteger(s*N+p))
+      throw Error('Invalid state key');
+  }
+  if(!Number.isSafeInteger(N)||N<=0||!Number.isSafeInteger(budget)||budget<0)
+    throw Error('Invalid state stride or budget');
+  checkState(start.p,start.s);checkState(goal.p,goal.s);
+  const q=new Queue((a,b)=>a.f!==b.f?a.f<b.f:
+    (greedy&&a.local!==b.local?a.local<b.local:
+      a.aux!==b.aux?a.aux<b.aux:a.seq<b.seq));
+  const labels=new Map();let expanded=0,seq=0,pruned=0,dominated=0,region=null;
+  function estimate(p,s,id,metric){
+    const h=bound(p,s,metric);
+    return region?Math.max(h,region.price(p,id,metric)):h;
+  }
+  function push(p,s,prev,act){
+    checkState(p,s);
+    const g=prev?prev.g+act.J:0,e=prev?prev.e+act.E:0;
+    if(!Number.isSafeInteger(g)||!Number.isSafeInteger(e)||(prev&&(act.J<0||act.E<0)))
+      throw Error('Expected nonnegative safe integer costs');
+    if(e>budget){pruned++;return}
+    const id=s*N+p,old=labels.get(id);
+    if(old&&old.some(b=>b.g<=g&&b.e<=e)){dominated++;return}
+    const h=estimate(p,s,id,'J');
+    if(h===Infinity)return;
+    if(e+estimate(p,s,id,'E')>budget){pruned++;return}
+    const next={p,s,g,e,prev,act,local:prev&&!act.D?prev.local+1:0,
+      f:greedy?point[p]:g+h,aux:greedy?g:h,seq:seq++};
+    const keep=old?old.filter(b=>{
+      if(g<=b.g&&e<=b.e){b.dead=true;return false}return true
+    }):[];
+    keep.push(next);labels.set(id,keep);q.push(next);
+  }
+  if(valid)push(start.p,start.s,null,null);
+  const report=(reason,plan=[])=>({reason,plan,expanded,created:seq,pruned,dominated,regions:region?.count||0});
+  while(q.v.length){
+    if(!region&&expanded>=regionAt){
+      region=tighten();
+      // Restore exact priority order and reject labels with no affordable
+      // continuation. No closed labels have to be discarded or re-expanded.
+      const pending=q.v;q.v=[];
+      for(const a of pending){
+        if(a.dead)continue;
+        const id=a.s*N+a.p;
+        if(a.e+region.price(a.p,id,'E')>budget){pruned++;continue}
+        a.aux=Math.max(a.aux,region.price(a.p,id,'J'));
+        a.f=a.g+a.aux;q.push(a);
+      }
+      if(!q.v.length)break;
+    }
+    const cur=q.pop();if(cur.dead)continue;
+    const {p,s}=cur;
+    if(p===goal.p&&s===goal.s){
+      const plan=[];for(let a=cur;a.prev;a=a.prev)plan.push({p:a.p,s:a.s,act:a.act});
+      return report('solved',plan.reverse());
+    }
+    if(++expanded>limit)return report('search limit');
+    expand(p,s,(to,mode,act)=>push(to,mode,cur,act));
+  }
+  return report(pruned?'no plan within budget or policy':'no feasible route');
+}
+
+
+function rng(seed){
+  let a=Math.imul(seed,0x9e3779b1)>>>0;return ()=>{a=(Math.imul(1664525,a)+1013904223)>>>0;return a/4294967296}
+}
+const cases={
+ fork:'Three routes',tunnel:'Needle passage',maze:'Offset gates',elbow:'Right-angle maze',
+ hidden:'Blind alley',open:'Warehouse',fault:'Motor failure',door:'Closing gate',sealed:'Sealed wall',blank:'Empty grid'
+};
+function scenario(kind='fork',seed=0,n=12){
+  const W=48,H=27,walls=new Uint8Array(W*H),mid=12;
+  const rand=rng(seed),pick=(a,b)=>a+Math.floor(rand()*(b-a+1));
+  const idx=(x,y)=>y*W+x;
+  function box(x,y,w,h,v=1){
+    for(let j=y;j<y+h;j++)for(let i=x;i<x+w;i++)if(i>=0&&i<W&&j>=0&&j<H)walls[idx(i,j)]=v;
+  }
+  function wall(x,w,gaps){
+    box(x,0,w,H);for(const [y,h] of gaps)box(x,y,w,h,0);
+  }
+  let start=idx(2,mid),goal=idx(41,mid),door=[];
+  const t=seed?pick(18,24):21,d=seed?pick(2,6):5;
+  const wide=Math.ceil(Math.sqrt(n));
+  if(kind==='tunnel')wall(t,d,[[seed?pick(6,18):mid,1]]);
+  if(kind==='sealed')wall(t,d,[]);
+  if(['fork','door','fault'].includes(kind)){
+    const y=seed?pick(4,9):7;
+    wall(t,d,[[mid,1],[y,2],[seed?pick(18,22):22,wide+1]]);
+    for(let x=t;x<t+d;x++)for(const r of [mid,y,y+1])door.push(idx(x,r));
+  }
+  if(kind==='maze'){
+    wall(16,2,[[seed?pick(4,9):6,seed?pick(1,3):2]]);
+    wall(31,2,[[seed?pick(16,21):19,seed?pick(1,3):1]]);
+  }
+  if(kind==='elbow'){
+    start=idx(1,4);goal=idx(41,21);
+    wall(16,2,[[seed?pick(2,7):4,seed?pick(1,3):2]]);
+    const gap=seed?pick(26,34):29;
+    box(18,13,W-18,2);box(gap,13,seed?pick(1,3):2,2,0);
+    box(39,0,2,10);box(18,18,4,9);
+  }
+  if(kind==='hidden'){
+    wall(30,3,[[seed?pick(2,6):4,2],[21,5]]);
+    box(14,9,16,1);box(14,16,16,1);
+    box(18,0,3,3);box(12,21,4,6);
+  }
+  if(kind==='open'){
+    for(let i=0;i<11;i++)box(pick(12,37),pick(0,24),pick(1,3),pick(2,5));
+  }
+  return {W,H,walls:Array.from(walls),start,goal,kind,seed,door};
+}
+function at(p,v,W){const [x,y]=xy(v);return p+x+y*W}
+function occupied(st,lib,W){return lib.shapes[st.s].cells.map(v=>at(st.p,v,W))}
+function sweep(st,next,lib,W){
+  return next.act.D?occupied(next,lib,W):next.act.sweep.map(([dx,dy])=>st.p+dx+dy*W)
+}
+function observe(st,lib,map,r,seen,known,walls){
+  const {W,H}=map,found=[],added=[];
+  function read(i){
+    if(!seen[i]){seen[i]=1;added.push(i)}
+    if(walls[i]&&!known[i]){found.push(i);known[i]=1}
+  }
+  if(!r){for(let i=0;i<walls.length;i++)read(i)}
+  else for(const p of occupied(st,lib,W)){
+    const x=p%W,y=Math.floor(p/W);
+    for(let j=Math.max(y-r,0);j<=Math.min(y+r,H-1);j++)
+      for(let i=Math.max(x-r,0);i<=Math.min(x+r,W-1);i++)read(j*W+i);
+  }
+  return {found,added};
+}
+function validate(map,o){
+  if(o.physics!==null&&o.physics!==undefined)dynamics.parameters(o.profile,o.physics);
+  const {W,H,start,goal,walls}=map;
+  if(![W,H,start,goal].every(Number.isInteger)||W<5||H<5||W>120||H>100||
+    Math.min(start,goal)<0||Math.max(start,goal)>=W*H||walls.length!==W*H||
+    Array.from(walls).some(v=>v!==1&&v!==0))throw Error('Invalid grid, occupancy or anchors.');
+  if(!Object.hasOwn(profiles,o.profile)||!['coupled','joint','point','zero','fixed','reactive','greedy'].includes(o.policy)||
+    !['compact','slim','line','upright'].includes(o.initial)||!['full','horizontal','short'].includes(o.library)||
+    ![o.vision,o.failure,o.shutter,o.limit].every(v=>Number.isInteger(v)&&v>=0&&v<=1000000)||
+    !Number.isFinite(o.battery)||o.battery<0||o.battery>10000||
+    !Array.isArray(o.weights)||o.weights.length!==4||!o.weights.every(w=>Number.isInteger(w)&&w>=0&&w<=100)||
+    !(o.weights[1]+o.weights[2]))throw Error('Invalid robot, policy, constraints or weights.');
+  if(map.door&&(!Array.isArray(map.door)||map.door.some(v=>!Number.isInteger(v)||v<0||v>=W*H)))throw Error('Invalid gate cells.');
+}
+function simulate(map,options={}){
+  const begin=performance.now(),o={...defaults,...options};validate(map,o);
+  const {W,H}=map,lib=catalog(o.n,o.library),walls=Uint8Array.from(map.walls),
+    seen=new Uint8Array(W*H),known=new Uint8Array(W*H);
+  let st={p:map.start,s:lib[o.initial==='compact'?'home':o.initial]},plan=[],lock=null,pre=null;
+  if(st.s<0)throw Error('Initial pose is outside this library.');
+  if(!fits(lib.shapes[st.s].rows,st.p,W,H,raster(map,walls)))throw Error('Start body overlaps a wall or grid edge.');
+  const m={D:0,E:0,T:0,R:0,J:0,transfers:0,turns:0,steps:0,attach:0,detach:0,reshapeTime:0,
+    calls:0,expanded:0,created:0,pruned:0,dominated:0,violations:0,failed:false,gate:false};
+  const log=[],history=[],frames=[];let ms=0;
+  function done(reason){
+    return {ok:reason==='solved',reason,metrics:{...m,planMs:ms,ms:performance.now()-begin},frames,log,history,
+      size:lib.shapes.length,options:o};
+  }
+  for(let tick=0;tick<=1500;tick++){
+    const events=[];
+    if(o.failure&&tick===o.failure){
+      const cells=lib.shapes[st.s].cells;
+      lock=cells.at(-1);m.failed=true;pre=null;plan=[];
+      events.push('Motor offline. Module rides passively.');
+    }
+    if(o.shutter&&tick===o.shutter&&map.door?.length){
+      const body=new Set(occupied(st,lib,W));
+      if(!map.door.some(p=>body.has(p))){
+        for(const p of map.door)walls[p]=1;
+        m.gate=true;events.push('Gate closed.');
+      }else events.push('Gate held open by occupancy interlock.');
+    }
+    // With full visibility new information can arrive only on a gate event.
+    const {found,added}=o.vision||!tick||tick===o.shutter
+      ?observe(st,lib,map,o.vision,seen,known,walls):{found:[],added:[]};
+    if(found.length&&plan.length){
+      let last=st;
+      for(const a of plan){
+        if(sweep(last,a,lib,W).some(v=>known[v])){plan=[];events.push('New wall blocks the plan.');break}
+        last=a;
+      }
+    }
+    const frame={p:st.p,s:st.s,act:st.act||null,seen:added,found,events,lock,gate:m.gate,
+      D:m.D,E:m.E,T:m.T,R:m.R,J:m.J,transfers:m.transfers,steps:m.steps};
+    frames.push(frame);
+    if(st.p===map.goal&&st.s===lib.home){events.push('Docked at destination.');return done('solved')}
+    if(tick===1500)return done('episode limit');
+    if(!plan.length){
+      const t=performance.now();pre??=prepare(lib,o,lock);
+      const result=search(map,known,lib,o,pre,st,Math.round(o.battery*100)-m.E);
+      ms+=performance.now()-t;
+      for(const k of ['expanded','created','pruned','dominated'])m[k]+=result[k];
+      m.calls++;plan=result.plan;
+      history.push({tick,expanded:result.expanded,reason:result.reason,regions:result.regions,
+        cost:plan.reduce((v,a)=>v+a.act.J,0),route:[st.p,...plan.map(a=>a.p)]});
+      events.push('Search '+m.calls+' / '+result.expanded+' expansions');
+      if(!plan.length){events.push(result.reason);return done(result.reason)}
+    }
+    const next=plan.shift(),a=next.act;
+    if(sweep(st,next,lib,W).some(v=>walls[v])||m.E+a.E>Math.round(o.battery*100))
+      throw Error('Execution guard failed at action '+tick);
+    if(!a.D){
+      m.transfers++;m.reshapeTime+=a.T;
+      for(const k of ['turns','steps','attach','detach'])m[k]+=a[k];
+      const body=lib.shapes[st.s].cells.filter(v=>v!==a.fromCell);
+      if(!connected(body)||a.fromCell===lock)throw Error('Backbone or motor invariant failed');
+      log.push({tick,from:lib.shapes[st.s].rows,to:lib.shapes[next.s].rows});
+    }
+    for(const k of ['D','E','T','R','J'])m[k]+=a[k];
+    st=next;
+  }
+  return done('episode limit');
+}
+const api={S,dirs,key,xy,connected,pack,transpose,catalog,defaults,profiles,scenario,cases,rng,dynamics,
+  occupied,at,simulate,score,search,labelSearch,raster,prepare,relaxation,clearSweep,fits,validate};
+if(typeof module!=='undefined'&&module.exports)module.exports=api;else root.Lab=api;
+})(globalThis);
+
+</script>
+<script>
+const F=(()=>{const module={exports:{}},require=()=>Lab;
+/* Robot-specific finite motion models for the portability paper.
+ * All coordinates are integer triples. Hex coordinates are axial (q,r,0).
+ * These are kinematic research models, not digital twins of a prototype. */
+'use strict';
+const L=require('./engine');
+const O=[0,0,0],X=[1,0,0],Y=[0,1,0],Z=[0,0,1];
+const neg=v=>v.map(a=>-a);
+const add=(v,u)=>v.map((a,i)=>a+u[i]);
+const square=[X,Y,neg(X),neg(Y)];
+const hex=[X,Y,[-1,1,0],neg(X),neg(Y),[1,-1,0]];
+const spatial=[...square,Z,neg(Z)];
+function rotate([x,y,z],turns,axial=false){
+  for(let i=0;i<turns;i++)[x,y]=axial?[-y,x+y]:[-y,x];
+  return [x,y,z];
+}
+function tariff(E,T){return {E,T,J:E+2*T}}
+const drives=[{name:'cruise',D:1,...tariff(1,3)},{name:'sprint',D:1,...tariff(3,1)}];
+function halo(axial){
+  const a=[];
+  for(let x=-2;x<=2;x++)for(let y=-2;y<=2;y++)
+    if(!axial||Math.abs(x+y)<=2)a.push([x,y,0]);
+  return a;
+}
+// A unit square turns 180 degrees about (-.5,.5). Relative to its
+// fixed neighbor, the seven cells cover the three swept quadrants.
+// The opposite quadrant is the support. The far corner is outside r=sqrt(2).
+const swing=[[0,1,0],[0,2,0],[-1,2,0],[-1,1,0],[-1,0,0],[-2,1,0],[-2,0,0]];
+const names={hinge:'Four hinged squares',track:'Folding tracked chassis',hex:'Three hexagonal pods',
+  dock:'Mobile docking pod',cube:'Sliding cubes in 3D'};
+function model(key){
+  if(!Object.hasOwn(names,key))throw Error('Unknown mechanism');
+  const axial=key==='hex',space=key==='cube',dirs=axial?hex:space?spatial:square;
+  const modes=[];
+  function pose(body,label,driving=dirs){
+    const s={body,label,driving,actions:[]};modes.push(s);return s;
+  }
+  function edge(s,to,name,sweep,e,t,kind='fold'){
+    s.actions.push({to,name,sweep,kind,D:0,...tariff(e,t)});
+  }
+  if(key==='hinge'){
+    for(let i=0;i<4;i++){
+      const a=pose([O,X,i&1?neg(X):Y,i&2?[2,0,0]:[1,1,0]],['Block','Left out','Right out','Bar'][i]);
+      edge(a,i^1,'Left hinge',swing,2,4);
+      edge(a,i^2,'Right hinge',swing.map(([x,y,z])=>[1-x,y,z]),2,4);
+    }
+  }else if(key==='track'){
+    // A heading is necessary even if two configurations occupy identical cells.
+    for(let h=0;h<4;h++)for(let i=0;i<2;i++){
+      const R=v=>rotate(v,h),v=i?neg(X):Y;
+      const a=pose([O,R(v),R(neg(v))],(i?'Inline':'Wide')+' / '+h*90+'°',[R(X),R(neg(X))]);
+      edge(a,h*2+1-i,'Fold both pods',[...swing,...swing.map(neg)].map(R),4,8);
+      for(const d of [-1,1])edge(a,((h+d+4)%4)*2+i,'Yaw '+(d*90)+'°',halo(false),2,2,'turn');
+    }
+  }else if(axial){
+    for(let h=0;h<6;h++)for(let i=0;i<3;i++){
+      const R=v=>rotate(v,h,true);
+      const a=pose([O,R(neg(X)),R(hex[2-i])],['Triangle','Curve','Bar'][i]+' / '+h*60+'°');
+      // A radial guide extends to 1.30 pitches before orbiting by 60 degrees.
+      // Keep the whole radius-two neighborhood clear of external obstacles.
+      for(const d of [-1,1]){
+        if(i+d>=0&&i+d<=2)edge(a,3*h+i+d,'Orbit 60°',halo(true),2,3);
+        edge(a,3*((h+d+6)%6)+i,'Yaw '+(60*d)+'°',halo(true),2,2,'turn');
+      }
+    }
+  }else if(key==='dock'){
+    for(let i=0;i<2;i++){
+      const a=pose([O,X,[2,0,0],i?[3,0,0]:[1,1,0]],i?'Inline':'Side dock');
+      // Lower bound for routing the free pod. The actual edge is priced
+      // from its shortest local obstacle-avoiding path, including two latches.
+      edge(a,1-i,'Redock pod',[],5,5,'dock');
+    }
+  }else{
+    const points=[Z,[1,0,1],[2,0,0],[1,1,0],Y,neg(X)];
+    const supports=[O,X,X,X,O,O];
+    for(let i=0;i<6;i++){
+      const a=pose([O,X,points[i]],['Top L','Top R','Right','Side R','Side L','Left'][i]);
+      for(const d of [-1,1]){
+        const j=(i+d+6)%6,corner=supports[i]===supports[j];
+        const via=add(add(points[i],points[j]),neg(supports[i]));
+        edge(a,j,corner?'Round edge':'Slide face',corner?[via]:[],corner?2:1,corner?3:2);
+      }
+    }
+  }
+  // A hexagon sliding straight across a shared face also sweeps the two
+  // flanking hexagons. Square/voxel translations require only both endpoints.
+  for(const s of modes)s.shifts=s.driving.map(d=>{
+    const i=dirs.indexOf(d);
+    const sweep=axial?s.body.flatMap(u=>[add(u,hex[(i+5)%6]),add(u,hex[(i+1)%6])]):[];
+    return {d,sweep};
+  });
+  return {key,name:names[key],modes,dirs,axial,space};
+}
+function world(key,kind='slot',seed=0){
+  if(!['open','sealed','slot','fork','clutter'].includes(kind)||!Number.isInteger(seed)||seed<0||seed>5)
+    throw Error('Expected a map name and seed from 0 to 5');
+  const W=19,H=13,D=key==='cube'?5:1,z=D>>1,N=W*H*D;
+  const walls=new Uint8Array(N),index=(x,y,k)=>x+W*(y+H*k);
+  const start=index(3,6,z),goal=index(15,6,z),rand=L.rng(seed+101);
+  const y0=6+[0,-1,1,-2,2,-3][seed],z0=D===1?0:1+seed%3;
+  for(let k=0;k<D;k++)for(let y=0;y<H;y++)for(let x=6;x<=12;x++){
+    const aperture=Math.abs(y-y0)<=(key==='hex'?1:0)&&k===z0;
+    const bypass=y0>6?y>=1&&y<=4:y>=8&&y<=11;
+    let b=false;
+    if(kind==='clutter')b=rand()<.10+.025*seed;
+    else if(kind!=='open')b=kind==='sealed'||(!aperture&&!(kind==='fork'&&bypass));
+    walls[index(x,y,k)]=+b;
+  }
+  return {key,kind,seed,W,H,D,walls,start,goal};
+}
+function grid(map){
+  const {W,H,D,walls}=map,N=W*H*D;
+  if(![W,H,D,N,map.start,map.goal].every(Number.isSafeInteger)||Math.min(W,H,D)<1||
+      N>25000||walls.length!==N||[map.start,map.goal].some(p=>p<0||p>=N)||
+      Array.from(walls).some(v=>v!==0&&v!==1))throw Error('Invalid occupancy grid');
+  const coords=Array.from({length:N},(_,p)=>[p%W,Math.floor(p/W)%H,Math.floor(p/(W*H))]);
+  function offset(p,[dx,dy,dz]){
+    const [x,y,z]=coords[p];
+    if(x+dx<0||x+dx>=W||y+dy<0||y+dy>=H||z+dz<0||z+dz>=D)return -1;
+    return p+dx+W*(dy+H*dz);
+  }
+  const clear=(p,mask)=>mask.every(v=>walls[offset(p,v)]===0);
+  return {N,coords,clear,offset};
+}
+// At most one independent traveler. The connected backbone is stationary.
+// Return the witness as local offsets so it is auditable and replayable.
+function redock(g,p,from,to){
+  const start=from.body[3],goal=to.body[3];
+  const occupied=new Set(from.body.slice(0,3).map(String));
+  const paths=[[start]];occupied.add(String(start));
+  for(const path of paths){
+    const v=path.at(-1);
+    if(String(v)===String(goal))return path;
+    for(const d of square){
+      const q=add(v,d),k=String(q);
+      if(q[0]<-2||q[0]>4||Math.abs(q[1])>2||occupied.has(k)||!g.clear(p,[q]))continue;
+      occupied.add(k);paths.push([...path,q]);
+    }
+  }
+  return null;
+}
+// Materialize each distinct geometrical primitive once per state.
+// Speed choices use the same geometry but have different energy costs.
+function compile(map){
+  const m=model(map.key),g=grid(map),{N}=g,{modes}=m;
+  if(!m.space&&map.D!==1)throw Error('A planar robot needs one layer');
+  const poses=modes.map(a=>Uint8Array.from(g.coords,(_,p)=>+g.clear(p,a.body)));
+  const arcs=Array.from({length:N*modes.length},()=>[]);
+  for(let s=0;s<modes.length;s++){
+    const a=modes[s];
+    for(let p=0;p<N;p++)if(poses[s][p]){
+      const list=arcs[N*s+p];
+      for(const {d,sweep} of a.shifts){
+        const target=g.offset(p,d);
+        if(!poses[s][target]||!g.clear(p,sweep))continue;
+        for(const v of drives)list.push({p:target,s,act:v});
+      }
+      for(const e of a.actions){
+        if(!poses[e.to][p]||!g.clear(p,e.sweep))continue;
+        let act=e;
+        if(e.kind==='dock'){
+          const path=redock(g,p,a,modes[e.to]);
+          if(!path)continue;
+          act={...e,path,...tariff(path.length+1,path.length+1)};
+        }
+        list.push({p,s:e.to,act});
+      }
+    }
+  }
+  return {map,m,g,poses,arcs,N,valid:!!(poses[0][map.start]&&poses[0][map.goal])};
+}
+// Projection bound for arbitrary mode footprints. For each starting mode,
+// sort the price of visiting any one mode on the way home. A real suffix
+// fits entirely inside the union at its highest visited threshold.
+function projection(task,metric){
+  const {map,m,g,poses,N}=task,K=m.modes.length;
+  const price=m.modes.map((a,s)=>{
+    const d=new Float64Array(K).fill(Infinity);d[s]=0;
+    for(const e of a.actions)d[e.to]=Math.min(d[e.to],e[metric]);
+    return d;
+  });
+  for(let k=0;k<K;k++)for(let i=0;i<K;i++)for(let j=0;j<K;j++)
+    price[i][j]=Math.min(price[i][j],price[i][k]+price[k][j]);
+  const b=Math.min(...drives.map(d=>d[metric]));
+  const neighbors=g.coords.map((_,p)=>m.dirs.map(d=>g.offset(p,d)).filter(x=>x>=0));
+  const walks=new Map();
+  return price.map(row=>{
+    const values=Array.from(row,(d,v)=>d+price[v][0]);
+    const h=new Float64Array(N).fill(Infinity);
+    for(const t of new Set(values)){
+      if(!Number.isFinite(t))continue;
+      const ids=values.flatMap((v,i)=>v<=t?[i]:[]),key=ids.join(',');
+      if(!walks.has(key)){
+        const d=new Int32Array(N).fill(-1),q=[map.goal];d[map.goal]=0;
+        for(const p of q)for(const r of neighbors[p])if(d[r]===-1&&ids.some(i=>poses[i][r])){
+          d[r]=d[p]+1;q.push(r);
+        }
+        walks.set(key,d);
+      }
+      const d=walks.get(key);
+      for(let p=0;p<N;p++)if(d[p]>=0)h[p]=Math.min(h[p],t+d[p]*b);
+    }
+    return h;
+  });
+}
+function solve(task,budget,{fixed=false,zero=false,limit=Infinity}={}){
+  const {map,N,valid,arcs}=task;
+  const tables=zero?null:(task.tables??={J:projection(task,'J'),E:projection(task,'E')});
+  const result=L.labelSearch({N,valid,budget,limit,start:{s:0,p:map.start},goal:{s:0,p:map.goal},
+    bound:zero?undefined:(p,s,k)=>tables[k][s][p],
+    expand(p,s,offer){
+      for(const a of arcs[s*N+p])if(!fixed||a.act.D||a.act.kind==='turn')offer(a.p,a.s,a.act);
+    }
+  });
+  result.ok=result.reason==='solved';
+  for(const k of ['E','T','J','D'])result[k]=result.plan.reduce((x,a)=>x+a.act[k],0);
+  return result;
+}
+module.exports={model,world,compile,solve,names,grid};
+
+return module.exports})();
+const $=id=>document.getElementById(id);
+for(const [k,v] of Object.entries(F.names))$('model').add(new Option(v,k));
+for(let i=0;i<6;i++)$('seed').add(new Option(i,i));
+for(let i=0;i<5;i++)$('layer').add(new Option('Layer '+i,i));
+const rules={
+ hinge:'A two-square center carries two wings. Each wing swings through 180° around its own corner. A wider patch of floor has to be clear before it can turn.',
+ track:'Three pods move forward and backward along their current heading. They can turn in place with clearance and fold from a wide stance into a single line. The white arrow indicates heading.',
+ hex:'One pod moves on an ideal radial guide. The whole assembly can turn in 60° steps. A drive reserves the two flanking hexagons for every translated tile.',
+ dock:'Three fixed units form a connected bar. The fourth can temporarily release, drive around the bar within a local bay and redock. Its actual route determines the transfer price.',
+ cube:'A rigid two-cube base carries a third cube that slides and traverses corners. Whole-body travel in three axes is idealized. The top view follows the anchor layer. The end view at right shows yz at the wall midpoint.'
+};
+let task,r,frames,i,timer,b,minimum,alt;
+function stop(){clearInterval(timer);timer=null;$('play').textContent='Play'}
+function load(){
+  const kind=$('scenario').value,key=$('model').value;
+  $('seed').disabled=kind==='open'||kind==='sealed';
+  const m=F.world(key,kind,$('seed').disabled?0:+$('seed').value);
+  task=F.compile(m);$('layer').hidden=!task.m.space;$('layer').value='';
+  $('title').textContent=task.m.name;$('rule').textContent=rules[key];solve()
+}
+function solve(){
+  stop();b=+$('budget').value;$('cap').value=b;
+  const fixed=$('locked').checked;
+  r=F.solve(task,b,{fixed});alt=F.solve(task,b,{fixed:!fixed});
+  frames=[{p:task.map.start,s:0},...r.plan];
+  $('step').max=frames.length-1;
+  $('stats').innerHTML=['Score','Energy','Time'].map((v,j)=>'<div><label>'+v+'</label><b>'+(r.ok?[r.J,r.E,r.T][j]:'—')+'</b></div>').join('');
+  $('info').textContent=(fixed?'Adaptive':'Locked')+' comparison · '+(alt.ok?'score '+alt.J:'no route')+'. Current search expanded '+r.expanded+' labels.';
+  if(!r.ok){
+    let lo=b+1,hi=41;
+    while(lo<hi){const mid=(lo+hi)>>1;if(F.solve(task,mid,{fixed}).ok)hi=mid;else lo=mid+1}
+    minimum=lo;
+  }
+  show(0);
+}
+function cell(x,y,fill,stroke,hex=false,size=.95){
+  const attr='fill="'+fill+'" stroke="'+stroke+'" stroke-width=".045"';
+  if(hex)return '<polygon points="'+Array.from({length:6},(_,i)=>{
+    const a=(i+.5)*Math.PI/3;return (x+size*Math.cos(a)/Math.sqrt(3))+','+(y+size*Math.sin(a)/Math.sqrt(3))
+  }).join(' ')+'" '+attr+'/>';
+  return '<rect x="'+(x-size/2)+'" y="'+(y-size/2)+'" width="'+size+'" height="'+size+'" rx=".105" '+attr+'/>';
+}
+function show(j){
+  i=Math.max(0,Math.min(j,frames.length-1));
+  const f=frames[i],next=frames[i+1],{map,m,g}=task,{W,H,D}=map,mode=m.modes[f.s];
+  const [px,py,pz]=g.coords[f.p],z=$('layer').value===''?pz:+$('layer').value;
+  $('step').value=i;$('position').value=i+' / '+(frames.length-1);
+  $('prev').disabled=i===0;$('next').disabled=!next;$('play').disabled=$('step').disabled=!r.ok;
+  $('plane').textContent=m.space?'z = '+z:m.axial?'Axial coordinates':'Square lattice';
+  const project=([x,y])=>m.axial?[x+y*.5,y*.8660254]:[x,y];
+  const add=(a,b)=>a.map((x,k)=>x+b[k]);
+  let s='';
+  function mark(v,fill,line,size){if(v[2]===z)s+=cell(...project(v),fill,line,m.axial,size)}
+  for(const [p,v] of g.coords.entries())mark(v,map.walls[p]?'#5a7586':'#132f3e','#294855');
+  const at=g.coords[f.p];
+  let reserved=next?.act.path||next?.act.sweep||[];
+  if(next?.act.D){
+    const shift=mode.shifts.find(x=>g.offset(f.p,x.d)===next.p);
+    reserved=shift.sweep;
+  }
+  for(const q of reserved)mark(add(at,q),'#9e5b35','#eb965f');
+  for(const v of m.modes[0].body)mark(add(g.coords[map.goal],v),'none','#ffc45c',.84);
+  for(const [k,a] of frames.entries()){
+    const v=g.coords[a.p];if(v[2]!==z)continue;
+    const [x,y]=project(v);s+='<circle cx="'+x+'" cy="'+y+'" r=".105" fill="'+(k>i?'#c0d9ff':'#5ae5c0')+'"/>';
+  }
+  for(const q of mode.body)mark(add(at,q),'#5bdab2','#a1ffe4',.83);
+  if(m.key==='track')s+='<path d="M-.3 0H.3 M0 -.23L.3 0 0 .23" transform="translate('+px+' '+py+')rotate('+90*Math.floor(f.s/2)+')" stroke="white" stroke-width=".11" fill="none"/>';
+  if(m.space){
+    for(let y=0;y<H;y++)for(let k=0;k<D;k++){
+      const block=map.walls[9+W*(y+H*k)];s+=cell(20+y*.56,8-k*.56,block?'#526c7d':'#163845','#284958',false,.54)
+    }
+    for(const q of mode.body)s+=cell(20+(py+q[1])*.56,8-(pz+q[2])*.56,'#5bdab2','#a1ffe4',false,.47);
+    s+='<text x="20" y="4.9" fill="#c2dce8" font-size=".55">Wall + body projection</text>';
+  }
+  $('grid').setAttribute('viewBox',m.axial?'-1 -1 26 12.4':m.space?'-1 -1 29 14':'-1 -1 20 14');
+  $('grid').innerHTML=s;
+  $('shape').setAttribute('viewBox','-2.6 -2.3 7.4 5');
+  $('shape').innerHTML=mode.body.map(v=>{
+    const [x,y]=project(v);return cell(x+.38*v[2],y-.55*v[2],v[2]?'#d98444':'#078367','#e5f4ef',m.axial,.89)
+  }).join('');
+  $('form').textContent=mode.label+' · '+mode.body.length+' modules';
+  $('state').className=r.ok?'':'warn';
+  $('state').textContent=!r.ok?'No feasible route at this budget':next?'Next · '+next.act.name:'Goal reached in the starting shape';
+  $('why').textContent=!r.ok?(minimum===41?'No route within the 0–40 range. Try another layout or unlock the shape.':'First feasible budget is '+minimum+'.'):
+    next?'This action uses '+next.act.E+' energy and '+next.act.T+' time units. Anchor ('+at.join(', ')+').':'Completed '+i+' actions, including '+r.plan.filter(x=>!x.act.D&&x.act.kind!=='turn').length+' internal changes.';
+}
+for(const k of ['scenario','seed','model'])$(k).onchange=load;
+$('locked').onchange=solve;$('budget').oninput=solve;$('layer').onchange=()=>show(i);
+$('step').oninput=e=>{stop();show(+e.target.value)};
+$('prev').onclick=()=>{stop();show(i-1)};$('next').onclick=()=>{stop();show(i+1)};
+$('play').onclick=()=>{if(timer)return stop();if(i===frames.length-1)show(0);
+  $('play').textContent='Pause';timer=setInterval(()=>{show(i+1);if(i===frames.length-1)stop()},470)};
+$('export').onclick=()=>{
+  const a=document.createElement('a');
+  const data={key:task.m.key,kind:task.map.kind,seed:task.map.seed,budget:b,fixed:$('locked').checked,result:r};
+  a.href=URL.createObjectURL(new Blob([JSON.stringify(data,null,2)],{type:'application/json'}));
+  a.download='atlas-'+data.key+'-'+data.kind+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)
+};
+load();
+</script></html>

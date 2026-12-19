@@ -620,18 +620,52 @@ function search(map,walls,lib,opt,pre,start,budget){
   if(!cost.drives[start.s]&&start.p!==goal)
     return {plan:[],reason:'insufficient drive force or traction',expanded:0,created:0,pruned:0,dominated:0,regions:0};
   const {point,c,bound}=relaxation(map,walls,pre,lib,opt);
-  const greedy=policy==='greedy',fixed=policy==='fixed',reactive=policy==='reactive';
+  const valid=fits(lib.shapes[start.s].rows,start.p,W,H,c)&&fits(lib.shapes[lib.home].rows,goal,W,H,c);
+  const regionAt=policy==='coupled'?Math.max(1200,Math.ceil(N*lib.shapes.length/110)):Infinity;
+  return labelSearch({
+    N,start,goal:{p:goal,s:lib.home},budget,valid,limit:opt.limit,point,
+    greedy:policy==='greedy',bound,regionAt,
+    tighten(){
+      const region=regions(map,lib,c,cost);
+      return {count:region.J.length,price:(p,id,m)=>point[p]*pre[m].drive+region[m][region.owner[id]]};
+    },
+    expand(p,s,offer){
+      const sh=lib.shapes[s];let downhill=false;
+      if(cost.drives[s])for(const d of [1,W,-1,-W]){
+        if((d===1&&p%W===W-1)||(d===-1&&p%W===0)||!fits(sh.rows,p+d,W,H,c))continue;
+        if(point[p+d]<point[p])downhill=true;
+        offer(p+d,s,cost.drives[s]);
+      }
+      if(policy==='fixed'||(policy==='reactive'&&downhill))return;
+      for(const a of cost.edges[s])if(clearSweep(a,p,W,H,walls))offer(p,a.to,a);
+    }
+  });
+}
+// Shared resource-constrained search. Robot adapters own geometry, action
+// legality, costs and lower bounds. A zero bound is the portable fallback.
+// A state key is s*N + p. Expand synchronously calls offer(p,s,{J,E,...}).
+function labelSearch({N,start,goal,budget,expand,bound=()=>0,valid=true,limit=Infinity,
+                      greedy=false,point=null,regionAt=Infinity,tighten=null}){
+  function checkState(p,s){
+    if(!Number.isInteger(p)||p<0||p>=N||!Number.isInteger(s)||s<0||!Number.isSafeInteger(s*N+p))
+      throw Error('Invalid state key');
+  }
+  if(!Number.isSafeInteger(N)||N<=0||!Number.isSafeInteger(budget)||budget<0)
+    throw Error('Invalid state stride or budget');
+  checkState(start.p,start.s);checkState(goal.p,goal.s);
   const q=new Queue((a,b)=>a.f!==b.f?a.f<b.f:
     (greedy&&a.local!==b.local?a.local<b.local:
       a.aux!==b.aux?a.aux<b.aux:a.seq<b.seq));
   const labels=new Map();let expanded=0,seq=0,pruned=0,dominated=0,region=null;
-  const regionAt=policy==='coupled'?Math.max(1200,Math.ceil(N*lib.shapes.length/110)):Infinity;
   function estimate(p,s,id,metric){
     const h=bound(p,s,metric);
-    return region?Math.max(h,point[p]*pre[metric].drive+region[metric][region.owner[id]]):h;
+    return region?Math.max(h,region.price(p,id,metric)):h;
   }
   function push(p,s,prev,act){
+    checkState(p,s);
     const g=prev?prev.g+act.J:0,e=prev?prev.e+act.E:0;
+    if(!Number.isSafeInteger(g)||!Number.isSafeInteger(e)||(prev&&(act.J<0||act.E<0)))
+      throw Error('Expected nonnegative safe integer costs');
     if(e>budget){pruned++;return}
     const id=s*N+p,old=labels.get(id);
     if(old&&old.some(b=>b.g<=g&&b.e<=e)){dominated++;return}
@@ -645,41 +679,31 @@ function search(map,walls,lib,opt,pre,start,budget){
     }):[];
     keep.push(next);labels.set(id,keep);q.push(next);
   }
-  if(fits(lib.shapes[start.s].rows,start.p,W,H,c)&&fits(lib.shapes[lib.home].rows,goal,W,H,c))
-    push(start.p,start.s,null,null);
-  const report=(reason,plan=[])=>({reason,plan,expanded,created:seq,pruned,dominated,regions:region?.J.length||0});
+  if(valid)push(start.p,start.s,null,null);
+  const report=(reason,plan=[])=>({reason,plan,expanded,created:seq,pruned,dominated,regions:region?.count||0});
   while(q.v.length){
     if(!region&&expanded>=regionAt){
-      region=regions(map,lib,c,cost);
+      region=tighten();
       // Restore exact priority order and reject labels with no affordable
       // continuation. No closed labels have to be discarded or re-expanded.
       const pending=q.v;q.v=[];
       for(const a of pending){
         if(a.dead)continue;
-        const id=region.owner[a.s*N+a.p],d=point[a.p];
-        if(a.e+region.E[id]+d*pre.E.drive>budget){pruned++;continue}
-        a.aux=Math.max(a.aux,region.J[id]+d*pre.J.drive);
+        const id=a.s*N+a.p;
+        if(a.e+region.price(a.p,id,'E')>budget){pruned++;continue}
+        a.aux=Math.max(a.aux,region.price(a.p,id,'J'));
         a.f=a.g+a.aux;q.push(a);
       }
       if(!q.v.length)break;
     }
     const cur=q.pop();if(cur.dead)continue;
     const {p,s}=cur;
-    if(p===goal&&s===lib.home){
+    if(p===goal.p&&s===goal.s){
       const plan=[];for(let a=cur;a.prev;a=a.prev)plan.push({p:a.p,s:a.s,act:a.act});
       return report('solved',plan.reverse());
     }
-    if(++expanded>opt.limit)return report('search limit');
-    const sh=lib.shapes[s];let downhill=false;
-    if(cost.drives[s])for(const d of [1,W,-1,-W]){
-      if((d===1&&p%W===W-1)||(d===-1&&p%W===0)||!fits(sh.rows,p+d,W,H,c))continue;
-      if(point[p+d]<point[p])downhill=true;
-      push(p+d,s,cur,cost.drives[s]);
-    }
-    if(fixed||(reactive&&downhill))continue;
-    for(const a of cost.edges[s]){
-      if(clearSweep(a,p,W,H,walls))push(p,a.to,cur,a);
-    }
+    if(++expanded>limit)return report('search limit');
+    expand(p,s,(to,mode,act)=>push(to,mode,cur,act));
   }
   return report(pruned?'no plan within budget or policy':'no feasible route');
 }
@@ -836,7 +860,7 @@ function simulate(map,options={}){
   return done('episode limit');
 }
 const api={S,dirs,key,xy,connected,pack,transpose,catalog,defaults,profiles,scenario,cases,rng,dynamics,
-  occupied,at,simulate,score,search,raster,prepare,relaxation,clearSweep,fits,validate};
+  occupied,at,simulate,score,search,labelSearch,raster,prepare,relaxation,clearSweep,fits,validate};
 if(typeof module!=='undefined'&&module.exports)module.exports=api;else root.Lab=api;
 })(globalThis);
 

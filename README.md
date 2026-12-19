@@ -7,6 +7,53 @@
 - [Main and paired statistics](results/summary.csv) and [motion-model results](results/mechanics.csv)
 - [Example missions](examples/) and [source code](src/)
 
+## Which robots can use the same planner?
+
+Read the [illustrated comparative paper](output/pdf/robot-families.pdf) or edit its [LaTeX source](research/robot-families.tex). Open **[Robot Atlas.html](Robot%20Atlas.html)** for the five additional mechanisms. Like Morph Lab, this file is standalone and works offline. Both applications use the same battery-constrained search in `src/engine.js`.
+
+Pick a hinged square assembly, a tracked chassis, a hexagonal robot, a mobile docking pod or a cubic carrier. Choose a layout and budget. **Lock internal shape** forbids folding and redocking but still permits steering. The atlas re-solves the mission when inputs change. Its frames show stable poses and reserved cells. Orange in the cube pose thumbnail denotes an elevated cube. To see a route change, select Three hexagonal pods, Narrow slot, seed 0 and compare budgets 18 and 20.
+
+The paper examines nine published robots with [credited hardware images](research/figures/platforms/CREDITS.md). The five added models are abstractions with their own motion rules. None of the photographed machines has been tested with this software. The guarantee applies to finite graphs with complete, valid transitions, sufficient state, additive nonnegative costs, correct bounds and an uninterrupted exact search. The original square clearance estimate is specific to its geometry.
+
+| Evidence | Files |
+| --- | --- |
+| Every one of 234 combinations of sizes, profiles, motion libraries and price models completed a required transfer and translation. | [Witness runs](results/native-witnesses.csv) |
+| Two exact searches agreed on all 936 standard navigation cases. | [Native matrix](results/native-matrix.csv) |
+| Five new motion graphs were compared with an independent exact-energy solver at 41 budgets per map. All 4,100 decisions and solved scores matched. | [Every case](results/family-study.csv) and [summary and source hashes](results/family-study.json) |
+
+Run the following from the repository root. The two study scripts honor `MORPH_RESULTS`. By default they regenerate the cross-platform CSVs in `results/`. The figure and paper builds read the default paths.
+
+```sh
+node tests/families.js
+node research/native-matrix.js
+node research/family-study.js
+python research/family-figures.py
+python research/build_docs.py robot-families
+node build.js
+```
+
+The optional `python tests/atlas_browser.py` checks the atlas in headless Chrome with Playwright. The results use illustrative integer prices `J = E + 2T`, unrelated to measured joules or seconds. In `family-study.csv` one row describes one budget on one graph. Blank score means infeasible. Locked and zero-bound comparisons are populated only at budget 40. In the native CSVs score and energy already use display units.
+
+### Adding another robot
+
+For a new finite machine, call `labelSearch` with a synchronous successor callback. Encode position as `p` from 0 to `N-1` and the remaining state as nonnegative integer `s`. Include heading, dock availability and any other history that changes future moves. Keep all arithmetic within JavaScript's safe integer range. A zero lower bound is the default.
+
+```js
+const {labelSearch} = require('./src/engine');
+const result = labelSearch({
+  N: 2, start: {p: 0, s: 0}, goal: {p: 1, s: 0}, budget: 2,
+  expand(p, s, offer) {
+    if (p === 0) {
+      offer(1, s, {E: 3, J: 5, D: 1, name: 'sprint'});
+      offer(1, s, {E: 1, J: 7, D: 1, name: 'cruise'});
+    }
+  }
+});
+console.log(result.plan[0].act.name); // cruise
+```
+
+Only offer moves whose geometry, contact, actuator and resource checks have passed. Retain a replay witness on the action. See `src/families.js` for complete examples and the projected price estimate. That estimate assumes drives and mode changes are separate. Use the zero bound for combined translation and shape changes until a new estimate is justified. See `tests/family-audit.js` for the independent energy-layer calculation and replay checks.
+
 ## Planner and dynamics update
 
 The browser and CLI start new missions with **Coupled A***. The original **Clearance A*** remains available for reproducing the paper. Saved files retain their strategy. The direct JavaScript API defaults to `joint` for compatibility with the original batch experiments. Use `simulate(map, {policy: 'coupled', physics: {}})` for both upgrades.

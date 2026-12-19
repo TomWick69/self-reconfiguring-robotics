@@ -1,0 +1,85 @@
+{
+  "summary": {
+    "hinge": {
+      "maps": 20,
+      "budgets": 820,
+      "solved": 415,
+      "checkedBounds": 21084,
+      "at40": 19,
+      "fixed40": 13,
+      "changes40": 6,
+      "lowerCost40": 0,
+      "projectedExpanded40": 3510,
+      "zeroExpanded40": 47059,
+      "arcs": 85180,
+      "states": 10759,
+      "scoreMismatches": 0
+    },
+    "track": {
+      "maps": 20,
+      "budgets": 820,
+      "solved": 261,
+      "checkedBounds": 28392,
+      "at40": 19,
+      "fixed40": 9,
+      "changes40": 12,
+      "lowerCost40": 1,
+      "projectedExpanded40": 18421,
+      "zeroExpanded40": 58486,
+      "arcs": 105692,
+      "states": 24324,
+      "scoreMismatches": 0
+    },
+    "hex": {
+      "maps": 20,
+      "budgets": 820,
+      "solved": 411,
+      "checkedBounds": 100434,
+      "at40": 18,
+      "fixed40": 15,
+      "changes40": 8,
+      "lowerCost40": 5,
+      "projectedExpanded40": 29988,
+      "zeroExpanded40": 175253,
+      "arcs": 492792,
+      "states": 55410,
+      "scoreMismatches": 0
+    },
+    "dock": {
+      "maps": 20,
+      "budgets": 820,
+      "solved": 403,
+      "checkedBounds": 10170,
+      "at40": 19,
+      "fixed40": 13,
+      "changes40": 7,
+      "lowerCost40": 1,
+      "projectedExpanded40": 2342,
+      "zeroExpanded40": 26036,
+      "arcs": 38510,
+      "states": 5174,
+      "scoreMismatches": 0
+    },
+    "cube": {
+      "maps": 20,
+      "budgets": 820,
+      "solved": 457,
+      "checkedBounds": 168134,
+      "at40": 19,
+      "fixed40": 13,
+      "changes40": 8,
+      "lowerCost40": 2,
+      "projectedExpanded40": 2734,
+      "zeroExpanded40": 344733,
+      "arcs": 995112,
+      "states": 85728,
+      "scoreMismatches": 0
+    }
+  },
+  "sha256": {
+    "src/engine.js": "4f136171d5b44e21c801ae08175fe9cf593ac4131b77890b7970539527ae3bc1",
+    "src/families.js": "f0a8cbedf8806b61689ac0a494cc8a5d03fe11975b55d780adbb6e8f1d20bac5",
+    "tests/family-audit.js": "38afd7c25b59fb8cc5775891bd6ed205e9558177854196ed45171eb7b6147f3c",
+    "research/family-study.js": "04868adfec65603a8ccdbe9fedb84df036260d27b6bc88ed93dc60b46afae22f"
+  }
+}
