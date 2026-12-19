@@ -1,0 +1,8 @@
+{
+  "runtime": "v26.13.1",
+  "cpu": "11th Gen Intel(R) Core(TM) i5-1135G7 @ 2.40GHz",
+  "host": "win32 x64",
+  "count": 2381,
+  "seconds": 121.5345549,
+  "engineSHA256": "2f367560e62627ac29bcd76fc5518000ee2143604b246cb1c5b8d46f012591ab"
+}

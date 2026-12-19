@@ -1,0 +1,425 @@
+/* Lattice Lab | deterministic browser + Node planning kernel. No dependencies. */
+(function (root) {
+'use strict';
+const S=64, dirs=[1,S,-1,-S], xy=p=>[p-S*Math.floor((p+24)/S),Math.floor((p+24)/S)];
+const key=(x,y)=>x+S*y;
+class Queue {
+  constructor(less=(a,b)=>a.f<b.f){this.v=[]; this.less=less}
+  push(a) {
+    let i=this.v.length; this.v.push(a);
+    while(i>0){const j=(i-1)>>1;if(!this.less(a,this.v[j])) break;
+      this.v[i]=this.v[j];i=j}
+    this.v[i]=a;
+  }
+  pop(){
+    const v=this.v,b=v[0],e=v.pop();
+    if(v.length){let i=0,j=1;while(j<v.length){
+      if(j+1<v.length && this.less(v[j+1],v[j])) j++;
+      if(!this.less(v[j],e)) break;
+      v[i]=v[j]; i=j;j=2*i+1;
+    }v[i]=e}
+    return b;
+  }
+}
+const profiles={
+ rover:{name:'Omni rover',drive:7,step:12,attach:8,detach:6,time:100},
+ cargo:{name:'Cargo crawler',drive:12,step:8,attach:5,detach:5,time:155},
+ latch:{name:'Magnetic train',drive:4,step:19,attach:25,detach:18,time:80}
+};
+const defaults={n:12,profile:'rover',policy:'joint',vision:0,battery:200,weights:[1,4,2,1],
+  failure:0,shutter:0,initial:'compact',library:'full',limit:350000};
+function connected(a){
+  if(!a.length)return false;
+  const rem=new Set(a),q=[a[0]];rem.delete(a[0]);
+  for(const p of q)for(const d of dirs)if(rem.delete(p+d))q.push(p+d);
+  return rem.size===0;
+}
+function* partitions(n,cap=n,prefix=[]){
+  if(!n){yield prefix;return}
+  for(let a=Math.min(cap,n);a;a--)yield* partitions(n-a,a,prefix.concat(a))
+}
+function pack(n,w=Math.ceil(Math.sqrt(n))){
+  const a=[];while(n>0){a.push(Math.min(w,n));n-=w}return a
+}
+function transpose(rows){
+  return Array.from({length:rows[0]},(_,x)=>rows.filter(w=>w>x).length);
+}
+function shape(rows,id=0){
+  const cells=rows.flatMap((w,y)=>Array.from({length:w},(_,x)=>key(x,y)));
+  return {id,rows,cells,w:rows[0],h:rows.length,
+    fragile:+cells.some(p=>!connected(cells.filter(c=>c!==p))),
+    square:rows.filter((w,i)=>w>=i+1).length,edges:[]};
+}
+// A module moves along an exposed pair of faces, or around a convex corner.
+// At a corner the path visits the empty outer cell. Its inner corner touches
+// the stationary support. Parent arcs retain this cell for validation/playback.
+function perimeter(core,start,end){
+  const c=new Set(core),q=new Queue(),seen=new Map();
+  q.push({p:start,f:0,prev:null});seen.set(start,0);
+  while(q.v.length){
+    const top=q.pop(),p=top.p;
+    if(top.f!==seen.get(p))continue;
+    if(p===end){
+      const trace=[];
+      for(let a=top;a.prev;a=a.prev)trace.push({from:a.prev.p,to:a.p,via:a.via,support:a.support});
+      return trace.reverse();
+    }
+    for(const d of dirs){
+      const support=p+d;if(!c.has(support))continue;
+      for(const t of (Math.abs(d)===1?[S,-S]:[1,-1])){
+        if(c.has(p+t))continue;
+        const slide=c.has(support+t),to=slide?p+t:support+t;
+        const f=top.f+(slide?1:2);
+        if((seen.get(to)??Infinity)<=f)continue;
+        seen.set(to,f);q.push({f,p:to,via:slide?null:p+t,support,prev:top});
+      }
+    }
+  }
+  return null;
+}
+function arc(a,b,core,trace){
+  const c=new Set(core),sweep=new Set();
+  let attach=0,detach=0,turns=0;
+  for(const step of trace){
+    const {from,to,via}=step;
+    if(via!==null){turns++;sweep.add(via)}
+    sweep.add(to);
+    const before=dirs.map(d=>from+d).filter(x=>c.has(x));
+    const after=dirs.map(d=>to+d).filter(x=>c.has(x));
+    // Retain the common corner tether. Sliding transfers all contacts.
+    step.attach=after.filter(x=>!before.includes(x)).length;
+    step.detach=before.filter(x=>!after.includes(x)).length;
+    attach+=step.attach;detach+=step.detach;
+  }
+  a.edges.push({to:b.id,fromCell:trace[0].from,toCell:trace.at(-1).to,
+    sweep:[...sweep].map(xy),steps:trace.length+turns,turns,attach,detach,trace});
+}
+const catalogs=new Map();
+function catalog(n,library='full'){
+  if(!Number.isInteger(n)||n<4||n>16)throw Error('Select 4 to 16 modules.');
+  const tag=n+'/'+library;if(catalogs.has(tag))return catalogs.get(tag);
+  const rows=pack(n),all=[...partitions(n)].filter(r=>library!=='horizontal'||r.length<=rows.length);
+  const shapes=all.map(shape),idOf=r=>all.findIndex(a=>String(a)===String(r));
+  const cores=new Map();
+  for(const a of shapes)for(let y=0;y<a.h;y++){
+    if(a.rows[y]===a.rows[y+1])continue;
+    const p=key(a.rows[y]-1,y),core=a.cells.filter(v=>v!==p),tag=core.join('.');
+    if(!cores.has(tag))cores.set(tag,[]);
+    for(const [b,q] of cores.get(tag)){
+      const path=perimeter(core,p,q);if(!path)continue;
+      // The short-reach machine must fully dock after at most four cell
+      // steps. A corner uses two steps. All larger transfers are unavailable.
+      if(library==='short'&&path.reduce((n,t)=>n+(t.via===null?1:2),0)>4)continue;
+      arc(a,b,core,path);
+      arc(b,a,core,path.slice().reverse().map(t=>({from:t.to,to:t.from,via:t.via,
+        support:t.via===null?t.support+t.to-t.from:t.support})));
+    }
+    cores.get(tag).push([a,p]);
+  }
+  const lib={shapes,home:idOf(rows),line:idOf([n]),slim:idOf(pack(n,Math.ceil(n/2))),upright:idOf(transpose(rows))};
+  catalogs.set(tag,lib);return lib;
+}
+const score=(m,w)=>m.D*100*w[0]+m.E*w[1]+m.T*w[2]+m.R*100*w[3];
+function costs(lib,opt,lock){
+  const p=profiles[opt.profile],w=opt.weights;
+  const drives=[],edges=[];
+  for(const a of lib.shapes){
+    const m={D:1,E:opt.n*p.drive+(lock===null?0:20),T:p.time,R:a.fragile};
+    drives.push({...m,J:score(m,w)});
+    edges.push(a.edges.filter(t=>t.fromCell!==lock).map(t=>{
+      const m={D:0,E:t.steps*p.step+t.attach*p.attach+t.detach*p.detach,
+        T:t.steps*35+15*(t.attach+t.detach),R:t.turns};
+      return {...t,...m,J:score(m,w)};
+    }))
+  }
+  return {drives,edges};
+}
+function distances(adj,seeds){
+  const d=new Float64Array(adj.length).fill(Infinity),q=new Queue();
+  for(const [p,f] of seeds)if(f<d[p]){d[p]=f;q.push({p,f})}
+  while(q.v.length){
+    const a=q.pop();if(a.f>d[a.p])continue;
+    for(const [p,c] of adj[a.p]){
+      const f=a.f+c;if(f>=d[p])continue;
+      d[p]=f;q.push({p,f})
+    }
+  }return d
+}
+// Fold the price of reaching the goal shape into a multi-source reverse search.
+function abstract(lib,cost,metric,enhanced){
+  const adj=lib.shapes.map(()=>[]),home=lib.shapes[lib.home];
+  cost.edges.forEach((es,i)=>es.forEach(e=>adj[e.to].push([i,e[metric]])));
+  const end=distances(adj,[[home.id,0]]),bounds={};
+  if(enhanced)for(const k of ['h','w','square']){
+    bounds[k]=[null];
+    for(let t=1;t<=home[k];t++){
+      const seeds=lib.shapes.filter(s=>s[k]===t).map(s=>[s.id,end[s.id]]);
+      bounds[k].push(distances(adj,seeds));
+    }
+  }
+  return {drive:Math.min(...cost.drives.map(x=>x[metric])),end,bounds};
+}
+function prepare(lib,opt,lock){
+  const cost=costs(lib,opt,lock),enhanced=opt.policy==='joint';
+  return {cost,J:abstract(lib,cost,'J',enhanced),E:abstract(lib,cost,'E',enhanced)};
+}
+function raster(map,walls){
+  const {W,H}=map,N=W*H,right=new Uint8Array(N),down=new Uint8Array(N),square=new Uint8Array(N);
+  for(let p=N-1;p>=0;p--)if(!walls[p]){
+    const next=(p+1)%W;
+    right[p]=1+(next?right[p+1]:0);down[p]=1+(down[p+W]||0);
+    square[p]=Math.min(right[p],down[p],1+(next?square[p+W+1]||0:0));
+  }
+  return {w:right,h:down,square};
+}
+function flood(W,H,goal,clear,t){
+  const d=new Int32Array(W*H).fill(1000000);
+  if(clear[goal]<t)return d;
+  const q=new Int32Array(W*H);let i=0,j=0;q[j++]=goal;d[goal]=0;
+  while(i<j){
+    const p=q[i++],x=p%W;
+    for(let z=0;z<4;z++){
+      if((z===0&&x===W-1)||(z===2&&!x))continue;
+      const to=p+(z===0?1:z===1?W:z===2?-1:-W);
+      if(clear[to]>=t&&d[to]===1000000){d[to]=d[p]+1;q[j++]=to}
+    }
+  }return d
+}
+function relaxation(map,walls,pre,lib,opt){
+  const {W,H,goal}=map,c=raster(map,walls),home=lib.shapes[lib.home];
+  const point=flood(W,H,goal,c.w,1),maps={};
+  const filters=Object.keys(pre.J.bounds);
+  for(const k of filters){
+    maps[k]=[null,point];
+    for(let t=2;t<=home[k];t++)maps[k].push(flood(W,H,goal,c[k],t));
+  }
+  function bound(p,s,metric){
+    if(opt.policy==='zero')return 0;
+    const a=pre[metric];
+    if(point[p]===1000000)return Infinity;
+    let h=point[p]*a.drive+a.end[s];
+    for(const k of filters){
+      let best=Infinity;
+      const cap=Math.min(home[k],lib.shapes[s][k]);
+      for(let t=1;t<=cap;t++){
+        const d=maps[k][t][p];
+        if(d===1000000)break;
+        best=Math.min(best,d*a.drive+a.bounds[k][t][s]);
+      }
+      if(best>h)h=best
+    }
+    return h;
+  }
+  return {c,point,bound};
+}
+function fits(rows,p,W,H,c){
+  if(p<0||p+W*(rows.length-1)>=W*H)return false;
+  for(const w of rows){if(c.w[p]<w)return false;p+=W}
+  return true;
+}
+function clearSweep(edge,p,W,H,walls){
+  const x=p%W,y=Math.floor(p/W);
+  for(const [dx,dy] of edge.sweep)
+    if(x+dx<0||x+dx>=W||y+dy<0||y+dy>=H||walls[p+dx+dy*W])return false;
+  return true;
+}
+function search(map,walls,lib,opt,pre,start,budget){
+  const {W,H,goal}=map,N=W*H,{cost}=pre,{policy}=opt;
+  const {point,c,bound}=relaxation(map,walls,pre,lib,opt);
+  const greedy=policy==='greedy',fixed=policy==='fixed',reactive=policy==='reactive';
+  const q=new Queue((a,b)=>a.f!==b.f?a.f<b.f:
+    (greedy&&a.local!==b.local?a.local<b.local:
+      a.aux!==b.aux?a.aux<b.aux:a.seq<b.seq));
+  const labels=new Map();let expanded=0,seq=0,pruned=0,dominated=0;
+  function push(p,s,prev,act){
+    const g=prev?prev.g+act.J:0,e=prev?prev.e+act.E:0;
+    if(e>budget){pruned++;return}
+    const id=s*N+p,old=labels.get(id);
+    if(old&&old.some(b=>b.g<=g&&b.e<=e)){dominated++;return}
+    const h=bound(p,s,'J');
+    if(h===Infinity)return;
+    if(e+bound(p,s,'E')>budget){pruned++;return}
+    const next={p,s,g,e,prev,act,local:prev&&!act.D?prev.local+1:0,
+      f:greedy?point[p]:g+h,aux:greedy?g:h,seq:seq++};
+    const keep=old?old.filter(b=>{
+      if(g<=b.g&&e<=b.e){b.dead=true;return false}return true
+    }):[];
+    keep.push(next);labels.set(id,keep);q.push(next);
+  }
+  if(fits(lib.shapes[start.s].rows,start.p,W,H,c)&&fits(lib.shapes[lib.home].rows,goal,W,H,c))
+    push(start.p,start.s,null,null);
+  const report=(reason,plan=[])=>({reason,plan,expanded,created:seq,pruned,dominated});
+  while(q.v.length){
+    const cur=q.pop();if(cur.dead)continue;
+    const {p,s}=cur;
+    if(p===goal&&s===lib.home){
+      const plan=[];for(let a=cur;a.prev;a=a.prev)plan.push({p:a.p,s:a.s,act:a.act});
+      return report('solved',plan.reverse());
+    }
+    if(++expanded>opt.limit)return report('search limit');
+    const sh=lib.shapes[s];let downhill=false;
+    for(const d of [1,W,-1,-W]){
+      if((d===1&&p%W===W-1)||(d===-1&&p%W===0)||!fits(sh.rows,p+d,W,H,c))continue;
+      if(point[p+d]<point[p])downhill=true;
+      push(p+d,s,cur,cost.drives[s]);
+    }
+    if(fixed||(reactive&&downhill))continue;
+    for(const a of cost.edges[s]){
+      if(clearSweep(a,p,W,H,walls))push(p,a.to,cur,a);
+    }
+  }
+  return report(pruned?'no plan within budget or policy':'no feasible route');
+}
+
+
+function rng(seed){
+  let a=Math.imul(seed,0x9e3779b1)>>>0;return ()=>{a=(Math.imul(1664525,a)+1013904223)>>>0;return a/4294967296}
+}
+const cases={
+ fork:'Three routes',tunnel:'Needle passage',maze:'Offset gates',elbow:'Right-angle maze',
+ hidden:'Blind alley',open:'Warehouse',fault:'Motor failure',door:'Closing gate',sealed:'Sealed wall',blank:'Empty grid'
+};
+function scenario(kind='fork',seed=0,n=12){
+  const W=48,H=27,walls=new Uint8Array(W*H),mid=12;
+  const rand=rng(seed),pick=(a,b)=>a+Math.floor(rand()*(b-a+1));
+  const idx=(x,y)=>y*W+x;
+  function box(x,y,w,h,v=1){
+    for(let j=y;j<y+h;j++)for(let i=x;i<x+w;i++)if(i>=0&&i<W&&j>=0&&j<H)walls[idx(i,j)]=v;
+  }
+  function wall(x,w,gaps){
+    box(x,0,w,H);for(const [y,h] of gaps)box(x,y,w,h,0);
+  }
+  let start=idx(2,mid),goal=idx(41,mid),door=[];
+  const t=seed?pick(18,24):21,d=seed?pick(2,6):5;
+  const wide=Math.ceil(Math.sqrt(n));
+  if(kind==='tunnel')wall(t,d,[[seed?pick(6,18):mid,1]]);
+  if(kind==='sealed')wall(t,d,[]);
+  if(['fork','door','fault'].includes(kind)){
+    const y=seed?pick(4,9):7;
+    wall(t,d,[[mid,1],[y,2],[seed?pick(18,22):22,wide+1]]);
+    for(let x=t;x<t+d;x++)for(const r of [mid,y,y+1])door.push(idx(x,r));
+  }
+  if(kind==='maze'){
+    wall(16,2,[[seed?pick(4,9):6,seed?pick(1,3):2]]);
+    wall(31,2,[[seed?pick(16,21):19,seed?pick(1,3):1]]);
+  }
+  if(kind==='elbow'){
+    start=idx(1,4);goal=idx(41,21);
+    wall(16,2,[[seed?pick(2,7):4,seed?pick(1,3):2]]);
+    const gap=seed?pick(26,34):29;
+    box(18,13,W-18,2);box(gap,13,seed?pick(1,3):2,2,0);
+    box(39,0,2,10);box(18,18,4,9);
+  }
+  if(kind==='hidden'){
+    wall(30,3,[[seed?pick(2,6):4,2],[21,5]]);
+    box(14,9,16,1);box(14,16,16,1);
+    box(18,0,3,3);box(12,21,4,6);
+  }
+  if(kind==='open'){
+    for(let i=0;i<11;i++)box(pick(12,37),pick(0,24),pick(1,3),pick(2,5));
+  }
+  return {W,H,walls:Array.from(walls),start,goal,kind,seed,door};
+}
+function at(p,v,W){const [x,y]=xy(v);return p+x+y*W}
+function occupied(st,lib,W){return lib.shapes[st.s].cells.map(v=>at(st.p,v,W))}
+function sweep(st,next,lib,W){
+  return next.act.D?occupied(next,lib,W):next.act.sweep.map(([dx,dy])=>st.p+dx+dy*W)
+}
+function observe(st,lib,map,r,seen,known,walls){
+  const {W,H}=map,found=[],added=[];
+  function read(i){
+    if(!seen[i]){seen[i]=1;added.push(i)}
+    if(walls[i]&&!known[i]){found.push(i);known[i]=1}
+  }
+  if(!r){for(let i=0;i<walls.length;i++)read(i)}
+  else for(const p of occupied(st,lib,W)){
+    const x=p%W,y=Math.floor(p/W);
+    for(let j=Math.max(y-r,0);j<=Math.min(y+r,H-1);j++)
+      for(let i=Math.max(x-r,0);i<=Math.min(x+r,W-1);i++)read(j*W+i);
+  }
+  return {found,added};
+}
+function validate(map,o){
+  const {W,H,start,goal,walls}=map;
+  if(![W,H,start,goal].every(Number.isInteger)||W<5||H<5||W>120||H>100||
+    Math.min(start,goal)<0||Math.max(start,goal)>=W*H||walls.length!==W*H||
+    Array.from(walls).some(v=>v!==1&&v!==0))throw Error('Invalid grid, occupancy or anchors.');
+  if(!Object.hasOwn(profiles,o.profile)||!['joint','point','zero','fixed','reactive','greedy'].includes(o.policy)||
+    !['compact','slim','line','upright'].includes(o.initial)||!['full','horizontal','short'].includes(o.library)||
+    ![o.vision,o.failure,o.shutter,o.limit].every(v=>Number.isInteger(v)&&v>=0&&v<=1000000)||
+    !Number.isFinite(o.battery)||o.battery<0||o.battery>10000||
+    !Array.isArray(o.weights)||o.weights.length!==4||!o.weights.every(w=>Number.isInteger(w)&&w>=0&&w<=100)||
+    !(o.weights[1]+o.weights[2]))throw Error('Invalid robot, policy, constraints or weights.');
+  if(map.door&&(!Array.isArray(map.door)||map.door.some(v=>!Number.isInteger(v)||v<0||v>=W*H)))throw Error('Invalid gate cells.');
+}
+function simulate(map,options={}){
+  const begin=performance.now(),o={...defaults,...options};validate(map,o);
+  const {W,H}=map,lib=catalog(o.n,o.library),walls=Uint8Array.from(map.walls),
+    seen=new Uint8Array(W*H),known=new Uint8Array(W*H);
+  let st={p:map.start,s:lib[o.initial==='compact'?'home':o.initial]},plan=[],lock=null,pre=null;
+  if(st.s<0)throw Error('Initial pose is outside this library.');
+  if(!fits(lib.shapes[st.s].rows,st.p,W,H,raster(map,walls)))throw Error('Start body overlaps a wall or grid edge.');
+  const m={D:0,E:0,T:0,R:0,J:0,transfers:0,turns:0,steps:0,attach:0,detach:0,reshapeTime:0,
+    calls:0,expanded:0,created:0,pruned:0,dominated:0,violations:0,failed:false,gate:false};
+  const log=[],history=[],frames=[];let ms=0;
+  function done(reason){
+    return {ok:reason==='solved',reason,metrics:{...m,planMs:ms,ms:performance.now()-begin},frames,log,history,
+      size:lib.shapes.length,options:o};
+  }
+  for(let tick=0;tick<=1500;tick++){
+    const events=[];
+    if(o.failure&&tick===o.failure){
+      const cells=lib.shapes[st.s].cells;
+      lock=cells.at(-1);m.failed=true;pre=null;plan=[];
+      events.push('Motor offline. Module rides passively.');
+    }
+    if(o.shutter&&tick===o.shutter&&map.door?.length){
+      const body=new Set(occupied(st,lib,W));
+      if(!map.door.some(p=>body.has(p))){
+        for(const p of map.door)walls[p]=1;
+        m.gate=true;events.push('Gate closed.');
+      }else events.push('Gate held open by occupancy interlock.');
+    }
+    const {found,added}=observe(st,lib,map,o.vision,seen,known,walls);
+    if(found.length&&plan.length){
+      let last=st;
+      for(const a of plan){
+        if(sweep(last,a,lib,W).some(v=>known[v])){plan=[];events.push('New wall blocks the plan.');break}
+        last=a;
+      }
+    }
+    const frame={p:st.p,s:st.s,act:st.act||null,seen:added,found,events,lock,gate:m.gate,
+      D:m.D,E:m.E,T:m.T,R:m.R,J:m.J,transfers:m.transfers,steps:m.steps};
+    frames.push(frame);
+    if(st.p===map.goal&&st.s===lib.home){events.push('Docked at destination.');return done('solved')}
+    if(!plan.length){
+      const t=performance.now();pre??=prepare(lib,o,lock);
+      const result=search(map,known,lib,o,pre,st,Math.round(o.battery*100)-m.E);
+      ms+=performance.now()-t;
+      for(const k of ['expanded','created','pruned','dominated'])m[k]+=result[k];
+      m.calls++;plan=result.plan;
+      history.push({tick,expanded:result.expanded,reason:result.reason,
+        cost:plan.reduce((v,a)=>v+a.act.J,0),route:[st.p,...plan.map(a=>a.p)]});
+      events.push('Search '+m.calls+' / '+result.expanded+' expansions');
+      if(!plan.length){events.push(result.reason);return done(result.reason)}
+    }
+    const next=plan.shift(),a=next.act;
+    if(sweep(st,next,lib,W).some(v=>walls[v])||m.E+a.E>Math.round(o.battery*100))
+      throw Error('Execution guard failed at action '+tick);
+    if(!a.D){
+      m.transfers++;m.reshapeTime+=a.T;
+      for(const k of ['turns','steps','attach','detach'])m[k]+=a[k];
+      const body=lib.shapes[st.s].cells.filter(v=>v!==a.fromCell);
+      if(!connected(body)||a.fromCell===lock)throw Error('Backbone or motor invariant failed');
+      log.push({tick,from:lib.shapes[st.s].rows,to:lib.shapes[next.s].rows});
+    }
+    for(const k of ['D','E','T','R','J'])m[k]+=a[k];
+    st=next;
+  }
+  return done('episode limit');
+}
+const api={S,dirs,key,xy,connected,pack,transpose,catalog,defaults,profiles,scenario,cases,rng,
+  occupied,at,simulate,score,search,raster,prepare,relaxation,clearSweep,fits,validate};
+if(typeof module!=='undefined'&&module.exports)module.exports=api;else root.Lab=api;
+})(globalThis);
+

@@ -1,0 +1,6 @@
+* text=auto eol=lf
+*.pdf binary
+*.zip binary
+# Retain the exact bytes of the archived research kernel and its bundle.
+src/engine.js -text
+Morph?Lab.html -text

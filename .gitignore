@@ -1,0 +1,15 @@
+/tmp/
+/Morph-Lab-project.zip
+node_modules/
+__pycache__/
+*.py[cod]
+.venv/
+.env
+*.aux
+*.out
+*.log
+*.synctex.gz
+*.fls
+*.fdb_latexmk
+Thumbs.db
+.DS_Store

@@ -1,0 +1,10 @@
+model,family,completed,total,frames,primitives
+full,elbow,21,24,1615,1633
+full,fork,24,24,1280,272
+full,tunnel,24,24,1392,2124
+horizontal,elbow,0,24,24,0
+horizontal,fork,24,24,1280,272
+horizontal,tunnel,24,24,1392,2124
+short,elbow,4,24,280,56
+short,fork,24,24,1304,60
+short,tunnel,0,24,24,0

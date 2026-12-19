@@ -1,0 +1,8 @@
+{
+  "arcs": 6754,
+  "primitives": 30094,
+  "oracleCases": 120,
+  "successes": 57,
+  "changed": 33,
+  "checks": "passed"
+}
