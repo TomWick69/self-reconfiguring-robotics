@@ -2,11 +2,12 @@
 from pathlib import Path
 from playwright.sync_api import sync_playwright
 root=Path(__file__).resolve().parents[1]
-tmp=root/'tmp'
-tmp.mkdir(exist_ok=True)
+from tempfile import TemporaryDirectory
+workspace = TemporaryDirectory(prefix='morph-browser-')
+tmp = Path(workspace.name)
 with sync_playwright() as pw:
     browser=pw.chromium.launch(channel="chrome",headless=True)
-    p=browser.new_page(viewport={'width':1366,'height':850})
+    p=browser.new_page(reduced_motion='reduce',viewport={'width':1366,'height':850})
     errors=[]
     p.on('pageerror',lambda err: errors.append(str(err)))
     p.goto((root/'Morph Lab.html').as_uri())
@@ -49,6 +50,8 @@ with sync_playwright() as pw:
     p.set_input_files('#file',root/'examples'/'clutter-106.json')
     p.wait_for_function("run?.metrics.E===11998")
     p.select_option('#vision','5');ready()
+    assert p.evaluate('run.metrics.E===18082 && run.ok')
+    p.select_option('#sensing','square');ready()
     assert p.evaluate('run.metrics.E===17746 && run.ok')
     p.select_option('#vision','0');ready()
     assert p.evaluate('run.metrics.E===8300 && run.ok')

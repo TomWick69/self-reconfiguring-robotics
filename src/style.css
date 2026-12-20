@@ -295,3 +295,19 @@ th{color:var(--sub);font-weight:550}td .link{display:inline-flex}#content{overfl
 [data-theme=dark] :is(#demoCards em,#content a){color:#5ee6cf}
 @media(max-width:700px){#demoCards{grid-template-columns:1fr}#demoCards img{max-width:135px}}
 @media(max-width:600px){.edits{position:absolute;top:104px}.title .edits button{padding:3px 6px}}
+
+.title,.legend{background:#fffffff0;backdrop-filter:blur(12px);box-shadow:var(--shade);border-radius:12px;padding:8px 12px}
+.title{margin:-8px -12px}.legend{border-radius:99px}
+[data-theme=dark] :is(.title,.legend){background:#121c2cf2;color:#e7edf6}
+#projection[aria-pressed=true]{color:var(--orange);background:var(--tint)}
+#display{margin:0 0 12px;font-size:12px;color:var(--sub)}
+#display summary{cursor:pointer}#display label.switch{margin:6px 0}
+.planning{position:absolute;display:flex;align-items:center;gap:12px;left:50%;transform:translateX(-50%);bottom:64px;background:#202936;color:white;box-shadow:var(--shade);padding:6px 8px 6px 14px;border-radius:10px;z-index:2}
+#cancel{color:#202936;background:white;padding:4px 8px}
+#parameters input.override{border-color:var(--orange)}
+#curvePlot button.infeasible:after{content:'';width:100%;height:3px;background:var(--sub);opacity:.45}
+#curvePlot button.infeasible[aria-pressed=true]{outline:1px dashed var(--orange)}
+#section{flex:1;min-width:88px}
+@media(max-width:1100px){.atlas #layer:not([hidden]){position:absolute;right:0;top:42px}}
+@media(max-width:600px){.title{margin:-4px;padding:4px}.legend{padding:4px 7px}.atlas #layer:not([hidden]){top:35px;max-width:26vw}.modes{top:82px}.planning{bottom:92px;max-width:90%;width:max-content}.title .row{gap:3px}}
+@media(max-width:380px){.title #scenario{max-width:32vw}.title #seed:is(select){max-width:20vw}.modes button,.modes label{width:29px}}

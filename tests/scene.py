@@ -4,19 +4,23 @@ import json
 from playwright.sync_api import sync_playwright
 
 root = Path(__file__).resolve().parents[1]
-tmp = root / 'tmp'
-tmp.mkdir(exist_ok=True)
+from tempfile import TemporaryDirectory
+workspace = TemporaryDirectory(prefix='morph-browser-')
+tmp = Path(workspace.name)
 
 with sync_playwright() as pw:
     browser = pw.chromium.launch(channel="chrome", headless=True)
-    p = browser.new_page(viewport={'width': 1366, 'height': 850})
-    errors = []
+    p = browser.new_page(reduced_motion='reduce',viewport={'width': 1366, 'height': 850})
+    def planned():
+        p.wait_for_function("!planner.busy && (document.body.classList.contains('atlas') ? !!r : !!run)")
+    errors=[]
     p.on('pageerror', lambda err: errors.append(str(err)))
     p.on('request',lambda req:errors.append(req.url) if req.url.startswith('http') else None)
     p.goto((root/'Morph Lab.html').as_uri())
     p.wait_for_function('!!run')
 
     def settle():
+        planned()
         p.evaluate('() => new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(()=>r(true))))')
         assert not errors,errors
 
@@ -125,7 +129,7 @@ with sync_playwright() as pw:
     p.set_input_files('#file',path)
     p.wait_for_function('task.map.custom')
     assert p.evaluate('Array.from(task.map.walls)')==before['map']['walls']
-    assert p.evaluate('r.J')==before['result']['J']
+    planned();assert p.evaluate('r.J')==before['result']['J']
     p.select_option('#model','hex')
     click_cell(4,4,0)
     assert p.evaluate('task.map.walls[4+19*4]===1')

@@ -1,623 +1,1294 @@
 /* Lattice Lab | deterministic browser + Node planning kernel. No dependencies. */
 (function (root) {
-'use strict';
-const dynamics=typeof module!=='undefined'&&module.exports?require('./dynamics'):root.Dynamics;
-const S=64, dirs=[1,S,-1,-S], xy=p=>[p-S*Math.floor((p+24)/S),Math.floor((p+24)/S)];
-const key=(x,y)=>x+S*y;
-class Queue {
-  constructor(less=(a,b)=>a.f<b.f){this.v=[]; this.less=less}
-  push(a) {
-    let i=this.v.length; this.v.push(a);
-    while(i>0){const j=(i-1)>>1;if(!this.less(a,this.v[j])) break;
-      this.v[i]=this.v[j];i=j}
-    this.v[i]=a;
-  }
-  pop(){
-    const v=this.v,b=v[0],e=v.pop();
-    if(v.length){let i=0,j=1;while(j<v.length){
-      if(j+1<v.length && this.less(v[j+1],v[j])) j++;
-      if(!this.less(v[j],e)) break;
-      v[i]=v[j]; i=j;j=2*i+1;
-    }v[i]=e}
-    return b;
-  }
-}
-const profiles={
- rover:{name:'Omni rover',drive:7,step:12,attach:8,detach:6,time:100},
- cargo:{name:'Cargo crawler',drive:12,step:8,attach:5,detach:5,time:155},
- latch:{name:'Magnetic train',drive:4,step:19,attach:25,detach:18,time:80}
-};
-const defaults={n:12,profile:'rover',policy:'joint',vision:0,battery:200,weights:[1,4,2,1],
-  failure:0,shutter:0,initial:'compact',library:'full',limit:350000,physics:null};
-function connected(a){
-  if(!a.length)return false;
-  const rem=new Set(a),q=[a[0]];rem.delete(a[0]);
-  for(const p of q)for(const d of dirs)if(rem.delete(p+d))q.push(p+d);
-  return rem.size===0;
-}
-function* partitions(n,cap=n,prefix=[]){
-  if(!n){yield prefix;return}
-  for(let a=Math.min(cap,n);a;a--)yield* partitions(n-a,a,prefix.concat(a))
-}
-function pack(n,w=Math.ceil(Math.sqrt(n))){
-  const a=[];while(n>0){a.push(Math.min(w,n));n-=w}return a
-}
-function transpose(rows){
-  return Array.from({length:rows[0]},(_,x)=>rows.filter(w=>w>x).length);
-}
-function shape(rows,id=0){
-  const cells=rows.flatMap((w,y)=>Array.from({length:w},(_,x)=>key(x,y)));
-  return {id,rows,cells,w:rows[0],h:rows.length,
-    fragile:+cells.some(p=>!connected(cells.filter(c=>c!==p))),
-    square:rows.filter((w,i)=>w>=i+1).length,edges:[]};
-}
-// A module moves along an exposed pair of faces, or around a convex corner.
-// At a corner the path visits the empty outer cell. Its inner corner touches
-// the stationary support. Parent arcs retain this cell for validation/playback.
-function perimeter(core,start,end){
-  const c=new Set(core),q=new Queue(),seen=new Map();
-  q.push({p:start,f:0,prev:null});seen.set(start,0);
-  while(q.v.length){
-    const top=q.pop(),p=top.p;
-    if(top.f!==seen.get(p))continue;
-    if(p===end){
-      const trace=[];
-      for(let a=top;a.prev;a=a.prev)trace.push({from:a.prev.p,to:a.p,via:a.via,support:a.support});
-      return trace.reverse();
+  'use strict';
+  const dynamics =
+    typeof module !== 'undefined' && module.exports ? require('./dynamics') : root.Dynamics;
+  const S = 64,
+    dirs = [1, S, -1, -S],
+    xy = (p) => [p - S * Math.floor((p + 24) / S), Math.floor((p + 24) / S)];
+  const key = (x, y) => x + S * y;
+  class Queue {
+    constructor(less = (a, b) => a.f < b.f) {
+      this.v = [];
+      this.less = less;
     }
-    for(const d of dirs){
-      const support=p+d;if(!c.has(support))continue;
-      for(const t of (Math.abs(d)===1?[S,-S]:[1,-1])){
-        if(c.has(p+t))continue;
-        const slide=c.has(support+t),to=slide?p+t:support+t;
-        const f=top.f+(slide?1:2);
-        if((seen.get(to)??Infinity)<=f)continue;
-        seen.set(to,f);q.push({f,p:to,via:slide?null:p+t,support,prev:top});
+    push(a) {
+      let i = this.v.length;
+      this.v.push(a);
+      while (i > 0) {
+        const j = (i - 1) >> 1;
+        if (!this.less(a, this.v[j])) break;
+        this.v[i] = this.v[j];
+        i = j;
       }
+      this.v[i] = a;
+    }
+    pop() {
+      const v = this.v,
+        b = v[0],
+        e = v.pop();
+      if (v.length) {
+        let i = 0,
+          j = 1;
+        while (j < v.length) {
+          if (j + 1 < v.length && this.less(v[j + 1], v[j])) j++;
+          if (!this.less(v[j], e)) break;
+          v[i] = v[j];
+          i = j;
+          j = 2 * i + 1;
+        }
+        v[i] = e;
+      }
+      return b;
     }
   }
-  return null;
-}
-function arc(a,b,core,trace){
-  const c=new Set(core),sweep=new Set();
-  let attach=0,detach=0,turns=0;
-  for(const step of trace){
-    const {from,to,via}=step;
-    if(via!==null){turns++;sweep.add(via)}
-    sweep.add(to);
-    const before=dirs.map(d=>from+d).filter(x=>c.has(x));
-    const after=dirs.map(d=>to+d).filter(x=>c.has(x));
-    // Retain the common corner tether. Sliding transfers all contacts.
-    step.attach=after.filter(x=>!before.includes(x)).length;
-    step.detach=before.filter(x=>!after.includes(x)).length;
-    attach+=step.attach;detach+=step.detach;
+  const profiles = {
+    rover: { name: 'Omni rover', drive: 7, step: 12, attach: 8, detach: 6, time: 100 },
+    cargo: { name: 'Cargo crawler', drive: 12, step: 8, attach: 5, detach: 5, time: 155 },
+    latch: { name: 'Magnetic train', drive: 4, step: 19, attach: 25, detach: 18, time: 80 },
+  };
+  const defaults = {
+    n: 12,
+    profile: 'rover',
+    policy: 'joint',
+    vision: 0,
+    battery: 200,
+    weights: [1, 4, 2, 1],
+    failure: 0,
+    shutter: 0,
+    initial: 'compact',
+    library: 'full',
+    limit: 350000,
+    physics: null,
+    cruise: false,
+    sensing: 'ray',
+  };
+  function connected(a) {
+    if (!a.length) return false;
+    const rem = new Set(a),
+      q = [a[0]];
+    rem.delete(a[0]);
+    for (const p of q) for (const d of dirs) if (rem.delete(p + d)) q.push(p + d);
+    return rem.size === 0;
   }
-  a.edges.push({to:b.id,fromCell:trace[0].from,toCell:trace.at(-1).to,
-    sweep:[...sweep].map(xy),steps:trace.length+turns,turns,attach,detach,trace});
-}
-const catalogs=new Map();
-function catalog(n,library='full'){
-  if(!Number.isInteger(n)||n<4||n>16)throw Error('Select 4 to 16 modules.');
-  const tag=n+'/'+library;if(catalogs.has(tag))return catalogs.get(tag);
-  const rows=pack(n),all=[...partitions(n)].filter(r=>library!=='horizontal'||r.length<=rows.length);
-  const shapes=all.map(shape),idOf=r=>all.findIndex(a=>String(a)===String(r));
-  const cores=new Map();
-  for(const a of shapes)for(let y=0;y<a.h;y++){
-    if(a.rows[y]===a.rows[y+1])continue;
-    const p=key(a.rows[y]-1,y),core=a.cells.filter(v=>v!==p),tag=core.join('.');
-    if(!cores.has(tag))cores.set(tag,[]);
-    for(const [b,q] of cores.get(tag)){
-      const path=perimeter(core,p,q);if(!path)continue;
-      // The short-reach machine must fully dock after at most four cell
-      // steps. A corner uses two steps. All larger transfers are unavailable.
-      if(library==='short'&&path.reduce((n,t)=>n+(t.via===null?1:2),0)>4)continue;
-      arc(a,b,core,path);
-      arc(b,a,core,path.slice().reverse().map(t=>({from:t.to,to:t.from,via:t.via,
-        support:t.via===null?t.support+t.to-t.from:t.support})));
+  function* partitions(n, cap = n, prefix = []) {
+    if (!n) {
+      yield prefix;
+      return;
     }
-    cores.get(tag).push([a,p]);
+    for (let a = Math.min(cap, n); a; a--) yield* partitions(n - a, a, prefix.concat(a));
   }
-  const lib={shapes,home:idOf(rows),line:idOf([n]),slim:idOf(pack(n,Math.ceil(n/2))),upright:idOf(transpose(rows))};
-  catalogs.set(tag,lib);return lib;
-}
-const score=(m,w)=>m.D*100*w[0]+m.E*w[1]+m.T*w[2]+m.R*100*w[3];
-function costs(lib,opt,lock){
-  const p=profiles[opt.profile],w=opt.weights;
-  const model=opt.physics?dynamics.model(opt,lock!==null):null;
-  const drive=model?dynamics.action(model,p,null):{E:opt.n*p.drive+(lock===null?0:20),T:p.time};
-  const drives=[],edges=[];
-  for(const a of lib.shapes){
-    const m={D:1,...drive,R:a.fragile};
-    drives.push(drive?{...m,J:score(m,w)}:null);
-    edges.push(a.edges.filter(t=>t.fromCell!==lock&&!model?.single.blocked).map(t=>{
-      const charge=model?dynamics.action(model,p,t):{E:t.steps*p.step+t.attach*p.attach+t.detach*p.detach,
-        T:t.steps*35+15*(t.attach+t.detach)};
-      const m={D:0,...charge,R:t.turns};
-      return {...t,...m,J:score(m,w)};
-    }))
-  }
-  return {drives,edges,model};
-}
-function distances(adj,seeds){
-  const d=new Float64Array(adj.length).fill(Infinity),q=new Queue();
-  for(const [p,f] of seeds)if(f<d[p]){d[p]=f;q.push({p,f})}
-  while(q.v.length){
-    const a=q.pop();if(a.f>d[a.p])continue;
-    for(const [p,c] of adj[a.p]){
-      const f=a.f+c;if(f>=d[p])continue;
-      d[p]=f;q.push({p,f})
+  function pack(n, w = Math.ceil(Math.sqrt(n))) {
+    const a = [];
+    while (n > 0) {
+      a.push(Math.min(w, n));
+      n -= w;
     }
-  }return d
-}
-// Fold the price of reaching the goal shape into a multi-source reverse search.
-function abstract(lib,cost,metric,enhanced,coupled){
-  const adj=lib.shapes.map(()=>[]),home=lib.shapes[lib.home];
-  cost.edges.forEach((es,i)=>es.forEach(e=>adj[e.to].push([i,e[metric]])));
-  const end=distances(adj,[[home.id,0]]),bounds={};
-  if(enhanced)for(const k of ['h','w','square']){
-    bounds[k]=[null];
-    for(let t=1;t<=home[k];t++){
-      const seeds=lib.shapes.filter(s=>s[k]===t).map(s=>[s.id,end[s.id]]);
-      bounds[k].push(distances(adj,seeds));
-    }
-  }
-  const pairs=[];
-  if(coupled){
-    // A suffix must attain BOTH minimum dimensions. Charge the transfers
-    // once by relaxing the two possible orders of those visits.
-    function via(k,t,tail){
-      const seeds=[];
-      for(const a of lib.shapes)if(a[k]===t)seeds.push([a.id,tail[a.id]]);
-      return distances(adj,seeds);
-    }
-    for(let h=1;h<=home.h;h++)for(let w=1;w<=home.w;w++){
-      const hw=via('h',h,bounds.w[w]),wh=via('w',w,bounds.h[h]);
-      for(let i=0;i<hw.length;i++)hw[i]=Math.min(hw[i],wh[i]);
-      pairs.push({h,w,price:hw});
-    }
-  }
-  return {drive:cost.drives[0]?Math.min(...cost.drives.map(x=>x[metric])):0,end,bounds,pairs};
-}
-// Shape prices do not depend on occupancy. Keep the last few parameter
-// sets, including actuator state, so revisiting a setting is inexpensive.
-const priceCache=new WeakMap();
-function prepare(lib,opt,lock){
-  const coupled=opt.policy==='coupled',enhanced=coupled||opt.policy==='joint';
-  let cache=priceCache.get(lib);
-  if(!cache)priceCache.set(lib,cache=new Map());
-  const tag=JSON.stringify([opt.n,opt.profile,profiles[opt.profile],opt.weights,lock,enhanced,coupled,opt.physics]);
-  if(cache.has(tag))return cache.get(tag);
-  const cost=costs(lib,opt,lock);
-  const table={cost,J:abstract(lib,cost,'J',enhanced,coupled),E:abstract(lib,cost,'E',enhanced,coupled)};
-  if(cache.size>=6)cache.delete(cache.keys().next().value);
-  cache.set(tag,table);return table;
-}
-function raster(map,walls){
-  const {W,H}=map,N=W*H,right=new Uint8Array(N),down=new Uint8Array(N),square=new Uint8Array(N);
-  for(let p=N-1;p>=0;p--)if(!walls[p]){
-    const next=(p+1)%W;
-    right[p]=1+(next?right[p+1]:0);down[p]=1+(down[p+W]||0);
-    square[p]=Math.min(right[p],down[p],1+(next?square[p+W+1]||0:0));
-  }
-  return {w:right,h:down,square};
-}
-function flood(W,H,goal,clear,t){
-  const d=new Int32Array(W*H).fill(1000000);
-  if(clear[goal]<t)return d;
-  const q=new Int32Array(W*H);let i=0,j=0;q[j++]=goal;d[goal]=0;
-  while(i<j){
-    const p=q[i++],x=p%W;
-    for(let z=0;z<4;z++){
-      if((z===0&&x===W-1)||(z===2&&!x))continue;
-      const to=p+(z===0?1:z===1?W:z===2?-1:-W);
-      if(clear[to]>=t&&d[to]===1000000){d[to]=d[p]+1;q[j++]=to}
-    }
-  }return d
-}
-function coupledBounds(map,c,pre,lib,opt){
-  const {W,H,goal}=map,N=W*H,home=lib.shapes[lib.home];
-  const valid=new Uint8Array(N),mask=new Uint8Array(N);
-  // The largest partition at p uses the running minimum of free row
-  // lengths. If its area is too small no shape can ever visit p.
-  for(let p=0;p<N;p++){
-    let area=0,width=opt.n;
-    for(let q=p;q<N&&width&&area<opt.n;q+=W){
-      width=Math.min(width,c.w[q]);area+=width;
-    }
-    valid[p]=+(area>=opt.n);
-  }
-  const walks=pre.J.pairs.map(({h,w})=>{
-    for(let p=0;p<N;p++)mask[p]=valid[p]&&c.h[p]>=h&&c.w[p]>=w;
-    return flood(W,H,goal,mask,1);
-  });
-  const squares=[null,walks[0]];
-  for(let t=2;t<=home.square;t++){
-    for(let p=0;p<N;p++)mask[p]=valid[p]&&c.square[p]>=t;
-    squares.push(flood(W,H,goal,mask,1));
-  }
-  const indices=lib.shapes.map(s=>{
-    const a=[];
-    pre.J.pairs.forEach(({h,w},i)=>{if(h<=s.h&&w<=s.w)a.push(i)});
     return a;
-  });
-  function bound(p,s,metric){
-    const a=pre[metric],ids=indices[s];
-    let h=Infinity;
-    for(let j=0;j<ids.length;j++){
-      const i=ids[j],d=walks[i][p];
-      if(d!==1000000)h=Math.min(h,d*a.drive+a.pairs[i].price[s]);
-    }
-    if(h===Infinity)return h;
-    let square=Infinity;
-    for(let t=Math.min(home.square,lib.shapes[s].square);t>=1;t--){
-      const d=squares[t][p];
-      if(d!==1000000)square=Math.min(square,d*a.drive+a.bounds.square[t][s]);
-    }
-    return Math.max(h,square);
   }
-  return {c,point:walks[0],bound};
-}
-function relaxation(map,walls,pre,lib,opt){
-  const {W,H,goal}=map,c=raster(map,walls),home=lib.shapes[lib.home];
-  if(opt.policy==='coupled')return coupledBounds(map,c,pre,lib,opt);
-  const point=flood(W,H,goal,c.w,1),maps={};
-  const filters=Object.keys(pre.J.bounds);
-  for(const k of filters){
-    maps[k]=[null,point];
-    for(let t=2;t<=home[k];t++)maps[k].push(flood(W,H,goal,c[k],t));
+  function transpose(rows) {
+    return Array.from({ length: rows[0] }, (_, x) => rows.filter((w) => w > x).length);
   }
-  function bound(p,s,metric){
-    if(opt.policy==='zero')return 0;
-    const a=pre[metric];
-    if(point[p]===1000000)return Infinity;
-    let h=point[p]*a.drive+a.end[s];
-    for(const k of filters){
-      let best=Infinity;
-      const cap=Math.min(home[k],lib.shapes[s][k]);
-      for(let t=1;t<=cap;t++){
-        const d=maps[k][t][p];
-        if(d===1000000)break;
-        best=Math.min(best,d*a.drive+a.bounds[k][t][s]);
+  function shape(rows, id = 0) {
+    const cells = rows.flatMap((w, y) => Array.from({ length: w }, (_, x) => key(x, y)));
+    return {
+      id,
+      rows,
+      cells,
+      w: rows[0],
+      h: rows.length,
+      fragile: +cells.some((p) => !connected(cells.filter((c) => c !== p))),
+      square: rows.filter((w, i) => w >= i + 1).length,
+      edges: [],
+    };
+  }
+  // A module moves along an exposed pair of faces, or around a convex corner.
+  // At a corner the path visits the empty outer cell. Its inner corner touches
+  // the stationary support. Parent arcs retain this cell for validation/playback.
+  function perimeter(core, start, end) {
+    const c = new Set(core),
+      q = new Queue(),
+      seen = new Map();
+    q.push({ p: start, f: 0, prev: null });
+    seen.set(start, 0);
+    while (q.v.length) {
+      const top = q.pop(),
+        p = top.p;
+      if (top.f !== seen.get(p)) continue;
+      if (p === end) {
+        const trace = [];
+        for (let a = top; a.prev; a = a.prev)
+          trace.push({ from: a.prev.p, to: a.p, via: a.via, support: a.support });
+        return trace.reverse();
       }
-      if(best>h)h=best
+      for (const d of dirs) {
+        const support = p + d;
+        if (!c.has(support)) continue;
+        for (const t of Math.abs(d) === 1 ? [S, -S] : [1, -1]) {
+          if (c.has(p + t)) continue;
+          const slide = c.has(support + t),
+            to = slide ? p + t : support + t;
+          const f = top.f + (slide ? 1 : 2);
+          if ((seen.get(to) ?? Infinity) <= f) continue;
+          seen.set(to, f);
+          q.push({ f, p: to, via: slide ? null : p + t, support, prev: top });
+        }
+      }
     }
-    return h;
+    return null;
   }
-  return {c,point,bound};
-}
-function fits(rows,p,W,H,c){
-  if(p<0||p+W*(rows.length-1)>=W*H)return false;
-  for(const w of rows){if(c.w[p]<w)return false;p+=W}
-  return true;
-}
-// Collapse each connected component of valid placements of a single
-// shape into a node. Drives inside it are free. Any shared placement can
-// host a transfer here, even when the real swept trace would not fit.
-// Scanline spans let us find component overlaps without testing every
-// transfer at every cell. Only build this graph on difficult searches.
-function regions(map,lib,c,cost){
-  const {W,H,goal}=map,N=W*H;
-  const owner=new Int32Array(N*lib.shapes.length).fill(-1);
-  const queue=new Int32Array(N),spans=[],scoreArcs=[],energyArcs=[];
-  for(const s of lib.shapes){
-    const base=N*s.id,n=N-W*(s.h-1),runs=[];
-    for(let p=0;p<n;p++){
-      if(c.w[p]<s.w||c.h[p]<s.h)continue;
-      let y=1;
-      while(y<s.h&&c.w[p+y*W]>=s.rows[y])y++;
-      if(y===s.h)owner[base+p]=-2;
+  function arc(a, b, core, trace) {
+    const c = new Set(core),
+      sweep = new Set();
+    let attach = 0,
+      detach = 0,
+      turns = 0;
+    for (const step of trace) {
+      const { from, to, via } = step;
+      if (via !== null) {
+        turns++;
+        sweep.add(via);
+      }
+      sweep.add(to);
+      const before = dirs.map((d) => from + d).filter((x) => c.has(x));
+      const after = dirs.map((d) => to + d).filter((x) => c.has(x));
+      // Retain the common corner tether. Sliding transfers all contacts.
+      step.attach = after.filter((x) => !before.includes(x)).length;
+      step.detach = before.filter((x) => !after.includes(x)).length;
+      attach += step.attach;
+      detach += step.detach;
     }
-    for(let p=0;p<n;p++){
-      if(owner[base+p]===-2){
-        const id=scoreArcs.length;scoreArcs.push([]);energyArcs.push([]);
-        owner[base+p]=id;queue[0]=p;let tail=1;
-        for(let i=0;i<tail;i++){
-          const v=queue[i],x=v%W;
-          for(let j=0;j<4;j++){
-            if((j===0&&!x)||(j===1&&x===W-1))continue;
-            const u=v+(j===0?-1:j===1?1:j===2?W:-W);
-            if(u>=0&&u<n&&owner[base+u]===-2){
-              owner[base+u]=id;queue[tail++]=u;
+    a.edges.push({
+      to: b.id,
+      fromCell: trace[0].from,
+      toCell: trace.at(-1).to,
+      sweep: [...sweep].map(xy),
+      steps: trace.length + turns,
+      turns,
+      attach,
+      detach,
+      trace,
+    });
+  }
+  // Fixed polyominoes. Anchor the leftmost occupied cell of the top row.
+  // Lower rows may extend to its left. Each orientation is a distinct state.
+  function polyominoes(n) {
+    if (n > 6) throw Error('Connected shapes support 4 to 6 modules.');
+    let bodies = [[0]];
+    for (let size = 1; size < n; size++) {
+      const next = new Map();
+      for (const cells of bodies)
+        for (const p of cells)
+          for (const d of dirs) {
+            if (cells.includes(p + d)) continue;
+            const extended = [...cells, p + d].sort((a, b) => a - b);
+            const normalized = extended.map((x) => x - extended[0]);
+            next.set(normalized.join(','), normalized);
+          }
+      bodies = [...next.values()];
+    }
+    return bodies.map((cells, id) => {
+      const coords = cells.map(xy),
+        xs = coords.map((p) => p[0]),
+        h = xy(cells.at(-1))[1] + 1;
+      const rows = Array.from({ length: h }, (_, j) => coords.filter(([, y]) => y === j).length);
+      return {
+        id,
+        cells,
+        coords,
+        rows,
+        w: Math.max(...xs) - Math.min(...xs) + 1,
+        h,
+        edges: [],
+        fragile: +cells.some((p) => !connected(cells.filter((v) => v !== p))),
+      };
+    });
+  }
+  const catalogs = new Map();
+  function catalog(n, library = 'full') {
+    if (!Number.isInteger(n) || n < 4 || n > 16) throw Error('Select 4 to 16 modules.');
+    const tag = n + '/' + library;
+    if (catalogs.has(tag)) return catalogs.get(tag);
+    const rows = pack(n),
+      all = [...partitions(n)].filter((r) => library !== 'horizontal' || r.length <= rows.length);
+    const general = library === 'poly';
+    const shapes = general ? polyominoes(n) : all.map(shape);
+    const idOf = (r) =>
+      general
+        ? shapes.findIndex((a) => String(a.cells) === String(shape(r).cells))
+        : all.findIndex((a) => String(a) === String(r));
+    const cores = new Map();
+    for (const a of shapes)
+      for (const p of general
+        ? a.cells
+        : a.rows.flatMap((w, y) => (w === a.rows[y + 1] ? [] : [key(w - 1, y)]))) {
+        const core = a.cells.filter((v) => v !== p),
+          tag = core.join('.');
+        if (general && !connected(core)) continue;
+        if (!cores.has(tag)) cores.set(tag, []);
+        for (const [b, q] of cores.get(tag)) {
+          const path = perimeter(core, p, q);
+          if (!path) continue;
+          // The short-reach machine must fully dock after at most four cell
+          // steps. A corner uses two steps. All larger transfers are unavailable.
+          if (library === 'short' && path.reduce((n, t) => n + (t.via === null ? 1 : 2), 0) > 4)
+            continue;
+          arc(a, b, core, path);
+          arc(
+            b,
+            a,
+            core,
+            path
+              .slice()
+              .reverse()
+              .map((t) => ({
+                from: t.to,
+                to: t.from,
+                via: t.via,
+                support: t.via === null ? t.support + t.to - t.from : t.support,
+              })),
+          );
+        }
+        cores.get(tag).push([a, p]);
+      }
+    const lib = {
+      general,
+      shapes,
+      home: idOf(rows),
+      line: idOf([n]),
+      slim: idOf(pack(n, Math.ceil(n / 2))),
+      upright: idOf(transpose(rows)),
+    };
+    catalogs.set(tag, lib);
+    return lib;
+  }
+  const score = (m, w) => m.D * 100 * w[0] + m.E * w[1] + m.T * w[2] + m.R * 100 * w[3];
+  function costs(lib, opt, lock) {
+    const p = profiles[opt.profile],
+      w = opt.weights;
+    const model = opt.physics ? dynamics.model(opt, lock !== null) : null;
+    const drive = model
+      ? dynamics.action(model, p, null)
+      : { E: opt.n * p.drive + (lock === null ? 0 : 20), T: p.time };
+    const drives = [],
+      edges = [];
+    for (const a of lib.shapes) {
+      const m = { D: 1, ...drive, R: a.fragile };
+      drives.push(drive ? { ...m, J: score(m, w) } : null);
+      edges.push(
+        a.edges
+          .filter((t) => t.fromCell !== lock && !model?.single.blocked)
+          .map((t) => {
+            const charge = model
+              ? dynamics.action(model, p, t)
+              : {
+                  E: t.steps * p.step + t.attach * p.attach + t.detach * p.detach,
+                  T: t.steps * 35 + 15 * (t.attach + t.detach),
+                };
+            const m = { D: 0, ...charge, R: t.turns };
+            return { ...t, ...m, J: score(m, w) };
+          }),
+      );
+    }
+    // Every straight, unobstructed run is a stop-to-stop action. Shorter
+    // prefixes remain legal to allow turns and transfers at any cell.
+    let strokes;
+    if (opt.cruise && model && drive) {
+      strokes = [null, drive];
+      for (let cells = 2; cells < 120; cells++) {
+        const motion = dynamics.stroke(model.p, opt.n, opt.n - Number(lock !== null), cells);
+        strokes.push(dynamics.action({ ...model, drive: motion }, p, null));
+      }
+    }
+    return {
+      drives,
+      edges,
+      model,
+      strokes,
+      driveScore: (charge, D, R) => score({ ...charge, D, R: D * R }, w),
+    };
+  }
+  function distances(adj, seeds) {
+    const d = new Float64Array(adj.length).fill(Infinity),
+      q = new Queue();
+    for (const [p, f] of seeds)
+      if (f < d[p]) {
+        d[p] = f;
+        q.push({ p, f });
+      }
+    while (q.v.length) {
+      const a = q.pop();
+      if (a.f > d[a.p]) continue;
+      for (const [p, c] of adj[a.p]) {
+        const f = a.f + c;
+        if (f >= d[p]) continue;
+        d[p] = f;
+        q.push({ p, f });
+      }
+    }
+    return d;
+  }
+  // Fold the price of reaching the goal shape into a multi-source reverse search.
+  function abstract(lib, cost, metric, enhanced, coupled) {
+    const adj = lib.shapes.map(() => []),
+      home = lib.shapes[lib.home];
+    cost.edges.forEach((es, i) => es.forEach((e) => adj[e.to].push([i, e[metric]])));
+    const end = distances(adj, [[home.id, 0]]),
+      bounds = {};
+    if (enhanced)
+      for (const k of ['h', 'w', 'square']) {
+        bounds[k] = [null];
+        for (let t = 1; t <= home[k]; t++) {
+          const seeds = lib.shapes.filter((s) => s[k] === t).map((s) => [s.id, end[s.id]]);
+          bounds[k].push(distances(adj, seeds));
+        }
+      }
+    const pairs = [];
+    if (coupled) {
+      // A suffix must attain BOTH minimum dimensions. Charge the transfers
+      // once by relaxing the two possible orders of those visits.
+      function via(k, t, tail) {
+        const seeds = [];
+        for (const a of lib.shapes) if (a[k] === t) seeds.push([a.id, tail[a.id]]);
+        return distances(adj, seeds);
+      }
+      for (let h = 1; h <= home.h; h++)
+        for (let w = 1; w <= home.w; w++) {
+          const hw = via('h', h, bounds.w[w]),
+            wh = via('w', w, bounds.h[h]);
+          for (let i = 0; i < hw.length; i++) hw[i] = Math.min(hw[i], wh[i]);
+          pairs.push({ h, w, price: hw });
+        }
+    }
+    let drive = cost.drives[0] ? Math.min(...cost.drives.map((x) => x[metric])) : 0;
+    if (cost.strokes) {
+      // Round down for a per-cell lower bound. Include the minimum risk.
+      const base = cost.drives.reduce((x, y) => (x.J < y.J ? x : y));
+      drive = Math.min(
+        ...cost.strokes.slice(1).map((stroke, i) => {
+          const price = metric === 'E' ? stroke.E : cost.driveScore(stroke, i + 1, base.R);
+          return Math.floor(price / (i + 1));
+        }),
+      );
+    }
+    return { drive, end, bounds, pairs };
+  }
+  // Shape prices do not depend on occupancy. Keep the last few parameter
+  // sets, including actuator state, so revisiting a setting is inexpensive.
+  const priceCache = new WeakMap();
+  function prepare(lib, opt, lock) {
+    const coupled = !lib.general && opt.policy === 'coupled',
+      enhanced = coupled || (!lib.general && opt.policy === 'joint');
+    let cache = priceCache.get(lib);
+    if (!cache) priceCache.set(lib, (cache = new Map()));
+    const tag = JSON.stringify([
+      opt.n,
+      opt.profile,
+      profiles[opt.profile],
+      opt.weights,
+      lock,
+      enhanced,
+      coupled,
+      opt.physics,
+      opt.cruise,
+    ]);
+    if (cache.has(tag)) return cache.get(tag);
+    const cost = costs(lib, opt, lock);
+    const table = {
+      cost,
+      J: abstract(lib, cost, 'J', enhanced, coupled),
+      E: abstract(lib, cost, 'E', enhanced, coupled),
+    };
+    if (cache.size >= 6) cache.delete(cache.keys().next().value);
+    cache.set(tag, table);
+    return table;
+  }
+  function raster(map, walls) {
+    const { W, H } = map,
+      N = W * H,
+      right = new Uint8Array(N),
+      down = new Uint8Array(N),
+      square = new Uint8Array(N);
+    for (let p = N - 1; p >= 0; p--)
+      if (!walls[p]) {
+        const next = (p + 1) % W;
+        right[p] = 1 + (next ? right[p + 1] : 0);
+        down[p] = 1 + (down[p + W] || 0);
+        square[p] = Math.min(right[p], down[p], 1 + (next ? square[p + W + 1] || 0 : 0));
+      }
+    return { w: right, h: down, square };
+  }
+  function flood(W, H, goal, clear, t) {
+    const d = new Int32Array(W * H).fill(1000000);
+    if (clear[goal] < t) return d;
+    const q = new Int32Array(W * H);
+    let i = 0,
+      j = 0;
+    q[j++] = goal;
+    d[goal] = 0;
+    while (i < j) {
+      const p = q[i++],
+        x = p % W;
+      for (let z = 0; z < 4; z++) {
+        if ((z === 0 && x === W - 1) || (z === 2 && !x)) continue;
+        const to = p + (z === 0 ? 1 : z === 1 ? W : z === 2 ? -1 : -W);
+        if (clear[to] >= t && d[to] === 1000000) {
+          d[to] = d[p] + 1;
+          q[j++] = to;
+        }
+      }
+    }
+    return d;
+  }
+  function coupledBounds(map, c, pre, lib, opt) {
+    const { W, H, goal } = map,
+      N = W * H,
+      home = lib.shapes[lib.home];
+    const valid = new Uint8Array(N),
+      mask = new Uint8Array(N);
+    // The largest partition at p uses the running minimum of free row
+    // lengths. If its area is too small no shape can ever visit p.
+    for (let p = 0; p < N; p++) {
+      let area = 0,
+        width = opt.n;
+      for (let q = p; q < N && width && area < opt.n; q += W) {
+        width = Math.min(width, c.w[q]);
+        area += width;
+      }
+      valid[p] = +(area >= opt.n);
+    }
+    const walks = pre.J.pairs.map(({ h, w }) => {
+      for (let p = 0; p < N; p++) mask[p] = Number(valid[p] && c.h[p] >= h && c.w[p] >= w);
+      return flood(W, H, goal, mask, 1);
+    });
+    const squares = [null, walks[0]];
+    for (let t = 2; t <= home.square; t++) {
+      for (let p = 0; p < N; p++) mask[p] = Number(valid[p] && c.square[p] >= t);
+      squares.push(flood(W, H, goal, mask, 1));
+    }
+    const indices = lib.shapes.map((s) => {
+      const a = [];
+      pre.J.pairs.forEach(({ h, w }, i) => {
+        if (h <= s.h && w <= s.w) a.push(i);
+      });
+      return a;
+    });
+    function bound(p, s, metric) {
+      const a = pre[metric],
+        ids = indices[s];
+      let h = Infinity;
+      for (let j = 0; j < ids.length; j++) {
+        const i = ids[j],
+          d = walks[i][p];
+        if (d !== 1000000) h = Math.min(h, d * a.drive + a.pairs[i].price[s]);
+      }
+      if (h === Infinity) return h;
+      let square = Infinity;
+      for (let t = Math.min(home.square, lib.shapes[s].square); t >= 1; t--) {
+        const d = squares[t][p];
+        if (d !== 1000000) square = Math.min(square, d * a.drive + a.bounds.square[t][s]);
+      }
+      return Math.max(h, square);
+    }
+    return { c, point: walks[0], bound };
+  }
+  function relaxation(map, walls, pre, lib, opt) {
+    const { W, H, goal } = map,
+      c = raster(map, walls),
+      home = lib.shapes[lib.home];
+    if (!lib.general && opt.policy === 'coupled') return coupledBounds(map, c, pre, lib, opt);
+    const point = flood(W, H, goal, c.w, 1),
+      maps = {};
+    const filters = Object.keys(pre.J.bounds);
+    for (const k of filters) {
+      maps[k] = [null, point];
+      for (let t = 2; t <= home[k]; t++) maps[k].push(flood(W, H, goal, c[k], t));
+    }
+    function bound(p, s, metric) {
+      if (opt.policy === 'zero') return 0;
+      const a = pre[metric];
+      if (point[p] === 1000000) return Infinity;
+      let h = point[p] * a.drive + a.end[s];
+      for (const k of filters) {
+        let best = Infinity;
+        const cap = Math.min(home[k], lib.shapes[s][k]);
+        for (let t = 1; t <= cap; t++) {
+          const d = maps[k][t][p];
+          if (d === 1000000) break;
+          best = Math.min(best, d * a.drive + a.bounds[k][t][s]);
+        }
+        if (best > h) h = best;
+      }
+      return h;
+    }
+    return { c, point, bound };
+  }
+  function fits(rows, p, W, H, c) {
+    if (p < 0 || p + W * (rows.length - 1) >= W * H) return false;
+    for (const w of rows) {
+      if (c.w[p] < w) return false;
+      p += W;
+    }
+    return true;
+  }
+  // Collapse each connected component of valid placements of a single
+  // shape into a node. Drives inside it are free. Any shared placement can
+  // host a transfer here, even when the real swept trace would not fit.
+  // Scanline spans let us find component overlaps without testing every
+  // transfer at every cell. Only build this graph on difficult searches.
+  function regions(map, lib, c, cost) {
+    const { W, H, goal } = map,
+      N = W * H;
+    const owner = new Int32Array(N * lib.shapes.length).fill(-1);
+    const queue = new Int32Array(N),
+      spans = [],
+      scoreArcs = [],
+      energyArcs = [];
+    for (const s of lib.shapes) {
+      const base = N * s.id,
+        n = N - W * (s.h - 1),
+        runs = [];
+      for (let p = 0; p < n; p++) {
+        if (c.w[p] < s.w || c.h[p] < s.h) continue;
+        let y = 1;
+        while (y < s.h && c.w[p + y * W] >= s.rows[y]) y++;
+        if (y === s.h) owner[base + p] = -2;
+      }
+      for (let p = 0; p < n; p++) {
+        if (owner[base + p] === -2) {
+          const id = scoreArcs.length;
+          scoreArcs.push([]);
+          energyArcs.push([]);
+          owner[base + p] = id;
+          queue[0] = p;
+          let tail = 1;
+          for (let i = 0; i < tail; i++) {
+            const v = queue[i],
+              x = v % W;
+            for (let j = 0; j < 4; j++) {
+              if ((j === 0 && !x) || (j === 1 && x === W - 1)) continue;
+              const u = v + (j === 0 ? -1 : j === 1 ? 1 : j === 2 ? W : -W);
+              if (u >= 0 && u < n && owner[base + u] === -2) {
+                owner[base + u] = id;
+                queue[tail++] = u;
+              }
             }
           }
         }
+        const id = owner[base + p];
+        if (id < 0) continue;
+        const left = p;
+        while (p + 1 < n && owner[base + p + 1] === id) p++;
+        runs.push({ left, right: p, id });
       }
-      const id=owner[base+p];
-      if(id<0)continue;
-      const left=p;
-      while(p+1<n&&owner[base+p+1]===id)p++;
-      runs.push({left,right:p,id});
+      spans.push(runs);
     }
-    spans.push(runs);
-  }
-  for(const a of lib.shapes)for(const edge of cost.edges[a.id]){
-    const u=spans[a.id],v=spans[edge.to];
-    let prevU=-1,prevV=-1;
-    for(let i=0,j=0;i<u.length&&j<v.length;){
-      const x=u[i],y=v[j];
-      if(x.left<=y.right&&y.left<=x.right&&(x.id!==prevU||y.id!==prevV)){
-        scoreArcs[y.id].push([x.id,edge.J]);energyArcs[y.id].push([x.id,edge.E]);
-        prevU=x.id;prevV=y.id;
+    for (const a of lib.shapes)
+      for (const edge of cost.edges[a.id]) {
+        const u = spans[a.id],
+          v = spans[edge.to];
+        let prevU = -1,
+          prevV = -1;
+        for (let i = 0, j = 0; i < u.length && j < v.length; ) {
+          const x = u[i],
+            y = v[j];
+          if (x.left <= y.right && y.left <= x.right && (x.id !== prevU || y.id !== prevV)) {
+            scoreArcs[y.id].push([x.id, edge.J]);
+            energyArcs[y.id].push([x.id, edge.E]);
+            prevU = x.id;
+            prevV = y.id;
+          }
+          if (x.right <= y.right) i++;
+          if (y.right <= x.right) j++;
+        }
       }
-      if(x.right<=y.right)i++;
-      if(y.right<=x.right)j++;
-    }
+    const target = owner[lib.home * N + goal];
+    return { owner, J: distances(scoreArcs, [[target, 0]]), E: distances(energyArcs, [[target, 0]]) };
   }
-  const target=owner[lib.home*N+goal];
-  return {owner,J:distances(scoreArcs,[[target,0]]),E:distances(energyArcs,[[target,0]])};
-}
-function clearSweep(edge,p,W,H,walls){
-  const x=p%W,y=Math.floor(p/W);
-  for(const [dx,dy] of edge.sweep)
-    if(x+dx<0||x+dx>=W||y+dy<0||y+dy>=H||walls[p+dx+dy*W])return false;
-  return true;
-}
-function search(map,walls,lib,opt,pre,start,budget){
-  const {W,H,goal}=map,N=W*H,{cost}=pre,{policy}=opt;
-  if(!cost.drives[start.s]&&start.p!==goal)
-    return {plan:[],reason:'insufficient drive force or traction',expanded:0,created:0,pruned:0,dominated:0,regions:0};
-  const {point,c,bound}=relaxation(map,walls,pre,lib,opt);
-  const valid=fits(lib.shapes[start.s].rows,start.p,W,H,c)&&fits(lib.shapes[lib.home].rows,goal,W,H,c);
-  const regionAt=policy==='coupled'?Math.max(1200,Math.ceil(N*lib.shapes.length/110)):Infinity;
-  return labelSearch({
-    N,start,goal:{p:goal,s:lib.home},budget,valid,limit:opt.limit,point,
-    greedy:policy==='greedy',bound,regionAt,
-    tighten(){
-      const region=regions(map,lib,c,cost);
-      return {count:region.J.length,price:(p,id,m)=>point[p]*pre[m].drive+region[m][region.owner[id]]};
-    },
-    expand(p,s,offer){
-      const sh=lib.shapes[s];let downhill=false;
-      if(cost.drives[s])for(const d of [1,W,-1,-W]){
-        if((d===1&&p%W===W-1)||(d===-1&&p%W===0)||!fits(sh.rows,p+d,W,H,c))continue;
-        if(point[p+d]<point[p])downhill=true;
-        offer(p+d,s,cost.drives[s]);
+  function clearSweep(edge, p, W, H, walls) {
+    const x = p % W,
+      y = Math.floor(p / W);
+    for (const [dx, dy] of edge.sweep)
+      if (x + dx < 0 || x + dx >= W || y + dy < 0 || y + dy >= H || walls[p + dx + dy * W]) return false;
+    return true;
+  }
+  function fitsShape(shape, p, W, H, c) {
+    if (!shape.coords) return fits(shape.rows, p, W, H, c);
+    if (p < 0 || p >= W * H) return false;
+    const x = p % W;
+    return shape.coords.every(([dx, dy]) => x + dx >= 0 && x + dx < W && c.w[p + dx + dy * W] > 0);
+  }
+  function search(map, walls, lib, opt, pre, start, budget, progress = null) {
+    const { W, H, goal } = map,
+      N = W * H,
+      { cost } = pre,
+      { policy } = opt;
+    if (
+      !cost.drives[start.s] &&
+      (start.p !== goal || (start.s !== lib.home && cost.model?.single.blocked))
+    )
+      return {
+        plan: [],
+        reason: 'insufficient drive force or traction',
+        expanded: 0,
+        created: 0,
+        pruned: 0,
+        dominated: 0,
+        regions: 0,
+      };
+    const { point, c, bound } = relaxation(map, walls, pre, lib, opt);
+    const valid =
+      fitsShape(lib.shapes[start.s], start.p, W, H, c) && fitsShape(lib.shapes[lib.home], goal, W, H, c);
+    const regionAt =
+      !lib.general && policy === 'coupled'
+        ? Math.max(1200, Math.ceil((N * lib.shapes.length) / 110))
+        : Infinity;
+    return labelSearch({
+      N,
+      start,
+      progress,
+      goal: { p: goal, s: lib.home },
+      budget,
+      valid,
+      limit: opt.limit,
+      point,
+      greedy: policy === 'greedy',
+      bound,
+      regionAt,
+      tighten() {
+        const region = regions(map, lib, c, cost);
+        return {
+          count: region.J.length,
+          price: (p, id, m) => point[p] * pre[m].drive + region[m][region.owner[id]],
+        };
+      },
+      expand(p, s, offer) {
+        const sh = lib.shapes[s];
+        let downhill = false;
+        if (cost.drives[s])
+          for (const d of [1, W, -1, -W]) {
+            for (let q = p, length = 1; ; length++) {
+              if (
+                (d === 1 && q % W === W - 1) ||
+                (d === -1 && q % W === 0) ||
+                !fitsShape(sh, q + d, W, H, c)
+              )
+                break;
+              q += d;
+              if (point[q] < point[p]) downhill = true;
+              if (length === 1) offer(q, s, cost.drives[s]);
+              else {
+                const action = { D: length, R: length * sh.fragile, ...cost.strokes[length] };
+                offer(q, s, { ...action, J: score(action, opt.weights) });
+              }
+              if (!cost.strokes) break;
+            }
+          }
+        if (policy === 'fixed' || (policy === 'reactive' && downhill)) return;
+        for (const a of cost.edges[s]) if (clearSweep(a, p, W, H, walls)) offer(p, a.to, a);
+      },
+    });
+  }
+  // Shared resource-constrained search. Robot adapters own geometry, action
+  // legality, costs and lower bounds. A zero bound is the portable fallback.
+  // A state key is s*N + p. Expand synchronously calls offer(p,s,{J,E,...}).
+  function labelSearch({
+    N,
+    start,
+    goal,
+    budget,
+    expand,
+    bound = (position, shape, metric) => 0,
+    valid = true,
+    limit = Infinity,
+    progress = null,
+    greedy = false,
+    point = null,
+    regionAt = Infinity,
+    tighten = null,
+  }) {
+    function checkState(p, s) {
+      if (
+        !Number.isInteger(p) ||
+        p < 0 ||
+        p >= N ||
+        !Number.isInteger(s) ||
+        s < 0 ||
+        !Number.isSafeInteger(s * N + p)
+      )
+        throw Error('Invalid state key');
+    }
+    if (!Number.isSafeInteger(N) || N <= 0 || !Number.isSafeInteger(budget) || budget < 0)
+      throw Error('Invalid state stride or budget');
+    checkState(start.p, start.s);
+    checkState(goal.p, goal.s);
+    const q = new Queue((a, b) =>
+      a.f !== b.f
+        ? a.f < b.f
+        : greedy && a.local !== b.local
+          ? a.local < b.local
+          : a.aux !== b.aux
+            ? a.aux < b.aux
+            : a.seq < b.seq,
+    );
+    const labels = new Map();
+    let expanded = 0,
+      seq = 0,
+      pruned = 0,
+      dominated = 0,
+      region = null;
+    function estimate(p, s, id, metric) {
+      const h = bound(p, s, metric);
+      return region ? Math.max(h, region.price(p, id, metric)) : h;
+    }
+    function push(p, s, prev, act) {
+      checkState(p, s);
+      const g = prev ? prev.g + act.J : 0,
+        e = prev ? prev.e + act.E : 0;
+      if (!Number.isSafeInteger(g) || !Number.isSafeInteger(e) || (prev && (act.J < 0 || act.E < 0)))
+        throw Error('Expected nonnegative safe integer costs');
+      if (e > budget) {
+        pruned++;
+        return;
       }
-      if(policy==='fixed'||(policy==='reactive'&&downhill))return;
-      for(const a of cost.edges[s])if(clearSweep(a,p,W,H,walls))offer(p,a.to,a);
-    }
-  });
-}
-// Shared resource-constrained search. Robot adapters own geometry, action
-// legality, costs and lower bounds. A zero bound is the portable fallback.
-// A state key is s*N + p. Expand synchronously calls offer(p,s,{J,E,...}).
-function labelSearch({N,start,goal,budget,expand,bound=()=>0,valid=true,limit=Infinity,
-                      greedy=false,point=null,regionAt=Infinity,tighten=null}){
-  function checkState(p,s){
-    if(!Number.isInteger(p)||p<0||p>=N||!Number.isInteger(s)||s<0||!Number.isSafeInteger(s*N+p))
-      throw Error('Invalid state key');
-  }
-  if(!Number.isSafeInteger(N)||N<=0||!Number.isSafeInteger(budget)||budget<0)
-    throw Error('Invalid state stride or budget');
-  checkState(start.p,start.s);checkState(goal.p,goal.s);
-  const q=new Queue((a,b)=>a.f!==b.f?a.f<b.f:
-    (greedy&&a.local!==b.local?a.local<b.local:
-      a.aux!==b.aux?a.aux<b.aux:a.seq<b.seq));
-  const labels=new Map();let expanded=0,seq=0,pruned=0,dominated=0,region=null;
-  function estimate(p,s,id,metric){
-    const h=bound(p,s,metric);
-    return region?Math.max(h,region.price(p,id,metric)):h;
-  }
-  function push(p,s,prev,act){
-    checkState(p,s);
-    const g=prev?prev.g+act.J:0,e=prev?prev.e+act.E:0;
-    if(!Number.isSafeInteger(g)||!Number.isSafeInteger(e)||(prev&&(act.J<0||act.E<0)))
-      throw Error('Expected nonnegative safe integer costs');
-    if(e>budget){pruned++;return}
-    const id=s*N+p,old=labels.get(id);
-    if(old&&old.some(b=>b.g<=g&&b.e<=e)){dominated++;return}
-    const h=estimate(p,s,id,'J');
-    if(h===Infinity)return;
-    if(e+estimate(p,s,id,'E')>budget){pruned++;return}
-    const next={p,s,g,e,prev,act,local:prev&&!act.D?prev.local+1:0,
-      f:greedy?point[p]:g+h,aux:greedy?g:h,seq:seq++};
-    const keep=old?old.filter(b=>{
-      if(g<=b.g&&e<=b.e){b.dead=true;return false}return true
-    }):[];
-    keep.push(next);labels.set(id,keep);q.push(next);
-  }
-  if(valid)push(start.p,start.s,null,null);
-  const report=(reason,plan=[])=>({reason,plan,expanded,created:seq,pruned,dominated,regions:region?.count||0});
-  while(q.v.length){
-    if(!region&&expanded>=regionAt){
-      region=tighten();
-      // Restore exact priority order and reject labels with no affordable
-      // continuation. No closed labels have to be discarded or re-expanded.
-      const pending=q.v;q.v=[];
-      for(const a of pending){
-        if(a.dead)continue;
-        const id=a.s*N+a.p;
-        if(a.e+region.price(a.p,id,'E')>budget){pruned++;continue}
-        a.aux=Math.max(a.aux,region.price(a.p,id,'J'));
-        a.f=a.g+a.aux;q.push(a);
+      const id = s * N + p,
+        old = labels.get(id);
+      if (old && old.some((b) => b.g <= g && b.e <= e)) {
+        dominated++;
+        return;
       }
-      if(!q.v.length)break;
+      const h = estimate(p, s, id, 'J');
+      if (h === Infinity) return;
+      if (e + estimate(p, s, id, 'E') > budget) {
+        pruned++;
+        return;
+      }
+      const next = {
+        p,
+        s,
+        g,
+        e,
+        prev,
+        act,
+        local: prev && !act.D ? prev.local + 1 : 0,
+        f: greedy ? point[p] : g + h,
+        aux: greedy ? g : h,
+        seq: seq++,
+      };
+      const keep = old
+        ? old.filter((b) => {
+            if (g <= b.g && e <= b.e) {
+              b.dead = true;
+              return false;
+            }
+            return true;
+          })
+        : [];
+      keep.push(next);
+      labels.set(id, keep);
+      q.push(next);
     }
-    const cur=q.pop();if(cur.dead)continue;
-    const {p,s}=cur;
-    if(p===goal.p&&s===goal.s){
-      const plan=[];for(let a=cur;a.prev;a=a.prev)plan.push({p:a.p,s:a.s,act:a.act});
-      return report('solved',plan.reverse());
+    if (valid) push(start.p, start.s, null, null);
+    const report = (reason, plan = []) => ({
+      reason,
+      plan,
+      expanded,
+      created: seq,
+      pruned,
+      dominated,
+      regions: region?.count || 0,
+    });
+    while (q.v.length) {
+      if (!region && expanded >= regionAt) {
+        region = tighten();
+        // Restore exact priority order and reject labels with no affordable
+        // continuation. No closed labels have to be discarded or re-expanded.
+        const pending = q.v;
+        q.v = [];
+        for (const a of pending) {
+          if (a.dead) continue;
+          const id = a.s * N + a.p;
+          if (a.e + region.price(a.p, id, 'E') > budget) {
+            pruned++;
+            continue;
+          }
+          a.aux = Math.max(a.aux, region.price(a.p, id, 'J'));
+          a.f = a.g + a.aux;
+          q.push(a);
+        }
+        if (!q.v.length) break;
+      }
+      const cur = q.pop();
+      if (cur.dead) continue;
+      const { p, s } = cur;
+      if (p === goal.p && s === goal.s) {
+        const plan = [];
+        for (let a = cur; a.prev; a = a.prev) plan.push({ p: a.p, s: a.s, act: a.act });
+        return report('solved', plan.reverse());
+      }
+      if (++expanded > limit) return report('search limit');
+      if (progress && expanded % 1024 === 0) progress(expanded);
+      expand(p, s, (to, mode, act) => push(to, mode, cur, act));
     }
-    if(++expanded>limit)return report('search limit');
-    expand(p,s,(to,mode,act)=>push(to,mode,cur,act));
+    return report(pruned ? 'no plan within budget or policy' : 'no feasible route');
   }
-  return report(pruned?'no plan within budget or policy':'no feasible route');
-}
 
-
-function rng(seed){
-  let a=Math.imul(seed,0x9e3779b1)>>>0;return ()=>{a=(Math.imul(1664525,a)+1013904223)>>>0;return a/4294967296}
-}
-const cases={
- fork:'Three routes',tunnel:'Needle passage',maze:'Offset gates',elbow:'Right-angle maze',
- hidden:'Blind alley',open:'Warehouse',yard:'Switchyard',court:'Courtyard',funnel:'Funnel',
- fault:'Motor failure',door:'Closing gate',sealed:'Sealed wall',blank:'Empty grid'
-};
-function scenario(kind='fork',seed=0,n=12){
-  const W=48,H=27,walls=new Uint8Array(W*H),mid=12;
-  const rand=rng(seed),pick=(a,b)=>a+Math.floor(rand()*(b-a+1));
-  const idx=(x,y)=>y*W+x;
-  function box(x,y,w,h,v=1){
-    for(let j=y;j<y+h;j++)for(let i=x;i<x+w;i++)if(i>=0&&i<W&&j>=0&&j<H)walls[idx(i,j)]=v;
+  function rng(seed) {
+    let a = Math.imul(seed, 0x9e3779b1) >>> 0;
+    return () => {
+      a = (Math.imul(1664525, a) + 1013904223) >>> 0;
+      return a / 4294967296;
+    };
   }
-  function wall(x,w,gaps){
-    box(x,0,w,H);for(const [y,h] of gaps)box(x,y,w,h,0);
+  const cases = {
+    fork: 'Three routes',
+    tunnel: 'Needle passage',
+    maze: 'Offset gates',
+    elbow: 'Right-angle maze',
+    hidden: 'Blind alley',
+    open: 'Warehouse',
+    yard: 'Switchyard',
+    court: 'Courtyard',
+    funnel: 'Funnel',
+    fault: 'Motor failure',
+    door: 'Closing gate',
+    sealed: 'Sealed wall',
+    blank: 'Empty grid',
+  };
+  // Keep the original anchor whenever possible. Only generated presets
+  // may relocate a line. Edited or imported anchors are always respected.
+  function presetStart(map, n, initial) {
+    if (initial !== 'line') return map.start;
+    const { W, H, start, walls } = map;
+    let best = start,
+      distance = Infinity;
+    for (let y = 0; y < H; y++)
+      for (let x = 0; x <= W - n; x++) {
+        const p = x + y * W,
+          d = Math.abs(x - (start % W)) + Math.abs(y - Math.floor(start / W));
+        if (d < distance && !walls.slice(p, p + n).some(Boolean)) {
+          best = p;
+          distance = d;
+        }
+      }
+    return best;
   }
-  let start=idx(2,mid),goal=idx(41,mid),door=[];
-  const t=seed?pick(18,24):21,d=seed?pick(2,6):5;
-  const wide=Math.ceil(Math.sqrt(n));
-  if(kind==='tunnel')wall(t,d,[[seed?pick(6,18):mid,1]]);
-  if(kind==='sealed')wall(t,d,[]);
-  if(['fork','door','fault'].includes(kind)){
-    const y=seed?pick(4,9):7;
-    wall(t,d,[[mid,1],[y,2],[seed?pick(18,22):22,wide+1]]);
-    for(let x=t;x<t+d;x++)for(const r of [mid,y,y+1])door.push(idx(x,r));
-  }
-  if(kind==='maze'){
-    wall(16,2,[[seed?pick(4,9):6,seed?pick(1,3):2]]);
-    wall(31,2,[[seed?pick(16,21):19,seed?pick(1,3):1]]);
-  }
-  if(kind==='elbow'){
-    start=idx(1,4);goal=idx(41,21);
-    wall(16,2,[[seed?pick(2,7):4,seed?pick(1,3):2]]);
-    const gap=seed?pick(26,34):29;
-    box(18,13,W-18,2);box(gap,13,seed?pick(1,3):2,2,0);
-    box(39,0,2,10);box(18,18,4,9);
-  }
-  if(kind==='hidden'){
-    wall(30,3,[[seed?pick(2,6):4,2],[21,5]]);
-    box(14,9,16,1);box(14,16,16,1);
-    box(18,0,3,3);box(12,21,4,6);
-  }
-  if(kind==='open'){
-    for(let i=0;i<11;i++)box(pick(12,37),pick(0,24),pick(1,3),pick(2,5));
-  }
-  if(kind==='yard'){
-    for(const [x,y] of [[12,4],[23,19],[34,4]]){
-      const lane=seed?pick(10,15):mid;
-      wall(x,2,[[lane,2],[y+pick(-1,1),wide+1]]);
+  function scenario(kind = 'fork', seed = 0, n = 12, initial = 'compact') {
+    const W = 48,
+      H = 27,
+      walls = new Uint8Array(W * H),
+      mid = 12;
+    const rand = rng(seed),
+      pick = (a, b) => a + Math.floor(rand() * (b - a + 1));
+    const idx = (x, y) => y * W + x;
+    function box(x, y, w, h, v = 1) {
+      for (let j = y; j < y + h; j++)
+        for (let i = x; i < x + w; i++) if (i >= 0 && i < W && j >= 0 && j < H) walls[idx(i, j)] = v;
     }
-  }
-  if(kind==='court'){
-    const y=seed?pick(9,16):mid;
-    box(12,5,24,17);box(12,y,24,1,0);box(16,8,16,11,0);
-    box(22,9,3,9);box(22,y,3,1,0);
-    for(const x of [7,38])box(x,pick(3,5),2,3);
-  }
-  if(kind==='funnel'){
-    const y=seed?pick(8,16):mid;
-    for(let x=10;x<=37;x++){
-      const free=Math.min(9,Math.floor(Math.abs(x-24)/2));
-      box(x,0,1,y-free);box(x,y+free+2,1,H);
+    function wall(x, w, gaps) {
+      box(x, 0, w, H);
+      for (const [y, h] of gaps) box(x, y, w, h, 0);
     }
-  }
-  return {W,H,walls:Array.from(walls),start,goal,kind,seed,door};
-}
-function at(p,v,W){const [x,y]=xy(v);return p+x+y*W}
-function occupied(st,lib,W){return lib.shapes[st.s].cells.map(v=>at(st.p,v,W))}
-function sweep(st,next,lib,W){
-  return next.act.D?occupied(next,lib,W):next.act.sweep.map(([dx,dy])=>st.p+dx+dy*W)
-}
-function observe(st,lib,map,r,seen,known,walls){
-  const {W,H}=map,found=[],added=[];
-  function read(i){
-    if(!seen[i]){seen[i]=1;added.push(i)}
-    if(walls[i]&&!known[i]){found.push(i);known[i]=1}
-  }
-  if(!r){for(let i=0;i<walls.length;i++)read(i)}
-  else for(const p of occupied(st,lib,W)){
-    const x=p%W,y=Math.floor(p/W);
-    for(let j=Math.max(y-r,0);j<=Math.min(y+r,H-1);j++)
-      for(let i=Math.max(x-r,0);i<=Math.min(x+r,W-1);i++)read(j*W+i);
-  }
-  return {found,added};
-}
-function validate(map,o){
-  if(o.physics!==null&&o.physics!==undefined)dynamics.parameters(o.profile,o.physics);
-  const {W,H,start,goal,walls}=map;
-  if(![W,H,start,goal].every(Number.isInteger)||W<5||H<5||W>120||H>100||
-    Math.min(start,goal)<0||Math.max(start,goal)>=W*H||walls.length!==W*H||
-    Array.from(walls).some(v=>v!==1&&v!==0))throw Error('Invalid grid, occupancy or anchors.');
-  if(!Object.hasOwn(profiles,o.profile)||!['coupled','joint','point','zero','fixed','reactive','greedy'].includes(o.policy)||
-    !['compact','slim','line','upright'].includes(o.initial)||!['full','horizontal','short'].includes(o.library)||
-    ![o.vision,o.failure,o.shutter,o.limit].every(v=>Number.isInteger(v)&&v>=0&&v<=1000000)||
-    !Number.isFinite(o.battery)||o.battery<0||o.battery>10000||
-    !Array.isArray(o.weights)||o.weights.length!==4||!o.weights.every(w=>Number.isInteger(w)&&w>=0&&w<=100)||
-    !(o.weights[1]+o.weights[2]))throw Error('Invalid robot, policy, constraints or weights.');
-  if(map.door&&(!Array.isArray(map.door)||map.door.some(v=>!Number.isInteger(v)||v<0||v>=W*H)))throw Error('Invalid gate cells.');
-}
-function simulate(map,options={}){
-  const begin=performance.now(),o={...defaults,...options};validate(map,o);
-  const {W,H}=map,lib=catalog(o.n,o.library),walls=Uint8Array.from(map.walls),
-    seen=new Uint8Array(W*H),known=new Uint8Array(W*H);
-  let st={p:map.start,s:lib[o.initial==='compact'?'home':o.initial]},plan=[],lock=null,pre=null;
-  if(st.s<0)throw Error('Initial pose is outside this library.');
-  if(!fits(lib.shapes[st.s].rows,st.p,W,H,raster(map,walls)))throw Error('Start body overlaps a wall or grid edge.');
-  const m={D:0,E:0,T:0,R:0,J:0,transfers:0,turns:0,steps:0,attach:0,detach:0,reshapeTime:0,
-    calls:0,expanded:0,created:0,pruned:0,dominated:0,violations:0,failed:false,gate:false};
-  const log=[],history=[],frames=[];let ms=0;
-  function done(reason){
-    return {ok:reason==='solved',reason,metrics:{...m,planMs:ms,ms:performance.now()-begin},frames,log,history,
-      size:lib.shapes.length,options:o};
-  }
-  for(let tick=0;tick<=1500;tick++){
-    const events=[];
-    if(o.failure&&tick===o.failure){
-      const cells=lib.shapes[st.s].cells;
-      lock=cells.at(-1);m.failed=true;pre=null;plan=[];
-      events.push('Motor offline. Module rides passively.');
+    let start = idx(2, mid),
+      goal = idx(41, mid),
+      door = [];
+    const t = seed ? pick(18, 24) : 21,
+      d = seed ? pick(2, 6) : 5;
+    const wide = Math.ceil(Math.sqrt(n));
+    if (kind === 'tunnel') wall(t, d, [[seed ? pick(6, 18) : mid, 1]]);
+    if (kind === 'sealed') wall(t, d, []);
+    if (['fork', 'door', 'fault'].includes(kind)) {
+      const y = seed ? pick(4, 9) : 7;
+      wall(t, d, [
+        [mid, 1],
+        [y, 2],
+        [seed ? pick(18, 22) : 22, wide + 1],
+      ]);
+      for (let x = t; x < t + d; x++) for (const r of [mid, y, y + 1]) door.push(idx(x, r));
     }
-    if(o.shutter&&tick===o.shutter&&map.door?.length){
-      const body=new Set(occupied(st,lib,W));
-      if(!map.door.some(p=>body.has(p))){
-        for(const p of map.door)walls[p]=1;
-        m.gate=true;events.push('Gate closed.');
-      }else events.push('Gate held open by occupancy interlock.');
+    if (kind === 'maze') {
+      wall(16, 2, [[seed ? pick(4, 9) : 6, seed ? pick(1, 3) : 2]]);
+      wall(31, 2, [[seed ? pick(16, 21) : 19, seed ? pick(1, 3) : 1]]);
     }
-    // With full visibility new information can arrive only on a gate event.
-    const {found,added}=o.vision||!tick||tick===o.shutter
-      ?observe(st,lib,map,o.vision,seen,known,walls):{found:[],added:[]};
-    if(found.length&&plan.length){
-      let last=st;
-      for(const a of plan){
-        if(sweep(last,a,lib,W).some(v=>known[v])){plan=[];events.push('New wall blocks the plan.');break}
-        last=a;
+    if (kind === 'elbow') {
+      start = idx(1, 4);
+      goal = idx(41, 21);
+      wall(16, 2, [[seed ? pick(2, 7) : 4, seed ? pick(1, 3) : 2]]);
+      const gap = seed ? pick(26, 34) : 29;
+      box(18, 13, W - 18, 2);
+      box(gap, 13, seed ? pick(1, 3) : 2, 2, 0);
+      box(39, 0, 2, 10);
+      box(18, 18, 4, 9);
+    }
+    if (kind === 'hidden') {
+      wall(30, 3, [
+        [seed ? pick(2, 6) : 4, 2],
+        [21, 5],
+      ]);
+      box(14, 9, 16, 1);
+      box(14, 16, 16, 1);
+      box(18, 0, 3, 3);
+      box(12, 21, 4, 6);
+    }
+    if (kind === 'open') {
+      for (let i = 0; i < 11; i++) box(pick(12, 37), pick(0, 24), pick(1, 3), pick(2, 5));
+    }
+    if (kind === 'yard') {
+      for (const [x, y] of [
+        [12, 4],
+        [23, 19],
+        [34, 4],
+      ]) {
+        const lane = seed ? pick(10, 15) : mid;
+        wall(x, 2, [
+          [lane, 2],
+          [y + pick(-1, 1), wide + 1],
+        ]);
       }
     }
-    const frame={p:st.p,s:st.s,act:st.act||null,seen:added,found,events,lock,gate:m.gate,
-      D:m.D,E:m.E,T:m.T,R:m.R,J:m.J,transfers:m.transfers,steps:m.steps};
-    frames.push(frame);
-    if(st.p===map.goal&&st.s===lib.home){events.push('Docked at destination.');return done('solved')}
-    if(tick===1500)return done('episode limit');
-    if(!plan.length){
-      const t=performance.now();pre??=prepare(lib,o,lock);
-      const result=search(map,known,lib,o,pre,st,Math.round(o.battery*100)-m.E);
-      ms+=performance.now()-t;
-      for(const k of ['expanded','created','pruned','dominated'])m[k]+=result[k];
-      m.calls++;plan=result.plan;
-      history.push({tick,expanded:result.expanded,reason:result.reason,regions:result.regions,
-        cost:plan.reduce((v,a)=>v+a.act.J,0),route:[st.p,...plan.map(a=>a.p)]});
-      events.push('Search '+m.calls+' / '+result.expanded+' expansions');
-      if(!plan.length){events.push(result.reason);return done(result.reason)}
+    if (kind === 'court') {
+      const y = seed ? pick(9, 16) : mid;
+      box(12, 5, 24, 17);
+      box(12, y, 24, 1, 0);
+      box(16, 8, 16, 11, 0);
+      box(22, 9, 3, 9);
+      box(22, y, 3, 1, 0);
+      for (const x of [7, 38]) box(x, pick(3, 5), 2, 3);
     }
-    const next=plan.shift(),a=next.act;
-    if(sweep(st,next,lib,W).some(v=>walls[v])||m.E+a.E>Math.round(o.battery*100))
-      throw Error('Execution guard failed at action '+tick);
-    if(!a.D){
-      m.transfers++;m.reshapeTime+=a.T;
-      for(const k of ['turns','steps','attach','detach'])m[k]+=a[k];
-      const body=lib.shapes[st.s].cells.filter(v=>v!==a.fromCell);
-      if(!connected(body)||a.fromCell===lock)throw Error('Backbone or motor invariant failed');
-      log.push({tick,from:lib.shapes[st.s].rows,to:lib.shapes[next.s].rows});
+    if (kind === 'funnel') {
+      const y = seed ? pick(8, 16) : mid;
+      for (let x = 10; x <= 37; x++) {
+        const free = Math.min(9, Math.floor(Math.abs(x - 24) / 2));
+        box(x, 0, 1, y - free);
+        box(x, y + free + 2, 1, H);
+      }
     }
-    for(const k of ['D','E','T','R','J'])m[k]+=a[k];
-    st=next;
+    const map = { W, H, walls: Array.from(walls), start, goal, kind, seed, door };
+    map.start = presetStart(map, n, initial);
+    return map;
   }
-  return done('episode limit');
-}
-const api={S,dirs,key,xy,connected,pack,transpose,catalog,defaults,profiles,scenario,cases,rng,dynamics,
-  occupied,at,simulate,score,search,labelSearch,raster,prepare,relaxation,clearSweep,fits,validate};
-if(typeof module!=='undefined'&&module.exports)module.exports=api;else root.Lab=api;
+  function at(p, v, W) {
+    const [x, y] = xy(v);
+    return p + x + y * W;
+  }
+  function occupied(st, lib, W) {
+    return lib.shapes[st.s].cells.map((v) => at(st.p, v, W));
+  }
+  function sweep(st, next, lib, W) {
+    if (!next.act.D) return next.act.sweep.map(([dx, dy]) => st.p + dx + dy * W);
+    if (next.act.D === 1) return occupied(next, lib, W);
+    const delta = (next.p - st.p) / next.act.D,
+      body = occupied(st, lib, W),
+      cells = [];
+    for (let i = 1; i <= next.act.D; i++) for (const p of body) cells.push(p + i * delta);
+    return cells;
+  }
+  // Traverse center-to-center rays. Exact vertex crossings enter the
+  // diagonal cell directly, preserving one-cell corner observability.
+  function lineOfSight(x, y, u, v, W, walls) {
+    const dx = Math.abs(u - x),
+      dy = Math.abs(v - y),
+      sx = Math.sign(u - x),
+      sy = Math.sign(v - y);
+    let i = 0,
+      j = 0;
+    while (i < dx || j < dy) {
+      const delta = (2 * i + 1) * dy - (2 * j + 1) * dx;
+      if (delta <= 0) {
+        x += sx;
+        i++;
+      }
+      if (delta >= 0) {
+        y += sy;
+        j++;
+      }
+      if (walls[x + W * y]) return x === u && y === v;
+    }
+    return true;
+  }
+  function observe(st, lib, map, r, seen, known, walls, sensing) {
+    const { W, H } = map,
+      found = [],
+      added = [];
+    function read(i) {
+      if (!seen[i]) {
+        seen[i] = 1;
+        added.push(i);
+      }
+      if (walls[i] && !known[i]) {
+        found.push(i);
+        known[i] = 1;
+      }
+    }
+    if (!r) {
+      for (let i = 0; i < walls.length; i++) read(i);
+    } else
+      for (const p of occupied(st, lib, W)) {
+        const x = p % W,
+          y = Math.floor(p / W);
+        for (let j = Math.max(y - r, 0); j <= Math.min(y + r, H - 1); j++)
+          for (let i = Math.max(x - r, 0); i <= Math.min(x + r, W - 1); i++) {
+            const q = j * W + i;
+            if (seen[q] && (!walls[q] || known[q])) continue;
+            if (sensing === 'square' || lineOfSight(x, y, i, j, W, walls)) read(q);
+          }
+      }
+    return { found, added };
+  }
+  function validate(map, o) {
+    if (!Number.isInteger(o.n) || o.n < 4 || o.n > 16) throw Error('Select 4 to 16 modules.');
+    if (o.physics !== null && o.physics !== undefined) dynamics.parameters(o.profile, o.physics);
+    const { W, H, start, goal, walls } = map;
+    if (map.seed !== undefined && (!Number.isSafeInteger(map.seed) || map.seed < 0))
+      throw Error('Expected a nonnegative integer seed.');
+    if (
+      ![W, H, start, goal].every(Number.isInteger) ||
+      W < 5 ||
+      H < 5 ||
+      W > 120 ||
+      H > 100 ||
+      Math.min(start, goal) < 0 ||
+      Math.max(start, goal) >= W * H ||
+      walls.length !== W * H ||
+      Array.from(walls).some((v) => v !== 1 && v !== 0)
+    )
+      throw Error('Invalid grid, occupancy or anchors.');
+    if (
+      !Object.hasOwn(profiles, o.profile) ||
+      !['coupled', 'joint', 'point', 'zero', 'fixed', 'reactive', 'greedy'].includes(o.policy) ||
+      !['compact', 'slim', 'line', 'upright'].includes(o.initial) ||
+      !['full', 'horizontal', 'short', 'poly'].includes(o.library) ||
+      !['ray', 'square'].includes(o.sensing ?? 'ray') ||
+      typeof (o.cruise ?? false) !== 'boolean' ||
+      (o.cruise && !o.physics) ||
+      ![o.vision, o.failure, o.shutter, o.limit].every(
+        (v) => Number.isInteger(v) && v >= 0 && v <= 1000000,
+      ) ||
+      !Number.isFinite(o.battery) ||
+      o.battery < 0 ||
+      o.battery > 10000 ||
+      !Array.isArray(o.weights) ||
+      o.weights.length !== 4 ||
+      !o.weights.every((w) => Number.isInteger(w) && w >= 0 && w <= 100) ||
+      !(o.weights[1] + o.weights[2])
+    )
+      throw Error('Invalid robot, policy, constraints or weights.');
+    if (
+      map.door &&
+      (!Array.isArray(map.door) || map.door.some((v) => !Number.isInteger(v) || v < 0 || v >= W * H))
+    )
+      throw Error('Invalid gate cells.');
+  }
+  function simulate(map, options = {}, progress = null) {
+    if (!options || typeof options !== 'object' || Array.isArray(options))
+      throw Error('Invalid options.');
+    const begin = performance.now(),
+      o = { ...defaults, ...options };
+    validate(map, o);
+    const { W, H } = map,
+      lib = catalog(o.n, o.library),
+      walls = Uint8Array.from(map.walls),
+      seen = new Uint8Array(W * H),
+      known = new Uint8Array(W * H);
+    let st = { p: map.start, s: lib[o.initial === 'compact' ? 'home' : o.initial] },
+      plan = [],
+      lock = null,
+      pre = null;
+    if (st.s < 0) throw Error('Initial pose is outside this library.');
+    const startFits = () => fitsShape(lib.shapes[st.s], st.p, W, H, raster(map, walls));
+    if (!startFits() && !map.custom && o.initial === 'line' && Object.hasOwn(cases, map.kind)) {
+      const preset = scenario(map.kind, map.seed, o.n);
+      if (
+        map.start === preset.start &&
+        map.goal === preset.goal &&
+        W === preset.W &&
+        H === preset.H &&
+        walls.every((v, i) => v === preset.walls[i])
+      )
+        st.p = presetStart(map, o.n, o.initial);
+    }
+    if (!startFits()) throw Error('Start body overlaps a wall or grid edge.');
+    const m = {
+      D: 0,
+      E: 0,
+      T: 0,
+      R: 0,
+      J: 0,
+      transfers: 0,
+      turns: 0,
+      steps: 0,
+      attach: 0,
+      detach: 0,
+      reshapeTime: 0,
+      calls: 0,
+      expanded: 0,
+      created: 0,
+      pruned: 0,
+      dominated: 0,
+      violations: 0,
+      failed: false,
+      gate: false,
+    };
+    const log = [],
+      history = [],
+      frames = [];
+    let ms = 0;
+    function done(reason) {
+      return {
+        ok: reason === 'solved',
+        reason,
+        metrics: { ...m, planMs: ms, ms: performance.now() - begin },
+        frames,
+        log,
+        history,
+        size: lib.shapes.length,
+        options: o,
+      };
+    }
+    for (let tick = 0; tick <= 1500; tick++) {
+      const events = [];
+      if (tick === 0 && st.p !== map.start)
+        events.push('Line start moved to the nearest clear row segment.');
+      if (o.failure && tick === o.failure) {
+        const cells = lib.shapes[st.s].cells;
+        lock = cells.at(-1);
+        m.failed = true;
+        pre = null;
+        plan = [];
+        events.push('Motor offline. Module rides passively.');
+      }
+      if (o.shutter && tick === o.shutter && map.door?.length) {
+        const body = new Set(occupied(st, lib, W));
+        if (!map.door.some((p) => body.has(p))) {
+          for (const p of map.door) walls[p] = 1;
+          m.gate = true;
+          events.push('Gate closed.');
+        } else events.push('Gate held open by occupancy interlock.');
+      }
+      // With full visibility new information can arrive only on a gate event.
+      const { found, added } =
+        o.vision || !tick || tick === o.shutter
+          ? observe(st, lib, map, o.vision, seen, known, walls, o.sensing)
+          : { found: [], added: [] };
+      if (found.length && plan.length) {
+        let last = st;
+        for (const a of plan) {
+          if (sweep(last, a, lib, W).some((v) => known[v])) {
+            plan = [];
+            events.push('New wall blocks the plan.');
+            break;
+          }
+          last = a;
+        }
+      }
+      const frame = {
+        p: st.p,
+        s: st.s,
+        act: st.act || null,
+        seen: added,
+        found,
+        events,
+        lock,
+        gate: m.gate,
+        D: m.D,
+        E: m.E,
+        T: m.T,
+        R: m.R,
+        J: m.J,
+        transfers: m.transfers,
+        steps: m.steps,
+      };
+      frames.push(frame);
+      if (st.p === map.goal && st.s === lib.home) {
+        events.push('Docked at destination.');
+        return done('solved');
+      }
+      if (tick === 1500) return done('episode limit');
+      if (!plan.length) {
+        const t = performance.now();
+        pre ??= prepare(lib, o, lock);
+        const result = search(
+          map,
+          known,
+          lib,
+          o,
+          pre,
+          st,
+          Math.round(o.battery * 100) - m.E,
+          progress ? (count) => progress(m.expanded + count) : null,
+        );
+        ms += performance.now() - t;
+        for (const k of ['expanded', 'created', 'pruned', 'dominated']) m[k] += result[k];
+        m.calls++;
+        plan = result.plan;
+        history.push({
+          tick,
+          expanded: result.expanded,
+          reason: result.reason,
+          regions: result.regions,
+          cost: plan.reduce((v, a) => v + a.act.J, 0),
+          route: [st.p, ...plan.map((a) => a.p)],
+        });
+        events.push('Search ' + m.calls + ' / ' + result.expanded + ' expansions');
+        if (!plan.length) {
+          events.push(result.reason);
+          return done(result.reason);
+        }
+      }
+      // A long optimistic drive cannot cross unseen cells. Stop after the
+      // first observable step and sense again before continuing.
+      if (o.vision && plan[0].act.D > 1 && sweep(st, plan[0], lib, W).some((p) => !seen[p])) {
+        const delta = (plan[0].p - st.p) / plan[0].act.D;
+        plan = [{ s: st.s, p: st.p + delta, act: pre.cost.drives[st.s] }];
+        events.push('Shortened drive at visibility boundary.');
+      }
+      const next = plan.shift(),
+        a = next.act;
+      if (sweep(st, next, lib, W).some((v) => walls[v]) || m.E + a.E > Math.round(o.battery * 100))
+        throw Error('Execution guard failed at action ' + tick);
+      if (!a.D) {
+        m.transfers++;
+        m.reshapeTime += a.T;
+        for (const k of ['turns', 'steps', 'attach', 'detach']) m[k] += a[k];
+        const body = lib.shapes[st.s].cells.filter((v) => v !== a.fromCell);
+        if (!connected(body) || a.fromCell === lock) throw Error('Backbone or motor invariant failed');
+        log.push({ tick, from: lib.shapes[st.s].rows, to: lib.shapes[next.s].rows });
+      }
+      for (const k of ['D', 'E', 'T', 'R', 'J']) m[k] += a[k];
+      st = next;
+    }
+    return done('episode limit');
+  }
+  const api = {
+    lineOfSight,
+    presetStart,
+    S,
+    dirs,
+    key,
+    xy,
+    connected,
+    pack,
+    transpose,
+    catalog,
+    defaults,
+    profiles,
+    scenario,
+    cases,
+    rng,
+    dynamics,
+    occupied,
+    at,
+    simulate,
+    score,
+    search,
+    labelSearch,
+    raster,
+    prepare,
+    relaxation,
+    clearSweep,
+    fits,
+    validate,
+  };
+  if (typeof module !== 'undefined' && module.exports) module.exports = api;
+  else root.Lab = api;
 })(globalThis);
-

@@ -30,6 +30,11 @@ assert totals==dict(frames=243068,checked=106309,violations=0),totals
 if verified:
     data={'engineSHA256':engine_hash,
           'dynamicsSHA256':hashlib.sha256((root/'src'/'dynamics.js').read_bytes()).hexdigest(),
+          'sha256': {path:hashlib.sha256((root/path).read_bytes()).hexdigest()
+                     for path in ['tests/audit.js','research/benchmark.js','research/stress.js',
+                                  'research/platforms.js','research/verify.py',
+                                  *('results/'+name+'.csv' for name in verified)]},
+          'sensing':'square',
           'repeatMatchesExcludingTiming':verified,**totals}
     (out/'replication.json').write_text(json.dumps(data,indent=2)+'\n',encoding='utf8')
 print('Scores, budgets and counts verified.',totals,'Repeated rows',verified)

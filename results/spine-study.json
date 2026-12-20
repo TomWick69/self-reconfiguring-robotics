@@ -29,10 +29,11 @@
   "node": "v26.13.1",
   "sha256": {
     "spine-study.csv": "f1c63a48d94c21a3f93df1092c04bb9a8378ba2df0faf28f24c674be95eed83b",
-    "src/engine.js": "b9fba6c8af7500be400decd2003f94bcbdb3560d49162344ffe5e63b7922c318",
-    "src/families.js": "6c8d1041119cdb2c225b17810347992a5efb85c58d6a4299e78e5b4452bc23fe",
-    "src/spines.js": "1a0d19e79e428784064e46f4456c0b5bf56b3d8b7a0a4cd15fd3134864444b93",
+    "src/dynamics.js": "9219898fdea1420d638674665c698cd2fcb491c918eff5fcbb5930d655753dda",
+    "src/engine.js": "7a48c40207affef2507e992eea352c188a4a38cd5539f268c14839a3c7b158e8",
+    "src/families.js": "a25cb046bb61b3cc2c63ee3b16884229ddf65499bbf274532610ef93004a9856",
+    "src/spines.js": "43c3876bdea83b892fa97bd8172f73a7b1ca73ecb12fd79da04ac31cf8db6ae4",
     "tests/family-audit.js": "bea2670161bd3869f2e5e0d8c43b11c42f6d287c087ae84eb0164ab54416b8e9",
-    "research/spine-study.js": "4784f2c3e4fdd9df205a9b9e413c30b7bd835635eb960dd691a0aac6da370430"
+    "research/spine-study.js": "5200a9ecd4e4d1051a44f020be1ee6733a72aebb7c66fc31b15dd1129a590f16"
   }
 }

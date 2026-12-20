@@ -3,11 +3,14 @@ from pathlib import Path
 from playwright.sync_api import sync_playwright
 
 root=Path(__file__).resolve().parents[1]
-tmp=root/'tmp'
-tmp.mkdir(exist_ok=True)
+from tempfile import TemporaryDirectory
+workspace = TemporaryDirectory(prefix='morph-browser-')
+tmp = Path(workspace.name)
 with sync_playwright() as pw:
     browser=pw.chromium.launch(channel='chrome',headless=True)
-    p=browser.new_page(viewport={'width':1366,'height':850},color_scheme='light',offline=True)
+    p=browser.new_page(reduced_motion='reduce',viewport={'width':1366,'height':850},color_scheme='light',offline=True)
+    def planned():
+        p.wait_for_function("!planner.busy && (document.body.classList.contains('atlas') ? !!r : !!run)")
     errors=[]
     p.on('pageerror',lambda e: errors.append(str(e)))
     def snap(name):
@@ -27,7 +30,7 @@ with sync_playwright() as pw:
     p.select_option('#model','cube')
     assert p.evaluate('isDark() && task.map.start===3+6*19 && task.map.goal===15+6*19')
     snap('ground-slot')
-    p.select_option('#scenario','step')
+    p.select_option('#scenario','step');planned()
     assert p.evaluate('r.ok && r.plan.filter(x=>x.act.dz).length===2')
     # Sample every phase of the actual step playback. At the high crossing
     # each part of a bottom face touching lower terrain needs a skid.
@@ -60,7 +63,7 @@ with sync_playwright() as pw:
     p.select_option('#view','angled')
     p.set_input_files('#file',{'name':'legacy.json','mimeType':'application/json',
         'buffer':b'{"key":"cube","kind":"slot","seed":0,"budget":40,"fixed":false}'})
-    p.wait_for_function("task.map.kind==='slot'")
+    p.wait_for_function("task.map.kind==='slot'");planned()
     assert p.evaluate('r.ok && task.map.goal===129 && task.map.start===117')
     p.click('#theme')
     p.set_viewport_size({'width':390,'height':844})

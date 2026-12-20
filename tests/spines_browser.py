@@ -3,20 +3,24 @@ from pathlib import Path
 from playwright.sync_api import sync_playwright
 import csv,json,struct
 root=Path(__file__).resolve().parents[1]
-tmp=root/'tmp'
-tmp.mkdir(exist_ok=True)
+from tempfile import TemporaryDirectory
+workspace = TemporaryDirectory(prefix='morph-browser-')
+tmp = Path(workspace.name)
 with (root/'results/spine-study.csv').open() as f:
     scores={(r['key'],r['kind'],int(r['seed'])):int(r['J'] or 0) for r in csv.DictReader(f) if r['budget']=='40'}
 with sync_playwright() as pw:
     browser=pw.chromium.launch(channel='chrome',headless=True)
-    p=browser.new_page(viewport={'width':1440,'height':900})
+    p=browser.new_page(reduced_motion='reduce',viewport={'width':1440,'height':900})
     p.set_default_timeout(12000)
+    def planned():
+        p.wait_for_function("!planner.busy && (document.body.classList.contains('atlas') ? !!r : !!run)")
     errors=[]
     p.on('pageerror',lambda e:errors.append(str(e)))
     p.on('request',lambda req:errors.append(req.url) if req.url.startswith('http') else None)
     atlas=(root/'Robot Atlas.html').as_uri()
     p.goto(atlas)
     def settle():
+        planned()
         p.evaluate('() => new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(()=>r(true))))')
         assert not errors,errors
     def edit(x,y,z):
@@ -38,7 +42,7 @@ with sync_playwright() as pw:
         assert len(model['nodes']) in [5,12]
         assert len(data)==28+n+model['buffers'][0]['byteLength']
         p.click('#close');settle()
-    p.click('#bench')
+    planned();p.click('#bench')
     assert p.locator('#cases .total td').all_inner_texts()==['Solved / 164','140','141','144','148','134']
     p.select_option('#group','clutter');p.select_option('#subset',label='Cheaper than bar')
     assert p.locator('#cases tr').count()>1
@@ -46,7 +50,7 @@ with sync_playwright() as pw:
     p.select_option('#subset',label='All outcomes');p.select_option('#group','slot')
     p.select_option('#variant',label='Double transfer energy')
     p.locator('#cases tr').nth(1).locator('button').first.click()
-    assert p.evaluate("task.m.key==='cradle' && r.J===100 && $('pricey').checked")
+    planned();assert p.evaluate("task.m.key==='cradle' && r.J===100 && $('pricey').checked")
     p.click('#gallery')
     settle()
     p.screenshot(path=tmp/'gallery.png')
@@ -55,19 +59,19 @@ with sync_playwright() as pw:
         p.click('[data-design='+key+']');settle()
         assert p.evaluate('[task.m.key,task.map.kind,task.map.seed,r.J]')==[key,kind,seed,scores[key,kind,seed]]
         assert p.input_value('#seed')==str(seed)
-        p.click('#race')
+        p.click('#race');p.wait_for_selector('#ranking tr')
         assert p.locator('#ranking tr').count()==5
         assert [v if v else '—' for v in [str(scores[k,kind,seed] or '') for k in ['cradle','compass','saddle','switchback','bar']]]==p.locator('#ranking td:nth-child(2)').all_inner_texts()
         p.click('#close')
         if key=='cradle':
-            p.check('#stable');assert p.evaluate('r.J===88')
-            p.click('#loads summary');p.select_option('#pad','0.45');assert p.evaluate('r.J===84')
-            p.select_option('#massRatio','2');assert p.evaluate('r.J===88')
+            p.check('#stable');planned();assert p.evaluate('r.J===88')
+            p.click('#loads summary');p.select_option('#pad','0.45');planned();assert p.evaluate('r.J===84')
+            p.select_option('#massRatio','2');planned();assert p.evaluate('r.J===88')
             p.click('#loads summary')
-            p.uncheck('#stable');p.check('#jam');assert p.evaluate('r.J===88')
+            p.uncheck('#stable');p.check('#jam');planned();assert p.evaluate('r.J===88')
             p.uncheck('#jam')
             p.click('#curve');p.locator('#curvePlot button').nth(19).click()
-            assert p.evaluate('r.D===16 && b===19')
+            planned();assert p.evaluate('r.D===16 && b===19')
         if key=='saddle':photo()
     p.check('#ids');settle()
     assert p.locator('#labels span').count()>=3
@@ -98,7 +102,7 @@ with sync_playwright() as pw:
     p.click('[data-design=compass]');settle()
     p.screenshot(path=tmp/'spines-small.png',full_page=True)
     assert p.evaluate('document.documentElement.scrollWidth<=innerWidth')
-    p.goto(atlas+'?design=switchback');settle();assert p.evaluate('r.J===143')
+    p.goto(atlas+'?design=switchback');settle();planned();assert p.evaluate('r.J===143')
     # Recompute every adaptive, locked, jammed and double-price cell with
     # the actual browser adapter. This includes infeasible cells.
     assert p.evaluate("""()=>{

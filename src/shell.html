@@ -59,8 +59,10 @@
     <label title="X-ray walls (X)"><input type="checkbox" id="xray" aria-label="X-ray walls"><span data-icon="stack"></span></label>
     <label id="truthLabel" title="Reveal hidden obstacles" hidden><input type="checkbox" id="truth" aria-label="Reveal hidden obstacles"><span data-icon="eye"></span></label>
   </div>
+  <div class="planning" hidden id="planning"><span id="work" role="status"></span><button id="cancel">Cancel</button></div>
   <div id="notice" role="status" hidden></div>
   <div class="rail zoom">
+    <button id="projection" aria-label="Perspective projection" aria-pressed="false" title="Switch to perspective"><span data-icon="projection"></span></button>
     <button id="focus" title="Follow robot (R)" aria-label="Follow robot"><span data-icon="focus"></span></button>
     <button id="fit" title="Fit map (0)" aria-label="Fit map"><span data-icon="fit"></span></button>
     <hr>
@@ -95,6 +97,13 @@
       <button id="enlarge" aria-label="Focus robot" title="Focus robot in map"><span data-icon="focus"></span></button>
     </div>
     <div class="tools"><button id="studio">3D views</button><button id="mapPhoto">Save map PNG</button><label><input type="checkbox" id="ids"> IDs</label></div>
+    <details id="display"><summary>3D display</summary>
+      <label class="switch"><input type="checkbox" id="lighting" checked> Directional shadows</label>
+      <label class="switch"><input type="checkbox" id="envelope"> Reserved volume</label>
+      <label class="switch" id="balanceLabel" hidden><input type="checkbox" id="plumb"> Support polygon and mass center</label>
+      <label class="switch" id="vectorsLabel" hidden><input type="checkbox" id="vectors"> Velocity (blue) and wheel force (red)</label>
+      <label class="switch"><input type="checkbox" id="photoLabels" checked> Include pins, IDs and legend in map PNG</label>
+    </details>
     <!--CONFIG-->
   </div>
   <div class="panel" id="inspect"><div class="sectionhead"><h2>Live state</h2></div><div id="activity"></div></div>
@@ -108,8 +117,6 @@
 <dialog id="modal"><div class="sectionhead"><h2 id="modalTitle"></h2><button id="close" aria-label="Close">✕</button></div><div id="content"></div></dialog>
 <!--LICENSE-->
 <script>/*THREE*/</script>
-<script id="kernel">/*ENGINE*/</script>
-<script>/*SCENE*/</script>
-<script>/*UI*/</script>
+<script type="text/plain" id="workerSource">/*WORKER*/</script>
 <script>/*APP*/</script>
 </body></html>

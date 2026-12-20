@@ -1,6 +1,23 @@
 # Morph Lab
 
-**Open [Morph Lab.html](Morph%20Lab.html) in Chrome or Edge with WebGL 2 enabled.** Choose [Robot Atlas](Robot%20Atlas.html) in the header to explore nine other mechanisms. Each page works offline with its own embedded simulator assets. Keep both files side by side for navigation. Large Morph Lab searches run in a browser worker. Editing the mission restarts the episode. Export the mission before switching pages to keep your changes.
+**Open [Morph Lab.html](Morph%20Lab.html) in Chrome or Edge with WebGL 2 enabled.** Choose [Robot Atlas](Robot%20Atlas.html) in the header to explore nine other mechanisms. Each page works offline with its own embedded simulator assets. Keep both files side by side for navigation. Both pages run searches and comparisons in workers. Cancel interrupts a worker search. If the browser blocks local workers the same code runs synchronously, and controls can pause until the search finishes. Editing the mission restarts the episode. Export the mission before switching pages to keep your changes.
+
+## Build and check
+
+The standalone pages are ready to open offline. To develop locally, install Node.js 22.13 or later and Python 3. For browser checks install Chrome and run `python -m pip install playwright`. Run the following from the repository root.
+
+| Command | Purpose |
+| --- | --- |
+| `npm ci` | Install the locked development dependencies. |
+| `npm run build` | Bundle the ES modules and worker source into both standalone pages. |
+| `npm test` | Check the build byte-for-byte, exercise the planners, verify GLBs, confirm result hashes, audit the CLI, type-check JavaScript and lint. |
+| `npm run test:browser` | Run six Chrome suites including WebGL, allocation, input, worker fallback and download checks using temporary directories. |
+| `npm run verify-hashes` | Check source and data hashes in all three study manifests. |
+| `npm run replicate` | Recompute all five raw tables in a temporary directory and refresh the manifests after comparisons pass. |
+| `npm run models` | Rebuild the four static spine models without changing the manuscript figures. |
+| `npm run build:renderer` | Regenerate the vendored Three.js bundle. Follow with `npm run build`. |
+
+Replication compares the two Atlas CSVs byte-for-byte and the other three tables on every field except elapsed time. The archived CSVs and original timing environment stay intact. The new motion options below are outside the published experiments. The benchmark and stress scripts explicitly request square sensing for comparison to the archived data.
 
 ## Five modules, four ways through a gap
 
@@ -20,7 +37,11 @@ All five traverse the same 164 two-layer fields. The default experiment checks c
 
 **Compare designs** replans on the current field, including custom edits. **Battery curve** shows the best score at each integer allowance. **Jam left pod at home** disables all moves of that pod. In two-layer maps, edit floor obstacles at layer 0 and roof panels at layer 1. The rail never leaves the floor. Blue surfaces identify suspended panels. The previous grounded cube model retains its own terrain rules.
 
-Both pages include **3D views** with six angles, exploded spacing and PNG or GLB downloads for the current frame and catalog poses. GLB exports contain a static mesh assembly at an illustrative 120 mm pitch, with one node per module. They are visualization assets. **IDs** overlays module numbers when space permits. **Save map PNG** captures the WebGL scene. Undo and redo retain 60 brush strokes or anchor edits within the current map. Morph Lab also includes Switchyard, Courtyard and Funnel layouts.
+Both pages include **3D views** with six angles, exploded spacing and PNG or GLB downloads for the current frame and catalog poses. **Pose GLB** saves the chosen assembly, including exploded spacing. **Motion GLB** exports the computed episode with sampled translation and rotation tracks, at normal spacing. Each module keeps its own node and identity. The pitch is 120 mm unless floor dynamics supplies the SI pitch. GLBs contain the modules only. The map and the illustrative linkage guides stay in the simulator. **IDs** overlays module numbers when space permits. **Save map PNG** produces an opaque image. The **3D display** controls let you include or hide the pins, visible IDs and legend. Undo and redo retain 60 brush strokes or anchor edits within the current map. Morph Lab also includes Switchyard, Courtyard and Funnel layouts.
+
+**Check acceleration and rail loads** is a separate experimental filter in **Support and transfer costs**. It bounds starting and braking at both ends of each straight leg, with acceleration specified in multiples of gravity. Drives accelerate all modules. Transfers accelerate the moving pods. Each candidate must keep the pressure center inside the stationary support polygon and the tangential force within the aggregate floor grip limit. Each unsupported pod loads a separate ideal arm from the hub center. The screen checks resultant force and moment in units of one core weight and one core weight times pitch. Inspect reports the worst values over the stroke. The mass marker still shows the geometric projection of the center of mass.
+
+These tests assume rigid modules, point masses, continuous support on stationary pads and prescribed acceleration. They do not resolve yaw friction, stress distribution, impacts or compliance. The assumed ratings have no hardware calibration.
 
 ### Reproduce the four-design study
 
@@ -46,10 +67,11 @@ node build.js --site
 | --- | --- |
 | Look around | Drag empty space to orbit. Right-drag or Shift-drag to pan. Scroll or pinch to zoom. On touchscreens use two fingers to pan. |
 | Switch themes | The moon or sun in the header toggles dark mode without restarting playback. Both pages follow the system setting initially and remember your choice when local storage is available. |
-| Frame the scene | Use the camera menu for angled, isometric, top, side and front views. Click the axes to restore the default angle. Press **0** to fit the map or **F** for a larger workspace. |
+| Frame the scene | Use the camera menu for angled, isometric, top, side and front views. The top button on the zoom toolbar switches between perspective and orthographic. Click the axes to restore the default angle. Press **0** to fit the map or **F** for a larger workspace. |
 | Inspect the robot | Click a module to pause and inspect its coordinates. Select **Follow module** or press **R** to follow. Drag the smaller 3D preview to turn it independently. |
 | Edit | At action 0, drag the robot to move the start. Drag the green goal tiles to reposition the target. The toolbar supports **V** for orbit, **P** for pan, **W** for wall, **E** for erase, **S** for start and **G** for goal. Release to replan. |
-| See inside | Press **X** to make walls translucent. In the cube model choose all layers, follow the body, or isolate one z level. Select the intended layer before painting. In locally sensed missions the eye icon reveals hidden walls to the viewer. |
+| See inside | Press **X** to make walls translucent. In the cube model choose all layers, follow the body, or isolate one z level. In All layers, paint on top of a block to stack another or click a side to extend the wall. Select a layer for precise edits. The section follows the current anchor column through each stroke. In locally sensed missions the eye icon reveals hidden walls to the viewer. |
+| Show overlays | In **3D display**, toggle directional shadows and reserved volumes. Spine models also show the mass plumb line and support polygon. In floor dynamics, the blue arrow shows velocity and red shows signed wheel force. Lengths are scaled for visibility. |
 | Replay | Use Space to play or pause and the arrow keys to step. The small marks along the timeline indicate non-drive actions. **Inspect** shows live state and **Log** jumps to specific events. Each page imports its own exported JSON files. |
 
 The models and maps are built from geometry in [view.js](src/view.js). Walls, planned paths, module identities, sensor observations and motion traces come from the existing planners. Planar robots stay on a plane even when seen from an angle. Sliding cubes move across terrain with a constrained height. The illustrated chassis, wheels and latches have no effect on collision checks or force calculations. Atlas animation interpolates the discrete actions. Its timing is for playback, with the modeled time reported separately.
@@ -62,7 +84,7 @@ The earlier cube model used a freely translated carrier. The corrected version d
 
 The cube generator now starts and ends on the floor, alternates raised and floor-level slots and grows clutter upward from the ground. Old preset exports are regenerated with the corrected rules. Legacy custom walls are retained, with anchor heights recomputed from terrain. A custom mission may become infeasible. Compare results only within the same map and model version. Run `node tests/families.js` for the cliff, clearance, budget and return-to-floor checks, and `python tests/grounded_browser.py` for the animation and theme checks.
 
-Run `node build.js` to rebuild both standalone files. For static hosting, `node build.js --site` also writes `output/site/index.html` and `output/site/atlas.html` and copies the four-design PDF when present. Serve those together. The [renderer and font](src/vendor/) are bundled locally under their included licenses. No dependency install is needed to build. To check the browser interactions, run `python tests/browser.py`, `python tests/atlas_browser.py` and `python tests/scene.py` with Playwright and Chrome installed.
+Run `node build.js` to rebuild both standalone files. For static hosting, `node build.js --site` also writes `output/site/index.html` and `output/site/atlas.html` and copies the four-design PDF when present. Serve those together. The [renderer and font](src/vendor/) are bundled locally under their included licenses. Opening a built page requires no installation. To check the browser interactions, run `python tests/browser.py`, `python tests/atlas_browser.py` and `python tests/scene.py` with Playwright and Chrome installed.
 
 ## Research materials
 
@@ -123,8 +145,14 @@ Only offer moves whose geometry, contact, actuator and resource checks have pass
 The browser and CLI start new missions with **Coupled A***. The original **Clearance A*** remains available for reproducing the paper. Saved files retain their strategy. The direct JavaScript API defaults to `joint` for compatibility with the original batch experiments. Use `simulate(map, {policy: 'coupled', physics: {}})` for both upgrades.
 
 - Coupled planning prices a route's minimum width and height together. It excludes anchors with insufficient capacity for the whole body. On difficult searches it also finds connected regions in which each shape can travel without transferring a module. Transfers between regions provide a stronger lower bound while the exact search still checks the entire motion.
-- Choose **Motion costs → Floor dynamics** to price actions in joules. Expand **Floor and motor settings** to vary module mass, pitch, grip, rolling resistance, motor force, speed, acceleration, efficiency and idle power. The budget keeps its numeric value. There is no measured conversion from study energy units to joules.
+- Choose **Motion costs → Floor dynamics** to price actions in joules. Expand **Floor and motor settings** to vary module mass, pitch, grip, rolling resistance, motor force, speed, acceleration, efficiency and idle power. The budget keeps its numeric value. There is no measured conversion from study energy units to joules. Changing profiles resets overrides. Orange outlines indicate values that differ from the selected profile.
 - [The paired evaluation](results/optimization.csv) covers 288 original known-map missions and 54 additional dynamics missions. The two exact planners agreed on every feasibility decision and every solved cost. On the 288 study tasks, total label expansions fell from 1,276,175 to 310,609. Summed planning time fell from 12.09 to 3.56 seconds in this run. The main savings come from hard maps. Coupled search was faster in 132 of 288 comparisons. See the paper's two appendices for the proof and limitations.
+
+**Continuous driving** (`physics: {}, cruise: true`) lets the planner price any clear straight run as one rest-to-rest stroke. All intermediate cells must be collision-free. The search can stop at any cell to turn or transfer. The per-cell lower bound rounds down the lowest average stroke cost. Distance and exposure count cells, while failures and gate closures count action boundaries. With partial sensing, a run extending into unknown space is shortened to one observable cell before replanning. This policy can use more energy than the optimistic plan. The original cell-stop setting remains available. In the 12-module default CLI fork, both drive 59 cells. Continuous driving costs 23.11 J versus 54.87 J with cell stops.
+
+**Visibility** defaults to line of sight (`sensing: 'ray'`). Each occupied cell casts center-to-center rays within the chosen square range. The first blocking cell is observed. A ray passing exactly through a grid vertex enters the diagonal cell directly, preserving one-cell visibility of corner sweeps. Modules share observations. Select **Square** or use `sensing: 'square'` to reproduce the archived sensing rule. Existing missions without a sensing field use the new default.
+
+**Connected shapes** (`library: 'poly'`) enumerates all 19, 63 and 216 fixed polyominoes at 4, 5 and 6 modules respectively, counting distinct orientations. Set the module count first. The anchor is the leftmost module of the top row. Lower rows can extend left of it. Transfers keep the anchor fixed and move one module around a connected core. The planner uses the point bound and shape costs because the original clearance proof relies on row partitions. General body rotation, simultaneous travel and reshaping, and parallel independent transfers remain outside this library.
 
 Try importing [the right-angle maze](examples/coupled-elbow.json), [a physical cost example](examples/floor-dynamics.json) or [a traction failure](examples/grip-loss.json). The last example is deliberately infeasible after a motor fails.
 
@@ -142,7 +170,7 @@ The project uses the full proposal supplied in chat. The original empty text fil
 
 On the 288 known-map tasks the joint solver and the point-bound solver agreed on all solved costs and feasibility outcomes. The clearance version expanded 68.69% fewer labels in aggregate. It completed 278 tasks versus 152 for the implemented reactive rule. On those 152 shared successes the relative score saving averaged 0.63%. This benchmark favors early staging. The separate clutter study reduces the full-map completion difference to 99 versus 87 of 120.
 
-These are model results. The solver guarantees minimal weighted score only in the static finite graph with a hard battery budget, complete search and the selected action library. It does not search arbitrary connected shapes, optimize an unknown future, validate real hardware or guarantee that every path is physically executable. The paper describes the literature search and cites close precedents. This project is an unreviewed simulation study and makes no priority claim.
+These are model results. The solver guarantees minimal weighted score only in the static finite graph with a hard battery budget, complete search and the selected action library. The archived study uses the partition library. Its results give no guarantee about unknown future obstacles or hardware performance. The paper describes the literature search and cites close precedents. This project is an unreviewed simulation study and makes no priority claim.
 
 ## Robot and world choices
 
@@ -153,7 +181,7 @@ These are model results. The solver guarantees minimal weighted score only in th
 | Low-profile frame | Stable poses cannot be taller than the default compact body. |
 | Short reach | A transfer can cover at most four cell steps between stable shapes. |
 | Omni rover, cargo crawler, magnetic train | Different energy and timing coefficients. Geometric restrictions are selected separately under Faults and constraints. |
-| Full or local sensing | Local sensors share perfect square-radius observations without occlusion. Unknown space is planned as free until observed. |
+| Full or local sensing | Local sensors share line-of-sight observations by default. Square sensing remains selectable. Unknown space is planned as free until observed. |
 | Motor loss | At the specified action boundary, the last row-major module loses self-motion. It cannot transfer but can ride with the body. |
 | Gate closure | A one-time closure on maps with gate cells. An occupancy interlock prevents closure on the robot. |
 | Battery | Hard cap in EU for the original study or joules for floor dynamics. Only floor dynamics includes idle power. |
@@ -168,6 +196,7 @@ These commands use Node.js with no npm dependencies. The tested version was 26.1
 ```sh
 node run.js
 node run.js --physics
+node run.js --cruise
 node run.js examples/coupled-elbow.json --compare
 node run.js examples/battery-49.json --compare
 node run.js examples/clutter-106.json
@@ -176,7 +205,7 @@ node tests/check.js
 node tests/advanced.js
 ```
 
-The CLI audits each run. A stopped run reports the cost spent so far. The standalone file imports the same JSON format. The saved episode is for inspection, and importing recomputes the mission from the inputs. Use the example JSON files as templates. Coordinates are zero-based, with x to the right, y downward and cell index x + W*y. The walls array is row-major with one for a wall and zero for free. The door array lists optional cells to close. Browser import accepts a 5–120 by 5–100 grid and a version 1 file up to 16 MB. Sensor range 0 means full map. For a hand-built map set kind to blank, seed to 0, door to an empty list and choose both anchors. The optional settings object is named options. Examples contain every field.
+The CLI audits each run. A stopped run reports the cost spent so far. The standalone file imports the same JSON format. The saved episode is for inspection, and importing recomputes the mission from the inputs. Use the example JSON files as templates. Coordinates are zero-based, with x to the right, y downward and cell index x + W*y. The walls array is row-major with one for a wall and zero for free. The door array lists optional cells to close. Browser import accepts a 5–120 by 5–100 grid and a version 1 file up to 16 MB. Sensor range 0 means full map. For a hand-built map set kind to blank, seed to 0, door to an empty list and choose both anchors. The optional settings object is named options. Seeds must be nonnegative safe integers. Generated line starts use the nearest clear row segment if needed. Imported or edited placements retain their anchors.
 
 ## Rebuild and reproduce
 
@@ -224,7 +253,7 @@ In the raw CSVs `E` is hundredths of an energy unit, `T` and `reshapeTime` are h
 ## Extending the project
 
 - Edit `src/engine.js` for the motion rules, profiles, sensors, cost or generator. Keep the audit and proofs in sync with any changes.
-- Edit `src/dynamics.js` for the optional flat-floor motion and energy estimates. Every cell is a rest-to-rest stroke. The motor work uses positive tractive power only, with no regenerative braking. All units consume idle power through the modeled action. Contact work uses illustrative connector costs. Durations and charges round upward per action in 0.01 s and 0.01 J increments. The model assumes ideal corner support and ignores gradients, coupler forces, slip transients and impact dynamics. No parameters have been hardware-calibrated.
+- Edit `src/dynamics.js` for SI motion and energy. The grade allowance uses the same adverse uphill percentage for every stroke. It models design load independently of terrain elevation. The dimensionless rotary mass ratio adds reflected inertia to acceleration and kinetic energy while leaving weight unchanged. The motor work uses positive tractive power only, with no regenerative braking. All units consume idle power through the modeled action. The independent attachJ and detachJ settings give illustrative contact costs in joules. Durations and charges round upward per action in 0.01 s and 0.01 J increments. The model assumes ideal corner support and omits detailed coupler forces, slip transients and impacts. No parameters have been hardware-calibrated.
 - Edit `src/lab.html`, `src/style.css` and `src/app.js` for the interface. Run `node build.js` after any source change. The HTML embeds the engine used by Node.
 - Add new experiments by requiring `./src/engine` and using `simulate(map, options)`. Call `require('./tests/audit')(map, result)` to replay a result independently. Study `research/stress.js` for a generator outside the engine.
 - The current local shape offsets use stride 64 and the validated size range. Increasing the range also requires reviewing encoding, complexity, shape counts, memory and browser controls. A new primitive that changes the anchor during reconfiguration requires a new lower-bound proof.

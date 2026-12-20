@@ -3,30 +3,32 @@
    <div class="pair"><label>Modules<input type="number" id="n" min="4" max="16" step="1"></label><label>Battery (<span id="energyUnit">EU</span>)<input type="number" id="battery" min="0" max="10000" step="0.01"></label></div>
    <hr><div class="sectionhead"><h2>Planner</h2></div>
    <label>Strategy<select id="policy"><option value="coupled">Joint A* · coupled</option><option value="joint">Joint A* · clearance</option><option value="point">Joint A* · point bound</option><option value="zero">Uniform cost</option><option value="fixed">Fixed body</option><option value="reactive">Reactive</option><option value="greedy">Greedy</option></select></label>
-   <label>Motion costs<select id="physics"><option value="study">Study model · EU</option><option value="si">Floor dynamics · joules</option></select></label>
+   <label>Motion costs<select id="physics"><option value="study">Study model · EU</option><option value="si">Floor dynamics · cell stops</option><option value="cruise">Floor dynamics · continuous</option></select></label>
    <details id="tuning" hidden><summary>Floor and motor settings</summary>
     <div id="parameters" class="pair"></div>
     <button class="link" id="nominal">Restore profile values</button>
-    <p class="small">Mass, force and idle power are per module. Acceleration is limited by both grip and motor force. Values are illustrative.</p>
+    <p class="small">Mass, force and idle power are per module. Acceleration is limited by both grip and motor force. Orange outlines mark overrides. Changing profiles resets them. Grade prices each stroke uphill. Rotary mass ratio is the reflected wheel inertia divided by moving mass. These values are illustrative.</p>
    </details>
-   <div class="pair"><label>Initial shape<select id="initial"><option value="compact">Compact</option><option value="slim">Two rows</option><option value="line">Line</option><option value="upright">Upright</option></select></label><label>Sensor range<select id="vision"><option value="0">Full map</option><option value="1">1 cell</option><option value="2">2 cells</option><option value="3">3 cells</option><option value="5">5 cells</option><option value="8">8 cells</option></select></label></div>
+   <div class="pair"><label>Initial shape<select id="initial"><option value="compact">Compact</option><option value="slim">Two rows</option><option value="line">Line</option><option value="upright">Upright</option></select></label><label>Sensor range<select id="vision"><option value="0">Full map</option><option value="1">1 cell</option><option value="2">2 cells</option><option value="3">3 cells</option><option value="4">4 cells</option><option value="5">5 cells</option><option value="6">6 cells</option><option value="7">7 cells</option><option value="8">8 cells</option></select></label></div>
+   <label id="sensingLabel" hidden>Visibility<select id="sensing"><option value="ray">Line of sight</option><option value="square">Square · archived model</option></select></label>
    <hr>
    <div class="sectionhead"><h2>Cost weights</h2><button id="defaultWeights" class="link">Study defaults</button></div>
    <div id="weights"></div>
    <div class="small" id="objective"></div>
    <details id="advanced"><summary>Faults and constraints</summary>
-    <div class="pair"><label>Motor loss<input type="number" id="failure" min="0" max="1500"></label>
-    <label>Close gate<input type="number" id="shutter" min="0" max="1500"></label></div>
+    <div class="pair"><label>Motor loss<input type="number" id="failure" min="0" max="1000000"></label>
+    <label>Close gate<input type="number" id="shutter" min="0" max="1000000"></label></div>
     <p class="small">Enter an action number, or 0 to disable. Gate closure applies to the three-route maps. A failed module can be towed.</p>
-    <label>Motion model<select id="library"><option value="full">Full perimeter motion</option><option value="horizontal">Low-profile frame</option><option value="short">Short reach · 4 steps max</option></select></label>
-    <label>Search limit per plan<input type="number" id="limit" min="1" max="1000000"></label>
+    <label>Motion model<select id="library"><option value="full">Full perimeter motion</option><option value="horizontal">Low-profile frame</option><option value="short">Short reach · 4 steps max</option><option value="poly">Connected shapes · 4–6 modules</option></select></label>
+    <p id="polyHint" hidden>All connected orientations use the point bound for both joint strategies. Uniform cost uses no bound.</p>
+    <label>Search limit per plan<input type="number" id="limit" min="0" max="1000000"></label>
    </details>
 <div class="note"><p id="tip"></p></div>
 <!--INSPECT-->
 <section class="panel inspector" id="drivePanel" hidden>
     <div class="sectionhead"><h2>Motion and power</h2><span id="driveState" class="mono"></span></div>
     <div class="graph">
-      <div><canvas id="speedPlot" width="820" height="260" aria-label="Speed profile over one cell"></canvas>
+      <div><canvas id="speedPlot" width="820" height="260" aria-label="Speed profile over one stroke"></canvas>
         <div id="driveInfo" class="small"></div></div>
       <div><div class="over">Episode energy</div><div id="breakdown"></div>
       <div class="small" id="balance"></div></div>

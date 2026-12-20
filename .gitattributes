@@ -5,3 +5,6 @@
 *.woff2 binary
 /src/vendor/three.js linguist-vendored -diff
 /*.html linguist-generated -diff
+/output/models/*.glb linguist-generated
+/output/pdf/*.pdf linguist-generated
+/research/figures/spines/* linguist-generated

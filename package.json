@@ -1,0 +1,28 @@
+{
+  "name": "morph-lab",
+  "version": "1.0.0",
+  "private": true,
+  "engines": {
+    "node": ">=22.13.0"
+  },
+  "scripts": {
+    "build": "node build.js",
+    "test": "node tests/run.js",
+    "test:browser": "node tests/run.js --browser",
+    "models": "python research/spine-plates.py --models-only",
+    "replicate": "python research/reproduce.py",
+    "verify-hashes": "node tests/hashes.js",
+    "typecheck": "tsc --noEmit --checkJs",
+    "lint": "eslint src tests build.js run.js",
+    "build:renderer": "esbuild src/vendor/entry.mjs --bundle --minify --global-name=Kit --outfile=src/vendor/three.js"
+  },
+  "devDependencies": {
+    "@types/node": "22.15.30",
+    "esbuild": "0.25.5",
+    "eslint": "10.17.0",
+    "gltf-validator": "2.0.0-dev.3.10",
+    "prettier": "3.6.2",
+    "three": "0.174.0",
+    "typescript": "5.9.3"
+  }
+}

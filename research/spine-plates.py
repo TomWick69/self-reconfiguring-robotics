@@ -1,7 +1,7 @@
 """Export true orthographic WebGL renders from the offline Robot Atlas."""
 from pathlib import Path
 from playwright.sync_api import sync_playwright
-import base64
+import base64,sys
 
 root=Path(__file__).resolve().parents[1]
 folder=root/'research/figures/spines'
@@ -11,7 +11,7 @@ models.mkdir(parents=True,exist_ok=True)
 views={'hero':(.59,.59),'plan':(0,1.5707),'front':(0,.001),'rear':(3.72,.42),'side':(1.5707,.001),'exploded':(-.63,.7)}
 with sync_playwright() as pw:
     browser=pw.chromium.launch(channel='chrome',headless=True)
-    p=browser.new_page(viewport={'width':1440,'height':900})
+    p=browser.new_page(color_scheme='light',reduced_motion='reduce',viewport={'width':1440,'height':900})
     errors=[]
     p.on('pageerror',lambda ex:errors.append(str(ex)))
     p.goto((root/'Robot Atlas.html').as_uri())
@@ -25,12 +25,15 @@ with sync_playwright() as pw:
         (folder/(key+'-'+tag+'.png')).write_bytes(base64.b64decode(png))
     for key,path in {'cradle':[0,1],'compass':[0,3,6],'saddle':[0,2],'switchback':[0,6]}.items():
         p.select_option('#model',key)
+        p.wait_for_function('!!r && !planner.busy')
         p.click('#studio')
         p.select_option('#posePick','1')
         with p.expect_download() as saved:
             p.click('#saveModel')
         saved.value.save_as(models/(key+'.glb'))
         p.click('#close')
+        if '--models-only' in sys.argv:
+            continue
         for view,angles in views.items():
             export(view,*angles,spread=1.42 if view=='exploded' else 1.,width=1920 if view=='hero' else 1440)
         for j,(s,d) in enumerate(zip(path,path[1:])):

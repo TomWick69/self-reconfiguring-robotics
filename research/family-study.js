@@ -40,7 +40,8 @@ for(const key of Object.keys(F.original)){
   console.log(key,stats);
 }
 const manifest={summary,sha256:{}};
-for(const file of ['src/engine.js','src/families.js','src/spines.js','tests/family-audit.js','research/family-study.js'])
+for(const file of ['src/dynamics.js','src/engine.js','src/families.js','src/spines.js','tests/family-audit.js','research/family-study.js'])
   manifest.sha256[file]=crypto.createHash('sha256').update(fs.readFileSync(path.resolve(__dirname,'..',file))).digest('hex');
 fs.writeFileSync(path.join(out,'family-study.csv'),[Object.keys(rows[0]),...rows.map(Object.values)].map(r=>r.join(',')).join('\n')+'\n');
+manifest.sha256['family-study.csv']=crypto.createHash('sha256').update(fs.readFileSync(path.join(out,'family-study.csv'))).digest('hex');
 fs.writeFileSync(path.join(out,'family-study.json'),JSON.stringify(manifest,null,2)+'\n');
