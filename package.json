@@ -10,6 +10,8 @@
     "test": "node tests/run.js",
     "test:browser": "node tests/run.js --browser",
     "models": "python research/spine-plates.py --models-only",
+    "experiments": "node research/concurrency.js && node research/exploration.js && node research/incremental.js && node research/scaling.js",
+    "factorial": "node research/factorial.js",
     "replicate": "python research/reproduce.py",
     "verify-hashes": "node tests/hashes.js",
     "typecheck": "tsc --noEmit --checkJs",

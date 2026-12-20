@@ -1,4 +1,5 @@
 // Local renderer bundle and study data injected at build time.
+declare const MorphKernel: typeof import('./planning.js');
 declare const Kit: typeof import('./vendor/entry.mjs');
 declare const __BENCHMARK__: Array<{
   kind: string;
@@ -52,11 +53,13 @@ type Control<K extends string> = string extends K
         | 'solve'
         | 'stopComparison'
         | 'studio'
+        | 'swapBody'
         | 'theme'
         | 'track'
         | 'undo'
     ? HTMLButtonElement
     : K extends
+          | 'yaw' | 'skidLoads'
           | 'dynamic'
           | 'battery'
           | 'budget'
@@ -87,6 +90,7 @@ type Control<K extends string> = string extends K
       : K extends 'detail' | 'grid' | 'modelView' | 'speedPlot'
         ? HTMLCanvasElement
         : K extends
+              | 'clock' | 'anchors' | 'traces'
               | 'friction'
               | 'acceleration'
               | 'rating'

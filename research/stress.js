@@ -19,7 +19,7 @@ if(require.main===module){
     for(let seed=101;seed<=120;seed++){
       const map=clutter(seed,blocks);
       for(const vision of [0,2,5])for(const policy of ['fixed','reactive','greedy','joint']){
-        const r=L.simulate(map,{sensing:"square",n,vision,policy}),auditResult=audit(map,r);
+        const r=L.simulate(map,{anchors:"fixed",traces:"first",sensing:"square",n,vision,policy}),auditResult=audit(map,r);
         const data={n,blocks,seed,vision,policy,ok:+r.ok,reason:r.reason,...r.metrics,...auditResult};
         if(!count++)fs.writeFileSync(out,Object.keys(data).join(',')+'\n');
         fs.appendFileSync(out,Object.values(data).join(',')+'\n');

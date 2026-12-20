@@ -33,8 +33,11 @@ function balance(body, moving = [], pad = 0.35, ratio = 1) {
     center[2] += w * (z + 0.5);
   });
   const polygon = hull(corners);
+  return { polygon, center, margin: marginAt(polygon, center) };
+}
+function marginAt(polygon, center) {
   // Zero-area contact cannot have a positive stability margin.
-  if (!polygon.length) return { polygon, center, margin: -Infinity };
+  if (!polygon.length) return -Infinity;
   if (polygon.length < 3) {
     const [a, b = a] = polygon,
       dx = b[0] - a[0],
@@ -42,7 +45,7 @@ function balance(body, moving = [], pad = 0.35, ratio = 1) {
     const u = center[0] - a[0],
       v = center[1] - a[1];
     const t = Math.min(1, Math.max(0, (u * dx + v * dy) / (dx * dx + dy * dy || 1)));
-    return { polygon, center, margin: -Math.hypot(u - t * dx, v - t * dy) || 0 };
+    return -Math.hypot(u - t * dx, v - t * dy) || 0;
   }
   const margin = Math.min(
     ...polygon.map((p, i) => {
@@ -50,12 +53,13 @@ function balance(body, moving = [], pad = 0.35, ratio = 1) {
       return cross(p, q, center) / Math.hypot(q[0] - p[0], q[1] - p[1]);
     }),
   );
-  return { polygon, center, margin };
+  return margin;
 }
 function transitions(model, pad = 0.35, ratio = 1) {
   const byAction = new Map();
   for (const s of model.modes)
     for (const a of s.actions) {
+      if (a.kind === 'turn') continue;
       const moving = a.kind === 'pair' ? [3, 4] : [a.pod],
         end = model.modes[a.to].body;
       const via = s.body.map((v, i) => a.sweep[moving.indexOf(i)] || v);
@@ -66,10 +70,22 @@ function transitions(model, pad = 0.35, ratio = 1) {
 }
 function screen(task, pad = 0.35, ratio = 1) {
   const margins = transitions(task.m, pad, ratio);
+  const stable = task.m.modes.map((s) => balance(s.body, [], pad, ratio).margin > 1e-9);
+  return restrict(task, stable, (a) => a.act.D || a.act.kind === 'turn' || margins.get(a.act) > 1e-9);
+}
+// Remove invalid vertices as well as incoming and outgoing arcs. In particular
+// start == goal still has to be a valid supported pose.
+function restrict(task, allowed, accept) {
   return {
     ...task,
+    constrained: true,
     tables: null,
-    arcs: task.arcs.map((row) => row.filter((a) => a.act.D || margins.get(a.act) > 1e-9)),
+    fixedTables: null,
+    valid: task.valid && allowed[0],
+    poses: task.poses.map((row, s) => (allowed[s] ? row : new Uint8Array(task.N))),
+    arcs: task.arcs.map((row, id) =>
+      allowed[Math.floor(id / task.N)] ? row.filter((a) => allowed[a.s] && accept(a, id)) : [],
+    ),
   };
 }
-module.exports = { balance, transitions, screen };
+module.exports = { balance, transitions, screen, marginAt, restrict };

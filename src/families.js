@@ -52,7 +52,7 @@ const original = {
   cube: 'Sliding cubes in 3D',
 };
 const names = { ...original, ...S.names };
-function model(key) {
+function model(key, { yaw = false } = {}) {
   if (!Object.hasOwn(names, key) && key !== 'bar') throw Error('Unknown mechanism');
   const spine = Object.hasOwn(S.names, key) || key === 'bar';
   const axial = key === 'hex',
@@ -143,6 +143,38 @@ function model(key) {
       }
     }
   }
+  if (yaw && spine) {
+    const home = modes.splice(0),
+      K = home.length;
+    for (let h = 0; h < 4; h++)
+      for (const [i, s] of home.entries()) {
+        const R = (v) => rotate(v, h);
+        const a = pose(s.body.map(R), s.label + ' / ' + h * 90 + '°', [R(X), R(neg(X))]);
+        a.heading = h;
+        for (const e of s.actions)
+          a.actions.push({ ...e, to: h * K + e.to, sweep: e.sweep.map(R) });
+        // A radius-two module can swing a far corner beyond 2.5 pitches.
+        // Reserve all voxels intersecting each layer's bounding disk.
+        const sweep = [];
+        for (const z of [0, 1]) {
+          const radius = Math.max(
+            0,
+            ...s.body
+              .filter((v) => v[2] === z)
+              .map(([x, y]) => Math.hypot(Math.abs(x) + 0.5, Math.abs(y) + 0.5)),
+          );
+          for (let x = -3; x <= 3; x++)
+            for (let y = -3; y <= 3; y++)
+              if (
+                radius &&
+                Math.hypot(Math.max(0, Math.abs(x) - 0.5), Math.max(0, Math.abs(y) - 0.5)) < radius
+              )
+                sweep.push([x, y, z]);
+        }
+        for (const d of [-1, 1])
+          edge(a, ((h + d + 4) % 4) * K + i, 'Yaw ' + 90 * d + '°', sweep, 2, 2, 'turn');
+      }
+  }
   // A hexagon sliding straight across a shared face also sweeps the two
   // flanking hexagons. Square/voxel translations require only both endpoints.
   for (const s of modes)
@@ -155,7 +187,8 @@ function model(key) {
     });
   return { key, name: names[key] || 'Rigid bar', modes, dirs, axial, space, spine };
 }
-function world(key, kind = 'slot', seed = 0) {
+function world(key, kind = 'slot', seed = 0, layout = key) {
+  if (L.courses.isCourse(kind)) return L.courses.generate(kind, seed, key, layout);
   if (Object.hasOwn(S.names, key) || key === 'bar') return S.world(key, kind, seed, L.rng);
   if (!Object.hasOwn(original, key)) throw Error('Unknown mechanism');
   if (
@@ -187,7 +220,8 @@ function world(key, kind = 'slot', seed = 0) {
         if (kind === 'step') b = k === 0 && x >= 7 && x <= 7 + seed;
         else if (kind === 'clutter')
           b = (!k || walls[index(x, y, k - 1)]) && rand() < (k ? 0.5 : 0.1 + 0.025 * seed);
-        else if (kind !== 'open') b = kind === 'sealed' || (!aperture && !(kind === 'fork' && bypass));
+        else if (kind !== 'open')
+          b = kind === 'sealed' || (!aperture && !(kind === 'fork' && bypass));
         walls[index(x, y, k)] = +b;
       }
   return { key, kind, seed, W, H, D, walls, start, goal };
@@ -261,7 +295,8 @@ function grid(map) {
   ]);
   function offset(p, [dx, dy, dz]) {
     const [x, y, z] = coords[p];
-    if (x + dx < 0 || x + dx >= W || y + dy < 0 || y + dy >= H || z + dz < 0 || z + dz >= D) return -1;
+    if (x + dx < 0 || x + dx >= W || y + dy < 0 || y + dy >= H || z + dz < 0 || z + dz >= D)
+      return -1;
     return p + dx + W * (dy + H * dz);
   }
   const clear = (p, mask) => mask.every((v) => walls[offset(p, v)] === 0);
@@ -269,7 +304,7 @@ function grid(map) {
 }
 // At most one independent traveler. The connected backbone is stationary.
 // Return the witness as local offsets so it is auditable and replayable.
-function redock(g, p, from, to) {
+function redock(g, p, from, to, rules) {
   const start = from.body[3],
     goal = to.body[3];
   const occupied = new Set(from.body.slice(0, 3).map(String));
@@ -281,7 +316,15 @@ function redock(g, p, from, to) {
     for (const d of square) {
       const q = add(v, d),
         k = String(q);
-      if (q[0] < -2 || q[0] > 4 || Math.abs(q[1]) > 2 || occupied.has(k) || !g.clear(p, [q])) continue;
+      if (
+        q[0] < -2 ||
+        q[0] > 4 ||
+        Math.abs(q[1]) > 2 ||
+        occupied.has(k) ||
+        !g.clear(p, [q]) ||
+        rules?.moving(p, q)
+      )
+        continue;
       occupied.add(k);
       paths.push([...path, q]);
     }
@@ -290,8 +333,8 @@ function redock(g, p, from, to) {
 }
 // Materialize each distinct geometrical primitive once per state.
 // Speed choices use the same geometry but have different energy costs.
-function compile(map) {
-  const m = model(map.key),
+function compile(map, options = {}) {
+  const m = model(map.key, options),
     g = grid(map),
     { N } = g,
     { modes } = m;
@@ -301,6 +344,12 @@ function compile(map) {
     ? modes.map((a) => Array.from(ground, (_, p) => stance(map, ground, p, a.body)))
     : null;
   const layer = map.W * map.H;
+  const rules = L.courses.isCourse(map.kind)
+    ? L.courses.rules(
+        map,
+        modes.map((a) => a.body),
+      )
+    : null;
   const poses = modes.map((a, s) =>
     Uint8Array.from(
       g.coords,
@@ -308,7 +357,8 @@ function compile(map) {
         +(
           (!m.spine || z === 0) &&
           g.clear(p, a.body) &&
-          (!ground || supports[s][p % layer]?.high === z)
+          (!ground || supports[s][p % layer]?.high === z) &&
+          (!rules || rules.valid(p, s))
         ),
     ),
   );
@@ -320,7 +370,8 @@ function compile(map) {
         const list = arcs[N * s + p];
         for (const { d, sweep } of a.shifts) {
           const target = g.offset(p, d);
-          if (!poses[s][target] || !g.clear(p, sweep)) continue;
+          if (!poses[s][target] || !g.clear(p, sweep) || (rules && !rules.drive(p, target, s)))
+            continue;
           if (m.space) {
             const src = supports[s][p % layer],
               dst = supports[s][target % layer];
@@ -346,31 +397,75 @@ function compile(map) {
           if (!poses[e.to][p] || !g.clear(p, e.sweep)) continue;
           let act = e;
           if (e.kind === 'dock') {
-            const path = redock(g, p, a, modes[e.to]);
+            const path = redock(g, p, a, modes[e.to], rules);
             if (!path) continue;
             act = { ...e, path, ...tariff(path.length + 1, path.length + 1) };
           }
+          if (rules && !rules.transfer(p, s, p, e.to, act.path || act.sweep)) continue;
           list.push({ p, s: e.to, act });
         }
       }
   }
-  return { map, m, g, ground, poses, arcs, N, valid: !!(poses[0][map.start] && poses[0][map.goal]) };
+  return {
+    map,
+    m,
+    g,
+    ground,
+    poses,
+    arcs,
+    N,
+    valid: !!(poses[0][map.start] && poses[0][map.goal]),
+  };
 }
 // Projection bound for arbitrary mode footprints. For each starting mode,
 // sort the price of visiting any one mode on the way home. A real suffix
 // fits entirely inside the union at its highest visited threshold.
-function projection(task, metric) {
-  const { map, m, g, poses, N } = task,
+function allowed(act, fixed) {
+  return !fixed || act.D || act.kind === 'turn';
+}
+
+// Pack the reverse projection once for both metrics. A predecessor is
+// usable only if an actual surviving drive exists in a permitted pose.
+// The second word is needed by the optional 36-mode yaw mechanisms.
+function driveProjection({ arcs, poses, N, m, g, archive }) {
+  const words = Math.ceil(poses.length / 32),
+    mask = new Uint32Array(N * words);
+  const reverse = Array.from({ length: N }, () => []);
+  for (let s = 0; s < poses.length; s++)
+    for (let p = 0; p < N; p++)
+      if (poses[s][p]) {
+        const bit = 1 << s % 32,
+          w = s >> 5;
+        mask[p * words + w] |= bit;
+        if (archive) continue;
+        for (const a of arcs[s * N + p])
+          if (a.act.D) {
+            const list = reverse[a.p];
+            let entry = list.find((v) => v.p === p && v.w === w);
+            if (!entry) list.push((entry = { p, w, bits: 0 }));
+            entry.bits |= bit;
+          }
+      }
+  if (archive)
+    for (let q = 0; q < N; q++)
+      for (const d of m.dirs) {
+        const p = g.offset(q, d);
+        if (p >= 0) reverse[q].push({ p, w: 0, bits: -1 });
+      }
+  return { reverse, mask, words, walks: new Map() };
+}
+function projection(task, metric, fixed, graph) {
+  const { map, m, N } = task,
     K = m.modes.length;
   const price = m.modes.map((a, s) => {
     const d = new Float64Array(K).fill(Infinity);
     d[s] = 0;
     // Use the cheapest surviving transfer at any placement. This also
     // accounts for jams, stability filters and custom energy prices.
-    if (task.constrained) {
+    if (task.constrained || fixed) {
       for (let p = s * N; p < (s + 1) * N; p++)
         for (const { s: to, act } of task.arcs[p]) {
-          if (!act.D) d[to] = Math.min(d[to], act[metric]);
+          if (!act.D && allowed(act, fixed)) d[to] = Math.min(d[to], act[metric]);
         }
     } else for (const e of a.actions) d[e.to] = Math.min(d[e.to], e[metric]);
     return d;
@@ -379,25 +474,26 @@ function projection(task, metric) {
     for (let i = 0; i < K; i++)
       for (let j = 0; j < K; j++) price[i][j] = Math.min(price[i][j], price[i][k] + price[k][j]);
   const b = Math.min(...drives.map((d) => d[metric]));
-  const neighbors = g.coords.map((_, p) => m.dirs.map((d) => g.offset(p, d)).filter((x) => x >= 0));
-  const walks = new Map();
+  const { reverse, mask, words, walks } = graph;
   return price.map((row) => {
     const values = Array.from(row, (d, v) => d + price[v][0]);
     const h = new Float64Array(N).fill(Infinity);
     for (const t of new Set(values)) {
       if (!Number.isFinite(t)) continue;
-      const ids = values.flatMap((v, i) => (v <= t ? [i] : [])),
-        key = ids.join(',');
+      const ids = new Int32Array(words);
+      for (let i = 0; i < K; i++) if (values[i] <= t) ids[i >> 5] |= 1 << i % 32;
+      const key = words === 1 ? ids[0] : ids.join(',');
       if (!walks.has(key)) {
         const d = new Int32Array(N).fill(-1),
           q = [map.goal];
         d[map.goal] = 0;
         for (const p of q)
-          for (const r of neighbors[p])
-            if (d[r] === -1 && ids.some((i) => poses[i][r])) {
+          for (const { p: r, w, bits } of reverse[p]) {
+            if (d[r] === -1 && mask[r * words + w] & ids[w] & bits) {
               d[r] = d[p] + 1;
               q.push(r);
             }
+          }
         walks.set(key, d);
       }
       const d = walks.get(key);
@@ -406,23 +502,40 @@ function projection(task, metric) {
     return h;
   });
 }
-function solve(task, budget, { fixed = false, zero = false, limit = Infinity, progress = null } = {}) {
+function solve(
+  task,
+  budget,
+  { fixed = false, zero = false, limit = Infinity, progress = null, minimumEnergy = false } = {},
+) {
   const { map, N, valid, arcs } = task;
-  const tables = zero ? null : (task.tables ??= { J: projection(task, 'J'), E: projection(task, 'E') });
+  const locked = fixed && !task.archive,
+    name = locked ? 'fixedTables' : 'tables';
+  if (!zero && !task[name]) {
+    const graph = driveProjection(task);
+    task[name] = {
+      J: projection(task, 'J', locked, graph),
+      E: projection(task, 'E', locked, graph),
+    };
+  }
+  const tables = task[name];
   const result = L.labelSearch({
     N,
+    modes: task.m.modes.length,
+    consistent: true,
     valid,
     budget,
     limit,
     progress,
     start: { s: 0, p: map.start },
     goal: { s: 0, p: map.goal },
-    bound: zero ? undefined : (p, s, k) => tables[k][s][p],
+    bound: zero ? undefined : (p, s, k) => tables[minimumEnergy ? 'E' : k][s][p],
     expand(p, s, offer) {
       for (const a of arcs[s * N + p])
-        if (!fixed || a.act.D || a.act.kind === 'turn') offer(a.p, a.s, a.act);
+        if (allowed(a.act, fixed))
+          offer(a.p, a.s, minimumEnergy ? { ...a.act, J: a.act.E, score: a.act.J } : a.act);
     },
   });
+  if (minimumEnergy) for (const { act } of result.plan) act.J = act.score;
   result.ok = result.reason === 'solved';
   for (const k of ['E', 'T', 'J', 'D']) result[k] = result.plan.reduce((x, a) => x + a.act[k], 0);
   return result;
@@ -436,6 +549,7 @@ module.exports = {
   original,
   spines: S.names,
   layouts: S.layouts,
+  courses: L.courses,
   grid,
   heights,
   settleHome,

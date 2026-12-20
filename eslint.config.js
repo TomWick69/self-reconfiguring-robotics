@@ -2,7 +2,25 @@ module.exports = [
   { ignores: ['src/vendor/**'] },
   {
     files: ['**/*.js', '**/*.mjs'],
+    languageOptions: {
+      globals: Object.fromEntries(
+        (
+          'require module process __dirname Buffer console exports global performance structuredClone ' +
+          'window document CSS history HTMLElement URLSearchParams localStorage location getComputedStyle matchMedia innerWidth innerHeight ' +
+          'requestAnimationFrame cancelAnimationFrame setTimeout clearTimeout Blob URL Worker self ' +
+          'Option ResizeObserver IntersectionObserver devicePixelRatio TextEncoder TextDecoder navigator ' +
+          'Kit MorphKernel __BENCHMARK__'
+        )
+          .split(' ')
+          .map((name) => [name, 'readonly']),
+      ),
+    },
     rules: {
+      'no-undef': 'error',
+      'no-unused-vars': [
+        'error',
+        { argsIgnorePattern: '^_', varsIgnorePattern: '^_', caughtErrorsIgnorePattern: '^_' },
+      ],
       'no-unreachable': 'error',
       'no-dupe-keys': 'error',
       'no-dupe-args': 'error',

@@ -3,22 +3,24 @@
 <button class="link" id="bench"><span data-icon="chart"></span> Benchmark results</button></div>
 <div id="designTools" hidden>
   <div class="tools"><button id="race">Compare designs</button><button id="curve">Battery curve</button></div>
+  <label class="switch"><input type="checkbox" id="yaw">Forward and reverse with 90° yaw</label>
   <label class="switch"><input type="checkbox" id="jam">Jam left pod at home</label>
   <label class="switch"><input type="checkbox" id="stable">Require positive support margin</label>
   <details id="loads"><summary>Support and transfer costs</summary>
     <div class="pair"><label>Pad half-width<select id="pad"><option value="0.35">0.35 pitch</option><option value="0.45">0.45 pitch</option></select></label>
     <label>Pod mass<select id="massRatio"><option value="1">1 × core</option><option value="2">2 × core</option></select></label></div>
-    <p class="small">Inspect shows the margin with these settings. Enable the support check to exclude transfers that could tip.</p>
+    <p class="small">Inspect shows the margin with these settings. Enable the support check for poses, drives and transfers.</p>
     <label class="switch"><input type="checkbox" id="dynamic">Check acceleration and rail loads</label>
     <div id="loadOptions" hidden>
       <div class="pair"><label>Acceleration<select id="acceleration"><option value="0.1">0.10 g</option><option value="0.3">0.30 g</option></select></label>
       <label>Floor grip μ<select id="friction"><option value="0.5">0.50</option><option value="0.2">0.20</option></select></label></div>
       <label>Load limits per arm<select id="rating"><option value="light">Light · 1.4 W and 1.8 W·p</option><option value="heavy">Heavy · 3 W and 5 W·p</option></select></label>
-      <p class="small">W is one core module’s weight and p is the pitch. Check positive pressure margin, grip and hub loads on each leg. Limits are illustrative.</p>
+      <p class="small">W is one core module’s weight and p is the pitch. Check positive pressure margin, grip and hub loads on each leg. Sprint uses twice the selected acceleration. The hub uses the same moment rating as an arm. Limits are illustrative.</p>
     </div>
     <label class="switch"><input type="checkbox" id="pricey">Double transfer energy</label>
   </details>
 </div>
+<label class="switch" id="skidLabel" hidden><input type="checkbox" id="skidLoads">Check skid stability · 0.1 g cruise, 0.2 g sprint</label>
 <div class="sectionhead"><h2>Energy allowance</h2><output id="cap">40</output></div>
 <input id="budget" type="range" min="0" max="40" value="40" aria-label="Energy allowance">
 <label class="switch"><input type="checkbox" id="locked">Lock internal shape</label>

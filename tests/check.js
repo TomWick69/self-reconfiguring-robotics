@@ -8,7 +8,7 @@ for(let n=4;n<=16;n++){
   for(const a of lib.shapes){
     assert(L.connected(a.cells));
     for(const e of a.edges){
-      const b=lib.shapes[e.to],rows=a.rows,core=a.cells.filter(v=>v!==e.fromCell);
+      const b=lib.shapes[e.to],core=a.cells.filter(v=>v!==e.fromCell);
       assert(L.connected(core)&&core.every(v=>b.cells.includes(v)));
       assert.equal(core.length,n-1);assert(b.cells.includes(e.toCell));
       assert(b.edges.some(j=>j.to===a.id));

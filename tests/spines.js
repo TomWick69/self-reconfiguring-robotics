@@ -49,7 +49,7 @@ assert.equal(edges,70);
 const study=fs.readFileSync(path.resolve(__dirname,'../results/spine-study.csv'),'utf8').trim().split('\n').slice(1);
 assert.equal(study.length,33620);
 for(const row of study){
-  const [,,,key,b,j,,e,t,d]=row.split(',');
+  const [,,,,b,j,,e,t,d]=row.split(',');
   if(j){
     assert(+e<=+b&&+j===+e+2*t&&+d>=12);
     if(+b===12)assert.equal(+j,84)

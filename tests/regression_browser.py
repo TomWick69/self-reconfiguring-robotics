@@ -11,12 +11,20 @@ with TemporaryDirectory(prefix='morph-check-') as tmp, sync_playwright() as pw:
     browser = pw.chromium.launch(channel='chrome', headless=True)
     p = browser.new_page(viewport={'width': 1440, 'height': 920}, reduced_motion='reduce', offline=True)
     errors = []
+    p.add_init_script('''
+      window.glCanvases=new Set();
+      const get=HTMLCanvasElement.prototype.getContext;
+      HTMLCanvasElement.prototype.getContext=function(type,...args){
+        if(type==='webgl2')glCanvases.add(this);
+        return get.call(this,type,...args)
+      };
+    ''')
     p.on('pageerror', lambda error: errors.append(str(error)))
     p.on('console', lambda msg: errors.append(msg.text) if msg.type == 'error' else None)
     p.set_default_timeout(20000)
 
     def wait():
-        p.wait_for_function("!planner.busy && (atlasPage ? !!r : !!run)")
+        p.wait_for_function("typeof planner !== 'undefined' && !planner.busy && (atlasPage ? !!r : !!run)")
         p.evaluate('() => new Promise(done => requestAnimationFrame(()=>requestAnimationFrame(()=>done(true))))')
         assert not errors, errors
 
@@ -28,7 +36,7 @@ with TemporaryDirectory(prefix='morph-check-') as tmp, sync_playwright() as pw:
           window.rendered={};
           const render=Kit.Mesh.prototype.onBeforeRender;
           Kit.Mesh.prototype.onBeforeRender=function(renderer,scene,...args){
-            rendered[renderer.domElement.id]=scene;
+            rendered[scene.name]=scene;
             return render.call(this,renderer,scene,...args)
           };
           window.objects=id=>{
@@ -112,6 +120,50 @@ with TemporaryDirectory(prefix='morph-check-') as tmp, sync_playwright() as pw:
         p.click('#close')
 
     load('Robot Atlas')
+    # Keep the pointer edit open long enough for a stale reply to arrive.
+    def during_search():
+        assert p.evaluate('''()=>{
+          solve();
+          if(!planner.busy) return false;
+          const grid=atlasPage?task.map:map;
+          const p=0, old=grid.walls[p];
+          editMap(old?'erase':'wall',p,'paint');
+          window.cancelledEdit={grid,p,old};
+          return !planner.busy;
+        }''')
+        p.wait_for_timeout(180)
+        assert p.evaluate('''()=>{
+          const {grid,p,old}=cancelledEdit;
+          const clean=(atlasPage? !r && frames.length===1 : !run) && grid.walls[p]!==old;
+          grid.walls[p]=old;
+          editMap('wall',p,'rollback');
+          return clean;
+        }''')
+        wait()
+
+    during_search()
+    assert p.evaluate('''()=>{
+      window.jobs=0;
+      const start=planner.start;
+      planner.start=(...a)=>{jobs++;return start(...a)};
+      for(let k=30;k<=40;k++){
+        $('budget').value=k;
+        $('budget').dispatchEvent(new Event('input'));
+      }
+      return $('cap').value==='40' && jobs===0;
+    }''')
+    wait()
+    assert p.evaluate('jobs===1')
+    p.click('#gallery')
+    p.wait_for_function("Array.from(document.querySelectorAll('#demoCards img')).every(i=>i.naturalWidth===520)")
+    assert p.evaluate('glCanvases.size===1')
+    p.click('#close')
+    select('model','switchback')
+    p.check('#yaw')
+    wait()
+    assert p.evaluate('task.m.modes.length===36')
+    p.uncheck('#yaw')
+    wait()
     select('model','cube')
     p.click('#midpoint')
     wait()
@@ -217,6 +269,14 @@ with TemporaryDirectory(prefix='morph-check-') as tmp, sync_playwright() as pw:
             assert p.locator('#curvePlot button.infeasible i').count()==0
         p.click('#close')
     load('Morph Lab')
+    during_search()
+    assert p.evaluate('glCanvases.size===1 && animation===0')
+    select('initial','upright')
+    p.click('#advanced summary')
+    select('library','horizontal')
+    assert p.evaluate('''o.initial==='compact' && $('initial').querySelector('[value=upright]').disabled''')
+    p.click('#reset')
+    wait()
     p.evaluate("window.initialPlan=run")
     p.click('[data-mode=wall]')
     p.mouse.click(*point([21,3,0]))

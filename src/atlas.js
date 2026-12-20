@@ -1,8 +1,8 @@
-import { loadEnvelope } from './loads.mjs';
-import { F, Support, constrainedTask } from './planning.js';
+import { loadEnvelope, F, Support, constrainedTask, compute } from './planning.js';
 import {
   $,
   icon,
+  isDark,
   controls,
   dialog,
   notice,
@@ -12,12 +12,13 @@ import {
   dimensions,
   setMode,
   stage,
+  courseTools,
   planning,
   initUI,
 } from './ui.js';
 import { solver } from './jobs.js';
-const planner = solver(),
-  comparison = solver();
+const planner = solver(compute),
+  comparison = solver(compute);
 initUI({ redraw, restoreMap, editMap, stopAction, studio });
 for (const [k, v] of Object.entries(F.names)) $('model').add(new Option(v, k));
 for (let i = 0; i < 6; i++) $('seed').add(new Option('Seed ' + i, String(i)));
@@ -40,6 +41,11 @@ const rules = {
   cube: 'The base follows the highest terrain under its bottom cubes. Telescoping skids reach one layer down. To step up, it lifts before crossing. Once the rear clears the edge it lowers to the floor. Transfers require both fixed cubes to sit flush. Use Raised crossing to see the skids in action.',
 };
 const stepMap = new Option('Raised crossing', 'step');
+let course;
+const courses = courseTools(F.courses, () => {
+  $('locked').checked = !$('locked').checked;
+  solve();
+});
 $('scenario').add(stepMap);
 const extras = Object.entries(F.layouts).map(([id, name]) => {
   const item = new Option(name, id);
@@ -53,6 +59,8 @@ const hints = {
   switchback: 'Try Offset gallery. Watch the pods lift before the first bend.',
 };
 function setLoads(pad = 0.35, ratio = 1, pricey = false, loads = {}) {
+  $('yaw').checked = loads?.yaw === true;
+  $('skidLoads').checked = loads?.skidLoads === true;
   $('dynamic').checked = loads?.enabled === true;
   $('loadOptions').hidden = !$('dynamic').checked;
   $('acceleration').value = loads?.acceleration === 0.3 ? '0.3' : '0.1';
@@ -64,6 +72,8 @@ function setLoads(pad = 0.35, ratio = 1, pricey = false, loads = {}) {
 }
 function constraints() {
   return {
+    yaw: $('yaw').checked,
+    skidLoads: $('skidLoads').checked,
     dynamic: $('dynamic').checked,
     acceleration: +$('acceleration').value,
     grip: +$('friction').value,
@@ -76,14 +86,18 @@ function constraints() {
   };
 }
 function settingsText() {
-  const { jam, stable, pricey, pad, massRatio, dynamic, acceleration, grip, rating } = constraints();
+  const { jam, stable, pricey, pad, massRatio, dynamic, acceleration, grip, rating } =
+    constraints();
   return [
+    $('yaw').checked && 'Differential drive with yaw',
     jam ? 'Left pod jammed' : 'All drives available',
     stable && 'Support required (pad ' + pad + ', pod mass ' + massRatio + '×)',
     dynamic &&
       'Load check at ' +
         acceleration +
-        ' g, μ ' +
+        ' g (sprint ' +
+        (2 * acceleration).toFixed(2) +
+        ' g), μ ' +
         grip +
         ', ' +
         rating +
@@ -100,7 +114,7 @@ function prepare(map) {
 // Keep the browser replay audit available without running it on page load.
 window.prepare = prepare;
 function displayTask(map) {
-  const m = F.model(map.key);
+  const m = F.model(map.key, constraints());
   return { m, map, g: F.grid(map), ground: m.space ? F.heights(map) : null, valid: true };
 }
 let task,
@@ -126,10 +140,12 @@ function load(m) {
   const key = $('model').value;
   const spine = Object.hasOwn(F.spines, key);
   $('designTools').hidden = !spine;
+  $('skidLabel').hidden = key !== 'cube';
+  if (key !== 'cube') $('skidLoads').checked = false;
   $('balanceLabel').hidden = $('supportBox').hidden = !spine;
   if (!spine) {
     $('jam').checked = $('stable').checked = false;
-    setLoads();
+    setLoads(0.35, 1, false, { skidLoads: $('skidLoads').checked });
   }
   for (const item of extras) item.hidden = item.disabled = !spine;
   if (!spine && Object.hasOwn(F.layouts, $('scenario').value)) $('scenario').value = 'slot';
@@ -159,7 +175,9 @@ function load(m) {
       : 'Steering stays available. Try the hexagonal pods with budgets of 18 and 20.';
   if (spine)
     $('tryIt').textContent =
-      hints[key] + ' Blue panels are overhead. Edit layer 0 for floor blocks and 1 for roof blocks.';
+      hints[key] +
+      ' Blue panels are overhead. Edit layer 0 for floor blocks and 1 for roof blocks.';
+  if (F.courses.isCourse(kind)) $('tryIt').textContent = rules[key];
   terrainRevision++;
   revision++;
   solve();
@@ -168,8 +186,12 @@ let terrainRevision = 0;
 function job(type) {
   return { type, map: task.map, settings: constraints(), budget: b, fixed: $('locked').checked };
 }
+let budgetTimer = 0;
 function solve() {
+  clearTimeout(budgetTimer);
+  budgetTimer = 0;
   stop();
+  course = courses.setup(task.map);
   b = +$('budget').value;
   $('cap').value = String(b);
   fill($('budget'));
@@ -237,6 +259,11 @@ function solve() {
 $('retry').onclick = solve;
 function report(fixed) {
   frames = [{ p: task.map.start, s: 0 }, ...r.plan];
+  if (course)
+    courses.result(course, task.map, fixed, r, alt, frames, (j) => {
+      stop();
+      show(j);
+    });
   revision++;
   $('status').className = r.ok ? '' : 'fail';
   $('status').textContent = r.ok ? 'Route found' : 'Incomplete';
@@ -281,7 +308,9 @@ function cell(x, y, fill, stroke, hex = false, size = 0.95) {
       '<polygon points="' +
       Array.from({ length: 6 }, (_, i) => {
         const a = ((i + 0.5) * Math.PI) / 3;
-        return x + (size * Math.cos(a)) / Math.sqrt(3) + ',' + (y + (size * Math.sin(a)) / Math.sqrt(3));
+        return (
+          x + (size * Math.cos(a)) / Math.sqrt(3) + ',' + (y + (size * Math.sin(a)) / Math.sqrt(3))
+        );
       }).join(' ') +
       '" ' +
       attr +
@@ -315,10 +344,17 @@ function show(j) {
     mode = m.modes[f.s],
     at = g.coords[f.p];
   position(i, frames.length - 1);
-  $('plane').textContent = D > 1 ? 'z = ' + (layer() ?? at[2]) : m.axial ? 'Axial grid' : 'Square grid';
+  if (D === 1) $('plane').textContent = m.axial ? 'Axial grid' : 'Square grid';
   const project = ([x, y]) => (m.axial ? [x + y * 0.5, y * 0.8660254] : [x, y]);
   $('section').style.display = D > 1 ? 'block' : 'none';
-  $('shape').setAttribute('viewBox', m.spine ? '-2.7 -1.8 5.6 3.6' : '-2.6 -2.3 7.4 5');
+  $('shape').setAttribute(
+    'viewBox',
+    mode.heading !== undefined
+      ? '-2.7 -3.1 5.6 6'
+      : m.spine
+        ? '-2.7 -1.8 5.6 3.6'
+        : '-2.6 -2.3 7.4 5',
+  );
   $('shape').innerHTML = mode.body
     .map((v) => {
       const [x, y] = project(v);
@@ -368,7 +404,7 @@ function show(j) {
     ? 'Select an earlier action in the log to inspect its motion.'
     : next.act.D
       ? 'Scrub the drive to inspect the space between the starting and ending cells.'
-      : m.spine && next.act.sweep.length
+      : m.spine && next.act.kind !== 'turn' && next.act.sweep.length
         ? 'At 50% the moving pods occupy their outside corner cells. Gold marks the reserved space.'
         : 'Scrub this action to inspect the transfer before the new pose latches.';
   const spent = frames.slice(1, i + 1).reduce((v, f) => v + f.act.E, 0);
@@ -385,7 +421,7 @@ function show(j) {
   if (!task.valid)
     $('why').textContent = m.space
       ? 'Move the anchors to clear terrain with a height difference of at most one cell.'
-      : 'Start or goal overlaps a wall or grid edge.';
+      : 'Check the start and goal footprints, support and load settings.';
   $('activity').textContent = $('state').textContent + ' · ' + $('why').textContent;
   notice(r.ok ? '' : $('why').textContent);
   redraw();
@@ -409,7 +445,7 @@ function samplePose(m, f, next, t) {
     return lerp(pts[j], pts[j + 1], s - j);
   }
   return mode.body.map((v, id) => {
-    let angle = m.key === 'track' ? ((f.s >> 1) * PI) / 2 : 0,
+    let angle = m.key === 'track' ? ((f.s >> 1) * PI) / 2 : ((mode.heading || 0) * PI) / 2,
       at = v;
     if (m.key === 'hinge' && id >= 2 && v[1] === 0) angle = PI;
     const moving = !!a && !a.D && String(v) !== String(to.body[id]);
@@ -443,7 +479,9 @@ function samplePose(m, f, next, t) {
       } else {
         const pivot = lerp(v, end, 0.5),
           delta =
-            (m.key === 'track' ? (f.s % 2 ? -1 : 1) : (id === 2 ? 1 : -1) * (v[1] ? 1 : -1)) * PI * t;
+            (m.key === 'track' ? (f.s % 2 ? -1 : 1) : (id === 2 ? 1 : -1) * (v[1] ? 1 : -1)) *
+            PI *
+            t;
         at = add(
           pivot,
           turn(
@@ -486,6 +524,7 @@ function skids(parts, base, ground, W) {
   }
   return out;
 }
+let sectionKey;
 function section(anchor, parts) {
   const {
     map: { W, H, D, walls },
@@ -495,6 +534,14 @@ function section(anchor, parts) {
   svg.style.display = D > 1 ? 'block' : 'none';
   if (D <= 1) return;
   const x = Math.round(anchor[0]);
+  // The cut can change on a lateral stride, lift or moving pod even if
+  // the anchor column stays fixed. Only redraw for a visible change.
+  const stamp = [terrainRevision, layer(), x, anchor[2]];
+  for (const part of parts)
+    if (Math.round(part.at[0]) === x) stamp.push(part.at[1], part.at[2], +part.moving);
+  const key = stamp.join('/');
+  if (key === sectionKey) return;
+  sectionKey = key;
   let html = '';
   for (let y = 0; y < H; y++)
     for (let z = 0; z < D; z++) {
@@ -513,7 +560,10 @@ function section(anchor, parts) {
   svg.setAttribute('aria-label', 'Section at x = ' + x);
   svg.innerHTML = html;
   $('plane').textContent =
-    'x = ' + x + ' · ' + (layer() === null ? 'z = ' + Number(anchor[2].toFixed(2)) : 'Layer ' + layer());
+    'x = ' +
+    x +
+    ' · ' +
+    (layer() === null ? 'z = ' + Number(anchor[2].toFixed(2)) : 'Layer ' + layer());
 }
 function duration(a) {
   return a.dz
@@ -534,7 +584,13 @@ function studio() {
       ? () =>
           frames.slice(1).map((next, j) => ({
             seconds: duration(next.act) / 1000,
-            steps: next.act.D ? (next.act.dz ? 2 : 1) : next.act.path ? next.act.path.length - 1 : 24,
+            steps: next.act.D
+              ? next.act.dz
+                ? 2
+                : 1
+              : next.act.path
+                ? next.act.path.length - 1
+                : 24,
             sample: (t) => {
               const f = frames[j],
                 anchor = stridePoint(g.coords[f.p], g.coords[next.p], t);
@@ -544,6 +600,7 @@ function studio() {
       : null;
   return { modelKey: m.key, axial: m.axial, poses, trajectory };
 }
+let hudFrame, cachedSupport, cachedLoads;
 function redraw() {
   const { map, m, g } = task,
     f = frames[i],
@@ -563,7 +620,11 @@ function redraw() {
   $('stroke').value = String(Math.round(fraction * 100));
   fill($('stroke'));
   $('strokePercent').textContent = next ? $('stroke').value + '%' : '';
-  if (m.spine) {
+  if (m.spine && hudFrame === f && (!a || a.D)) {
+    support = { ...cachedSupport, anchor };
+  } else if (m.spine) {
+    if (hudFrame !== f) cachedLoads = null;
+    hudFrame = f;
     const body = local.map((p) => p.at),
       moving = local.filter((p) => p.moving).map((p) => p.id);
     const { polygon, center, margin } = Support.balance(
@@ -572,10 +633,10 @@ function redraw() {
       +$('pad').value,
       +$('massRatio').value,
     );
-    support = { polygon, center, anchor, margin };
+    support = cachedSupport = { polygon, center, anchor, margin };
     $('loadSummary').hidden = !$('dynamic').checked || !a;
     if (!$('loadSummary').hidden) {
-      const loads = loadEnvelope(m, f.s, a, shift?.d, constraints());
+      const loads = (cachedLoads ??= loadEnvelope(m, f.s, a, shift?.d, constraints()));
       $('loadSummary').textContent =
         'Stroke envelope · pressure margin ' +
         loads.margin.toFixed(3) +
@@ -585,6 +646,8 @@ function redraw() {
         loads.force.toFixed(2) +
         ' W · moment ' +
         loads.moment.toFixed(2) +
+        ' W·p · hub ' +
+        loads.hub.toFixed(2) +
         ' W·p.';
     }
     const tint = margin > 1e-9 ? '#119e88' : '#e9532e';
@@ -639,7 +702,7 @@ function redraw() {
   }
   const parts = local.map((p) => ({ ...p, at: add(anchor, p.at) }));
   const links =
-    m.spine && a?.sweep?.length
+    m.spine && a?.kind !== 'turn' && a?.sweep?.length
       ? parts
           .filter((p) => p.moving)
           .map((p) => {
@@ -658,6 +721,9 @@ function redraw() {
   dimensions(map);
   stage.update({
     map,
+    course,
+    progress: i + fraction,
+    anchorX: anchor[0],
     parts,
     pads,
     tether,
@@ -674,6 +740,10 @@ function redraw() {
     sweep,
     history: frames.slice(0, i + 1).map((t) => t.p),
     route: frames.slice(i).map((t) => t.p),
+    lockedPath:
+      course && !$('locked').checked && r?.ok && alt?.ok && r.D !== alt.D
+        ? [map.start, ...alt.plan.map((f) => f.p)]
+        : null,
     level: layer(),
     reveal: true,
     terrain: [terrainRevision, layer()].join('/'),
@@ -691,8 +761,10 @@ function restoreMap() {
 function editMap(k, p, phase) {
   const m = task.map;
   if (phase === 'rollback') {
+    const restart = beforeEdit.restart;
     ({ frames, i, fraction } = beforeEdit);
     beforeEdit = null;
+    if (restart) return solve();
     revision++;
     redraw();
     return;
@@ -704,7 +776,13 @@ function editMap(k, p, phase) {
     solve();
     return;
   }
-  beforeEdit ??= { frames, i, fraction };
+  if (!beforeEdit) {
+    beforeEdit = { frames, i, fraction, restart: planner.busy || !!budgetTimer };
+    clearTimeout(budgetTimer);
+    budgetTimer = 0;
+    planner.cancel();
+    planning();
+  }
   if (k === 'start' || k === 'goal') {
     m[k] = task.m.spine ? p % (m.W * m.H) : p;
   } else {
@@ -750,13 +828,30 @@ $('reset').onclick = () => {
   load();
 };
 $('locked').onchange = solve;
-$('budget').oninput = solve;
+$('budget').oninput = () => {
+  if (!budgetTimer) {
+    stop();
+    planner.cancel();
+    planning();
+    r = null;
+    for (const id of ['compare', 'race', 'curve', 'export']) $(id).disabled = true;
+  }
+  $('cap').value = $('budget').value;
+  fill($('budget'));
+  clearTimeout(budgetTimer);
+  budgetTimer = window.setTimeout(solve, 80);
+};
+$('yaw').onchange = () => {
+  task = displayTask(task.map);
+  solve();
+};
+$('skidLoads').onchange = solve;
 $('layer').onchange = () => {
   stop();
   show(i);
 };
 $('route').onchange = redraw;
-$('step').oninput = (e) => {
+$('step').oninput = () => {
   stop();
   show(+$('step').value);
 };
@@ -790,6 +885,7 @@ $('change').onclick = () => {
 $('play').onclick = () => {
   if (timer) return stop();
   if (i === frames.length - 1) show(0);
+  if (frames.length < 2) return;
   $('play').innerHTML = icon('pause');
   $('play').ariaLabel = 'Pause';
   // The first frame timestamp can predate the click. Use the animation
@@ -822,25 +918,39 @@ $('export').onclick = () => {
     map: { ...task.map, walls: Array.from(task.map.walls) },
   };
   const { dynamic, acceleration, grip, rating } = constraints();
-  data.loads = { enabled: dynamic, acceleration, grip, rating };
+  data.loads = {
+    enabled: dynamic,
+    acceleration,
+    grip,
+    rating,
+    yaw: $('yaw').checked,
+    skidLoads: $('skidLoads').checked,
+  };
   data.stable = $('stable').checked;
   data.pad = +$('pad').value;
   data.massRatio = +$('massRatio').value;
   data.pricey = $('pricey').checked;
-  a.href = URL.createObjectURL(new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' }));
+  a.href = URL.createObjectURL(
+    new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' }),
+  );
   a.download = 'atlas-' + data.key + '-' + data.kind + '.json';
   a.click();
   setTimeout(() => URL.revokeObjectURL(a.href), 1000);
 };
 $('load').onclick = () => $('file').click();
-$('file').onchange = async (e) => {
+$('file').onchange = async () => {
   const f = $('file').files[0];
   if (!f) return;
   try {
     if (f.size > 16000000) throw Error('File exceeds 16 MB.');
-    const d = JSON.parse(await f.text()),
-      m = F.world(d.key, d.kind, d.seed);
-    if (!Number.isInteger(d.budget) || d.budget < 0 || d.budget > 40 || typeof d.fixed !== 'boolean')
+    const d = JSON.parse((await f.text()).replace(/^\uFEFF/, '')),
+      m = F.world(d.key, d.kind, d.seed, d.map?.layout);
+    if (
+      !Number.isInteger(d.budget) ||
+      d.budget < 0 ||
+      d.budget > 40 ||
+      typeof d.fixed !== 'boolean'
+    )
       throw Error('Use a Robot Atlas mission.');
     if (
       !Object.hasOwn(F.names, d.key) ||
@@ -1013,7 +1123,10 @@ $('bench').onclick = () => {
     total.insertCell().textContent = 'Solved / ' + n;
     wins.forEach((v) => (total.insertCell().textContent = String(v)));
     $('matchCount').textContent =
-      n + ' of ' + study.length + ' layouts · Choose a cell in the first four design columns to replay.';
+      n +
+      ' of ' +
+      study.length +
+      ' layouts · Choose a cell in the first four design columns to replay.';
   }
   for (const k of ['group', 'variant', 'subset']) $(k).onchange = filter;
   filter();
@@ -1022,21 +1135,21 @@ function demo(key) {
   const [kind, seed] = demonstrations[key];
   studyMission(key, kind, seed);
 }
+const portraits = new Map();
 $('gallery').onclick = () => {
   stop();
   dialog(
     'Five modules, four designs',
     '<p>Load an example from the study at budget 40. Choosing an example replaces the current map. Export first to keep your edits.</p><div id="demoCards"></div><p><a href="output/pdf/spines.pdf" target="_blank" rel="noopener">Read the illustrated study (PDF)</a></p>',
   );
+  const pending = [];
   for (const [key, [kind, seed, title, info]] of Object.entries(demonstrations)) {
     const card = document.createElement('button');
     card.dataset.design = key;
-    const src = stage.portrait(samplePose(F.model(key), { s: 0 }, null, 0), 0.59, 0.59, 1, 520, key);
+    const cacheKey = key + '/' + isDark();
     const layout = layoutName(kind);
     card.innerHTML =
-      '<img alt="" src="' +
-      src +
-      '"><span><b>' +
+      '<img width="520" height="338" alt=""><span><b>' +
       F.names[key].split(' ·')[0] +
       '</b><strong>' +
       title +
@@ -1052,7 +1165,27 @@ $('gallery').onclick = () => {
       demo(key);
     };
     $('demoCards').append(card);
+    const img = card.querySelector('img');
+    if (portraits.has(cacheKey)) img.src = portraits.get(cacheKey);
+    else
+      pending.push(() => {
+        if (!card.isConnected || !$('modal').open) return;
+        img.src = stage.portrait(
+          samplePose(F.model(key), { s: 0 }, null, 0),
+          0.59,
+          0.59,
+          1,
+          520,
+          key,
+        );
+        portraits.set(cacheKey, img.src);
+      });
   }
+  function paintNext() {
+    pending.shift()?.();
+    if (pending.length) requestAnimationFrame(paintNext);
+  }
+  if (pending.length) requestAnimationFrame(() => requestAnimationFrame(paintNext));
 };
 $('modal').addEventListener('close', () => comparison.cancel());
 function compareJob(type, title, render) {

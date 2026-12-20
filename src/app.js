@@ -1,4 +1,4 @@
-import { L } from './planning.js';
+import { L, compute } from './lab-kernel.mjs';
 import {
   $,
   icon,
@@ -12,12 +12,13 @@ import {
   ticks,
   dimensions,
   stage,
+  courseTools,
   planning,
   initUI,
 } from './ui.js';
 import { solver } from './jobs.js';
-const planner = solver(),
-  comparison = solver();
+const planner = solver(compute),
+  comparison = solver(compute);
 initUI({ redraw, restoreMap, editMap, stopAction, studio });
 const tips = {
   fork: 'Keep 12 modules and the rover. In Study mode, set Distance to 1, 5, then 25 to switch between the wide detour, two-row crossing and single file.',
@@ -42,7 +43,16 @@ const tips = {
   blank:
     'Select Wall and drag to draw. Place the start and destination using their upper-left cells. Export to keep this setup.',
 };
-for (const [id, label] of Object.entries(L.cases)) $('scenario').add(new Option(label, id));
+for (const [id, label] of Object.entries(L.cases))
+  if (!L.courses.isCourse(id)) $('scenario').add(new Option(label, id));
+let course,
+  lastPolicy = 'coupled';
+const courses = courseTools(L.courses, () => {
+  if (o.policy !== 'fixed') lastPolicy = o.policy;
+  o.policy = o.policy === 'fixed' ? lastPolicy : 'fixed';
+  $('policy').value = o.policy;
+  solve();
+});
 for (const [id, x] of Object.entries(L.profiles)) $('profile').add(new Option(x.name, id));
 const labels = ['Distance', 'Energy', 'Time', 'Risk'];
 $('weights').innerHTML = labels
@@ -62,6 +72,9 @@ $('weights').innerHTML = labels
   )
   .join('');
 const fields = [
+  'clock',
+  'anchors',
+  'traces',
   'sensing',
   'n',
   'profile',
@@ -81,6 +94,7 @@ let map,
   idx = 0,
   frac = 0,
   playing = false,
+  animation = 0,
   prev = 0,
   timer;
 const unit = (v) => (v / 100).toFixed(2),
@@ -97,6 +111,7 @@ const names = {
 const energyUnit = () => (o.physics ? 'J' : 'EU');
 
 const inputs = {
+  latchSeconds: 'Contact time (s)',
   attachJ: 'Latch (J)',
   detachJ: 'Release (J)',
   mass: 'Mass (kg)',
@@ -165,8 +180,15 @@ function syncOptions() {
   $('sensingLabel').hidden = $('truthLabel').hidden = !o.vision;
   $('library')
     .querySelector('[value=poly]')
-    .toggleAttribute('disabled', o.n > 6);
-  $('n').max = String(o.library === 'poly' ? 6 : 16);
+    .toggleAttribute('disabled', o.n > 8);
+  $('n').max = String(o.library === 'poly' ? 8 : 24);
+  const noUpright = o.library === 'horizontal' && L.pack(o.n).length < L.pack(o.n)[0];
+  $('initial').querySelector('[value=upright]').toggleAttribute('disabled', noUpright);
+  if (noUpright && o.initial === 'upright') o.initial = $('initial').value = 'compact';
+  for (const id of ['failure', 'shutter']) {
+    $(id).step = o.clock === 'seconds' ? '0.01' : '1';
+    if (o.clock !== 'seconds') $(id).value = String((o[id] = Math.round(o[id])));
+  }
   $('polyHint').hidden = o.library !== 'poly';
 }
 function showWeights() {
@@ -186,15 +208,17 @@ function populate() {
   $('scenario').value = map.kind;
   $('tip').textContent = map.custom
     ? 'This is an imported or edited map. Reset returns to the original preset. Export to save any further changes.'
-    : tips[map.kind];
+    : tips[map.kind] ||
+      'Try another profile or compare planners to see how the cost of reshaping changes the route.';
   syncOptions();
   $('advanced').open = !!(o.failure || o.shutter || o.library !== 'full');
   showWeights();
   showPhysics();
 }
-function preset(k, seed = 0) {
+function preset(k, seed = 0, keepRobot = false) {
   o = {
     ...L.defaults,
+    ...(keepRobot ? { n: o.n, profile: o.profile } : {}),
     policy: 'coupled',
     weights: k === 'fork' ? [5, 4, 2, 1] : L.defaults.weights.slice(),
   };
@@ -207,9 +231,10 @@ function preset(k, seed = 0) {
   populate();
   solve();
 }
-$('scenario').onchange = (e) => preset($('scenario').value);
+$('scenario').onchange = () =>
+  preset($('scenario').value, 0, L.courses.isCourse($('scenario').value));
 $('regen').onclick = () => {
-  map = L.scenario(map.kind, (map.seed + 1) % 1000000, o.n, o.initial);
+  map = L.scenario(map.kind, (map.seed + 1) % (course ? 6 : 1000000), o.n, o.initial);
   populate();
   solve();
 };
@@ -236,7 +261,7 @@ for (const k of fields)
   };
 labels.forEach(
   (_, i) =>
-    ($('w' + i).oninput = (e) => {
+    ($('w' + i).oninput = () => {
       o.weights[i] = +$('w' + i).value;
       showWeights();
       defer();
@@ -250,6 +275,8 @@ $('defaultWeights').onclick = () => {
 $('route').onchange = $('truth').onchange = () => draw();
 $('solve').onclick = () => solve();
 function setPlay(v) {
+  cancelAnimationFrame(animation);
+  animation = v ? requestAnimationFrame(clock) : 0;
   playing = v;
   prev = 0;
   $('play').innerHTML = icon(v ? 'pause' : 'play');
@@ -257,12 +284,14 @@ function setPlay(v) {
 }
 function cancel() {
   clearTimeout(timer);
+  timer = 0;
   planner.cancel();
   planning();
 }
 function solve() {
   cancel();
   setPlay(false);
+  course = courses.setup(map, o.n);
   run = null;
   idx = frac = 0;
   revision++;
@@ -287,7 +316,11 @@ function solve() {
   try {
     lib = null;
     L.validate(map, o);
-    lib = L.catalog(o.n, o.library);
+    lib = L.catalog(
+      o.n,
+      o.library,
+      o.anchors === 'shift' || (o.library === 'poly' && o.anchors === 'auto'),
+    );
     $('size').textContent = lib.shapes.length + ' shapes';
     draw();
     notice();
@@ -326,6 +359,19 @@ function solve() {
 }
 function report() {
   const m = run.metrics;
+  if (course)
+    courses.result(course, map, o.policy === 'fixed', run, run.fixed, run.frames, (j, t) => {
+      seek(j);
+      if (!t) return;
+      let lo = 0,
+        hi = 1;
+      for (let i = 0; i < 24; i++) {
+        frac = (lo + hi) / 2;
+        if (phase(run.frames[j + 1].act) < t) lo = frac;
+        else hi = frac;
+      }
+      draw();
+    });
   $('status').textContent = run.ok ? 'Route found' : 'Incomplete';
   $('status').className = run.ok ? '' : 'fail';
   $('summary').textContent =
@@ -347,7 +393,11 @@ function report() {
     const list = f.events.slice();
     if (f.act && !f.act.D)
       list.unshift(
-        'Transfer to rows [' + lib.shapes[f.s].rows.join(', ') + '] · ' + f.act.steps + ' cell steps',
+        'Transfer to rows [' +
+          lib.shapes[f.s].rows.join(', ') +
+          '] · ' +
+          f.act.steps +
+          ' cell steps',
       );
     if (!list.length) continue;
     const b = document.createElement('button'),
@@ -402,6 +452,7 @@ function describe() {
     unit(f.T) +
     ' s elapsed';
   const a = run.frames[idx + 1]?.act;
+  if (!graphVisible && a && !a.D) graph();
   $('phase').disabled = !a || !!a.D;
   $('jump').disabled = !run.frames.slice(idx + 2).some((t) => !t.act.D);
   $('actionName').textContent = !a
@@ -419,8 +470,12 @@ function describe() {
     '] · ' +
     edges +
     ' docked links. ' +
-    (s.fragile ? 'A single module can separate this body. ' : 'No single module separates this body. ') +
-    (a ? 'Next action costs ' + unit(a.E) + ' ' + energyUnit() + ' and ' + unit(a.T) + ' s. ' : '') +
+    (s.fragile
+      ? 'A single module can separate this body. '
+      : 'No single module separates this body. ') +
+    (a
+      ? 'Next action costs ' + unit(a.E) + ' ' + energyUnit() + ' and ' + unit(a.T) + ' s. '
+      : '') +
     (a && !a.D
       ? a.steps + ' cell steps, ' + a.attach + ' new links and ' + a.detach + ' releases.'
       : '');
@@ -434,7 +489,7 @@ function seek(i) {
   describe();
   draw();
 }
-$('timeline').oninput = (e) => seek(+$('timeline').value);
+$('timeline').oninput = () => seek(+$('timeline').value);
 $('back').onclick = () => seek(idx - 1);
 $('next').onclick = () => seek(idx + 1);
 $('play').onclick = () => {
@@ -448,7 +503,8 @@ function clock(now) {
     const elapsed = prev ? Math.min(100, now - prev) : 0;
     prev = now;
     const a = run.frames[idx + 1].act;
-    frac += (elapsed * Number($('speed').value)) / (a.motion ? a.T * 10 : a.D ? 225 : a.steps * 215);
+    frac +=
+      (elapsed * Number($('speed').value)) / (a.motion ? a.T * 10 : a.D ? 225 : a.steps * 215);
     if (frac >= 1) {
       idx++;
       frac = 0;
@@ -457,9 +513,8 @@ function clock(now) {
     }
     draw();
   }
-  requestAnimationFrame(clock);
+  if (playing) animation = requestAnimationFrame(clock);
 }
-requestAnimationFrame(clock);
 function phase(a) {
   return Math.min(1 - 1e-9, L.dynamics.progress(a, frac));
 }
@@ -482,9 +537,10 @@ function restoreMap() {
 let beforeEdit;
 function editMap(k, p, phase) {
   if (phase === 'rollback') {
+    const restart = beforeEdit.restart;
     ({ run, idx, frac } = beforeEdit);
     beforeEdit = null;
-    if (!run && planner.busy) return draw();
+    if (restart) return solve();
     redraw();
     return;
   }
@@ -493,7 +549,10 @@ function editMap(k, p, phase) {
     solve();
     return;
   }
-  beforeEdit ??= { run, idx, frac };
+  if (!beforeEdit) {
+    beforeEdit = { run, idx, frac, restart: planner.busy || !!timer };
+    cancel();
+  }
   run = null;
   idx = frac = 0;
   if (k === 'start' || k === 'goal') map[k] = p;
@@ -516,7 +575,7 @@ function labelFrames() {
       const next = new Map(current);
       next.set(f.act.toCell, current.get(f.act.fromCell));
       next.delete(f.act.fromCell);
-      current = next;
+      current = f.act.shift ? new Map([...next].map(([q, id]) => [q - f.act.shift, id])) : next;
     }
     ids.push(current);
   }
@@ -544,7 +603,10 @@ function labPose(index, fraction) {
       let at = coord(anchor, q);
       const moving = a && !a.D && q === a.fromCell;
       if (moving) {
-        const path = [a.fromCell, ...a.trace.flatMap((t) => (t.via === null ? [t.to] : [t.via, t.to]))];
+        const path = [
+          a.fromCell,
+          ...a.trace.flatMap((t) => (t.via === null ? [t.to] : [t.via, t.to])),
+        ];
         transfer.push(...path.map((q) => coord(anchor, q)));
         const t = u * (path.length - 1),
           k = Math.floor(t);
@@ -565,10 +627,10 @@ function labPose(index, fraction) {
         origin = parts.find((p) => p.moving).at;
         let prior = 0;
         for (const t of a.trace) {
-          seconds -= 0.15 * t.detach;
+          seconds -= a.latchSeconds * t.detach;
           prior += t.via === null ? 1 : 2;
           if (step < prior) break;
-          seconds -= 0.15 * t.attach;
+          seconds -= a.latchSeconds * t.attach;
         }
         seconds -= step * a.motion.duration;
       }
@@ -581,7 +643,7 @@ function studio() {
   const poses = (lib?.shapes || []).map((s) => ({
     name: lib.general ? 'Shape ' + (s.id + 1) : 'Rows ' + s.rows.join(' + '),
     parts: s.cells.map((q, id) => ({ id, at: [...L.xy(q), 0] })),
-    edges: s.edges.length,
+    edges: lib.lazy ? null : s.edges.length,
   }));
   const trajectory =
     run?.frames.length > 1
@@ -594,10 +656,25 @@ function studio() {
       : null;
   return { poses, modelKey: 'lab', trajectory };
 }
-let lastVisibility;
+let lastVisibility,
+  graphStamp,
+  graphVisible = true;
+new IntersectionObserver(([entry]) => {
+  graphVisible = entry.isIntersecting;
+  if (graphVisible && run) graph();
+}).observe($('detail'));
 function draw() {
   if (!map) return;
-  graph();
+  const next = run?.frames[idx + 1]?.act;
+  const stamp =
+    run &&
+    [revision, run.frames[idx].s, run.frames[idx].lock, isDark(), next && !next.D ? idx : -1].join(
+      '/',
+    );
+  if ((!run || graphVisible) && (stamp !== graphStamp || (next && !next.D))) {
+    graphStamp = stamp;
+    graph();
+  }
   dimensions(map);
   const f = run?.frames[idx],
     nxt = run?.frames[idx + 1];
@@ -616,14 +693,22 @@ function draw() {
   const cells = (p, sh) => sh?.cells.map((q) => coord(p, q)) || [];
   const { parts, transfer, vectors } = labPose(idx, frac);
   const hist = run?.history.findLast((a) => a.tick <= idx);
+  const anchorX = (f?.p ?? map.start) % map.W;
   stage.update({
     map,
+    course,
+    progress: idx + frac,
+    anchorX: nxt?.act.D ? anchorX + ((nxt.p % map.W) - anchorX) * phase(nxt.act) : anchorX,
     parts,
     vectors,
     pitch: o.physics?.pitch ?? (o.physics ? 0.1 : 0.12),
     key: o.profile,
     history: run?.frames.slice(0, idx + 1).map((t) => t.p) || [],
     route: hist?.route.slice(idx - hist.tick) || [],
+    lockedPath:
+      !o.vision && run?.ok && run.fixed?.ok && run.metrics.D !== run.fixed.metrics.D
+        ? run.fixed.path
+        : null,
     transfer,
     index: idx,
     end: run?.ok && !nxt,
@@ -634,8 +719,8 @@ function draw() {
     reveal,
     visible: o.vision && f ? vis : null,
     visibility: [revision, idx].join('/'),
-    terrain: [terrainRevision, !!f?.gate, reveal, !!(o.vision && f)].join('/'),
-    overlay: [revision, idx, $('route').checked].join('/'),
+    terrain: [terrainRevision, !!f?.gate, reveal, !!(o.vision && f), course && o.n].join('/'),
+    overlay: [revision, idx, $('route').checked, reveal].join('/'),
   });
 }
 $('modal').onclose = () => comparison.cancel();
@@ -692,7 +777,7 @@ $('guide').onclick = () =>
   dialog(
     'How the model works',
     controls +
-      '<p><b>Goal.</b> Place every module inside the green target in the compact shape. Position is the top-left module. The dotted path shows the current plan for that module. The solid line shows travel so far.</p>' +
+      '<p><b>Goal.</b> Place every module inside the green target in the compact shape. Position is the leftmost module of the top row. A transfer can change which module defines that position. The dotted path shows the current plan for that module. The solid line shows travel so far.</p>' +
       '<p><b>Playback.</b> Play animates drive strokes and perimeter transfers. Scrub or step to a docked state. The gold module follows the marked path. The meters under the map are episode totals. The Inspect panel tracks the current frame. Continuous drives accelerate and brake once per straight stroke. Transfers stop for docking. Study-mode playback is illustrative.</p>' +
       '<p><b>Mechanics.</b> The body can translate in four directions. A single outer module may slide over two supports or round a corner with an ideal point tether. All other modules stay face-connected. A pink module has lost its motor. It can ride with the body but cannot transfer. Low-profile shapes never exceed the compact height. Short reach allows at most four cell steps per transfer.</p>' +
       '<p><b>Floor dynamics.</b> Select this under Motion costs for a flat surface with wheel traction, acceleration limits and idle power. The same battery number is now interpreted in joules. These are synthetic parameters. The corner support remains idealized. The grade setting prices every stroke uphill. Rotary mass ratio adds wheel inertia to the accelerating mass.</p>' +
@@ -713,7 +798,7 @@ $('save').onclick = () => {
   setTimeout(() => URL.revokeObjectURL(a.href), 2000);
 };
 $('load').onclick = () => $('file').click();
-$('file').onchange = async (e) => {
+$('file').onchange = async () => {
   const f = $('file').files[0];
   if (!f) return;
   try {
@@ -797,7 +882,8 @@ function graph() {
     g.fill();
   }
   for (const u of core)
-    for (const d of [1, L.S]) if (core.includes(u + d)) link(L.xy(u), L.xy(u + d), '#517a7a', 0.105);
+    for (const d of [1, L.S])
+      if (core.includes(u + d)) link(L.xy(u), L.xy(u + d), '#517a7a', 0.105);
   let dot = null,
     active = [];
   $('phase').value = String(moving ? frac : 0);
@@ -849,7 +935,7 @@ $('jump').onclick = () => {
   const j = run.frames.findIndex((t, i) => i > idx + 1 && !t.act.D);
   if (j > 0) seek(j - 1);
 };
-$('phase').oninput = (e) => {
+$('phase').oninput = () => {
   if (!run) return;
   setPlay(false);
   frac = Math.min(0.999999, +$('phase').value);
@@ -907,7 +993,7 @@ function plotMotion(action, f) {
   const pts = [
     [60, 195],
     [60 + span, 65],
-    [742 - span, 65],
+    [742 - (682 * s.brake) / s.duration, 65],
     [742, 195],
   ];
   ctx.beginPath();
@@ -934,6 +1020,8 @@ function plotMotion(action, f) {
     forces +
     ' Acceleration ' +
     s.acceleration.toFixed(2) +
+    ' m/s², braking ' +
+    s.braking.toFixed(2) +
     ' m/s². ' +
     (o.cruise ? 'Stops at stroke ends.' : 'Stops at each cell.');
 }

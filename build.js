@@ -2,16 +2,32 @@
 // Each document contains all scripts, fonts and notices for offline use.
 const fs = require('node:fs'),
   read = (file) => fs.readFileSync(__dirname + '/src/' + file, 'utf8').replace(/\r\n/g, '\n');
-const site = process.argv.includes('--site');
-if (site) fs.mkdirSync(__dirname + '/output/site', { recursive: true });
+const check = process.argv.includes('--check');
+const site = process.argv.includes('--site') || fs.existsSync(__dirname + '/output/site');
+if (site && !check) fs.mkdirSync(__dirname + '/output/site', { recursive: true });
 const font = fs.readFileSync(__dirname + '/src/vendor/inter.woff2').toString('base64');
 const css = read('style.css').replace('/*FONT*/', () => font);
 const esbuild = require('esbuild');
-function bundle(entry, format = 'esm') {
+function bundle(entry, kernel = false) {
+  const options = kernel
+    ? { entryPoints: ['src/' + entry], format: 'iife', globalName: 'MorphKernel', minify: true }
+    : {
+        // Resolve the one kernel import against the already executed script.
+        stdin: {
+          contents: read(entry).replace(
+            /import (\{[^}]+\}) from '\.\/(?:lab-kernel\.mjs|planning\.js)';/,
+            'const $1 = MorphKernel;',
+          ),
+          resolveDir: __dirname + '/src',
+          sourcefile: entry,
+        },
+        format: 'esm',
+        minifySyntax: true,
+        minifyWhitespace: true,
+      };
   return esbuild.buildSync({
     absWorkingDir: __dirname,
-    entryPoints: ['src/' + entry],
-    format,
+    ...options,
     platform: 'browser',
     target: 'es2022',
     bundle: true,
@@ -21,6 +37,11 @@ function bundle(entry, format = 'esm') {
     define: { __BENCHMARK__: entry === 'atlas.js' ? benchmark() : '[]' },
   }).outputFiles[0].text;
 }
+function emit(target, contents) {
+  if (!check) return fs.writeFileSync(target, contents);
+  if (!fs.existsSync(target) || !fs.readFileSync(target).equals(Buffer.from(contents)))
+    throw Error(target + ' is stale. Run npm run build -- --site.');
+}
 // Compact copy of the study at B=40. Plans are always recomputed on load.
 function benchmark() {
   const path = __dirname + '/results/spine-study.csv';
@@ -28,8 +49,7 @@ function benchmark() {
   const rows = fs.readFileSync(path, 'utf8').trim().split(/\r?\n/).slice(1);
   const maps = new Map();
   for (const line of rows) {
-    const [kind, seed, hash, key, b, J, locked, E, T, D, changes, lifts, expanded, fixed, jam, price] =
-      line.split(',');
+    const [kind, seed, hash, key, b, J, locked, , , , , , , , jam, price] = line.split(',');
     if (b !== '40') continue;
     if (!maps.has(hash)) maps.set(hash, { kind, seed: +seed, scores: {} });
     maps.get(hash).scores[key] = [J, locked, jam, price].map((s) => (s ? +s : null));
@@ -37,9 +57,9 @@ function benchmark() {
   return JSON.stringify([...maps.values()]).replace(/</g, '\\u003c');
 }
 const common = {
-  CSS: css,
-  WORKER: bundle('worker.js', 'iife'),
-  THREE: read('vendor/three.js'),
+  CSS: esbuild.transformSync(css, { loader: 'css', minify: true, charset: 'utf8' }).code,
+  HANDLER: esbuild.transformSync(read('worker.js'), { minify: true }).code,
+  THREE: require('node:zlib').gzipSync(read('vendor/three.js'), { level: 9 }).toString('base64'),
   LICENSE:
     '<!--\n' + read('vendor/three-LICENSE.txt') + '\n' + read('vendor/inter-LICENSE.txt') + '\n-->',
 };
@@ -49,6 +69,7 @@ for (const kind of ['lab', 'atlas']) {
   const [CONFIG, INSPECT, FOOT] = read(kind + '.html').split(/<!--(?:INSPECT|FOOT)-->/);
   const dict = {
     ...common,
+    WORKER: bundle(lab ? 'lab-kernel.mjs' : 'planning.js', true),
     CONFIG,
     INSPECT,
     FOOT,
@@ -71,18 +92,16 @@ for (const kind of ['lab', 'atlas']) {
     (_, a, b) => dict[a || b],
   );
   const target = __dirname + '/' + (lab ? 'Morph Lab' : 'Robot Atlas') + '.html';
-  if (process.argv.includes('--check')) {
-    if (fs.readFileSync(target, 'utf8') !== html) throw Error(target + ' is stale. Run npm run build.');
-  } else fs.writeFileSync(target, html);
+  emit(target, html);
   if (site) {
     const portable = html
       .replace('href="Morph%20Lab.html"', 'href="index.html"')
       .replace('href="Robot%20Atlas.html"', 'href="atlas.html"');
-    fs.writeFileSync(
+    emit(
       __dirname + '/output/site/' + (lab ? 'index' : 'atlas') + '.html',
       portable.replace('href="output/pdf/spines.pdf"', 'href="spines.pdf"'),
     );
     if (!lab && fs.existsSync(__dirname + '/output/pdf/spines.pdf'))
-      fs.copyFileSync(__dirname + '/output/pdf/spines.pdf', __dirname + '/output/site/spines.pdf');
+      emit(__dirname + '/output/site/spines.pdf', fs.readFileSync(__dirname + '/output/pdf/spines.pdf'));
   }
 }

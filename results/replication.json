@@ -1,12 +1,13 @@
 {
-  "engineSHA256": "7a48c40207affef2507e992eea352c188a4a38cd5539f268c14839a3c7b158e8",
-  "dynamicsSHA256": "9219898fdea1420d638674665c698cd2fcb491c918eff5fcbb5930d655753dda",
+  "engineSHA256": "6f136dcba491e0ee1ffb20ca14c48413280f4e97496ee5e0bf6121e86f62fbc7",
+  "dynamicsSHA256": "376930a9b89b5cf772b6833149b00cd41040128f0b28b46ebecfe2bbffaa587e",
   "sha256": {
-    "tests/audit.js": "6cd528ef1852e8cb56c8b5596bef9c0d97e46706a7988da22b2042617e3d8ad4",
-    "research/benchmark.js": "bf620ad33a1e61f0250eaec1c1b0a6345ffb6490fe0621ece37d79a38c23797b",
-    "research/stress.js": "387db1a7485e2113b2a8117c3772e1d0fb683038c5f0738e7428e239db122c8e",
-    "research/platforms.js": "ac2be72aac6e1e25152eef669dd23ac6a9d6de6061d9ce9530cd3bc1e180de90",
-    "research/verify.py": "4813eb7e6ba757e4f4ed92d37a92b3f718d06a42e750a043873130a1f393cfe5",
+    "src/challenges.js": "6a71e951c830bd5cf87f98486ca633effe0bd194c5eb438240dd3ef0e82d6e16",
+    "tests/audit.js": "87010d5b87ec2586c0f277bea969a85f0977d3dbb6e3faabb719b5dd1e3df36e",
+    "research/benchmark.js": "807417d84db6ed2a5b25a4d3a3af3d5b55b104c2a351a595c38470359b60ddd9",
+    "research/stress.js": "a004aafad54d61164584703bbbeb188e651ecdaa87a9d3984a40299d88fcb43e",
+    "research/platforms.js": "57b10e90efab7ac224eb7a433b9520942a6b51e76cb4266f1a592ea62ade48f5",
+    "research/verify.py": "803da3adaa3923f5853cb1c3b406f06c8a8d43d251a991f71aa2c08b0d7a8cc5",
     "results/missions.csv": "79ecbc653b15558dac31b8f521facc09c09d3b03d9e66186ec598d14c91eafbb",
     "results/stress.csv": "05a34978d9fff7f32c4f8c30d3c6dfe7cb5b2ed8967ee1203ff77c1ab6594059",
     "results/platforms.csv": "c88503f1a02a6c6c5164d32b4dd9eff67affd8435c091250e79e1b405949b6d4"

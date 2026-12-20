@@ -9,7 +9,7 @@ import sys
 
 root = Path(__file__).resolve().parents[1]
 tables = root / 'results'
-sources = ['src/engine.js', 'src/dynamics.js', 'src/spines.js', 'src/families.js',
+sources = ['src/engine.js', 'src/dynamics.js', 'src/challenges.js', 'src/spines.js', 'src/families.js',
            'tests/audit.js', 'tests/family-audit.js', 'research/benchmark.js', 'research/stress.js',
            'research/platforms.js', 'research/verify.py', 'research/family-study.js', 'research/spine-study.js']
 

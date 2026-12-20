@@ -1,4 +1,5 @@
-import { compute } from './planning.js';
+/** @type {typeof import('./planning.js')} */
+const { compute } = MorphKernel;
 self.onmessage = ({ data }) => {
   try {
     const result = compute(data, (expanded, label) => self.postMessage({ expanded, label }));

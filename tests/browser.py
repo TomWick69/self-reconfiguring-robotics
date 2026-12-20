@@ -12,7 +12,7 @@ with sync_playwright() as pw:
     p.on('pageerror',lambda err: errors.append(str(err)))
     p.goto((root/'Morph Lab.html').as_uri())
     def ready():
-        p.wait_for_function("run !== null", timeout=15000)
+        p.wait_for_function("typeof run !== 'undefined' && run !== null", timeout=15000)
         assert not errors,errors
     ready()
     p.screenshot(path=tmp/'desktop.png',full_page=True)
@@ -48,7 +48,7 @@ with sync_playwright() as pw:
     p.set_input_files('#file',tmp/'roundtrip.json')
     p.wait_for_function("run?.metrics.J===58680")
     p.set_input_files('#file',root/'examples'/'clutter-106.json')
-    p.wait_for_function("run?.metrics.E===11998")
+    p.wait_for_function("run?.metrics.E===11878")
     p.select_option('#vision','5');ready()
     assert p.evaluate('run.metrics.E===18082 && run.ok')
     p.select_option('#sensing','square');ready()

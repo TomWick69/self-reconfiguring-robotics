@@ -1,6 +1,7 @@
 import { $, isDark, mode } from './ui.js';
 import { nearestCell, supportHeight, guideEnds } from './geometry.js';
 import { assemblyGLB } from './gltf.js';
+import { buildEquipment } from './course-view.js';
 // The planner uses (column, row, elevation). Three.js uses (column, elevation, row).
 // Coordinates denote cell centers. Axial hexagons use the same pitch as squares.
 export function createView(edit, stop) {
@@ -24,7 +25,7 @@ export function createView(edit, stop) {
     return r;
   };
   const renderer = makeRenderer(canvas),
-    detail = makeRenderer(thumb);
+    detail = thumb.getContext('2d');
   function studioLight(renderer) {
     const room = new T.Scene();
     room.background = new T.Color(0x8995a8);
@@ -41,9 +42,11 @@ export function createView(edit, stop) {
     panel.material.dispose();
     return environment;
   }
-  function world(renderer) {
+  const environment = studioLight(renderer);
+  function world(name) {
     const s = new T.Scene();
-    s.environment = studioLight(renderer);
+    s.name = name;
+    s.environment = environment;
     s.environmentIntensity = 0.23;
     s.add(new T.HemisphereLight(0xfffcf9, 0xe0e7f7, 1.2));
     const sun = new T.DirectionalLight(0xfff9f3, 1.65);
@@ -59,8 +62,8 @@ export function createView(edit, stop) {
     s.add(rim);
     return s;
   }
-  const scene = world(renderer),
-    preview = world(detail),
+  const scene = world('grid'),
+    preview = world('modelView'),
     ortho = new T.OrthographicCamera();
   const perspective = new T.PerspectiveCamera(37, 1, 0.05, 850),
     mini = ortho.clone();
@@ -189,7 +192,8 @@ export function createView(edit, stop) {
         piece.setAttribute('color', attr);
         parts.push(piece);
       };
-      const cub = (x, y, z, w, h, d, c, r = 0) => put(box(w, h, d, r), c, x, y, z);
+      const cub = (x, y, z, w, h, d, c, r = 0) =>
+        put(box(w, h, d, Math.min(w, h, d) <= 0.06 ? 0 : r), c, x, y, z);
       const disk = (y, r, h, c, n) => put(cyl(r, h, n), c, 0, y, 0);
       const hex = key === 'hex',
         tracked = ['cargo', 'track', 'lead'].includes(key),
@@ -353,7 +357,11 @@ export function createView(edit, stop) {
       return geometry;
     });
   }
-  const plastic = new T.MeshStandardMaterial({ vertexColors: true, metalness: 0.08, roughness: 0.47 });
+  const plastic = new T.MeshStandardMaterial({
+    vertexColors: true,
+    metalness: 0.08,
+    roughness: 0.47,
+  });
   // The neutral medium-gray parts are metal inserts in the molded shells.
   plastic.onBeforeCompile = (shader) => {
     shader.fragmentShader = shader.fragmentShader.replace(
@@ -378,6 +386,7 @@ export function createView(edit, stop) {
     wallStamp,
     overlayStamp,
     wallMesh,
+    equipment,
     visionUpdate,
     visionStamp;
   const unitMeshes = new Map();
@@ -391,6 +400,7 @@ export function createView(edit, stop) {
   let miniYaw = 0.63,
     miniTilt = 0.55,
     miniKey = '',
+    hadLinks = false,
     miniCenter = V(),
     miniSpan = V(5, 5, 5);
   let cw = 0,
@@ -449,7 +459,14 @@ export function createView(edit, stop) {
         h - t * 0.315,
         z,
       );
-      mesh(terrain, box(w + 0.12, 0.082, d + 0.12, 0.025), night ? 0x586679 : 0xb6bfc7, x, h - 0.049, z);
+      mesh(
+        terrain,
+        box(w + 0.12, 0.082, d + 0.12, 0.025),
+        night ? 0x586679 : 0xb6bfc7,
+        x,
+        h - 0.049,
+        z,
+      );
     }
     const floors = [],
       walls = [],
@@ -457,7 +474,7 @@ export function createView(edit, stop) {
       blocks = [],
       inset = [],
       marks = [];
-    const { visible, known, reveal, gate } = frame;
+    const { visible, reveal, gate } = frame;
     const layer = level ?? 0,
       hidden = new Set();
     const isWall = (p) => map.walls[p] || (gate && map.door?.includes(p));
@@ -484,9 +501,19 @@ export function createView(edit, stop) {
         if (!hex && x % 4 === 0 && y % 4 === 0 && x && y && !visible)
           marks.push([x - 0.5, layer + 0.006, y - 0.5]);
       }
+    equipment = buildEquipment(frame, level, {
+      parent: terrain,
+      mat,
+      instances,
+      box,
+      cyl,
+      point,
+      readout: $('sensor'),
+    });
+    equipment?.update(frame);
     const wallHeight = D > 1 ? 0.977 : Math.min(1.84, 1.07 + W * 0.016);
     for (let p = 0; p < map.walls.length; p++) {
-      if (!isWall(p)) continue;
+      if (!isWall(p) || equipment?.water.has(p % (W * H))) continue;
       const v = cell(p);
       if (level !== null && v.y !== level) continue;
       walls.push([
@@ -531,12 +558,9 @@ export function createView(edit, stop) {
     floorMesh.receiveShadow = true;
     if (marks.length) instances(terrain, cyl(0.056, 0.009, 10), mat(0x9aa7b1, true), marks);
     const firstWall = terrain.children.length;
-    wallMesh = wallInstances(
-      hex ? cyl(0.564, wallHeight, 6) : box(0.99, wallHeight, 0.99, 0.046),
-      walls,
-    );
-    if (wallMesh) wallMesh.userData.cells = blocks;
-    const caps = wallInstances(hex ? cyl(0.517, 0.036, 6) : box(0.911, 0.037, 0.911, 0.017), inset);
+    wallMesh = wallInstances(hex ? cyl(0.564, wallHeight, 6) : box(0.99, wallHeight, 0.99), walls);
+    if (wallMesh) wallMesh.userData.cells = new Set(blocks);
+    const caps = wallInstances(hex ? cyl(0.517, 0.036, 6) : box(0.911, 0.037, 0.911), inset);
     // Partial sensing only occurs on the one-layer square grid. Reuse
     // instance storage and compact discovered walls into its visible prefix.
     if (!visible) return;
@@ -567,7 +591,7 @@ export function createView(edit, stop) {
       floorMesh.instanceColor.needsUpdate = true;
       if (!wallMesh) return;
       const cells = blocks.filter((p) => reveal || known.has(p));
-      wallMesh.userData.cells = cells;
+      wallMesh.userData.cells = new Set(cells);
       for (const layer of layers) {
         layer.count = cells.length;
         const cap = layer.geometry === caps.geometry;
@@ -646,6 +670,44 @@ export function createView(edit, stop) {
   }
   function buildOverlay() {
     clear(overlay);
+    if (equipment?.water.size) {
+      const tiles = [],
+        waves = [];
+      for (const p of equipment.water) {
+        if (frame.visible && !frame.reveal && !frame.visible.has(p)) continue;
+        const v = cell(p),
+          h = level ?? 0;
+        const ripple = Math.sin(p * 44.3);
+        tiles.push([
+          v.x,
+          h + 0.012,
+          v.z,
+          1,
+          1,
+          1,
+          0,
+          ripple > 0.4 ? 0x2186b2 : ripple < -0.4 ? 0x197ba5 : 0x2282ab,
+        ]);
+        for (const side of [-1, 1])
+          waves.push([
+            v.x + side * ripple * 0.19,
+            h + 0.035,
+            v.z + side * 0.2,
+            0.33 + side * ripple * 0.18,
+            0.02,
+            0.048,
+            0,
+            side === 1 ? 0x65cee1 : 0x419fcb,
+          ]);
+      }
+      instances(
+        overlay,
+        hex ? cyl(0.577, 0.028, 6) : box(1.004, 0.028, 1.004),
+        mat(0xffffff, true),
+        tiles,
+      );
+      instances(overlay, box(1, 1, 1), mat(0xffffff, true), waves);
+    }
     const geo = hex ? cyl(0.53, 0.046, 6) : box(0.928, 0.046, 0.928, 0.022);
     function cells(list, tint, top, lift) {
       const active = list.filter((v) => level === null || v[2] === level).map(point);
@@ -675,9 +737,18 @@ export function createView(edit, stop) {
     if (frame.index > 0) cells(footprint(frame.start), 0xa0a9b2, 0xe1e5e7, 0.031);
     cells(frame.sweep || [], 0xffb83e, 0xffdf9a, 0.047);
     cells(footprint(frame.goal), 0x019b72, 0x89ebc3, 0.064);
+    $('lockedKey').hidden = !frame.lockedPath || !$('route').checked;
     if ($('route').checked) {
+      if (frame.lockedPath)
+        trace(frame.lockedPath.map(cell), 0x8063c6, false, 0.091, W >= 30 ? 0.16 : 0.1);
       trace(frame.route.map(cell), 0xff5814, true, 0.116, W >= 30 ? 0.2 : 0.12);
-      trace(frame.history.map(cell), isDark() ? 0x47cfbd : 0x007c77, false, 0.126, W >= 30 ? 0.16 : 0.1);
+      trace(
+        frame.history.map(cell),
+        isDark() ? 0x47cfbd : 0x007c77,
+        false,
+        0.126,
+        W >= 30 ? 0.16 : 0.1,
+      );
     }
     trace((frame.transfer || []).map(point), 0xe38700, true, 0.14, 0.135);
     if ($('envelope').checked) {
@@ -925,16 +996,25 @@ export function createView(edit, stop) {
     if (following) center = sel ? point(sel.at) : avg;
     // No preview redraw is needed during rigid whole-body translations.
     const local = all.map((v) => v.clone().sub(avg));
-    const stamp =
-      key +
-      JSON.stringify([
-        parts.map((p, i) => [p.id, ...local[i].toArray().map((v) => v.toFixed(3)), p.angle, getTint(p)]),
-        frame.pads,
-        frame.links,
-        frame.tether,
-      ]);
-    if (stamp === miniKey) return;
-    miniKey = stamp;
+    const detailChanges = !!(frame.pads?.length || frame.links?.length || frame.tether);
+    if (
+      !detailChanges &&
+      !hadLinks &&
+      miniKey === key &&
+      previewUnits.size === parts.length &&
+      parts.every((p, i) => {
+        const obj = previewUnits.get(p.id);
+        return (
+          obj &&
+          obj.position.distanceToSquared(local[i]) < 1e-12 &&
+          obj.rotation.y === -(p.angle || 0) &&
+          obj.geometry === unitMeshes.get(p.id).geometry
+        );
+      })
+    )
+      return;
+    miniKey = key;
+    hadLinks = detailChanges;
     syncUnits(sample, previewUnits, parts, local);
     drawSkids(previewLinks, avg, null);
     const bounds = new T.Box3().setFromObject(sample);
@@ -950,7 +1030,8 @@ export function createView(edit, stop) {
     const reset = !map || map !== f.map || f.key !== frame?.key;
     if (f.key !== frame?.key || ((f.key === 'cube' || f.spine) && map !== f.map))
       $('xray').checked =
-        f.spine || (f.key === 'cube' && f.map.kind !== 'step' && f.map.kind !== 'clutter');
+        (f.spine && !f.course) ||
+        (f.key === 'cube' && !['step', 'clutter', 'tide'].includes(f.map.kind));
     frame = f;
     map = f.map;
     W = map.W;
@@ -977,7 +1058,7 @@ export function createView(edit, stop) {
     if (wallStamp !== f.terrain || reset) {
       wallStamp = f.terrain;
       buildTerrain();
-    }
+    } else equipment?.update(f);
     if (overlayStamp !== f.overlay || reset) {
       overlayStamp = f.overlay;
       buildOverlay();
@@ -990,7 +1071,9 @@ export function createView(edit, stop) {
     refresh();
   }
   function orbit(camera, origin, angle, tilt, width, height) {
-    const distance = camera.isPerspectiveCamera ? height / (2 * Math.tan((camera.fov * PI) / 360)) : 350;
+    const distance = camera.isPerspectiveCamera
+      ? height / (2 * Math.tan((camera.fov * PI) / 360))
+      : 350;
     camera.aspect = width / height;
     camera.position
       .copy(origin)
@@ -1036,7 +1119,10 @@ export function createView(edit, stop) {
     const span =
       baseSpan /
       (scale *
-        Math.min(cw < 600 ? 0.89 : 0.866, 1 - Math.min(ch * 0.46, cw < 600 && hex ? 187 : 105) / ch));
+        Math.min(
+          cw < 600 ? 0.89 : 0.866,
+          1 - Math.min(ch * 0.46, cw < 600 && hex ? 187 : 105) / ch,
+        ));
     const width = span * (cam.isPerspectiveCamera ? 1.15 : 1);
     orbit(cam, center, yaw, elevation, width, width / ratio);
     cam.setViewOffset(cw, ch, cw < 600 ? 0 : -8, cw < 600 ? -9 : -7, cw, ch);
@@ -1060,24 +1146,35 @@ export function createView(edit, stop) {
     }
     animateCamera();
     cameraSetup();
+    // Render the preview first in a viewport on the same drawing buffer.
+    // Copy it before the map clears the buffer. No duplicate GPU resources.
+    if (previewDirty && thumb.clientWidth && thumb.clientHeight) {
+      const ratio = renderer.getPixelRatio();
+      const scale = Math.min(1, cw / thumb.clientWidth, ch / thumb.clientHeight);
+      const w = thumb.clientWidth * scale,
+        h = thumb.clientHeight * scale;
+      const width = Math.floor(w * ratio),
+        height = Math.floor(h * ratio);
+      if (thumb.width !== width || thumb.height !== height) {
+        thumb.width = width;
+        thumb.height = height;
+      }
+      const s = fitSpan(miniSpan.x, miniSpan.y, miniSpan.z, miniYaw, miniTilt, w / h) * 1.13;
+      orbit(mini, miniCenter, miniYaw, miniTilt, s, (s * h) / w);
+      renderer.shadowMap.enabled = false;
+      renderer.setViewport(0, 0, w, h);
+      renderer.render(preview, mini);
+      detail.clearRect(0, 0, width, height);
+      detail.drawImage(canvas, 0, canvas.height - height, width, height, 0, 0, width, height);
+      renderer.setViewport(0, 0, cw, ch);
+      renderer.shadowMap.enabled = true;
+      previewDirty = false;
+    }
     renderer.render(scene, cam);
     pins();
     axes();
     labels();
     if (transition?.end) ({ yaw, elevation, scale, center } = transition.end);
-    if (previewDirty && thumb.clientWidth && thumb.clientHeight) {
-      const w = thumb.clientWidth,
-        h = thumb.clientHeight;
-      if (
-        detail.domElement.width !== Math.floor(w * detail.getPixelRatio()) ||
-        detail.domElement.height !== Math.floor(h * detail.getPixelRatio())
-      )
-        detail.setSize(w, h, false);
-      const s = fitSpan(miniSpan.x, miniSpan.y, miniSpan.z, miniYaw, miniTilt, w / h) * 1.13;
-      orbit(mini, miniCenter, miniYaw, miniTilt, s, (s * h) / w);
-      detail.render(preview, mini);
-      previewDirty = false;
-    }
   }
   function project(v) {
     const a = v.clone().project(cam);
@@ -1086,11 +1183,12 @@ export function createView(edit, stop) {
   function labels() {
     const layer = $('labels');
     if (!$('ids').checked) {
-      layer.replaceChildren();
+      layer.hidden = true;
       return;
     }
-    const seen = new Set(),
-      nodes = [];
+    layer.hidden = false;
+    const seen = new Set();
+    let count = 0;
     for (const obj of [...unitMeshes.values()].sort((a, b) => b.position.y - a.position.y)) {
       if (!obj.visible) continue;
       const [x, y] = project(
@@ -1098,15 +1196,16 @@ export function createView(edit, stop) {
       );
       if ([...seen].some(([u, v]) => Math.abs(u - x) < 23 && Math.abs(v - y) < 19)) continue;
       seen.add([x, y]);
-      const tag = document.createElement('span');
-      tag.textContent = String(obj.userData.moduleId + 1).padStart(2, '0');
-      tag.style.left = x + 'px';
-      tag.style.top = y + 'px';
-      nodes.push(tag);
+      const tag =
+        /** @type {HTMLElement} */ (layer.children[count++]) ||
+        layer.appendChild(document.createElement('span'));
+      const text = String(obj.userData.moduleId + 1).padStart(2, '0');
+      if (tag.textContent !== text) tag.textContent = text;
+      tag.style.transform = 'translate3d(' + x + 'px,' + y + 'px,0) translate(-50%,-50%)';
     }
-    layer.replaceChildren(...nodes);
+    while (layer.childElementCount > count) layer.lastElementChild.remove();
   }
-  let photoRenderer, photo;
+  const photo = world('portrait');
   function composite(source, hud = false) {
     const output = document.createElement('canvas');
     output.width = source.width;
@@ -1142,7 +1241,9 @@ export function createView(edit, stop) {
         ctx.fill();
       }
       ctx.textBaseline = 'middle';
-      for (const el of document.querySelectorAll('#pins span:not([hidden]),#labels span')) {
+      for (const el of document.querySelectorAll(
+        '#pins span:not([hidden]),#labels:not([hidden]) span',
+      )) {
         backdrop(el);
         const b = rect(el);
         ctx.font = '600 11px Inter';
@@ -1168,11 +1269,6 @@ export function createView(edit, stop) {
     return output.toDataURL('image/png');
   }
   function portrait(parts, yaw = 0.59, tilt = 0.59, spread = 1, width = 1440, design = null) {
-    if (!photoRenderer) {
-      photoRenderer = makeRenderer(document.createElement('canvas'));
-      photoRenderer.setPixelRatio(1);
-      photo = world(photoRenderer);
-    }
     const assembly = group(photo),
       units = group(assembly),
       camera = mini.clone(),
@@ -1201,11 +1297,32 @@ export function createView(edit, stop) {
     }
     const span = fitSpan(size.x, size.y, size.z, yaw, tilt, width / height) * 1.14;
     orbit(camera, mid, yaw, tilt, span, (span * height) / width);
+    const target = new T.WebGLRenderTarget(width, height, {
+      samples: 4,
+      colorSpace: T.SRGBColorSpace,
+    });
     try {
-      photoRenderer.setSize(width, height, false);
-      photoRenderer.render(photo, camera);
-      return composite(photoRenderer.domElement);
+      renderer.shadowMap.enabled = false;
+      renderer.setRenderTarget(target);
+      renderer.render(photo, camera);
+      const pixels = new Uint8Array(width * height * 4);
+      renderer.readRenderTargetPixels(target, 0, 0, width, height, pixels);
+      const image = document.createElement('canvas');
+      image.width = width;
+      image.height = height;
+      const ctx = image.getContext('2d'),
+        data = ctx.createImageData(width, height);
+      for (let j = 0; j < height; j++)
+        data.data.set(
+          pixels.subarray(4 * j * width, 4 * (j + 1) * width),
+          4 * (height - 1 - j) * width,
+        );
+      ctx.putImageData(data, 0, 0);
+      return composite(image);
     } finally {
+      renderer.setRenderTarget(null);
+      renderer.shadowMap.enabled = true;
+      target.dispose();
       clear(assembly);
       assembly.removeFromParent();
     }
@@ -1276,8 +1393,8 @@ export function createView(edit, stop) {
       if (el.hidden) continue;
       const [x] = project(mean(vs)),
         y = Math.min(...vs.map((v) => project(v.add(V(0, key === 'start' ? 1.04 : 0.36, 0)))[1]));
-      el.style.left = x + 'px';
-      el.style.top = y + 'px';
+      el.style.transform =
+        'translate3d(' + x + 'px,' + y + 'px,0) translate(-50%,calc(-100% - var(--pin-gap,12px)))';
     }
   }
   let compass = '';
@@ -1292,34 +1409,25 @@ export function createView(edit, stop) {
       ['Z', V(0, 1, 0), '#5073cb'],
     ];
     for (const [, v] of a) v.transformDirection(cam.matrixWorldInverse);
-    g.innerHTML = a
-      .sort((a, b) => a[1].z - b[1].z)
-      .map(([s, v, c]) => {
-        const x = 23 * v.x,
-          y = -23 * v.y;
-        return (
-          '<g fill="' +
-          c +
-          '"><path d="M0 0L' +
-          x +
-          ' ' +
-          y +
-          '" stroke="' +
-          c +
-          '" stroke-width="1.8"/><circle cx="' +
-          x +
-          '" cy="' +
-          y +
-          '" r="7"/><text x="' +
-          x +
-          '" y="' +
-          (y + 3.1) +
-          '" fill="white" font-size="9" font-weight="700" text-anchor="middle">' +
-          s +
-          '</text></g>'
+    if (!g.children.length)
+      g.innerHTML =
+        '<g><path stroke-width="1.8"/><circle r="7"/><text fill="white" font-size="9" font-weight="700" text-anchor="middle"></text></g>'.repeat(
+          3,
         );
-      })
-      .join('');
+    a.sort((a, b) => a[1].z - b[1].z).forEach(([label, v, c], i) => {
+      const x = 23 * v.x,
+        y = -23 * v.y,
+        el = g.children[i];
+      const [path, circle, text] = el.children;
+      el.setAttribute('fill', c);
+      path.setAttribute('stroke', c);
+      path.setAttribute('d', 'M0 0L' + x + ' ' + y);
+      circle.setAttribute('cx', String(x));
+      circle.setAttribute('cy', String(y));
+      text.setAttribute('x', String(x));
+      text.setAttribute('y', String(y + 3.1));
+      if (text.textContent !== label) text.textContent = label;
+    });
   }
   const ray = new T.Raycaster();
   function cast(e) {
@@ -1332,24 +1440,88 @@ export function createView(edit, stop) {
   function surface(z) {
     return ray.ray.intersectPlane(new T.Plane(up, -z), V());
   }
+  const proxy = new T.Box3(),
+    hitPoint = V();
+  function moduleHit() {
+    let id,
+      best = Infinity;
+    for (const obj of unitMeshes.values())
+      if (obj.visible) {
+        const geo = obj.geometry;
+        if (!geo.boundingBox) geo.computeBoundingBox();
+        proxy.copy(geo.boundingBox).applyMatrix4(obj.matrixWorld);
+        if (!ray.ray.intersectBox(proxy, hitPoint)) continue;
+        const distance = ray.ray.origin.distanceToSquared(hitPoint);
+        if (distance < best) {
+          best = distance;
+          id = obj.userData.moduleId;
+        }
+      }
+    return id;
+  }
+  // Step between grid planes instead of testing each rendered triangle.
+  // The thin gaps between boxes are real, so verify each candidate box.
+  function wallHit() {
+    if (hex) {
+      const h = ray.intersectObject(wallMesh, false)[0];
+      return h && { p: Array.from(wallMesh.userData.cells)[h.instanceId], normal: h.face.normal };
+    }
+    const { origin, direction } = ray.ray;
+    const height = D > 1 ? 0.977 : Math.min(1.84, 1.07 + W * 0.016);
+    const top = D > 1 ? D : height;
+    proxy.min.set(-0.5, 0, -0.5);
+    proxy.max.set(W - 0.5, top, H - 0.5);
+    if (proxy.containsPoint(origin)) hitPoint.copy(origin);
+    else if (!ray.ray.intersectBox(proxy, hitPoint)) return;
+    hitPoint.addScaledVector(direction, 1e-7);
+    let x = Math.floor(hitPoint.x + 0.5),
+      y = Math.floor(hitPoint.z + 0.5),
+      z = D > 1 ? Math.floor(hitPoint.y) : 0;
+    const dx = Math.sign(direction.x),
+      dy = Math.sign(direction.z),
+      dz = Math.sign(direction.y);
+    while (x >= 0 && x < W && y >= 0 && y < H && z >= 0 && z < D) {
+      const p = index(x, y, z);
+      if (wallMesh.userData.cells.has(p)) {
+        proxy.min.set(x - 0.495, z, y - 0.495);
+        proxy.max.set(x + 0.495, z + height, y + 0.495);
+        if (ray.ray.intersectBox(proxy, hitPoint)) {
+          const normal = hitPoint.clone().sub(V(x, z + height / 2, y));
+          normal.x /= 0.495;
+          normal.z /= 0.495;
+          normal.y /= height / 2;
+          if (Math.abs(normal.y) > 1 - 1e-6) normal.set(0, Math.sign(normal.y), 0);
+          else if (Math.abs(normal.x) > 1 - 1e-6) normal.set(Math.sign(normal.x), 0, 0);
+          else normal.set(0, 0, Math.sign(normal.z));
+          return { p, normal };
+        }
+      }
+      const tx = dx ? (x + dx * 0.5 - origin.x) / direction.x : Infinity,
+        ty = dy ? (y + dy * 0.5 - origin.z) / direction.z : Infinity,
+        tz = dz ? (z + (dz > 0 ? (D > 1 ? 1 : height) : 0) - origin.y) / direction.y : Infinity;
+      const t = Math.min(tx, ty, tz);
+      if (tx === t) x += dx;
+      if (ty === t) y += dy;
+      if (tz === t) z += dz;
+    }
+  }
   function hit(e, inspect = false, planeZ) {
     cast(e);
     if (inspect) {
-      const mod = ray.intersectObjects(
-        [...unitMeshes.values()].filter((m) => m.visible),
-        false,
-      )[0];
-      if (mod) return { id: mod.object.userData.moduleId };
+      const id = moduleHit();
+      if (id !== undefined) return { id };
     }
     const all = D > 1 && level === null && planeZ === undefined;
-    if (wallMesh && (inspect || mode === 'erase' || (all && ['wall', 'start', 'goal'].includes(mode)))) {
-      const wall = ray.intersectObject(wallMesh, false)[0];
+    if (
+      wallMesh &&
+      (inspect || mode === 'erase' || (all && ['wall', 'start', 'goal'].includes(mode)))
+    ) {
+      const wall = wallHit();
       if (wall) {
-        const p = wallMesh.userData.cells[wall.instanceId];
+        const { p, normal } = wall;
         if (inspect || mode === 'erase') return { p };
         if (mode === 'wall') {
-          const [x, y, z] = coords(p),
-            normal = wall.face.normal;
+          const [x, y, z] = coords(p);
           const axis = Math.abs(normal.y) > 0.7 ? 1 : Math.abs(normal.x) > 0.7 ? 0 : 2;
           const u = x + (axis === 0 ? Math.sign(normal.x) : 0);
           const v = y + (axis === 2 ? Math.sign(normal.z) : 0);
@@ -1402,13 +1574,14 @@ export function createView(edit, stop) {
       ? 'Module ' + String(h.id + 1).padStart(2, '0')
       : frame.visible && !frame.reveal && !frame.visible.has(h.p)
         ? 'Unobserved cell'
-        : map.walls[h.p] || (frame.gate && map.door?.includes(h.p))
-          ? 'Wall'
-          : h.p === map.goal
-            ? 'Goal anchor'
-            : h.p === map.start
-              ? 'Start anchor'
-              : 'Free cell';
+        : equipment?.describe(coords(h.p)) ||
+          (map.walls[h.p] || (frame.gate && map.door?.includes(h.p))
+            ? 'Wall'
+            : h.p === map.goal
+              ? 'Goal anchor'
+              : h.p === map.start
+                ? 'Start anchor'
+                : 'Free cell');
     if (!mod)
       $('pickedInfo').textContent =
         (hex ? 'q, r' : D > 1 ? 'x, y, z' : 'x, y') + ' · ' + format(coords(h.p));
@@ -1532,23 +1705,19 @@ export function createView(edit, stop) {
     }
     refresh();
   }
+  let hovered, hoverMode;
   function hover(e) {
     if (!map || !cw) return;
     const h = hit(e, false);
+    if (mode === 'view')
+      canvas.style.cursor = moduleHit() !== undefined || onGoal(e) ? 'pointer' : 'grab';
+    else canvas.style.cursor = '';
+    if (hovered === h.p && hoverMode === mode && (mode === 'view' || hoverGroup.children.length))
+      return;
+    hovered = h.p;
+    hoverMode = mode;
     hoverGroup.clear();
     $('cursor').textContent = h.p === undefined ? '' : format(coords(h.p));
-    if (mode === 'view') {
-      const selectable = [...unitMeshes.values()].some(
-        (o) =>
-          o.visible &&
-          project(o.position).every(
-            (value, k) =>
-              Math.abs(value - [e.offsetX, e.offsetY][k]) < (cw / (cam.right - cam.left)) * 2,
-          ),
-      );
-      const overRobot = selectable && hit(e, true).id !== undefined;
-      canvas.style.cursor = overRobot || onGoal(e) ? 'pointer' : 'grab';
-    } else canvas.style.cursor = '';
     if (h.p !== undefined && !['view', 'pan'].includes(mode)) {
       if (mode === 'start' || mode === 'goal') return footprintGhost(mode, h.p);
       if (D > 1) {
@@ -1570,7 +1739,12 @@ export function createView(edit, stop) {
         hex ? cyl(0.54, 0.068, 6) : box(0.97, 0.068, 0.97),
         mat(col, true),
         v.x,
-        v.y + (map.walls[h.p] ? (D > 1 ? 1.04 : Math.min(1.84, 1.07 + W * 0.016) + 0.07) : 0.154),
+        v.y +
+          (map.walls[h.p] && !equipment?.water.has(h.p % (W * H))
+            ? D > 1
+              ? 1.04
+              : Math.min(1.84, 1.07 + W * 0.016) + 0.07
+            : 0.154),
         v.z,
       );
     }
@@ -1591,7 +1765,8 @@ export function createView(edit, stop) {
   function anchorDrag(e) {
     if (following) return null;
     const h = hit(e, true);
-    const key = h.id !== undefined ? (frame.index === 0 ? 'start' : null) : onGoal(e) ? 'goal' : null;
+    const key =
+      h.id !== undefined ? (frame.index === 0 ? 'start' : null) : onGoal(e) ? 'goal' : null;
     if (!key) return null;
     const start = coords(map[key]);
     cast(e);
@@ -1667,7 +1842,8 @@ export function createView(edit, stop) {
       finish();
       return;
     }
-    const type = e.button || e.shiftKey || mode === 'pan' ? 'pan' : mode === 'view' ? 'orbit' : 'paint';
+    const type =
+      e.button || e.shiftKey || mode === 'pan' ? 'pan' : mode === 'view' ? 'orbit' : 'paint';
     gesture = {
       type,
       columns: new Set(),
@@ -1730,6 +1906,7 @@ export function createView(edit, stop) {
     finish();
   };
   canvas.onpointerleave = () => {
+    hoverMode = null;
     hoverGroup.clear();
     $('cursor').textContent = '';
     refresh();
@@ -1767,7 +1944,7 @@ export function createView(edit, stop) {
   $('fit').onclick = () => fit();
   $('plus').onclick = () => zoom(1.25);
   $('minus').onclick = () => zoom(0.8);
-  $('view').onchange = (e) => preset($('view').value);
+  $('view').onchange = () => preset($('view').value);
   $('axes').onclick = () => preset('angled');
   function recolor() {
     if (frame) {

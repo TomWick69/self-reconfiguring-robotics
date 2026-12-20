@@ -23,16 +23,16 @@ After $\max(1200,\lceil WHS/110\rceil)$ expansions, group each shape's valid anc
 
 \page{Dynamics and validation}
 \section{Ground motion and paired tests}
-The optional floor model assumes identical wheeled units on a level surface. For a stroke of length $d$, $q$ units of mass $m$ move and $k$ are powered. A failed passenger contributes mass but no propulsion. With motor limit $F$, grip $\mu$, rolling coefficient $c$, acceleration cap $a_c$ and speed cap $v_c$, use $M=qm$, $g_0=9.81$ m/s$^2$ and
+For a stroke of length $d$, $q$ moving and $k$ powered modules give mass $M=qm$ and effective mass $M_e=M(1+\rho)$ with rotary mass ratio $\rho$. Let $\theta=\arctan(\mathrm{grade}/100)$ be the adverse slope allowance for every heading and $g=9.81$ m/s$^2$. With motor limit $F$, grip $\mu$, rolling coefficient $c$ and acceleration cap $a_c$, use
+\begin{align*}
+ A&=k\min(F,\mu m g\cos\theta), & F_r&=Mg(c\cos\theta+\sin\theta),\\
+ a&=\min(a_c,(A-F_r)/M_e), & b&=\min(a_c,(A+F_r)/M_e).
+\end{align*}
+Disable motion for $a\le10^{-8}$ m/s$^2$. For speed cap $v_c$, peak speed is $v=\min(v_c,\sqrt{2d/(1/a+1/b)})$. Duration is $d/v+v(1/a+1/b)/2$. With braking distance $s=v^2/(2b)$ and kinetic energy $K=M_ev^2/2$, positive work is
 \[
- F_{\rm avail}=k\min(F,\mu m g_0),\qquad
- F_r=c M g_0,\qquad a=\min\{a_c,(F_{\rm avail}-F_r)/M\}.
+ W_+=K+F_r(d-s)+\max(0,F_rs-K).
 \]
-If $a\le10^{-8}$ m/s$^2$, disable the motion. Each cell starts and ends at rest. Symmetric acceleration and braking give peak speed $v=\min(v_c,\sqrt{ad})$, duration $d/v+v/a$ and braking distance $b=v^2/(2a)$. The positive wheel work without energy recovery is
-\[
- W_+=Mv^2/2+F_r(d-b)+\max(0,F_r b-Mv^2/2).
-\]
-The last term covers braking phases where rolling resistance alone would slow the body too quickly. The controller divides work by efficiency and adds all modules' idle power times action duration plus connector work. A corner takes two strokes and each changed contact adds 0.15 s. Time and energy are rounded up per action to hundredths. Connector energy reuses the numerical study coefficients as illustrative joules. The system has no measured motor curves, impacts, load redistribution, wheel slip dynamics or validation of the corner tether.
+Divide by efficiency, then add all modules' idle draw and independent \cmd{attachJ} and \cmd{detachJ} charges. Each changed contact adds a configurable time, initially 0.15, 0.20 or 0.10 s for rover, cargo or magnetic train. Durations and energies round upward per action to hundredths. These are assumed values. The paired table below records the earlier level, cell-stop configuration.
 
 \subsection*{Paired comparison with the original planner}
 \begin{center}\small\sffamily
@@ -47,4 +47,19 @@ Floor dynamics &54&53&56,657&25,435\\\bottomrule
 
 In the 288 study pairs, coupled search cut total expansions by 75.66\%. On the same machine in alternating order, summed planning time fell from 12.09 to 3.56 seconds. Median times were 1.51 and 1.48 ms. Coupled search was faster on only 132 maps. Its gains concentrated in hard problems, particularly at 16 modules. Timings include table construction on cache misses. This is a solver speed comparison, not a reduction in mission energy.
 
-\captext{\textbf{Model sources and reproduction.} See MathWorks on \href{https://www.mathworks.com/help/robotics/ug/design-a-trajectory-with-velocity-limits-using-a-trapezoidal-velocity-profile.html}{trapezoidal velocity profiles} and \href{https://www.mathworks.com/help/sdl/ref/rollingresistance.html}{rolling resistance}. The coefficients here are assumptions. Run \cmd{node research/compare.js} for the paired CSV and \cmd{node tests/advanced.js} for motion and uniform-cost checks.}
+\captext{\textbf{Model sources and reproduction.} See MathWorks on \href{https://www.mathworks.com/help/robotics/ug/design-a-trajectory-with-velocity-limits-using-a-trapezoidal-velocity-profile.html}{trapezoidal velocity profiles} and \href{https://www.mathworks.com/help/sdl/ref/rollingresistance.html}{rolling resistance}. The coefficients here are assumptions. The archived paired CSV is \cmd{results/optimization.csv}. Run \cmd{node research/compare.js} for current prices and \cmd{node tests/advanced.js} for motion and uniform-cost checks.}
+
+\page{Current motion library}
+\section{Visibility, changing anchors and replication}
+\subsection*{Cruise and observations}
+A straight drive of $D$ cells may use a single stroke of length $D$ times pitch. The graph retains all shorter prefixes and checks every intermediate footprint. A drive lower bound uses the smallest integer-rounded-down price per cell across stroke lengths. Transfers still stop at each primitive step. With limited range the executor reprices the longest verified prefix and replans. Extra stops can exhaust a battery that appeared sufficient on the optimistic map.
+
+Each module casts center-to-center rays inside its range square. The first blocking cell is observed. A vertex crossing is blocked when both adjacent orthogonal cells are walls. The archived square sensor ignores occlusion. An optional event clock uses drive cells or elapsed seconds. A drive splits at the first qualifying cell, and an indivisible transfer completes before an event takes effect.
+
+\subsection*{One moving module, several routes}
+For a connected stationary core, all simple paths in its finite perimeter graph can be checked. Removing a repeated-vertex cycle preserves endpoints and cannot increase any nonnegative cost. The archived rule tests just one shortest path. Fixed polyominoes of four to eight modules include each orientation separately. Translate two congruent cores into coincidence to recover the new anchor. After a fault the state includes the passive module's slot. Re-anchoring subtracts the anchor displacement from that slot.
+
+For price $m$, let $b_m$ be a drive lower bound per cell. Reduce it to the minimum of itself and $m(e)/\|\Delta p_e\|_1$ over transfers with nonzero anchor displacement. By the triangle inequality, the reduced rate times Manhattan distance is admissible. Take its maximum with the abstract shape price because the same transfer may advance both. The sum of module coordinates gives a second bound. A transfer step changes that sum by one unit, a drive cell by $n$. Multiply the remaining sum displacement by the lesser of the step price lower bound and $b_m/n$. Lazy libraries can use this test without enumerating every edge.
+
+\subsection*{Removing the profile and map confound}
+The 288 original cases cycle profiles by seed. The follow-up in \cmd{research/factorial.js} runs every profile on every original field and size with the original fixed-anchor, first-trace study tariffs. At a budget of 200, rover and cargo each solved 279 of 288 and magnetic train solved 277. See \cmd{results/profiles.csv} for the paired records. Profile contrasts still depend on this field distribution.

@@ -29,19 +29,22 @@ function checkMotion(o, failed, a, steps, attach, detach) {
   assert(m && !m.blocked && limit > drag);
   const acceleration = Math.min(p.accel, (limit - drag) / mass);
   const length = (a.D || 1) * p.pitch;
-  const distance = Math.min(length / 2, p.speed ** 2 / (2 * acceleration));
+  const braking = Math.min(p.accel, (limit + drag) / mass);
+  const distance = Math.min(
+    (length * braking) / (braking + acceleration),
+    p.speed ** 2 / (2 * acceleration),
+  );
   const peak = Math.sqrt(2 * acceleration * distance);
-  const cruise = length - 2 * distance;
-  const t = (2 * peak) / acceleration + cruise / peak;
+  const brake = peak ** 2 / (2 * braking);
+  const cruise = length - distance - brake;
+  const t = peak / acceleration + peak / braking + cruise / peak;
   const work =
-    (drag + mass * acceleration) * distance +
-    drag * cruise +
-    Math.max(0, drag - mass * acceleration) * distance;
+    (drag + mass * acceleration) * distance + drag * cruise + Math.max(0, drag - mass * braking) * brake;
   assert(
     Math.abs(t - m.duration) < 1e-7 && Math.abs(work - m.work) < 1e-7 && Math.abs(peak - m.peak) < 1e-7,
   );
 
-  const t100 = t * 100 * steps + 15 * (attach + detach);
+  const t100 = t * 100 * steps + 100 * p.latchSeconds * (attach + detach);
   const e100 =
     (100 * steps * work) / p.efficiency +
     a.T * p.idle * o.n +
@@ -107,7 +110,15 @@ function audit(map, run) {
       }
       risk += a.D * Number(b.some((q, i) => !linked(b.filter((_, j) => i !== j))));
     } else if (a) {
-      assert(f.p === last.p && a.fromCell !== last.lock);
+      assert(a.fromCell !== last.lock);
+      const [sx, sy] = L.xy(a.shift || 0);
+      const [lx, ly] = asPair(last.p);
+      assert(x === lx + sx && y === ly + sy);
+      if (last.lock !== null) assert.equal(f.lock, last.lock - (a.shift || 0));
+      const abs = (v) => {
+        const [dx, dy] = L.xy(v);
+        return [lx + dx, ly + dy];
+      };
       let cur = abs(a.fromCell);
       const core = prior.filter((q) => !same(q, cur));
       assert(core.length === o.n - 1 && linked(core));

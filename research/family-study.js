@@ -9,6 +9,7 @@ for(const key of Object.keys(F.original)){
     changes40:0,lowerCost40:0,projectedExpanded40:0,zeroExpanded40:0,arcs:0,states:0,scoreMismatches:0};
   for(const kind of ['open','sealed','slot','fork','clutter'])for(let seed=0;seed<(['open','sealed'].includes(kind)?1:6);seed++){
     const task=F.compile(F.world(key,kind,seed)),oracle=A.oracle(task,B);
+    task.archive=true;
     stats.maps++;stats.arcs+=task.arcs.reduce((s,a)=>s+a.length,0);
     stats.states+=task.poses.reduce((s,a)=>s+a.reduce((x,y)=>x+y,0),0);
     for(let budget=0;budget<=B;budget++){
@@ -40,7 +41,7 @@ for(const key of Object.keys(F.original)){
   console.log(key,stats);
 }
 const manifest={summary,sha256:{}};
-for(const file of ['src/dynamics.js','src/engine.js','src/families.js','src/spines.js','tests/family-audit.js','research/family-study.js'])
+for(const file of ['src/dynamics.js','src/engine.js','src/challenges.js','src/families.js','src/spines.js','tests/family-audit.js','research/family-study.js'])
   manifest.sha256[file]=crypto.createHash('sha256').update(fs.readFileSync(path.resolve(__dirname,'..',file))).digest('hex');
 fs.writeFileSync(path.join(out,'family-study.csv'),[Object.keys(rows[0]),...rows.map(Object.values)].map(r=>r.join(',')).join('\n')+'\n');
 manifest.sha256['family-study.csv']=crypto.createHash('sha256').update(fs.readFileSync(path.join(out,'family-study.csv'))).digest('hex');

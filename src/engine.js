@@ -3,6 +3,8 @@
   'use strict';
   const dynamics =
     typeof module !== 'undefined' && module.exports ? require('./dynamics') : root.Dynamics;
+  const courses =
+    typeof module !== 'undefined' && module.exports ? require('./challenges') : root.Challenges;
   const S = 64,
     dirs = [1, S, -1, -S],
     xy = (p) => [p - S * Math.floor((p + 24) / S), Math.floor((p + 24) / S)];
@@ -62,6 +64,9 @@
     physics: null,
     cruise: false,
     sensing: 'ray',
+    clock: 'actions',
+    anchors: 'auto',
+    traces: 'all',
   };
   function connected(a) {
     if (!a.length) return false;
@@ -93,6 +98,7 @@
     const cells = rows.flatMap((w, y) => Array.from({ length: w }, (_, x) => key(x, y)));
     return {
       id,
+      sum: null,
       rows,
       cells,
       w: rows[0],
@@ -137,7 +143,43 @@
     }
     return null;
   }
-  function arc(a, b, core, trace) {
+  // Enumerate simple perimeter witnesses. A repeated vertex would form a
+  // nonnegative-cost loop, so removing it preserves feasibility. Keep the
+  // original shortest witness first for deterministic study replay.
+  function* routes(core, start, end, limit, first) {
+    const c = new Set(core),
+      visited = new Set([start]),
+      path = [];
+    function* visit(p, length) {
+      if (p === end) {
+        if (
+          !first ||
+          first.length !== path.length ||
+          path.some((t, i) => t.to !== first[i].to || t.via !== first[i].via)
+        )
+          yield path.map((t) => ({ ...t }));
+        return;
+      }
+      for (const d of dirs) {
+        const support = p + d;
+        if (!c.has(support)) continue;
+        for (const t of Math.abs(d) === 1 ? [S, -S] : [1, -1]) {
+          if (c.has(p + t)) continue;
+          const slide = c.has(support + t),
+            to = slide ? p + t : support + t;
+          const n = length + (slide ? 1 : 2);
+          if (visited.has(to) || n > limit) continue;
+          visited.add(to);
+          path.push({ from: p, to, via: slide ? null : p + t, support });
+          yield* visit(to, n);
+          path.pop();
+          visited.delete(to);
+        }
+      }
+    }
+    yield* visit(start, 0);
+  }
+  function arc(a, b, core, trace, shift = 0, alternate = false) {
     const c = new Set(core),
       sweep = new Set();
     let attach = 0,
@@ -160,6 +202,8 @@
     }
     a.edges.push({
       to: b.id,
+      shift,
+      alternate,
       fromCell: trace[0].from,
       toCell: trace.at(-1).to,
       sweep: [...sweep].map(xy),
@@ -173,7 +217,7 @@
   // Fixed polyominoes. Anchor the leftmost occupied cell of the top row.
   // Lower rows may extend to its left. Each orientation is a distinct state.
   function polyominoes(n) {
-    if (n > 6) throw Error('Connected shapes support 4 to 6 modules.');
+    if (n > 8) throw Error('Connected shapes support 4 to 8 modules.');
     let bodies = [[0]];
     for (let size = 1; size < n; size++) {
       const next = new Map();
@@ -194,6 +238,7 @@
       const rows = Array.from({ length: h }, (_, j) => coords.filter(([, y]) => y === j).length);
       return {
         id,
+        sum: null,
         cells,
         coords,
         rows,
@@ -205,9 +250,9 @@
     });
   }
   const catalogs = new Map();
-  function catalog(n, library = 'full') {
-    if (!Number.isInteger(n) || n < 4 || n > 16) throw Error('Select 4 to 16 modules.');
-    const tag = n + '/' + library;
+  function catalog(n, library = 'full', shifting = false) {
+    if (!Number.isInteger(n) || n < 4 || n > 24) throw Error('Select 4 to 24 modules.');
+    const tag = n + '/' + library + '/' + shifting;
     if (catalogs.has(tag)) return catalogs.get(tag);
     const rows = pack(n),
       all = [...partitions(n)].filter((r) => library !== 'horizontal' || r.length <= rows.length);
@@ -217,42 +262,101 @@
       general
         ? shapes.findIndex((a) => String(a.cells) === String(shape(r).cells))
         : all.findIndex((a) => String(a) === String(r));
+    const lazy = general ? n > 6 : n > 16;
+    const limit = library === 'short' ? 4 : Infinity;
     const cores = new Map();
-    for (const a of shapes)
-      for (const p of general
-        ? a.cells
-        : a.rows.flatMap((w, y) => (w === a.rows[y + 1] ? [] : [key(w - 1, y)]))) {
-        const core = a.cells.filter((v) => v !== p),
-          tag = core.join('.');
-        if (general && !connected(core)) continue;
-        if (!cores.has(tag)) cores.set(tag, []);
-        for (const [b, q] of cores.get(tag)) {
-          const path = perimeter(core, p, q);
-          if (!path) continue;
-          // The short-reach machine must fully dock after at most four cell
-          // steps. A corner uses two steps. All larger transfers are unavailable.
-          if (library === 'short' && path.reduce((n, t) => n + (t.via === null ? 1 : 2), 0) > 4)
-            continue;
-          arc(a, b, core, path);
-          arc(
-            b,
-            a,
-            core,
-            path
-              .slice()
-              .reverse()
-              .map((t) => ({
-                from: t.to,
-                to: t.from,
-                via: t.via,
-                support: t.via === null ? t.support + t.to - t.from : t.support,
-              })),
-          );
+    // Index the stationary backbone in its own coordinate system. Matching
+    // two copies determines the exact translation of the destination anchor.
+    if (shifting || lazy) {
+      const byShape = shapes.map(() => []);
+      for (const a of shapes)
+        for (const p of a.cells) {
+          const core = a.cells.filter((v) => v !== p);
+          if (!connected(core)) continue;
+          const origin = shifting ? core[0] : 0;
+          const tag = core.map((v) => v - origin).join('.');
+          if (!cores.has(tag)) cores.set(tag, []);
+          const group = cores.get(tag);
+          group.push({ a, p, origin });
+          byShape[a.id].push({ group, p, origin });
         }
-        cores.get(tag).push([a, p]);
+      for (const a of shapes) {
+        const compile = () => {
+          const out = { edges: [] };
+          for (const { group, p, origin } of byShape[a.id]) {
+            const core = a.cells.filter((v) => v !== p);
+            for (const { a: b, p: q, origin: z } of group) {
+              const shift = origin - z,
+                end = q + shift;
+              if (end === p) continue;
+              // Re-anchoring may span a long top-row overhang in polyominoes.
+              // Partition anchors only move to an adjacent rail cell.
+              const path = perimeter(core, p, end);
+              if (!path || path.reduce((l, t) => l + (t.via === null ? 1 : 2), 0) > limit) continue;
+              arc(out, b, core, path, shift);
+              for (const alt of routes(core, p, end, limit, path))
+                arc(out, b, core, alt, shift, true);
+            }
+          }
+          return out.edges;
+        };
+        let edges;
+        Object.defineProperty(a, 'edges', { get: () => (edges ??= compile()) });
+      }
+    } else
+      for (const a of shapes)
+        for (const p of general
+          ? a.cells
+          : a.rows.flatMap((w, y) => (w === a.rows[y + 1] ? [] : [key(w - 1, y)]))) {
+          const core = a.cells.filter((v) => v !== p),
+            tag = core.join('.');
+          if (general && !connected(core)) continue;
+          if (!cores.has(tag)) cores.set(tag, []);
+          for (const [b, q] of cores.get(tag)) {
+            const path = perimeter(core, p, q);
+            if (!path) continue;
+            // The short-reach machine must fully dock after at most four cell
+            // steps. A corner uses two steps. All larger transfers are unavailable.
+            if (library === 'short' && path.reduce((n, t) => n + (t.via === null ? 1 : 2), 0) > 4)
+              continue;
+            const add = (path, alternate) => {
+              arc(a, b, core, path, 0, alternate);
+              arc(
+                b,
+                a,
+                core,
+                path
+                  .slice()
+                  .reverse()
+                  .map((t) => ({
+                    from: t.to,
+                    to: t.from,
+                    via: t.via,
+                    support: t.via === null ? t.support + t.to - t.from : t.support,
+                  })),
+                0,
+                alternate,
+              );
+            };
+            add(path, false);
+            for (const alt of routes(core, p, q, limit, path)) add(alt, true);
+          }
+          cores.get(tag).push([a, p]);
+        }
+    if (shifting)
+      for (const shape of shapes) {
+        shape.sum = shape.cells.reduce(
+          ([x, y], q) => {
+            const [i, j] = xy(q);
+            return [x + i, y + j];
+          },
+          [0, 0],
+        );
       }
     const lib = {
       general,
+      shifting,
+      lazy,
       shapes,
       home: idOf(rows),
       line: idOf([n]),
@@ -275,9 +379,14 @@
     for (const a of lib.shapes) {
       const m = { D: 1, ...drive, R: a.fragile };
       drives.push(drive ? { ...m, J: score(m, w) } : null);
-      edges.push(
+      const price = () =>
         a.edges
-          .filter((t) => t.fromCell !== lock && !model?.single.blocked)
+          .filter(
+            (t) =>
+              (lib.shifting || t.fromCell !== lock) &&
+              !model?.single.blocked &&
+              (!t.alternate || opt.traces !== 'first'),
+          )
           .map((t) => {
             const charge = model
               ? dynamics.action(model, p, t)
@@ -287,8 +396,11 @@
                 };
             const m = { D: 0, ...charge, R: t.turns };
             return { ...t, ...m, J: score(m, w) };
-          }),
-      );
+          });
+      if (lib.lazy) {
+        let row;
+        Object.defineProperty(edges, a.id, { get: () => (row ??= price()) });
+      } else edges.push(price());
     }
     // Every straight, unobstructed run is a stop-to-stop action. Shorter
     // prefixes remain legal to allow turns and transfers at any cell.
@@ -300,13 +412,27 @@
         strokes.push(dynamics.action({ ...model, drive: motion }, p, null));
       }
     }
-    return {
-      drives,
-      edges,
-      model,
-      strokes,
-      driveScore: (charge, D, R) => score({ ...charge, D, R: D * R }, w),
-    };
+    const motion =
+      strokes &&
+      [0, 1].map((risk) =>
+        strokes.map((stroke, D) => {
+          if (!stroke) return null;
+          const a = { ...stroke, D, R: D * risk };
+          return { ...a, J: score(a, w) };
+        }),
+      );
+    const single = model
+      ? dynamics.action(model, p, { steps: 1, attach: 0, detach: 0 })
+      : { E: p.step, T: 35 };
+    // Ignore idle time rounding for a per-step lower bound on long transfers.
+    const stepE = model
+      ? single
+        ? Math.floor(100 * (model.single.batteryWork + model.idle * model.single.duration))
+        : 0
+      : p.step;
+    const stepT = model ? (single ? Math.floor(100 * model.single.duration) : 0) : 35;
+    const step = { E: stepE, J: stepE * w[1] + stepT * w[2] };
+    return { drives, edges, model, strokes: motion, step };
   }
   function distances(adj, seeds) {
     const d = new Float64Array(adj.length).fill(Infinity),
@@ -332,8 +458,8 @@
   function abstract(lib, cost, metric, enhanced, coupled) {
     const adj = lib.shapes.map(() => []),
       home = lib.shapes[lib.home];
-    cost.edges.forEach((es, i) => es.forEach((e) => adj[e.to].push([i, e[metric]])));
-    const end = distances(adj, [[home.id, 0]]),
+    if (!lib.lazy) cost.edges.forEach((es, i) => es.forEach((e) => adj[e.to].push([i, e[metric]])));
+    const end = lib.lazy ? new Float64Array(adj.length) : distances(adj, [[home.id, 0]]),
       bounds = {};
     if (enhanced)
       for (const k of ['h', 'w', 'square']) {
@@ -363,22 +489,31 @@
     let drive = cost.drives[0] ? Math.min(...cost.drives.map((x) => x[metric])) : 0;
     if (cost.strokes) {
       // Round down for a per-cell lower bound. Include the minimum risk.
-      const base = cost.drives.reduce((x, y) => (x.J < y.J ? x : y));
-      drive = Math.min(
-        ...cost.strokes.slice(1).map((stroke, i) => {
-          const price = metric === 'E' ? stroke.E : cost.driveScore(stroke, i + 1, base.R);
-          return Math.floor(price / (i + 1));
-        }),
-      );
+      const risk = lib.shapes.some((s) => !s.fragile) ? 0 : 1;
+      drive = Math.min(...cost.strokes[risk].slice(1).map((a) => Math.floor(a[metric] / a.D)));
     }
-    return { drive, end, bounds, pairs };
+    const centroid = Math.min(drive / lib.shapes[0].cells.length, cost.step[metric]);
+    if (lib.shifting) {
+      // A single transfer may also pay for shape progress. Take the max
+      // with the shape price below, never charge that action twice.
+      if (lib.lazy) drive = 0;
+      else
+        for (const row of cost.edges)
+          for (const a of row)
+            if (a.shift) {
+              const [x, y] = xy(a.shift);
+              drive = Math.min(drive, a[metric] / (Math.abs(x) + Math.abs(y)));
+            }
+    }
+    return { drive, end, bounds, pairs, centroid };
   }
   // Shape prices do not depend on occupancy. Keep the last few parameter
   // sets, including actuator state, so revisiting a setting is inexpensive.
   const priceCache = new WeakMap();
   function prepare(lib, opt, lock) {
-    const coupled = !lib.general && opt.policy === 'coupled',
-      enhanced = coupled || (!lib.general && opt.policy === 'joint');
+    const regular = !lib.shifting && !lib.general && !lib.lazy,
+      coupled = regular && opt.policy === 'coupled',
+      enhanced = coupled || (regular && opt.policy === 'joint');
     let cache = priceCache.get(lib);
     if (!cache) priceCache.set(lib, (cache = new Map()));
     const tag = JSON.stringify([
@@ -391,6 +526,7 @@
       coupled,
       opt.physics,
       opt.cruise,
+      opt.traces,
     ]);
     if (cache.has(tag)) return cache.get(tag);
     const cost = costs(lib, opt, lock);
@@ -440,7 +576,53 @@
     }
     return d;
   }
-  function coupledBounds(map, c, pre, lib, opt) {
+  // Repair a reverse distance field after observations delete clear cells.
+  // Invalidate descendants of the deleted shortest-path DAG, then propagate
+  // from its unaffected boundary. Masks that gain cells need a fresh flood.
+  function repair(W, H, goal, clear, t, cache, key) {
+    if (!cache) return flood(W, H, goal, clear, t);
+    const previous = cache.get(key);
+    const mask = Uint8Array.from(clear, (v) => +(v >= t));
+    if (!previous || mask.some((v, i) => v && !previous.mask[i])) {
+      const d = flood(W, H, goal, clear, t);
+      cache.set(key, { mask, d });
+      return d;
+    }
+    const { d } = previous,
+      affected = [],
+      far = 1000000,
+      heap = new Queue();
+    const adjacent = (p, fn) => {
+      if (p % W) fn(p - 1);
+      if (p % W < W - 1) fn(p + 1);
+      if (p >= W) fn(p - W);
+      if (p + W < d.length) fn(p + W);
+    };
+    function remove(p) {
+      if (d[p] === far) return;
+      affected.push({ p, old: d[p] });
+      d[p] = far;
+    }
+    for (let p = 0; p < mask.length; p++) if (!mask[p] && previous.mask[p]) remove(p);
+    previous.mask = mask;
+    for (const { p, old } of affected)
+      adjacent(p, (q) => {
+        if (d[q] === old + 1) remove(q);
+      });
+    function relax(p, f) {
+      if (mask[p] && f < d[p]) {
+        d[p] = f;
+        heap.push({ p, f });
+      }
+    }
+    for (const { p } of affected) if (mask[p]) adjacent(p, (q) => relax(p, d[q] + 1));
+    while (heap.v.length) {
+      const { p, f } = heap.pop();
+      if (f === d[p]) adjacent(p, (q) => relax(q, f + 1));
+    }
+    return d;
+  }
+  function coupledBounds(map, c, pre, lib, opt, cache) {
     const { W, H, goal } = map,
       N = W * H,
       home = lib.shapes[lib.home];
@@ -459,12 +641,12 @@
     }
     const walks = pre.J.pairs.map(({ h, w }) => {
       for (let p = 0; p < N; p++) mask[p] = Number(valid[p] && c.h[p] >= h && c.w[p] >= w);
-      return flood(W, H, goal, mask, 1);
+      return repair(W, H, goal, mask, 1, cache, 'pair' + h + '/' + w);
     });
     const squares = [null, walks[0]];
     for (let t = 2; t <= home.square; t++) {
       for (let p = 0; p < N; p++) mask[p] = Number(valid[p] && c.square[p] >= t);
-      squares.push(flood(W, H, goal, mask, 1));
+      squares.push(repair(W, H, goal, mask, 1, cache, 'square' + t));
     }
     const indices = lib.shapes.map((s) => {
       const a = [];
@@ -492,22 +674,34 @@
     }
     return { c, point: walks[0], bound };
   }
-  function relaxation(map, walls, pre, lib, opt) {
+  function relaxation(map, walls, pre, lib, opt, cache = null) {
     const { W, H, goal } = map,
       c = raster(map, walls),
       home = lib.shapes[lib.home];
-    if (!lib.general && opt.policy === 'coupled') return coupledBounds(map, c, pre, lib, opt);
-    const point = flood(W, H, goal, c.w, 1),
+    if (pre.J.pairs.length) return coupledBounds(map, c, pre, lib, opt, cache);
+    const point = repair(W, H, goal, c.w, 1, cache, 'point'),
       maps = {};
     const filters = Object.keys(pre.J.bounds);
     for (const k of filters) {
       maps[k] = [null, point];
-      for (let t = 2; t <= home[k]; t++) maps[k].push(flood(W, H, goal, c[k], t));
+      for (let t = 2; t <= home[k]; t++) maps[k].push(repair(W, H, goal, c[k], t, cache, k + t));
     }
     function bound(p, s, metric) {
       if (opt.policy === 'zero') return 0;
       const a = pre[metric];
       if (point[p] === 1000000) return Infinity;
+      if (lib.shifting) {
+        const d =
+          Math.abs((p % W) - (goal % W)) + Math.abs(Math.floor(p / W) - Math.floor(goal / W));
+        // One body drive changes the coordinate sum by n per cell,
+        // a perimeter step by one. This also works for lazy catalogs.
+        const [x, y] = lib.shapes[s].sum,
+          [u, v] = home.sum;
+        const travel =
+          Math.abs(opt.n * ((p % W) - (goal % W)) + x - u) +
+          Math.abs(opt.n * (Math.floor(p / W) - Math.floor(goal / W)) + y - v);
+        return Math.max(Math.floor(d * a.drive), a.end[s], Math.floor(travel * a.centroid));
+      }
       let h = point[p] * a.drive + a.end[s];
       for (const k of filters) {
         let best = Infinity;
@@ -603,13 +797,18 @@
         }
       }
     const target = owner[lib.home * N + goal];
-    return { owner, J: distances(scoreArcs, [[target, 0]]), E: distances(energyArcs, [[target, 0]]) };
+    return {
+      owner,
+      J: distances(scoreArcs, [[target, 0]]),
+      E: distances(energyArcs, [[target, 0]]),
+    };
   }
   function clearSweep(edge, p, W, H, walls) {
     const x = p % W,
       y = Math.floor(p / W);
     for (const [dx, dy] of edge.sweep)
-      if (x + dx < 0 || x + dx >= W || y + dy < 0 || y + dy >= H || walls[p + dx + dy * W]) return false;
+      if (x + dx < 0 || x + dx >= W || y + dy < 0 || y + dy >= H || walls[p + dx + dy * W])
+        return false;
     return true;
   }
   function fitsShape(shape, p, W, H, c) {
@@ -618,13 +817,32 @@
     const x = p % W;
     return shape.coords.every(([dx, dy]) => x + dx >= 0 && x + dx < W && c.w[p + dx + dy * W] > 0);
   }
-  function search(map, walls, lib, opt, pre, start, budget, progress = null) {
+  function courseRules(map, lib) {
+    if (!courses?.isCourse(map.kind)) return null;
+    return courses.rules(
+      map,
+      lib.shapes.map((s) => s.cells.map(xy)),
+    );
+  }
+  function search(
+    map,
+    walls,
+    lib,
+    opt,
+    pre,
+    start,
+    budget,
+    progress = null,
+    lock = null,
+    cache = null,
+  ) {
     const { W, H, goal } = map,
       N = W * H,
       { cost } = pre,
       { policy } = opt;
     if (
       !cost.drives[start.s] &&
+      (!lib.shifting || cost.model?.single.blocked || policy === 'fixed') &&
       (start.p !== goal || (start.s !== lib.home && cost.model?.single.blocked))
     )
       return {
@@ -636,16 +854,28 @@
         dominated: 0,
         regions: 0,
       };
-    const { point, c, bound } = relaxation(map, walls, pre, lib, opt);
+    const { point, c, bound } = relaxation(map, walls, pre, lib, opt, cache);
+    const rules = courseRules(map, lib);
     const valid =
-      fitsShape(lib.shapes[start.s], start.p, W, H, c) && fitsShape(lib.shapes[lib.home], goal, W, H, c);
-    const regionAt =
-      !lib.general && policy === 'coupled'
-        ? Math.max(1200, Math.ceil((N * lib.shapes.length) / 110))
-        : Infinity;
-    return labelSearch({
+      fitsShape(lib.shapes[start.s], start.p, W, H, c) &&
+      fitsShape(lib.shapes[lib.home], goal, W, H, c) &&
+      (!rules || (rules.valid(start.p, start.s) && rules.valid(goal, lib.home)));
+    const regionAt = pre.J.pairs.length
+      ? Math.max(1200, Math.ceil((N * lib.shapes.length) / 110))
+      : Infinity;
+    const K = lib.shapes.length,
+      track = lib.shifting && lock !== null;
+    const encode = (s, q) => {
+      if (!track) return s;
+      const index = lib.shapes[s].cells.indexOf(q);
+      if (index < 0) throw Error('Passive module lost during transfer');
+      return s + K * index;
+    };
+    const result = labelSearch({
       N,
-      start,
+      modes: K * (track ? opt.n : 1),
+      consistent: policy === 'zero' || policy === 'point',
+      start: { p: start.p, s: encode(start.s, lock) },
       progress,
       goal: { p: goal, s: lib.home },
       budget,
@@ -653,7 +883,8 @@
       limit: opt.limit,
       point,
       greedy: policy === 'greedy',
-      bound,
+      bound: (p, s, m) => bound(p, s % K, m),
+      goalMode: (s) => s % K === lib.home,
       regionAt,
       tighten() {
         const region = regions(map, lib, c, cost);
@@ -662,8 +893,10 @@
           price: (p, id, m) => point[p] * pre[m].drive + region[m][region.owner[id]],
         };
       },
-      expand(p, s, offer) {
-        const sh = lib.shapes[s];
+      expand(p, mode, offer) {
+        const s = mode % K,
+          sh = lib.shapes[s],
+          frozen = track ? sh.cells[Math.floor(mode / K)] : lock;
         let downhill = false;
         if (cost.drives[s])
           for (const d of [1, W, -1, -W]) {
@@ -671,23 +904,27 @@
               if (
                 (d === 1 && q % W === W - 1) ||
                 (d === -1 && q % W === 0) ||
-                !fitsShape(sh, q + d, W, H, c)
+                !fitsShape(sh, q + d, W, H, c) ||
+                (rules && (!rules.valid(q + d, s) || !rules.drive(q, q + d, s)))
               )
                 break;
               q += d;
               if (point[q] < point[p]) downhill = true;
-              if (length === 1) offer(q, s, cost.drives[s]);
-              else {
-                const action = { D: length, R: length * sh.fragile, ...cost.strokes[length] };
-                offer(q, s, { ...action, J: score(action, opt.weights) });
-              }
+              offer(q, mode, length === 1 ? cost.drives[s] : cost.strokes[sh.fragile][length]);
               if (!cost.strokes) break;
             }
           }
         if (policy === 'fixed' || (policy === 'reactive' && downhill)) return;
-        for (const a of cost.edges[s]) if (clearSweep(a, p, W, H, walls)) offer(p, a.to, a);
+        for (const a of cost.edges[s]) {
+          if (a.fromCell === frozen || !clearSweep(a, p, W, H, walls)) continue;
+          const q = at(p, a.shift, W);
+          if (rules && (!rules.valid(q, a.to) || !rules.transfer(p, s, q, a.to, a.sweep))) continue;
+          offer(q, encode(a.to, track ? frozen - a.shift : null), a);
+        }
       },
     });
+    if (track) for (const step of result.plan) step.s %= K;
+    return result;
   }
   // Shared resource-constrained search. Robot adapters own geometry, action
   // legality, costs and lower bounds. A zero bound is the portable fallback.
@@ -698,7 +935,10 @@
     goal,
     budget,
     expand,
-    bound = (position, shape, metric) => 0,
+    bound = (_position, _shape, _metric) => 0,
+    modes = 0,
+    consistent = false,
+    goalMode = (s) => s === goal.s,
     valid = true,
     limit = Infinity,
     progress = null,
@@ -714,6 +954,7 @@
         p >= N ||
         !Number.isInteger(s) ||
         s < 0 ||
+        (modes && s >= modes) ||
         !Number.isSafeInteger(s * N + p)
       )
         throw Error('Invalid state key');
@@ -731,7 +972,16 @@
             ? a.aux < b.aux
             : a.seq < b.seq,
     );
-    const labels = new Map();
+    const size = modes * N;
+    const dense = size > 0 && size <= 2000000 ? new Array(size) : null;
+    const sparse = dense ? null : new Map();
+    // Only adapters certifying consistency may discard closed labels.
+    // Arbitrary bounds, changed priorities and greedy order retain the
+    // full frontier so a lower-cost reopening is never suppressed.
+    const closed =
+      dense && consistent && !greedy && regionAt === Infinity
+        ? new Float64Array(size).fill(Infinity)
+        : null;
     let expanded = 0,
       seq = 0,
       pruned = 0,
@@ -745,15 +995,19 @@
       checkState(p, s);
       const g = prev ? prev.g + act.J : 0,
         e = prev ? prev.e + act.E : 0;
-      if (!Number.isSafeInteger(g) || !Number.isSafeInteger(e) || (prev && (act.J < 0 || act.E < 0)))
+      if (
+        !Number.isSafeInteger(g) ||
+        !Number.isSafeInteger(e) ||
+        (prev && (act.J < 0 || act.E < 0))
+      )
         throw Error('Expected nonnegative safe integer costs');
       if (e > budget) {
         pruned++;
         return;
       }
       const id = s * N + p,
-        old = labels.get(id);
-      if (old && old.some((b) => b.g <= g && b.e <= e)) {
+        old = dense ? dense[id] : sparse.get(id);
+      if ((closed && closed[id] <= e) || (old && old.some((b) => b.g <= g && b.e <= e))) {
         dominated++;
         return;
       }
@@ -775,17 +1029,20 @@
         aux: greedy ? g : h,
         seq: seq++,
       };
-      const keep = old
-        ? old.filter((b) => {
-            if (g <= b.g && e <= b.e) {
-              b.dead = true;
-              return false;
-            }
-            return true;
-          })
-        : [];
+      const keep = old || [];
+      for (let i = keep.length - 1; i >= 0; i--) {
+        const b = keep[i];
+        if (g <= b.g && e <= b.e) {
+          b.dead = true;
+          keep[i] = keep[keep.length - 1];
+          keep.pop();
+        }
+      }
       keep.push(next);
-      labels.set(id, keep);
+      if (!old) {
+        if (dense) dense[id] = keep;
+        else sparse.set(id, keep);
+      }
       q.push(next);
     }
     if (valid) push(start.p, start.s, null, null);
@@ -821,7 +1078,19 @@
       const cur = q.pop();
       if (cur.dead) continue;
       const { p, s } = cur;
-      if (p === goal.p && s === goal.s) {
+      if (closed) {
+        const id = s * N + p;
+        if (closed[id] <= cur.e) {
+          dominated++;
+          continue;
+        }
+        closed[id] = cur.e;
+        const row = dense[id],
+          index = row.indexOf(cur);
+        row[index] = row[row.length - 1];
+        row.pop();
+      }
+      if (p === goal.p && goalMode(s)) {
         const plan = [];
         for (let a = cur; a.prev; a = a.prev) plan.push({ p: a.p, s: a.s, act: a.act });
         return report('solved', plan.reverse());
@@ -842,6 +1111,7 @@
   }
   const cases = {
     fork: 'Three routes',
+    ...courses?.names,
     tunnel: 'Needle passage',
     maze: 'Offset gates',
     elbow: 'Right-angle maze',
@@ -860,13 +1130,16 @@
   function presetStart(map, n, initial) {
     if (initial !== 'line') return map.start;
     const { W, H, start, walls } = map;
+    const rules = courses?.isCourse(map.kind)
+      ? courses.rules(map, [Array.from({ length: n }, (_, x) => [x, 0])])
+      : null;
     let best = start,
       distance = Infinity;
     for (let y = 0; y < H; y++)
       for (let x = 0; x <= W - n; x++) {
         const p = x + y * W,
           d = Math.abs(x - (start % W)) + Math.abs(y - Math.floor(start / W));
-        if (d < distance && !walls.slice(p, p + n).some(Boolean)) {
+        if (d < distance && !walls.slice(p, p + n).some(Boolean) && (!rules || rules.valid(p, 0))) {
           best = p;
           distance = d;
         }
@@ -874,6 +1147,11 @@
     return best;
   }
   function scenario(kind = 'fork', seed = 0, n = 12, initial = 'compact') {
+    if (courses?.isCourse(kind)) {
+      const map = courses.generate(kind, seed);
+      map.start = presetStart(map, n, initial);
+      return map;
+    }
     const W = 48,
       H = 27,
       walls = new Uint8Array(W * H),
@@ -883,7 +1161,8 @@
     const idx = (x, y) => y * W + x;
     function box(x, y, w, h, v = 1) {
       for (let j = y; j < y + h; j++)
-        for (let i = x; i < x + w; i++) if (i >= 0 && i < W && j >= 0 && j < H) walls[idx(i, j)] = v;
+        for (let i = x; i < x + w; i++)
+          if (i >= 0 && i < W && j >= 0 && j < H) walls[idx(i, j)] = v;
     }
     function wall(x, w, gaps) {
       box(x, 0, w, H);
@@ -984,7 +1263,7 @@
     return cells;
   }
   // Traverse center-to-center rays. Exact vertex crossings enter the
-  // diagonal cell directly, preserving one-cell corner observability.
+  // diagonal cell only if at least one side of the vertex is open.
   function lineOfSight(x, y, u, v, W, walls) {
     const dx = Math.abs(u - x),
       dy = Math.abs(v - y),
@@ -994,6 +1273,7 @@
       j = 0;
     while (i < dx || j < dy) {
       const delta = (2 * i + 1) * dy - (2 * j + 1) * dx;
+      if (!delta && walls[x + sx + W * y] && walls[x + W * (y + sy)]) return false;
       if (delta <= 0) {
         x += sx;
         i++;
@@ -1036,9 +1316,14 @@
     return { found, added };
   }
   function validate(map, o) {
-    if (!Number.isInteger(o.n) || o.n < 4 || o.n > 16) throw Error('Select 4 to 16 modules.');
+    if (!Number.isInteger(o.n) || o.n < 4 || o.n > 24) throw Error('Select 4 to 24 modules.');
     if (o.physics !== null && o.physics !== undefined) dynamics.parameters(o.profile, o.physics);
     const { W, H, start, goal, walls } = map;
+    if (
+      courses?.isCourse(map.kind) &&
+      (W !== 48 || H !== 27 || map.key || !Number.isSafeInteger(map.seed))
+    )
+      throw Error('Invalid Morph Lab course.');
     if (map.seed !== undefined && (!Number.isSafeInteger(map.seed) || map.seed < 0))
       throw Error('Expected a nonnegative integer seed.');
     if (
@@ -1058,12 +1343,22 @@
       !['coupled', 'joint', 'point', 'zero', 'fixed', 'reactive', 'greedy'].includes(o.policy) ||
       !['compact', 'slim', 'line', 'upright'].includes(o.initial) ||
       !['full', 'horizontal', 'short', 'poly'].includes(o.library) ||
+      !['actions', 'seconds', 'distance'].includes(o.clock ?? 'actions') ||
+      !['auto', 'fixed', 'shift'].includes(o.anchors ?? 'auto') ||
+      !['first', 'all'].includes(o.traces ?? 'all') ||
       !['ray', 'square'].includes(o.sensing ?? 'ray') ||
       typeof (o.cruise ?? false) !== 'boolean' ||
       (o.cruise && !o.physics) ||
-      ![o.vision, o.failure, o.shutter, o.limit].every(
-        (v) => Number.isInteger(v) && v >= 0 && v <= 1000000,
+      ![o.failure, o.shutter].every(
+        (v) =>
+          Number.isFinite(v) &&
+          v >= 0 &&
+          v <= 1000000 &&
+          (o.clock === 'seconds'
+            ? Math.abs(v * 100 - Math.round(v * 100)) < 1e-6
+            : Number.isInteger(v)),
       ) ||
+      ![o.vision, o.limit].every((v) => Number.isInteger(v) && v >= 0 && v <= 1000000) ||
       !Number.isFinite(o.battery) ||
       o.battery < 0 ||
       o.battery > 10000 ||
@@ -1075,7 +1370,8 @@
       throw Error('Invalid robot, policy, constraints or weights.');
     if (
       map.door &&
-      (!Array.isArray(map.door) || map.door.some((v) => !Number.isInteger(v) || v < 0 || v >= W * H))
+      (!Array.isArray(map.door) ||
+        map.door.some((v) => !Number.isInteger(v) || v < 0 || v >= W * H))
     )
       throw Error('Invalid gate cells.');
   }
@@ -1086,10 +1382,17 @@
       o = { ...defaults, ...options };
     validate(map, o);
     const { W, H } = map,
-      lib = catalog(o.n, o.library),
+      lib = catalog(
+        o.n,
+        o.library,
+        o.anchors === 'shift' || (o.library === 'poly' && o.anchors === 'auto'),
+      ),
       walls = Uint8Array.from(map.walls),
       seen = new Uint8Array(W * H),
       known = new Uint8Array(W * H);
+    const fields = o.vision ? new Map() : null;
+    let activeLib = lib,
+      gateTried = false;
     let st = { p: map.start, s: lib[o.initial === 'compact' ? 'home' : o.initial] },
       plan = [],
       lock = null,
@@ -1108,6 +1411,8 @@
         st.p = presetStart(map, o.n, o.initial);
     }
     if (!startFits()) throw Error('Start body overlaps a wall or grid edge.');
+    const rules = courseRules(map, lib);
+    if (rules && !rules.valid(st.p, st.s)) throw Error('Start body violates a course sensor.');
     const m = {
       D: 0,
       E: 0,
@@ -1149,7 +1454,10 @@
       const events = [];
       if (tick === 0 && st.p !== map.start)
         events.push('Line start moved to the nearest clear row segment.');
-      if (o.failure && tick === o.failure) {
+      const now = o.clock === 'distance' ? m.D : o.clock === 'seconds' ? m.T : tick;
+      const due = (v) => (o.clock === 'seconds' ? Math.round(100 * v) : v);
+      if (o.failure && !m.failed && now >= due(o.failure)) {
+        if (o.anchors === 'auto') activeLib = catalog(o.n, o.library, true);
         const cells = lib.shapes[st.s].cells;
         lock = cells.at(-1);
         m.failed = true;
@@ -1157,17 +1465,24 @@
         plan = [];
         events.push('Motor offline. Module rides passively.');
       }
-      if (o.shutter && tick === o.shutter && map.door?.length) {
+      const closing = o.shutter && !gateTried && now >= due(o.shutter) && map.door?.length;
+      if (closing) {
+        gateTried = true;
         const body = new Set(occupied(st, lib, W));
         if (!map.door.some((p) => body.has(p))) {
-          for (const p of map.door) walls[p] = 1;
+          for (const p of map.door) {
+            walls[p] = 1;
+            // A previously observed opening is no longer evidence that a
+            // cruise prefix may cross a dynamically changing cell.
+            if (o.vision && o.cruise) seen[p] = 0;
+          }
           m.gate = true;
           events.push('Gate closed.');
         } else events.push('Gate held open by occupancy interlock.');
       }
       // With full visibility new information can arrive only on a gate event.
       const { found, added } =
-        o.vision || !tick || tick === o.shutter
+        o.vision || !tick || closing
           ? observe(st, lib, map, o.vision, seen, known, walls, o.sensing)
           : { found: [], added: [] };
       if (found.length && plan.length) {
@@ -1206,16 +1521,18 @@
       if (tick === 1500) return done('episode limit');
       if (!plan.length) {
         const t = performance.now();
-        pre ??= prepare(lib, o, lock);
+        pre ??= prepare(activeLib, o, lock);
         const result = search(
           map,
           known,
-          lib,
+          activeLib,
           o,
           pre,
           st,
           Math.round(o.battery * 100) - m.E,
           progress ? (count) => progress(m.expanded + count) : null,
+          lock,
+          fields,
         );
         ms += performance.now() - t;
         for (const k of ['expanded', 'created', 'pruned', 'dominated']) m[k] += result[k];
@@ -1235,23 +1552,61 @@
           return done(result.reason);
         }
       }
-      // A long optimistic drive cannot cross unseen cells. Stop after the
-      // first observable step and sense again before continuing.
-      if (o.vision && plan[0].act.D > 1 && sweep(st, plan[0], lib, W).some((p) => !seen[p])) {
-        const delta = (plan[0].p - st.p) / plan[0].act.D;
-        plan = [{ s: st.s, p: st.p + delta, act: pre.cost.drives[st.s] }];
-        events.push('Shortened drive at visibility boundary.');
+      // Cruise only over verified footprints. Reprice the longest usable
+      // prefix as its own stop-to-stop stroke, including acceleration.
+      const head = plan[0],
+        length = head.act.D;
+      if (length > 1) {
+        const delta = (head.p - st.p) / length,
+          body = occupied(st, lib, W);
+        const strokes = pre.cost.strokes[lib.shapes[st.s].fragile];
+        const deadline = Math.min(
+          o.failure && !m.failed ? due(o.failure) : Infinity,
+          o.shutter && !gateTried && map.door?.length ? due(o.shutter) : Infinity,
+        );
+        let k = 0;
+        while (k < length) {
+          if (o.vision && body.some((q) => !seen[q + (k + 1) * delta])) break;
+          k++;
+          if (
+            (o.clock === 'distance' && now + k >= deadline) ||
+            (o.clock === 'seconds' && now + strokes[k].T >= deadline)
+          )
+            break;
+        }
+        if (!k) return done('no visible drive step');
+        if (k < length) {
+          plan = [{ s: st.s, p: st.p + k * delta, act: strokes[k] }];
+          events.push('Shortened drive at sensor or event boundary.');
+        }
       }
       const next = plan.shift(),
         a = next.act;
-      if (sweep(st, next, lib, W).some((v) => walls[v]) || m.E + a.E > Math.round(o.battery * 100))
+      if (m.E + a.E > Math.round(o.battery * 100)) return done('no plan within budget or policy');
+      if (sweep(st, next, lib, W).some((v) => walls[v]))
         throw Error('Execution guard failed at action ' + tick);
+      if (rules) {
+        const steps = a.D || 1,
+          delta = (next.p - st.p) / steps;
+        for (let j = 1; j <= steps; j++) {
+          const q = st.p + delta * j;
+          if (
+            !rules.valid(q, next.s) ||
+            !(a.D
+              ? rules.drive(q - delta, q, st.s)
+              : rules.transfer(st.p, st.s, q, next.s, a.sweep))
+          )
+            throw Error('Course interlock failed at action ' + tick);
+        }
+      }
       if (!a.D) {
         m.transfers++;
         m.reshapeTime += a.T;
         for (const k of ['turns', 'steps', 'attach', 'detach']) m[k] += a[k];
         const body = lib.shapes[st.s].cells.filter((v) => v !== a.fromCell);
-        if (!connected(body) || a.fromCell === lock) throw Error('Backbone or motor invariant failed');
+        if (!connected(body) || a.fromCell === lock)
+          throw Error('Backbone or motor invariant failed');
+        if (lock !== null) lock -= a.shift;
         log.push({ tick, from: lib.shapes[st.s].rows, to: lib.shapes[next.s].rows });
       }
       for (const k of ['D', 'E', 'T', 'R', 'J']) m[k] += a[k];
@@ -1261,6 +1616,10 @@
   }
   const api = {
     lineOfSight,
+    observe,
+    sweep,
+    fitsShape,
+    Queue,
     presetStart,
     S,
     dirs,
@@ -1274,6 +1633,7 @@
     profiles,
     scenario,
     cases,
+    courses,
     rng,
     dynamics,
     occupied,

@@ -22,11 +22,21 @@ if (process.argv.includes('--browser')) {
     'grounded_browser',
     'spines_browser',
     'regression_browser',
+    'courses_browser',
   ]) {
     run(python, '-u', 'tests/' + script + '.py');
   }
 } else {
-  for (const test of ['check', 'advanced', 'families', 'spines', 'regressions', 'hashes'])
+  for (const test of [
+    'check',
+    'advanced',
+    'families',
+    'spines',
+    'regressions',
+    'upgrades',
+    'challenges',
+    'hashes',
+  ])
     node('tests/' + test + '.js');
   node('tests/validate-models.js');
   node('run.js');

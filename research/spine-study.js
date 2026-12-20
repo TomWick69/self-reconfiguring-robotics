@@ -20,7 +20,7 @@ for(const [kind,n] of Object.entries(counts)){
     assert(!seen.has(layout),kind+seed);seen.add(layout);checks.maps++;
     for(const key of keys){
       const map=F.world(key,kind,seed);assert.equal(sha(map.walls),layout);
-      const t=F.compile(map);assert(t.valid);
+      const t=F.compile(map);t.archive=true;assert(t.valid);
       const locked=variant(t,()=>[]),opt=A.oracle(t,cap),rigid=A.oracle(locked,cap);
       const jam=variant(t,a=>a.act.pod===4?[a]:[]);
       const pricey=variant(t,a=>[{...a,act:{...a.act,E:2*a.act.E,J:a.act.J+a.act.E}}]);
@@ -43,7 +43,7 @@ for(const [kind,n] of Object.entries(counts)){
 }
 const csv='kind,seed,layout,key,budget,J,locked,E,T,drives,changes,lifts,expanded,fixedExpanded,jammed,doubleEnergy\n'+data.join('\n')+'\n';
 const manifest={keys,counts,cap,checks,rows:data.length,node:process.version,sha256:{'spine-study.csv':sha(csv)}};
-for(const name of ['src/dynamics.js','src/engine.js','src/families.js','src/spines.js','tests/family-audit.js','research/spine-study.js'])
+for(const name of ['src/dynamics.js','src/engine.js','src/challenges.js','src/families.js','src/spines.js','tests/family-audit.js','research/spine-study.js'])
   manifest.sha256[name]=sha(fs.readFileSync(path.resolve(__dirname,'..',name)));
 fs.writeFileSync(path.join(out,'spine-study.csv'),csv);
 fs.writeFileSync(path.join(out,'spine-study.json'),JSON.stringify(manifest,null,2)+'\n');

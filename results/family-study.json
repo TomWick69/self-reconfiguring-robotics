@@ -77,12 +77,13 @@
     }
   },
   "sha256": {
-    "src/dynamics.js": "9219898fdea1420d638674665c698cd2fcb491c918eff5fcbb5930d655753dda",
-    "src/engine.js": "7a48c40207affef2507e992eea352c188a4a38cd5539f268c14839a3c7b158e8",
-    "src/families.js": "a25cb046bb61b3cc2c63ee3b16884229ddf65499bbf274532610ef93004a9856",
+    "src/dynamics.js": "376930a9b89b5cf772b6833149b00cd41040128f0b28b46ebecfe2bbffaa587e",
+    "src/engine.js": "6f136dcba491e0ee1ffb20ca14c48413280f4e97496ee5e0bf6121e86f62fbc7",
+    "src/challenges.js": "6a71e951c830bd5cf87f98486ca633effe0bd194c5eb438240dd3ef0e82d6e16",
+    "src/families.js": "68e38086e5e718014ecb0fa6301812f25d1e67f37205872f5a4b10f1e8b9140a",
     "src/spines.js": "43c3876bdea83b892fa97bd8172f73a7b1ca73ecb12fd79da04ac31cf8db6ae4",
     "tests/family-audit.js": "bea2670161bd3869f2e5e0d8c43b11c42f6d287c087ae84eb0164ab54416b8e9",
-    "research/family-study.js": "2b0638d101005a145ded51caebc6d646336954db201d87ef1916897a3cdad631",
+    "research/family-study.js": "5a4f4511d27d0716ac12f1fbf4f87185c0ba024cfcbbd9da02dcf5ac801a4d28",
     "family-study.csv": "c555f1de5f9d465113733f0d9932609aba2ada856f11d462e72c9f6c7cb837fc"
   }
 }

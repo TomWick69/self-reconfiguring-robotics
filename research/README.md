@@ -1,0 +1,49 @@
+# Follow-up experiments
+
+Run commands from the project root. The browser pages expose event clocks, alternative perimeter routes, anchor shifting, larger libraries, spine yaw and the skid screen. The scripts below are separate numerical experiments. They produce no hardware commands.
+
+## Paired comparisons
+
+Run `npm run factorial` to regenerate the three tables. Set `MORPH_RESULTS` to a separate directory to preserve the existing copies. The five archived tables are checked independently by `npm run replicate`.
+
+| Table | Controlled comparison | Observed result |
+| --- | --- | --- |
+| [Profiles](../results/profiles.csv) | All 3 profiles on each of the original 288 field and size combinations, first trace, fixed anchor, 200 EU | Rover and cargo each solved 279 cases. Magnetic train solved 277. |
+| [Density](../results/density.csv) | 3 floor densities × 3 roof densities × 60 seeds × 4 designs at budget 40 | At floor probability 0.275, the three increasing roof probabilities yielded 220, 217 and 217 successes out of 240. |
+| [Yaw](../results/yaw.csv) | 4 designs × 164 fields × 2 drive systems at budget 40 | Cradle, Compass, Saddle and Switchback solved 140, 141, 144 and 148 fields without yaw. Forward/reverse steering with yaw solved 122, 122, 119 and 122. |
+
+The density experiment thresholds a separate random value for each layer at each cell. A floor wall fills both layers. The roof probability applies to the remaining space. Thresholds reuse the same underlying random values for each seed. Compare designs and density contrasts within a seed. The yaw experiment also restricts translation to the current heading, reserves the full outer disk at each occupied height and requires the home heading at the goal. Its counts describe that entire steering model.
+
+## Scheduling, power and separate batteries
+
+Run `node research/concurrency.js` to compare the serial, paired and moving-base policies on the narrow slot. The adapter enumerates disjoint guide witnesses up to a chosen width. Current spines have two pods. A separate subset scheduler, `batches`, accepts up to twelve independent rail shuttles with unit-step guide paths. It checks parked pods and sweep conflicts before each batch. Four independent example shuttles finish in 8, 4 or 2 time units as the power cap rises from 1 to 2 to 4. A simultaneous move must end at an enumerated socket combination. The complete set of local swept voxels must be clear at both anchor endpoints, conservatively covering a straight unit translation.
+
+Each guide leg uses a cubic rest-to-rest progress law, 3u² − 2u³. The base can move throughout the stroke. The duration is the maximum component time. The load check bounds the sign combinations of guide and base accelerations at both ends of every leg. The illustrative rate uses a 0.10 m pitch and 0.4 s per time unit. A power cap limits the sum of triangular pulse peaks 2E/T in tariff units per unit time. This upper bound can exclude schedules whose loads peak at different times.
+
+The search tracks score, pooled energy, ordered module energies and the number of docking attempts that must succeed. A label can prune another only when it is no worse in every dimension at the same state. Drive costs split equally. Moving pods pay their individual transfer costs. Independent failures with constant probability use a negative-binomial retry quantile. Retry energy is a pooled reserve, with no modeled retry delay, change of pose or wear. The guarantee is conditional on those assumptions.
+
+On Compass at budget 40, cap 8 and cell allowance 20, parallel guides reduce time from 40 to 30 while spending 40 energy units. A cell allowance of 8 makes that mission infeasible in this graph. At a 20% failure probability and 95% required success probability the chosen plan spends 34 and reserves 5. These are synthetic tariffs.
+
+## Online planning and larger graphs
+
+- `node research/exploration.js` compares optimistic execution, a witnessed return-to-start reserve and reversible information probes. The probe score counts potentially new cells on the known map per round-trip energy. It can move sideways or shift one module. The reserve releases only after the remaining sweeps are verified. On clutter 106 at range 5, the optimistic controller succeeds while both reserve policies retreat. The reserve protects return at the cost of missed goals. Only static, compact-start study missions with partial sensing are supported.
+- `node research/incremental.js` repairs a reverse graph of exact energy layers after a wall discovery. Each label stores a distance and one-step estimate. A sweep index invalidates dependent labels. Six changing-start queries are checked against fresh uniform-cost searches. This exact-layer experiment targets small fields and monotone wall discoveries. The browser instead repairs the reverse grid bounds and reruns the constrained search on the current snapshot.
+- `node research/scaling.js` checks the normal search, a BOA-style minimum-energy closed set, a depth-first pulse search and bidirectional label search on 16, 20 and 24 partition modules and 6, 7 and 8 connected modules. A wall blocks the direct compact crossing. The comparison times exclude construction of the reference graph, which materializes all reachable arcs. The normal solver checks geometry during search. Timings are local diagnostics. These small instances establish agreement on the reported scores only.
+- The same script evaluates 64 subsets of the six undirected Switchback socket links on 12 structured fields and six clutter fields. The inner solver optimizes at budget 40. The outer filter retains nondominated combinations of link count and total score with a 1,000-point charge per failed mission. The resulting frontier depends on this charge and the chosen fields. Each successive group of three mask bits enables side–out, side–high and out–high for the left and then the right arm.
+
+## Contact tracking with MuJoCo
+
+Use a solved, level, fault-free floor-dynamics export with its episode. Python 3.12 with MuJoCo 4.2.0 and NumPy was used here. These packages are optional. The examples use an isolated environment and PowerShell.
+
+```powershell
+uv venv --python 3.12 tmp/contacts-env
+uv pip install --python tmp/contacts-env/Scripts/python.exe mujoco==4.2.0 numpy
+node run.js --cruise --episode | Set-Content -Encoding utf8 tmp/mission.json
+tmp/contacts-env/Scripts/python.exe research/contact_check.py tmp/mission.json
+```
+
+The sampler first audits the frame JSON. It reconstructs module identity, contact delays, transfer turns and asymmetric drive ramps at 5 ms intervals. MuJoCo integrates free boxes at 1 ms with floor and wall contacts. Tracking uses an assumed servo stiffness and deadband. Drive force is capped by grip, the exported motor limit and torque divided by wheel radius. Vary `--backlash` (m), `--stiffness` (N/m), `--torque` (N m) and `--radius` (m). Inspect lag, tilt, saturation, contact overlap and wall contacts. The clearance flag uses the assumed four-percent half-gap.
+
+With the default assumptions, the 12-module CLI cruise took 15.44 simulated seconds, reached 2.97 mm peak lag and recorded zero wall contacts. For a transfer test, replace the first command that runs Node with `node run.js examples/floor-dynamics.json --episode | Set-Content -Encoding utf8 tmp/mission.json`. This 16-transfer episode took 102.62 simulated seconds and reached 3.44 mm peak lag with zero wall contacts. The controller hit its force limit in 118,720 of 1,231,440 module steps. The results depend on the assumed stiffness, friction, geometry and controller.
+
+This is a sensitivity test. Independent driven boxes approximate wheeled modules. The harness has no explicit connector joints, measured wheel dynamics or calibrated arm compliance. Tracking success cannot establish a physical robot's feasibility or safety.

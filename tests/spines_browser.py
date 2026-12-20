@@ -13,7 +13,7 @@ with sync_playwright() as pw:
     p=browser.new_page(reduced_motion='reduce',viewport={'width':1440,'height':900})
     p.set_default_timeout(12000)
     def planned():
-        p.wait_for_function("!planner.busy && (document.body.classList.contains('atlas') ? !!r : !!run)")
+        p.wait_for_function("typeof planner !== 'undefined' && !planner.busy && (document.body.classList.contains('atlas') ? !!r : !!run)")
     errors=[]
     p.on('pageerror',lambda e:errors.append(str(e)))
     p.on('request',lambda req:errors.append(req.url) if req.url.startswith('http') else None)
@@ -135,17 +135,17 @@ with sync_playwright() as pw:
       return true
     }""")
     p.set_viewport_size({'width':1366,'height':850})
-    p.goto((root/'Morph Lab.html').as_uri());p.wait_for_function('!!run')
+    p.goto((root/'Morph Lab.html').as_uri());p.wait_for_function("typeof run !== 'undefined' && !!run")
     photo();p.click('#studio')
     assert p.locator('#posePick option').count()==78
     p.select_option('#posePick','1');assert 'outgoing' in p.inner_text('#plateInfo')
     p.click('#close');p.check('#ids');settle()
-    p.select_option('#scenario','blank');p.wait_for_function('!!run')
+    p.select_option('#scenario','blank');p.wait_for_function("typeof run !== 'undefined' && !!run")
     p.click('[data-mode=wall]');edit(12,8,0)
     assert p.evaluate('map.walls[12+map.W*8]===1')
-    p.click('#undo');p.wait_for_function('!!run')
+    p.click('#undo');p.wait_for_function("typeof run !== 'undefined' && !!run")
     assert p.evaluate('map.walls[12+map.W*8]===0')
-    p.click('#redo');p.wait_for_function('!!run')
+    p.click('#redo');p.wait_for_function("typeof run !== 'undefined' && !!run")
     assert p.evaluate('map.walls[12+map.W*8]===1')
     assert not errors,errors
     print('New designs, intermediate sweeps, support, comparison, battery, edits, PNG and mission round-trip passed.')

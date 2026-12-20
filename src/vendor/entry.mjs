@@ -1,3 +1,32 @@
-export {Scene, PerspectiveCamera, PCFSoftShadowMap, MeshStandardMaterial, PMREMGenerator, BackSide, ColorManagement, OrthographicCamera, WebGLRenderer, HemisphereLight, DirectionalLight, Color, Vector2, Vector3, Box3, Matrix4, Plane, Raycaster, Object3D, Mesh, InstancedMesh, Group, PlaneGeometry, BoxGeometry, CylinderGeometry, TorusGeometry, SphereGeometry, BufferGeometry, Line, LineBasicMaterial, MeshBasicMaterial, MeshPhongMaterial, CanvasTexture, SRGBColorSpace, DoubleSide, NearestFilter, LinearFilter, Quaternion, RingGeometry, Shape, ExtrudeGeometry} from "three";
-export { RoundedBoxGeometry } from "three/addons/geometries/RoundedBoxGeometry.js";
-export { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
+export {
+  Scene,
+  PerspectiveCamera,
+  PCFSoftShadowMap,
+  MeshStandardMaterial,
+  PMREMGenerator,
+  OrthographicCamera,
+  WebGLRenderer,
+  WebGLRenderTarget,
+  HemisphereLight,
+  DirectionalLight,
+  Color,
+  Vector2,
+  Vector3,
+  Box3,
+  Matrix4,
+  Plane,
+  Raycaster,
+  Object3D,
+  Mesh,
+  InstancedMesh,
+  Group,
+  PlaneGeometry,
+  BoxGeometry,
+  CylinderGeometry,
+  MeshBasicMaterial,
+  MeshPhongMaterial,
+  CanvasTexture,
+  SRGBColorSpace,
+} from 'three';
+export { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
+export { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';

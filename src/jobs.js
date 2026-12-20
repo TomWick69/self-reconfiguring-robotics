@@ -1,8 +1,6 @@
-import { compute } from './planning.js';
-
 // Keep the worker warm between requests. Terminating a busy worker also
 // interrupts compilation and any synchronous search inside its current job.
-export function solver() {
+export function solver(compute) {
   let worker,
     url,
     blocked = false,
@@ -11,6 +9,10 @@ export function solver() {
   function dispose() {
     worker?.terminate();
     worker = null;
+  }
+  function release() {
+    cancel();
+    dispose();
     if (url) URL.revokeObjectURL(url);
     url = null;
   }
@@ -19,6 +21,9 @@ export function solver() {
     if (active) dispose();
     active = false;
   }
+  window.addEventListener('pagehide', (e) => {
+    if (!e.persisted) release();
+  });
   function start(job, complete, failed, progress) {
     cancel();
     const ticket = generation;
@@ -50,7 +55,13 @@ export function solver() {
     if (blocked) return fallback();
     try {
       url ??= URL.createObjectURL(
-        new Blob([document.getElementById('workerSource').textContent], { type: 'text/javascript' }),
+        new Blob(
+          [
+            document.getElementById('workerSource').textContent,
+            document.getElementById('workerHandler').textContent,
+          ],
+          { type: 'text/javascript' },
+        ),
       );
       worker ??= new Worker(url);
       worker.onmessage = (event) => receive(event.data);

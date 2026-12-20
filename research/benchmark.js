@@ -14,7 +14,7 @@ function trial(group,kind,n,seed,extra={},methods=strategies){
   const map=L.scenario(kind,seed,n),order=seed%methods.length;
   let reference=null;
   for(const policy of methods.slice(order).concat(methods.slice(0,order))){
-    const run=L.simulate(map,{sensing:"square",n,policy,...extra}),m=run.metrics,o=run.options;
+    const run=L.simulate(map,{anchors:"fixed",traces:"first",sensing:"square",n,policy,...extra}),m=run.metrics,o=run.options;
     const check=audit(map,run);
     if(group==='static'&&['joint','point'].includes(policy)){
       assert(!run.reason.includes('limit'));

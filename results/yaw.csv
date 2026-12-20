@@ -1,0 +1,1313 @@
+layout,seed,design,yaw,status,J,E,T,turns
+open,0,cradle,0,solved,60,36,12,0
+open,0,cradle,1,solved,60,36,12,0
+open,0,compass,0,solved,60,36,12,0
+open,0,compass,1,solved,60,36,12,0
+open,0,saddle,0,solved,60,36,12,0
+open,0,saddle,1,solved,60,36,12,0
+open,0,switchback,0,solved,60,36,12,0
+open,0,switchback,1,solved,60,36,12,0
+sealed,0,cradle,0,no feasible route,,,,0
+sealed,0,cradle,1,no feasible route,,,,0
+sealed,0,compass,0,no feasible route,,,,0
+sealed,0,compass,1,no feasible route,,,,0
+sealed,0,saddle,0,no feasible route,,,,0
+sealed,0,saddle,1,no feasible route,,,,0
+sealed,0,switchback,0,no feasible route,,,,0
+sealed,0,switchback,1,no feasible route,,,,0
+slot,0,cradle,0,solved,84,40,22,0
+slot,0,cradle,1,solved,84,40,22,0
+slot,0,compass,0,solved,120,40,40,0
+slot,0,compass,1,solved,120,40,40,0
+slot,0,saddle,0,solved,104,40,32,0
+slot,0,saddle,1,solved,104,40,32,0
+slot,0,switchback,0,solved,96,40,28,0
+slot,0,switchback,1,solved,96,40,28,0
+slot,1,cradle,0,solved,100,40,30,0
+slot,1,cradle,1,solved,132,40,46,4
+slot,1,compass,0,solved,136,40,48,0
+slot,1,compass,1,solved,168,40,64,4
+slot,1,saddle,0,solved,120,40,40,0
+slot,1,saddle,1,solved,152,40,56,4
+slot,1,switchback,0,solved,112,40,36,0
+slot,1,switchback,1,solved,144,40,52,4
+slot,2,cradle,0,solved,100,40,30,0
+slot,2,cradle,1,solved,132,40,46,4
+slot,2,compass,0,solved,136,40,48,0
+slot,2,compass,1,solved,168,40,64,4
+slot,2,saddle,0,solved,120,40,40,0
+slot,2,saddle,1,solved,152,40,56,4
+slot,2,switchback,0,solved,112,40,36,0
+slot,2,switchback,1,solved,144,40,52,4
+slot,3,cradle,0,solved,116,40,38,0
+slot,3,cradle,1,solved,148,40,54,4
+slot,3,compass,0,solved,152,40,56,0
+slot,3,compass,1,solved,184,40,72,4
+slot,3,saddle,0,solved,136,40,48,0
+slot,3,saddle,1,solved,168,40,64,4
+slot,3,switchback,0,solved,128,40,44,0
+slot,3,switchback,1,solved,160,40,60,4
+slot,4,cradle,0,solved,116,40,38,0
+slot,4,cradle,1,solved,148,40,54,4
+slot,4,compass,0,solved,152,40,56,0
+slot,4,compass,1,solved,184,40,72,4
+slot,4,saddle,0,solved,136,40,48,0
+slot,4,saddle,1,solved,168,40,64,4
+slot,4,switchback,0,solved,128,40,44,0
+slot,4,switchback,1,solved,160,40,60,4
+slot,5,cradle,0,solved,132,40,46,0
+slot,5,cradle,1,solved,164,40,62,4
+slot,5,compass,0,solved,168,40,64,0
+slot,5,compass,1,solved,200,40,80,4
+slot,5,saddle,0,solved,152,40,56,0
+slot,5,saddle,1,solved,184,40,72,4
+slot,5,switchback,0,solved,144,40,52,0
+slot,5,switchback,1,solved,176,40,68,4
+fork,0,cradle,0,solved,84,40,22,0
+fork,0,cradle,1,solved,84,40,22,0
+fork,0,compass,0,solved,104,40,32,0
+fork,0,compass,1,solved,120,40,40,0
+fork,0,saddle,0,solved,88,40,24,0
+fork,0,saddle,1,solved,104,40,32,0
+fork,0,switchback,0,solved,96,40,28,0
+fork,0,switchback,1,solved,96,40,28,0
+fork,1,cradle,0,solved,88,40,24,0
+fork,1,cradle,1,solved,120,40,40,4
+fork,1,compass,0,solved,104,40,32,0
+fork,1,compass,1,solved,136,40,48,4
+fork,1,saddle,0,solved,88,40,24,0
+fork,1,saddle,1,solved,120,40,40,4
+fork,1,switchback,0,solved,104,40,32,0
+fork,1,switchback,1,solved,136,40,48,4
+fork,2,cradle,0,solved,100,40,30,0
+fork,2,cradle,1,solved,120,40,40,4
+fork,2,compass,0,solved,104,40,32,0
+fork,2,compass,1,solved,136,40,48,4
+fork,2,saddle,0,solved,88,40,24,0
+fork,2,saddle,1,solved,120,40,40,4
+fork,2,switchback,0,solved,104,40,32,0
+fork,2,switchback,1,solved,136,40,48,4
+fork,3,cradle,0,solved,88,40,24,0
+fork,3,cradle,1,solved,120,40,40,4
+fork,3,compass,0,solved,104,40,32,0
+fork,3,compass,1,solved,136,40,48,4
+fork,3,saddle,0,solved,88,40,24,0
+fork,3,saddle,1,solved,120,40,40,4
+fork,3,switchback,0,solved,104,40,32,0
+fork,3,switchback,1,solved,136,40,48,4
+fork,4,cradle,0,solved,104,40,32,0
+fork,4,cradle,1,solved,120,40,40,4
+fork,4,compass,0,solved,104,40,32,0
+fork,4,compass,1,solved,136,40,48,4
+fork,4,saddle,0,solved,88,40,24,0
+fork,4,saddle,1,solved,120,40,40,4
+fork,4,switchback,0,solved,104,40,32,0
+fork,4,switchback,1,solved,136,40,48,4
+fork,5,cradle,0,solved,88,40,24,0
+fork,5,cradle,1,solved,120,40,40,4
+fork,5,compass,0,solved,104,40,32,0
+fork,5,compass,1,solved,136,40,48,4
+fork,5,saddle,0,solved,88,40,24,0
+fork,5,saddle,1,solved,120,40,40,4
+fork,5,switchback,0,solved,104,40,32,0
+fork,5,switchback,1,solved,136,40,48,4
+elbow,0,cradle,0,no feasible route,,,,0
+elbow,0,cradle,1,no feasible route,,,,0
+elbow,0,compass,0,no feasible route,,,,0
+elbow,0,compass,1,no feasible route,,,,0
+elbow,0,saddle,0,solved,88,40,24,0
+elbow,0,saddle,1,no feasible route,,,,0
+elbow,0,switchback,0,solved,136,40,48,0
+elbow,0,switchback,1,no feasible route,,,,0
+elbow,1,cradle,0,no feasible route,,,,0
+elbow,1,cradle,1,no feasible route,,,,0
+elbow,1,compass,0,no feasible route,,,,0
+elbow,1,compass,1,no feasible route,,,,0
+elbow,1,saddle,0,solved,88,40,24,0
+elbow,1,saddle,1,no feasible route,,,,0
+elbow,1,switchback,0,solved,136,40,48,0
+elbow,1,switchback,1,no feasible route,,,,0
+elbow,2,cradle,0,no feasible route,,,,0
+elbow,2,cradle,1,no feasible route,,,,0
+elbow,2,compass,0,no feasible route,,,,0
+elbow,2,compass,1,no feasible route,,,,0
+elbow,2,saddle,0,solved,120,40,40,0
+elbow,2,saddle,1,no feasible route,,,,0
+elbow,2,switchback,0,solved,168,40,64,0
+elbow,2,switchback,1,no feasible route,,,,0
+elbow,3,cradle,0,no feasible route,,,,0
+elbow,3,cradle,1,no feasible route,,,,0
+elbow,3,compass,0,no feasible route,,,,0
+elbow,3,compass,1,no feasible route,,,,0
+elbow,3,saddle,0,solved,120,40,40,0
+elbow,3,saddle,1,no feasible route,,,,0
+elbow,3,switchback,0,solved,168,40,64,0
+elbow,3,switchback,1,no feasible route,,,,0
+elbow,4,cradle,0,no feasible route,,,,0
+elbow,4,cradle,1,no feasible route,,,,0
+elbow,4,compass,0,no feasible route,,,,0
+elbow,4,compass,1,no feasible route,,,,0
+elbow,4,saddle,0,solved,152,40,56,0
+elbow,4,saddle,1,no feasible route,,,,0
+elbow,4,switchback,0,solved,200,40,80,0
+elbow,4,switchback,1,no feasible route,,,,0
+elbow,5,cradle,0,no feasible route,,,,0
+elbow,5,cradle,1,no feasible route,,,,0
+elbow,5,compass,0,no feasible route,,,,0
+elbow,5,compass,1,no feasible route,,,,0
+elbow,5,saddle,0,solved,152,40,56,0
+elbow,5,saddle,1,no feasible route,,,,0
+elbow,5,switchback,0,solved,200,40,80,0
+elbow,5,switchback,1,no feasible route,,,,0
+canopy,0,cradle,0,solved,60,36,12,0
+canopy,0,cradle,1,solved,60,36,12,0
+canopy,0,compass,0,solved,88,40,24,0
+canopy,0,compass,1,solved,88,40,24,0
+canopy,0,saddle,0,solved,104,40,32,0
+canopy,0,saddle,1,solved,104,40,32,0
+canopy,0,switchback,0,solved,76,40,18,0
+canopy,0,switchback,1,solved,76,40,18,0
+canopy,1,cradle,0,solved,72,40,16,0
+canopy,1,cradle,1,solved,84,40,22,0
+canopy,1,compass,0,solved,88,40,24,0
+canopy,1,compass,1,solved,88,40,24,0
+canopy,1,saddle,0,solved,104,40,32,0
+canopy,1,saddle,1,solved,104,40,32,0
+canopy,1,switchback,0,solved,76,40,18,0
+canopy,1,switchback,1,solved,76,40,18,0
+canopy,2,cradle,0,solved,72,40,16,0
+canopy,2,cradle,1,solved,104,40,32,4
+canopy,2,compass,0,solved,104,40,32,0
+canopy,2,compass,1,solved,136,40,48,4
+canopy,2,saddle,0,solved,120,40,40,0
+canopy,2,saddle,1,solved,152,40,56,4
+canopy,2,switchback,0,solved,92,40,26,0
+canopy,2,switchback,1,solved,124,40,42,4
+canopy,3,cradle,0,solved,88,40,24,0
+canopy,3,cradle,1,solved,104,40,32,4
+canopy,3,compass,0,solved,104,40,32,0
+canopy,3,compass,1,solved,136,40,48,4
+canopy,3,saddle,0,solved,120,40,40,0
+canopy,3,saddle,1,solved,152,40,56,4
+canopy,3,switchback,0,solved,92,40,26,0
+canopy,3,switchback,1,solved,124,40,42,4
+canopy,4,cradle,0,solved,88,40,24,0
+canopy,4,cradle,1,solved,120,40,40,4
+canopy,4,compass,0,solved,120,40,40,0
+canopy,4,compass,1,solved,152,40,56,4
+canopy,4,saddle,0,solved,136,40,48,0
+canopy,4,saddle,1,solved,168,40,64,4
+canopy,4,switchback,0,solved,108,40,34,0
+canopy,4,switchback,1,solved,140,40,50,4
+canopy,5,cradle,0,solved,104,40,32,0
+canopy,5,cradle,1,solved,120,40,40,4
+canopy,5,compass,0,solved,120,40,40,0
+canopy,5,compass,1,solved,152,40,56,4
+canopy,5,saddle,0,solved,136,40,48,0
+canopy,5,saddle,1,solved,168,40,64,4
+canopy,5,switchback,0,solved,108,40,34,0
+canopy,5,switchback,1,solved,140,40,50,4
+weave,0,cradle,0,no feasible route,,,,0
+weave,0,cradle,1,no feasible route,,,,0
+weave,0,compass,0,no plan within budget or policy,,,,0
+weave,0,compass,1,no plan within budget or policy,,,,0
+weave,0,saddle,0,solved,88,40,24,0
+weave,0,saddle,1,no plan within budget or policy,,,,0
+weave,0,switchback,0,solved,136,40,48,0
+weave,0,switchback,1,no plan within budget or policy,,,,0
+weave,1,cradle,0,no feasible route,,,,0
+weave,1,cradle,1,no feasible route,,,,0
+weave,1,compass,0,no plan within budget or policy,,,,0
+weave,1,compass,1,no plan within budget or policy,,,,0
+weave,1,saddle,0,solved,88,40,24,0
+weave,1,saddle,1,no plan within budget or policy,,,,0
+weave,1,switchback,0,solved,136,40,48,0
+weave,1,switchback,1,no plan within budget or policy,,,,0
+weave,2,cradle,0,no feasible route,,,,0
+weave,2,cradle,1,no feasible route,,,,0
+weave,2,compass,0,no plan within budget or policy,,,,0
+weave,2,compass,1,no plan within budget or policy,,,,0
+weave,2,saddle,0,solved,120,40,40,0
+weave,2,saddle,1,no plan within budget or policy,,,,0
+weave,2,switchback,0,solved,168,40,64,0
+weave,2,switchback,1,no plan within budget or policy,,,,0
+weave,3,cradle,0,no feasible route,,,,0
+weave,3,cradle,1,no feasible route,,,,0
+weave,3,compass,0,no plan within budget or policy,,,,0
+weave,3,compass,1,no plan within budget or policy,,,,0
+weave,3,saddle,0,solved,120,40,40,0
+weave,3,saddle,1,no plan within budget or policy,,,,0
+weave,3,switchback,0,solved,168,40,64,0
+weave,3,switchback,1,no plan within budget or policy,,,,0
+weave,4,cradle,0,no feasible route,,,,0
+weave,4,cradle,1,no feasible route,,,,0
+weave,4,compass,0,no plan within budget or policy,,,,0
+weave,4,compass,1,no plan within budget or policy,,,,0
+weave,4,saddle,0,no plan within budget or policy,,,,0
+weave,4,saddle,1,no plan within budget or policy,,,,0
+weave,4,switchback,0,no plan within budget or policy,,,,0
+weave,4,switchback,1,no plan within budget or policy,,,,0
+weave,5,cradle,0,no feasible route,,,,0
+weave,5,cradle,1,no feasible route,,,,0
+weave,5,compass,0,no plan within budget or policy,,,,0
+weave,5,compass,1,no plan within budget or policy,,,,0
+weave,5,saddle,0,no plan within budget or policy,,,,0
+weave,5,saddle,1,no plan within budget or policy,,,,0
+weave,5,switchback,0,no plan within budget or policy,,,,0
+weave,5,switchback,1,no plan within budget or policy,,,,0
+pockets,0,cradle,0,solved,104,40,32,0
+pockets,0,cradle,1,no plan within budget or policy,,,,0
+pockets,0,compass,0,solved,132,40,46,0
+pockets,0,compass,1,no plan within budget or policy,,,,0
+pockets,0,saddle,0,no feasible route,,,,0
+pockets,0,saddle,1,no feasible route,,,,0
+pockets,0,switchback,0,solved,120,40,40,0
+pockets,0,switchback,1,no plan within budget or policy,,,,0
+pockets,1,cradle,0,solved,104,40,32,0
+pockets,1,cradle,1,no plan within budget or policy,,,,0
+pockets,1,compass,0,solved,172,40,66,0
+pockets,1,compass,1,no plan within budget or policy,,,,0
+pockets,1,saddle,0,no feasible route,,,,0
+pockets,1,saddle,1,no feasible route,,,,0
+pockets,1,switchback,0,no plan within budget or policy,,,,0
+pockets,1,switchback,1,no plan within budget or policy,,,,0
+pockets,2,cradle,0,solved,136,40,48,0
+pockets,2,cradle,1,no plan within budget or policy,,,,0
+pockets,2,compass,0,solved,164,40,62,0
+pockets,2,compass,1,no plan within budget or policy,,,,0
+pockets,2,saddle,0,no feasible route,,,,0
+pockets,2,saddle,1,no feasible route,,,,0
+pockets,2,switchback,0,solved,152,40,56,0
+pockets,2,switchback,1,no plan within budget or policy,,,,0
+pockets,3,cradle,0,solved,136,40,48,0
+pockets,3,cradle,1,no plan within budget or policy,,,,0
+pockets,3,compass,0,solved,204,40,82,0
+pockets,3,compass,1,no plan within budget or policy,,,,0
+pockets,3,saddle,0,no feasible route,,,,0
+pockets,3,saddle,1,no feasible route,,,,0
+pockets,3,switchback,0,no plan within budget or policy,,,,0
+pockets,3,switchback,1,no plan within budget or policy,,,,0
+pockets,4,cradle,0,solved,168,40,64,0
+pockets,4,cradle,1,no plan within budget or policy,,,,0
+pockets,4,compass,0,solved,196,40,78,0
+pockets,4,compass,1,no plan within budget or policy,,,,0
+pockets,4,saddle,0,no feasible route,,,,0
+pockets,4,saddle,1,no feasible route,,,,0
+pockets,4,switchback,0,solved,184,40,72,0
+pockets,4,switchback,1,no plan within budget or policy,,,,0
+pockets,5,cradle,0,solved,168,40,64,0
+pockets,5,cradle,1,no plan within budget or policy,,,,0
+pockets,5,compass,0,solved,236,40,98,0
+pockets,5,compass,1,no plan within budget or policy,,,,0
+pockets,5,saddle,0,no feasible route,,,,0
+pockets,5,saddle,1,no feasible route,,,,0
+pockets,5,switchback,0,no plan within budget or policy,,,,0
+pockets,5,switchback,1,no plan within budget or policy,,,,0
+warehouse,0,cradle,0,solved,104,40,32,0
+warehouse,0,cradle,1,solved,136,40,48,6
+warehouse,0,compass,0,solved,120,40,40,0
+warehouse,0,compass,1,solved,168,40,64,6
+warehouse,0,saddle,0,solved,88,40,24,0
+warehouse,0,saddle,1,solved,136,40,48,6
+warehouse,0,switchback,0,solved,120,40,40,0
+warehouse,0,switchback,1,solved,161,39,61,6
+warehouse,1,cradle,0,solved,136,40,48,0
+warehouse,1,cradle,1,solved,168,40,64,6
+warehouse,1,compass,0,solved,152,40,56,0
+warehouse,1,compass,1,solved,200,40,80,6
+warehouse,1,saddle,0,solved,120,40,40,0
+warehouse,1,saddle,1,solved,168,40,64,6
+warehouse,1,switchback,0,solved,152,40,56,0
+warehouse,1,switchback,1,solved,193,39,77,6
+warehouse,2,cradle,0,solved,168,40,64,0
+warehouse,2,cradle,1,solved,200,40,80,6
+warehouse,2,compass,0,solved,184,40,72,0
+warehouse,2,compass,1,solved,232,40,96,6
+warehouse,2,saddle,0,solved,152,40,56,0
+warehouse,2,saddle,1,solved,200,40,80,6
+warehouse,2,switchback,0,solved,184,40,72,0
+warehouse,2,switchback,1,solved,232,40,96,6
+warehouse,3,cradle,0,solved,104,40,32,0
+warehouse,3,cradle,1,solved,136,40,48,6
+warehouse,3,compass,0,solved,120,40,40,0
+warehouse,3,compass,1,solved,168,40,64,6
+warehouse,3,saddle,0,solved,136,40,48,0
+warehouse,3,saddle,1,no plan within budget or policy,,,,0
+warehouse,3,switchback,0,solved,120,40,40,0
+warehouse,3,switchback,1,solved,168,40,64,6
+warehouse,4,cradle,0,solved,136,40,48,0
+warehouse,4,cradle,1,solved,168,40,64,6
+warehouse,4,compass,0,solved,152,40,56,0
+warehouse,4,compass,1,solved,200,40,80,6
+warehouse,4,saddle,0,solved,168,40,64,0
+warehouse,4,saddle,1,no plan within budget or policy,,,,0
+warehouse,4,switchback,0,solved,152,40,56,0
+warehouse,4,switchback,1,solved,200,40,80,6
+warehouse,5,cradle,0,solved,168,40,64,0
+warehouse,5,cradle,1,solved,200,40,80,6
+warehouse,5,compass,0,solved,184,40,72,0
+warehouse,5,compass,1,solved,232,40,96,6
+warehouse,5,saddle,0,solved,200,40,80,0
+warehouse,5,saddle,1,no plan within budget or policy,,,,0
+warehouse,5,switchback,0,solved,184,40,72,0
+warehouse,5,switchback,1,solved,232,40,96,6
+clutter,0,cradle,0,solved,72,40,16,0
+clutter,0,cradle,1,solved,104,40,32,4
+clutter,0,compass,0,solved,104,40,32,0
+clutter,0,compass,1,solved,136,40,48,4
+clutter,0,saddle,0,solved,72,40,16,0
+clutter,0,saddle,1,solved,104,40,32,4
+clutter,0,switchback,0,solved,88,40,24,0
+clutter,0,switchback,1,solved,124,40,42,4
+clutter,1,cradle,0,solved,104,40,32,0
+clutter,1,cradle,1,solved,120,40,40,4
+clutter,1,compass,0,solved,120,40,40,0
+clutter,1,compass,1,solved,152,40,56,4
+clutter,1,saddle,0,solved,88,40,24,0
+clutter,1,saddle,1,solved,120,40,40,4
+clutter,1,switchback,0,solved,108,40,34,0
+clutter,1,switchback,1,solved,140,40,50,4
+clutter,2,cradle,0,solved,84,40,22,0
+clutter,2,cradle,1,solved,84,40,22,0
+clutter,2,compass,0,solved,120,40,40,0
+clutter,2,compass,1,solved,120,40,40,0
+clutter,2,saddle,0,solved,104,40,32,0
+clutter,2,saddle,1,solved,104,40,32,0
+clutter,2,switchback,0,solved,96,40,28,0
+clutter,2,switchback,1,solved,96,40,28,0
+clutter,3,cradle,0,solved,84,40,22,0
+clutter,3,cradle,1,solved,84,40,22,0
+clutter,3,compass,0,solved,120,40,40,0
+clutter,3,compass,1,solved,120,40,40,0
+clutter,3,saddle,0,solved,97,39,29,0
+clutter,3,saddle,1,solved,104,40,32,0
+clutter,3,switchback,0,solved,96,40,28,0
+clutter,3,switchback,1,solved,96,40,28,0
+clutter,4,cradle,0,solved,164,40,62,0
+clutter,4,cradle,1,no plan within budget or policy,,,,0
+clutter,4,compass,0,solved,200,40,80,0
+clutter,4,compass,1,no plan within budget or policy,,,,0
+clutter,4,saddle,0,solved,129,39,45,0
+clutter,4,saddle,1,no plan within budget or policy,,,,0
+clutter,4,switchback,0,solved,133,39,47,0
+clutter,4,switchback,1,no plan within budget or policy,,,,0
+clutter,5,cradle,0,solved,100,40,30,0
+clutter,5,cradle,1,solved,132,40,46,4
+clutter,5,compass,0,solved,136,40,48,0
+clutter,5,compass,1,solved,168,40,64,4
+clutter,5,saddle,0,solved,72,40,16,0
+clutter,5,saddle,1,solved,104,40,32,4
+clutter,5,switchback,0,solved,112,40,36,0
+clutter,5,switchback,1,solved,144,40,52,4
+clutter,6,cradle,0,solved,84,40,22,0
+clutter,6,cradle,1,solved,84,40,22,0
+clutter,6,compass,0,solved,104,40,32,0
+clutter,6,compass,1,solved,120,40,40,0
+clutter,6,saddle,0,solved,97,39,29,0
+clutter,6,saddle,1,solved,104,40,32,0
+clutter,6,switchback,0,solved,96,40,28,0
+clutter,6,switchback,1,solved,96,40,28,0
+clutter,7,cradle,0,solved,88,40,24,0
+clutter,7,cradle,1,solved,120,40,40,4
+clutter,7,compass,0,solved,104,40,32,0
+clutter,7,compass,1,solved,136,40,48,4
+clutter,7,saddle,0,solved,72,40,16,0
+clutter,7,saddle,1,solved,104,40,32,4
+clutter,7,switchback,0,solved,104,40,32,0
+clutter,7,switchback,1,solved,136,40,48,4
+clutter,8,cradle,0,solved,88,40,24,0
+clutter,8,cradle,1,solved,104,40,32,4
+clutter,8,compass,0,solved,104,40,32,0
+clutter,8,compass,1,solved,136,40,48,4
+clutter,8,saddle,0,solved,72,40,16,0
+clutter,8,saddle,1,solved,104,40,32,4
+clutter,8,switchback,0,solved,92,40,26,0
+clutter,8,switchback,1,solved,124,40,42,4
+clutter,9,cradle,0,solved,100,40,30,0
+clutter,9,cradle,1,solved,132,40,46,4
+clutter,9,compass,0,solved,116,40,38,0
+clutter,9,compass,1,solved,168,40,64,4
+clutter,9,saddle,0,solved,104,40,32,0
+clutter,9,saddle,1,solved,152,40,56,4
+clutter,9,switchback,0,solved,92,40,26,0
+clutter,9,switchback,1,solved,144,40,52,4
+clutter,10,cradle,0,solved,84,40,22,0
+clutter,10,cradle,1,solved,84,40,22,0
+clutter,10,compass,0,solved,116,40,38,0
+clutter,10,compass,1,solved,120,40,40,0
+clutter,10,saddle,0,solved,104,40,32,0
+clutter,10,saddle,1,solved,104,40,32,0
+clutter,10,switchback,0,solved,92,40,26,0
+clutter,10,switchback,1,solved,96,40,28,0
+clutter,11,cradle,0,solved,180,40,70,0
+clutter,11,cradle,1,no feasible route,,,,0
+clutter,11,compass,0,solved,216,40,88,0
+clutter,11,compass,1,no feasible route,,,,0
+clutter,11,saddle,0,solved,113,39,37,0
+clutter,11,saddle,1,no feasible route,,,,0
+clutter,11,switchback,0,solved,127,39,44,0
+clutter,11,switchback,1,no feasible route,,,,0
+clutter,12,cradle,0,solved,88,40,24,0
+clutter,12,cradle,1,solved,104,40,32,4
+clutter,12,compass,0,solved,104,40,32,0
+clutter,12,compass,1,solved,136,40,48,4
+clutter,12,saddle,0,solved,88,40,24,0
+clutter,12,saddle,1,solved,120,40,40,4
+clutter,12,switchback,0,solved,92,40,26,0
+clutter,12,switchback,1,solved,124,40,42,4
+clutter,13,cradle,0,solved,84,40,22,0
+clutter,13,cradle,1,solved,84,40,22,0
+clutter,13,compass,0,solved,88,40,24,0
+clutter,13,compass,1,solved,120,40,40,0
+clutter,13,saddle,0,solved,88,40,24,0
+clutter,13,saddle,1,solved,104,40,32,0
+clutter,13,switchback,0,solved,92,40,26,0
+clutter,13,switchback,1,solved,96,40,28,0
+clutter,14,cradle,0,solved,72,40,16,0
+clutter,14,cradle,1,solved,84,40,22,0
+clutter,14,compass,0,solved,88,40,24,0
+clutter,14,compass,1,solved,88,40,24,0
+clutter,14,saddle,0,solved,60,36,12,0
+clutter,14,saddle,1,solved,60,36,12,0
+clutter,14,switchback,0,solved,76,40,18,0
+clutter,14,switchback,1,solved,76,40,18,0
+clutter,15,cradle,0,solved,180,40,70,0
+clutter,15,cradle,1,no feasible route,,,,0
+clutter,15,compass,0,solved,216,40,88,0
+clutter,15,compass,1,no feasible route,,,,0
+clutter,15,saddle,0,solved,200,40,80,0
+clutter,15,saddle,1,no feasible route,,,,0
+clutter,15,switchback,0,solved,192,40,76,0
+clutter,15,switchback,1,no feasible route,,,,0
+clutter,16,cradle,0,solved,132,40,46,0
+clutter,16,cradle,1,solved,164,40,62,4
+clutter,16,compass,0,solved,168,40,64,0
+clutter,16,compass,1,solved,200,40,80,4
+clutter,16,saddle,0,solved,152,40,56,0
+clutter,16,saddle,1,solved,184,40,72,4
+clutter,16,switchback,0,solved,144,40,52,0
+clutter,16,switchback,1,solved,176,40,68,4
+clutter,17,cradle,0,no feasible route,,,,0
+clutter,17,cradle,1,no feasible route,,,,0
+clutter,17,compass,0,no feasible route,,,,0
+clutter,17,compass,1,no feasible route,,,,0
+clutter,17,saddle,0,no feasible route,,,,0
+clutter,17,saddle,1,no feasible route,,,,0
+clutter,17,switchback,0,no feasible route,,,,0
+clutter,17,switchback,1,no feasible route,,,,0
+clutter,18,cradle,0,solved,116,40,38,0
+clutter,18,cradle,1,solved,148,40,54,4
+clutter,18,compass,0,solved,152,40,56,0
+clutter,18,compass,1,solved,184,40,72,4
+clutter,18,saddle,0,solved,120,40,40,0
+clutter,18,saddle,1,solved,168,40,64,4
+clutter,18,switchback,0,solved,128,40,44,0
+clutter,18,switchback,1,solved,160,40,60,4
+clutter,19,cradle,0,solved,100,40,30,0
+clutter,19,cradle,1,solved,132,40,46,4
+clutter,19,compass,0,solved,136,40,48,0
+clutter,19,compass,1,solved,168,40,64,4
+clutter,19,saddle,0,solved,120,40,40,0
+clutter,19,saddle,1,solved,152,40,56,4
+clutter,19,switchback,0,solved,112,40,36,0
+clutter,19,switchback,1,solved,144,40,52,4
+clutter,20,cradle,0,solved,120,40,40,0
+clutter,20,cradle,1,solved,152,40,56,4
+clutter,20,compass,0,solved,152,40,56,0
+clutter,20,compass,1,solved,184,40,72,4
+clutter,20,saddle,0,solved,168,40,64,0
+clutter,20,saddle,1,solved,200,40,80,4
+clutter,20,switchback,0,solved,136,40,48,0
+clutter,20,switchback,1,solved,172,40,66,4
+clutter,21,cradle,0,solved,60,36,12,0
+clutter,21,cradle,1,solved,60,36,12,0
+clutter,21,compass,0,solved,60,36,12,0
+clutter,21,compass,1,solved,60,36,12,0
+clutter,21,saddle,0,solved,72,40,16,0
+clutter,21,saddle,1,solved,104,40,32,0
+clutter,21,switchback,0,solved,60,36,12,0
+clutter,21,switchback,1,solved,60,36,12,0
+clutter,22,cradle,0,solved,116,40,38,0
+clutter,22,cradle,1,solved,148,40,54,4
+clutter,22,compass,0,solved,152,40,56,0
+clutter,22,compass,1,solved,184,40,72,4
+clutter,22,saddle,0,solved,136,40,48,0
+clutter,22,saddle,1,solved,168,40,64,4
+clutter,22,switchback,0,solved,128,40,44,0
+clutter,22,switchback,1,solved,160,40,60,4
+clutter,23,cradle,0,no feasible route,,,,0
+clutter,23,cradle,1,no feasible route,,,,0
+clutter,23,compass,0,no feasible route,,,,0
+clutter,23,compass,1,no plan within budget or policy,,,,0
+clutter,23,saddle,0,no plan within budget or policy,,,,0
+clutter,23,saddle,1,no plan within budget or policy,,,,0
+clutter,23,switchback,0,no plan within budget or policy,,,,0
+clutter,23,switchback,1,no plan within budget or policy,,,,0
+clutter,24,cradle,0,solved,60,36,12,0
+clutter,24,cradle,1,solved,60,36,12,0
+clutter,24,compass,0,solved,60,36,12,0
+clutter,24,compass,1,solved,60,36,12,0
+clutter,24,saddle,0,solved,72,40,16,0
+clutter,24,saddle,1,solved,104,40,32,0
+clutter,24,switchback,0,solved,60,36,12,0
+clutter,24,switchback,1,solved,60,36,12,0
+clutter,25,cradle,0,solved,72,40,16,0
+clutter,25,cradle,1,solved,84,40,22,0
+clutter,25,compass,0,solved,88,40,24,0
+clutter,25,compass,1,solved,88,40,24,0
+clutter,25,saddle,0,solved,72,40,16,0
+clutter,25,saddle,1,solved,104,40,32,4
+clutter,25,switchback,0,solved,72,40,16,0
+clutter,25,switchback,1,solved,76,40,18,0
+clutter,26,cradle,0,no feasible route,,,,0
+clutter,26,cradle,1,no feasible route,,,,0
+clutter,26,compass,0,no feasible route,,,,0
+clutter,26,compass,1,no feasible route,,,,0
+clutter,26,saddle,0,no feasible route,,,,0
+clutter,26,saddle,1,no feasible route,,,,0
+clutter,26,switchback,0,no feasible route,,,,0
+clutter,26,switchback,1,no feasible route,,,,0
+clutter,27,cradle,0,solved,100,40,30,0
+clutter,27,cradle,1,solved,132,40,46,4
+clutter,27,compass,0,solved,112,40,36,0
+clutter,27,compass,1,solved,168,40,64,4
+clutter,27,saddle,0,solved,120,40,40,0
+clutter,27,saddle,1,solved,152,40,56,4
+clutter,27,switchback,0,solved,112,40,36,0
+clutter,27,switchback,1,solved,144,40,52,4
+clutter,28,cradle,0,solved,100,40,30,0
+clutter,28,cradle,1,no plan within budget or policy,,,,0
+clutter,28,compass,0,solved,136,40,48,0
+clutter,28,compass,1,no plan within budget or policy,,,,0
+clutter,28,saddle,0,solved,120,40,40,0
+clutter,28,saddle,1,no plan within budget or policy,,,,0
+clutter,28,switchback,0,solved,112,40,36,0
+clutter,28,switchback,1,no plan within budget or policy,,,,0
+clutter,29,cradle,0,solved,136,40,48,0
+clutter,29,cradle,1,no plan within budget or policy,,,,0
+clutter,29,compass,0,solved,168,40,64,0
+clutter,29,compass,1,no plan within budget or policy,,,,0
+clutter,29,saddle,0,solved,184,40,72,0
+clutter,29,saddle,1,no plan within budget or policy,,,,0
+clutter,29,switchback,0,solved,156,40,58,0
+clutter,29,switchback,1,no plan within budget or policy,,,,0
+clutter,30,cradle,0,solved,88,40,24,0
+clutter,30,cradle,1,solved,104,40,32,4
+clutter,30,compass,0,solved,88,40,24,0
+clutter,30,compass,1,solved,120,40,40,4
+clutter,30,saddle,0,solved,72,40,16,0
+clutter,30,saddle,1,solved,104,40,32,4
+clutter,30,switchback,0,solved,88,40,24,0
+clutter,30,switchback,1,solved,120,40,40,4
+clutter,31,cradle,0,solved,60,36,12,0
+clutter,31,cradle,1,solved,60,36,12,0
+clutter,31,compass,0,solved,72,40,16,0
+clutter,31,compass,1,solved,88,40,24,0
+clutter,31,saddle,0,solved,72,40,16,0
+clutter,31,saddle,1,solved,104,40,32,0
+clutter,31,switchback,0,solved,76,40,18,0
+clutter,31,switchback,1,solved,76,40,18,0
+clutter,32,cradle,0,solved,84,40,22,0
+clutter,32,cradle,1,solved,84,40,22,0
+clutter,32,compass,0,solved,120,40,40,0
+clutter,32,compass,1,solved,120,40,40,0
+clutter,32,saddle,0,solved,104,40,32,0
+clutter,32,saddle,1,solved,104,40,32,0
+clutter,32,switchback,0,solved,96,40,28,0
+clutter,32,switchback,1,solved,96,40,28,0
+clutter,33,cradle,0,solved,132,40,46,0
+clutter,33,cradle,1,solved,164,40,62,4
+clutter,33,compass,0,solved,168,40,64,0
+clutter,33,compass,1,solved,200,40,80,4
+clutter,33,saddle,0,solved,145,39,53,0
+clutter,33,saddle,1,solved,184,40,72,4
+clutter,33,switchback,0,solved,127,39,44,0
+clutter,33,switchback,1,solved,176,40,68,4
+clutter,34,cradle,0,no feasible route,,,,0
+clutter,34,cradle,1,no feasible route,,,,0
+clutter,34,compass,0,no feasible route,,,,0
+clutter,34,compass,1,no feasible route,,,,0
+clutter,34,saddle,0,no feasible route,,,,0
+clutter,34,saddle,1,no feasible route,,,,0
+clutter,34,switchback,0,no feasible route,,,,0
+clutter,34,switchback,1,no feasible route,,,,0
+clutter,35,cradle,0,solved,180,40,70,0
+clutter,35,cradle,1,no feasible route,,,,0
+clutter,35,compass,0,solved,216,40,88,0
+clutter,35,compass,1,no feasible route,,,,0
+clutter,35,saddle,0,solved,200,40,80,0
+clutter,35,saddle,1,no feasible route,,,,0
+clutter,35,switchback,0,solved,192,40,76,0
+clutter,35,switchback,1,no feasible route,,,,0
+clutter,36,cradle,0,solved,60,36,12,0
+clutter,36,cradle,1,solved,60,36,12,0
+clutter,36,compass,0,solved,60,36,12,0
+clutter,36,compass,1,solved,60,36,12,0
+clutter,36,saddle,0,solved,72,40,16,0
+clutter,36,saddle,1,solved,104,40,32,0
+clutter,36,switchback,0,solved,60,36,12,0
+clutter,36,switchback,1,solved,60,36,12,0
+clutter,37,cradle,0,solved,84,40,22,0
+clutter,37,cradle,1,solved,84,40,22,0
+clutter,37,compass,0,solved,116,40,38,0
+clutter,37,compass,1,solved,120,40,40,0
+clutter,37,saddle,0,solved,104,40,32,0
+clutter,37,saddle,1,solved,104,40,32,0
+clutter,37,switchback,0,solved,92,40,26,0
+clutter,37,switchback,1,solved,96,40,28,0
+clutter,38,cradle,0,solved,100,40,30,0
+clutter,38,cradle,1,solved,120,40,40,4
+clutter,38,compass,0,solved,120,40,40,0
+clutter,38,compass,1,solved,152,40,56,4
+clutter,38,saddle,0,solved,72,40,16,0
+clutter,38,saddle,1,solved,152,40,56,4
+clutter,38,switchback,0,solved,104,40,32,0
+clutter,38,switchback,1,solved,140,40,50,4
+clutter,39,cradle,0,solved,88,40,24,0
+clutter,39,cradle,1,solved,132,40,46,4
+clutter,39,compass,0,solved,104,40,32,0
+clutter,39,compass,1,solved,168,40,64,4
+clutter,39,saddle,0,solved,120,40,40,0
+clutter,39,saddle,1,solved,152,40,56,4
+clutter,39,switchback,0,solved,112,40,36,0
+clutter,39,switchback,1,solved,144,40,52,4
+clutter,40,cradle,0,solved,84,40,22,0
+clutter,40,cradle,1,solved,84,40,22,0
+clutter,40,compass,0,solved,120,40,40,0
+clutter,40,compass,1,solved,120,40,40,0
+clutter,40,saddle,0,solved,60,36,12,0
+clutter,40,saddle,1,solved,60,36,12,0
+clutter,40,switchback,0,solved,96,40,28,0
+clutter,40,switchback,1,solved,96,40,28,0
+clutter,41,cradle,0,no feasible route,,,,0
+clutter,41,cradle,1,no feasible route,,,,0
+clutter,41,compass,0,no feasible route,,,,0
+clutter,41,compass,1,no feasible route,,,,0
+clutter,41,saddle,0,no feasible route,,,,0
+clutter,41,saddle,1,no feasible route,,,,0
+clutter,41,switchback,0,no feasible route,,,,0
+clutter,41,switchback,1,no feasible route,,,,0
+clutter,42,cradle,0,solved,60,36,12,0
+clutter,42,cradle,1,solved,60,36,12,0
+clutter,42,compass,0,solved,72,40,16,0
+clutter,42,compass,1,solved,88,40,24,0
+clutter,42,saddle,0,solved,60,36,12,0
+clutter,42,saddle,1,solved,60,36,12,0
+clutter,42,switchback,0,solved,72,40,16,0
+clutter,42,switchback,1,solved,76,40,18,0
+clutter,43,cradle,0,solved,116,40,38,0
+clutter,43,cradle,1,solved,148,40,54,4
+clutter,43,compass,0,solved,120,40,40,0
+clutter,43,compass,1,solved,184,40,72,4
+clutter,43,saddle,0,solved,88,40,24,0
+clutter,43,saddle,1,solved,120,40,40,4
+clutter,43,switchback,0,solved,124,40,42,0
+clutter,43,switchback,1,solved,160,40,60,4
+clutter,44,cradle,0,solved,100,40,30,0
+clutter,44,cradle,1,solved,132,40,46,4
+clutter,44,compass,0,solved,136,40,48,0
+clutter,44,compass,1,solved,168,40,64,4
+clutter,44,saddle,0,solved,97,39,29,0
+clutter,44,saddle,1,solved,152,40,56,4
+clutter,44,switchback,0,solved,112,40,36,0
+clutter,44,switchback,1,solved,144,40,52,4
+clutter,45,cradle,0,solved,164,40,62,0
+clutter,45,cradle,1,no plan within budget or policy,,,,0
+clutter,45,compass,0,solved,200,40,80,0
+clutter,45,compass,1,no plan within budget or policy,,,,0
+clutter,45,saddle,0,solved,184,40,72,0
+clutter,45,saddle,1,no plan within budget or policy,,,,0
+clutter,45,switchback,0,solved,176,40,68,0
+clutter,45,switchback,1,no plan within budget or policy,,,,0
+clutter,46,cradle,0,solved,84,40,22,0
+clutter,46,cradle,1,solved,84,40,22,0
+clutter,46,compass,0,solved,120,40,40,0
+clutter,46,compass,1,solved,120,40,40,0
+clutter,46,saddle,0,solved,104,40,32,0
+clutter,46,saddle,1,solved,104,40,32,0
+clutter,46,switchback,0,solved,96,40,28,0
+clutter,46,switchback,1,solved,96,40,28,0
+clutter,47,cradle,0,solved,164,40,62,0
+clutter,47,cradle,1,no plan within budget or policy,,,,0
+clutter,47,compass,0,solved,200,40,80,0
+clutter,47,compass,1,no plan within budget or policy,,,,0
+clutter,47,saddle,0,solved,184,40,72,0
+clutter,47,saddle,1,no plan within budget or policy,,,,0
+clutter,47,switchback,0,solved,176,40,68,0
+clutter,47,switchback,1,no plan within budget or policy,,,,0
+clutter,48,cradle,0,solved,88,40,24,0
+clutter,48,cradle,1,solved,104,40,32,4
+clutter,48,compass,0,solved,88,40,24,0
+clutter,48,compass,1,solved,120,40,40,4
+clutter,48,saddle,0,solved,88,40,24,0
+clutter,48,saddle,1,solved,120,40,40,4
+clutter,48,switchback,0,solved,88,40,24,0
+clutter,48,switchback,1,solved,120,40,40,4
+clutter,49,cradle,0,solved,84,40,22,0
+clutter,49,cradle,1,solved,84,40,22,0
+clutter,49,compass,0,solved,120,40,40,0
+clutter,49,compass,1,solved,120,40,40,0
+clutter,49,saddle,0,solved,88,40,24,0
+clutter,49,saddle,1,solved,104,40,32,0
+clutter,49,switchback,0,solved,96,40,28,0
+clutter,49,switchback,1,solved,96,40,28,0
+clutter,50,cradle,0,solved,100,40,30,0
+clutter,50,cradle,1,solved,132,40,46,4
+clutter,50,compass,0,solved,136,40,48,0
+clutter,50,compass,1,solved,168,40,64,4
+clutter,50,saddle,0,solved,120,40,40,0
+clutter,50,saddle,1,solved,152,40,56,4
+clutter,50,switchback,0,solved,112,40,36,0
+clutter,50,switchback,1,solved,144,40,52,4
+clutter,51,cradle,0,solved,84,40,22,0
+clutter,51,cradle,1,solved,84,40,22,0
+clutter,51,compass,0,solved,120,40,40,0
+clutter,51,compass,1,solved,120,40,40,0
+clutter,51,saddle,0,solved,104,40,32,0
+clutter,51,saddle,1,solved,104,40,32,0
+clutter,51,switchback,0,solved,96,40,28,0
+clutter,51,switchback,1,solved,96,40,28,0
+clutter,52,cradle,0,solved,132,40,46,0
+clutter,52,cradle,1,solved,164,40,62,4
+clutter,52,compass,0,solved,168,40,64,0
+clutter,52,compass,1,solved,200,40,80,4
+clutter,52,saddle,0,solved,152,40,56,0
+clutter,52,saddle,1,solved,184,40,72,4
+clutter,52,switchback,0,solved,144,40,52,0
+clutter,52,switchback,1,solved,176,40,68,4
+clutter,53,cradle,0,solved,116,40,38,0
+clutter,53,cradle,1,solved,148,40,54,4
+clutter,53,compass,0,solved,152,40,56,0
+clutter,53,compass,1,solved,184,40,72,4
+clutter,53,saddle,0,solved,136,40,48,0
+clutter,53,saddle,1,solved,168,40,64,4
+clutter,53,switchback,0,solved,128,40,44,0
+clutter,53,switchback,1,solved,160,40,60,4
+clutter,54,cradle,0,solved,60,36,12,0
+clutter,54,cradle,1,solved,60,36,12,0
+clutter,54,compass,0,solved,60,36,12,0
+clutter,54,compass,1,solved,60,36,12,0
+clutter,54,saddle,0,solved,60,36,12,0
+clutter,54,saddle,1,solved,60,36,12,0
+clutter,54,switchback,0,solved,60,36,12,0
+clutter,54,switchback,1,solved,60,36,12,0
+clutter,55,cradle,0,solved,100,40,30,0
+clutter,55,cradle,1,solved,132,40,46,4
+clutter,55,compass,0,solved,136,40,48,0
+clutter,55,compass,1,solved,168,40,64,4
+clutter,55,saddle,0,solved,120,40,40,0
+clutter,55,saddle,1,solved,152,40,56,4
+clutter,55,switchback,0,solved,112,40,36,0
+clutter,55,switchback,1,solved,144,40,52,4
+clutter,56,cradle,0,solved,84,40,22,0
+clutter,56,cradle,1,solved,84,40,22,0
+clutter,56,compass,0,solved,120,40,40,0
+clutter,56,compass,1,solved,120,40,40,0
+clutter,56,saddle,0,solved,88,40,24,0
+clutter,56,saddle,1,solved,104,40,32,0
+clutter,56,switchback,0,solved,96,40,28,0
+clutter,56,switchback,1,solved,96,40,28,0
+clutter,57,cradle,0,solved,100,40,30,0
+clutter,57,cradle,1,solved,132,40,46,4
+clutter,57,compass,0,solved,136,40,48,0
+clutter,57,compass,1,solved,168,40,64,4
+clutter,57,saddle,0,solved,104,40,32,0
+clutter,57,saddle,1,solved,152,40,56,4
+clutter,57,switchback,0,solved,112,40,36,0
+clutter,57,switchback,1,solved,144,40,52,4
+clutter,58,cradle,0,solved,132,40,46,0
+clutter,58,cradle,1,solved,164,40,62,4
+clutter,58,compass,0,solved,168,40,64,0
+clutter,58,compass,1,solved,200,40,80,4
+clutter,58,saddle,0,solved,152,40,56,0
+clutter,58,saddle,1,solved,184,40,72,4
+clutter,58,switchback,0,solved,144,40,52,0
+clutter,58,switchback,1,solved,176,40,68,4
+clutter,59,cradle,0,solved,100,40,30,0
+clutter,59,cradle,1,solved,132,40,46,4
+clutter,59,compass,0,solved,136,40,48,0
+clutter,59,compass,1,solved,168,40,64,4
+clutter,59,saddle,0,solved,120,40,40,0
+clutter,59,saddle,1,solved,152,40,56,4
+clutter,59,switchback,0,solved,112,40,36,0
+clutter,59,switchback,1,solved,144,40,52,4
+clutter,60,cradle,0,solved,72,40,16,0
+clutter,60,cradle,1,solved,84,40,22,0
+clutter,60,compass,0,solved,88,40,24,0
+clutter,60,compass,1,solved,88,40,24,0
+clutter,60,saddle,0,solved,60,36,12,0
+clutter,60,saddle,1,solved,60,36,12,0
+clutter,60,switchback,0,solved,76,40,18,0
+clutter,60,switchback,1,solved,76,40,18,0
+clutter,61,cradle,0,solved,60,36,12,0
+clutter,61,cradle,1,solved,60,36,12,0
+clutter,61,compass,0,solved,72,40,16,0
+clutter,61,compass,1,solved,88,40,24,0
+clutter,61,saddle,0,solved,88,40,24,0
+clutter,61,saddle,1,solved,104,40,32,0
+clutter,61,switchback,0,solved,72,40,16,0
+clutter,61,switchback,1,solved,76,40,18,0
+clutter,62,cradle,0,solved,88,40,24,0
+clutter,62,cradle,1,solved,148,40,54,4
+clutter,62,compass,0,solved,104,40,32,0
+clutter,62,compass,1,solved,184,40,72,4
+clutter,62,saddle,0,solved,88,40,24,0
+clutter,62,saddle,1,solved,168,40,64,4
+clutter,62,switchback,0,solved,104,40,32,0
+clutter,62,switchback,1,solved,160,40,60,4
+clutter,63,cradle,0,solved,100,40,30,0
+clutter,63,cradle,1,solved,132,40,46,4
+clutter,63,compass,0,solved,136,40,48,0
+clutter,63,compass,1,solved,168,40,64,4
+clutter,63,saddle,0,solved,120,40,40,0
+clutter,63,saddle,1,solved,152,40,56,4
+clutter,63,switchback,0,solved,112,40,36,0
+clutter,63,switchback,1,solved,144,40,52,4
+clutter,64,cradle,0,solved,164,40,62,0
+clutter,64,cradle,1,no plan within budget or policy,,,,0
+clutter,64,compass,0,solved,176,40,68,0
+clutter,64,compass,1,no plan within budget or policy,,,,0
+clutter,64,saddle,0,solved,184,40,72,0
+clutter,64,saddle,1,no plan within budget or policy,,,,0
+clutter,64,switchback,0,solved,152,40,56,0
+clutter,64,switchback,1,no plan within budget or policy,,,,0
+clutter,65,cradle,0,solved,116,40,38,0
+clutter,65,cradle,1,solved,148,40,54,4
+clutter,65,compass,0,solved,152,40,56,0
+clutter,65,compass,1,solved,184,40,72,4
+clutter,65,saddle,0,solved,113,39,37,0
+clutter,65,saddle,1,solved,168,40,64,4
+clutter,65,switchback,0,solved,128,40,44,0
+clutter,65,switchback,1,solved,160,40,60,4
+clutter,66,cradle,0,solved,100,40,30,0
+clutter,66,cradle,1,solved,132,40,46,4
+clutter,66,compass,0,solved,104,40,32,0
+clutter,66,compass,1,solved,168,40,64,4
+clutter,66,saddle,0,solved,113,39,37,0
+clutter,66,saddle,1,solved,152,40,56,4
+clutter,66,switchback,0,solved,92,40,26,0
+clutter,66,switchback,1,solved,144,40,52,4
+clutter,67,cradle,0,solved,100,40,30,0
+clutter,67,cradle,1,solved,132,40,46,4
+clutter,67,compass,0,solved,136,40,48,0
+clutter,67,compass,1,solved,168,40,64,4
+clutter,67,saddle,0,solved,120,40,40,0
+clutter,67,saddle,1,solved,152,40,56,4
+clutter,67,switchback,0,solved,112,40,36,0
+clutter,67,switchback,1,solved,144,40,52,4
+clutter,68,cradle,0,solved,88,40,24,0
+clutter,68,cradle,1,solved,132,40,46,4
+clutter,68,compass,0,solved,88,40,24,0
+clutter,68,compass,1,solved,168,40,64,4
+clutter,68,saddle,0,solved,72,40,16,0
+clutter,68,saddle,1,solved,104,40,32,4
+clutter,68,switchback,0,solved,88,40,24,0
+clutter,68,switchback,1,solved,144,40,52,4
+clutter,69,cradle,0,solved,100,40,30,0
+clutter,69,cradle,1,solved,132,40,46,4
+clutter,69,compass,0,solved,136,40,48,0
+clutter,69,compass,1,solved,168,40,64,4
+clutter,69,saddle,0,solved,72,40,16,0
+clutter,69,saddle,1,solved,104,40,32,4
+clutter,69,switchback,0,solved,112,40,36,0
+clutter,69,switchback,1,solved,144,40,52,4
+clutter,70,cradle,0,solved,100,40,30,0
+clutter,70,cradle,1,solved,132,40,46,4
+clutter,70,compass,0,solved,120,40,40,0
+clutter,70,compass,1,solved,168,40,64,4
+clutter,70,saddle,0,solved,72,40,16,0
+clutter,70,saddle,1,solved,104,40,32,4
+clutter,70,switchback,0,solved,112,40,36,0
+clutter,70,switchback,1,solved,144,40,52,4
+clutter,71,cradle,0,solved,100,40,30,0
+clutter,71,cradle,1,solved,132,40,46,4
+clutter,71,compass,0,solved,136,40,48,0
+clutter,71,compass,1,solved,168,40,64,4
+clutter,71,saddle,0,solved,120,40,40,0
+clutter,71,saddle,1,solved,152,40,56,4
+clutter,71,switchback,0,solved,112,40,36,0
+clutter,71,switchback,1,solved,144,40,52,4
+clutter,72,cradle,0,solved,88,40,24,0
+clutter,72,cradle,1,solved,120,40,40,4
+clutter,72,compass,0,solved,104,40,32,0
+clutter,72,compass,1,solved,136,40,48,4
+clutter,72,saddle,0,solved,88,40,24,0
+clutter,72,saddle,1,solved,120,40,40,4
+clutter,72,switchback,0,solved,104,40,32,0
+clutter,72,switchback,1,solved,136,40,48,4
+clutter,73,cradle,0,solved,72,40,16,0
+clutter,73,cradle,1,solved,84,40,22,0
+clutter,73,compass,0,solved,72,40,16,0
+clutter,73,compass,1,solved,88,40,24,0
+clutter,73,saddle,0,solved,60,36,12,0
+clutter,73,saddle,1,solved,60,36,12,0
+clutter,73,switchback,0,solved,72,40,16,0
+clutter,73,switchback,1,solved,76,40,18,0
+clutter,74,cradle,0,solved,84,40,22,0
+clutter,74,cradle,1,solved,84,40,22,0
+clutter,74,compass,0,solved,120,40,40,0
+clutter,74,compass,1,solved,120,40,40,0
+clutter,74,saddle,0,solved,60,36,12,0
+clutter,74,saddle,1,solved,60,36,12,0
+clutter,74,switchback,0,solved,96,40,28,0
+clutter,74,switchback,1,solved,96,40,28,0
+clutter,75,cradle,0,no feasible route,,,,0
+clutter,75,cradle,1,no feasible route,,,,0
+clutter,75,compass,0,no feasible route,,,,0
+clutter,75,compass,1,no feasible route,,,,0
+clutter,75,saddle,0,no feasible route,,,,0
+clutter,75,saddle,1,no feasible route,,,,0
+clutter,75,switchback,0,no feasible route,,,,0
+clutter,75,switchback,1,no feasible route,,,,0
+clutter,76,cradle,0,no feasible route,,,,0
+clutter,76,cradle,1,no feasible route,,,,0
+clutter,76,compass,0,solved,136,40,48,0
+clutter,76,compass,1,no plan within budget or policy,,,,0
+clutter,76,saddle,0,no feasible route,,,,0
+clutter,76,saddle,1,no feasible route,,,,0
+clutter,76,switchback,0,solved,136,40,48,0
+clutter,76,switchback,1,no plan within budget or policy,,,,0
+clutter,77,cradle,0,solved,116,40,38,0
+clutter,77,cradle,1,solved,148,40,54,4
+clutter,77,compass,0,solved,132,40,46,0
+clutter,77,compass,1,solved,184,40,72,4
+clutter,77,saddle,0,solved,136,40,48,0
+clutter,77,saddle,1,solved,168,40,64,4
+clutter,77,switchback,0,solved,108,40,34,0
+clutter,77,switchback,1,solved,160,40,60,4
+clutter,78,cradle,0,solved,116,40,38,0
+clutter,78,cradle,1,solved,148,40,54,4
+clutter,78,compass,0,solved,104,40,32,0
+clutter,78,compass,1,solved,184,40,72,4
+clutter,78,saddle,0,solved,88,40,24,0
+clutter,78,saddle,1,solved,120,40,40,4
+clutter,78,switchback,0,solved,128,40,44,0
+clutter,78,switchback,1,solved,160,40,60,4
+clutter,79,cradle,0,solved,72,40,16,0
+clutter,79,cradle,1,solved,84,40,22,0
+clutter,79,compass,0,solved,72,40,16,0
+clutter,79,compass,1,solved,88,40,24,0
+clutter,79,saddle,0,solved,72,40,16,0
+clutter,79,saddle,1,solved,104,40,32,0
+clutter,79,switchback,0,solved,72,40,16,0
+clutter,79,switchback,1,solved,76,40,18,0
+clutter,80,cradle,0,solved,88,40,24,0
+clutter,80,cradle,1,solved,104,40,32,4
+clutter,80,compass,0,solved,100,40,30,0
+clutter,80,compass,1,solved,136,40,48,4
+clutter,80,saddle,0,solved,120,40,40,0
+clutter,80,saddle,1,solved,152,40,56,4
+clutter,80,switchback,0,solved,88,40,24,0
+clutter,80,switchback,1,solved,124,40,42,4
+clutter,81,cradle,0,solved,148,40,54,0
+clutter,81,cradle,1,solved,180,40,70,4
+clutter,81,compass,0,solved,184,40,72,0
+clutter,81,compass,1,solved,216,40,88,4
+clutter,81,saddle,0,solved,168,40,64,0
+clutter,81,saddle,1,solved,200,40,80,4
+clutter,81,switchback,0,solved,160,40,60,0
+clutter,81,switchback,1,solved,192,40,76,4
+clutter,82,cradle,0,solved,88,40,24,0
+clutter,82,cradle,1,solved,120,40,40,4
+clutter,82,compass,0,solved,104,40,32,0
+clutter,82,compass,1,solved,152,40,56,4
+clutter,82,saddle,0,solved,136,40,48,0
+clutter,82,saddle,1,solved,168,40,64,4
+clutter,82,switchback,0,solved,104,40,32,0
+clutter,82,switchback,1,solved,140,40,50,4
+clutter,83,cradle,0,no feasible route,,,,0
+clutter,83,cradle,1,no feasible route,,,,0
+clutter,83,compass,0,no feasible route,,,,0
+clutter,83,compass,1,no feasible route,,,,0
+clutter,83,saddle,0,no feasible route,,,,0
+clutter,83,saddle,1,no feasible route,,,,0
+clutter,83,switchback,0,no feasible route,,,,0
+clutter,83,switchback,1,no feasible route,,,,0
+clutter,84,cradle,0,solved,72,40,16,0
+clutter,84,cradle,1,solved,84,40,22,0
+clutter,84,compass,0,solved,72,40,16,0
+clutter,84,compass,1,solved,88,40,24,0
+clutter,84,saddle,0,solved,72,40,16,0
+clutter,84,saddle,1,solved,104,40,32,0
+clutter,84,switchback,0,solved,72,40,16,0
+clutter,84,switchback,1,solved,76,40,18,0
+clutter,85,cradle,0,solved,100,40,30,0
+clutter,85,cradle,1,solved,132,40,46,4
+clutter,85,compass,0,solved,136,40,48,0
+clutter,85,compass,1,solved,168,40,64,4
+clutter,85,saddle,0,solved,120,40,40,0
+clutter,85,saddle,1,solved,152,40,56,4
+clutter,85,switchback,0,solved,112,40,36,0
+clutter,85,switchback,1,solved,144,40,52,4
+clutter,86,cradle,0,solved,88,40,24,0
+clutter,86,cradle,1,solved,164,40,62,4
+clutter,86,compass,0,solved,120,40,40,0
+clutter,86,compass,1,solved,200,40,80,4
+clutter,86,saddle,0,solved,129,39,45,0
+clutter,86,saddle,1,solved,184,40,72,4
+clutter,86,switchback,0,solved,104,40,32,0
+clutter,86,switchback,1,solved,176,40,68,4
+clutter,87,cradle,0,solved,100,40,30,0
+clutter,87,cradle,1,solved,132,40,46,4
+clutter,87,compass,0,solved,136,40,48,0
+clutter,87,compass,1,solved,168,40,64,4
+clutter,87,saddle,0,solved,113,39,37,0
+clutter,87,saddle,1,solved,152,40,56,4
+clutter,87,switchback,0,solved,112,40,36,0
+clutter,87,switchback,1,solved,144,40,52,4
+clutter,88,cradle,0,solved,100,40,30,0
+clutter,88,cradle,1,solved,132,40,46,4
+clutter,88,compass,0,solved,136,40,48,0
+clutter,88,compass,1,solved,168,40,64,4
+clutter,88,saddle,0,solved,120,40,40,0
+clutter,88,saddle,1,solved,152,40,56,4
+clutter,88,switchback,0,solved,112,40,36,0
+clutter,88,switchback,1,solved,144,40,52,4
+clutter,89,cradle,0,solved,100,40,30,0
+clutter,89,cradle,1,solved,132,40,46,4
+clutter,89,compass,0,solved,136,40,48,0
+clutter,89,compass,1,solved,168,40,64,4
+clutter,89,saddle,0,solved,120,40,40,0
+clutter,89,saddle,1,solved,152,40,56,4
+clutter,89,switchback,0,solved,112,40,36,0
+clutter,89,switchback,1,solved,144,40,52,4
+clutter,90,cradle,0,solved,72,40,16,0
+clutter,90,cradle,1,solved,104,40,32,4
+clutter,90,compass,0,solved,88,40,24,0
+clutter,90,compass,1,solved,120,40,40,4
+clutter,90,saddle,0,solved,88,40,24,0
+clutter,90,saddle,1,solved,120,40,40,4
+clutter,90,switchback,0,solved,88,40,24,0
+clutter,90,switchback,1,solved,120,40,40,4
+clutter,91,cradle,0,solved,100,40,30,0
+clutter,91,cradle,1,solved,120,40,40,4
+clutter,91,compass,0,solved,120,40,40,0
+clutter,91,compass,1,solved,152,40,56,4
+clutter,91,saddle,0,solved,120,40,40,0
+clutter,91,saddle,1,solved,152,40,56,4
+clutter,91,switchback,0,solved,108,40,34,0
+clutter,91,switchback,1,solved,140,40,50,4
+clutter,92,cradle,0,solved,116,40,38,0
+clutter,92,cradle,1,solved,136,40,48,4
+clutter,92,compass,0,solved,136,40,48,0
+clutter,92,compass,1,solved,168,40,64,4
+clutter,92,saddle,0,solved,136,40,48,0
+clutter,92,saddle,1,solved,168,40,64,4
+clutter,92,switchback,0,solved,124,40,42,0
+clutter,92,switchback,1,solved,156,40,58,4
+clutter,93,cradle,0,solved,100,40,30,0
+clutter,93,cradle,1,solved,132,40,46,4
+clutter,93,compass,0,solved,136,40,48,0
+clutter,93,compass,1,solved,168,40,64,4
+clutter,93,saddle,0,solved,120,40,40,0
+clutter,93,saddle,1,solved,152,40,56,4
+clutter,93,switchback,0,solved,112,40,36,0
+clutter,93,switchback,1,solved,144,40,52,4
+clutter,94,cradle,0,solved,148,40,54,0
+clutter,94,cradle,1,solved,180,40,70,4
+clutter,94,compass,0,solved,184,40,72,0
+clutter,94,compass,1,solved,216,40,88,4
+clutter,94,saddle,0,solved,120,40,40,0
+clutter,94,saddle,1,solved,152,40,56,4
+clutter,94,switchback,0,solved,160,40,60,0
+clutter,94,switchback,1,solved,192,40,76,4
+clutter,95,cradle,0,solved,180,40,70,0
+clutter,95,cradle,1,no feasible route,,,,0
+clutter,95,compass,0,solved,216,40,88,0
+clutter,95,compass,1,no feasible route,,,,0
+clutter,95,saddle,0,solved,200,40,80,0
+clutter,95,saddle,1,no feasible route,,,,0
+clutter,95,switchback,0,solved,192,40,76,0
+clutter,95,switchback,1,no feasible route,,,,0
+clutter,96,cradle,0,solved,88,40,24,0
+clutter,96,cradle,1,solved,104,40,32,4
+clutter,96,compass,0,solved,88,40,24,0
+clutter,96,compass,1,solved,120,40,40,4
+clutter,96,saddle,0,solved,88,40,24,0
+clutter,96,saddle,1,solved,120,40,40,4
+clutter,96,switchback,0,solved,88,40,24,0
+clutter,96,switchback,1,solved,120,40,40,4
+clutter,97,cradle,0,solved,100,40,30,0
+clutter,97,cradle,1,solved,132,40,46,4
+clutter,97,compass,0,solved,120,40,40,0
+clutter,97,compass,1,solved,152,40,56,4
+clutter,97,saddle,0,solved,88,40,24,0
+clutter,97,saddle,1,solved,136,40,48,4
+clutter,97,switchback,0,solved,112,40,36,0
+clutter,97,switchback,1,solved,144,40,52,4
+clutter,98,cradle,0,solved,180,40,70,0
+clutter,98,cradle,1,no feasible route,,,,0
+clutter,98,compass,0,solved,216,40,88,0
+clutter,98,compass,1,no feasible route,,,,0
+clutter,98,saddle,0,solved,200,40,80,0
+clutter,98,saddle,1,no feasible route,,,,0
+clutter,98,switchback,0,solved,192,40,76,0
+clutter,98,switchback,1,no feasible route,,,,0
+clutter,99,cradle,0,solved,116,40,38,0
+clutter,99,cradle,1,solved,148,40,54,4
+clutter,99,compass,0,solved,132,40,46,0
+clutter,99,compass,1,solved,184,40,72,4
+clutter,99,saddle,0,solved,129,39,45,0
+clutter,99,saddle,1,solved,168,40,64,4
+clutter,99,switchback,0,solved,108,40,34,0
+clutter,99,switchback,1,solved,160,40,60,4
+clutter,100,cradle,0,solved,116,40,38,0
+clutter,100,cradle,1,solved,148,40,54,4
+clutter,100,compass,0,solved,152,40,56,0
+clutter,100,compass,1,solved,184,40,72,4
+clutter,100,saddle,0,solved,136,40,48,0
+clutter,100,saddle,1,solved,168,40,64,4
+clutter,100,switchback,0,solved,128,40,44,0
+clutter,100,switchback,1,solved,160,40,60,4
+clutter,101,cradle,0,solved,84,40,22,0
+clutter,101,cradle,1,solved,84,40,22,0
+clutter,101,compass,0,solved,120,40,40,0
+clutter,101,compass,1,solved,120,40,40,0
+clutter,101,saddle,0,solved,104,40,32,0
+clutter,101,saddle,1,solved,104,40,32,0
+clutter,101,switchback,0,solved,96,40,28,0
+clutter,101,switchback,1,solved,96,40,28,0
+clutter,102,cradle,0,solved,60,36,12,0
+clutter,102,cradle,1,solved,60,36,12,0
+clutter,102,compass,0,solved,72,40,16,0
+clutter,102,compass,1,solved,88,40,24,0
+clutter,102,saddle,0,solved,60,36,12,0
+clutter,102,saddle,1,solved,60,36,12,0
+clutter,102,switchback,0,solved,72,40,16,0
+clutter,102,switchback,1,solved,76,40,18,0
+clutter,103,cradle,0,solved,72,40,16,0
+clutter,103,cradle,1,solved,104,40,32,4
+clutter,103,compass,0,solved,104,40,32,0
+clutter,103,compass,1,solved,136,40,48,4
+clutter,103,saddle,0,solved,88,40,24,0
+clutter,103,saddle,1,solved,152,40,56,4
+clutter,103,switchback,0,solved,88,40,24,0
+clutter,103,switchback,1,solved,124,40,42,4
+clutter,104,cradle,0,solved,84,40,22,0
+clutter,104,cradle,1,solved,84,40,22,0
+clutter,104,compass,0,solved,120,40,40,0
+clutter,104,compass,1,solved,120,40,40,0
+clutter,104,saddle,0,solved,60,36,12,0
+clutter,104,saddle,1,solved,60,36,12,0
+clutter,104,switchback,0,solved,96,40,28,0
+clutter,104,switchback,1,solved,96,40,28,0
+clutter,105,cradle,0,solved,104,40,32,0
+clutter,105,cradle,1,solved,148,40,54,4
+clutter,105,compass,0,solved,120,40,40,0
+clutter,105,compass,1,solved,184,40,72,4
+clutter,105,saddle,0,solved,104,40,32,0
+clutter,105,saddle,1,solved,168,40,64,4
+clutter,105,switchback,0,solved,108,40,34,0
+clutter,105,switchback,1,solved,160,40,60,4
+clutter,106,cradle,0,solved,88,40,24,0
+clutter,106,cradle,1,solved,148,40,54,4
+clutter,106,compass,0,solved,120,40,40,0
+clutter,106,compass,1,solved,184,40,72,4
+clutter,106,saddle,0,solved,120,40,40,0
+clutter,106,saddle,1,solved,152,40,56,4
+clutter,106,switchback,0,solved,108,40,34,0
+clutter,106,switchback,1,solved,160,40,60,4
+clutter,107,cradle,0,no feasible route,,,,0
+clutter,107,cradle,1,no feasible route,,,,0
+clutter,107,compass,0,no feasible route,,,,0
+clutter,107,compass,1,no feasible route,,,,0
+clutter,107,saddle,0,no feasible route,,,,0
+clutter,107,saddle,1,no feasible route,,,,0
+clutter,107,switchback,0,no feasible route,,,,0
+clutter,107,switchback,1,no feasible route,,,,0
+clutter,108,cradle,0,solved,88,40,24,0
+clutter,108,cradle,1,solved,104,40,32,4
+clutter,108,compass,0,solved,88,40,24,0
+clutter,108,compass,1,solved,120,40,40,4
+clutter,108,saddle,0,solved,72,40,16,0
+clutter,108,saddle,1,solved,104,40,32,4
+clutter,108,switchback,0,solved,88,40,24,0
+clutter,108,switchback,1,solved,120,40,40,4
+clutter,109,cradle,0,solved,60,36,12,0
+clutter,109,cradle,1,solved,60,36,12,0
+clutter,109,compass,0,solved,72,40,16,0
+clutter,109,compass,1,solved,88,40,24,0
+clutter,109,saddle,0,solved,60,36,12,0
+clutter,109,saddle,1,solved,60,36,12,0
+clutter,109,switchback,0,solved,72,40,16,0
+clutter,109,switchback,1,solved,76,40,18,0
+clutter,110,cradle,0,solved,116,40,38,0
+clutter,110,cradle,1,solved,148,40,54,4
+clutter,110,compass,0,solved,128,40,44,0
+clutter,110,compass,1,solved,184,40,72,4
+clutter,110,saddle,0,solved,88,40,24,0
+clutter,110,saddle,1,solved,120,40,40,4
+clutter,110,switchback,0,solved,104,40,32,0
+clutter,110,switchback,1,solved,160,40,60,4
+clutter,111,cradle,0,solved,84,40,22,0
+clutter,111,cradle,1,solved,84,40,22,0
+clutter,111,compass,0,solved,120,40,40,0
+clutter,111,compass,1,solved,120,40,40,0
+clutter,111,saddle,0,solved,60,36,12,0
+clutter,111,saddle,1,solved,60,36,12,0
+clutter,111,switchback,0,solved,96,40,28,0
+clutter,111,switchback,1,solved,96,40,28,0
+clutter,112,cradle,0,solved,180,40,70,0
+clutter,112,cradle,1,no feasible route,,,,0
+clutter,112,compass,0,solved,172,40,66,0
+clutter,112,compass,1,no feasible route,,,,0
+clutter,112,saddle,0,solved,152,40,56,0
+clutter,112,saddle,1,no feasible route,,,,0
+clutter,112,switchback,0,solved,143,39,52,0
+clutter,112,switchback,1,no feasible route,,,,0
+clutter,113,cradle,0,solved,148,40,54,0
+clutter,113,cradle,1,solved,180,40,70,4
+clutter,113,compass,0,solved,168,40,64,0
+clutter,113,compass,1,solved,216,40,88,4
+clutter,113,saddle,0,solved,152,40,56,0
+clutter,113,saddle,1,solved,200,40,80,4
+clutter,113,switchback,0,solved,159,39,60,0
+clutter,113,switchback,1,solved,192,40,76,4
+clutter,114,cradle,0,solved,72,40,16,0
+clutter,114,cradle,1,solved,84,40,22,0
+clutter,114,compass,0,solved,72,40,16,0
+clutter,114,compass,1,solved,88,40,24,0
+clutter,114,saddle,0,solved,60,36,12,0
+clutter,114,saddle,1,solved,60,36,12,0
+clutter,114,switchback,0,solved,72,40,16,0
+clutter,114,switchback,1,solved,76,40,18,0
+clutter,115,cradle,0,solved,84,40,22,0
+clutter,115,cradle,1,solved,84,40,22,0
+clutter,115,compass,0,solved,120,40,40,0
+clutter,115,compass,1,solved,120,40,40,0
+clutter,115,saddle,0,solved,60,36,12,0
+clutter,115,saddle,1,solved,60,36,12,0
+clutter,115,switchback,0,solved,96,40,28,0
+clutter,115,switchback,1,solved,96,40,28,0
+clutter,116,cradle,0,solved,116,40,38,0
+clutter,116,cradle,1,solved,148,40,54,4
+clutter,116,compass,0,solved,152,40,56,0
+clutter,116,compass,1,solved,184,40,72,4
+clutter,116,saddle,0,solved,120,40,40,0
+clutter,116,saddle,1,solved,152,40,56,4
+clutter,116,switchback,0,solved,128,40,44,0
+clutter,116,switchback,1,solved,160,40,60,4
+clutter,117,cradle,0,solved,100,40,30,0
+clutter,117,cradle,1,solved,132,40,46,4
+clutter,117,compass,0,solved,136,40,48,0
+clutter,117,compass,1,solved,168,40,64,4
+clutter,117,saddle,0,solved,72,40,16,0
+clutter,117,saddle,1,solved,104,40,32,4
+clutter,117,switchback,0,solved,112,40,36,0
+clutter,117,switchback,1,solved,144,40,52,4
+clutter,118,cradle,0,no feasible route,,,,0
+clutter,118,cradle,1,no feasible route,,,,0
+clutter,118,compass,0,no feasible route,,,,0
+clutter,118,compass,1,no feasible route,,,,0
+clutter,118,saddle,0,no plan within budget or policy,,,,0
+clutter,118,saddle,1,no feasible route,,,,0
+clutter,118,switchback,0,no plan within budget or policy,,,,0
+clutter,118,switchback,1,no feasible route,,,,0
+clutter,119,cradle,0,no feasible route,,,,0
+clutter,119,cradle,1,no feasible route,,,,0
+clutter,119,compass,0,no feasible route,,,,0
+clutter,119,compass,1,no feasible route,,,,0
+clutter,119,saddle,0,no feasible route,,,,0
+clutter,119,saddle,1,no feasible route,,,,0
+clutter,119,switchback,0,no feasible route,,,,0
+clutter,119,switchback,1,no feasible route,,,,0

@@ -116,6 +116,7 @@ const atlasPage = document.body.classList.contains('atlas');
 const progressBar = $(atlasPage ? 'step' : 'timeline');
 const controls =
   '<p><b>Explore.</b> Drag to orbit. Right-drag or Shift-drag to pan. Scroll or pinch to zoom. Drag the robot preview to turn it. Click a module to inspect and follow it.</p>' +
+  '<p><b>Smart obstacles.</b> Choose Bridges, Locks or Belts in Setup. The simulator checks each grid step, including intermediate cells of a continuous drive. Sensors and their positions are known in advance. Painting changes the blocks around them. The sensors stay in place.</p>' +
   '<p><b>Edit the map.</b> Use the toolbar to place walls, erase, or set the start and goal anchors. You can also drag the starting robot or goal in orbit mode. Release to replan. In All layers, click a block top to stack another wall. Select a layer for precise height control. Use 3D display to show motion and support overlays. Press X to see through walls. Reset restores the scenario.</p>' +
   '<p><b>Shortcuts.</b> V selects orbit, P pans, W paints walls, E erases, S and G place anchors. R follows the robot, 0 fits the map, + and − zoom, F expands the view. Use Space to play and the arrow keys to step.</p>';
 function dialog(title, html) {
@@ -127,6 +128,110 @@ $('close').onclick = () => $('modal').close();
 function notice(msg = '') {
   $('notice').textContent = msg;
   $('notice').hidden = !msg;
+}
+export function courseTools(catalog, swap) {
+  document.querySelector('.courses').before(document.querySelector('.robotChoice'));
+  const menu = $('scenario'),
+    initial = menu.value;
+  const group = document.createElement('optgroup');
+  group.label = 'Smart obstacles';
+  for (const [id, label] of Object.entries(catalog.names))
+    group.append(new Option(String(label), id));
+  menu.prepend(group);
+  menu.value = initial;
+  const buttons = controlsMatching('[data-course]');
+  for (const btn of buttons) {
+    btn.title = catalog.names[btn.dataset.course];
+    btn.onclick = () => {
+      menu.value = btn.dataset.course;
+      menu.dispatchEvent(new window.Event('change'));
+    };
+  }
+  $('swapBody').onclick = swap;
+  const relay = {
+    hinge: 'Open one wing, then both. Finish with the other wing out.',
+    track: 'Switch between inline and wide in the two turning bays.',
+    hex: 'Orbit the outer pod from a curve to a bar and back.',
+    dock: 'The fourth pod needs a clear path around the backbone at each exchange.',
+    cube: 'Move the top cube around the base and climb to the middle scanner.',
+    cradle: 'Extend the arms together, close the fork, then extend again.',
+    compass: 'Slide to the tips before wrapping each pod around the rail.',
+    saddle: 'Lower the pods one at a time. The raised rings detect upper modules.',
+    switchback: 'Use all three sockets. The raised rings detect upper modules.',
+  };
+  function setup(map, n = 12) {
+    const site = catalog.equipment(map, n);
+    for (const btn of buttons)
+      btn.setAttribute('aria-pressed', String(map.kind === btn.dataset.course));
+    $('sensor').textContent = $('courseResult').textContent = '';
+    $('crossings').replaceChildren();
+    $('courseDetail').hidden = $('courseKey').hidden = !site;
+    $('swapBody').hidden = true;
+    if (!site) return null;
+    const { decks, belts, kind } = site;
+    const label = { tide: 'Slat', relay: 'Sensor', freight: 'Belt' }[kind];
+    $('courseKey').innerHTML = '<i class="' + kind + '"></i>' + label;
+    $('courseTip').textContent =
+      kind === 'tide'
+        ? 'Each amber slat holds ' +
+          (decks[0].limit === 1 ? 'one module' : 'two modules') +
+          ' across its entire length, including stacked modules. Change shape on dry land.'
+        : kind === 'relay'
+          ? 'Cover every ring together when the anchor crosses each violet line. ' +
+            (map.key
+              ? relay[map.layout || map.key]
+              : 'Stretch across, then down, then across again.')
+          : 'Span at least ' +
+            belts[0].span +
+            ' columns and follow the arrows. Turns and transfers require solid floor. Try the longer service road with a locked body.';
+    return site;
+  }
+  function result(site, map, fixed, current, other, frames, jump) {
+    const distance = (r) =>
+      r.ok
+        ? (r.metrics || r).D + ' cells'
+        : r.reason === 'no feasible route'
+          ? 'no route'
+          : 'stopped';
+    const locked = fixed ? current : other;
+    $('courseResult').textContent =
+      (fixed ? '' : 'Plan ' + distance(current) + ' · ') +
+      (locked.ok
+        ? 'Locked ' + distance(locked)
+        : locked.reason === 'no feasible route'
+          ? 'No locked route'
+          : 'Locked run stopped');
+    $('swapBody').hidden = false;
+    $('swapBody').textContent = fixed ? 'Unlock' : 'Lock body';
+    if (!current.ok) return;
+    const { W, H } = map;
+    // A cruise can pass a sensor without stopping. Keep the original action
+    // and jump to the exact position inside it instead of adding fake stops.
+    function crossing(label, x, lanes = null) {
+      for (let j = 0; j < frames.length; j++) {
+        const { p } = frames[j],
+          next = frames[j + 1];
+        const y = Math.floor(p / W) % H;
+        if (lanes && !lanes.some((r) => y >= r.top && y <= r.bottom)) continue;
+        const dx = x - (p % W);
+        const t = dx === 0 ? 0 : next?.act.D ? dx / ((next.p % W) - (p % W)) : -1;
+        if (!(t >= 0 && t < 1)) continue;
+        const btn = document.createElement('button');
+        btn.innerHTML = icon('next') + label;
+        btn.title = 'Jump to ' + label.toLowerCase();
+        btn.onclick = () => {
+          jump(j, t);
+          $('grid').scrollIntoView({ block: 'nearest' });
+        };
+        $('crossings').append(btn);
+        break;
+      }
+    }
+    site.locks.forEach((r, i) => crossing('Lock ' + (i + 1), r.x));
+    site.decks.forEach((r, i) => crossing('Bridge ' + (i + 1), Math.floor((r.x + r.end) / 2), [r]));
+    if (site.belts.length) crossing('On the belt', Math.floor(W / 2), site.belts);
+  }
+  return { setup, result };
 }
 function fill(el) {
   el.style.setProperty('--fill', (100 * el.value) / Math.max(1, el.max) + '%');
@@ -142,7 +247,9 @@ function position(i, max) {
 function ticks(frames) {
   $('ticks').innerHTML = frames
     .map((f, i) =>
-      f.act && !f.act.D ? '<i style="left:' + ((i - 0.5) * 100) / (frames.length - 1) + '%"></i>' : '',
+      f.act && !f.act.D
+        ? '<i style="left:' + ((i - 0.5) * 100) / (frames.length - 1) + '%"></i>'
+        : '',
     )
     .join('');
 }
@@ -184,6 +291,19 @@ window.addEventListener('keydown', (e) => {
 });
 function dimensions(map) {
   if (activeMap !== map) {
+    if (!CSS.supports('field-sizing', 'content')) {
+      const input = $('scenario');
+      const label = input.selectedOptions[0]?.text || '';
+      const probe = document.createElement('span');
+      probe.style.cssText = 'position:absolute;visibility:hidden;white-space:pre';
+      const style = getComputedStyle(input);
+      probe.style.font = style.font;
+      probe.style.letterSpacing = style.letterSpacing;
+      probe.textContent = label;
+      document.body.appendChild(probe);
+      input.style.width = Math.ceil(probe.getBoundingClientRect().width + 29) + 'px';
+      probe.remove();
+    }
     activeMap = map;
     undoStack = [];
     redoStack = [];

@@ -12,7 +12,7 @@ with sync_playwright() as pw:
     browser=pw.chromium.launch(channel="chrome",headless=True)
     p=browser.new_page(reduced_motion='reduce',viewport={'width':1310,'height':830})
     def planned():
-        p.wait_for_function("!planner.busy && (document.body.classList.contains('atlas') ? !!r : !!run)")
+        p.wait_for_function("typeof planner !== 'undefined' && !planner.busy && (document.body.classList.contains('atlas') ? !!r : !!run)")
     errors=[]
     p.on('pageerror',lambda err:errors.append(str(err)))
     p.goto((base/'Robot Atlas.html').as_uri())

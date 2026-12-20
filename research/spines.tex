@@ -571,6 +571,23 @@ In \code{results/spine-study.csv}, a row identifies a layout, design and budget.
 
 \boxnote{Version boundary}{The earlier five-model paper uses different bodies, fields and terrain rules. Its scores are not pooled with these data. A locked robot may have a different height or width from the bar. All conclusions here refer to the specified maps, prices and policies.}
 
+\topic{Experimental extensions}{Loads and steering beyond the study}
+\sub{Pressure and grip}
+The optional screen in \code{src/loads.mjs} uses pitch $p$ and one core weight $W$ as units. At center $(x_i,y_i,h_i)$, with $h_i=z_i+1/2$, a module of relative mass $m_i$ has effective load $(u_i,v_i,w_i)=m_i(a_i,b_i,1+c_i)$ for acceleration in multiples of gravity. Let $N=\sum_i w_i$. Reject $N\le0$, zero-area support or a pressure center outside or on the boundary of the stationary pad hull. Compute
+\[
+ (x_P,y_P)=N^{-1}\sum_i (x_iw_i-h_i u_i,\ y_iw_i-h_i v_i),
+ \qquad \mu_{\rm req}=N^{-1}\left\|\sum_i(u_i,v_i)\right\|_2 .
+\]
+The screen requires $\mu_{\rm req}$ within the selected grip limit. It samples both signs at both ends of each guide leg. Cruise uses the selected acceleration and sprint twice that value. The static screen also checks stationary modes, including a zero-length mission.
+
+\sub{Pod support and hub moment}
+An upper pod docked directly over a stationary rail tip sends its vertical load through the tip. The model conservatively assigns lateral inertia to the arm. An unsupported traveler transmits its full load. Compute each arm torque from the cross product about the hub center, and sum the torque vectors before testing the hub. The combined check permits cancellation but retains the separate arm limits. Light and heavy arm force limits are 1.4 and 3 $W$, with moment limits 1.8 and 5 $Wp$. The hub uses the same moment limit by default. These assumptions do not resolve contact stress or compliance.
+
+\sub{Paired follow-ups}
+The steering experiment replaces omnidirectional travel with forward and reverse travel plus quarter turns. Each turn reserves a bounding disk on each occupied layer and the final heading must match home. At budget 40 the solved counts out of 164 changed from 140 to 122 for Cradle, 141 to 122 for Compass, 144 to 119 for Saddle and 148 to 122 for Switchback. The comparison changes both steering and turn clearance. It cannot isolate a benefit of yaw alone.
+
+A separate $3\times3$ experiment crosses floor probabilities 0.10, 0.1875 and 0.275 with conditional roof probabilities 0, 0.12 and 0.245. Sixty paired seeds per combination reuse the same two random fields. At the highest floor probability, successes across the four designs were 220, 217 and 217 out of 240. The four designs share fields, so these are paired outcomes. Run \code{node research/factorial.js} to reproduce both follow-ups.
+
 \page{Sources and model record}
 \section{Source record and limitations}
 \sub{What is supplied with this study}

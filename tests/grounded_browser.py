@@ -10,7 +10,7 @@ with sync_playwright() as pw:
     browser=pw.chromium.launch(channel='chrome',headless=True)
     p=browser.new_page(reduced_motion='reduce',viewport={'width':1366,'height':850},color_scheme='light',offline=True)
     def planned():
-        p.wait_for_function("!planner.busy && (document.body.classList.contains('atlas') ? !!r : !!run)")
+        p.wait_for_function("typeof planner !== 'undefined' && !planner.busy && (document.body.classList.contains('atlas') ? !!r : !!run)")
     errors=[]
     p.on('pageerror',lambda e: errors.append(str(e)))
     def snap(name):
@@ -18,12 +18,12 @@ with sync_playwright() as pw:
         assert not errors,errors
         p.screenshot(path=tmp/(name+'.png'))
     p.goto((root/'Morph Lab.html').as_uri())
-    p.wait_for_function('!!run')
+    p.wait_for_function("typeof run !== 'undefined' && !!run")
     p.click('#theme')
     assert p.evaluate('isDark() && run.metrics.J===58680')
     snap('night')
     p.reload()
-    p.wait_for_function('!!run')
+    p.wait_for_function("typeof run !== 'undefined' && !!run")
     assert p.evaluate('isDark()')
     p.click('nav .atlas')
     p.wait_for_selector('#model')
