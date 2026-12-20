@@ -57,7 +57,26 @@ function position(i,max){
 function ticks(frames){
   $('ticks').innerHTML=frames.map((f,i)=>f.act&&!f.act.D?'<i style="left:'+((i-.5)*100/(frames.length-1))+'%"></i>':'').join('')
 }
+let activeMap,undoStack=[],redoStack=[],pendingEdit;
+function snapshotMap(m){return {walls:m.walls.slice(),start:m.start,goal:m.goal,custom:!!m.custom}}
+function editHistory(){
+  $('edits').hidden=!undoStack.length&&!redoStack.length;
+  $('undo').disabled=!undoStack.length;$('redo').disabled=!redoStack.length
+}
+function undoMap(from,to){
+  if(!from.length||pendingEdit)return;
+  stopAction();to.push(snapshotMap(activeMap));Object.assign(activeMap,from.pop());
+  editHistory();restoreMap()
+}
+$('undo').onclick=()=>undoMap(undoStack,redoStack);
+$('redo').onclick=()=>undoMap(redoStack,undoStack);
+window.addEventListener('keydown',e=>{
+  if(!e.ctrlKey&&!e.metaKey||$('modal').open||['INPUT','SELECT','TEXTAREA'].includes(e.target.tagName))return;
+  const k=e.key.toLowerCase();
+  if(['y','z'].includes(k)){e.preventDefault();$(k==='y'||e.shiftKey?'redo':'undo').click()}
+});
 function dimensions(map){
+  if(activeMap!==map){activeMap=map;undoStack=[];redoStack=[];pendingEdit=null;editHistory()}
   $('dimensions').textContent=map.W+' × '+map.H+(map.D>1?' × '+map.D:'')+' grid';
   $('modified').hidden=!map.custom;
 }
@@ -68,7 +87,7 @@ function setMode(k){
   document.querySelectorAll('[data-mode]:is(button)').forEach(e=>{
     e.classList.toggle('active',e.dataset.mode===k);e.setAttribute('aria-pressed',e.dataset.mode===k)
   });
-  if(atlasPage&&task?.m.space&&!['view','pan'].includes(k)&&$('layer').value==='')$('layer').value=String(task.g.coords[task.map.start][2]);
+  if(atlasPage&&task?.map.D>1&&!['view','pan'].includes(k)&&$('layer').value==='')$('layer').value=String(task.g.coords[task.map.start][2]);
   redraw()
 }
 document.querySelectorAll('button[data-mode]').forEach(b=>b.onclick=()=>setMode(b.dataset.mode));
@@ -98,10 +117,49 @@ window.addEventListener('keydown',e=>{
   if(cmd){e.preventDefault();$(cmd).click()}
 });
 function openStage(){
-  try{return createView((...args)=>editMap(...args),()=>stopAction())}
+  try{return createView((mode,p,phase)=>{
+    if(phase==='paint'&&!pendingEdit)pendingEdit=snapshotMap(activeMap);
+    if(phase==='commit'&&pendingEdit){
+      undoStack.push(pendingEdit);if(undoStack.length>60)undoStack.shift();
+      pendingEdit=null;redoStack=[];editHistory()
+    }
+    editMap(mode,p,phase)
+  },()=>stopAction())}
   catch(error){
     dialog('Could not start the 3D view','<p>This simulator uses WebGL 2. Open it in a current browser with graphics acceleration enabled, then reload the page.</p>');
     throw error
   }
 }
 const stage=openStage();
+$('ids').onchange=stage.refresh;
+function savePhoto(name,url){
+  const link=document.createElement('a');link.download=name+'.png';link.href=url;link.click()
+}
+$('mapPhoto').onclick=()=>savePhoto('morph-map',stage.mapPhoto());
+$('studio').onclick=()=>{
+  stopAction();
+  const poses=atlasPage?task.m.modes.map((s,i)=>({name:s.label,parts:samplePose(task.m,{s:i},null,0)})):
+    (lib?.shapes||[]).map(s=>({name:'Rows '+s.rows.join(' + '),parts:s.cells.map((q,id)=>({id,at:[...L.xy(q),0]})),edges:s.edges.length}));
+  const parts=stage.parts();
+  if(parts.length)poses.unshift({name:'Current frame',parts});
+  if(!poses.length)return notice('Select a valid starting position first.');
+  dialog('3D views','<div class="tools"><select id="posePick" aria-label="Robot pose"></select><select id="anglePick" aria-label="Photo angle"></select><label><input type="checkbox" id="separate"> Exploded</label><button id="savePhoto">Save PNG</button><button id="saveModel">Save GLB</button></div><img id="plate" alt="Selected robot pose"><div id="plateInfo"></div><p class="small">GLB exports the static modules with an illustrative pitch of 120 mm. The exploded option also changes their exported spacing.</p>');
+  const angles={Perspective:[.59,.59],Plan:[0,1.5707],Front:[0,.001],Side:[1.5707,.001],Rear:[3.72,.42],Isometric:[Math.PI/4,Math.asin(1/Math.sqrt(3))]};
+  poses.forEach((p,i)=>$('posePick').add(new Option(p.name,i)));
+  for(const name in angles)$('anglePick').add(new Option(name,name));
+  function update(){
+    const {parts,edges}=poses[+$('posePick').value];
+    $('plate').src=stage.portrait(parts,...angles[$('anglePick').value],$('separate').checked?1.42:1);
+    const span=[0,1,2].map(k=>{const a=parts.map(p=>p.at[k]??0);return +(1+Math.max(...a)-Math.min(...a)).toFixed(2)});
+    $('plateInfo').textContent=parts.length+' modules · '+(atlasPage&&task.m.axial?'Axial coordinates':span.join(' × ')+' pitches across module centers plus one pitch')+(edges==null?'':' · '+edges+' outgoing transfers before wall checks')+($('separate').checked?' · Spacing exaggerated for inspection':'')
+  }
+  $('anglePick').onchange=$('posePick').onchange=$('separate').onchange=update;
+  $('savePhoto').onclick=()=>savePhoto('morph-'+(atlasPage?task.m.key:'lab')+'-'+$('posePick').value+'-'+$('anglePick').value,$('plate').src);
+  $('saveModel').onclick=()=>{
+    const link=document.createElement('a'),{parts}=poses[+$('posePick').value];
+    link.download=(atlasPage?task.m.key:'lab')+'-pose-'+$('posePick').value+'.glb';
+    link.href=URL.createObjectURL(stage.glb(parts,$('separate').checked?1.42:1));
+    link.click();setTimeout(()=>URL.revokeObjectURL(link.href),2000)
+  };
+  update()
+};

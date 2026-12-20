@@ -7,8 +7,8 @@ temp=root/'tmp'/'pdfs'
 target=root/'output'/'pdf'
 temp.mkdir(parents=True,exist_ok=True)
 target.mkdir(parents=True,exist_ok=True)
-for file in sys.argv[1:] or ['paper','guide','robot-families']:
-    assert file in ['paper','guide','robot-families']
+for file in sys.argv[1:] or ['paper','guide','robot-families','spines']:
+    assert file in ['paper','guide','robot-families','spines']
     for _ in range(2):
         p=subprocess.run(['pdflatex','-interaction=nonstopmode','-halt-on-error',f'-output-directory={temp}',file+'.tex'],
                          cwd=here,stdout=subprocess.PIPE,stderr=subprocess.STDOUT)

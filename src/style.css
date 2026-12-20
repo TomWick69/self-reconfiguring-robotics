@@ -245,3 +245,53 @@ th{color:var(--sub);font-weight:550}td .link{display:inline-flex}#content{overfl
  [data-theme=dark] .camera #view option{color:var(--ink)}
 }
 
+.tools{display:flex;gap:7px;flex-wrap:wrap;align-items:center;margin:8px 0 14px}
+.tools button,.tools select{padding:6px 8px;font-size:12px;border:1px solid var(--rule);border-radius:7px}
+.tools label{display:flex;gap:4px;align-items:center;font-size:12px;cursor:pointer}
+.tools input{accent-color:var(--orange);margin:0}
+.setup .tools label{margin:0 0 0 auto}
+#designTools{margin-bottom:18px;padding-bottom:14px;border-bottom:1px solid var(--rule)}
+#designTools .tools button{flex:1;justify-content:center}
+#designTools label.switch{margin-top:0}
+#plate{width:100%;display:block;border-radius:12px;background:radial-gradient(ellipse,#ffffff,#e4ebf0)}
+[data-theme=dark] #plate{background:radial-gradient(ellipse,#344960,#141e2e)}
+#plateInfo,#readout,.curveScale{color:var(--sub);font-size:12px;margin-top:10px}
+#posePick{max-width:100%}
+#labels{position:absolute;inset:0;overflow:hidden;pointer-events:none}
+#labels span{position:absolute;background:#162537e6;color:white;border-radius:6px;padding:2px 4px;font:600 11px var(--mono);transform:translate(-50%,-50%);box-shadow:0 0 0 1px #ffffff8c}
+#invoice{font-size:12px;margin-top:14px}#invoice .sectionhead{margin:0}
+#invoice meter{display:block;width:100%;height:14px;accent-color:#009578}
+.scrollTable{overflow:auto}
+#curvePlot,.curveScale{display:flex;justify-content:space-between}
+#curvePlot{height:200px;border-bottom:1px solid var(--rule);background:repeating-linear-gradient(to top,var(--rule) 0 1px,transparent 1px 25%)}
+#curvePlot button{flex:1;min-width:0;align-items:end;border:0;padding:0 1px;box-shadow:none;background:none}
+#curvePlot i{width:100%;background:#109882;border-radius:3px 3px 0 0}
+#curvePlot button:is(:hover,:focus,[aria-pressed=true]) i{background:var(--orange)}
+@media(max-width:500px){.atlas #scenario{max-width:34vw}.atlas #seed{max-width:22vw}}
+.edits{margin-top:6px;gap:5px}.edits button{font-size:11px;padding:3px 7px}#supportPlot{display:block;width:100%}.setup #designTools label.switch+label.switch{margin-top:7px}
+.studyLinks{display:flex;flex-wrap:wrap;gap:7px 15px;margin:-6px 0 15px}
+.studyLinks button{font-size:12px;gap:7px}
+.studyTable{max-height:48vh;overflow:auto}
+.studyTable thead{position:sticky;top:0;z-index:1;background:var(--paper,#fff)}
+.studyTable :is(td,th){text-align:center;padding:6px}
+.studyTable :is(td,th):first-child{text-align:left}
+.studyTable td button{width:100%;font-size:13px;padding:5px 7px;background:none;color:inherit;font-variant-numeric:tabular-nums}
+.studyTable td button:hover{background:var(--tint);color:var(--orange)}
+.studyTable .best{color:#00775f;background:#03957715;font-weight:650}
+[data-theme=dark] .studyTable .best{color:#5fe6cf}
+.studyTable .total{font-weight:650;background:color-mix(in srgb,var(--sub) 8%,transparent)}
+#matchCount{font-size:12px;color:var(--sub);margin-bottom:12px}
+#loads{margin:10px 0 -10px;border:0;font-size:12px;color:var(--sub)}
+#loads summary{padding:4px 0 10px}
+#bodyProjection{display:block;width:100%;background:color-mix(in srgb,var(--sub) 6%,transparent);border-radius:10px}
+#demoCards{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+#demoCards button{display:flex;align-items:center;gap:10px;white-space:normal;text-align:left;padding:15px 13px;line-height:1.45;font-size:12px;color:var(--sub);border:1px solid var(--rule);border-radius:12px}
+#demoCards img{width:38%;min-width:0;flex-shrink:0}
+#demoCards :is(b,strong,em){display:block}
+#demoCards b{font-size:17px;color:var(--ink)}
+#demoCards strong{margin:2px 0 6px;color:var(--ink)}
+#demoCards em{font-style:normal;font-weight:650;margin-top:8px;text-transform:capitalize;color:#087c70}
+#content a{color:#087c70;font-weight:600}
+[data-theme=dark] :is(#demoCards em,#content a){color:#5ee6cf}
+@media(max-width:700px){#demoCards{grid-template-columns:1fr}#demoCards img{max-width:135px}}
+@media(max-width:600px){.edits{position:absolute;top:104px}.title .edits button{padding:3px 6px}}

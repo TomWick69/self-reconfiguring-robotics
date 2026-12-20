@@ -7,6 +7,9 @@ const tips={
  maze:'Try a six-module robot and then a larger one. The staggered gates force changes in both route and shape.',
  elbow:'The second opening is vertical. Switch to the low-profile library to see how a shape restriction affects feasibility.',
  open:'Click the seed to generate a fresh warehouse layout. Drag a wall across the planned route to force a new search.',
+ yard:'Three dividers alternate the side of the wide opening. Raise Distance to favor the short two-row lanes.',
+ court:'The courtyard has a narrow central gate and two perimeter routes. Compare a fixed body with a reconfiguring one.',
+ funnel:'The walls narrow in steps to two rows. Use the contact graph to see where the robot starts reshaping before the throat.',
  fault:'After four actions a motor fails. The pink module must ride in its current slot. Try setting Motor loss to 0.',
  door:'At action 7 the two smaller openings close. The planner sees the change immediately with a full map.',
  sealed:'Even single file cannot get through. Use Erase to open one cell across the wall, then run the mission.',
@@ -160,6 +163,7 @@ function phase(a){return Math.min(1-1e-9,L.dynamics.progress(a,frac))}
 function stopAction(){setPlay(false);describe()}
 function redraw(){draw()}
 let revision=0,ids=[];
+function restoreMap(){revision++;solve()}
 function editMap(k,p,phase){
   if(phase==='commit'){
     if(p!==undefined)solve();

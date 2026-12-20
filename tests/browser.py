@@ -31,12 +31,13 @@ with sync_playwright() as pw:
     p.click('#close')
     with p.expect_download() as dl:p.click('#save')
     dl.value.save_as(tmp/'roundtrip.json')
-    for k in ['door','fault','hidden','sealed','open','elbow','tunnel','blank']:
+    for k in ['door','fault','hidden','sealed','open','elbow','tunnel','yard','court','funnel','blank']:
         p.select_option('#scenario',k);ready()
         print(k,p.locator('#status').inner_text(),p.evaluate('run.metrics.calls'))
         if k=='hidden':
             p.check('#truth');p.uncheck('#truth')
         if k=='sealed':assert p.evaluate('!run.ok')
+        if k in ['yard','court','funnel']:assert p.evaluate('run.ok')
     p.click('[data-mode=wall]')
     # Click a known cell in the rotated map. Screen pixels depend on the camera.
     x,y=p.evaluate("stage.project([10,10,0])")

@@ -451,7 +451,8 @@ function rng(seed){
 }
 const cases={
  fork:'Three routes',tunnel:'Needle passage',maze:'Offset gates',elbow:'Right-angle maze',
- hidden:'Blind alley',open:'Warehouse',fault:'Motor failure',door:'Closing gate',sealed:'Sealed wall',blank:'Empty grid'
+ hidden:'Blind alley',open:'Warehouse',yard:'Switchyard',court:'Courtyard',funnel:'Funnel',
+ fault:'Motor failure',door:'Closing gate',sealed:'Sealed wall',blank:'Empty grid'
 };
 function scenario(kind='fork',seed=0,n=12){
   const W=48,H=27,walls=new Uint8Array(W*H),mid=12;
@@ -491,6 +492,25 @@ function scenario(kind='fork',seed=0,n=12){
   }
   if(kind==='open'){
     for(let i=0;i<11;i++)box(pick(12,37),pick(0,24),pick(1,3),pick(2,5));
+  }
+  if(kind==='yard'){
+    for(const [x,y] of [[12,4],[23,19],[34,4]]){
+      const lane=seed?pick(10,15):mid;
+      wall(x,2,[[lane,2],[y+pick(-1,1),wide+1]]);
+    }
+  }
+  if(kind==='court'){
+    const y=seed?pick(9,16):mid;
+    box(12,5,24,17);box(12,y,24,1,0);box(16,8,16,11,0);
+    box(22,9,3,9);box(22,y,3,1,0);
+    for(const x of [7,38])box(x,pick(3,5),2,3);
+  }
+  if(kind==='funnel'){
+    const y=seed?pick(8,16):mid;
+    for(let x=10;x<=37;x++){
+      const free=Math.min(9,Math.floor(Math.abs(x-24)/2));
+      box(x,0,1,y-free);box(x,y+free+2,1,H);
+    }
   }
   return {W,H,walls:Array.from(walls),start,goal,kind,seed,door};
 }

@@ -262,6 +262,56 @@ th{color:var(--sub);font-weight:550}td .link{display:inline-flex}#content{overfl
  [data-theme=dark] .camera #view option{color:var(--ink)}
 }
 
+.tools{display:flex;gap:7px;flex-wrap:wrap;align-items:center;margin:8px 0 14px}
+.tools button,.tools select{padding:6px 8px;font-size:12px;border:1px solid var(--rule);border-radius:7px}
+.tools label{display:flex;gap:4px;align-items:center;font-size:12px;cursor:pointer}
+.tools input{accent-color:var(--orange);margin:0}
+.setup .tools label{margin:0 0 0 auto}
+#designTools{margin-bottom:18px;padding-bottom:14px;border-bottom:1px solid var(--rule)}
+#designTools .tools button{flex:1;justify-content:center}
+#designTools label.switch{margin-top:0}
+#plate{width:100%;display:block;border-radius:12px;background:radial-gradient(ellipse,#ffffff,#e4ebf0)}
+[data-theme=dark] #plate{background:radial-gradient(ellipse,#344960,#141e2e)}
+#plateInfo,#readout,.curveScale{color:var(--sub);font-size:12px;margin-top:10px}
+#posePick{max-width:100%}
+#labels{position:absolute;inset:0;overflow:hidden;pointer-events:none}
+#labels span{position:absolute;background:#162537e6;color:white;border-radius:6px;padding:2px 4px;font:600 11px var(--mono);transform:translate(-50%,-50%);box-shadow:0 0 0 1px #ffffff8c}
+#invoice{font-size:12px;margin-top:14px}#invoice .sectionhead{margin:0}
+#invoice meter{display:block;width:100%;height:14px;accent-color:#009578}
+.scrollTable{overflow:auto}
+#curvePlot,.curveScale{display:flex;justify-content:space-between}
+#curvePlot{height:200px;border-bottom:1px solid var(--rule);background:repeating-linear-gradient(to top,var(--rule) 0 1px,transparent 1px 25%)}
+#curvePlot button{flex:1;min-width:0;align-items:end;border:0;padding:0 1px;box-shadow:none;background:none}
+#curvePlot i{width:100%;background:#109882;border-radius:3px 3px 0 0}
+#curvePlot button:is(:hover,:focus,[aria-pressed=true]) i{background:var(--orange)}
+@media(max-width:500px){.atlas #scenario{max-width:34vw}.atlas #seed{max-width:22vw}}
+.edits{margin-top:6px;gap:5px}.edits button{font-size:11px;padding:3px 7px}#supportPlot{display:block;width:100%}.setup #designTools label.switch+label.switch{margin-top:7px}
+.studyLinks{display:flex;flex-wrap:wrap;gap:7px 15px;margin:-6px 0 15px}
+.studyLinks button{font-size:12px;gap:7px}
+.studyTable{max-height:48vh;overflow:auto}
+.studyTable thead{position:sticky;top:0;z-index:1;background:var(--paper,#fff)}
+.studyTable :is(td,th){text-align:center;padding:6px}
+.studyTable :is(td,th):first-child{text-align:left}
+.studyTable td button{width:100%;font-size:13px;padding:5px 7px;background:none;color:inherit;font-variant-numeric:tabular-nums}
+.studyTable td button:hover{background:var(--tint);color:var(--orange)}
+.studyTable .best{color:#00775f;background:#03957715;font-weight:650}
+[data-theme=dark] .studyTable .best{color:#5fe6cf}
+.studyTable .total{font-weight:650;background:color-mix(in srgb,var(--sub) 8%,transparent)}
+#matchCount{font-size:12px;color:var(--sub);margin-bottom:12px}
+#loads{margin:10px 0 -10px;border:0;font-size:12px;color:var(--sub)}
+#loads summary{padding:4px 0 10px}
+#bodyProjection{display:block;width:100%;background:color-mix(in srgb,var(--sub) 6%,transparent);border-radius:10px}
+#demoCards{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+#demoCards button{display:flex;align-items:center;gap:10px;white-space:normal;text-align:left;padding:15px 13px;line-height:1.45;font-size:12px;color:var(--sub);border:1px solid var(--rule);border-radius:12px}
+#demoCards img{width:38%;min-width:0;flex-shrink:0}
+#demoCards :is(b,strong,em){display:block}
+#demoCards b{font-size:17px;color:var(--ink)}
+#demoCards strong{margin:2px 0 6px;color:var(--ink)}
+#demoCards em{font-style:normal;font-weight:650;margin-top:8px;text-transform:capitalize;color:#087c70}
+#content a{color:#087c70;font-weight:600}
+[data-theme=dark] :is(#demoCards em,#content a){color:#5ee6cf}
+@media(max-width:700px){#demoCards{grid-template-columns:1fr}#demoCards img{max-width:135px}}
+@media(max-width:600px){.edits{position:absolute;top:104px}.title .edits button{padding:3px 6px}}
 </style>
 </head>
 <body class="atlas">
@@ -279,12 +329,14 @@ th{color:var(--sub);font-weight:550}td .link{display:inline-flex}#content{overfl
 <section class="workspace">
  <div class="world">
   <canvas id="grid" tabindex="0" aria-label="Interactive 3D map. Drag to orbit, right-drag to pan, scroll to zoom. Select a module to inspect."></canvas>
+  <div id="labels" aria-hidden="true"></div>
   <div id="pins"><span id="startPin">Start</span><span id="goalPin">Goal</span></div>
   <div class="title">
     <div class="row"><select aria-label="Scenario" id="scenario"><option value="slot">Narrow slot</option><option value="fork">Bypass</option><option value="clutter">Clutter</option><option value="open">Open floor</option><option value="sealed">Sealed</option></select>
      <select id="seed" aria-label="Seed"></select><button id="reset" class="plain" title="Reset scenario and settings" aria-label="Reset scenario"><span data-icon="reset"></span></button>
     </div>
     <div class="row subline"><strong id="status" role="status">Planning</strong><span id="dimensions"></span><span id="modified" hidden>Edited</span></div>
+    <div class="row edits" hidden id="edits"><button id="undo" title="Undo map edit (Ctrl+Z)">Undo</button><button id="redo" title="Redo map edit (Ctrl+Y)">Redo</button></div>
   </div>
   <div class="camera row">
     <select id="layer" aria-label="Layer" hidden><option value="">All layers</option><option value="follow">Follow body</option></select>
@@ -339,7 +391,21 @@ th{color:var(--sub);font-weight:550}td .link{display:inline-flex}#content{overfl
       <canvas id="modelView" aria-label="3D robot preview. Drag to rotate."></canvas>
       <button id="enlarge" aria-label="Focus robot" title="Focus robot in map"><span data-icon="focus"></span></button>
     </div>
+    <div class="tools"><button id="studio">3D views</button><button id="mapPhoto">Save map PNG</button><label><input type="checkbox" id="ids"> IDs</label></div>
     <select id="model" class="robotChoice" aria-label="Mechanism"></select>
+<div class="studyLinks"><button class="link" id="gallery"><span data-icon="stack"></span> Explore four new designs</button>
+<button class="link" id="bench"><span data-icon="chart"></span> Benchmark results</button></div>
+<div id="designTools" hidden>
+  <div class="tools"><button id="race">Compare designs</button><button id="curve">Battery curve</button></div>
+  <label class="switch"><input type="checkbox" id="jam">Jam left pod at home</label>
+  <label class="switch"><input type="checkbox" id="stable">Require positive support margin</label>
+  <details id="loads"><summary>Support and transfer costs</summary>
+    <div class="pair"><label>Pad half-width<select id="pad"><option value="0.35">0.35 pitch</option><option value="0.45">0.45 pitch</option></select></label>
+    <label>Pod mass<select id="massRatio"><option value="1">1 × core</option><option value="2">2 × core</option></select></label></div>
+    <p class="small">Inspect shows the margin with these settings. Enable the support check to exclude transfers that could tip.</p>
+    <label class="switch"><input type="checkbox" id="pricey">Double transfer energy</label>
+  </details>
+</div>
 <div class="sectionhead"><h2>Energy allowance</h2><output id="cap">40</output></div>
 <input id="budget" type="range" min="0" max="40" value="40" aria-label="Energy allowance">
 <label class="switch"><input type="checkbox" id="locked">Lock internal shape</label>
@@ -347,14 +413,31 @@ th{color:var(--sub);font-weight:550}td .link{display:inline-flex}#content{overfl
 <hr><div class="sectionhead"><h2>Current pose</h2><span id="plane"></span></div>
 <div class="pose"><svg id="shape" role="img" aria-label="Current form"></svg><span id="form"></span><svg id="section" role="img" aria-label="Wall and body projection"></svg></div>
 <div id="state"></div><p id="why"></p>
+<div id="invoice"></div>
 <p id="info"></p>
 
   </div>
   <div class="panel" id="inspect"><div class="sectionhead"><h2>Live state</h2></div><div id="activity"></div></div>
   
 <div class="panel">
+<div class="sectionhead"><h2 id="strokeName">Stroke</h2><output id="strokePercent"></output></div>
+<input type="range" min="0" max="100" value="0" id="stroke" aria-label="Inspect progress within this action">
+<div class="tools"><button id="midpoint">Halfway</button><button id="advanceStroke">Finish action</button></div>
+<p id="strokeHelp"></p>
+<div id="crossSection">
+  <div class="sectionhead"><h2>Body projection</h2><span>Front and side</span></div>
+  <svg id="bodyProjection" viewBox="0 0 12 3.4" aria-label="Front and side views of the current body" role="img"></svg>
+</div>
+</div>
+<div class="panel">
+<div id="supportBox" hidden>
+  <div class="sectionhead"><h2>Floor support</h2><output id="margin"></output></div>
+  <svg id="supportPlot" role="img" aria-label="Top view of the support polygon and center of mass" viewBox="-2.7 -1.65 5.4 3.3"></svg>
+  <p id="padSummary"></p>
+  <p>The dot marks projected mass. The shaded polygon spans stationary floor pads. During a transfer the moving pods carry no load through the floor.</p>
+</div>
 <h2 id="title"></h2><p id="rule"></p>
-<p>Gold tiles mark the next reserved area or docking path. The preview interpolates motion between checked poses. The cube section projects the body and the middle of the barrier onto the yz plane.</p>
+<p>Gold tiles mark the next reserved area or docking path. The preview interpolates motion between checked poses. The section projects the body and the middle of the barrier onto the yz plane. Blue tiles indicate overhead panels on two-layer maps.</p>
 <p id="cost">Score = energy + 2 × time. Both quantities use illustrative units.</p>
 </div>
 
@@ -4856,7 +4939,8 @@ function rng(seed){
 }
 const cases={
  fork:'Three routes',tunnel:'Needle passage',maze:'Offset gates',elbow:'Right-angle maze',
- hidden:'Blind alley',open:'Warehouse',fault:'Motor failure',door:'Closing gate',sealed:'Sealed wall',blank:'Empty grid'
+ hidden:'Blind alley',open:'Warehouse',yard:'Switchyard',court:'Courtyard',funnel:'Funnel',
+ fault:'Motor failure',door:'Closing gate',sealed:'Sealed wall',blank:'Empty grid'
 };
 function scenario(kind='fork',seed=0,n=12){
   const W=48,H=27,walls=new Uint8Array(W*H),mid=12;
@@ -4896,6 +4980,25 @@ function scenario(kind='fork',seed=0,n=12){
   }
   if(kind==='open'){
     for(let i=0;i<11;i++)box(pick(12,37),pick(0,24),pick(1,3),pick(2,5));
+  }
+  if(kind==='yard'){
+    for(const [x,y] of [[12,4],[23,19],[34,4]]){
+      const lane=seed?pick(10,15):mid;
+      wall(x,2,[[lane,2],[y+pick(-1,1),wide+1]]);
+    }
+  }
+  if(kind==='court'){
+    const y=seed?pick(9,16):mid;
+    box(12,5,24,17);box(12,y,24,1,0);box(16,8,16,11,0);
+    box(22,9,3,9);box(22,y,3,1,0);
+    for(const x of [7,38])box(x,pick(3,5),2,3);
+  }
+  if(kind==='funnel'){
+    const y=seed?pick(8,16):mid;
+    for(let x=10;x<=37;x++){
+      const free=Math.min(9,Math.floor(Math.abs(x-24)/2));
+      box(x,0,1,y-free);box(x,y+free+2,1,H);
+    }
   }
   return {W,H,walls:Array.from(walls),start,goal,kind,seed,door};
 }
@@ -5007,7 +5110,49 @@ if(typeof module!=='undefined'&&module.exports)module.exports=api;else root.Lab=
 })(globalThis);
 
 </script>
-<script>'use strict';
+<script>// glTF 2.0 binary export of a static assembly. Geometry is shared by repeated
+// modules. Three.js and glTF both use Y up and linear vertex colors.
+function assemblyGLB(units,pitch=.12){
+  const document={asset:{version:'2.0',generator:'Morph Lab',extras:{pitchMeters:pitch,conceptModel:true}},
+    scene:0,scenes:[{nodes:[]}],nodes:[],meshes:[],materials:[{name:'Molded shell',
+    pbrMetallicRoughness:{metallicFactor:.12,roughnessFactor:.55}}],
+    buffers:[],bufferViews:[],accessors:[]};
+  const cache=new Map(),chunks=[];
+  let offset=0;
+  function attribute(attr,position=false){
+    const data=attr.array;
+    if(!(data instanceof Float32Array)||attr.itemSize!==3)throw Error('Expected float triples');
+    const entry={bufferView:document.bufferViews.length,componentType:5126,count:attr.count,type:'VEC3'};
+    if(position){
+      entry.min=[Infinity,Infinity,Infinity];entry.max=[-Infinity,-Infinity,-Infinity];
+      for(let i=0;i<data.length;i++){
+        entry.min[i%3]=Math.min(entry.min[i%3],data[i]);
+        entry.max[i%3]=Math.max(entry.max[i%3],data[i])
+      }
+    }
+    document.bufferViews.push({buffer:0,byteOffset:offset,byteLength:data.byteLength,target:34962});
+    chunks.push(data);offset+=data.byteLength;
+    return document.accessors.push(entry)-1
+  }
+  for(const {geometry:g,name,point,angle} of units){
+    if(!cache.has(g)){
+      if(g.index)throw Error('Expected triangle soup');
+      const a=g.attributes;
+      cache.set(g,document.meshes.length);
+      document.meshes.push({primitives:[{attributes:{POSITION:attribute(a.position,true),NORMAL:attribute(a.normal),COLOR_0:attribute(a.color)},material:0}]})
+    }
+    document.scenes[0].nodes.push(document.nodes.length);
+    document.nodes.push({name,mesh:cache.get(g),translation:point.map(v=>v*pitch),
+      rotation:[0,Math.sin(-angle/2),0,Math.cos(angle/2)],scale:[pitch,pitch,pitch]})
+  }
+  document.buffers.push({byteLength:offset});
+  const json=new TextEncoder().encode(JSON.stringify(document));
+  const length=(json.length+3)&~3,bytes=new Uint8Array(length).fill(32);bytes.set(json);
+  const header=new Uint32Array([0x46546c67,2,28+length+offset,length,0x4e4f534a]);
+  return new Blob([header,bytes,new Uint32Array([offset,0x004e4942]),...chunks],{type:'model/gltf-binary'})
+}
+
+'use strict';
 // The planner uses (column, row, elevation). Three.js uses (column, elevation, row).
 // Coordinates denote cell centers. Axial hexagons use the same pitch as squares.
 function createView(edit,stop){
@@ -5079,6 +5224,46 @@ function createView(edit,stop){
      const disk=(y,r,h,c,n)=>put(cyl(r,h,n),c,0,y,0);
      const hex=key==='hex',tracked=['cargo','track','lead'].includes(key),magnetic=key==='latch',cube=key==='cube';
      const top=cube?.89:tracked?.68:.65;
+     if(key.startsWith('spine/')){
+       const [,design,role]=key.split('/'),pod=role==='pod',hub=role==='hub';
+       const trim=0xb9cad2,light=0x6effef;
+       cub(0,.465,0,.898,.80,.898,rubber,.078);
+       for(const d of [-1,1]){
+         // Captive rollers and paired latch sockets on each side.
+         for(const j of [-1,1]){
+           put(cyl(.134,.17,20),black,j*.277,.138,d*.351,half);
+           put(cyl(.082,.019,16),steel,j*.277,.138,d*.44,half);
+           put(cyl(.042,.023,8),rubber,j*.277,.138,d*.45,half);
+         }
+         cub(0,.49,d*.43,.925,.465,.085,tint,.036);
+         cub(d*.43,.49,0,.085,.465,.925,tint,.036);
+         for(const [s,w,h,c] of [[.466,.57,.313,black],[.475,.448,.201,trim],[.484,.344,.126,rubber],[.491,.208,.041,light]]){
+           cub(0,.49,d*s,w,h,.017,c,.008);
+           cub(d*s,.49,0,.017,h,w,c,.008)
+         }
+       }
+       cub(0,.765,0,.933,.05,.933,trim,.018);
+       cub(0,.846,0,.946,.133,.946,tint,.052);
+       for(const d of [-1,1])for(const j of [-1,1]){
+         put(cyl(.041,.016,12),black,d*.356,.914,j*.356);
+         put(cyl(.023,.018,6),trim,d*.356,.917,j*.356)
+       }
+       if(hub){
+         disk(.921,.308,.033,black);disk(.948,.251,.033,white);
+         disk(.967,.183,.026,steel);disk(.98,.13,.02,rubber);disk(.992,.064,.009,light);
+       }else if(pod){
+         const n={compass:4,cradle:8,saddle:6,switchback:3}[design];
+         disk(.921,.31,.035,black,n);disk(.946,.248,.026,white,n);
+         disk(.962,.165,.022,tint,n);disk(.978,.075,.017,black,12);
+       }else{
+         for(const d of [-1,1]){
+           cub(0,.929,d*.21,.785,.041,.094,black,.014);
+           cub(0,.951,d*.21,.706,.018,.038,trim);
+         }
+         for(let k=-2;k<=2;k++)cub(k*.107,.928,0,.054,.029,.215,black,.009)
+       }
+       const g=T.mergeGeometries(parts);parts.forEach(p=>p.dispose());return g
+     }
      if(hex){
        disk(.19,.52,.32,rubber,6);disk(.35,.554,.22,tint,6);disk(.50,.54,.105,black,6);disk(.59,.536,.12,tint,6);
        for(let k=0;k<6;k++){
@@ -5199,7 +5384,8 @@ function createView(edit,stop){
      blocks.push(p);
      if(v.y===layer)dims.push([v.x,v.z]);
      if(D>1&&level===null&&map.walls[p+W*H])continue;
-     inset.push([v.x,v.y+wallHeight,v.z,1,1,1,0,night?(hidden.has(p)?0x526481:0x91a5bf):(hidden.has(p)?0x808b96:0x596675)]);
+     const overhead=frame.spine&&v.y===1&&!map.walls[p-W*H];
+     inset.push([v.x,v.y+wallHeight,v.z,1,1,1,0,overhead?0x819ed6:night?(hidden.has(p)?0x526481:0x91a5bf):(hidden.has(p)?0x808b96:0x596675)]);
    }
    if(plinth.length)instances(terrain,cyl(.576,.372,6),mat(0xa5b1bf),plinth);
    instances(terrain,hex?cyl(.566,.064,6):box(.976,.064,.976),mat(0xffffff),floors);
@@ -5252,7 +5438,7 @@ function createView(edit,stop){
    // Mark projected footprints on terrain. An upper module needs no
    // second floating tile, except in a single-height cross-section.
    const footprint=list=>D===1||level!==null?list:list.filter(q=>q[2]===list[0][2])
-     .map(([x,y,z])=>[x,y,frame.ground[x+W*y]??z]);
+     .map(([x,y,z])=>[x,y,frame.ground?.[x+W*y]??z]);
    if(frame.index>0)cells(footprint(frame.start),0xa0a9b2,0xe1e5e7,.031);
    cells(frame.sweep||[],0xffb83e,0xffdf9a,.047);
    cells(footprint(frame.goal),0x019b72,0x89ebc3,.064);
@@ -5265,21 +5451,34 @@ function createView(edit,stop){
    extra.hidden=!frame.sweep?.length&&!frame.transfer?.length;
    extra.innerHTML='<i class="reserved"></i>'+(frame.sweep?.length?'Sweep':'Transfer')
  }
- function skin(part){return frame.key==='track'&&part.id===0?'lead':frame.key}
+ function skin(part){
+   if(part.design||frame.spine)return 'spine/'+(part.design||frame.key)+'/'+(part.id===0?'hub':part.id>=3?'pod':'rail');
+   return frame.key==='track'&&part.id===0?'lead':frame.key
+ }
  function moduleAt(parent,part,tint){
    const m=mesh(parent,housing(skin(part),tint),plastic);
    m.userData.moduleId=part.id;return m
  }
  const mean=vs=>vs.length?vs.reduce((v,q)=>v.add(q),V()).divideScalar(vs.length):baseCenter.clone();
- const getTint=p=>p.locked?0xff3274:p.moving?0xffb31a:colors.orange;
+ const getTint=p=>p.locked?0xff3274:p.moving?0xffb31a:(p.design||frame.spine)&&p.id>=3?
+   ({cradle:0x098d81,compass:0x296cbc,saddle:0x7754bc,switchback:0xc24169})[p.design||frame.key]:colors.orange;
  const marker=mesh(scene,cyl(.61,.033,24),mat(0x0d8972,true));
  marker.visible=false;
  const hoverGroup=group(scene);
  const guide=mesh(scene,cyl(.078,1,12),0xffbe48);
+ const links=[0,1].map(()=>mesh(scene,cyl(.096,1,16),0xffb32f));
  guide.visible=false;
  // The yellow shoe covers only its share of a split footprint. Render
  // the struts at their actual lengths instead of stretching the body.
  function drawSkids(){
+   links.forEach((link,i)=>{
+     const ends=frame.links?.[i];
+     link.visible=!!ends&&level===null;
+     if(!link.visible)return;
+     const [a,b]=ends.map(q=>point(q).add(V(0,.5,0))),v=b.clone().sub(a);
+     link.position.copy(a.lerp(b,.5));link.scale.y=v.length();
+     link.quaternion.setFromUnitVectors(up,v.normalize())
+   });
    guide.visible=!!frame.tether&&level===null;
    if(guide.visible){
      const a=point(frame.tether),b=point(frame.parts[2].at),d=b.clone().sub(a);
@@ -5342,7 +5541,7 @@ function createView(edit,stop){
  }
  function frameUpdate(f){
    const reset=!map||map!==f.map||f.key!==frame?.key;
-   if(f.key!==frame?.key||f.key==='cube'&&map!==f.map)$('xray').checked=f.key==='cube'&&f.map.kind!=='step'&&f.map.kind!=='clutter';
+   if(f.key!==frame?.key||(f.key==='cube'||f.spine)&&map!==f.map)$('xray').checked=f.spine||f.key==='cube'&&f.map.kind!=='step'&&f.map.kind!=='clutter';
    frame=f;map=f.map;W=map.W;H=map.H;D=map.D||1;hex=f.key==='hex';
    const oldLevel=level;
    level=D>1?f.level??null:null;
@@ -5387,7 +5586,7 @@ function createView(edit,stop){
    if(cw!==canvas.clientWidth||ch!==canvas.clientHeight){
      cw=canvas.clientWidth;ch=canvas.clientHeight;renderer.setSize(cw,ch,false)
    }
-   cameraSetup();renderer.render(scene,cam);pins();axes();
+   cameraSetup();renderer.render(scene,cam);pins();axes();labels();
    if(previewDirty&&thumb.clientWidth&&thumb.clientHeight){
      const w=thumb.clientWidth,h=thumb.clientHeight;
      if(detail.domElement.width!==Math.floor(w*detail.getPixelRatio())||detail.domElement.height!==Math.floor(h*detail.getPixelRatio()))detail.setSize(w,h,false);
@@ -5397,6 +5596,53 @@ function createView(edit,stop){
  }
  function project(v){
    const a=v.clone().project(cam);return [(a.x+1)*cw/2,(1-a.y)*ch/2]
+ }
+ function labels(){
+   const layer=$('labels');
+   if(!$('ids').checked){layer.replaceChildren();return}
+   const seen=new Set(),nodes=[];
+   for(const obj of unitMeshes.slice().sort((a,b)=>b.position.y-a.position.y)){
+     if(!obj.visible)continue;
+     const [x,y]=project(obj.position.clone().add(V(0,frame.spine||frame.key==='cube'?1.02:.85,0)));
+     if([...seen].some(([u,v])=>Math.abs(u-x)<23&&Math.abs(v-y)<19))continue;
+     seen.add([x,y]);
+     const tag=document.createElement('span');tag.textContent=String(obj.userData.moduleId+1).padStart(2,'0');
+     tag.style.left=x+'px';tag.style.top=y+'px';nodes.push(tag)
+   }
+   layer.replaceChildren(...nodes)
+ }
+ // Render the very same meshes to a high-resolution plate. The preview
+ // renderer is reused, so exports never allocate extra WebGL contexts.
+ function portrait(parts,yaw=.59,tilt=.59,spread=1,width=1440,design=null){
+   const photo=world(),units=group(photo),camera=mini.clone(),height=Math.round(width*.65);
+   for(const part of parts){
+     const p=design?{...part,design}:part;
+     const obj=moduleAt(units,p,getTint(p)),v=(design?V(p.at[0],p.at[2],p.at[1]):point(p.at)).multiplyScalar(spread);
+     obj.position.copy(v);obj.rotation.y=-(p.angle||0)
+   }
+   const bounds=new T.Box3().setFromObject(units),mid=bounds.getCenter(V()),size=bounds.getSize(V());
+   for(const obj of units.children){
+     const v=obj.position;
+     shadow(photo,1.15,1.15,v.x+.06,bounds.min.y-.012,v.z+.04,.36/(1+v.y-bounds.min.y))
+   }
+   const span=fitSpan(size.x,size.y,size.z,yaw,tilt,width/height)*1.14;
+   orbit(camera,mid,yaw,tilt,span,span*height/width);
+   const ratio=detail.getPixelRatio();
+   try{
+     detail.setPixelRatio(1);detail.setSize(width,height,false);
+     detail.render(photo,camera);return thumb.toDataURL('image/png')
+   }finally{
+     clear(photo);detail.setPixelRatio(ratio);previewDirty=true;refresh()
+   }
+ }
+ function mapPhoto(){renderer.render(scene,cam);return canvas.toDataURL('image/png')}
+ function glb(parts,spread=1){
+   const points=parts.map(p=>point(p.at)),mid=mean(points);
+   mid.y=Math.min(...points.map(v=>v.y));
+   return assemblyGLB(parts.map((p,i)=>({
+     geometry:housing(skin(p),getTint(p)),name:'Module '+String(p.id+1).padStart(2,'0'),
+     point:points[i].sub(mid).multiplyScalar(spread).toArray(),angle:p.angle||0
+   })))
  }
  function pins(){
    for(const key of ['start','goal']){
@@ -5594,7 +5840,7 @@ function createView(edit,stop){
  $('fit').onclick=fit;$('plus').onclick=()=>zoom(1.25);$('minus').onclick=()=>zoom(.8);
  $('view').onchange=e=>preset(e.target.value);$('axes').onclick=()=>preset('angled');
  function recolor(){if(frame){buildTerrain();buildOverlay();refresh()}}
- return {update:frameUpdate,dismiss,refresh,recolor,reset:()=>preset('angled'),project:q=>project(point(q))}
+ return {update:frameUpdate,dismiss,refresh,recolor,portrait,mapPhoto,glb,parts:()=>frame.parts,reset:()=>preset('angled'),project:q=>project(point(q))}
 }
 </script>
 <script>'use strict';
@@ -5656,7 +5902,26 @@ function position(i,max){
 function ticks(frames){
   $('ticks').innerHTML=frames.map((f,i)=>f.act&&!f.act.D?'<i style="left:'+((i-.5)*100/(frames.length-1))+'%"></i>':'').join('')
 }
+let activeMap,undoStack=[],redoStack=[],pendingEdit;
+function snapshotMap(m){return {walls:m.walls.slice(),start:m.start,goal:m.goal,custom:!!m.custom}}
+function editHistory(){
+  $('edits').hidden=!undoStack.length&&!redoStack.length;
+  $('undo').disabled=!undoStack.length;$('redo').disabled=!redoStack.length
+}
+function undoMap(from,to){
+  if(!from.length||pendingEdit)return;
+  stopAction();to.push(snapshotMap(activeMap));Object.assign(activeMap,from.pop());
+  editHistory();restoreMap()
+}
+$('undo').onclick=()=>undoMap(undoStack,redoStack);
+$('redo').onclick=()=>undoMap(redoStack,undoStack);
+window.addEventListener('keydown',e=>{
+  if(!e.ctrlKey&&!e.metaKey||$('modal').open||['INPUT','SELECT','TEXTAREA'].includes(e.target.tagName))return;
+  const k=e.key.toLowerCase();
+  if(['y','z'].includes(k)){e.preventDefault();$(k==='y'||e.shiftKey?'redo':'undo').click()}
+});
 function dimensions(map){
+  if(activeMap!==map){activeMap=map;undoStack=[];redoStack=[];pendingEdit=null;editHistory()}
   $('dimensions').textContent=map.W+' × '+map.H+(map.D>1?' × '+map.D:'')+' grid';
   $('modified').hidden=!map.custom;
 }
@@ -5667,7 +5932,7 @@ function setMode(k){
   document.querySelectorAll('[data-mode]:is(button)').forEach(e=>{
     e.classList.toggle('active',e.dataset.mode===k);e.setAttribute('aria-pressed',e.dataset.mode===k)
   });
-  if(atlasPage&&task?.m.space&&!['view','pan'].includes(k)&&$('layer').value==='')$('layer').value=String(task.g.coords[task.map.start][2]);
+  if(atlasPage&&task?.map.D>1&&!['view','pan'].includes(k)&&$('layer').value==='')$('layer').value=String(task.g.coords[task.map.start][2]);
   redraw()
 }
 document.querySelectorAll('button[data-mode]').forEach(b=>b.onclick=()=>setMode(b.dataset.mode));
@@ -5697,21 +5962,198 @@ window.addEventListener('keydown',e=>{
   if(cmd){e.preventDefault();$(cmd).click()}
 });
 function openStage(){
-  try{return createView((...args)=>editMap(...args),()=>stopAction())}
+  try{return createView((mode,p,phase)=>{
+    if(phase==='paint'&&!pendingEdit)pendingEdit=snapshotMap(activeMap);
+    if(phase==='commit'&&pendingEdit){
+      undoStack.push(pendingEdit);if(undoStack.length>60)undoStack.shift();
+      pendingEdit=null;redoStack=[];editHistory()
+    }
+    editMap(mode,p,phase)
+  },()=>stopAction())}
   catch(error){
     dialog('Could not start the 3D view','<p>This simulator uses WebGL 2. Open it in a current browser with graphics acceleration enabled, then reload the page.</p>');
     throw error
   }
 }
 const stage=openStage();
+$('ids').onchange=stage.refresh;
+function savePhoto(name,url){
+  const link=document.createElement('a');link.download=name+'.png';link.href=url;link.click()
+}
+$('mapPhoto').onclick=()=>savePhoto('morph-map',stage.mapPhoto());
+$('studio').onclick=()=>{
+  stopAction();
+  const poses=atlasPage?task.m.modes.map((s,i)=>({name:s.label,parts:samplePose(task.m,{s:i},null,0)})):
+    (lib?.shapes||[]).map(s=>({name:'Rows '+s.rows.join(' + '),parts:s.cells.map((q,id)=>({id,at:[...L.xy(q),0]})),edges:s.edges.length}));
+  const parts=stage.parts();
+  if(parts.length)poses.unshift({name:'Current frame',parts});
+  if(!poses.length)return notice('Select a valid starting position first.');
+  dialog('3D views','<div class="tools"><select id="posePick" aria-label="Robot pose"></select><select id="anglePick" aria-label="Photo angle"></select><label><input type="checkbox" id="separate"> Exploded</label><button id="savePhoto">Save PNG</button><button id="saveModel">Save GLB</button></div><img id="plate" alt="Selected robot pose"><div id="plateInfo"></div><p class="small">GLB exports the static modules with an illustrative pitch of 120 mm. The exploded option also changes their exported spacing.</p>');
+  const angles={Perspective:[.59,.59],Plan:[0,1.5707],Front:[0,.001],Side:[1.5707,.001],Rear:[3.72,.42],Isometric:[Math.PI/4,Math.asin(1/Math.sqrt(3))]};
+  poses.forEach((p,i)=>$('posePick').add(new Option(p.name,i)));
+  for(const name in angles)$('anglePick').add(new Option(name,name));
+  function update(){
+    const {parts,edges}=poses[+$('posePick').value];
+    $('plate').src=stage.portrait(parts,...angles[$('anglePick').value],$('separate').checked?1.42:1);
+    const span=[0,1,2].map(k=>{const a=parts.map(p=>p.at[k]??0);return +(1+Math.max(...a)-Math.min(...a)).toFixed(2)});
+    $('plateInfo').textContent=parts.length+' modules · '+(atlasPage&&task.m.axial?'Axial coordinates':span.join(' × ')+' pitches across module centers plus one pitch')+(edges==null?'':' · '+edges+' outgoing transfers before wall checks')+($('separate').checked?' · Spacing exaggerated for inspection':'')
+  }
+  $('anglePick').onchange=$('posePick').onchange=$('separate').onchange=update;
+  $('savePhoto').onclick=()=>savePhoto('morph-'+(atlasPage?task.m.key:'lab')+'-'+$('posePick').value+'-'+$('anglePick').value,$('plate').src);
+  $('saveModel').onclick=()=>{
+    const link=document.createElement('a'),{parts}=poses[+$('posePick').value];
+    link.download=(atlasPage?task.m.key:'lab')+'-pose-'+$('posePick').value+'.glb';
+    link.href=URL.createObjectURL(stage.glb(parts,$('separate').checked?1.42:1));
+    link.click();setTimeout(()=>URL.revokeObjectURL(link.href),2000)
+  };
+  update()
+};
 </script>
 <script>'use strict';
-const F=(()=>{const module={exports:{}},require=()=>Lab;
+const Support=(()=>{const module={exports:{}};
+// Flat-floor quasi-static screen for the two-pod designs. Coordinates are
+// normalized by module pitch. Moving pods receive no floor reaction.
+'use strict';
+const cross=([x,y],[u,v],[a,b])=>(u-x)*(b-y)-(v-y)*(a-x);
+function hull(points){
+  points.sort(([x,y],[a,b])=>x-a||y-b);
+  function chain(list){
+    const h=[];
+    for(const p of list){
+      while(h.length>1&&cross(h.at(-2),h.at(-1),p)<=0)h.pop();
+      h.push(p)
+    }
+    h.pop();return h
+  }
+  return [...chain(points),...chain(points.reverse())]
+}
+function balance(body,moving=[],pad=.35,ratio=1){
+  const corners=[],center=[0,0,0];
+  body.forEach(([x,y,z],i)=>{
+    if(!moving.includes(i)&&z===0)for(const u of [-pad,pad])for(const v of [-pad,pad])corners.push([x+u,y+v]);
+    const w=(i>=3?ratio:1)/(3+2*ratio);
+    center[0]+=w*x;center[1]+=w*y;center[2]+=w*(z+.5)
+  });
+  const polygon=hull(corners);
+  const margin=Math.min(...polygon.map((p,i)=>{
+    const q=polygon[(i+1)%polygon.length];
+    return cross(p,q,center)/Math.hypot(q[0]-p[0],q[1]-p[1])
+  }));
+  return {polygon,center,margin}
+}
+function transitions(model,pad=.35,ratio=1){
+  const byAction=new Map();
+  for(const s of model.modes)for(const a of s.actions){
+    const moving=a.kind==='pair'?[3,4]:[a.pod],end=model.modes[a.to].body;
+    const via=s.body.map((v,i)=>a.sweep[moving.indexOf(i)]||v);
+    const samples=[s.body,via,end].map(q=>balance(q,moving,pad,ratio));
+    byAction.set(a,Math.min(...samples.map(x=>x.margin)))
+  }
+  return byAction
+}
+function screen(task,pad=.35,ratio=1){
+  const margins=transitions(task.m,pad,ratio);
+  return {...task,tables:null,arcs:task.arcs.map(row=>row.filter(a=>a.act.D||margins.get(a.act)>1e-9))}
+}
+module.exports={balance,transitions,screen};
+
+return module.exports})();
+const spineLibrary=(()=>{const module={exports:{}};
+// Five unit modules on a rigid three-cell rail. World coordinates are x,y,z.
+// A corner transfer uses two translations on a captive guide, never a diagonal.
+'use strict';
+const names={cradle:'Cradle · paired arms',compass:'Compass · cross slide',
+  saddle:'Saddle · overhead pods',switchback:'Switchback · split guides'};
+const layouts={elbow:'Offset gallery',canopy:'Low canopy',weave:'Staggered gates',pockets:'Side pockets',warehouse:'Storage aisles'};
+const core=[[0,0,0],[-1,0,0],[1,0,0]];
+function modes(key,pose,edge){
+  // Each pair of sockets is addressed by the left and right pod index.
+  function sockets(d){
+    const out=[2*d,0,0],tip=[d,d,0],up=[d,0,1];
+    switch(key){
+      case 'cradle':return [[d,1,0],out];
+      case 'compass':return [[0,d,0],tip,out];
+      case 'saddle':return [up,out];
+      case 'switchback':return [tip,out,up];
+    }
+  }
+  const L=sockets(-1),R=sockets(1),paired=key==='cradle';
+  const labels={cradle:['Fork','Bar'],compass:['Center','Tip','Out'],
+    saddle:['High','Out'],switchback:['Side','Out','High']}[key];
+  const n=L.length,index=(i,j)=>paired?i:i*n+j;
+  for(let i=0;i<n;i++)for(let j=0;j<n;j++){
+    if(paired&&i!==j)continue;
+    const a=pose([...core,L[i],R[j]],paired?labels[i]:labels[i]+' / '+labels[j]);
+    if(paired){
+      edge(a,1-i,i?'Close both arms':'Extend both arms',[[-2,1,0],[2,1,0]],4,3,'pair');
+      continue
+    }
+    for(const left of [true,false]){
+      const row=left?L:R,k=left?i:j,d=left?-1:1;
+      for(let t=0;t<n;t++){
+        if(t===k||(key==='compass'&&Math.abs(k-t)!==1))continue;
+        const u=row[k],v=row[t],dz=v[2]-u[2],slide=key==='compass'&&k+t===1;
+        const via=[u[0]+v[0]-d,u[1]+v[1],u[2]+v[2]];
+        const verb=slide?'Slide':dz>0?'Lift':dz<0?'Lower':'Wrap';
+        edge(a,left?index(t,j):index(i,t),verb+(left?' left pod':' right pod'),
+          slide?[]:[via],slide?1:dz>0?3:2,slide?2:dz>0?4:3,'guide');
+        a.actions.at(-1).pod=left?3:4
+      }
+    }
+  }
+}
+function world(key,kind,seed,rng){
+  if(!Object.hasOwn(names,key)&&key!=='bar')throw Error('Unknown spine');
+  if(!['open','sealed','slot','fork','clutter',...Object.keys(layouts)].includes(kind)||
+     !Number.isInteger(seed)||seed<0||seed>9999)throw Error('Invalid spine layout or seed');
+  const W=19,H=13,D=2,walls=new Uint8Array(W*H*D);
+  const a=seed%6,dy=[0,-1,1,-2,2,-3][a],line=6+dy;
+  const rand=rng(4217+seed);
+  for(let x=6;x<=12;x++)for(let y=0;y<H;y++){
+    let floor=false,roof=false;
+    switch(kind){
+      case 'sealed':floor=true;break;
+      case 'slot':case 'fork':
+        floor=y!==line&&!(kind==='fork'&&(line>6?y>=1&&y<=4:y>=8&&y<=11));
+        roof=y===line;break;
+      case 'elbow':{
+        const h=(a%2?1:-1)*(1+Math.floor(a/2));
+        floor=x<8?y!==6+h:x>10?y!==6-h:Math.abs(y-6)>Math.abs(h);
+        break
+      }
+      case 'canopy':
+        floor=y<line||y>line+1;roof=true;break;
+      case 'weave':
+        floor=[7,11].includes(x)&&y!==6-(x===7?-1:1)*(a%2?1:-1)*(1+Math.floor(a/2));
+        roof=a>=4&&x===11;
+        break;
+      case 'pockets':{
+        const h=(a%2?1:-1)*(2+Math.floor(a/2));
+        floor=x<8?Math.abs(y-6-h)>1:x>10?Math.abs(y-6+h)>1:Math.abs(y-6)>Math.abs(h)+(x===9?1:0);
+        roof=true;break
+      }
+      case 'warehouse':{
+        const gap=2+a%3;
+        floor=x===6?Math.abs(y-6-gap)>1:x===12&&Math.abs(y-6+gap)>1;
+        roof=a>=3&&x>=8&&x<=10;break
+      }
+      case 'clutter':
+        floor=rand()<.10+.035*a;roof=rand()<.12+.025*a;break;
+    }
+    walls[x+W*y]=+floor;walls[x+W*(y+H)]=+(roof||floor);
+  }
+  return {key,kind,seed,W,H,D,walls,start:3+W*6,goal:15+W*6}
+}
+module.exports={names,layouts,modes,world};
+
+return module.exports})();
+const F=(()=>{const module={exports:{}},require=k=>k==='./spines'?spineLibrary:Lab;
 /* Robot-specific finite motion models for the portability paper.
  * All coordinates are integer triples. Hex coordinates are axial (q,r,0).
  * These are kinematic research models, not digital twins of a prototype. */
 'use strict';
 const L=require('./engine');
+const S=require('./spines');
 const O=[0,0,0],X=[1,0,0],Y=[0,1,0],Z=[0,0,1];
 const neg=v=>v.map(a=>-a);
 const add=(v,u)=>v.map((a,i)=>a+u[i]);
@@ -5736,10 +6178,12 @@ function halo(axial){
 // fixed neighbor, the seven cells cover the three swept quadrants.
 // The opposite quadrant is the support. The far corner is outside r=sqrt(2).
 const swing=[[0,1,0],[0,2,0],[-1,2,0],[-1,1,0],[-1,0,0],[-2,1,0],[-2,0,0]];
-const names={hinge:'Four hinged squares',track:'Folding tracked chassis',hex:'Three hexagonal pods',
+const original={hinge:'Four hinged squares',track:'Folding tracked chassis',hex:'Three hexagonal pods',
   dock:'Mobile docking pod',cube:'Sliding cubes in 3D'};
+const names={...original,...S.names};
 function model(key){
-  if(!Object.hasOwn(names,key))throw Error('Unknown mechanism');
+  if(!Object.hasOwn(names,key)&&key!=='bar')throw Error('Unknown mechanism');
+  const spine=Object.hasOwn(S.names,key)||key==='bar';
   const axial=key==='hex',space=key==='cube',dirs=axial?hex:space?spatial:square;
   const modes=[];
   function pose(body,label,driving=dirs){
@@ -5748,7 +6192,11 @@ function model(key){
   function edge(s,to,name,sweep,e,t,kind='fold'){
     s.actions.push({to,name,sweep,kind,D:0,...tariff(e,t)});
   }
-  if(key==='hinge'){
+  if(key==='bar'){
+    pose([O,neg(X),X,[-2,0,0],[2,0,0]],'Rigid bar');
+  }else if(spine){
+    S.modes(key,pose,edge);
+  }else if(key==='hinge'){
     for(let i=0;i<4;i++){
       const a=pose([O,X,i&1?neg(X):Y,i&2?[2,0,0]:[1,1,0]],['Block','Left out','Right out','Bar'][i]);
       edge(a,i^1,'Left hinge',swing,2,4);
@@ -5799,9 +6247,11 @@ function model(key){
     const sweep=axial?s.body.flatMap(u=>[add(u,hex[(i+5)%6]),add(u,hex[(i+1)%6])]):[];
     return {d,sweep};
   });
-  return {key,name:names[key],modes,dirs,axial,space};
+  return {key,name:names[key]||'Rigid bar',modes,dirs,axial,space,spine};
 }
 function world(key,kind='slot',seed=0){
+  if(Object.hasOwn(S.names,key)||key==='bar')return S.world(key,kind,seed,L.rng);
+  if(!Object.hasOwn(original,key))throw Error('Unknown mechanism');
   if((!['open','sealed','slot','fork','clutter'].includes(kind)&&!(key==='cube'&&kind==='step'))||!Number.isInteger(seed)||seed<0||seed>5)
     throw Error('Expected a map name and seed from 0 to 5');
   const W=19,H=13,D=key==='cube'?5:1,z=0,N=W*H*D;
@@ -5889,12 +6339,12 @@ function redock(g,p,from,to){
 // Speed choices use the same geometry but have different energy costs.
 function compile(map){
   const m=model(map.key),g=grid(map),{N}=g,{modes}=m;
-  if(!m.space&&map.D!==1)throw Error('A planar robot needs one layer');
+  if(m.spine?map.D!==2:!m.space&&map.D!==1)throw Error('Invalid layer count');
   const ground=m.space?heights(map):null;
   const supports=m.space?modes.map(a=>Array.from(ground,(_,p)=>stance(map,ground,p,a.body))):null;
   const layer=map.W*map.H;
   const poses=modes.map((a,s)=>Uint8Array.from(g.coords,([,,z],p)=>
-    +(g.clear(p,a.body)&&(!ground||supports[s][p%layer]?.high===z))));
+    +((!m.spine||z===0)&&g.clear(p,a.body)&&(!ground||supports[s][p%layer]?.high===z))));
   const arcs=Array.from({length:N*modes.length},()=>[]);
   for(let s=0;s<modes.length;s++){
     const a=modes[s];
@@ -5976,7 +6426,7 @@ function solve(task,budget,{fixed=false,zero=false,limit=Infinity}={}){
   for(const k of ['E','T','J','D'])result[k]=result.plan.reduce((x,a)=>x+a.act[k],0);
   return result;
 }
-module.exports={model,world,compile,solve,names,grid,heights,settleHome};
+module.exports={model,world,compile,solve,names,original,spines:S.names,layouts:S.layouts,grid,heights,settleHome};
 
 return module.exports})();
 
@@ -5984,6 +6434,10 @@ for(const [k,v] of Object.entries(F.names))$('model').add(new Option(v,k));
 for(let i=0;i<6;i++)$('seed').add(new Option('Seed '+i,i));
 for(let i=0;i<5;i++)$('layer').add(new Option('Layer '+i,i));
 const rules={
+ cradle:'Two arms share a drive. They round both ends at once and latch into a straight bar. Both outer corners must be clear. A jam on either side stops the pair.',
+ compass:'The cross has two independent shuttles. Each must slide from the center to its own rail tip before it can wrap into line. The two pod positions are listed left first.',
+ saddle:'The pods ride on top of the rail tips. To clear a low roof each pod moves outward, then down. The rail stays on the floor. A lift costs more than a descent.',
+ switchback:'The pods start on opposite flanks. Each can round its own tip to ride above the rail or extend the bar. A guide reserves the outside corner of every turn.',
  hinge:'A two-square center carries two wings. Each wing swings through 180° around its own corner. A wider patch of floor has to be clear before it can turn.',
  track:'Three pods move forward and backward along their current heading. They can turn in place with clearance and fold from a wide stance into a single line. The white chevron indicates heading.',
  hex:'One pod moves on an ideal radial guide. The whole assembly can turn in 60° steps. A drive reserves the two flanking hexagons for every translated tile.',
@@ -5992,6 +6446,23 @@ const rules={
 };
 const stepMap=new Option('Raised crossing','step');
 $('scenario').add(stepMap);
+const extras=Object.entries(F.layouts).map(([id,name])=>{
+  const item=new Option(name,id);$('scenario').add(item);return item
+});
+const hints={cradle:'Try Low canopy. The fork fits two rows without folding.',compass:'Try Side pockets. Compare mirrored layouts with seeds 0 and 1.',
+ saddle:'Try Offset gallery. The high pods keep the rail short enough to shift sideways.',switchback:'Try Offset gallery. Watch the pods lift before the first bend.'};
+function setLoads(pad=.35,ratio=1,pricey=false){
+  $('pricey').checked=pricey===true;
+  $('pad').value=pad===.45 ? .45 : .35;$('massRatio').value=ratio===2?2:1
+}
+function prepare(map){
+  let t=F.compile(map);
+  if(t.m.spine&&$('jam').checked)t.arcs=t.arcs.map(row=>row.filter(a=>a.act.D||a.act.pod===4));
+  if(t.m.spine&&$('stable').checked)t=Support.screen(t,+$('pad').value,+$('massRatio').value);
+  if(t.m.spine&&$('pricey').checked)t.arcs=t.arcs.map(row=>row.map(a=>a.act.D?a:
+    {...a,act:{...a.act,E:2*a.act.E,J:a.act.J+a.act.E}}));
+  return t
+}
 
 let task,r,frames,i=0,timer=0,b,minimum,alt,fraction=0,revision=0;
 function stop(){
@@ -6001,15 +6472,28 @@ function stop(){
 function stopAction(){stop()}
 function load(m){
   const key=$('model').value;
+  const spine=Object.hasOwn(F.spines,key);
+  $('designTools').hidden=!spine;
+  $('supportBox').hidden=!spine;
+  if(!spine){$('jam').checked=$('stable').checked=false;setLoads()}
+  for(const item of extras)item.hidden=item.disabled=!spine;
+  if(!spine&&Object.hasOwn(F.layouts,$('scenario').value))$('scenario').value='slot';
   stepMap.hidden=stepMap.disabled=key!=='cube';
   if(stepMap.disabled&&$('scenario').value==='step')$('scenario').value='slot';
   const kind=$('scenario').value;
+  const count=spine&&kind==='clutter'?120:6;
+  if(+$('seed').value>=count)$('seed').value=0;
+  while($('seed').length>count)$('seed').remove(count);
+  while($('seed').length<count){const n=$('seed').length;$('seed').add(new Option('Seed '+n,n))}
+  if(m)$('seed').value=m.seed;
   $('seed').disabled=kind==='open'||kind==='sealed';
   const map=m||F.world(key,kind,$('seed').disabled?0:+$('seed').value);
-  F.settleHome(map);task=F.compile(map);
-  $('layer').hidden=!task.m.space;$('layer').value='';
+  F.settleHome(map);task=prepare(map);
+  $('layer').hidden=map.D===1;$('layer').value='';
+  for(const o of $('layer').options)o.hidden=o.disabled=Number(o.value)>=map.D;
   $('title').textContent=task.m.name;$('rule').textContent=rules[key];
   $('tryIt').textContent=key==='cube'?'Try Raised crossing. Seed 0 has a single ledge. Seed 5 has a six-cell platform. The gold skids extend to the lower surface.':'Steering stays available. Try the hexagonal pods with budgets of 18 and 20.';
+  if(spine)$('tryIt').textContent=hints[key]+' Blue panels are overhead. Edit layer 0 for floor blocks and 1 for roof blocks.';
   revision++;solve()
 }
 function solve(){
@@ -6027,6 +6511,7 @@ function solve(){
     while(lo<hi){const mid=(lo+hi)>>1;if(F.solve(task,mid,{fixed}).ok)hi=mid;else lo=mid+1}
     minimum=lo;
   }
+  if(task.m.spine&&$('pricey').checked)$('info').textContent='Transfer energy doubled. '+$('info').textContent;
   $('summary').textContent=r.expanded+' expansions · '+n+' shape changes';
   $('events').replaceChildren();
   for(const [j,f] of frames.entries()){
@@ -6050,18 +6535,18 @@ function show(j){
   i=Math.max(0,Math.min(j,frames.length-1));fraction=0;
   const f=frames[i],next=frames[i+1],{map,m,g}=task,{W,H,D}=map,mode=m.modes[f.s],at=g.coords[f.p];
   position(i,frames.length-1);
-  $('plane').textContent=m.space?'z = '+(layer()??at[2]):m.axial?'Axial grid':'Square grid';
+  $('plane').textContent=D>1?'z = '+(layer()??at[2]):m.axial?'Axial grid':'Square grid';
   const project=([x,y])=>m.axial?[x+y*.5,y*.8660254]:[x,y];
-  $('section').style.display=m.space?'block':'none';
-  if(m.space){
+  $('section').style.display=D>1?'block':'none';
+  if(D>1){
     let s='';
     for(let y=0;y<H;y++)for(let k=0;k<D;k++){
       const block=map.walls[9+W*(y+H*k)];s+=cell(y,4-k,block?'#526c7d':'#e5eaee','white')
     }
     for(const q of mode.body)s+=cell(at[1]+q[1],4-at[2]-q[2],'#ff6422','white');
-    $('section').setAttribute('viewBox','-1 -1 14 6');$('section').innerHTML=s;
+    $('section').setAttribute('viewBox','-1 '+(4-D)+' 14 '+(D+1));$('section').innerHTML=s;
   }
-  $('shape').setAttribute('viewBox','-2.6 -2.3 7.4 5');
+  $('shape').setAttribute('viewBox',m.spine?'-2.7 -1.8 5.6 3.6':'-2.6 -2.3 7.4 5');
   $('shape').innerHTML=mode.body.map(v=>{
     const [x,y]=project(v);return cell(x+.38*v[2],y-.55*v[2],v[2]?'#d98444':'#384457','#e5f4ef',m.axial,.89)
   }).join('');
@@ -6073,12 +6558,21 @@ function show(j){
 
   $('change').disabled=!frames.slice(i+2).some(t=>!t.act.D&&t.act.kind!=='turn');
   $('activity').textContent=$('state').textContent+' · '+$('why').textContent;
+  $('stroke').disabled=$('midpoint').disabled=$('advanceStroke').disabled=!next;
+  $('strokeName').textContent=next?next.act.name:'At rest';
+  $('crossSection').hidden=!m.spine;
+  $('strokeHelp').textContent=!next?'Select an earlier action in the log to inspect its motion.':
+    next.act.D?'Scrub the drive to inspect the space between the starting and ending cells.':
+    m.spine&&next.act.sweep.length?'At 50% the moving pods occupy their outside corner cells. Gold marks the reserved space.':
+    'Scrub this action to inspect the transfer before the new pose latches.';
+  const spent=frames.slice(1,i+1).reduce((v,f)=>v+f.act.E,0);
+  $('invoice').innerHTML='<div class="sectionhead">Battery left <b>'+(b-spent)+' / '+b+'</b></div><meter min="0" max="'+Math.max(b,1)+'" value="'+(b-spent)+'"></meter>';
   if(!task.valid)$('why').textContent=m.space?'Move the anchors to clear terrain with a height difference of at most one cell.':'Start or goal overlaps a wall or grid edge.';
   notice(r.ok?'':$('why').textContent);
   redraw()
 }
 function layer(){
-  if(!task.m.space||!$('layer').value)return null;
+  if(task.map.D===1||!$('layer').value)return null;
   return $('layer').value==='follow'?task.g.coords[frames[i].p][2]:+$('layer').value
 }
 // Interpolate in the local coordinates of each mechanical witness.
@@ -6103,7 +6597,8 @@ function samplePose(m,f,next,t){
       }else at=turn(v,delta)
     }else if(moving){
       const end=to.body[id];
-      if(m.key==='dock')at=path(a.path);
+      if(m.spine)at=path([v,...(a.sweep.length?[a.sweep[a.kind==='pair'?id-3:0]]:[]),end]);
+      else if(m.key==='dock')at=path(a.path);
       else if(m.key==='cube')at=path([v,...a.sweep,end]);
       else if(m.axial){
         const r=1+.30*Math.min(1,t*4,(1-t)*4);
@@ -6141,9 +6636,35 @@ function redraw(){
   const {map,m,g}=task,f=frames[i],next=frames[i+1],a=next?.act,at=g.coords[f.p];
   const shift=a?.D?m.modes[f.s].shifts.find(x=>g.offset(f.p,x.d)===next.p):null;
   const sweep=(shift?.sweep||a?.path||a?.sweep||[]).map(v=>add(at,v));
+  if(m.spine&&a&&!a.D)m.modes[next.s].body.forEach((q,k)=>{
+    if(String(q)!==String(m.modes[f.s].body[k]))sweep.push(add(at,q))
+  });
   const home=p=>m.modes[0].body.map(v=>add(g.coords[p],v));
   const anchor=a?.D?stridePoint(at,g.coords[next.p],fraction):at;
-  const parts=m.space&&!task.poses[f.s][f.p]?[]:samplePose(m,f,next,fraction).map(p=>({...p,at:add(anchor,p.at)}));
+  const local=samplePose(m,f,next,fraction);
+  $('stroke').value=Math.round(fraction*100);fill($('stroke'));
+  $('strokePercent').textContent=next?$('stroke').value+'%':'';
+  if(m.spine){
+    const body=local.map(p=>p.at),moving=local.filter(p=>p.moving).map(p=>p.id);
+    const {polygon,center,margin}=Support.balance(body,moving,+$('pad').value,+$('massRatio').value);
+    const tint=margin>1e-9?'#119e88':'#e9532e';
+    $('margin').textContent=margin.toFixed(3)+' pitch';
+    $('padSummary').textContent='Pad half-width '+$('pad').value+' · Pod mass '+$('massRatio').value+'× · '+(moving.length?'Transfer':'Rest')+' · '+(margin>1e-9?'Supported':'Outside support');
+    $('supportPlot').innerHTML=body.map(v=>cell(v[0],v[1],'none','currentColor',false,.92)).join('')+
+      '<polygon points="'+polygon.join(' ')+'" fill="'+tint+'" fill-opacity=".22" stroke="'+tint+'" stroke-width=".04"/>'+
+      '<circle cx="'+center[0]+'" cy="'+center[1]+'" r=".104" fill="'+tint+'"/>';
+    $('bodyProjection').innerHTML=[0,1].map(axis=>{
+      const cx=axis?9:3,near=axis?-1:1;
+      const sorted=local.slice().sort((p,q)=>near*(p.at[1-axis]-q.at[1-axis]));
+      return '<path d="M'+(cx-2.7)+' 2.78h5.4" stroke="currentColor" stroke-width=".04"/>'+
+        sorted.map(p=>cell(cx+p.at[axis],2.25-p.at[2],p.moving?'#ffb31a':p.id>=3?'#218698':'#f76b2a','#fff')).join('')
+    }).join('')
+  }
+  const parts=m.space&&!task.poses[f.s][f.p]?[]:local.map(p=>({...p,at:add(anchor,p.at)}));
+  const links=m.spine&&a?.sweep?.length?parts.filter(p=>p.moving).map(p=>{
+    const pin=lerp(m.modes[f.s].body[p.id],m.modes[next.s].body[p.id],.5);
+    return [add(anchor,pin),p.at]
+  }):[];
   const pads=m.space?skids(parts,anchor[2],task.ground,map.W):[];
   // The guide remains attached to the common edge during the two legs
   // of a corner transfer, even at the outer voxel.
@@ -6151,24 +6672,31 @@ function redraw(){
     add(anchor,lerp(m.modes[f.s].body[2],m.modes[next.s].body[2],.5)):null;
   if(m.space)$('plane').textContent=layer()===null?'Base z = '+Number(anchor[2].toFixed(2)):'Layer '+layer();
   dimensions(map);
-  stage.update({map,parts,pads,tether,ground:task.ground,key:m.key,index:i,end:r.ok&&!next,start:home(map.start),goal:home(map.goal),sweep,
+  stage.update({map,parts,pads,tether,links,spine:m.spine,ground:task.ground,key:m.key,index:i,end:r.ok&&!next,start:home(map.start),goal:home(map.goal),sweep,
     history:frames.slice(0,i+1).map(t=>t.p),route:frames.slice(i).map(t=>t.p),level:layer(),reveal:true,
     terrain:[revision,layer()].join('/'),overlay:[revision,i,layer(),$('route').checked].join('/')})
 }
 
+function restoreMap(){revision++;task=prepare(task.map);solve()}
 function editMap(k,p,phase){
   const m=task.map;
-  if(phase==='commit'){if(p!==undefined){F.settleHome(m);task=F.compile(m);solve()}return}
+  if(phase==='commit'){if(p!==undefined){F.settleHome(m);task=prepare(m);solve()}return}
+  if(task.m.spine&&(k==='start'||k==='goal'))p%=m.W*m.H;
   if(k==='start'||k==='goal'){m[k]=p;F.settleHome(m)}
   else m.walls[p]=+(k==='wall');
   m.custom=true;revision++;
   frames=[{p:m.start,s:0}];i=0;fraction=0;redraw()
 }
-for(const k of ['scenario','seed','model'])$(k).onchange=()=>load();
-$('reset').onclick=()=>{$('seed').value='0';$('budget').value=40;$('locked').checked=false;load()};
+for(const k of ['scenario','seed'])$(k).onchange=()=>load();
+$('model').onchange=()=>load(task.m.spine&&task.map.custom&&Object.hasOwn(F.spines,$('model').value)?{...task.map,key:$('model').value}:undefined);
+for(const id of ['jam','stable','pad','massRatio','pricey'])$(id).onchange=()=>{task=prepare(task.map);solve()};
+$('reset').onclick=()=>{setLoads();$('seed').value='0';$('budget').value=40;$('locked').checked=$('jam').checked=$('stable').checked=false;load()};
 $('locked').onchange=solve;$('budget').oninput=solve;$('layer').onchange=()=>{stop();show(i)};
 $('route').onchange=redraw;
 $('step').oninput=e=>{stop();show(+e.target.value)};
+$('stroke').oninput=()=>{stop();fraction=+$('stroke').value/100;redraw()};
+$('midpoint').onclick=()=>{stop();fraction=.5;redraw()};
+$('advanceStroke').onclick=()=>{stop();show(i+1)};
 $('prev').onclick=()=>{stop();show(i-1)};$('next').onclick=()=>{stop();show(i+1)};
 $('change').onclick=()=>{stop();const j=frames.findIndex((f,k)=>k>i+1&&!f.act.D&&f.act.kind!=='turn');if(j>0)show(j-1)};
 $('play').onclick=()=>{
@@ -6191,8 +6719,9 @@ $('play').onclick=()=>{
 };
 $('export').onclick=()=>{
   const a=document.createElement('a');
-  const data={version:2,key:task.m.key,kind:task.map.kind,seed:task.map.seed,budget:b,fixed:$('locked').checked,result:r,
+  const data={version:2,key:task.m.key,kind:task.map.kind,seed:task.map.seed,budget:b,fixed:$('locked').checked,jam:$('jam').checked,result:r,
     map:{...task.map,walls:Array.from(task.map.walls)}};
+  data.stable=$('stable').checked;data.pad=+$('pad').value;data.massRatio=+$('massRatio').value;data.pricey=$('pricey').checked;
   a.href=URL.createObjectURL(new Blob([JSON.stringify(data,null,2)],{type:'application/json'}));
   a.download='atlas-'+data.key+'-'+data.kind+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)
 };
@@ -6203,6 +6732,7 @@ $('file').onchange=async e=>{
     if(f.size>16000000)throw Error('File exceeds 16 MB.');
     const d=JSON.parse(await f.text()),m=F.world(d.key,d.kind,d.seed);
     if(!Number.isInteger(d.budget)||d.budget<0||d.budget>40||typeof d.fixed!=='boolean')throw Error('Use a Robot Atlas mission.');
+    if(!Object.hasOwn(F.names,d.key)||d.seed>=(Object.hasOwn(F.spines,d.key)&&d.kind==='clutter'?120:6))throw Error('Unsupported design or seed.');
     const legacy=d.key==='cube'&&d.version!==2;
     if(d.map&&!(legacy&&!d.map.custom)){
       const {start,goal,walls}=d.map;
@@ -6210,6 +6740,8 @@ $('file').onchange=async e=>{
       F.grid({...m,start,goal,walls});
       Object.assign(m,{start,goal,walls:Uint8Array.from(walls),custom:!!d.map.custom})
     }
+    setLoads(d.pad,d.massRatio,d.pricey);$('jam').checked=d.jam===true;
+    $('stable').checked=d.stable===true;
     $('model').value=d.key;$('scenario').value=d.kind;$('seed').value=d.seed;$('locked').checked=d.fixed;$('budget').value=d.budget;load(m)
     if(legacy&&task.valid&&r.ok)notice('Legacy cube mission replanned with grounded anchors. Press Play to inspect.');
   }catch(err){notice('Import failed. '+err.message)}
@@ -6226,6 +6758,108 @@ $('compare').onclick=()=>{
     for(const v of [x.ok?'Solved':'No route',...(x.ok?[x.J,x.E,x.T]:['—','—','—']),x.expanded])tr.insertCell().textContent=v
   }
 };
-load()
+const demonstrations={
+  cradle:['fork',0,'Beat the bypass','Reduce the allowance from 20 to 19 or require positive support. Watch the route change.'],
+  compass:['pockets',1,'Thread a low bend','Switch between seeds 0 and 1. Reversing the bend changes which slide is useful.'],
+  saddle:['elbow',2,'Carry pods overhead','Use the front view to inspect the upper pods. Lock the shape and the route still works.'],
+  switchback:['clutter',112,'Mix all three sockets','Step through five transfers on the only map where Switchback wins outright.']
+};
+const study=[{"kind":"open","seed":0,"scores":{"cradle":[60,60,60,60],"compass":[60,60,60,60],"saddle":[60,60,60,60],"switchback":[60,60,60,60],"bar":[60,60,60,60]}},{"kind":"sealed","seed":0,"scores":{"cradle":[null,null,null,null],"compass":[null,null,null,null],"saddle":[null,null,null,null],"switchback":[null,null,null,null],"bar":[null,null,null,null]}},{"kind":"slot","seed":0,"scores":{"cradle":[84,null,null,100],"compass":[120,null,null,144],"saddle":[104,null,null,124],"switchback":[96,null,null,112],"bar":[60,60,60,60]}},{"kind":"slot","seed":1,"scores":{"cradle":[100,null,null,116],"compass":[136,null,null,160],"saddle":[120,null,null,140],"switchback":[112,null,null,128],"bar":[72,72,72,72]}},{"kind":"slot","seed":2,"scores":{"cradle":[100,null,null,116],"compass":[136,null,null,160],"saddle":[120,null,null,140],"switchback":[112,null,null,128],"bar":[72,72,72,72]}},{"kind":"slot","seed":3,"scores":{"cradle":[116,null,null,132],"compass":[152,null,null,176],"saddle":[136,null,null,156],"switchback":[128,null,null,144],"bar":[88,88,88,88]}},{"kind":"slot","seed":4,"scores":{"cradle":[116,null,null,132],"compass":[152,null,null,176],"saddle":[136,null,null,156],"switchback":[128,null,null,144],"bar":[88,88,88,88]}},{"kind":"slot","seed":5,"scores":{"cradle":[132,null,null,148],"compass":[168,null,null,null],"saddle":[152,null,null,172],"switchback":[144,null,null,160],"bar":[104,104,104,104]}},{"kind":"fork","seed":0,"scores":{"cradle":[84,88,88,88],"compass":[104,104,104,104],"saddle":[88,88,88,88],"switchback":[96,104,104,104],"bar":[60,60,60,60]}},{"kind":"fork","seed":1,"scores":{"cradle":[88,88,88,88],"compass":[104,104,104,104],"saddle":[88,88,88,88],"switchback":[104,104,104,104],"bar":[72,72,72,72]}},{"kind":"fork","seed":2,"scores":{"cradle":[100,104,104,104],"compass":[104,104,104,104],"saddle":[88,88,88,88],"switchback":[104,104,104,104],"bar":[72,72,72,72]}},{"kind":"fork","seed":3,"scores":{"cradle":[88,88,88,88],"compass":[104,104,104,104],"saddle":[88,88,88,88],"switchback":[104,104,104,104],"bar":[88,88,88,88]}},{"kind":"fork","seed":4,"scores":{"cradle":[104,104,104,104],"compass":[104,104,104,104],"saddle":[88,88,88,88],"switchback":[104,104,104,104],"bar":[88,88,88,88]}},{"kind":"fork","seed":5,"scores":{"cradle":[88,88,88,88],"compass":[104,104,104,104],"saddle":[88,88,88,88],"switchback":[104,104,104,104],"bar":[88,88,88,88]}},{"kind":"elbow","seed":0,"scores":{"cradle":[null,null,null,null],"compass":[null,null,null,null],"saddle":[88,88,88,88],"switchback":[136,null,null,156],"bar":[null,null,null,null]}},{"kind":"elbow","seed":1,"scores":{"cradle":[null,null,null,null],"compass":[null,null,null,null],"saddle":[88,88,88,88],"switchback":[136,null,null,156],"bar":[null,null,null,null]}},{"kind":"elbow","seed":2,"scores":{"cradle":[null,null,null,null],"compass":[null,null,null,null],"saddle":[120,120,120,120],"switchback":[168,null,null,188],"bar":[null,null,null,null]}},{"kind":"elbow","seed":3,"scores":{"cradle":[null,null,null,null],"compass":[null,null,null,null],"saddle":[120,120,120,120],"switchback":[168,null,null,188],"bar":[null,null,null,null]}},{"kind":"elbow","seed":4,"scores":{"cradle":[null,null,null,null],"compass":[null,null,null,null],"saddle":[152,152,152,152],"switchback":[200,null,null,null],"bar":[null,null,null,null]}},{"kind":"elbow","seed":5,"scores":{"cradle":[null,null,null,null],"compass":[null,null,null,null],"saddle":[152,152,152,152],"switchback":[200,null,null,null],"bar":[null,null,null,null]}},{"kind":"canopy","seed":0,"scores":{"cradle":[60,60,60,60],"compass":[88,null,104,100],"saddle":[104,null,null,124],"switchback":[76,null,92,84],"bar":[60,60,60,60]}},{"kind":"canopy","seed":1,"scores":{"cradle":[72,72,72,72],"compass":[88,null,88,100],"saddle":[104,null,null,124],"switchback":[76,null,76,84],"bar":[60,60,60,60]}},{"kind":"canopy","seed":2,"scores":{"cradle":[72,72,72,72],"compass":[104,null,120,116],"saddle":[120,null,null,140],"switchback":[92,null,108,100],"bar":[72,72,72,72]}},{"kind":"canopy","seed":3,"scores":{"cradle":[88,88,88,88],"compass":[104,null,104,116],"saddle":[120,null,null,140],"switchback":[92,null,92,100],"bar":[72,72,72,72]}},{"kind":"canopy","seed":4,"scores":{"cradle":[88,88,88,88],"compass":[120,null,136,132],"saddle":[136,null,null,156],"switchback":[108,null,124,116],"bar":[88,88,88,88]}},{"kind":"canopy","seed":5,"scores":{"cradle":[104,104,104,104],"compass":[120,null,120,132],"saddle":[136,null,null,156],"switchback":[108,null,108,116],"bar":[88,88,88,88]}},{"kind":"weave","seed":0,"scores":{"cradle":[null,null,null,null],"compass":[null,null,null,null],"saddle":[88,88,88,88],"switchback":[136,null,null,156],"bar":[null,null,null,null]}},{"kind":"weave","seed":1,"scores":{"cradle":[null,null,null,null],"compass":[null,null,null,null],"saddle":[88,88,88,88],"switchback":[136,null,null,156],"bar":[null,null,null,null]}},{"kind":"weave","seed":2,"scores":{"cradle":[null,null,null,null],"compass":[null,null,null,null],"saddle":[120,120,120,120],"switchback":[168,null,null,188],"bar":[null,null,null,null]}},{"kind":"weave","seed":3,"scores":{"cradle":[null,null,null,null],"compass":[null,null,null,null],"saddle":[120,120,120,120],"switchback":[168,null,null,188],"bar":[null,null,null,null]}},{"kind":"weave","seed":4,"scores":{"cradle":[null,null,null,null],"compass":[null,null,null,null],"saddle":[null,null,null,null],"switchback":[null,null,null,null],"bar":[null,null,null,null]}},{"kind":"weave","seed":5,"scores":{"cradle":[null,null,null,null],"compass":[null,null,null,null],"saddle":[null,null,null,null],"switchback":[null,null,null,null],"bar":[null,null,null,null]}},{"kind":"pockets","seed":0,"scores":{"cradle":[104,104,104,104],"compass":[132,null,132,136],"saddle":[null,null,null,null],"switchback":[120,120,120,120],"bar":[null,null,null,null]}},{"kind":"pockets","seed":1,"scores":{"cradle":[104,104,104,104],"compass":[172,null,172,192],"saddle":[null,null,null,null],"switchback":[null,null,null,null],"bar":[null,null,null,null]}},{"kind":"pockets","seed":2,"scores":{"cradle":[136,136,136,136],"compass":[164,null,164,168],"saddle":[null,null,null,null],"switchback":[152,152,152,152],"bar":[null,null,null,null]}},{"kind":"pockets","seed":3,"scores":{"cradle":[136,136,136,136],"compass":[204,null,204,null],"saddle":[null,null,null,null],"switchback":[null,null,null,null],"bar":[null,null,null,null]}},{"kind":"pockets","seed":4,"scores":{"cradle":[168,168,168,168],"compass":[196,null,196,200],"saddle":[null,null,null,null],"switchback":[184,184,184,184],"bar":[null,null,null,null]}},{"kind":"pockets","seed":5,"scores":{"cradle":[168,168,168,168],"compass":[236,null,236,null],"saddle":[null,null,null,null],"switchback":[null,null,null,null],"bar":[null,null,null,null]}},{"kind":"warehouse","seed":0,"scores":{"cradle":[104,104,104,104],"compass":[120,120,120,120],"saddle":[88,88,88,88],"switchback":[120,120,120,120],"bar":[88,88,88,88]}},{"kind":"warehouse","seed":1,"scores":{"cradle":[136,136,136,136],"compass":[152,152,152,152],"saddle":[120,120,120,120],"switchback":[152,152,152,152],"bar":[120,120,120,120]}},{"kind":"warehouse","seed":2,"scores":{"cradle":[168,168,168,168],"compass":[184,184,184,184],"saddle":[152,152,152,152],"switchback":[184,184,184,184],"bar":[152,152,152,152]}},{"kind":"warehouse","seed":3,"scores":{"cradle":[104,104,104,104],"compass":[120,120,120,120],"saddle":[136,null,null,156],"switchback":[120,120,120,120],"bar":[88,88,88,88]}},{"kind":"warehouse","seed":4,"scores":{"cradle":[136,136,136,136],"compass":[152,152,152,152],"saddle":[168,null,null,188],"switchback":[152,152,152,152],"bar":[120,120,120,120]}},{"kind":"warehouse","seed":5,"scores":{"cradle":[168,168,168,168],"compass":[184,184,184,184],"saddle":[200,null,null,null],"switchback":[184,184,184,184],"bar":[152,152,152,152]}},{"kind":"clutter","seed":0,"scores":{"cradle":[72,72,72,72],"compass":[104,null,120,116],"saddle":[72,72,72,72],"switchback":[88,88,88,88],"bar":[72,72,72,72]}},{"kind":"clutter","seed":1,"scores":{"cradle":[104,104,104,104],"compass":[120,null,120,132],"saddle":[88,88,88,88],"switchback":[108,120,108,116],"bar":[88,88,88,88]}},{"kind":"clutter","seed":2,"scores":{"cradle":[84,120,120,100],"compass":[120,null,136,144],"saddle":[104,104,104,104],"switchback":[96,null,124,112],"bar":[60,60,60,60]}},{"kind":"clutter","seed":3,"scores":{"cradle":[84,null,null,100],"compass":[120,null,null,144],"saddle":[97,152,97,106],"switchback":[96,null,null,112],"bar":[60,60,60,60]}},{"kind":"clutter","seed":4,"scores":{"cradle":[164,null,null,180],"compass":[200,null,null,null],"saddle":[129,null,null,138],"switchback":[133,null,null,150],"bar":[136,136,136,136]}},{"kind":"clutter","seed":5,"scores":{"cradle":[100,null,null,116],"compass":[136,null,null,160],"saddle":[72,72,72,72],"switchback":[112,null,null,128],"bar":[72,72,72,72]}},{"kind":"clutter","seed":6,"scores":{"cradle":[84,88,88,88],"compass":[104,104,104,104],"saddle":[97,104,104,104],"switchback":[96,104,104,104],"bar":[60,60,60,60]}},{"kind":"clutter","seed":7,"scores":{"cradle":[88,88,88,88],"compass":[104,104,104,104],"saddle":[72,72,72,72],"switchback":[104,104,104,104],"bar":[72,72,72,72]}},{"kind":"clutter","seed":8,"scores":{"cradle":[88,88,88,88],"compass":[104,136,104,116],"saddle":[72,72,72,72],"switchback":[92,104,92,100],"bar":[72,72,72,72]}},{"kind":"clutter","seed":9,"scores":{"cradle":[100,null,null,116],"compass":[116,null,null,132],"saddle":[104,104,104,104],"switchback":[92,null,92,100],"bar":[72,72,72,72]}},{"kind":"clutter","seed":10,"scores":{"cradle":[84,null,null,100],"compass":[116,null,null,132],"saddle":[104,null,null,124],"switchback":[92,null,92,100],"bar":[60,60,60,60]}},{"kind":"clutter","seed":11,"scores":{"cradle":[180,null,null,196],"compass":[216,null,null,null],"saddle":[113,null,113,122],"switchback":[127,null,null,148],"bar":[152,152,152,152]}},{"kind":"clutter","seed":12,"scores":{"cradle":[88,88,88,88],"compass":[104,104,104,104],"saddle":[88,88,88,88],"switchback":[92,null,92,100],"bar":[72,72,72,72]}},{"kind":"clutter","seed":13,"scores":{"cradle":[84,152,152,100],"compass":[88,88,88,88],"saddle":[88,88,88,88],"switchback":[92,null,92,100],"bar":[60,60,60,60]}},{"kind":"clutter","seed":14,"scores":{"cradle":[72,72,72,72],"compass":[88,null,88,100],"saddle":[60,60,60,60],"switchback":[76,null,76,84],"bar":[60,60,60,60]}},{"kind":"clutter","seed":15,"scores":{"cradle":[180,null,null,196],"compass":[216,null,null,null],"saddle":[200,null,null,null],"switchback":[192,null,null,208],"bar":[152,152,152,152]}},{"kind":"clutter","seed":16,"scores":{"cradle":[132,null,null,148],"compass":[168,null,null,null],"saddle":[152,null,null,172],"switchback":[144,null,null,160],"bar":[104,104,104,104]}},{"kind":"clutter","seed":17,"scores":{"cradle":[null,null,null,null],"compass":[null,null,null,null],"saddle":[null,null,null,null],"switchback":[null,null,null,null],"bar":[null,null,null,null]}},{"kind":"clutter","seed":18,"scores":{"cradle":[116,null,null,132],"compass":[152,null,184,176],"saddle":[120,120,120,120],"switchback":[128,null,null,144],"bar":[88,88,88,88]}},{"kind":"clutter","seed":19,"scores":{"cradle":[100,null,null,116],"compass":[136,null,null,160],"saddle":[120,null,null,138],"switchback":[112,null,null,128],"bar":[72,72,72,72]}},{"kind":"clutter","seed":20,"scores":{"cradle":[120,120,120,120],"compass":[152,null,168,164],"saddle":[168,null,null,188],"switchback":[136,136,136,136],"bar":[120,120,120,120]}},{"kind":"clutter","seed":21,"scores":{"cradle":[60,60,60,60],"compass":[60,60,60,60],"saddle":[72,72,72,72],"switchback":[60,60,60,60],"bar":[60,60,60,60]}},{"kind":"clutter","seed":22,"scores":{"cradle":[116,136,136,132],"compass":[152,null,184,176],"saddle":[136,null,null,156],"switchback":[128,null,172,144],"bar":[88,88,88,88]}},{"kind":"clutter","seed":23,"scores":{"cradle":[null,null,null,null],"compass":[null,null,null,null],"saddle":[null,null,null,null],"switchback":[null,null,null,null],"bar":[null,null,null,null]}},{"kind":"clutter","seed":24,"scores":{"cradle":[60,60,60,60],"compass":[60,60,60,60],"saddle":[72,72,72,72],"switchback":[60,60,60,60],"bar":[60,60,60,60]}},{"kind":"clutter","seed":25,"scores":{"cradle":[72,72,72,72],"compass":[88,null,88,100],"saddle":[72,72,72,72],"switchback":[72,72,72,72],"bar":[60,60,60,60]}},{"kind":"clutter","seed":26,"scores":{"cradle":[null,null,null,null],"compass":[null,null,null,null],"saddle":[null,null,null,null],"switchback":[null,null,null,null],"bar":[null,null,null,null]}},{"kind":"clutter","seed":27,"scores":{"cradle":[100,null,null,116],"compass":[112,null,120,120],"saddle":[120,null,null,140],"switchback":[112,null,null,128],"bar":[72,72,72,72]}},{"kind":"clutter","seed":28,"scores":{"cradle":[100,null,null,116],"compass":[136,null,null,160],"saddle":[120,null,null,140],"switchback":[112,null,null,128],"bar":[72,72,72,72]}},{"kind":"clutter","seed":29,"scores":{"cradle":[136,136,136,136],"compass":[168,null,184,180],"saddle":[184,null,null,null],"switchback":[156,null,172,164],"bar":[136,136,136,136]}},{"kind":"clutter","seed":30,"scores":{"cradle":[88,88,88,88],"compass":[88,88,88,88],"saddle":[72,72,72,72],"switchback":[88,88,88,88],"bar":[72,72,72,72]}},{"kind":"clutter","seed":31,"scores":{"cradle":[60,60,60,60],"compass":[72,72,72,72],"saddle":[72,72,72,72],"switchback":[76,null,92,84],"bar":[60,60,60,60]}},{"kind":"clutter","seed":32,"scores":{"cradle":[84,104,104,100],"compass":[120,null,152,144],"saddle":[104,104,104,104],"switchback":[96,null,140,112],"bar":[60,60,60,60]}},{"kind":"clutter","seed":33,"scores":{"cradle":[132,null,null,148],"compass":[168,null,null,null],"saddle":[145,null,null,172],"switchback":[127,null,null,148],"bar":[104,104,104,104]}},{"kind":"clutter","seed":34,"scores":{"cradle":[null,null,null,null],"compass":[null,null,null,null],"saddle":[null,null,null,null],"switchback":[null,null,null,null],"bar":[null,null,null,null]}},{"kind":"clutter","seed":35,"scores":{"cradle":[180,null,null,196],"compass":[216,null,null,null],"saddle":[200,null,null,null],"switchback":[192,null,null,208],"bar":[152,152,152,152]}},{"kind":"clutter","seed":36,"scores":{"cradle":[60,60,60,60],"compass":[60,60,60,60],"saddle":[72,72,72,72],"switchback":[60,60,60,60],"bar":[60,60,60,60]}},{"kind":"clutter","seed":37,"scores":{"cradle":[84,120,120,100],"compass":[116,null,168,132],"saddle":[104,120,120,120],"switchback":[92,null,92,100],"bar":[60,60,60,60]}},{"kind":"clutter","seed":38,"scores":{"cradle":[100,104,104,104],"compass":[120,null,120,132],"saddle":[72,72,72,72],"switchback":[104,104,104,104],"bar":[72,72,72,72]}},{"kind":"clutter","seed":39,"scores":{"cradle":[88,88,88,88],"compass":[104,104,104,104],"saddle":[120,null,null,140],"switchback":[112,120,113,120],"bar":[72,72,72,72]}},{"kind":"clutter","seed":40,"scores":{"cradle":[84,null,null,100],"compass":[120,null,null,144],"saddle":[60,60,60,60],"switchback":[96,null,null,112],"bar":[60,60,60,60]}},{"kind":"clutter","seed":41,"scores":{"cradle":[null,null,null,null],"compass":[null,null,null,null],"saddle":[null,null,null,null],"switchback":[null,null,null,null],"bar":[null,null,null,null]}},{"kind":"clutter","seed":42,"scores":{"cradle":[60,60,60,60],"compass":[72,72,72,72],"saddle":[60,60,60,60],"switchback":[72,72,72,72],"bar":[60,60,60,60]}},{"kind":"clutter","seed":43,"scores":{"cradle":[116,152,152,132],"compass":[120,120,120,120],"saddle":[88,88,88,88],"switchback":[124,null,124,132],"bar":[88,88,88,88]}},{"kind":"clutter","seed":44,"scores":{"cradle":[100,null,null,116],"compass":[136,null,null,160],"saddle":[97,null,null,106],"switchback":[112,null,null,128],"bar":[72,72,72,72]}},{"kind":"clutter","seed":45,"scores":{"cradle":[164,null,null,180],"compass":[200,null,null,null],"saddle":[184,null,null,null],"switchback":[176,null,null,192],"bar":[136,136,136,136]}},{"kind":"clutter","seed":46,"scores":{"cradle":[84,null,null,100],"compass":[120,null,null,144],"saddle":[104,136,136,124],"switchback":[96,null,null,112],"bar":[60,60,60,60]}},{"kind":"clutter","seed":47,"scores":{"cradle":[164,null,null,180],"compass":[200,null,null,null],"saddle":[184,null,null,null],"switchback":[176,null,null,192],"bar":[136,136,136,136]}},{"kind":"clutter","seed":48,"scores":{"cradle":[88,88,88,88],"compass":[88,88,88,88],"saddle":[88,88,88,88],"switchback":[88,88,88,88],"bar":[72,72,72,72]}},{"kind":"clutter","seed":49,"scores":{"cradle":[84,104,104,100],"compass":[120,null,120,132],"saddle":[88,88,88,88],"switchback":[96,104,104,104],"bar":[60,60,60,60]}},{"kind":"clutter","seed":50,"scores":{"cradle":[100,null,null,116],"compass":[136,null,null,160],"saddle":[120,152,152,140],"switchback":[112,null,null,128],"bar":[72,72,72,72]}},{"kind":"clutter","seed":51,"scores":{"cradle":[84,152,152,100],"compass":[120,null,168,136],"saddle":[104,null,null,124],"switchback":[96,104,104,104],"bar":[60,60,60,60]}},{"kind":"clutter","seed":52,"scores":{"cradle":[132,null,null,148],"compass":[168,null,null,null],"saddle":[152,null,null,172],"switchback":[144,null,null,160],"bar":[104,104,104,104]}},{"kind":"clutter","seed":53,"scores":{"cradle":[116,null,null,132],"compass":[152,null,null,176],"saddle":[136,null,161,156],"switchback":[128,null,null,144],"bar":[88,88,88,88]}},{"kind":"clutter","seed":54,"scores":{"cradle":[60,60,60,60],"compass":[60,60,60,60],"saddle":[60,60,60,60],"switchback":[60,60,60,60],"bar":[60,60,60,60]}},{"kind":"clutter","seed":55,"scores":{"cradle":[100,136,136,116],"compass":[136,null,184,160],"saddle":[120,null,129,138],"switchback":[112,136,136,128],"bar":[72,72,72,72]}},{"kind":"clutter","seed":56,"scores":{"cradle":[84,null,null,100],"compass":[120,null,null,136],"saddle":[88,88,88,88],"switchback":[96,104,104,104],"bar":[60,60,60,60]}},{"kind":"clutter","seed":57,"scores":{"cradle":[100,null,null,116],"compass":[136,null,null,160],"saddle":[104,104,104,104],"switchback":[112,null,null,128],"bar":[72,72,72,72]}},{"kind":"clutter","seed":58,"scores":{"cradle":[132,null,null,148],"compass":[168,null,null,null],"saddle":[152,152,152,152],"switchback":[144,null,null,160],"bar":[104,104,104,104]}},{"kind":"clutter","seed":59,"scores":{"cradle":[100,null,null,116],"compass":[136,null,null,160],"saddle":[120,null,null,140],"switchback":[112,null,null,128],"bar":[72,72,72,72]}},{"kind":"clutter","seed":60,"scores":{"cradle":[72,72,72,72],"compass":[88,null,88,100],"saddle":[60,60,60,60],"switchback":[76,null,76,84],"bar":[60,60,60,60]}},{"kind":"clutter","seed":61,"scores":{"cradle":[60,60,60,60],"compass":[72,72,72,72],"saddle":[88,88,88,88],"switchback":[72,72,72,72],"bar":[60,60,60,60]}},{"kind":"clutter","seed":62,"scores":{"cradle":[88,88,88,88],"compass":[104,104,104,104],"saddle":[88,88,88,88],"switchback":[104,104,104,104],"bar":[88,88,88,88]}},{"kind":"clutter","seed":63,"scores":{"cradle":[100,null,null,116],"compass":[136,null,null,160],"saddle":[120,null,null,140],"switchback":[112,null,null,128],"bar":[72,72,72,72]}},{"kind":"clutter","seed":64,"scores":{"cradle":[164,null,null,180],"compass":[176,null,null,null],"saddle":[184,null,null,null],"switchback":[152,null,null,192],"bar":[136,136,136,136]}},{"kind":"clutter","seed":65,"scores":{"cradle":[116,null,null,132],"compass":[152,null,null,176],"saddle":[113,null,null,122],"switchback":[128,null,null,144],"bar":[88,88,88,88]}},{"kind":"clutter","seed":66,"scores":{"cradle":[100,136,136,116],"compass":[104,136,116,116],"saddle":[113,136,113,122],"switchback":[92,136,108,100],"bar":[72,72,72,72]}},{"kind":"clutter","seed":67,"scores":{"cradle":[100,120,120,116],"compass":[136,null,136,148],"saddle":[120,null,null,140],"switchback":[112,120,120,120],"bar":[72,72,72,72]}},{"kind":"clutter","seed":68,"scores":{"cradle":[88,88,88,88],"compass":[88,88,88,88],"saddle":[72,72,72,72],"switchback":[88,88,88,88],"bar":[72,72,72,72]}},{"kind":"clutter","seed":69,"scores":{"cradle":[100,136,136,116],"compass":[136,null,152,160],"saddle":[72,72,72,72],"switchback":[112,null,140,128],"bar":[72,72,72,72]}},{"kind":"clutter","seed":70,"scores":{"cradle":[100,null,null,116],"compass":[120,120,120,120],"saddle":[72,72,72,72],"switchback":[112,null,172,128],"bar":[72,72,72,72]}},{"kind":"clutter","seed":71,"scores":{"cradle":[100,null,null,116],"compass":[136,null,null,160],"saddle":[120,null,null,140],"switchback":[112,null,null,128],"bar":[72,72,72,72]}},{"kind":"clutter","seed":72,"scores":{"cradle":[88,88,88,88],"compass":[104,104,104,104],"saddle":[88,88,88,88],"switchback":[104,104,104,104],"bar":[88,88,88,88]}},{"kind":"clutter","seed":73,"scores":{"cradle":[72,72,72,72],"compass":[72,72,72,72],"saddle":[60,60,60,60],"switchback":[72,72,72,72],"bar":[60,60,60,60]}},{"kind":"clutter","seed":74,"scores":{"cradle":[84,120,120,100],"compass":[120,null,152,144],"saddle":[60,60,60,60],"switchback":[96,136,136,112],"bar":[60,60,60,60]}},{"kind":"clutter","seed":75,"scores":{"cradle":[null,null,null,null],"compass":[null,null,null,null],"saddle":[null,null,null,null],"switchback":[null,null,null,null],"bar":[null,null,null,null]}},{"kind":"clutter","seed":76,"scores":{"cradle":[null,null,null,null],"compass":[136,136,136,136],"saddle":[null,null,null,null],"switchback":[136,136,136,136],"bar":[null,null,null,null]}},{"kind":"clutter","seed":77,"scores":{"cradle":[116,null,null,132],"compass":[132,null,null,148],"saddle":[136,null,null,156],"switchback":[108,null,124,116],"bar":[88,88,88,88]}},{"kind":"clutter","seed":78,"scores":{"cradle":[116,120,120,120],"compass":[104,104,104,104],"saddle":[88,88,88,88],"switchback":[128,136,136,136],"bar":[88,88,88,88]}},{"kind":"clutter","seed":79,"scores":{"cradle":[72,72,72,72],"compass":[72,72,72,72],"saddle":[72,72,72,72],"switchback":[72,72,72,72],"bar":[60,60,60,60]}},{"kind":"clutter","seed":80,"scores":{"cradle":[88,88,88,88],"compass":[100,null,100,104],"saddle":[120,null,null,140],"switchback":[88,88,88,88],"bar":[72,72,72,72]}},{"kind":"clutter","seed":81,"scores":{"cradle":[148,null,null,164],"compass":[184,null,null,null],"saddle":[168,null,null,188],"switchback":[160,null,null,176],"bar":[120,120,120,120]}},{"kind":"clutter","seed":82,"scores":{"cradle":[88,88,88,88],"compass":[104,104,104,104],"saddle":[136,null,null,156],"switchback":[104,104,104,104],"bar":[88,88,88,88]}},{"kind":"clutter","seed":83,"scores":{"cradle":[null,null,null,null],"compass":[null,null,null,null],"saddle":[null,null,null,null],"switchback":[null,null,null,null],"bar":[null,null,null,null]}},{"kind":"clutter","seed":84,"scores":{"cradle":[72,72,72,72],"compass":[72,72,72,72],"saddle":[72,72,72,72],"switchback":[72,72,72,72],"bar":[60,60,60,60]}},{"kind":"clutter","seed":85,"scores":{"cradle":[100,null,null,116],"compass":[136,null,null,160],"saddle":[120,152,152,140],"switchback":[112,null,null,128],"bar":[72,72,72,72]}},{"kind":"clutter","seed":86,"scores":{"cradle":[88,88,88,88],"compass":[120,null,136,132],"saddle":[129,null,129,138],"switchback":[104,104,104,104],"bar":[88,88,88,88]}},{"kind":"clutter","seed":87,"scores":{"cradle":[100,null,null,116],"compass":[136,null,152,160],"saddle":[113,120,113,120],"switchback":[112,null,140,128],"bar":[72,72,72,72]}},{"kind":"clutter","seed":88,"scores":{"cradle":[100,null,null,116],"compass":[136,null,null,160],"saddle":[120,null,null,140],"switchback":[112,null,null,128],"bar":[72,72,72,72]}},{"kind":"clutter","seed":89,"scores":{"cradle":[100,null,null,116],"compass":[136,null,null,160],"saddle":[120,null,161,140],"switchback":[112,null,null,128],"bar":[72,72,72,72]}},{"kind":"clutter","seed":90,"scores":{"cradle":[72,72,72,72],"compass":[88,88,88,88],"saddle":[88,88,88,88],"switchback":[88,88,88,88],"bar":[72,72,72,72]}},{"kind":"clutter","seed":91,"scores":{"cradle":[100,104,104,104],"compass":[120,120,120,120],"saddle":[120,null,null,138],"switchback":[108,120,108,116],"bar":[72,72,72,72]}},{"kind":"clutter","seed":92,"scores":{"cradle":[116,120,120,120],"compass":[136,null,136,148],"saddle":[136,152,145,152],"switchback":[124,null,124,132],"bar":[88,88,88,88]}},{"kind":"clutter","seed":93,"scores":{"cradle":[100,136,136,116],"compass":[136,null,184,160],"saddle":[120,null,null,140],"switchback":[112,null,172,128],"bar":[72,72,72,72]}},{"kind":"clutter","seed":94,"scores":{"cradle":[148,null,null,164],"compass":[184,null,null,null],"saddle":[120,120,120,120],"switchback":[160,null,null,176],"bar":[120,120,120,120]}},{"kind":"clutter","seed":95,"scores":{"cradle":[180,null,null,196],"compass":[216,null,null,null],"saddle":[200,null,null,null],"switchback":[192,null,null,208],"bar":[152,152,152,152]}},{"kind":"clutter","seed":96,"scores":{"cradle":[88,88,88,88],"compass":[88,88,88,88],"saddle":[88,88,88,88],"switchback":[88,88,88,88],"bar":[72,72,72,72]}},{"kind":"clutter","seed":97,"scores":{"cradle":[100,104,104,104],"compass":[120,120,120,120],"saddle":[88,88,88,88],"switchback":[112,120,120,120],"bar":[72,72,72,72]}},{"kind":"clutter","seed":98,"scores":{"cradle":[180,null,null,196],"compass":[216,null,null,null],"saddle":[200,null,null,null],"switchback":[192,null,null,208],"bar":[152,152,152,152]}},{"kind":"clutter","seed":99,"scores":{"cradle":[116,null,null,132],"compass":[132,null,null,148],"saddle":[129,null,null,138],"switchback":[108,null,108,116],"bar":[88,88,88,88]}},{"kind":"clutter","seed":100,"scores":{"cradle":[116,null,null,132],"compass":[152,null,null,176],"saddle":[136,null,null,156],"switchback":[128,null,null,144],"bar":[88,88,88,88]}},{"kind":"clutter","seed":101,"scores":{"cradle":[84,null,null,100],"compass":[120,null,null,144],"saddle":[104,null,null,124],"switchback":[96,null,null,112],"bar":[60,60,60,60]}},{"kind":"clutter","seed":102,"scores":{"cradle":[60,60,60,60],"compass":[72,72,72,72],"saddle":[60,60,60,60],"switchback":[72,72,72,72],"bar":[60,60,60,60]}},{"kind":"clutter","seed":103,"scores":{"cradle":[72,72,72,72],"compass":[104,null,120,116],"saddle":[88,88,88,88],"switchback":[88,88,88,88],"bar":[72,72,72,72]}},{"kind":"clutter","seed":104,"scores":{"cradle":[84,null,null,100],"compass":[120,null,null,144],"saddle":[60,60,60,60],"switchback":[96,null,null,112],"bar":[60,60,60,60]}},{"kind":"clutter","seed":105,"scores":{"cradle":[104,104,104,104],"compass":[120,null,120,132],"saddle":[104,104,104,104],"switchback":[108,null,108,116],"bar":[88,88,88,88]}},{"kind":"clutter","seed":106,"scores":{"cradle":[88,88,88,88],"compass":[120,null,136,132],"saddle":[120,120,120,120],"switchback":[108,null,124,116],"bar":[88,88,88,88]}},{"kind":"clutter","seed":107,"scores":{"cradle":[null,null,null,null],"compass":[null,null,null,null],"saddle":[null,null,null,null],"switchback":[null,null,null,null],"bar":[null,null,null,null]}},{"kind":"clutter","seed":108,"scores":{"cradle":[88,88,88,88],"compass":[88,88,88,88],"saddle":[72,72,72,72],"switchback":[88,88,88,88],"bar":[72,72,72,72]}},{"kind":"clutter","seed":109,"scores":{"cradle":[60,60,60,60],"compass":[72,72,72,72],"saddle":[60,60,60,60],"switchback":[72,72,72,72],"bar":[60,60,60,60]}},{"kind":"clutter","seed":110,"scores":{"cradle":[116,null,null,132],"compass":[128,null,null,136],"saddle":[88,88,88,88],"switchback":[104,104,104,104],"bar":[88,88,88,88]}},{"kind":"clutter","seed":111,"scores":{"cradle":[84,null,null,100],"compass":[120,null,null,144],"saddle":[60,60,60,60],"switchback":[96,136,136,112],"bar":[60,60,60,60]}},{"kind":"clutter","seed":112,"scores":{"cradle":[180,null,null,196],"compass":[172,null,null,null],"saddle":[152,152,152,152],"switchback":[143,null,null,164],"bar":[152,152,152,152]}},{"kind":"clutter","seed":113,"scores":{"cradle":[148,null,null,164],"compass":[168,null,null,null],"saddle":[152,null,null,172],"switchback":[159,null,null,176],"bar":[120,120,120,120]}},{"kind":"clutter","seed":114,"scores":{"cradle":[72,72,72,72],"compass":[72,72,72,72],"saddle":[60,60,60,60],"switchback":[72,72,72,72],"bar":[60,60,60,60]}},{"kind":"clutter","seed":115,"scores":{"cradle":[84,null,null,100],"compass":[120,null,null,136],"saddle":[60,60,60,60],"switchback":[96,null,null,112],"bar":[60,60,60,60]}},{"kind":"clutter","seed":116,"scores":{"cradle":[116,null,null,132],"compass":[152,null,168,164],"saddle":[120,120,120,120],"switchback":[128,null,null,144],"bar":[88,88,88,88]}},{"kind":"clutter","seed":117,"scores":{"cradle":[100,null,null,116],"compass":[136,null,null,160],"saddle":[72,72,72,72],"switchback":[112,null,null,128],"bar":[72,72,72,72]}},{"kind":"clutter","seed":118,"scores":{"cradle":[null,null,null,null],"compass":[null,null,null,null],"saddle":[null,null,null,null],"switchback":[null,null,null,null],"bar":[null,null,null,null]}},{"kind":"clutter","seed":119,"scores":{"cradle":[null,null,null,null],"compass":[null,null,null,null],"saddle":[null,null,null,null],"switchback":[null,null,null,null],"bar":[null,null,null,null]}}];
+$('bench').hidden=!study.length;
+function layoutName(kind){return Array.from($('scenario').options).find(opt=>opt.value===kind).text}
+function studyMission(key,kind,seed,variant=0){
+  $('model').value=key;$('scenario').value=kind;$('locked').checked=variant===1;
+  $('jam').checked=variant===2;$('stable').checked=false;
+  setLoads(.35,1,variant===3);$('loads').open=variant===3;
+  $('budget').value=40;load(F.world(key,kind,seed));setMode('view');stage.reset()
+}
+$('bench').onclick=()=>{
+  stop();
+  const keys=[...Object.keys(F.spines),'bar'];
+  dialog('Benchmark results','<p>Recorded scores at 40 energy units. Green marks the lowest score in each row, including ties. A dash means no route. Choose a robot score to replace the current mission. Export first to keep edits.</p>'+
+    '<div class="tools"><select id="group" aria-label="Layout family"><option value="">All layouts</option></select>'+
+    '<select id="variant" aria-label="Benchmark condition"><option>Adaptive</option><option>Locked</option><option>Left pod jam</option><option>Double transfer energy</option></select>'+
+    '<select id="subset" aria-label="Outcome filter"><option>All outcomes</option><option>Only alternatives to bar solve</option><option>Cheaper than bar</option><option>Only one lowest score</option><option>No design solves</option></select></div>'+
+    '<div id="matchCount"></div><div class="scrollTable studyTable"><table><thead><tr><th>Layout · Seed</th><th>Cradle</th><th>Compass</th><th>Saddle</th><th>Switchback</th><th>Bar</th></tr></thead><tbody id="cases"></tbody></table></div>');
+  for(const kind of new Set(study.map(row=>row.kind)))$('group').add(new Option(layoutName(kind),kind));
+  function filter(){
+    const index=$('variant').selectedIndex,criterion=$('subset').selectedIndex;
+    $('cases').replaceChildren();
+    const wins=keys.map(()=>0);
+    for(const {kind,seed,scores} of study){
+      if($('group').value&&$('group').value!==kind)continue;
+      const values=keys.map(k=>scores[k][index]??Infinity),best=Math.min(...values),bar=values.at(-1);
+      const solved=Number.isFinite(best);
+      if(![true,solved&&bar===Infinity,Number.isFinite(bar)&&best<bar,solved&&values.filter(v=>v===best).length===1,!solved][criterion])continue;
+      const tr=$('cases').insertRow();tr.insertCell().textContent=layoutName(kind)+' · '+seed;
+      values.forEach((v,j)=>{
+        const cell=tr.insertCell();
+        if(Number.isFinite(v))wins[j]++;
+        const label=Number.isFinite(v)?v:'—';
+        if(solved&&v===best)cell.className='best';
+        if(j===4){cell.textContent=label;return}
+        const btn=document.createElement('button');
+        btn.textContent=label;btn.title='Load '+keys[j]+' · '+layoutName(kind)+' '+seed;
+        btn.setAttribute('aria-label',btn.title+' · '+label);
+        btn.onclick=()=>{$('modal').close();studyMission(keys[j],kind,seed,index)};
+        cell.append(btn)
+      })
+    }
+    const n=$('cases').rows.length;
+    const total=$('cases').insertRow(0);total.className='total';total.insertCell().textContent='Solved / '+n;
+    wins.forEach(v=>total.insertCell().textContent=v);
+    $('matchCount').textContent=n+' of '+study.length+' layouts · Choose a cell in the first four design columns to replay.'
+  }
+  for(const k of ['group','variant','subset'])$(k).onchange=filter;
+  filter()
+};
+function demo(key){
+  const [kind,seed]=demonstrations[key];
+  studyMission(key,kind,seed)
+}
+$('gallery').onclick=()=>{
+  stop();
+  dialog('Five modules, four designs','<p>Load an example from the study at budget 40. Choosing an example replaces the current map. Export first to keep your edits.</p><div id="demoCards"></div><p><a href="output/pdf/spines.pdf" target="_blank" rel="noopener">Read the illustrated study (PDF)</a></p>');
+  for(const [key,[kind,seed,title,info]] of Object.entries(demonstrations)){
+    const card=document.createElement('button');
+    card.dataset.design=key;
+    const src=stage.portrait(samplePose(F.model(key),{s:0},null,0),.59,.59,1,520,key);
+    const layout=layoutName(kind);
+    card.innerHTML='<img alt="" src="'+src+'"><span><b>'+F.names[key].split(' ·')[0]+'</b><strong>'+title+'</strong>'+info+'<em>'+layout+' · Seed '+seed+' →</em></span>';
+    card.onclick=()=>{$('modal').close();demo(key)};$('demoCards').append(card)
+  }
+};
+$('race').onclick=()=>{
+  stop();
+  dialog('Five modules on the same map','<p>Budget '+b+' · '+($('jam').checked?'Left pod jammed':'All drives available')+($('stable').checked?' · Support required':'')+'. Select a design to replay its adaptive plan. The rigid bar is a reference. A dash means no route.</p><div class="scrollTable"><table><thead><tr><th>Design</th><th>Score</th><th>Locked</th><th>Energy</th><th>Time</th><th>Drives</th></tr></thead><tbody id="ranking"></tbody></table></div>');
+  for(const key of [...Object.keys(F.spines),'bar']){
+    const t=prepare({...task.map,key}),result=F.solve(t,b),fixed=F.solve(t,b,{fixed:true});
+    const row=$('ranking').insertRow(),cell=row.insertCell();
+    if(key==='bar')cell.textContent='Rigid bar';
+    else{
+      const btn=document.createElement('button');btn.className='link';btn.textContent=F.names[key].split(' ·')[0];
+      btn.onclick=()=>{$('modal').close();$('locked').checked=false;$('model').value=key;load(t.map)};
+      cell.append(btn)
+    }
+    for(const v of [result.ok?result.J:'—',fixed.ok?fixed.J:'—',...(result.ok?[result.E,result.T,result.D]:['—','—','—'])])row.insertCell().textContent=v
+  }
+};
+$('curve').onclick=()=>{
+  stop();
+  const scores=Array.from({length:41},(_,x)=>F.solve(task,x,{fixed:$('locked').checked}));
+  const ok=scores.filter(z=>z.ok),high=Math.max(...ok.map(z=>z.J),1);
+  dialog('Battery and route cost','<p>'+task.m.name+' · '+($('locked').checked?'Locked':'Adaptive')+' · '+($('jam').checked?'Left jam · ':'')+(ok.length?'First feasible budget '+scores.indexOf(ok[0])+'. Choose a bar to load that allowance. Lower score is better.':'No feasible budget in this range.')+'</p><div id="curvePlot"></div><div class="curveScale"><span>0</span><span>10</span><span>20</span><span>30</span><span>40</span></div><p id="readout"></p>');
+  scores.forEach((z,x)=>{
+    const el=document.createElement('button');
+    el.title='Budget '+x+' · '+(z.ok?'Score '+z.J+' · Energy '+z.E+' · Time '+z.T:'No route');
+    el.setAttribute('aria-label',el.title);el.setAttribute('aria-pressed',String(x===b));
+    el.onfocus=el.onmouseenter=()=>{$('readout').textContent=el.title};
+    el.innerHTML='<i style="height:'+(z.ok?Math.max(2,100*z.J/high):1)+'%"></i>';
+    el.onclick=()=>{$('modal').close();$('budget').value=x;solve()};
+    $('curvePlot').append(el);if(x===b)el.onfocus()
+  })
+};
+const example=new URLSearchParams(location.search).get('design');
+if(Object.hasOwn(demonstrations,example))demo(example);else load()
 </script>
 </body></html>

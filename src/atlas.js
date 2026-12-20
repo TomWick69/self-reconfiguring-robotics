@@ -1,5 +1,11 @@
 'use strict';
-const F=(()=>{const module={exports:{}},require=()=>Lab;
+const Support=(()=>{const module={exports:{}};
+/*SUPPORT*/
+return module.exports})();
+const spineLibrary=(()=>{const module={exports:{}};
+/*SPINES*/
+return module.exports})();
+const F=(()=>{const module={exports:{}},require=k=>k==='./spines'?spineLibrary:Lab;
 /*FAMILIES*/
 return module.exports})();
 
@@ -7,6 +13,10 @@ for(const [k,v] of Object.entries(F.names))$('model').add(new Option(v,k));
 for(let i=0;i<6;i++)$('seed').add(new Option('Seed '+i,i));
 for(let i=0;i<5;i++)$('layer').add(new Option('Layer '+i,i));
 const rules={
+ cradle:'Two arms share a drive. They round both ends at once and latch into a straight bar. Both outer corners must be clear. A jam on either side stops the pair.',
+ compass:'The cross has two independent shuttles. Each must slide from the center to its own rail tip before it can wrap into line. The two pod positions are listed left first.',
+ saddle:'The pods ride on top of the rail tips. To clear a low roof each pod moves outward, then down. The rail stays on the floor. A lift costs more than a descent.',
+ switchback:'The pods start on opposite flanks. Each can round its own tip to ride above the rail or extend the bar. A guide reserves the outside corner of every turn.',
  hinge:'A two-square center carries two wings. Each wing swings through 180° around its own corner. A wider patch of floor has to be clear before it can turn.',
  track:'Three pods move forward and backward along their current heading. They can turn in place with clearance and fold from a wide stance into a single line. The white chevron indicates heading.',
  hex:'One pod moves on an ideal radial guide. The whole assembly can turn in 60° steps. A drive reserves the two flanking hexagons for every translated tile.',
@@ -15,6 +25,23 @@ const rules={
 };
 const stepMap=new Option('Raised crossing','step');
 $('scenario').add(stepMap);
+const extras=Object.entries(F.layouts).map(([id,name])=>{
+  const item=new Option(name,id);$('scenario').add(item);return item
+});
+const hints={cradle:'Try Low canopy. The fork fits two rows without folding.',compass:'Try Side pockets. Compare mirrored layouts with seeds 0 and 1.',
+ saddle:'Try Offset gallery. The high pods keep the rail short enough to shift sideways.',switchback:'Try Offset gallery. Watch the pods lift before the first bend.'};
+function setLoads(pad=.35,ratio=1,pricey=false){
+  $('pricey').checked=pricey===true;
+  $('pad').value=pad===.45 ? .45 : .35;$('massRatio').value=ratio===2?2:1
+}
+function prepare(map){
+  let t=F.compile(map);
+  if(t.m.spine&&$('jam').checked)t.arcs=t.arcs.map(row=>row.filter(a=>a.act.D||a.act.pod===4));
+  if(t.m.spine&&$('stable').checked)t=Support.screen(t,+$('pad').value,+$('massRatio').value);
+  if(t.m.spine&&$('pricey').checked)t.arcs=t.arcs.map(row=>row.map(a=>a.act.D?a:
+    {...a,act:{...a.act,E:2*a.act.E,J:a.act.J+a.act.E}}));
+  return t
+}
 
 let task,r,frames,i=0,timer=0,b,minimum,alt,fraction=0,revision=0;
 function stop(){
@@ -24,15 +51,28 @@ function stop(){
 function stopAction(){stop()}
 function load(m){
   const key=$('model').value;
+  const spine=Object.hasOwn(F.spines,key);
+  $('designTools').hidden=!spine;
+  $('supportBox').hidden=!spine;
+  if(!spine){$('jam').checked=$('stable').checked=false;setLoads()}
+  for(const item of extras)item.hidden=item.disabled=!spine;
+  if(!spine&&Object.hasOwn(F.layouts,$('scenario').value))$('scenario').value='slot';
   stepMap.hidden=stepMap.disabled=key!=='cube';
   if(stepMap.disabled&&$('scenario').value==='step')$('scenario').value='slot';
   const kind=$('scenario').value;
+  const count=spine&&kind==='clutter'?120:6;
+  if(+$('seed').value>=count)$('seed').value=0;
+  while($('seed').length>count)$('seed').remove(count);
+  while($('seed').length<count){const n=$('seed').length;$('seed').add(new Option('Seed '+n,n))}
+  if(m)$('seed').value=m.seed;
   $('seed').disabled=kind==='open'||kind==='sealed';
   const map=m||F.world(key,kind,$('seed').disabled?0:+$('seed').value);
-  F.settleHome(map);task=F.compile(map);
-  $('layer').hidden=!task.m.space;$('layer').value='';
+  F.settleHome(map);task=prepare(map);
+  $('layer').hidden=map.D===1;$('layer').value='';
+  for(const o of $('layer').options)o.hidden=o.disabled=Number(o.value)>=map.D;
   $('title').textContent=task.m.name;$('rule').textContent=rules[key];
   $('tryIt').textContent=key==='cube'?'Try Raised crossing. Seed 0 has a single ledge. Seed 5 has a six-cell platform. The gold skids extend to the lower surface.':'Steering stays available. Try the hexagonal pods with budgets of 18 and 20.';
+  if(spine)$('tryIt').textContent=hints[key]+' Blue panels are overhead. Edit layer 0 for floor blocks and 1 for roof blocks.';
   revision++;solve()
 }
 function solve(){
@@ -50,6 +90,7 @@ function solve(){
     while(lo<hi){const mid=(lo+hi)>>1;if(F.solve(task,mid,{fixed}).ok)hi=mid;else lo=mid+1}
     minimum=lo;
   }
+  if(task.m.spine&&$('pricey').checked)$('info').textContent='Transfer energy doubled. '+$('info').textContent;
   $('summary').textContent=r.expanded+' expansions · '+n+' shape changes';
   $('events').replaceChildren();
   for(const [j,f] of frames.entries()){
@@ -73,18 +114,18 @@ function show(j){
   i=Math.max(0,Math.min(j,frames.length-1));fraction=0;
   const f=frames[i],next=frames[i+1],{map,m,g}=task,{W,H,D}=map,mode=m.modes[f.s],at=g.coords[f.p];
   position(i,frames.length-1);
-  $('plane').textContent=m.space?'z = '+(layer()??at[2]):m.axial?'Axial grid':'Square grid';
+  $('plane').textContent=D>1?'z = '+(layer()??at[2]):m.axial?'Axial grid':'Square grid';
   const project=([x,y])=>m.axial?[x+y*.5,y*.8660254]:[x,y];
-  $('section').style.display=m.space?'block':'none';
-  if(m.space){
+  $('section').style.display=D>1?'block':'none';
+  if(D>1){
     let s='';
     for(let y=0;y<H;y++)for(let k=0;k<D;k++){
       const block=map.walls[9+W*(y+H*k)];s+=cell(y,4-k,block?'#526c7d':'#e5eaee','white')
     }
     for(const q of mode.body)s+=cell(at[1]+q[1],4-at[2]-q[2],'#ff6422','white');
-    $('section').setAttribute('viewBox','-1 -1 14 6');$('section').innerHTML=s;
+    $('section').setAttribute('viewBox','-1 '+(4-D)+' 14 '+(D+1));$('section').innerHTML=s;
   }
-  $('shape').setAttribute('viewBox','-2.6 -2.3 7.4 5');
+  $('shape').setAttribute('viewBox',m.spine?'-2.7 -1.8 5.6 3.6':'-2.6 -2.3 7.4 5');
   $('shape').innerHTML=mode.body.map(v=>{
     const [x,y]=project(v);return cell(x+.38*v[2],y-.55*v[2],v[2]?'#d98444':'#384457','#e5f4ef',m.axial,.89)
   }).join('');
@@ -96,12 +137,21 @@ function show(j){
 
   $('change').disabled=!frames.slice(i+2).some(t=>!t.act.D&&t.act.kind!=='turn');
   $('activity').textContent=$('state').textContent+' · '+$('why').textContent;
+  $('stroke').disabled=$('midpoint').disabled=$('advanceStroke').disabled=!next;
+  $('strokeName').textContent=next?next.act.name:'At rest';
+  $('crossSection').hidden=!m.spine;
+  $('strokeHelp').textContent=!next?'Select an earlier action in the log to inspect its motion.':
+    next.act.D?'Scrub the drive to inspect the space between the starting and ending cells.':
+    m.spine&&next.act.sweep.length?'At 50% the moving pods occupy their outside corner cells. Gold marks the reserved space.':
+    'Scrub this action to inspect the transfer before the new pose latches.';
+  const spent=frames.slice(1,i+1).reduce((v,f)=>v+f.act.E,0);
+  $('invoice').innerHTML='<div class="sectionhead">Battery left <b>'+(b-spent)+' / '+b+'</b></div><meter min="0" max="'+Math.max(b,1)+'" value="'+(b-spent)+'"></meter>';
   if(!task.valid)$('why').textContent=m.space?'Move the anchors to clear terrain with a height difference of at most one cell.':'Start or goal overlaps a wall or grid edge.';
   notice(r.ok?'':$('why').textContent);
   redraw()
 }
 function layer(){
-  if(!task.m.space||!$('layer').value)return null;
+  if(task.map.D===1||!$('layer').value)return null;
   return $('layer').value==='follow'?task.g.coords[frames[i].p][2]:+$('layer').value
 }
 // Interpolate in the local coordinates of each mechanical witness.
@@ -126,7 +176,8 @@ function samplePose(m,f,next,t){
       }else at=turn(v,delta)
     }else if(moving){
       const end=to.body[id];
-      if(m.key==='dock')at=path(a.path);
+      if(m.spine)at=path([v,...(a.sweep.length?[a.sweep[a.kind==='pair'?id-3:0]]:[]),end]);
+      else if(m.key==='dock')at=path(a.path);
       else if(m.key==='cube')at=path([v,...a.sweep,end]);
       else if(m.axial){
         const r=1+.30*Math.min(1,t*4,(1-t)*4);
@@ -164,9 +215,35 @@ function redraw(){
   const {map,m,g}=task,f=frames[i],next=frames[i+1],a=next?.act,at=g.coords[f.p];
   const shift=a?.D?m.modes[f.s].shifts.find(x=>g.offset(f.p,x.d)===next.p):null;
   const sweep=(shift?.sweep||a?.path||a?.sweep||[]).map(v=>add(at,v));
+  if(m.spine&&a&&!a.D)m.modes[next.s].body.forEach((q,k)=>{
+    if(String(q)!==String(m.modes[f.s].body[k]))sweep.push(add(at,q))
+  });
   const home=p=>m.modes[0].body.map(v=>add(g.coords[p],v));
   const anchor=a?.D?stridePoint(at,g.coords[next.p],fraction):at;
-  const parts=m.space&&!task.poses[f.s][f.p]?[]:samplePose(m,f,next,fraction).map(p=>({...p,at:add(anchor,p.at)}));
+  const local=samplePose(m,f,next,fraction);
+  $('stroke').value=Math.round(fraction*100);fill($('stroke'));
+  $('strokePercent').textContent=next?$('stroke').value+'%':'';
+  if(m.spine){
+    const body=local.map(p=>p.at),moving=local.filter(p=>p.moving).map(p=>p.id);
+    const {polygon,center,margin}=Support.balance(body,moving,+$('pad').value,+$('massRatio').value);
+    const tint=margin>1e-9?'#119e88':'#e9532e';
+    $('margin').textContent=margin.toFixed(3)+' pitch';
+    $('padSummary').textContent='Pad half-width '+$('pad').value+' · Pod mass '+$('massRatio').value+'× · '+(moving.length?'Transfer':'Rest')+' · '+(margin>1e-9?'Supported':'Outside support');
+    $('supportPlot').innerHTML=body.map(v=>cell(v[0],v[1],'none','currentColor',false,.92)).join('')+
+      '<polygon points="'+polygon.join(' ')+'" fill="'+tint+'" fill-opacity=".22" stroke="'+tint+'" stroke-width=".04"/>'+
+      '<circle cx="'+center[0]+'" cy="'+center[1]+'" r=".104" fill="'+tint+'"/>';
+    $('bodyProjection').innerHTML=[0,1].map(axis=>{
+      const cx=axis?9:3,near=axis?-1:1;
+      const sorted=local.slice().sort((p,q)=>near*(p.at[1-axis]-q.at[1-axis]));
+      return '<path d="M'+(cx-2.7)+' 2.78h5.4" stroke="currentColor" stroke-width=".04"/>'+
+        sorted.map(p=>cell(cx+p.at[axis],2.25-p.at[2],p.moving?'#ffb31a':p.id>=3?'#218698':'#f76b2a','#fff')).join('')
+    }).join('')
+  }
+  const parts=m.space&&!task.poses[f.s][f.p]?[]:local.map(p=>({...p,at:add(anchor,p.at)}));
+  const links=m.spine&&a?.sweep?.length?parts.filter(p=>p.moving).map(p=>{
+    const pin=lerp(m.modes[f.s].body[p.id],m.modes[next.s].body[p.id],.5);
+    return [add(anchor,pin),p.at]
+  }):[];
   const pads=m.space?skids(parts,anchor[2],task.ground,map.W):[];
   // The guide remains attached to the common edge during the two legs
   // of a corner transfer, even at the outer voxel.
@@ -174,24 +251,31 @@ function redraw(){
     add(anchor,lerp(m.modes[f.s].body[2],m.modes[next.s].body[2],.5)):null;
   if(m.space)$('plane').textContent=layer()===null?'Base z = '+Number(anchor[2].toFixed(2)):'Layer '+layer();
   dimensions(map);
-  stage.update({map,parts,pads,tether,ground:task.ground,key:m.key,index:i,end:r.ok&&!next,start:home(map.start),goal:home(map.goal),sweep,
+  stage.update({map,parts,pads,tether,links,spine:m.spine,ground:task.ground,key:m.key,index:i,end:r.ok&&!next,start:home(map.start),goal:home(map.goal),sweep,
     history:frames.slice(0,i+1).map(t=>t.p),route:frames.slice(i).map(t=>t.p),level:layer(),reveal:true,
     terrain:[revision,layer()].join('/'),overlay:[revision,i,layer(),$('route').checked].join('/')})
 }
 
+function restoreMap(){revision++;task=prepare(task.map);solve()}
 function editMap(k,p,phase){
   const m=task.map;
-  if(phase==='commit'){if(p!==undefined){F.settleHome(m);task=F.compile(m);solve()}return}
+  if(phase==='commit'){if(p!==undefined){F.settleHome(m);task=prepare(m);solve()}return}
+  if(task.m.spine&&(k==='start'||k==='goal'))p%=m.W*m.H;
   if(k==='start'||k==='goal'){m[k]=p;F.settleHome(m)}
   else m.walls[p]=+(k==='wall');
   m.custom=true;revision++;
   frames=[{p:m.start,s:0}];i=0;fraction=0;redraw()
 }
-for(const k of ['scenario','seed','model'])$(k).onchange=()=>load();
-$('reset').onclick=()=>{$('seed').value='0';$('budget').value=40;$('locked').checked=false;load()};
+for(const k of ['scenario','seed'])$(k).onchange=()=>load();
+$('model').onchange=()=>load(task.m.spine&&task.map.custom&&Object.hasOwn(F.spines,$('model').value)?{...task.map,key:$('model').value}:undefined);
+for(const id of ['jam','stable','pad','massRatio','pricey'])$(id).onchange=()=>{task=prepare(task.map);solve()};
+$('reset').onclick=()=>{setLoads();$('seed').value='0';$('budget').value=40;$('locked').checked=$('jam').checked=$('stable').checked=false;load()};
 $('locked').onchange=solve;$('budget').oninput=solve;$('layer').onchange=()=>{stop();show(i)};
 $('route').onchange=redraw;
 $('step').oninput=e=>{stop();show(+e.target.value)};
+$('stroke').oninput=()=>{stop();fraction=+$('stroke').value/100;redraw()};
+$('midpoint').onclick=()=>{stop();fraction=.5;redraw()};
+$('advanceStroke').onclick=()=>{stop();show(i+1)};
 $('prev').onclick=()=>{stop();show(i-1)};$('next').onclick=()=>{stop();show(i+1)};
 $('change').onclick=()=>{stop();const j=frames.findIndex((f,k)=>k>i+1&&!f.act.D&&f.act.kind!=='turn');if(j>0)show(j-1)};
 $('play').onclick=()=>{
@@ -214,8 +298,9 @@ $('play').onclick=()=>{
 };
 $('export').onclick=()=>{
   const a=document.createElement('a');
-  const data={version:2,key:task.m.key,kind:task.map.kind,seed:task.map.seed,budget:b,fixed:$('locked').checked,result:r,
+  const data={version:2,key:task.m.key,kind:task.map.kind,seed:task.map.seed,budget:b,fixed:$('locked').checked,jam:$('jam').checked,result:r,
     map:{...task.map,walls:Array.from(task.map.walls)}};
+  data.stable=$('stable').checked;data.pad=+$('pad').value;data.massRatio=+$('massRatio').value;data.pricey=$('pricey').checked;
   a.href=URL.createObjectURL(new Blob([JSON.stringify(data,null,2)],{type:'application/json'}));
   a.download='atlas-'+data.key+'-'+data.kind+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)
 };
@@ -226,6 +311,7 @@ $('file').onchange=async e=>{
     if(f.size>16000000)throw Error('File exceeds 16 MB.');
     const d=JSON.parse(await f.text()),m=F.world(d.key,d.kind,d.seed);
     if(!Number.isInteger(d.budget)||d.budget<0||d.budget>40||typeof d.fixed!=='boolean')throw Error('Use a Robot Atlas mission.');
+    if(!Object.hasOwn(F.names,d.key)||d.seed>=(Object.hasOwn(F.spines,d.key)&&d.kind==='clutter'?120:6))throw Error('Unsupported design or seed.');
     const legacy=d.key==='cube'&&d.version!==2;
     if(d.map&&!(legacy&&!d.map.custom)){
       const {start,goal,walls}=d.map;
@@ -233,6 +319,8 @@ $('file').onchange=async e=>{
       F.grid({...m,start,goal,walls});
       Object.assign(m,{start,goal,walls:Uint8Array.from(walls),custom:!!d.map.custom})
     }
+    setLoads(d.pad,d.massRatio,d.pricey);$('jam').checked=d.jam===true;
+    $('stable').checked=d.stable===true;
     $('model').value=d.key;$('scenario').value=d.kind;$('seed').value=d.seed;$('locked').checked=d.fixed;$('budget').value=d.budget;load(m)
     if(legacy&&task.valid&&r.ok)notice('Legacy cube mission replanned with grounded anchors. Press Play to inspect.');
   }catch(err){notice('Import failed. '+err.message)}
@@ -249,4 +337,106 @@ $('compare').onclick=()=>{
     for(const v of [x.ok?'Solved':'No route',...(x.ok?[x.J,x.E,x.T]:['—','—','—']),x.expanded])tr.insertCell().textContent=v
   }
 };
-load()
+const demonstrations={
+  cradle:['fork',0,'Beat the bypass','Reduce the allowance from 20 to 19 or require positive support. Watch the route change.'],
+  compass:['pockets',1,'Thread a low bend','Switch between seeds 0 and 1. Reversing the bend changes which slide is useful.'],
+  saddle:['elbow',2,'Carry pods overhead','Use the front view to inspect the upper pods. Lock the shape and the route still works.'],
+  switchback:['clutter',112,'Mix all three sockets','Step through five transfers on the only map where Switchback wins outright.']
+};
+const study=[/*BENCHMARK*/];
+$('bench').hidden=!study.length;
+function layoutName(kind){return Array.from($('scenario').options).find(opt=>opt.value===kind).text}
+function studyMission(key,kind,seed,variant=0){
+  $('model').value=key;$('scenario').value=kind;$('locked').checked=variant===1;
+  $('jam').checked=variant===2;$('stable').checked=false;
+  setLoads(.35,1,variant===3);$('loads').open=variant===3;
+  $('budget').value=40;load(F.world(key,kind,seed));setMode('view');stage.reset()
+}
+$('bench').onclick=()=>{
+  stop();
+  const keys=[...Object.keys(F.spines),'bar'];
+  dialog('Benchmark results','<p>Recorded scores at 40 energy units. Green marks the lowest score in each row, including ties. A dash means no route. Choose a robot score to replace the current mission. Export first to keep edits.</p>'+
+    '<div class="tools"><select id="group" aria-label="Layout family"><option value="">All layouts</option></select>'+
+    '<select id="variant" aria-label="Benchmark condition"><option>Adaptive</option><option>Locked</option><option>Left pod jam</option><option>Double transfer energy</option></select>'+
+    '<select id="subset" aria-label="Outcome filter"><option>All outcomes</option><option>Only alternatives to bar solve</option><option>Cheaper than bar</option><option>Only one lowest score</option><option>No design solves</option></select></div>'+
+    '<div id="matchCount"></div><div class="scrollTable studyTable"><table><thead><tr><th>Layout · Seed</th><th>Cradle</th><th>Compass</th><th>Saddle</th><th>Switchback</th><th>Bar</th></tr></thead><tbody id="cases"></tbody></table></div>');
+  for(const kind of new Set(study.map(row=>row.kind)))$('group').add(new Option(layoutName(kind),kind));
+  function filter(){
+    const index=$('variant').selectedIndex,criterion=$('subset').selectedIndex;
+    $('cases').replaceChildren();
+    const wins=keys.map(()=>0);
+    for(const {kind,seed,scores} of study){
+      if($('group').value&&$('group').value!==kind)continue;
+      const values=keys.map(k=>scores[k][index]??Infinity),best=Math.min(...values),bar=values.at(-1);
+      const solved=Number.isFinite(best);
+      if(![true,solved&&bar===Infinity,Number.isFinite(bar)&&best<bar,solved&&values.filter(v=>v===best).length===1,!solved][criterion])continue;
+      const tr=$('cases').insertRow();tr.insertCell().textContent=layoutName(kind)+' · '+seed;
+      values.forEach((v,j)=>{
+        const cell=tr.insertCell();
+        if(Number.isFinite(v))wins[j]++;
+        const label=Number.isFinite(v)?v:'—';
+        if(solved&&v===best)cell.className='best';
+        if(j===4){cell.textContent=label;return}
+        const btn=document.createElement('button');
+        btn.textContent=label;btn.title='Load '+keys[j]+' · '+layoutName(kind)+' '+seed;
+        btn.setAttribute('aria-label',btn.title+' · '+label);
+        btn.onclick=()=>{$('modal').close();studyMission(keys[j],kind,seed,index)};
+        cell.append(btn)
+      })
+    }
+    const n=$('cases').rows.length;
+    const total=$('cases').insertRow(0);total.className='total';total.insertCell().textContent='Solved / '+n;
+    wins.forEach(v=>total.insertCell().textContent=v);
+    $('matchCount').textContent=n+' of '+study.length+' layouts · Choose a cell in the first four design columns to replay.'
+  }
+  for(const k of ['group','variant','subset'])$(k).onchange=filter;
+  filter()
+};
+function demo(key){
+  const [kind,seed]=demonstrations[key];
+  studyMission(key,kind,seed)
+}
+$('gallery').onclick=()=>{
+  stop();
+  dialog('Five modules, four designs','<p>Load an example from the study at budget 40. Choosing an example replaces the current map. Export first to keep your edits.</p><div id="demoCards"></div><p><a href="output/pdf/spines.pdf" target="_blank" rel="noopener">Read the illustrated study (PDF)</a></p>');
+  for(const [key,[kind,seed,title,info]] of Object.entries(demonstrations)){
+    const card=document.createElement('button');
+    card.dataset.design=key;
+    const src=stage.portrait(samplePose(F.model(key),{s:0},null,0),.59,.59,1,520,key);
+    const layout=layoutName(kind);
+    card.innerHTML='<img alt="" src="'+src+'"><span><b>'+F.names[key].split(' ·')[0]+'</b><strong>'+title+'</strong>'+info+'<em>'+layout+' · Seed '+seed+' →</em></span>';
+    card.onclick=()=>{$('modal').close();demo(key)};$('demoCards').append(card)
+  }
+};
+$('race').onclick=()=>{
+  stop();
+  dialog('Five modules on the same map','<p>Budget '+b+' · '+($('jam').checked?'Left pod jammed':'All drives available')+($('stable').checked?' · Support required':'')+'. Select a design to replay its adaptive plan. The rigid bar is a reference. A dash means no route.</p><div class="scrollTable"><table><thead><tr><th>Design</th><th>Score</th><th>Locked</th><th>Energy</th><th>Time</th><th>Drives</th></tr></thead><tbody id="ranking"></tbody></table></div>');
+  for(const key of [...Object.keys(F.spines),'bar']){
+    const t=prepare({...task.map,key}),result=F.solve(t,b),fixed=F.solve(t,b,{fixed:true});
+    const row=$('ranking').insertRow(),cell=row.insertCell();
+    if(key==='bar')cell.textContent='Rigid bar';
+    else{
+      const btn=document.createElement('button');btn.className='link';btn.textContent=F.names[key].split(' ·')[0];
+      btn.onclick=()=>{$('modal').close();$('locked').checked=false;$('model').value=key;load(t.map)};
+      cell.append(btn)
+    }
+    for(const v of [result.ok?result.J:'—',fixed.ok?fixed.J:'—',...(result.ok?[result.E,result.T,result.D]:['—','—','—'])])row.insertCell().textContent=v
+  }
+};
+$('curve').onclick=()=>{
+  stop();
+  const scores=Array.from({length:41},(_,x)=>F.solve(task,x,{fixed:$('locked').checked}));
+  const ok=scores.filter(z=>z.ok),high=Math.max(...ok.map(z=>z.J),1);
+  dialog('Battery and route cost','<p>'+task.m.name+' · '+($('locked').checked?'Locked':'Adaptive')+' · '+($('jam').checked?'Left jam · ':'')+(ok.length?'First feasible budget '+scores.indexOf(ok[0])+'. Choose a bar to load that allowance. Lower score is better.':'No feasible budget in this range.')+'</p><div id="curvePlot"></div><div class="curveScale"><span>0</span><span>10</span><span>20</span><span>30</span><span>40</span></div><p id="readout"></p>');
+  scores.forEach((z,x)=>{
+    const el=document.createElement('button');
+    el.title='Budget '+x+' · '+(z.ok?'Score '+z.J+' · Energy '+z.E+' · Time '+z.T:'No route');
+    el.setAttribute('aria-label',el.title);el.setAttribute('aria-pressed',String(x===b));
+    el.onfocus=el.onmouseenter=()=>{$('readout').textContent=el.title};
+    el.innerHTML='<i style="height:'+(z.ok?Math.max(2,100*z.J/high):1)+'%"></i>';
+    el.onclick=()=>{$('modal').close();$('budget').value=x;solve()};
+    $('curvePlot').append(el);if(x===b)el.onfocus()
+  })
+};
+const example=new URLSearchParams(location.search).get('design');
+if(Object.hasOwn(demonstrations,example))demo(example);else load()

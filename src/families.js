@@ -3,6 +3,7 @@
  * These are kinematic research models, not digital twins of a prototype. */
 'use strict';
 const L=require('./engine');
+const S=require('./spines');
 const O=[0,0,0],X=[1,0,0],Y=[0,1,0],Z=[0,0,1];
 const neg=v=>v.map(a=>-a);
 const add=(v,u)=>v.map((a,i)=>a+u[i]);
@@ -27,10 +28,12 @@ function halo(axial){
 // fixed neighbor, the seven cells cover the three swept quadrants.
 // The opposite quadrant is the support. The far corner is outside r=sqrt(2).
 const swing=[[0,1,0],[0,2,0],[-1,2,0],[-1,1,0],[-1,0,0],[-2,1,0],[-2,0,0]];
-const names={hinge:'Four hinged squares',track:'Folding tracked chassis',hex:'Three hexagonal pods',
+const original={hinge:'Four hinged squares',track:'Folding tracked chassis',hex:'Three hexagonal pods',
   dock:'Mobile docking pod',cube:'Sliding cubes in 3D'};
+const names={...original,...S.names};
 function model(key){
-  if(!Object.hasOwn(names,key))throw Error('Unknown mechanism');
+  if(!Object.hasOwn(names,key)&&key!=='bar')throw Error('Unknown mechanism');
+  const spine=Object.hasOwn(S.names,key)||key==='bar';
   const axial=key==='hex',space=key==='cube',dirs=axial?hex:space?spatial:square;
   const modes=[];
   function pose(body,label,driving=dirs){
@@ -39,7 +42,11 @@ function model(key){
   function edge(s,to,name,sweep,e,t,kind='fold'){
     s.actions.push({to,name,sweep,kind,D:0,...tariff(e,t)});
   }
-  if(key==='hinge'){
+  if(key==='bar'){
+    pose([O,neg(X),X,[-2,0,0],[2,0,0]],'Rigid bar');
+  }else if(spine){
+    S.modes(key,pose,edge);
+  }else if(key==='hinge'){
     for(let i=0;i<4;i++){
       const a=pose([O,X,i&1?neg(X):Y,i&2?[2,0,0]:[1,1,0]],['Block','Left out','Right out','Bar'][i]);
       edge(a,i^1,'Left hinge',swing,2,4);
@@ -90,9 +97,11 @@ function model(key){
     const sweep=axial?s.body.flatMap(u=>[add(u,hex[(i+5)%6]),add(u,hex[(i+1)%6])]):[];
     return {d,sweep};
   });
-  return {key,name:names[key],modes,dirs,axial,space};
+  return {key,name:names[key]||'Rigid bar',modes,dirs,axial,space,spine};
 }
 function world(key,kind='slot',seed=0){
+  if(Object.hasOwn(S.names,key)||key==='bar')return S.world(key,kind,seed,L.rng);
+  if(!Object.hasOwn(original,key))throw Error('Unknown mechanism');
   if((!['open','sealed','slot','fork','clutter'].includes(kind)&&!(key==='cube'&&kind==='step'))||!Number.isInteger(seed)||seed<0||seed>5)
     throw Error('Expected a map name and seed from 0 to 5');
   const W=19,H=13,D=key==='cube'?5:1,z=0,N=W*H*D;
@@ -180,12 +189,12 @@ function redock(g,p,from,to){
 // Speed choices use the same geometry but have different energy costs.
 function compile(map){
   const m=model(map.key),g=grid(map),{N}=g,{modes}=m;
-  if(!m.space&&map.D!==1)throw Error('A planar robot needs one layer');
+  if(m.spine?map.D!==2:!m.space&&map.D!==1)throw Error('Invalid layer count');
   const ground=m.space?heights(map):null;
   const supports=m.space?modes.map(a=>Array.from(ground,(_,p)=>stance(map,ground,p,a.body))):null;
   const layer=map.W*map.H;
   const poses=modes.map((a,s)=>Uint8Array.from(g.coords,([,,z],p)=>
-    +(g.clear(p,a.body)&&(!ground||supports[s][p%layer]?.high===z))));
+    +((!m.spine||z===0)&&g.clear(p,a.body)&&(!ground||supports[s][p%layer]?.high===z))));
   const arcs=Array.from({length:N*modes.length},()=>[]);
   for(let s=0;s<modes.length;s++){
     const a=modes[s];
@@ -267,4 +276,4 @@ function solve(task,budget,{fixed=false,zero=false,limit=Infinity}={}){
   for(const k of ['E','T','J','D'])result[k]=result.plan.reduce((x,a)=>x+a.act[k],0);
   return result;
 }
-module.exports={model,world,compile,solve,names,grid,heights,settleHome};
+module.exports={model,world,compile,solve,names,original,spines:S.names,layouts:S.layouts,grid,heights,settleHome};

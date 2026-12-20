@@ -1,4 +1,17 @@
 <select id="model" class="robotChoice" aria-label="Mechanism"></select>
+<div class="studyLinks"><button class="link" id="gallery"><span data-icon="stack"></span> Explore four new designs</button>
+<button class="link" id="bench"><span data-icon="chart"></span> Benchmark results</button></div>
+<div id="designTools" hidden>
+  <div class="tools"><button id="race">Compare designs</button><button id="curve">Battery curve</button></div>
+  <label class="switch"><input type="checkbox" id="jam">Jam left pod at home</label>
+  <label class="switch"><input type="checkbox" id="stable">Require positive support margin</label>
+  <details id="loads"><summary>Support and transfer costs</summary>
+    <div class="pair"><label>Pad half-width<select id="pad"><option value="0.35">0.35 pitch</option><option value="0.45">0.45 pitch</option></select></label>
+    <label>Pod mass<select id="massRatio"><option value="1">1 × core</option><option value="2">2 × core</option></select></label></div>
+    <p class="small">Inspect shows the margin with these settings. Enable the support check to exclude transfers that could tip.</p>
+    <label class="switch"><input type="checkbox" id="pricey">Double transfer energy</label>
+  </details>
+</div>
 <div class="sectionhead"><h2>Energy allowance</h2><output id="cap">40</output></div>
 <input id="budget" type="range" min="0" max="40" value="40" aria-label="Energy allowance">
 <label class="switch"><input type="checkbox" id="locked">Lock internal shape</label>
@@ -6,11 +19,28 @@
 <hr><div class="sectionhead"><h2>Current pose</h2><span id="plane"></span></div>
 <div class="pose"><svg id="shape" role="img" aria-label="Current form"></svg><span id="form"></span><svg id="section" role="img" aria-label="Wall and body projection"></svg></div>
 <div id="state"></div><p id="why"></p>
+<div id="invoice"></div>
 <p id="info"></p>
 <!--INSPECT-->
 <div class="panel">
+<div class="sectionhead"><h2 id="strokeName">Stroke</h2><output id="strokePercent"></output></div>
+<input type="range" min="0" max="100" value="0" id="stroke" aria-label="Inspect progress within this action">
+<div class="tools"><button id="midpoint">Halfway</button><button id="advanceStroke">Finish action</button></div>
+<p id="strokeHelp"></p>
+<div id="crossSection">
+  <div class="sectionhead"><h2>Body projection</h2><span>Front and side</span></div>
+  <svg id="bodyProjection" viewBox="0 0 12 3.4" aria-label="Front and side views of the current body" role="img"></svg>
+</div>
+</div>
+<div class="panel">
+<div id="supportBox" hidden>
+  <div class="sectionhead"><h2>Floor support</h2><output id="margin"></output></div>
+  <svg id="supportPlot" role="img" aria-label="Top view of the support polygon and center of mass" viewBox="-2.7 -1.65 5.4 3.3"></svg>
+  <p id="padSummary"></p>
+  <p>The dot marks projected mass. The shaded polygon spans stationary floor pads. During a transfer the moving pods carry no load through the floor.</p>
+</div>
 <h2 id="title"></h2><p id="rule"></p>
-<p>Gold tiles mark the next reserved area or docking path. The preview interpolates motion between checked poses. The cube section projects the body and the middle of the barrier onto the yz plane.</p>
+<p>Gold tiles mark the next reserved area or docking path. The preview interpolates motion between checked poses. The section projects the body and the middle of the barrier onto the yz plane. Blue tiles indicate overhead panels on two-layer maps.</p>
 <p id="cost">Score = energy + 2 × time. Both quantities use illustrative units.</p>
 </div>
 <!--FOOT-->

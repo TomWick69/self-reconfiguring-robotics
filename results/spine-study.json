@@ -1,0 +1,38 @@
+{
+  "keys": [
+    "cradle",
+    "compass",
+    "saddle",
+    "switchback",
+    "bar"
+  ],
+  "counts": {
+    "open": 1,
+    "sealed": 1,
+    "slot": 6,
+    "fork": 6,
+    "elbow": 6,
+    "canopy": 6,
+    "weave": 6,
+    "pockets": 6,
+    "warehouse": 6,
+    "clutter": 120
+  },
+  "cap": 40,
+  "checks": {
+    "maps": 164,
+    "bounds": 996050,
+    "optimality": 68880,
+    "replays": 25436
+  },
+  "rows": 33620,
+  "node": "v26.13.1",
+  "sha256": {
+    "spine-study.csv": "f1c63a48d94c21a3f93df1092c04bb9a8378ba2df0faf28f24c674be95eed83b",
+    "src/engine.js": "b9fba6c8af7500be400decd2003f94bcbdb3560d49162344ffe5e63b7922c318",
+    "src/families.js": "6c8d1041119cdb2c225b17810347992a5efb85c58d6a4299e78e5b4452bc23fe",
+    "src/spines.js": "1a0d19e79e428784064e46f4456c0b5bf56b3d8b7a0a4cd15fd3134864444b93",
+    "tests/family-audit.js": "bea2670161bd3869f2e5e0d8c43b11c42f6d287c087ae84eb0164ab54416b8e9",
+    "research/spine-study.js": "4784f2c3e4fdd9df205a9b9e413c30b7bd835635eb960dd691a0aac6da370430"
+  }
+}

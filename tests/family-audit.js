@@ -75,6 +75,7 @@ function replay(task,result,budget){
   }
   function pose(p,s){
     const body=m.modes[s].body;
+    if(m.spine)assert.equal(pos(p)[2],0);
     assert.equal(new Set(body.map(String)).size,body.length);
     for(const v of body)clear(plus(p,v));connected(body);
     if(m.space)contacts(p,body)
@@ -110,7 +111,29 @@ function replay(task,result,budget){
       assert.equal(p,next.p);
       assert(u.actions.some(z=>z.to===next.s&&a.name===z.name));
       for(const q of a.sweep)clear(plus(p,q));
-      if(a.kind==='turn'){
+      if(m.spine){
+        const movers=u.body.flatMap((q,k)=>norm(minus(q,v.body[k]))?[k]:[]);
+        const pair=m.key==='cradle';
+        assert.deepEqual(movers,pair?[3,4]:[a.pod]);
+        const checks=[];
+        for(const k of movers){
+          assert(k===3||k===4);
+          const from=u.body[k],to=v.body[k],delta=minus(to,from);
+          if(norm(delta)===1){
+            assert.equal(m.key,'compass');assert.equal(Math.abs(delta[0]),1);
+            price=[1,2]
+          }else{
+            assert.equal(norm(delta),2);
+            const pivot=u.body[k-2];
+            assert(neighbors(minus(from,pivot))&&neighbors(minus(to,pivot)));
+            const via=delta.map((_,i)=>from[i]+to[i]-pivot[i]);
+            clear(plus(p,via));checks.push(via);
+            assert(![...u.body,...v.body].map(String).includes(String(via)));
+            price=pair?[4,3]:delta[2]>0?[3,4]:[2,3]
+          }
+        }
+        assert.deepEqual(checks,a.sweep);
+      }else if(a.kind==='turn'){
         for(let x=-2;x<=2;x++)for(let y=-2;y<=2;y++)
           if(!m.axial||Math.abs(x+y)<=2)clear(plus(p,[x,y,0]));
         price=[2,2];

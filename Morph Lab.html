@@ -262,6 +262,56 @@ th{color:var(--sub);font-weight:550}td .link{display:inline-flex}#content{overfl
  [data-theme=dark] .camera #view option{color:var(--ink)}
 }
 
+.tools{display:flex;gap:7px;flex-wrap:wrap;align-items:center;margin:8px 0 14px}
+.tools button,.tools select{padding:6px 8px;font-size:12px;border:1px solid var(--rule);border-radius:7px}
+.tools label{display:flex;gap:4px;align-items:center;font-size:12px;cursor:pointer}
+.tools input{accent-color:var(--orange);margin:0}
+.setup .tools label{margin:0 0 0 auto}
+#designTools{margin-bottom:18px;padding-bottom:14px;border-bottom:1px solid var(--rule)}
+#designTools .tools button{flex:1;justify-content:center}
+#designTools label.switch{margin-top:0}
+#plate{width:100%;display:block;border-radius:12px;background:radial-gradient(ellipse,#ffffff,#e4ebf0)}
+[data-theme=dark] #plate{background:radial-gradient(ellipse,#344960,#141e2e)}
+#plateInfo,#readout,.curveScale{color:var(--sub);font-size:12px;margin-top:10px}
+#posePick{max-width:100%}
+#labels{position:absolute;inset:0;overflow:hidden;pointer-events:none}
+#labels span{position:absolute;background:#162537e6;color:white;border-radius:6px;padding:2px 4px;font:600 11px var(--mono);transform:translate(-50%,-50%);box-shadow:0 0 0 1px #ffffff8c}
+#invoice{font-size:12px;margin-top:14px}#invoice .sectionhead{margin:0}
+#invoice meter{display:block;width:100%;height:14px;accent-color:#009578}
+.scrollTable{overflow:auto}
+#curvePlot,.curveScale{display:flex;justify-content:space-between}
+#curvePlot{height:200px;border-bottom:1px solid var(--rule);background:repeating-linear-gradient(to top,var(--rule) 0 1px,transparent 1px 25%)}
+#curvePlot button{flex:1;min-width:0;align-items:end;border:0;padding:0 1px;box-shadow:none;background:none}
+#curvePlot i{width:100%;background:#109882;border-radius:3px 3px 0 0}
+#curvePlot button:is(:hover,:focus,[aria-pressed=true]) i{background:var(--orange)}
+@media(max-width:500px){.atlas #scenario{max-width:34vw}.atlas #seed{max-width:22vw}}
+.edits{margin-top:6px;gap:5px}.edits button{font-size:11px;padding:3px 7px}#supportPlot{display:block;width:100%}.setup #designTools label.switch+label.switch{margin-top:7px}
+.studyLinks{display:flex;flex-wrap:wrap;gap:7px 15px;margin:-6px 0 15px}
+.studyLinks button{font-size:12px;gap:7px}
+.studyTable{max-height:48vh;overflow:auto}
+.studyTable thead{position:sticky;top:0;z-index:1;background:var(--paper,#fff)}
+.studyTable :is(td,th){text-align:center;padding:6px}
+.studyTable :is(td,th):first-child{text-align:left}
+.studyTable td button{width:100%;font-size:13px;padding:5px 7px;background:none;color:inherit;font-variant-numeric:tabular-nums}
+.studyTable td button:hover{background:var(--tint);color:var(--orange)}
+.studyTable .best{color:#00775f;background:#03957715;font-weight:650}
+[data-theme=dark] .studyTable .best{color:#5fe6cf}
+.studyTable .total{font-weight:650;background:color-mix(in srgb,var(--sub) 8%,transparent)}
+#matchCount{font-size:12px;color:var(--sub);margin-bottom:12px}
+#loads{margin:10px 0 -10px;border:0;font-size:12px;color:var(--sub)}
+#loads summary{padding:4px 0 10px}
+#bodyProjection{display:block;width:100%;background:color-mix(in srgb,var(--sub) 6%,transparent);border-radius:10px}
+#demoCards{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+#demoCards button{display:flex;align-items:center;gap:10px;white-space:normal;text-align:left;padding:15px 13px;line-height:1.45;font-size:12px;color:var(--sub);border:1px solid var(--rule);border-radius:12px}
+#demoCards img{width:38%;min-width:0;flex-shrink:0}
+#demoCards :is(b,strong,em){display:block}
+#demoCards b{font-size:17px;color:var(--ink)}
+#demoCards strong{margin:2px 0 6px;color:var(--ink)}
+#demoCards em{font-style:normal;font-weight:650;margin-top:8px;text-transform:capitalize;color:#087c70}
+#content a{color:#087c70;font-weight:600}
+[data-theme=dark] :is(#demoCards em,#content a){color:#5ee6cf}
+@media(max-width:700px){#demoCards{grid-template-columns:1fr}#demoCards img{max-width:135px}}
+@media(max-width:600px){.edits{position:absolute;top:104px}.title .edits button{padding:3px 6px}}
 </style>
 </head>
 <body class="lab">
@@ -279,12 +329,14 @@ th{color:var(--sub);font-weight:550}td .link{display:inline-flex}#content{overfl
 <section class="workspace">
  <div class="world">
   <canvas id="grid" tabindex="0" aria-label="Interactive 3D map. Drag to orbit, right-drag to pan, scroll to zoom. Select a module to inspect."></canvas>
+  <div id="labels" aria-hidden="true"></div>
   <div id="pins"><span id="startPin">Start</span><span id="goalPin">Goal</span></div>
   <div class="title">
     <div class="row"><select aria-label="Scenario" id="scenario"></select>
      <button id="regen" title="Generate next seed"><span data-icon="dice"></span><span id="seed">Seed 0</span></button><button id="reset" class="plain" title="Reset scenario and settings" aria-label="Reset scenario"><span data-icon="reset"></span></button>
     </div>
     <div class="row subline"><strong id="status" role="status">Planning</strong><span id="dimensions"></span><span id="modified" hidden>Edited</span></div>
+    <div class="row edits" hidden id="edits"><button id="undo" title="Undo map edit (Ctrl+Z)">Undo</button><button id="redo" title="Redo map edit (Ctrl+Y)">Redo</button></div>
   </div>
   <div class="camera row">
     <select id="layer" aria-label="Layer" hidden><option value="">All layers</option><option value="follow">Follow body</option></select>
@@ -339,6 +391,7 @@ th{color:var(--sub);font-weight:550}td .link{display:inline-flex}#content{overfl
       <canvas id="modelView" aria-label="3D robot preview. Drag to rotate."></canvas>
       <button id="enlarge" aria-label="Focus robot" title="Focus robot in map"><span data-icon="focus"></span></button>
     </div>
+    <div class="tools"><button id="studio">3D views</button><button id="mapPhoto">Save map PNG</button><label><input type="checkbox" id="ids"> IDs</label></div>
     <select id="profile" aria-label="Robot profile" class="robotChoice"></select>
 
    <div class="pair"><label>Modules<input type="number" id="n" min="4" max="16" step="1"></label><label>Battery (<span id="energyUnit">EU</span>)<input type="number" id="battery" min="0" max="10000" step="0.01"></label></div>
@@ -4883,7 +4936,8 @@ function rng(seed){
 }
 const cases={
  fork:'Three routes',tunnel:'Needle passage',maze:'Offset gates',elbow:'Right-angle maze',
- hidden:'Blind alley',open:'Warehouse',fault:'Motor failure',door:'Closing gate',sealed:'Sealed wall',blank:'Empty grid'
+ hidden:'Blind alley',open:'Warehouse',yard:'Switchyard',court:'Courtyard',funnel:'Funnel',
+ fault:'Motor failure',door:'Closing gate',sealed:'Sealed wall',blank:'Empty grid'
 };
 function scenario(kind='fork',seed=0,n=12){
   const W=48,H=27,walls=new Uint8Array(W*H),mid=12;
@@ -4923,6 +4977,25 @@ function scenario(kind='fork',seed=0,n=12){
   }
   if(kind==='open'){
     for(let i=0;i<11;i++)box(pick(12,37),pick(0,24),pick(1,3),pick(2,5));
+  }
+  if(kind==='yard'){
+    for(const [x,y] of [[12,4],[23,19],[34,4]]){
+      const lane=seed?pick(10,15):mid;
+      wall(x,2,[[lane,2],[y+pick(-1,1),wide+1]]);
+    }
+  }
+  if(kind==='court'){
+    const y=seed?pick(9,16):mid;
+    box(12,5,24,17);box(12,y,24,1,0);box(16,8,16,11,0);
+    box(22,9,3,9);box(22,y,3,1,0);
+    for(const x of [7,38])box(x,pick(3,5),2,3);
+  }
+  if(kind==='funnel'){
+    const y=seed?pick(8,16):mid;
+    for(let x=10;x<=37;x++){
+      const free=Math.min(9,Math.floor(Math.abs(x-24)/2));
+      box(x,0,1,y-free);box(x,y+free+2,1,H);
+    }
   }
   return {W,H,walls:Array.from(walls),start,goal,kind,seed,door};
 }
@@ -5034,7 +5107,49 @@ if(typeof module!=='undefined'&&module.exports)module.exports=api;else root.Lab=
 })(globalThis);
 
 </script>
-<script>'use strict';
+<script>// glTF 2.0 binary export of a static assembly. Geometry is shared by repeated
+// modules. Three.js and glTF both use Y up and linear vertex colors.
+function assemblyGLB(units,pitch=.12){
+  const document={asset:{version:'2.0',generator:'Morph Lab',extras:{pitchMeters:pitch,conceptModel:true}},
+    scene:0,scenes:[{nodes:[]}],nodes:[],meshes:[],materials:[{name:'Molded shell',
+    pbrMetallicRoughness:{metallicFactor:.12,roughnessFactor:.55}}],
+    buffers:[],bufferViews:[],accessors:[]};
+  const cache=new Map(),chunks=[];
+  let offset=0;
+  function attribute(attr,position=false){
+    const data=attr.array;
+    if(!(data instanceof Float32Array)||attr.itemSize!==3)throw Error('Expected float triples');
+    const entry={bufferView:document.bufferViews.length,componentType:5126,count:attr.count,type:'VEC3'};
+    if(position){
+      entry.min=[Infinity,Infinity,Infinity];entry.max=[-Infinity,-Infinity,-Infinity];
+      for(let i=0;i<data.length;i++){
+        entry.min[i%3]=Math.min(entry.min[i%3],data[i]);
+        entry.max[i%3]=Math.max(entry.max[i%3],data[i])
+      }
+    }
+    document.bufferViews.push({buffer:0,byteOffset:offset,byteLength:data.byteLength,target:34962});
+    chunks.push(data);offset+=data.byteLength;
+    return document.accessors.push(entry)-1
+  }
+  for(const {geometry:g,name,point,angle} of units){
+    if(!cache.has(g)){
+      if(g.index)throw Error('Expected triangle soup');
+      const a=g.attributes;
+      cache.set(g,document.meshes.length);
+      document.meshes.push({primitives:[{attributes:{POSITION:attribute(a.position,true),NORMAL:attribute(a.normal),COLOR_0:attribute(a.color)},material:0}]})
+    }
+    document.scenes[0].nodes.push(document.nodes.length);
+    document.nodes.push({name,mesh:cache.get(g),translation:point.map(v=>v*pitch),
+      rotation:[0,Math.sin(-angle/2),0,Math.cos(angle/2)],scale:[pitch,pitch,pitch]})
+  }
+  document.buffers.push({byteLength:offset});
+  const json=new TextEncoder().encode(JSON.stringify(document));
+  const length=(json.length+3)&~3,bytes=new Uint8Array(length).fill(32);bytes.set(json);
+  const header=new Uint32Array([0x46546c67,2,28+length+offset,length,0x4e4f534a]);
+  return new Blob([header,bytes,new Uint32Array([offset,0x004e4942]),...chunks],{type:'model/gltf-binary'})
+}
+
+'use strict';
 // The planner uses (column, row, elevation). Three.js uses (column, elevation, row).
 // Coordinates denote cell centers. Axial hexagons use the same pitch as squares.
 function createView(edit,stop){
@@ -5106,6 +5221,46 @@ function createView(edit,stop){
      const disk=(y,r,h,c,n)=>put(cyl(r,h,n),c,0,y,0);
      const hex=key==='hex',tracked=['cargo','track','lead'].includes(key),magnetic=key==='latch',cube=key==='cube';
      const top=cube?.89:tracked?.68:.65;
+     if(key.startsWith('spine/')){
+       const [,design,role]=key.split('/'),pod=role==='pod',hub=role==='hub';
+       const trim=0xb9cad2,light=0x6effef;
+       cub(0,.465,0,.898,.80,.898,rubber,.078);
+       for(const d of [-1,1]){
+         // Captive rollers and paired latch sockets on each side.
+         for(const j of [-1,1]){
+           put(cyl(.134,.17,20),black,j*.277,.138,d*.351,half);
+           put(cyl(.082,.019,16),steel,j*.277,.138,d*.44,half);
+           put(cyl(.042,.023,8),rubber,j*.277,.138,d*.45,half);
+         }
+         cub(0,.49,d*.43,.925,.465,.085,tint,.036);
+         cub(d*.43,.49,0,.085,.465,.925,tint,.036);
+         for(const [s,w,h,c] of [[.466,.57,.313,black],[.475,.448,.201,trim],[.484,.344,.126,rubber],[.491,.208,.041,light]]){
+           cub(0,.49,d*s,w,h,.017,c,.008);
+           cub(d*s,.49,0,.017,h,w,c,.008)
+         }
+       }
+       cub(0,.765,0,.933,.05,.933,trim,.018);
+       cub(0,.846,0,.946,.133,.946,tint,.052);
+       for(const d of [-1,1])for(const j of [-1,1]){
+         put(cyl(.041,.016,12),black,d*.356,.914,j*.356);
+         put(cyl(.023,.018,6),trim,d*.356,.917,j*.356)
+       }
+       if(hub){
+         disk(.921,.308,.033,black);disk(.948,.251,.033,white);
+         disk(.967,.183,.026,steel);disk(.98,.13,.02,rubber);disk(.992,.064,.009,light);
+       }else if(pod){
+         const n={compass:4,cradle:8,saddle:6,switchback:3}[design];
+         disk(.921,.31,.035,black,n);disk(.946,.248,.026,white,n);
+         disk(.962,.165,.022,tint,n);disk(.978,.075,.017,black,12);
+       }else{
+         for(const d of [-1,1]){
+           cub(0,.929,d*.21,.785,.041,.094,black,.014);
+           cub(0,.951,d*.21,.706,.018,.038,trim);
+         }
+         for(let k=-2;k<=2;k++)cub(k*.107,.928,0,.054,.029,.215,black,.009)
+       }
+       const g=T.mergeGeometries(parts);parts.forEach(p=>p.dispose());return g
+     }
      if(hex){
        disk(.19,.52,.32,rubber,6);disk(.35,.554,.22,tint,6);disk(.50,.54,.105,black,6);disk(.59,.536,.12,tint,6);
        for(let k=0;k<6;k++){
@@ -5226,7 +5381,8 @@ function createView(edit,stop){
      blocks.push(p);
      if(v.y===layer)dims.push([v.x,v.z]);
      if(D>1&&level===null&&map.walls[p+W*H])continue;
-     inset.push([v.x,v.y+wallHeight,v.z,1,1,1,0,night?(hidden.has(p)?0x526481:0x91a5bf):(hidden.has(p)?0x808b96:0x596675)]);
+     const overhead=frame.spine&&v.y===1&&!map.walls[p-W*H];
+     inset.push([v.x,v.y+wallHeight,v.z,1,1,1,0,overhead?0x819ed6:night?(hidden.has(p)?0x526481:0x91a5bf):(hidden.has(p)?0x808b96:0x596675)]);
    }
    if(plinth.length)instances(terrain,cyl(.576,.372,6),mat(0xa5b1bf),plinth);
    instances(terrain,hex?cyl(.566,.064,6):box(.976,.064,.976),mat(0xffffff),floors);
@@ -5279,7 +5435,7 @@ function createView(edit,stop){
    // Mark projected footprints on terrain. An upper module needs no
    // second floating tile, except in a single-height cross-section.
    const footprint=list=>D===1||level!==null?list:list.filter(q=>q[2]===list[0][2])
-     .map(([x,y,z])=>[x,y,frame.ground[x+W*y]??z]);
+     .map(([x,y,z])=>[x,y,frame.ground?.[x+W*y]??z]);
    if(frame.index>0)cells(footprint(frame.start),0xa0a9b2,0xe1e5e7,.031);
    cells(frame.sweep||[],0xffb83e,0xffdf9a,.047);
    cells(footprint(frame.goal),0x019b72,0x89ebc3,.064);
@@ -5292,21 +5448,34 @@ function createView(edit,stop){
    extra.hidden=!frame.sweep?.length&&!frame.transfer?.length;
    extra.innerHTML='<i class="reserved"></i>'+(frame.sweep?.length?'Sweep':'Transfer')
  }
- function skin(part){return frame.key==='track'&&part.id===0?'lead':frame.key}
+ function skin(part){
+   if(part.design||frame.spine)return 'spine/'+(part.design||frame.key)+'/'+(part.id===0?'hub':part.id>=3?'pod':'rail');
+   return frame.key==='track'&&part.id===0?'lead':frame.key
+ }
  function moduleAt(parent,part,tint){
    const m=mesh(parent,housing(skin(part),tint),plastic);
    m.userData.moduleId=part.id;return m
  }
  const mean=vs=>vs.length?vs.reduce((v,q)=>v.add(q),V()).divideScalar(vs.length):baseCenter.clone();
- const getTint=p=>p.locked?0xff3274:p.moving?0xffb31a:colors.orange;
+ const getTint=p=>p.locked?0xff3274:p.moving?0xffb31a:(p.design||frame.spine)&&p.id>=3?
+   ({cradle:0x098d81,compass:0x296cbc,saddle:0x7754bc,switchback:0xc24169})[p.design||frame.key]:colors.orange;
  const marker=mesh(scene,cyl(.61,.033,24),mat(0x0d8972,true));
  marker.visible=false;
  const hoverGroup=group(scene);
  const guide=mesh(scene,cyl(.078,1,12),0xffbe48);
+ const links=[0,1].map(()=>mesh(scene,cyl(.096,1,16),0xffb32f));
  guide.visible=false;
  // The yellow shoe covers only its share of a split footprint. Render
  // the struts at their actual lengths instead of stretching the body.
  function drawSkids(){
+   links.forEach((link,i)=>{
+     const ends=frame.links?.[i];
+     link.visible=!!ends&&level===null;
+     if(!link.visible)return;
+     const [a,b]=ends.map(q=>point(q).add(V(0,.5,0))),v=b.clone().sub(a);
+     link.position.copy(a.lerp(b,.5));link.scale.y=v.length();
+     link.quaternion.setFromUnitVectors(up,v.normalize())
+   });
    guide.visible=!!frame.tether&&level===null;
    if(guide.visible){
      const a=point(frame.tether),b=point(frame.parts[2].at),d=b.clone().sub(a);
@@ -5369,7 +5538,7 @@ function createView(edit,stop){
  }
  function frameUpdate(f){
    const reset=!map||map!==f.map||f.key!==frame?.key;
-   if(f.key!==frame?.key||f.key==='cube'&&map!==f.map)$('xray').checked=f.key==='cube'&&f.map.kind!=='step'&&f.map.kind!=='clutter';
+   if(f.key!==frame?.key||(f.key==='cube'||f.spine)&&map!==f.map)$('xray').checked=f.spine||f.key==='cube'&&f.map.kind!=='step'&&f.map.kind!=='clutter';
    frame=f;map=f.map;W=map.W;H=map.H;D=map.D||1;hex=f.key==='hex';
    const oldLevel=level;
    level=D>1?f.level??null:null;
@@ -5414,7 +5583,7 @@ function createView(edit,stop){
    if(cw!==canvas.clientWidth||ch!==canvas.clientHeight){
      cw=canvas.clientWidth;ch=canvas.clientHeight;renderer.setSize(cw,ch,false)
    }
-   cameraSetup();renderer.render(scene,cam);pins();axes();
+   cameraSetup();renderer.render(scene,cam);pins();axes();labels();
    if(previewDirty&&thumb.clientWidth&&thumb.clientHeight){
      const w=thumb.clientWidth,h=thumb.clientHeight;
      if(detail.domElement.width!==Math.floor(w*detail.getPixelRatio())||detail.domElement.height!==Math.floor(h*detail.getPixelRatio()))detail.setSize(w,h,false);
@@ -5424,6 +5593,53 @@ function createView(edit,stop){
  }
  function project(v){
    const a=v.clone().project(cam);return [(a.x+1)*cw/2,(1-a.y)*ch/2]
+ }
+ function labels(){
+   const layer=$('labels');
+   if(!$('ids').checked){layer.replaceChildren();return}
+   const seen=new Set(),nodes=[];
+   for(const obj of unitMeshes.slice().sort((a,b)=>b.position.y-a.position.y)){
+     if(!obj.visible)continue;
+     const [x,y]=project(obj.position.clone().add(V(0,frame.spine||frame.key==='cube'?1.02:.85,0)));
+     if([...seen].some(([u,v])=>Math.abs(u-x)<23&&Math.abs(v-y)<19))continue;
+     seen.add([x,y]);
+     const tag=document.createElement('span');tag.textContent=String(obj.userData.moduleId+1).padStart(2,'0');
+     tag.style.left=x+'px';tag.style.top=y+'px';nodes.push(tag)
+   }
+   layer.replaceChildren(...nodes)
+ }
+ // Render the very same meshes to a high-resolution plate. The preview
+ // renderer is reused, so exports never allocate extra WebGL contexts.
+ function portrait(parts,yaw=.59,tilt=.59,spread=1,width=1440,design=null){
+   const photo=world(),units=group(photo),camera=mini.clone(),height=Math.round(width*.65);
+   for(const part of parts){
+     const p=design?{...part,design}:part;
+     const obj=moduleAt(units,p,getTint(p)),v=(design?V(p.at[0],p.at[2],p.at[1]):point(p.at)).multiplyScalar(spread);
+     obj.position.copy(v);obj.rotation.y=-(p.angle||0)
+   }
+   const bounds=new T.Box3().setFromObject(units),mid=bounds.getCenter(V()),size=bounds.getSize(V());
+   for(const obj of units.children){
+     const v=obj.position;
+     shadow(photo,1.15,1.15,v.x+.06,bounds.min.y-.012,v.z+.04,.36/(1+v.y-bounds.min.y))
+   }
+   const span=fitSpan(size.x,size.y,size.z,yaw,tilt,width/height)*1.14;
+   orbit(camera,mid,yaw,tilt,span,span*height/width);
+   const ratio=detail.getPixelRatio();
+   try{
+     detail.setPixelRatio(1);detail.setSize(width,height,false);
+     detail.render(photo,camera);return thumb.toDataURL('image/png')
+   }finally{
+     clear(photo);detail.setPixelRatio(ratio);previewDirty=true;refresh()
+   }
+ }
+ function mapPhoto(){renderer.render(scene,cam);return canvas.toDataURL('image/png')}
+ function glb(parts,spread=1){
+   const points=parts.map(p=>point(p.at)),mid=mean(points);
+   mid.y=Math.min(...points.map(v=>v.y));
+   return assemblyGLB(parts.map((p,i)=>({
+     geometry:housing(skin(p),getTint(p)),name:'Module '+String(p.id+1).padStart(2,'0'),
+     point:points[i].sub(mid).multiplyScalar(spread).toArray(),angle:p.angle||0
+   })))
  }
  function pins(){
    for(const key of ['start','goal']){
@@ -5621,7 +5837,7 @@ function createView(edit,stop){
  $('fit').onclick=fit;$('plus').onclick=()=>zoom(1.25);$('minus').onclick=()=>zoom(.8);
  $('view').onchange=e=>preset(e.target.value);$('axes').onclick=()=>preset('angled');
  function recolor(){if(frame){buildTerrain();buildOverlay();refresh()}}
- return {update:frameUpdate,dismiss,refresh,recolor,reset:()=>preset('angled'),project:q=>project(point(q))}
+ return {update:frameUpdate,dismiss,refresh,recolor,portrait,mapPhoto,glb,parts:()=>frame.parts,reset:()=>preset('angled'),project:q=>project(point(q))}
 }
 </script>
 <script>'use strict';
@@ -5683,7 +5899,26 @@ function position(i,max){
 function ticks(frames){
   $('ticks').innerHTML=frames.map((f,i)=>f.act&&!f.act.D?'<i style="left:'+((i-.5)*100/(frames.length-1))+'%"></i>':'').join('')
 }
+let activeMap,undoStack=[],redoStack=[],pendingEdit;
+function snapshotMap(m){return {walls:m.walls.slice(),start:m.start,goal:m.goal,custom:!!m.custom}}
+function editHistory(){
+  $('edits').hidden=!undoStack.length&&!redoStack.length;
+  $('undo').disabled=!undoStack.length;$('redo').disabled=!redoStack.length
+}
+function undoMap(from,to){
+  if(!from.length||pendingEdit)return;
+  stopAction();to.push(snapshotMap(activeMap));Object.assign(activeMap,from.pop());
+  editHistory();restoreMap()
+}
+$('undo').onclick=()=>undoMap(undoStack,redoStack);
+$('redo').onclick=()=>undoMap(redoStack,undoStack);
+window.addEventListener('keydown',e=>{
+  if(!e.ctrlKey&&!e.metaKey||$('modal').open||['INPUT','SELECT','TEXTAREA'].includes(e.target.tagName))return;
+  const k=e.key.toLowerCase();
+  if(['y','z'].includes(k)){e.preventDefault();$(k==='y'||e.shiftKey?'redo':'undo').click()}
+});
 function dimensions(map){
+  if(activeMap!==map){activeMap=map;undoStack=[];redoStack=[];pendingEdit=null;editHistory()}
   $('dimensions').textContent=map.W+' × '+map.H+(map.D>1?' × '+map.D:'')+' grid';
   $('modified').hidden=!map.custom;
 }
@@ -5694,7 +5929,7 @@ function setMode(k){
   document.querySelectorAll('[data-mode]:is(button)').forEach(e=>{
     e.classList.toggle('active',e.dataset.mode===k);e.setAttribute('aria-pressed',e.dataset.mode===k)
   });
-  if(atlasPage&&task?.m.space&&!['view','pan'].includes(k)&&$('layer').value==='')$('layer').value=String(task.g.coords[task.map.start][2]);
+  if(atlasPage&&task?.map.D>1&&!['view','pan'].includes(k)&&$('layer').value==='')$('layer').value=String(task.g.coords[task.map.start][2]);
   redraw()
 }
 document.querySelectorAll('button[data-mode]').forEach(b=>b.onclick=()=>setMode(b.dataset.mode));
@@ -5724,13 +5959,52 @@ window.addEventListener('keydown',e=>{
   if(cmd){e.preventDefault();$(cmd).click()}
 });
 function openStage(){
-  try{return createView((...args)=>editMap(...args),()=>stopAction())}
+  try{return createView((mode,p,phase)=>{
+    if(phase==='paint'&&!pendingEdit)pendingEdit=snapshotMap(activeMap);
+    if(phase==='commit'&&pendingEdit){
+      undoStack.push(pendingEdit);if(undoStack.length>60)undoStack.shift();
+      pendingEdit=null;redoStack=[];editHistory()
+    }
+    editMap(mode,p,phase)
+  },()=>stopAction())}
   catch(error){
     dialog('Could not start the 3D view','<p>This simulator uses WebGL 2. Open it in a current browser with graphics acceleration enabled, then reload the page.</p>');
     throw error
   }
 }
 const stage=openStage();
+$('ids').onchange=stage.refresh;
+function savePhoto(name,url){
+  const link=document.createElement('a');link.download=name+'.png';link.href=url;link.click()
+}
+$('mapPhoto').onclick=()=>savePhoto('morph-map',stage.mapPhoto());
+$('studio').onclick=()=>{
+  stopAction();
+  const poses=atlasPage?task.m.modes.map((s,i)=>({name:s.label,parts:samplePose(task.m,{s:i},null,0)})):
+    (lib?.shapes||[]).map(s=>({name:'Rows '+s.rows.join(' + '),parts:s.cells.map((q,id)=>({id,at:[...L.xy(q),0]})),edges:s.edges.length}));
+  const parts=stage.parts();
+  if(parts.length)poses.unshift({name:'Current frame',parts});
+  if(!poses.length)return notice('Select a valid starting position first.');
+  dialog('3D views','<div class="tools"><select id="posePick" aria-label="Robot pose"></select><select id="anglePick" aria-label="Photo angle"></select><label><input type="checkbox" id="separate"> Exploded</label><button id="savePhoto">Save PNG</button><button id="saveModel">Save GLB</button></div><img id="plate" alt="Selected robot pose"><div id="plateInfo"></div><p class="small">GLB exports the static modules with an illustrative pitch of 120 mm. The exploded option also changes their exported spacing.</p>');
+  const angles={Perspective:[.59,.59],Plan:[0,1.5707],Front:[0,.001],Side:[1.5707,.001],Rear:[3.72,.42],Isometric:[Math.PI/4,Math.asin(1/Math.sqrt(3))]};
+  poses.forEach((p,i)=>$('posePick').add(new Option(p.name,i)));
+  for(const name in angles)$('anglePick').add(new Option(name,name));
+  function update(){
+    const {parts,edges}=poses[+$('posePick').value];
+    $('plate').src=stage.portrait(parts,...angles[$('anglePick').value],$('separate').checked?1.42:1);
+    const span=[0,1,2].map(k=>{const a=parts.map(p=>p.at[k]??0);return +(1+Math.max(...a)-Math.min(...a)).toFixed(2)});
+    $('plateInfo').textContent=parts.length+' modules · '+(atlasPage&&task.m.axial?'Axial coordinates':span.join(' × ')+' pitches across module centers plus one pitch')+(edges==null?'':' · '+edges+' outgoing transfers before wall checks')+($('separate').checked?' · Spacing exaggerated for inspection':'')
+  }
+  $('anglePick').onchange=$('posePick').onchange=$('separate').onchange=update;
+  $('savePhoto').onclick=()=>savePhoto('morph-'+(atlasPage?task.m.key:'lab')+'-'+$('posePick').value+'-'+$('anglePick').value,$('plate').src);
+  $('saveModel').onclick=()=>{
+    const link=document.createElement('a'),{parts}=poses[+$('posePick').value];
+    link.download=(atlasPage?task.m.key:'lab')+'-pose-'+$('posePick').value+'.glb';
+    link.href=URL.createObjectURL(stage.glb(parts,$('separate').checked?1.42:1));
+    link.click();setTimeout(()=>URL.revokeObjectURL(link.href),2000)
+  };
+  update()
+};
 </script>
 <script>'use strict';
 const L=Lab;
@@ -5741,6 +6015,9 @@ const tips={
  maze:'Try a six-module robot and then a larger one. The staggered gates force changes in both route and shape.',
  elbow:'The second opening is vertical. Switch to the low-profile library to see how a shape restriction affects feasibility.',
  open:'Click the seed to generate a fresh warehouse layout. Drag a wall across the planned route to force a new search.',
+ yard:'Three dividers alternate the side of the wide opening. Raise Distance to favor the short two-row lanes.',
+ court:'The courtyard has a narrow central gate and two perimeter routes. Compare a fixed body with a reconfiguring one.',
+ funnel:'The walls narrow in steps to two rows. Use the contact graph to see where the robot starts reshaping before the throat.',
  fault:'After four actions a motor fails. The pink module must ride in its current slot. Try setting Motor loss to 0.',
  door:'At action 7 the two smaller openings close. The planner sees the change immediately with a full map.',
  sealed:'Even single file cannot get through. Use Erase to open one cell across the wall, then run the mission.',
@@ -5894,6 +6171,7 @@ function phase(a){return Math.min(1-1e-9,L.dynamics.progress(a,frac))}
 function stopAction(){setPlay(false);describe()}
 function redraw(){draw()}
 let revision=0,ids=[];
+function restoreMap(){revision++;solve()}
 function editMap(k,p,phase){
   if(phase==='commit'){
     if(p!==undefined)solve();

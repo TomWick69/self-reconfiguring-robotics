@@ -70,6 +70,46 @@ function createView(edit,stop){
      const disk=(y,r,h,c,n)=>put(cyl(r,h,n),c,0,y,0);
      const hex=key==='hex',tracked=['cargo','track','lead'].includes(key),magnetic=key==='latch',cube=key==='cube';
      const top=cube?.89:tracked?.68:.65;
+     if(key.startsWith('spine/')){
+       const [,design,role]=key.split('/'),pod=role==='pod',hub=role==='hub';
+       const trim=0xb9cad2,light=0x6effef;
+       cub(0,.465,0,.898,.80,.898,rubber,.078);
+       for(const d of [-1,1]){
+         // Captive rollers and paired latch sockets on each side.
+         for(const j of [-1,1]){
+           put(cyl(.134,.17,20),black,j*.277,.138,d*.351,half);
+           put(cyl(.082,.019,16),steel,j*.277,.138,d*.44,half);
+           put(cyl(.042,.023,8),rubber,j*.277,.138,d*.45,half);
+         }
+         cub(0,.49,d*.43,.925,.465,.085,tint,.036);
+         cub(d*.43,.49,0,.085,.465,.925,tint,.036);
+         for(const [s,w,h,c] of [[.466,.57,.313,black],[.475,.448,.201,trim],[.484,.344,.126,rubber],[.491,.208,.041,light]]){
+           cub(0,.49,d*s,w,h,.017,c,.008);
+           cub(d*s,.49,0,.017,h,w,c,.008)
+         }
+       }
+       cub(0,.765,0,.933,.05,.933,trim,.018);
+       cub(0,.846,0,.946,.133,.946,tint,.052);
+       for(const d of [-1,1])for(const j of [-1,1]){
+         put(cyl(.041,.016,12),black,d*.356,.914,j*.356);
+         put(cyl(.023,.018,6),trim,d*.356,.917,j*.356)
+       }
+       if(hub){
+         disk(.921,.308,.033,black);disk(.948,.251,.033,white);
+         disk(.967,.183,.026,steel);disk(.98,.13,.02,rubber);disk(.992,.064,.009,light);
+       }else if(pod){
+         const n={compass:4,cradle:8,saddle:6,switchback:3}[design];
+         disk(.921,.31,.035,black,n);disk(.946,.248,.026,white,n);
+         disk(.962,.165,.022,tint,n);disk(.978,.075,.017,black,12);
+       }else{
+         for(const d of [-1,1]){
+           cub(0,.929,d*.21,.785,.041,.094,black,.014);
+           cub(0,.951,d*.21,.706,.018,.038,trim);
+         }
+         for(let k=-2;k<=2;k++)cub(k*.107,.928,0,.054,.029,.215,black,.009)
+       }
+       const g=T.mergeGeometries(parts);parts.forEach(p=>p.dispose());return g
+     }
      if(hex){
        disk(.19,.52,.32,rubber,6);disk(.35,.554,.22,tint,6);disk(.50,.54,.105,black,6);disk(.59,.536,.12,tint,6);
        for(let k=0;k<6;k++){
@@ -190,7 +230,8 @@ function createView(edit,stop){
      blocks.push(p);
      if(v.y===layer)dims.push([v.x,v.z]);
      if(D>1&&level===null&&map.walls[p+W*H])continue;
-     inset.push([v.x,v.y+wallHeight,v.z,1,1,1,0,night?(hidden.has(p)?0x526481:0x91a5bf):(hidden.has(p)?0x808b96:0x596675)]);
+     const overhead=frame.spine&&v.y===1&&!map.walls[p-W*H];
+     inset.push([v.x,v.y+wallHeight,v.z,1,1,1,0,overhead?0x819ed6:night?(hidden.has(p)?0x526481:0x91a5bf):(hidden.has(p)?0x808b96:0x596675)]);
    }
    if(plinth.length)instances(terrain,cyl(.576,.372,6),mat(0xa5b1bf),plinth);
    instances(terrain,hex?cyl(.566,.064,6):box(.976,.064,.976),mat(0xffffff),floors);
@@ -243,7 +284,7 @@ function createView(edit,stop){
    // Mark projected footprints on terrain. An upper module needs no
    // second floating tile, except in a single-height cross-section.
    const footprint=list=>D===1||level!==null?list:list.filter(q=>q[2]===list[0][2])
-     .map(([x,y,z])=>[x,y,frame.ground[x+W*y]??z]);
+     .map(([x,y,z])=>[x,y,frame.ground?.[x+W*y]??z]);
    if(frame.index>0)cells(footprint(frame.start),0xa0a9b2,0xe1e5e7,.031);
    cells(frame.sweep||[],0xffb83e,0xffdf9a,.047);
    cells(footprint(frame.goal),0x019b72,0x89ebc3,.064);
@@ -256,21 +297,34 @@ function createView(edit,stop){
    extra.hidden=!frame.sweep?.length&&!frame.transfer?.length;
    extra.innerHTML='<i class="reserved"></i>'+(frame.sweep?.length?'Sweep':'Transfer')
  }
- function skin(part){return frame.key==='track'&&part.id===0?'lead':frame.key}
+ function skin(part){
+   if(part.design||frame.spine)return 'spine/'+(part.design||frame.key)+'/'+(part.id===0?'hub':part.id>=3?'pod':'rail');
+   return frame.key==='track'&&part.id===0?'lead':frame.key
+ }
  function moduleAt(parent,part,tint){
    const m=mesh(parent,housing(skin(part),tint),plastic);
    m.userData.moduleId=part.id;return m
  }
  const mean=vs=>vs.length?vs.reduce((v,q)=>v.add(q),V()).divideScalar(vs.length):baseCenter.clone();
- const getTint=p=>p.locked?0xff3274:p.moving?0xffb31a:colors.orange;
+ const getTint=p=>p.locked?0xff3274:p.moving?0xffb31a:(p.design||frame.spine)&&p.id>=3?
+   ({cradle:0x098d81,compass:0x296cbc,saddle:0x7754bc,switchback:0xc24169})[p.design||frame.key]:colors.orange;
  const marker=mesh(scene,cyl(.61,.033,24),mat(0x0d8972,true));
  marker.visible=false;
  const hoverGroup=group(scene);
  const guide=mesh(scene,cyl(.078,1,12),0xffbe48);
+ const links=[0,1].map(()=>mesh(scene,cyl(.096,1,16),0xffb32f));
  guide.visible=false;
  // The yellow shoe covers only its share of a split footprint. Render
  // the struts at their actual lengths instead of stretching the body.
  function drawSkids(){
+   links.forEach((link,i)=>{
+     const ends=frame.links?.[i];
+     link.visible=!!ends&&level===null;
+     if(!link.visible)return;
+     const [a,b]=ends.map(q=>point(q).add(V(0,.5,0))),v=b.clone().sub(a);
+     link.position.copy(a.lerp(b,.5));link.scale.y=v.length();
+     link.quaternion.setFromUnitVectors(up,v.normalize())
+   });
    guide.visible=!!frame.tether&&level===null;
    if(guide.visible){
      const a=point(frame.tether),b=point(frame.parts[2].at),d=b.clone().sub(a);
@@ -333,7 +387,7 @@ function createView(edit,stop){
  }
  function frameUpdate(f){
    const reset=!map||map!==f.map||f.key!==frame?.key;
-   if(f.key!==frame?.key||f.key==='cube'&&map!==f.map)$('xray').checked=f.key==='cube'&&f.map.kind!=='step'&&f.map.kind!=='clutter';
+   if(f.key!==frame?.key||(f.key==='cube'||f.spine)&&map!==f.map)$('xray').checked=f.spine||f.key==='cube'&&f.map.kind!=='step'&&f.map.kind!=='clutter';
    frame=f;map=f.map;W=map.W;H=map.H;D=map.D||1;hex=f.key==='hex';
    const oldLevel=level;
    level=D>1?f.level??null:null;
@@ -378,7 +432,7 @@ function createView(edit,stop){
    if(cw!==canvas.clientWidth||ch!==canvas.clientHeight){
      cw=canvas.clientWidth;ch=canvas.clientHeight;renderer.setSize(cw,ch,false)
    }
-   cameraSetup();renderer.render(scene,cam);pins();axes();
+   cameraSetup();renderer.render(scene,cam);pins();axes();labels();
    if(previewDirty&&thumb.clientWidth&&thumb.clientHeight){
      const w=thumb.clientWidth,h=thumb.clientHeight;
      if(detail.domElement.width!==Math.floor(w*detail.getPixelRatio())||detail.domElement.height!==Math.floor(h*detail.getPixelRatio()))detail.setSize(w,h,false);
@@ -388,6 +442,53 @@ function createView(edit,stop){
  }
  function project(v){
    const a=v.clone().project(cam);return [(a.x+1)*cw/2,(1-a.y)*ch/2]
+ }
+ function labels(){
+   const layer=$('labels');
+   if(!$('ids').checked){layer.replaceChildren();return}
+   const seen=new Set(),nodes=[];
+   for(const obj of unitMeshes.slice().sort((a,b)=>b.position.y-a.position.y)){
+     if(!obj.visible)continue;
+     const [x,y]=project(obj.position.clone().add(V(0,frame.spine||frame.key==='cube'?1.02:.85,0)));
+     if([...seen].some(([u,v])=>Math.abs(u-x)<23&&Math.abs(v-y)<19))continue;
+     seen.add([x,y]);
+     const tag=document.createElement('span');tag.textContent=String(obj.userData.moduleId+1).padStart(2,'0');
+     tag.style.left=x+'px';tag.style.top=y+'px';nodes.push(tag)
+   }
+   layer.replaceChildren(...nodes)
+ }
+ // Render the very same meshes to a high-resolution plate. The preview
+ // renderer is reused, so exports never allocate extra WebGL contexts.
+ function portrait(parts,yaw=.59,tilt=.59,spread=1,width=1440,design=null){
+   const photo=world(),units=group(photo),camera=mini.clone(),height=Math.round(width*.65);
+   for(const part of parts){
+     const p=design?{...part,design}:part;
+     const obj=moduleAt(units,p,getTint(p)),v=(design?V(p.at[0],p.at[2],p.at[1]):point(p.at)).multiplyScalar(spread);
+     obj.position.copy(v);obj.rotation.y=-(p.angle||0)
+   }
+   const bounds=new T.Box3().setFromObject(units),mid=bounds.getCenter(V()),size=bounds.getSize(V());
+   for(const obj of units.children){
+     const v=obj.position;
+     shadow(photo,1.15,1.15,v.x+.06,bounds.min.y-.012,v.z+.04,.36/(1+v.y-bounds.min.y))
+   }
+   const span=fitSpan(size.x,size.y,size.z,yaw,tilt,width/height)*1.14;
+   orbit(camera,mid,yaw,tilt,span,span*height/width);
+   const ratio=detail.getPixelRatio();
+   try{
+     detail.setPixelRatio(1);detail.setSize(width,height,false);
+     detail.render(photo,camera);return thumb.toDataURL('image/png')
+   }finally{
+     clear(photo);detail.setPixelRatio(ratio);previewDirty=true;refresh()
+   }
+ }
+ function mapPhoto(){renderer.render(scene,cam);return canvas.toDataURL('image/png')}
+ function glb(parts,spread=1){
+   const points=parts.map(p=>point(p.at)),mid=mean(points);
+   mid.y=Math.min(...points.map(v=>v.y));
+   return assemblyGLB(parts.map((p,i)=>({
+     geometry:housing(skin(p),getTint(p)),name:'Module '+String(p.id+1).padStart(2,'0'),
+     point:points[i].sub(mid).multiplyScalar(spread).toArray(),angle:p.angle||0
+   })))
  }
  function pins(){
    for(const key of ['start','goal']){
@@ -585,5 +686,5 @@ function createView(edit,stop){
  $('fit').onclick=fit;$('plus').onclick=()=>zoom(1.25);$('minus').onclick=()=>zoom(.8);
  $('view').onchange=e=>preset(e.target.value);$('axes').onclick=()=>preset('angled');
  function recolor(){if(frame){buildTerrain();buildOverlay();refresh()}}
- return {update:frameUpdate,dismiss,refresh,recolor,reset:()=>preset('angled'),project:q=>project(point(q))}
+ return {update:frameUpdate,dismiss,refresh,recolor,portrait,mapPhoto,glb,parts:()=>frame.parts,reset:()=>preset('angled'),project:q=>project(point(q))}
 }

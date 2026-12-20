@@ -1,6 +1,44 @@
 # Morph Lab
 
-**Open [Morph Lab.html](Morph%20Lab.html) in Chrome or Edge with WebGL 2 enabled.** Choose [Robot Atlas](Robot%20Atlas.html) in the header to explore five other mechanisms. Each page works offline with its own embedded assets. Keep both files side by side for navigation. Large Morph Lab searches run in a browser worker. Editing the mission restarts the episode. Export the mission before switching pages to keep your changes.
+**Open [Morph Lab.html](Morph%20Lab.html) in Chrome or Edge with WebGL 2 enabled.** Choose [Robot Atlas](Robot%20Atlas.html) in the header to explore nine other mechanisms. Each page works offline with its own embedded simulator assets. Keep both files side by side for navigation. Large Morph Lab searches run in a browser worker. Editing the mission restarts the episode. Export the mission before switching pages to keep your changes.
+
+## Five modules, four ways through a gap
+
+Read the [30-page study](output/pdf/spines.pdf), edit the [LaTeX source](research/spines.tex), or browse the [rendered views and diagrams](research/figures/spines/). In Robot Atlas select **Explore four new designs** for four worked examples. A local URL ending in `Robot%20Atlas.html?design=switchback` opens the mixed-height route on clutter seed 112. Use **Next shape change → Inspect → Halfway** to see the first lift.
+
+| New design | Home geometry and mechanism | Solved at 40 | Locked | Static 3D model |
+| --- | --- | ---: | ---: | --- |
+| Cradle | U-shaped fork with two synchronized arms | 140 | 83 | [GLB](output/models/cradle.glb) |
+| Compass | Cross with independent slide and wrap actions | 141 | 48 | [GLB](output/models/compass.glb) |
+| Saddle | Paired upper pods that descend to the floor | 144 | 87 | [GLB](output/models/saddle.glb) |
+| Switchback | Staggered pods that can lift or extend | 148 | 62 | [GLB](output/models/switchback.glb) |
+| Rigid control | Five-cell bar with no internal changes | 134 | 134 | Available in Compare designs |
+
+All five traverse the same 164 two-layer fields. The default experiment checks collision envelopes and illustrative prices. The optional **Require positive support margin** filter rejects moves whose projected mass reaches or leaves the edge of the assumed support polygon. Cradle falls to 83 successes under equal masses and 0.35-pitch half-width pads. Open **Support and transfer costs** to vary pad size, pod mass or transfer energy. These concepts have no hardware calibration.
+
+**Benchmark results** lets you filter all 164 layouts by family, condition and outcome at budget 40. Select a design score to load and replan the original mission. The read-only bar column provides a common baseline. Rebuilding with `node build.js` refreshes this table from the study CSV.
+
+**Compare designs** replans on the current field, including custom edits. **Battery curve** shows the best score at each integer allowance. **Jam left pod at home** disables all moves of that pod. In two-layer maps, edit floor obstacles at layer 0 and roof panels at layer 1. The rail never leaves the floor. Blue surfaces identify suspended panels. The previous grounded cube model retains its own terrain rules.
+
+Both pages include **3D views** with six angles, exploded spacing and PNG or GLB downloads for the current frame and catalog poses. GLB exports contain a static mesh assembly at an illustrative 120 mm pitch, with one node per module. They are visualization assets. **IDs** overlays module numbers when space permits. **Save map PNG** captures the WebGL scene. Undo and redo retain 60 brush strokes or anchor edits within the current map. Morph Lab also includes Switchyard, Courtyard and Funnel layouts.
+
+### Reproduce the four-design study
+
+The [raw study](results/spine-study.csv) has 33,620 rows. Each records one design, field and budget. The [manifest](results/spine-study.json) records source hashes, 68,880 solver comparisons and 25,436 replay audits. The [summary](results/spine-summary.csv) and [support sweep](results/spine-support.csv) separate paired performance from static support assumptions. Both search implementations use the same compiled primitives. Their agreement tests the optimizer. Independent via-cell fixtures and browser interpolation checks test geometry separately.
+
+Use Node.js, Python with the packages in `requirements.txt`, Playwright with Chrome and the pdfLaTeX environment described below. Run these commands from the project root. Run the last build after the PDF exists to include the study alongside the hosted pages.
+
+```sh
+node research/spine-study.js
+node research/spine-support.js
+node tests/spines.js
+node build.js
+python research/spine-analysis.py
+python research/spine-plates.py
+python tests/spines_browser.py
+python research/build_docs.py spines
+node build.js --site
+```
 
 ## Explore the 3D simulator
 
@@ -24,7 +62,7 @@ The earlier cube model used a freely translated carrier. The corrected version d
 
 The cube generator now starts and ends on the floor, alternates raised and floor-level slots and grows clutter upward from the ground. Old preset exports are regenerated with the corrected rules. Legacy custom walls are retained, with anchor heights recomputed from terrain. A custom mission may become infeasible. Compare results only within the same map and model version. Run `node tests/families.js` for the cliff, clearance, budget and return-to-floor checks, and `python tests/grounded_browser.py` for the animation and theme checks.
 
-Run `node build.js` to rebuild both standalone files. For static hosting, `node build.js --site` also writes `output/site/index.html` and `output/site/atlas.html`. Serve those together. The [renderer and font](src/vendor/) are bundled locally under their included licenses. No dependency install is needed to build. To check the browser interactions, run `python tests/browser.py`, `python tests/atlas_browser.py` and `python tests/scene.py` with Playwright and Chrome installed.
+Run `node build.js` to rebuild both standalone files. For static hosting, `node build.js --site` also writes `output/site/index.html` and `output/site/atlas.html` and copies the four-design PDF when present. Serve those together. The [renderer and font](src/vendor/) are bundled locally under their included licenses. No dependency install is needed to build. To check the browser interactions, run `python tests/browser.py`, `python tests/atlas_browser.py` and `python tests/scene.py` with Playwright and Chrome installed.
 
 ## Research materials
 
@@ -35,7 +73,7 @@ Run `node build.js` to rebuild both standalone files. For static hosting, `node 
 
 ## Which robots can use the same planner?
 
-Read the [illustrated comparative paper](output/pdf/robot-families.pdf) or edit its [LaTeX source](research/robot-families.tex). Open **[Robot Atlas.html](Robot%20Atlas.html)** for the five additional mechanisms. Like Morph Lab, this file is standalone and works offline. Both applications use the same battery-constrained search in `src/engine.js`.
+Read the [earlier illustrated comparative paper](output/pdf/robot-families.pdf) or edit its [LaTeX source](research/robot-families.tex). Open **[Robot Atlas.html](Robot%20Atlas.html)** for the five mechanisms in that study. Both applications use the same battery-constrained search in `src/engine.js`.
 
 Pick a hinged square assembly, a tracked chassis, a hexagonal robot, a mobile docking pod or the sliding cubes. Choose a layout and budget. **Lock internal shape** forbids folding and redocking but still permits steering and supported strides. The atlas re-solves the mission when inputs change. Its frames show stable poses and reserved cells. Orange in the cube pose thumbnail denotes an elevated cube. To see a route change, select Three hexagonal pods, Narrow slot, seed 0 and compare budgets 18 and 20.
 
