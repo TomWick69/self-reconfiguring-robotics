@@ -1,13 +1,14 @@
 """Optional UI regression test. Requires Playwright and installed Chrome."""
 from pathlib import Path
 from playwright.sync_api import sync_playwright
+from reach import Reach
 root=Path(__file__).resolve().parents[1]
 from tempfile import TemporaryDirectory
 workspace = TemporaryDirectory(prefix='morph-browser-')
 tmp = Path(workspace.name)
 with sync_playwright() as pw:
     browser=pw.chromium.launch(channel="chrome",headless=True)
-    p=browser.new_page(reduced_motion='reduce',viewport={'width':1366,'height':850})
+    p=Reach(browser.new_page(reduced_motion='reduce',viewport={'width':1366,'height':850}))
     errors=[]
     p.on('pageerror',lambda err: errors.append(str(err)))
     p.goto((root/'Morph Lab.html').as_uri())
@@ -22,6 +23,7 @@ with sync_playwright() as pw:
     p.locator('#timeline').evaluate("e=>{e.value=18;e.dispatchEvent(new Event('input'))}")
     p.locator('#phase').evaluate("e=>{e.value=0.333;e.dispatchEvent(new Event('input'))}")
     assert 'Corner' in p.inner_text('#phaseText')
+    p.reach('#detail')
     p.locator('.inspector:has(#detail)').screenshot(path=tmp/'graph.png')
     p.click('#jump')
     assert p.evaluate('idx===19')
@@ -56,14 +58,15 @@ with sync_playwright() as pw:
     p.select_option('#vision','0');ready()
     assert p.evaluate('run.metrics.E===8300 && run.ok')
     p.select_option('#scenario','fork');ready()
-    p.locator('#advanced summary').click()
+    p.click('#advanced summary')
     p.select_option('#library','short');ready()
     assert p.evaluate("run.metrics.D===59 && run.metrics.transfers===0")
     p.click('#reset');ready()
     p.select_option('#physics','si');ready()
     assert p.evaluate('run.metrics.D===59 && run.metrics.E===5487')
+    p.reach('#drivePanel')
     p.locator('#drivePanel').screenshot(path=tmp/'physics.png')
-    p.locator('#tuning summary').click()
+    p.click('#tuning summary')
     p.fill('#si-grip','0.01');p.press('#si-grip','Enter');ready()
     assert p.evaluate("!run.ok && run.reason.includes('traction')")
     p.click('#nominal');ready()

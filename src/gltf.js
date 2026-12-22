@@ -1,38 +1,39 @@
 // Binary glTF 2.0. All coordinates and vertex colors are linear, with Y up.
-// Keep hard seams by welding only vertices with equal position, normal and tint.
-function indexed(geometry, start, end) {
-  const { position, normal, color } = geometry.attributes;
-  const lookup = new Map(),
-    positions = [],
-    normals = [],
-    colors = [],
+import { coats } from './studio.js';
+/** Material of every finish, in the order of the model code. */
+const finishes = Object.entries(coats).map(([key, [roughness, metalness, glow]]) => ({
+  key: [roughness, metalness, glow].join(),
+  material: {
+    name: key[0].toUpperCase() + key.slice(1),
+    pbrMetallicRoughness: { metallicFactor: metalness, roughnessFactor: roughness },
+    ...(glow ? { emissiveFactor: [1, 0.88, 0.73] } : {}),
+  },
+}));
+
+/** Pick the triangles of one finish out of a range and renumber their corners. */
+function part(geometry, start, end, key) {
+  const { position, normal, color, finish } = geometry.attributes,
+    order = geometry.index.array,
+    lookup = new Map(),
     indices = [];
   for (let i = start; i < end; i++) {
-    const xyz = [position.getX(i), position.getY(i), position.getZ(i)];
-    const n = [normal.getX(i), normal.getY(i), normal.getZ(i)];
-    const rgb = [color.getX(i), color.getY(i), color.getZ(i)].map((v) => Math.round(v * 255));
-    const key = [...xyz, ...n]
-      .map((v) => Math.round(v * 1e6))
-      .concat(rgb)
-      .join(',');
-    if (!lookup.has(key)) {
-      lookup.set(key, lookup.size);
-      positions.push(...xyz);
-      normals.push(...n);
-      colors.push(...rgb, 255);
-    }
-    indices.push(lookup.get(key));
-    if ((i - start) % 3 === 2) {
-      const [a, b, c] = indices.slice(-3);
-      if (a === b || a === c || b === c) indices.length -= 3;
-    }
+    const v = order[i];
+    if (Array.from(finish.array.subarray(4 * v, 4 * v + 3), (x) => +x.toFixed(4)).join() !== key)
+      continue;
+    if (!lookup.has(v)) lookup.set(v, lookup.size);
+    indices.push(lookup.get(v));
   }
-  const Index = lookup.size >= 65535 ? Uint32Array : Uint16Array;
+  const corners = [...lookup.keys()],
+    pick = ({ array }) => corners.flatMap((v) => Array.from(array.subarray(3 * v, 3 * v + 3)));
   return {
-    positions: new Float32Array(positions),
-    normals: new Float32Array(normals),
-    colors: new Uint8Array(colors),
-    indices: new Index(indices),
+    positions: new Float32Array(pick(position)),
+    normals: new Float32Array(pick(normal)),
+    colors: new Uint8Array(
+      corners.flatMap((v) =>
+        [0, 1, 2, 3].map((k) => (k < 3 ? Math.round(color.array[3 * v + k] * 255) : 255)),
+      ),
+    ),
+    indices: new Uint16Array(indices),
   };
 }
 
@@ -48,17 +49,20 @@ export function assemblyGLB(units, pitch = 0.12, animation = null) {
     scenes: [{ nodes: [] }],
     nodes: [],
     meshes: [],
-    materials: [
-      { name: 'Molded shell', pbrMetallicRoughness: { metallicFactor: 0.12, roughnessFactor: 0.55 } },
-    ],
+    materials: [],
     buffers: [],
     bufferViews: [],
     accessors: [],
   };
   const cache = new Map(),
-    chunks = [];
-  // Repeated shells may have different colors but identical vertex
-  // positions, normals and indices. Share only byte-identical attributes.
+    chunks = [],
+    materials = new Map();
+  function material({ key, material }) {
+    if (!materials.has(key)) materials.set(key, doc.materials.push(material) - 1);
+    return materials.get(key);
+  }
+  // Repeated housings may have different colors but identical corners.
+  // Share only byte-identical attributes.
   const shared = new Map();
   function reuse(data, size, target, bounds = false) {
     const key = [data.length, data.BYTES_PER_ELEMENT, size, target, bounds].join('/');
@@ -104,23 +108,29 @@ export function assemblyGLB(units, pitch = 0.12, animation = null) {
   for (const { geometry, name, point, angle } of units) {
     if (!cache.has(geometry)) {
       cache.set(geometry, doc.meshes.length);
-      const { shellCount } = geometry.userData;
-      const length = geometry.attributes.position.count;
-      const ranges = shellCount
+      const split = geometry.userData.shared,
+        end = geometry.index.count,
+        primitives = [];
+      for (const [from, to] of split
         ? [
-            [0, shellCount],
-            [shellCount, length],
+            [0, split],
+            [split, end],
           ]
-        : [[0, length]];
-      const primitives = ranges.map(([start, end]) => {
-        const g = indexed(geometry, start, end);
-        const attributes = {
-          POSITION: reuse(g.positions, 3, 34962, true),
-          NORMAL: reuse(g.normals, 3, 34962),
-          COLOR_0: reuse(g.colors, 4, 34962),
-        };
-        return { attributes, indices: reuse(g.indices, 1, 34963), material: 0 };
-      });
+        : [[0, end]])
+        for (const finish of finishes) {
+          const g = part(geometry, from, to, finish.key);
+          if (!g.indices.length) continue;
+          const attributes = {
+            POSITION: reuse(g.positions, 3, 34962, true),
+            NORMAL: reuse(g.normals, 3, 34962),
+            COLOR_0: reuse(g.colors, 4, 34962),
+          };
+          primitives.push({
+            attributes,
+            indices: reuse(g.indices, 1, 34963),
+            material: material(finish),
+          });
+        }
       doc.meshes.push({ primitives });
     }
     doc.scenes[0].nodes.push(doc.nodes.length);

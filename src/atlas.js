@@ -1,14 +1,17 @@
 import { loadEnvelope, F, Support, constrainedTask, compute } from './planning.js';
 import {
   $,
-  icon,
   isDark,
   controls,
   dialog,
   notice,
+  download,
+  file,
   fill,
   position,
+  playButton,
   ticks,
+  scores,
   dimensions,
   setMode,
   stage,
@@ -35,7 +38,7 @@ const rules = {
   hinge:
     'A two-square center carries two wings. Each wing swings through 180° around its own corner. A wider patch of floor has to be clear before it can turn.',
   track:
-    'Three pods move forward and backward along their current heading. They can turn in place with clearance and fold from a wide stance into a single line. The white chevron indicates heading.',
+    'Three pods move forward and backward along their current heading. They can turn in place with clearance and fold from a wide stance into a single line. The arrow on the lead module shows its heading.',
   hex: 'One pod moves on an ideal radial guide. The whole assembly can turn in 60° steps. A drive reserves the two flanking hexagons for every translated tile.',
   dock: 'Three fixed units form a connected bar. The fourth can temporarily release, drive around the bar within a local bay and redock. Its actual route determines the transfer price.',
   cube: 'The base follows the highest terrain under its bottom cubes. Telescoping skids reach one layer down. To step up, it lifts before crossing. Once the rear clears the edge it lowers to the floor. Transfers require both fixed cubes to sit flush. Use Raised crossing to see the skids in action.',
@@ -130,8 +133,7 @@ let task,
 function stop() {
   cancelAnimationFrame(timer);
   timer = 0;
-  $('play').innerHTML = icon('play');
-  $('play').ariaLabel = 'Play';
+  playButton(false);
 }
 function stopAction() {
   stop();
@@ -171,7 +173,7 @@ function load(m) {
   $('rule').textContent = rules[key];
   $('tryIt').textContent =
     key === 'cube'
-      ? 'Try Raised crossing. Seed 0 has a single ledge. Seed 5 has a six-cell platform. The gold skids extend to the lower surface.'
+      ? 'Try Raised crossing. Seed 0 has a single ledge. Seed 5 has a six-cell platform. The amber skids extend to the lower surface.'
       : 'Steering stays available. Try the hexagonal pods with budgets of 18 and 20.';
   if (spine)
     $('tryIt').textContent =
@@ -201,15 +203,16 @@ function solve() {
   frames = [{ p: task.map.start, s: 0 }];
   i = fraction = 0;
   revision++;
-  $('status').textContent = 'Planning…';
+  $('status').textContent = 'Planning';
   $('size').textContent = task.m.modes[0].body.length + ' modules';
   $('shape').replaceChildren();
   $('form').textContent = task.m.modes[0].label;
   $('strokeName').textContent = 'At rest';
   $('strokeHelp').textContent = '';
   $('crossSection').hidden = !task.m.spine;
-  $('status').className = '';
-  for (const id of ['events', 'scores', 'state', 'why', 'summary', 'activity', 'info', 'invoice'])
+  $('status').className = 'busy';
+  scores([]);
+  for (const id of ['events', 'state', 'why', 'summary', 'info', 'invoice'])
     $(id).replaceChildren();
   for (const id of [
     'compare',
@@ -229,6 +232,7 @@ function solve() {
   redraw();
   function failed(message) {
     planning();
+    $('status').className = 'fail';
     $('status').textContent = 'Incomplete';
     notice(message);
     $('retry').hidden = false;
@@ -270,12 +274,12 @@ function report(fixed) {
   $('step').max = String(frames.length - 1);
   ticks(frames);
   const n = r.plan.filter((x) => !x.act.D && x.act.kind !== 'turn').length;
-  $('scores').innerHTML = ['Score', 'Energy', 'Time', 'Drive cells', 'Changes']
-    .map(
-      (v, j) =>
-        '<div><span>' + v + '</span><b>' + (r.ok ? [r.J, r.E, r.T, r.D, n][j] : '—') + '</b></div>',
-    )
-    .join('');
+  scores(
+    ['Score', 'Energy', 'Time', 'Drive cells', 'Changes'].map((name, j) => [
+      name,
+      r.ok ? [r.J, r.E, r.T, r.D, n][j] : '—',
+    ]),
+  );
   $('info').textContent =
     (fixed ? 'Adaptive' : 'Locked') +
     ' comparison · ' +
@@ -290,19 +294,25 @@ function report(fixed) {
   for (const [j, f] of frames.entries()) {
     const btn = document.createElement('button');
     btn.innerHTML =
-      '<b>Act ' + j + '</b>' + (j ? f.act.name : 'Start') + ' · ' + task.m.modes[f.s].label;
+      '<b>' +
+      j +
+      '</b><span>' +
+      (j ? f.act.name : 'Start') +
+      ' · ' +
+      task.m.modes[f.s].label +
+      '</span>';
     btn.onclick = () => {
       stop();
       show(j);
-      $('grid').scrollIntoView({ block: 'nearest' });
     };
     $('events').append(btn);
   }
   $('size').textContent = task.m.modes[0].body.length + ' modules';
   show(0);
 }
-function cell(x, y, fill, stroke, hex = false, size = 0.95) {
-  const attr = 'fill="' + fill + '" stroke="' + stroke + '" stroke-width=".045"';
+/** One module or map cell in a side drawing. The stylesheet gives each kind its color. */
+function cell(x, y, kind, hex = false, size = 0.95) {
+  const look = 'class="cell ' + kind + '"';
   if (hex)
     return (
       '<polygon points="' +
@@ -313,7 +323,7 @@ function cell(x, y, fill, stroke, hex = false, size = 0.95) {
         );
       }).join(' ') +
       '" ' +
-      attr +
+      look +
       '/>'
     );
   return (
@@ -325,8 +335,8 @@ function cell(x, y, fill, stroke, hex = false, size = 0.95) {
     size +
     '" height="' +
     size +
-    '" rx=".105" ' +
-    attr +
+    '" rx=".12" ' +
+    look +
     '/>'
   );
 }
@@ -358,14 +368,7 @@ function show(j) {
   $('shape').innerHTML = mode.body
     .map((v) => {
       const [x, y] = project(v);
-      return cell(
-        x + 0.38 * v[2],
-        y - 0.55 * v[2],
-        v[2] ? '#d98444' : '#384457',
-        '#e5f4ef',
-        m.axial,
-        0.89,
-      );
+      return cell(x + 0.38 * v[2], y - 0.55 * v[2], v[2] ? 'high' : 'core', m.axial, 0.89);
     })
     .join('');
   $('form').textContent = mode.label + ' · ' + mode.body.length + ' modules';
@@ -405,24 +408,21 @@ function show(j) {
     : next.act.D
       ? 'Scrub the drive to inspect the space between the starting and ending cells.'
       : m.spine && next.act.kind !== 'turn' && next.act.sweep.length
-        ? 'At 50% the moving pods occupy their outside corner cells. Gold marks the reserved space.'
+        ? 'Halfway, the moving pods occupy their outside corner cells. Amber marks the reserved space.'
         : 'Scrub this action to inspect the transfer before the new pose latches.';
   const spent = frames.slice(1, i + 1).reduce((v, f) => v + f.act.E, 0);
   $('invoice').innerHTML =
-    '<div class="sectionhead">Battery left <b>' +
+    '<div class="head"><span>Battery left</span><b>' +
     (b - spent) +
     ' / ' +
     b +
-    '</b></div><meter min="0" max="' +
-    Math.max(b, 1) +
-    '" value="' +
-    (b - spent) +
-    '"></meter>';
+    '</b></div><i style="--at:' +
+    (100 * (b - spent)) / Math.max(b, 1) +
+    '%"></i>';
   if (!task.valid)
     $('why').textContent = m.space
       ? 'Move the anchors to clear terrain with a height difference of at most one cell.'
       : 'Check the start and goal footprints, support and load settings.';
-  $('activity').textContent = $('state').textContent + ' · ' + $('why').textContent;
   notice(r.ok ? '' : $('why').textContent);
   redraw();
 }
@@ -547,14 +547,13 @@ function section(anchor, parts) {
     for (let z = 0; z < D; z++) {
       const p = x + W * (y + H * z),
         roof = m.spine && z === 1 && !walls[p - W * H];
-      const color = walls[p] ? (roof ? '#819ed6' : '#526c7d') : '#e5eaee';
-      html += cell(y, D - 1 - z, color, 'white');
+      html += cell(y, D - 1 - z, walls[p] ? (roof ? 'roof' : 'wall') : 'free');
     }
   for (const {
     at: [u, y, z],
     moving,
   } of parts) {
-    if (Math.round(u) === x) html += cell(y, D - 1 - z, moving ? '#ffb31a' : '#ff6422', 'white');
+    if (Math.round(u) === x) html += cell(y, D - 1 - z, moving ? 'moving' : 'body');
   }
   svg.setAttribute('viewBox', '-0.6 -0.6 ' + (H + 0.2) + ' ' + (D + 0.2));
   svg.setAttribute('aria-label', 'Section at x = ' + x);
@@ -650,7 +649,7 @@ function redraw() {
         loads.hub.toFixed(2) +
         ' W·p.';
     }
-    const tint = margin > 1e-9 ? '#119e88' : '#e9532e';
+    const tint = 'var(--' + (margin > 1e-9 ? 'teal' : 'bad') + ')';
     $('margin').textContent = margin.toFixed(3) + ' pitch';
     $('padSummary').textContent =
       'Pad half-width ' +
@@ -662,19 +661,19 @@ function redraw() {
       ' · ' +
       (margin > 1e-9 ? 'Supported' : 'Outside support');
     $('supportPlot').innerHTML =
-      body.map((v) => cell(v[0], v[1], 'none', 'currentColor', false, 0.92)).join('') +
+      body.map((v) => cell(v[0], v[1], 'outline', false, 0.92)).join('') +
       '<polygon points="' +
       polygon.join(' ') +
-      '" fill="' +
+      '" style="fill:' +
       tint +
-      '" fill-opacity=".22" stroke="' +
+      ';fill-opacity:.2;stroke:' +
       tint +
-      '" stroke-width=".04"/>' +
+      ';stroke-width:.04"/>' +
       '<circle cx="' +
       center[0] +
       '" cy="' +
       center[1] +
-      '" r=".104" fill="' +
+      '" r=".104" style="fill:' +
       tint +
       '"/>';
     $('bodyProjection').innerHTML = [0, 1]
@@ -685,14 +684,13 @@ function redraw() {
         return (
           '<path d="M' +
           (cx - 2.7) +
-          ' 2.78h5.4" stroke="currentColor" stroke-width=".04"/>' +
+          ' 2.78h5.4" stroke="currentColor" stroke-width=".03"/>' +
           sorted
             .map((p) =>
               cell(
                 cx + p.at[axis],
                 2.25 - p.at[2],
-                p.moving ? '#ffb31a' : p.id >= 3 ? '#218698' : '#f76b2a',
-                '#fff',
+                p.moving ? 'moving' : p.id >= 3 ? 'pod' : 'body',
               ),
             )
             .join('')
@@ -747,6 +745,7 @@ function redraw() {
     level: layer(),
     reveal: true,
     terrain: [terrainRevision, layer()].join('/'),
+    plan: [revision, layer(), $('route').checked].join('/'),
     overlay: [revision, i, layer(), $('route').checked].join('/'),
   });
 }
@@ -886,8 +885,7 @@ $('play').onclick = () => {
   if (timer) return stop();
   if (i === frames.length - 1) show(0);
   if (frames.length < 2) return;
-  $('play').innerHTML = icon('pause');
-  $('play').ariaLabel = 'Pause';
+  playButton(true);
   // The first frame timestamp can predate the click. Use the animation
   // clock for both endpoints, including when resuming a paused transfer.
   let prev = null;
@@ -905,7 +903,6 @@ $('play').onclick = () => {
   timer = requestAnimationFrame(tick);
 };
 $('export').onclick = () => {
-  const a = document.createElement('a');
   const data = {
     version: 2,
     key: task.m.key,
@@ -930,12 +927,10 @@ $('export').onclick = () => {
   data.pad = +$('pad').value;
   data.massRatio = +$('massRatio').value;
   data.pricey = $('pricey').checked;
-  a.href = URL.createObjectURL(
-    new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' }),
+  download(
+    'atlas-' + data.key + '-' + data.kind + '.json',
+    file([JSON.stringify(data, null, 2)], 'application/json'),
   );
-  a.download = 'atlas-' + data.key + '-' + data.kind + '.json';
-  a.click();
-  setTimeout(() => URL.revokeObjectURL(a.href), 1000);
 };
 $('load').onclick = () => $('file').click();
 $('file').onchange = async () => {
@@ -985,7 +980,7 @@ $('guide').onclick = () =>
     controls +
       '<p><b>Mechanism.</b> ' +
       rules[task.m.key] +
-      '</p><p>Lock internal shape to forbid folding or redocking. Compare modes on the same map and energy allowance. The color gold marks reserved cells. The continuous motion depicts the discrete model and does not predict real actuator dynamics.</p>',
+      '</p><p>Lock internal shape to forbid folding or redocking. Compare modes on the same map and energy allowance. Amber marks reserved cells. The continuous motion depicts the discrete model and does not predict real actuator dynamics.</p>',
   );
 $('compare').onclick = () => {
   stop();
@@ -995,7 +990,7 @@ $('compare').onclick = () => {
       b +
       ' · ' +
       settingsText() +
-      '. Select a mode to replay it.</p><table><thead><tr><th>Mode</th><th>Outcome</th><th>Score</th><th>Energy</th><th>Time</th><th>Expanded</th></tr></thead><tbody id="rows"></tbody></table>',
+      '. Select a mode to replay it.</p><div class="scrollTable"><table><thead><tr><th>Mode</th><th>Outcome</th><th>Score</th><th>Energy</th><th>Time</th><th>Expanded</th></tr></thead><tbody id="rows"></tbody></table></div>',
   );
   for (const fixed of [false, true]) {
     const x = fixed === $('locked').checked ? r : alt,
@@ -1066,7 +1061,7 @@ $('bench').onclick = () => {
   const keys = [...Object.keys(F.spines), 'bar'];
   dialog(
     'Benchmark results',
-    '<p>Recorded scores at 40 energy units. Green marks the lowest score in each row, including ties. A dash means no route. Choose a robot score to replace the current mission. Export first to keep edits.</p>' +
+    '<p>Recorded scores at 40 energy units. Orange marks the lowest score in each row, including ties. A dash means no route. Choose a robot score to replace the current mission. Export first to keep edits.</p>' +
       '<div class="tools"><select id="group" aria-label="Layout family"><option value="">All layouts</option></select>' +
       '<select id="variant" aria-label="Benchmark condition"><option>Adaptive</option><option>Locked</option><option>Left pod jam</option><option>Double transfer energy</option></select>' +
       '<select id="subset" aria-label="Outcome filter"><option>All outcomes</option><option>Only alternatives to bar solve</option><option>Cheaper than bar</option><option>Only one lowest score</option><option>No design solves</option></select></div>' +

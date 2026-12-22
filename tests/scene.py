@@ -2,6 +2,7 @@
 from pathlib import Path
 import json
 from playwright.sync_api import sync_playwright
+from reach import Reach
 
 root = Path(__file__).resolve().parents[1]
 from tempfile import TemporaryDirectory
@@ -10,7 +11,7 @@ tmp = Path(workspace.name)
 
 with sync_playwright() as pw:
     browser = pw.chromium.launch(channel="chrome", headless=True)
-    p = browser.new_page(reduced_motion='reduce',viewport={'width': 1366, 'height': 850})
+    p = Reach(browser.new_page(reduced_motion='reduce',viewport={'width': 1366, 'height': 850}))
     def planned():
         p.wait_for_function("typeof planner !== 'undefined' && !planner.busy && (document.body.classList.contains('atlas') ? !!r : !!run)")
     errors=[]
@@ -85,10 +86,12 @@ with sync_playwright() as pw:
     p.wait_for_function("typeof run !== 'undefined' && !!run")
     assert p.evaluate('map.walls.filter(Boolean).length===6')
     p.click('[data-mode=erase]')
-    click_cell(18,11,1.84)
+    click_cell(18,11,.9)
     p.wait_for_function("typeof run !== 'undefined' && !!run")
     assert p.evaluate('map.walls.filter(Boolean).length===5 && !map.walls[18+11*map.W]')
     p.click('[data-mode=view]')
+    p.click('#panelToggle')
+    assert p.is_visible('aside')
     p.click('#expand')
     assert not p.is_visible('aside')
     p.keyboard.press('Escape')

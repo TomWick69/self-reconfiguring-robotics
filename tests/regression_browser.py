@@ -5,11 +5,12 @@ import json
 import subprocess
 import struct
 from playwright.sync_api import sync_playwright
+from reach import Reach
 
 root = Path(__file__).resolve().parents[1]
 with TemporaryDirectory(prefix='morph-check-') as tmp, sync_playwright() as pw:
     browser = pw.chromium.launch(channel='chrome', headless=True)
-    p = browser.new_page(viewport={'width': 1440, 'height': 920}, reduced_motion='reduce', offline=True)
+    p = Reach(browser.new_page(viewport={'width': 1440, 'height': 920}, reduced_motion='reduce', offline=True))
     errors = []
     p.add_init_script('''
       window.glCanvases=new Set();
@@ -166,6 +167,7 @@ with TemporaryDirectory(prefix='morph-check-') as tmp, sync_playwright() as pw:
     wait()
     select('model','cube')
     p.click('#midpoint')
+    p.reach('#modelView')
     wait()
     assert p.evaluate("""()=>{
       const guide=id=>objects(id).find(o=>o.geometry.parameters?.radiusTop===.078);
@@ -179,18 +181,21 @@ with TemporaryDirectory(prefix='morph-check-') as tmp, sync_playwright() as pw:
     }""")
     select('scenario','step')
     select('view','top')
+    p.click('[data-mode=wall]')
+    p.click('#closePanel')
     for width in [360,390]:
         p.set_viewport_size({'width':width,'height':844})
         wait()
         assert p.evaluate('''()=>{
-          const controls=['.title','#view','#layer','#expand','.modes','.zoom'].map(s=>document.querySelector(s).getBoundingClientRect());
-          return controls.every((a,i)=>a.left>=0&&a.right<=innerWidth&&controls.slice(i+1).every(b=>a.right<=b.left||b.right<=a.left||a.top>=b.bottom||b.top>=a.bottom))
-        }''')
+          const controls=['header','.title','.modes','.zoom','.bar'].map(s=>document.querySelector(s).getBoundingClientRect());
+          return controls.every(a=>a.width&&a.height)&&controls.every((a,i)=>a.left>=0&&a.right<=innerWidth&&controls.slice(i+1).every(b=>a.right<=b.left||b.right<=a.left||a.top>=b.bottom||b.top>=a.bottom))
+        }'''), width
     p.set_viewport_size({'width':1440,'height':920})
+    p.click('[data-mode=view]')
     wait()
     p.evaluate("show(frames.findIndex(f=>task.g.coords[f.p][0]===7))")
     wait()
-    assert p.locator('#section [fill="#526c7d"]').count()==13
+    assert p.locator('#section .wall').count()==13
     assert p.evaluate("""()=>objects('grid').some(o=>o.userData.moduleId===0 &&
        Math.abs(o.userData.shadow.position.y-1.035)<1e-6)""")
     p.evaluate("show(0)")
@@ -249,7 +254,7 @@ with TemporaryDirectory(prefix='morph-check-') as tmp, sync_playwright() as pw:
       Math.abs(o.userData.shadow.position.y-1.035)<1e-6)""")
     p.evaluate("show(frames.findIndex(f=>task.g.coords[f.p][0]===8))")
     wait()
-    assert p.locator('#section [fill="#819ed6"]').count()>0
+    assert p.locator('#section .roof').count()>0
     exports()
     p.check('#jam')
     p.check('#stable')
@@ -306,7 +311,7 @@ with TemporaryDirectory(prefix='morph-check-') as tmp, sync_playwright() as pw:
     p.wait_for_function('run?.options.vision===4')
     assert p.input_value('#vision')=='4'
     assert p.evaluate("""()=>{
-      const floor=objects('grid').find(o=>o.isInstancedMesh&&o.count===map.W*map.H);
+      const floor=objects('grid').find(o=>o.name==='floor');
       allocations=0;
       for(let k=0;k<20;k++)seek(k);
       return !!floor?.parent&&allocations===0
