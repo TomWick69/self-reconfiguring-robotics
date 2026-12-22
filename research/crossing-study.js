@@ -14,10 +14,11 @@ const fs = require('node:fs'),
 const file = resolve(__dirname, '../results/crossings.csv');
 /** The way the lattice lines up with the obstacle changes the result, so try several. */
 const offsets = [0, 0.35, 0.7];
-/** One stance per shape that can change level, plus the dodecahedron that lifts least. */
+/** Stances that can change level: the ones that roll straight ahead, and the best all-rounders. */
 const climbers = [
   ['triangle', 'edge'],
   ['cube', 'edge'],
+  ['cube', 'edge-along'],
   ['hexagon', 'edge'],
   ['dodecahedron', 'flat'],
   ['dodecahedron', 'blunt-turned'],
@@ -27,7 +28,9 @@ const walkers = [
   ['triangle', 'upright'],
   ['cube', 'flat'],
   ['cube', 'edge'],
+  ['cube', 'edge-along'],
   ['hexagon', 'upright'],
+  ['hexagon', 'edge'],
   ['dodecahedron', 'flat'],
   ['dodecahedron', 'blunt-turned'],
 ];
@@ -45,7 +48,9 @@ const parts = {
     ];
     return Object.entries(K.stances).flatMap(([shape, list]) =>
       Object.keys(list).flatMap((stance) =>
-        courses.map(([course, options]) => ({ shape, stance, course, options, modules: 32 })),
+        courses.flatMap(([course, options]) =>
+          offsets.map((offset) => ({ shape, stance, course, options, offset, modules: 48 })),
+        ),
       ),
     );
   },
@@ -120,6 +125,20 @@ const parts = {
         })),
       ),
     ),
+  /** Time grows in a straight line with the length of the row. Its slope is the headway. */
+  length: () =>
+    [...climbers, ['cube', 'flat'], ['hexagon', 'upright'], ['triangle', 'upright']].flatMap(
+      ([shape, stance]) =>
+        ['open', 'gap', 'wall'].flatMap((course) =>
+          [24, 48, 72, 96].map((modules) => ({
+            shape,
+            stance,
+            course,
+            modules,
+            cost: modules ** 2,
+          })),
+        ),
+    ),
   balance: () =>
     climbers.flatMap(([shape, stance]) =>
       ['wall', 'gap'].flatMap((course) =>
@@ -135,7 +154,7 @@ function measure(job) {
   };
   let run;
   if (job.find)
-    for (let size = 1; size <= 5 && !run?.ok; size += 0.125) run = attempt({ [job.find]: size });
+    for (let size = 0.5; size <= 5 && !run?.ok; size += 0.125) run = attempt({ [job.find]: size });
   else run = attempt();
   const o = run.course.options,
     row = {

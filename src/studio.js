@@ -381,6 +381,12 @@ export function capture(renderer, scene, camera, width, height) {
     const pixels = new Uint8Array(width * height * 4),
       image = document.createElement('canvas');
     renderer.readRenderTargetPixels(target, 0, 0, width, height, pixels);
+    // Edges and soft shadows come out multiplied by their own opacity. A canvas wants plain colors.
+    for (let i = 3; i < pixels.length; i += 4) {
+      const a = pixels[i];
+      if (a && a < 255)
+        for (let k = i - 3; k < i; k++) pixels[k] = Math.min(255, (pixels[k] * 255) / a);
+    }
     image.width = width;
     image.height = height;
     const ctx = image.getContext('2d'),
