@@ -385,7 +385,12 @@ function perch(world, [x, y, z], plane) {
  * With several phases per beat a pivot may also start part of the way through
  * one. With thrift a module prefers to climb while another one is falling.
  */
-function schedule(world, initial, jobs, { beat, limit = 4e6, phases = 1, thrift = 0 }) {
+function schedule(
+  world,
+  initial,
+  jobs,
+  { beat, limit = 4e6, phases = 1, thrift = 0, progress = (_done, _all) => {} },
+) {
   // A cell is locked in place from one beat until another.
   const from = [],
     until = [],
@@ -474,6 +479,7 @@ function schedule(world, initial, jobs, { beat, limit = 4e6, phases = 1, thrift 
     finish = 0,
     expanded = 0;
   for (const [k, { home, target, plane }] of jobs.entries()) {
+    if (k % 8 === 0) progress(k, jobs.length);
     const dist = field(home, target, plane);
     if (!dist.has(home)) return stop('A module cannot reach the front', k);
     let begin = Math.max(release, use[home] ?? 0);
@@ -571,8 +577,8 @@ function schedule(world, initial, jobs, { beat, limit = 4e6, phases = 1, thrift 
  *
  * `siphon` lets pivots start half a beat apart and pairs climbing modules with
  * falling ones. It costs a few percent more time. `keep` holds every module in
- * its own lane.
- * @param {{shape?: string, stance?: string, course?: any, modules?: number, lanes?: number, shift?: number[], climb?: number, loose?: number, tries?: number, siphon?: boolean, phases?: number, thrift?: number, keep?: boolean}} options
+ * its own lane. `progress` hears how many of the moves are planned.
+ * @param {{shape?: string, stance?: string, course?: any, modules?: number, lanes?: number, shift?: number[], climb?: number, loose?: number, tries?: number, siphon?: boolean, phases?: number, thrift?: number, keep?: boolean, progress?: (done: number, all: number) => void}} options
  */
 function cross({
   shape: base = 'hexagon',
@@ -588,6 +594,7 @@ function cross({
   phases = siphon ? 2 : 1,
   thrift = siphon ? 0.3 : 0,
   keep = false,
+  progress,
 } = {}) {
   const shape = K.shape(base, stance),
     { beat } = shape;
@@ -694,7 +701,7 @@ function cross({
             plane: keep ? planes[lane] : undefined,
           });
       }
-    const plan = schedule(world, initial, jobs, { beat, phases, thrift });
+    const plan = schedule(world, initial, jobs, { beat, phases, thrift, progress });
     const run = report(world, plan, { initial, jobs, paths, site, lanes, row, phases });
     if (plan.ok) return run;
     last = run;

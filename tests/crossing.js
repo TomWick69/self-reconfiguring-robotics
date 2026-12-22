@@ -75,6 +75,16 @@ const jobs = {
     assert(work(late) * gain < work(run), `${work(run)} to ${work(late)}`);
     return { before: work(run), after: work(late) };
   },
+  /** The page mirrors plans that would pass on the far side. They have to be just as safe. */
+  async mirror(job) {
+    const { mirror } = await import('../src/crossing-kernel.mjs'),
+      run = plan(job),
+      other = mirror(run);
+    assert(run.ok && other !== run, run.reason);
+    assert(run.events.some((e, i) => e.from[1] * other.events[i].from[1] < -1));
+    audit(other, { samples: 3 });
+    return {};
+  },
   /** A stance that has to dip below the floor cannot change level. */
   stuck(job) {
     assert(K.dip(K.shape(job.shape, job.stance)) > 0);
@@ -121,9 +131,9 @@ const jobs = {
   },
 };
 if (!isMainThread) {
-  parentPort.on('message', ({ name, job }) => {
+  parentPort.on('message', async ({ name, job }) => {
     try {
-      parentPort.postMessage({ result: jobs[name](job) });
+      parentPort.postMessage({ result: await jobs[name](job) });
     } catch (error) {
       parentPort.postMessage({ error: `${name} ${JSON.stringify(job)}\n${error.stack}` });
     }
@@ -300,6 +310,9 @@ async function main() {
     ['siphon', { shape: 'hexagon', stance: 'flat', kind: 'open', modules: 32, gain: 3 }],
     ['stagger', { shape: 'hexagon', stance: 'edge', kind: 'wall', modules: 64, lanes: 2, gain: 3 }],
     ['stagger', { shape: 'cube', stance: 'edge', kind: 'gap', modules: 48, lanes: 3, gain: 2 }],
+    ['mirror', { shape: 'triangle', stance: 'upright', kind: 'around', modules: 24 }],
+    ['mirror', { shape: 'cube', stance: 'flat', kind: 'around', modules: 24 }],
+    ['mirror', { shape: 'dodecahedron', stance: 'blunt-turned', kind: 'around', modules: 24 }],
     ['stuck', { shape: 'cube', stance: 'flat', kind: 'wall', modules: 16 }],
     ['stuck', { shape: 'hexagon', stance: 'upright', kind: 'ledge', modules: 16 }],
     ['stuck', { shape: 'triangle', stance: 'flat', kind: 'wall', modules: 16 }],

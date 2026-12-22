@@ -237,6 +237,50 @@ output{font-variant-numeric:tabular-nums}
 #events button:hover{background:var(--fill)}
 #events b{color:var(--sub);font-weight:400;font-variant-numeric:tabular-nums}
 
+/* The Crossing page */
+:is(.keys,.readout) i.climb{background:var(--accent)}
+:is(.keys,.readout) i.fall{background:#2f7bf6}
+.keys i.level{background:#7f8691}
+#heightKeys{display:flex;gap:14px}
+#trouble{margin-top:6px;color:var(--sub);font-size:12px}
+#trouble .link{margin-top:5px;color:var(--ink)}
+.slide{grid-template-columns:1fr auto;gap:2px 8px;color:var(--ink);font-size:13px}
+.slide output{color:var(--sub);font-size:12px;line-height:20px}
+.slide :is(input,svg){grid-column:1/-1}
+#sizes{display:grid;gap:11px}
+.strong{font-weight:600}
+#solids{display:grid;grid-template-columns:repeat(5,1fr);gap:4px;margin:0 -4px}
+#solids button{height:auto;padding:3px;border-radius:12px;background:none}
+#solids button:hover{background:var(--fill)}
+#solids button[aria-pressed=true]{background:var(--fill);box-shadow:inset 0 0 0 1.5px var(--ink)}
+#solids img{display:block;width:100%;aspect-ratio:1}
+#delayBox{display:grid;gap:8px;justify-items:start}
+#delayBox .slide{width:100%}
+#delayCurve{width:100%;height:44px;margin-bottom:-6px}
+#delayCurve path{fill:none;stroke:var(--faint);stroke-width:1.5;stroke-linejoin:round;vector-effect:non-scaling-stroke}
+#bars{position:relative;display:grid;gap:9px;padding-bottom:22px}
+#bars>div:not(.least){display:grid;grid-template-columns:1fr auto;gap:3px 8px;font-size:12px}
+#bars span{z-index:1;justify-self:start;padding-right:6px;background:var(--paper);color:var(--sub)}
+#bars b{font-weight:500;font-variant-numeric:tabular-nums}
+#bars i{grid-column:1/-1;width:max(3px,var(--at));height:8px;border-radius:0 4px 4px 0;background:var(--faint);transition:width .25s}
+#bars .active :is(span,b){color:var(--ink);font-weight:600}
+#bars .active i{background:var(--accent)}
+#bars .least{position:absolute;inset:0 auto 0 var(--at);display:flex;align-items:end;border-left:1.5px dashed var(--sub);padding-left:6px;color:var(--sub);font-size:11px;line-height:1.2;white-space:nowrap;pointer-events:none}
+#power{width:100%;height:auto;touch-action:pan-y;cursor:crosshair}
+#power .rule{stroke:var(--line);stroke-width:1}
+#power .axis{stroke:var(--track);stroke-width:1}
+#power .now{stroke:var(--sub);stroke-width:1}
+#power path{fill:none;stroke-width:2;stroke-linejoin:round;stroke-linecap:round}
+#power .battery{fill:var(--ink);fill-opacity:.13}
+#power .climb{stroke:var(--accent)}
+#power .fall{stroke:#2f7bf6}
+.readout{display:grid;grid-template-columns:repeat(3,auto);justify-content:space-between;color:var(--sub);font-size:12px;font-variant-numeric:tabular-nums}
+.readout span{display:grid;grid-template-columns:auto 1fr;align-items:center;gap:0 6px}
+.readout i{width:12px;height:3px;border-radius:2px}
+.readout i.battery{height:10px;border-radius:3px;background:var(--ink);opacity:.2}
+.readout b{grid-column:2;color:var(--ink);font-weight:550}
+#power text{fill:var(--sub);font-size:9px}
+
 /* Body drawings */
 .cell{stroke:var(--paper);stroke-width:.05}
 .cell.core{fill:var(--ink)}

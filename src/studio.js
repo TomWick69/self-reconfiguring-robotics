@@ -22,7 +22,7 @@ export const tones = {
   bone: 0xf3f3f0,
   glass: 0x0b0d10,
   light: 0xfff1de,
-  magnet: 0x8d949e,
+  magnet: 0x7d8590,
 };
 const linear = new Map();
 export function rgb(hex) {
@@ -259,6 +259,25 @@ export function coated(options = {}) {
   return material;
 }
 
+/* Most pixels are plainly lit or plainly shaded. Five of the filter's 17 samples
+ * tell, so only pixels along the edge of a shadow take all of them. */
+T.ShaderChunk.shadowmap_pars_fragment = T.ShaderChunk.shadowmap_pars_fragment.replace(
+  /shadow = \([^;]*\) \* \( 1\.0 \/ 17\.0 \);/,
+  (all) => {
+    const tap = (x, y) =>
+      `texture2DCompare( shadowMap, shadowCoord.xy + vec2( ${x}, ${y} ), shadowCoord.z )`;
+    return `float probe = ${[
+      tap('0.0', '0.0'),
+      tap('dx0', 'dy0'),
+      tap('dx1', 'dy0'),
+      tap('dx0', 'dy1'),
+      tap('dx1', 'dy1'),
+    ].join(' + ')};
+      if ( probe < 0.5 || probe > 4.5 ) shadow = probe / 5.0;
+      else ${all}`;
+  },
+);
+
 export function makeRenderer(canvas) {
   const renderer = new T.WebGLRenderer({
     canvas,
@@ -326,11 +345,11 @@ export function world(name, environment, detail = 2048) {
 export function light(scene, dark) {
   const { sun, sky } = scene.userData;
   scene.environmentIntensity = dark ? 0.46 : 0.5;
-  sky.intensity = dark ? 0.8 : 1.3;
+  sky.intensity = dark ? 1.45 : 2.2;
   sky.color.set(dark ? 0xe3e8f2 : 0xffffff);
   sky.groundColor.set(dark ? 0x4a4f5a : 0xc9ccd2);
-  sun.intensity = dark ? 1.75 : 1.95;
-  sun.shadow.intensity = dark ? 0.7 : 0.55;
+  sun.intensity = dark ? 1.35 : 1.25;
+  sun.shadow.intensity = 0.8;
 }
 /** Point the key light at a region and fit its shadow to it. */
 export function aim(sun, center, reach) {
@@ -345,4 +364,51 @@ export function aim(sun, center, reach) {
     far: reach * 5,
   });
   sun.shadow.camera.updateProjectionMatrix();
+}
+
+/** Draw a scene into a separate transparent canvas of any size. */
+export function capture(renderer, scene, camera, width, height) {
+  const target = new T.WebGLRenderTarget(width, height, {
+    samples: 4,
+    colorSpace: T.SRGBColorSpace,
+    internalFormat: 'RGBA8',
+  });
+  // Treat the target like the screen, so it gets the same tone curve and color space.
+  target.isXRRenderTarget = true;
+  try {
+    renderer.setRenderTarget(target);
+    renderer.render(scene, camera);
+    const pixels = new Uint8Array(width * height * 4),
+      image = document.createElement('canvas');
+    renderer.readRenderTargetPixels(target, 0, 0, width, height, pixels);
+    image.width = width;
+    image.height = height;
+    const ctx = image.getContext('2d'),
+      data = ctx.createImageData(width, height);
+    for (let j = 0; j < height; j++)
+      data.data.set(
+        pixels.subarray(4 * j * width, 4 * (j + 1) * width),
+        4 * (height - 1 - j) * width,
+      );
+    ctx.putImageData(data, 0, 0);
+    return image;
+  } finally {
+    renderer.setRenderTarget(null);
+    target.dispose();
+  }
+}
+/** Put a transparent picture on the soft background of the page. */
+export function backdrop(source, inner, outer) {
+  const output = document.createElement('canvas'),
+    ctx = output.getContext('2d'),
+    w = (output.width = source.width),
+    h = (output.height = source.height),
+    [x, y] = [w * 0.45, h * 0.4],
+    sky = ctx.createRadialGradient(x, y, 0, x, y, Math.max(w, h) * 0.75);
+  sky.addColorStop(0, inner);
+  sky.addColorStop(1, outer);
+  ctx.fillStyle = sky;
+  ctx.fillRect(0, 0, w, h);
+  ctx.drawImage(source, 0, 0);
+  return output;
 }

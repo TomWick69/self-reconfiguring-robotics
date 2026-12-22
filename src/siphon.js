@@ -157,14 +157,42 @@ function stagger(run, delay) {
     metrics: { ...run.metrics, beats, time: (beats * tick(run)) / phases },
   };
 }
-/** Shortest delay between lanes that comes within 3% of the least battery work. */
-function tune(run, { share = 0.8, most = 4 } = {}) {
-  if (run.lanes < 2) return 0;
-  const costs = Array.from({ length: most * 12 + 1 }, (_, i) => {
-    const flow = flows(run, { samples: 12, lag: (e) => (e.lane * i) / 12 });
-    return battery(flow, { share }).work;
+/** Battery work for every delay between lanes, from none to `most` ticks in steps of a twelfth. */
+function sweep(run, { share = 0.8, most = 4 } = {}) {
+  const steps = 12,
+    lanes = Array.from({ length: run.lanes }, (_, lane) =>
+      flows({ ...run, events: run.events.filter((e) => e.lane === lane) }, { samples: steps }),
+    ),
+    { size, slice } = lanes[0];
+  return Array.from({ length: most * steps + 1 }, (_, late) => {
+    const total = size + late * (run.lanes - 1),
+      up = new Float64Array(total),
+      down = new Float64Array(total);
+    for (const [k, lane] of lanes.entries())
+      for (let i = 0; i < size; i++) {
+        up[i + k * late] += lane.up[i];
+        down[i + k * late] += lane.down[i];
+      }
+    return battery({ up, down, heat: up, stock: up, size: total, slice }, { share }).work;
   });
+}
+/** Shortest delay between lanes that comes within 3% of the least battery work. */
+function tune(run, { share = 0.8, most = 4, costs = sweep(run, { share, most }) } = {}) {
+  if (run.lanes < 2) return 0;
   const least = Math.min(...costs);
   return costs.findIndex((c) => c <= least * 1.03) / 12;
 }
-module.exports = { ease, rise, torque, tick, flows, battery, alone, bound, match, stagger, tune };
+module.exports = {
+  ease,
+  rise,
+  torque,
+  tick,
+  flows,
+  battery,
+  alone,
+  bound,
+  match,
+  stagger,
+  sweep,
+  tune,
+};

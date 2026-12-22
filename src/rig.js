@@ -388,3 +388,40 @@ export function painter(renderer, draw) {
     },
   };
 }
+
+/** Draw the directions of the axes on a button. */
+export function gizmo(button) {
+  const g = button.firstElementChild;
+  let last = '';
+  return (camera) => {
+    const list = [
+        ['X', V(1, 0, 0), '#ff5a1f'],
+        ['Y', V(0, 0, 1), '#12958a'],
+        ['Z', V(0, 1, 0), '#2f6fde'],
+      ].map(([label, v, color]) => ({
+        label,
+        v: v.transformDirection(camera.matrixWorldInverse),
+        color,
+      })),
+      stamp = list.map(({ v }) => v.toArray().map((x) => x.toFixed(3))).join();
+    if (stamp === last) return;
+    last = stamp;
+    if (!g.children.length)
+      g.innerHTML = '<g><path/><circle r="6.5"/><text y="3"></text></g>'.repeat(3);
+    list
+      .sort((a, b) => a.v.z - b.v.z)
+      .forEach(({ label, v, color }, i) => {
+        const el = g.children[i],
+          [path, circle, text] = el.children,
+          x = (22 * v.x).toFixed(1),
+          y = (-22 * v.y).toFixed(1);
+        el.setAttribute('fill', color);
+        path.setAttribute('stroke', color);
+        path.setAttribute('d', `M0 0L${x} ${y}`);
+        circle.setAttribute('cx', x);
+        circle.setAttribute('cy', y);
+        text.setAttribute('transform', `translate(${x} ${y})`);
+        if (text.textContent !== label) text.textContent = label;
+      });
+  };
+}
