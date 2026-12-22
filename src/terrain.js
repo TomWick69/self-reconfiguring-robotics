@@ -40,6 +40,40 @@ for (const tile of Object.values(tiles)) {
   });
 }
 
+/** Collects shaded corners and winds every triangle to face the way its corners do. */
+function mesher() {
+  const position = [],
+    normal = [],
+    color = [],
+    index = [];
+  function triangle(a, b, c) {
+    const [ax, ay, az, bx, by, bz, ex, ey, ez] = [a, b, c].flatMap((i) =>
+        position.slice(3 * i, 3 * i + 3),
+      ),
+      ux = bx - ax,
+      uy = by - ay,
+      uz = bz - az,
+      vx = ex - ax,
+      vy = ey - ay,
+      vz = ez - az;
+    const face =
+      (uy * vz - uz * vy) * (normal[3 * a] + normal[3 * b] + normal[3 * c]) +
+      (uz * vx - ux * vz) * (normal[3 * a + 1] + normal[3 * b + 1] + normal[3 * c + 1]) +
+      (ux * vy - uy * vx) * (normal[3 * a + 2] + normal[3 * b + 2] + normal[3 * c + 2]);
+    if (face > 0) index.push(a, b, c);
+    else index.push(a, c, b);
+  }
+  function build() {
+    const geometry = new T.BufferGeometry();
+    for (const [name, list] of Object.entries({ position, normal, color }))
+      geometry.setAttribute(name, new T.BufferAttribute(new Float32Array(list), 3));
+    geometry.setIndex(new T.BufferAttribute(new Uint32Array(index), 1));
+    geometry.computeBoundingSphere();
+    return geometry;
+  }
+  return { position, normal, color, triangle, build };
+}
+
 /**
  * @param {Iterable<number[]>} cells lattice positions [x, y, z]
  * @param {{
@@ -67,12 +101,9 @@ export function mass(
   },
 ) {
   const { n, next, normals, corners } = tiles[hex ? 'hex' : 'square'],
-    position = [],
-    normal = [],
-    color = [],
+    { position, normal, color, triangle, build } = mesher(),
     light = [],
-    owner = [],
-    index = [];
+    owner = [];
   const row = hex ? Math.sqrt(0.75) : 1;
   let cx, cz, id, x, y, z, side, cap;
   // Part of the light that reaches a corner, from four points just outside it.
@@ -102,23 +133,6 @@ export function mass(
     light.push(bright);
     owner.push(id);
     return position.length / 3 - 1;
-  }
-  function triangle(a, b, c) {
-    const [ax, ay, az, bx, by, bz, ex, ey, ez] = [a, b, c].flatMap((i) =>
-        position.slice(3 * i, 3 * i + 3),
-      ),
-      ux = bx - ax,
-      uy = by - ay,
-      uz = bz - az,
-      vx = ex - ax,
-      vy = ey - ay,
-      vz = ez - az;
-    const face =
-      (uy * vz - uz * vy) * (normal[3 * a] + normal[3 * b] + normal[3 * c]) +
-      (uz * vx - ux * vz) * (normal[3 * a + 1] + normal[3 * b + 1] + normal[3 * c + 1]) +
-      (ux * vy - uy * vx) * (normal[3 * a + 2] + normal[3 * b + 2] + normal[3 * c + 2]);
-    if (face > 0) index.push(a, b, c);
-    else index.push(a, c, b);
   }
   id = -1;
   for (const cell of cells) {
@@ -196,12 +210,7 @@ export function mass(
       if (roof) triangle(before[2], after[3], crown[k]);
     }
   }
-  const geometry = new T.BufferGeometry();
-  geometry.setAttribute('position', new T.BufferAttribute(new Float32Array(position), 3));
-  geometry.setAttribute('normal', new T.BufferAttribute(new Float32Array(normal), 3));
-  geometry.setAttribute('color', new T.BufferAttribute(new Float32Array(color), 3));
-  geometry.setIndex(new T.BufferAttribute(new Uint32Array(index), 1));
-  geometry.computeBoundingSphere();
+  const geometry = build();
   geometry.userData.owner = owner;
   /** Change the tone of whole cells without touching their soft shading. */
   geometry.userData.repaint = (tone) => {
@@ -215,17 +224,185 @@ export function mass(
   return geometry;
 }
 
+const reach = 4,
+  // Directions over a level spot, denser towards the zenith, as light arrives from an even sky.
+  rays = Array.from({ length: 40 }, (_, i) => {
+    const r = Math.sqrt((i + 0.5) / 40),
+      a = i * PI * (3 - Math.sqrt(5));
+    return [r * Math.cos(a), r * Math.sin(a), Math.sqrt(1 - r * r)];
+  });
+/** Distance along a ray to the closest box, or Infinity. */
+function distance(from, way, boxes) {
+  let best = Infinity;
+  for (const { low, high } of boxes) {
+    let near = 0,
+      far = best;
+    for (let k = 0; k < 3 && near < far; k++) {
+      const a = (low[k] - from[k]) / way[k],
+        b = (high[k] - from[k]) / way[k];
+      near = Math.max(near, Math.min(a, b));
+      far = Math.min(far, Math.max(a, b));
+    }
+    if (near < far) best = near;
+  }
+  return best;
+}
+/**
+ * Solid boxes of any size as one clay model. Seams between touching boxes vanish and
+ * outer edges are chamfered. Corners are darkened where other boxes block the light.
+ * @param {{low: number[], high: number[], tag?: string}[]} boxes in scene axes, so y is up
+ * @param {{rim?: number, tone: (tag: string, top: boolean) => number[], shade?: number}} options
+ */
+export function blocks(boxes, { rim = 0.05, tone, shade = 0.75 }) {
+  const { position, normal, color, triangle, build } = mesher(),
+    distinct = (list, gap) =>
+      list.sort((a, b) => a - b).filter((x, i) => !i || x - list[i - 1] > gap),
+    planes = [0, 1, 2].map((k) =>
+      distinct(
+        boxes.flatMap((b) => [b.low[k], b.high[k]]),
+        1e-6,
+      ),
+    ),
+    // Shading changes fastest close to an edge, so corners sit closer together there.
+    cuts = planes.map((list) => {
+      const near = list.flatMap((x) => [0.1, 0.3, 0.7, 1.4, 2.6].flatMap((d) => [x - d, x + d])),
+        even = [];
+      for (let x = list[0]; x < list.at(-1); x += 2.5) even.push(x);
+      return distinct([...near, ...even], 0.02);
+    }),
+    count = planes.map((list) => list.length - 1),
+    middle = (k, i) => (planes[k][i] + planes[k][i + 1]) / 2,
+    tags = new Map();
+  const name = (cell) => cell.join();
+  for (let i = 0; i < count[0]; i++)
+    for (let j = 0; j < count[1]; j++)
+      for (let k = 0; k < count[2]; k++) {
+        const c = [middle(0, i), middle(1, j), middle(2, k)],
+          box = boxes.findLast((b) => c.every((x, a) => x > b.low[a] && x < b.high[a]));
+        if (box) tags.set(name([i, j, k]), box.tag);
+      }
+  const next = (cell, axis, way) => cell.map((x, k) => (k === axis ? x + way : x)),
+    solid = (cell) => tags.has(name(cell)),
+    faces = new Map();
+  /** Corner list of one side of a cell, stopping short of outer edges. */
+  function along(cell, axis) {
+    const low = planes[axis][cell[axis]],
+      high = planes[axis][cell[axis] + 1],
+      r = Math.min(rim, (high - low) / 3),
+      a = low + (solid(next(cell, axis, -1)) ? 0 : r),
+      b = high - (solid(next(cell, axis, 1)) ? 0 : r);
+    return [a, ...cuts[axis].filter((x) => x > a + 0.02 && x < b - 0.02), b];
+  }
+  function vertex(p, n, tag, inside = p) {
+    const axis = n.findIndex((x) => Math.abs(x) > 0.9);
+    let hidden = 0;
+    if (axis >= 0)
+      for (const [x, y, z] of rays) {
+        const way = [0, 0, 0];
+        way[axis] = z * n[axis];
+        way[(axis + 1) % 3] = x || 1e-9;
+        way[(axis + 2) % 3] = y || 1e-9;
+        hidden += Math.max(0, 1 - distance(inside, way, boxes) / reach);
+      }
+    const bright = 1 - (shade * hidden) / rays.length;
+    position.push(...p);
+    normal.push(...n);
+    color.push(...tone(tag, n[1] > 0.9).map((x) => x * bright));
+    return position.length / 3 - 1;
+  }
+  const cells = [...tags].map(([key, tag]) => ({ cell: key.split(',').map(Number), tag })),
+    ways = [-1, 1],
+    side = (cell, axis, way) => faces.get(name(cell) + '/' + axis + '/' + way);
+  for (const { cell, tag } of cells)
+    for (let axis = 0; axis < 3; axis++)
+      for (const way of ways) {
+        // Nobody sees the underside of the whole model.
+        if (axis === 1 && way < 0 && !cell[1]) continue;
+        if (solid(next(cell, axis, way))) continue;
+        const u = (axis + 1) % 3,
+          v = (axis + 2) % 3,
+          us = along(cell, u),
+          vs = along(cell, v),
+          n = [0, 0, 0],
+          at = [0, 0, 0],
+          within = (x, list) => Math.min(Math.max(x, list[0] + 0.02), list.at(-1) - 0.02);
+        n[axis] = way;
+        at[axis] = planes[axis][cell[axis] + (way > 0 ? 1 : 0)];
+        const grid = us.map((x) =>
+          vs.map((y) => {
+            const p = [...at],
+              inside = [...at];
+            p[u] = x;
+            p[v] = y;
+            inside[axis] += 0.01 * way;
+            inside[u] = within(x, us);
+            inside[v] = within(y, vs);
+            return vertex(p, n, tag, inside);
+          }),
+        );
+        for (let i = 1; i < us.length; i++)
+          for (let j = 1; j < vs.length; j++) {
+            triangle(grid[i - 1][j - 1], grid[i][j - 1], grid[i][j]);
+            triangle(grid[i - 1][j - 1], grid[i][j], grid[i - 1][j]);
+          }
+        faces.set(name(cell) + '/' + axis + '/' + way, {
+          /** Corners along the edge shared with another side of the same cell. */
+          edge: (other, towards) =>
+            other === u
+              ? grid[towards < 0 ? 0 : us.length - 1]
+              : grid.map((row) => row[towards < 0 ? 0 : vs.length - 1]),
+        });
+      }
+  // Chamfers join the sides that meet at an outer edge.
+  for (const { cell, tag } of cells)
+    for (let a = 0; a < 3; a++) {
+      const b = (a + 1) % 3,
+        c = (a + 2) % 3;
+      for (const s of ways)
+        for (const r of ways) {
+          const one = side(cell, a, s)?.edge(b, r),
+            two = side(cell, b, r)?.edge(a, s);
+          if (!one || !two) continue;
+          for (let i = 1; i < one.length; i++) {
+            triangle(one[i - 1], one[i], two[i]);
+            triangle(one[i - 1], two[i], two[i - 1]);
+          }
+          for (const q of ways) {
+            const beyond = next(cell, c, q),
+              i = q < 0 ? 0 : one.length - 1;
+            if (!solid(beyond)) {
+              const third = side(cell, c, q);
+              if (a === 0 && third) triangle(one[i], two[i], third.edge(a, s).at(r < 0 ? 0 : -1));
+              continue;
+            }
+            if (side(beyond, a, s) && side(beyond, b, r)) continue;
+            // The rim runs into another block. Close its open end.
+            const p = [0, 0, 0],
+              n = [0, 0, 0];
+            p[a] = planes[a][cell[a] + (s > 0 ? 1 : 0)];
+            p[b] = planes[b][cell[b] + (r > 0 ? 1 : 0)];
+            p[c] = planes[c][cell[c] + (q > 0 ? 1 : 0)];
+            n[a] = s * Math.SQRT1_2;
+            n[b] = r * Math.SQRT1_2;
+            triangle(one[i], two[i], vertex(p, n, tag));
+          }
+        }
+    }
+  return build();
+}
+
 /**
  * Matte surface with optional hairlines, one pixel wide at any zoom. They follow the
- * cells on level faces, and also the layers when sides is set. A rim too thin to draw
- * takes the shade of the face above it, so distant edges stay clean.
- * @param {{grid?: {color: number, hex?: boolean, sides?: boolean, strength?: number} | null, [key: string]: any}} [options]
+ * cells on level faces up to a top height, and also the layers when sides is set. A rim
+ * too thin to draw takes the shade of the face above it, so distant edges stay clean.
+ * @param {{grid?: {color: number, hex?: boolean, sides?: boolean, strength?: number, top?: number} | null, [key: string]: any}} [options]
  */
 export function clay({ grid = null, ...options } = {}) {
   const material = new T.MeshLambertMaterial({ vertexColors: true, toneMapped: false, ...options }),
     uniforms = {
       lineColor: { value: new T.Color(grid?.color ?? 0) },
       lineStrength: { value: grid?.strength ?? 1 },
+      lineTop: { value: grid?.top ?? 1e6 },
     };
   material.defines = {
     ...(grid ? { GRID: '' } : {}),
@@ -251,6 +428,7 @@ export function clay({ grid = null, ...options } = {}) {
         varying vec3 vFacing;
         uniform vec3 lineColor;
         uniform float lineStrength;
+        uniform float lineTop;
         float gridLine( vec2 p ) {
           vec2 w = fwidth( p );
           float soft = max( w.x, w.y );
@@ -272,7 +450,7 @@ export function clay({ grid = null, ...options } = {}) {
         '#include <color_fragment>',
         `#include <color_fragment>
         #ifdef GRID
-          float hairline = vFacing.y > 0.99 ? gridLine( vPlace.xz ) : 0.0;
+          float hairline = vFacing.y > 0.99 && vPlace.y < lineTop ? gridLine( vPlace.xz ) : 0.0;
           #ifdef SIDE_GRID
             if ( vFacing.x > 0.99 ) hairline = gridLine( vPlace.zy - vec2( 0.0, 0.5 ) );
             if ( vFacing.z > 0.99 ) hairline = gridLine( vPlace.xy - vec2( 0.0, 0.5 ) );
@@ -434,7 +612,11 @@ export function tube(points, radius, sides = 6, backwards = false) {
   geometry.setIndex(new T.BufferAttribute(new Uint32Array(index), 1));
   return geometry;
 }
-/** Flat color, broken into dashes when dash is the length of one dash and gap. */
+/**
+ * Flat color, broken into dashes when dash is the length of one dash and gap.
+ * @param {number} color
+ * @param {{dash?: number, [key: string]: any}} [options]
+ */
 export function stroke(color, { dash = 0, ...options } = {}) {
   const material = new T.MeshBasicMaterial({
     color,

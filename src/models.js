@@ -287,6 +287,8 @@ export function buildSolid(
     for (let i = 2; i < ids.length; i++) s.triangle(ids[0], ids[i - 1], ids[i]);
   }
   if (plain) return s.build();
+  // Shadows need only the solid, not its magnets.
+  s.mark();
   const dot = (a, b) => a.reduce((sum, x, k) => sum + x * b[k], 0);
   // A steel magnet in the middle of every edge. The module rolls about these.
   for (const [f, { normal, loop }] of body.faces.entries())
@@ -303,15 +305,14 @@ export function buildSolid(
         depth = rim * Math.sqrt(1 - slope * slope),
         width = 1.7 * rim * slope,
         at = add(add(body.points[a], along, 0.5), way, -depth).map((x) => x * fit);
-      s.within(upright(at), upright(way), upright(along), () =>
-        s.slab(
-          plate(width, 0.36 * Math.hypot(...along), width * 0.45, 2),
-          -0.01,
-          0.005,
-          magnet,
-          'metal',
-        ),
-      );
+      // Flush with the rim, so a flat plate is enough.
+      s.within(upright(at), upright(way), upright(along), () => {
+        const { points, r } = plate(width, 0.36 * Math.hypot(...along), width * 0.45, 2),
+          ring = points.map(([x, z, u, w]) =>
+            s.vertex([x + r * u, 0.005, z + r * w], [0, 1, 0], magnet, s.coats.matte),
+          );
+        for (let i = 2; i < ring.length; i++) s.triangle(ring[0], ring[i - 1], ring[i]);
+      });
     });
   return s.build();
 }

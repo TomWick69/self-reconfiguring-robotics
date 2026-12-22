@@ -18,22 +18,24 @@ interface Elements {
     | 'focus' | 'gallery' | 'guide' | 'jump' | 'load' | 'mapPhoto' | 'midpoint' | 'minus' | 'next'
     | 'nominal' | 'panelToggle' | 'play' | 'plus' | 'prev' | 'projection' | 'race' | 'redo'
     | 'reset' | 'restore' | 'retry' | 'save' | 'saveModel' | 'saveMotion' | 'savePhoto' | 'solve'
-    | 'stopComparison' | 'studio' | 'swapBody' | 'theme' | 'track' | 'undo';
+    | 'remedy' | 'stopComparison' | 'studio' | 'swapBody' | 'theme' | 'track' | 'tune' | 'undo';
   input:
-    | 'battery' | 'budget' | 'dynamic' | 'envelope' | 'failure' | 'file' | 'ids' | 'jam'
-    | 'lighting' | 'limit' | 'locked' | 'n' | 'panning' | 'phase' | 'photoLabels' | 'plumb'
-    | 'pricey' | 'route' | 'separate' | 'shutter' | 'skidLoads' | 'stable' | 'step' | 'stroke'
-    | 'timeline' | 'truth' | 'vectors' | 'xray' | 'yaw';
+    | 'battery' | 'budget' | 'count' | 'delay' | 'dynamic' | 'envelope' | 'failure' | 'file' | 'ids'
+    | 'jam' | 'lanes' | 'lighting' | 'limit' | 'locked' | 'n' | 'panning' | 'phase' | 'photoLabels'
+    | 'plumb' | 'pricey' | 'route' | 'separate' | 'share' | 'shutter' | 'siphon' | 'skidLoads'
+    | 'stable' | 'step' | 'stroke' | 'timeline' | 'tinted' | 'truth' | 'vectors' | 'xray' | 'yaw';
   select:
     | 'acceleration' | 'anchors' | 'anglePick' | 'clock' | 'friction' | 'group' | 'initial'
     | 'layer' | 'library' | 'massRatio' | 'model' | 'pad' | 'physics' | 'policy' | 'posePick'
-    | 'profile' | 'rating' | 'scenario' | 'seed' | 'sensing' | 'speed' | 'subset' | 'traces'
-    | 'variant' | 'view' | 'vision';
+    | 'profile' | 'rating' | 'scenario' | 'seed' | 'sensing' | 'solid' | 'speed' | 'stance' | 'subset'
+    | 'traces' | 'variant' | 'view' | 'vision';
   canvas: 'detail' | 'grid' | 'modelView' | 'speedPlot';
   details: 'advanced' | 'loads' | 'tuning';
   dialog: 'modal';
   img: 'plate';
-  output: 'cap' | 'margin' | 'sensor' | 'strokePercent';
+  output:
+    | 'cap' | 'countValue' | 'delayValue' | 'lanesValue' | 'margin' | 'sensor' | 'shareValue'
+    | 'strokePercent';
   tbody: 'cases' | 'ranking' | 'rows';
 }
 type Control<K extends string> = string extends K

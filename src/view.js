@@ -1,11 +1,24 @@
-import { $, isDark, mode, insets } from './ui.js';
+import { $, isDark, tone, mode, insets } from './ui.js';
 import { nearestCell, supportHeight, guideEnds } from './geometry.js';
 import { assemblyGLB } from './gltf.js';
 import { buildEquipment } from './course-view.js';
-import { V, PI, half, rgb, makeRenderer, studio, world, light, aim, coated } from './studio.js';
+import {
+  V,
+  PI,
+  half,
+  rgb,
+  makeRenderer,
+  studio,
+  world,
+  light,
+  aim,
+  coated,
+  capture,
+  backdrop,
+} from './studio.js';
 import { buildModule } from './models.js';
 import { mass, clay, palette, softShadows, smooth, tube, stroke } from './terrain.js';
-import { createRig, gestures, painter, orbit, span } from './rig.js';
+import { createRig, gestures, painter, gizmo, orbit, span } from './rig.js';
 // The planner uses (column, row, elevation). Three.js uses (column, elevation, row).
 // Coordinates denote cell centers. Axial hexagons use the same pitch as squares.
 const T = Kit,
@@ -187,7 +200,7 @@ export function createView(edit, stop) {
     if (previewDirty && thumb.clientWidth && thumb.clientHeight) drawPreview(cw, ch);
     renderer.render(scene, rig.camera);
     pins();
-    axes();
+    axes(rig.camera);
     labels();
     return moving;
   }
@@ -212,7 +225,8 @@ export function createView(edit, stop) {
     renderer.setViewport(0, 0, cw, ch);
     previewDirty = false;
   }
-  const { project } = rig;
+  const { project } = rig,
+    axes = gizmo($('axes'));
 
   /* Ground, walls and course equipment */
   function lightScene() {
@@ -826,62 +840,16 @@ export function createView(edit, stop) {
       el.style.transform = `translate3d(${x}px,${y}px,0) translate(-50%,calc(-100% - 10px))`;
     }
   }
-  let compass = '';
-  function axes() {
-    const { matrixWorldInverse } = rig.camera,
-      list = [
-        ['X', V(1, 0, 0), '#ff5a1f'],
-        ['Y', V(0, 0, 1), '#12958a'],
-        ['Z', V(0, 1, 0), '#2f6fde'],
-      ].map(([label, v, color]) => ({ label, v: v.transformDirection(matrixWorldInverse), color })),
-      stamp = list.map(({ v }) => v.toArray().map((x) => x.toFixed(3))).join();
-    if (stamp === compass) return;
-    compass = stamp;
-    const g = $('axes').firstElementChild;
-    if (!g.children.length)
-      g.innerHTML = '<g><path/><circle r="6.5"/><text y="3"></text></g>'.repeat(3);
-    list
-      .sort((a, b) => a.v.z - b.v.z)
-      .forEach(({ label, v, color }, i) => {
-        const el = g.children[i],
-          [path, circle, text] = el.children,
-          x = (22 * v.x).toFixed(1),
-          y = (-22 * v.y).toFixed(1);
-        el.setAttribute('fill', color);
-        path.setAttribute('stroke', color);
-        path.setAttribute('d', `M0 0L${x} ${y}`);
-        circle.setAttribute('cx', x);
-        circle.setAttribute('cy', y);
-        text.setAttribute('transform', `translate(${x} ${y})`);
-        if (text.textContent !== label) text.textContent = label;
-      });
-  }
-
   /* Pictures and 3D files */
   function composite(source, hud = false) {
-    const output = document.createElement('canvas'),
-      ctx = output.getContext('2d'),
-      css = getComputedStyle(document.documentElement),
-      w = (output.width = source.width),
-      h = (output.height = source.height),
-      sky = ctx.createRadialGradient(
-        w * 0.45,
-        h * 0.4,
-        0,
-        w * 0.45,
-        h * 0.4,
-        Math.max(w, h) * 0.75,
-      );
-    sky.addColorStop(0, css.getPropertyValue('--back-0').trim());
-    sky.addColorStop(1, css.getPropertyValue('--back-1').trim());
-    ctx.fillStyle = sky;
-    ctx.fillRect(0, 0, w, h);
-    ctx.drawImage(source, 0, 0);
+    const { width: w, height: h } = source,
+      output = backdrop(source, tone('back-0'), tone('back-1')),
+      ctx = output.getContext('2d');
     if (!hud) return output.toDataURL('image/png');
     const [cw, ch] = rig.size,
       origin = canvas.getBoundingClientRect(),
-      ink = css.getPropertyValue('--ink').trim(),
-      paper = css.getPropertyValue('--paper').trim();
+      ink = tone('ink'),
+      paper = tone('paper');
     ctx.scale(w / cw, h / ch);
     ctx.textBaseline = 'middle';
     for (const el of document.querySelectorAll(
@@ -967,33 +935,9 @@ export function createView(edit, stop) {
     );
     const s = span(size.x, size.y, size.z, yaw, tilt, width / height) * 1.14;
     orbit(camera, middle, yaw, tilt, s, (s * height) / width);
-    const target = new T.WebGLRenderTarget(width, height, {
-      samples: 4,
-      colorSpace: T.SRGBColorSpace,
-      internalFormat: 'RGBA8',
-    });
-    // Treat the target like the screen, so it gets the same tone curve and color space.
-    target.isXRRenderTarget = true;
     try {
-      renderer.setRenderTarget(target);
-      renderer.render(photo, camera);
-      const pixels = new Uint8Array(width * height * 4),
-        image = document.createElement('canvas');
-      renderer.readRenderTargetPixels(target, 0, 0, width, height, pixels);
-      image.width = width;
-      image.height = height;
-      const ctx = image.getContext('2d'),
-        data = ctx.createImageData(width, height);
-      for (let j = 0; j < height; j++)
-        data.data.set(
-          pixels.subarray(4 * j * width, 4 * (j + 1) * width),
-          4 * (height - 1 - j) * width,
-        );
-      ctx.putImageData(data, 0, 0);
-      return composite(image);
+      return composite(capture(renderer, photo, camera, width, height));
     } finally {
-      renderer.setRenderTarget(null);
-      target.dispose();
       shadows.dispose();
       assembly.removeFromParent();
     }

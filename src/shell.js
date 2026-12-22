@@ -155,6 +155,7 @@ export function openTab(id) {
     tab.setAttribute('aria-selected', String(on));
     $(tab.dataset.scroll).hidden = !on;
   }
+  refresh();
 }
 for (const tab of tabs) tab.onclick = () => openTab(tab.dataset.scroll);
 $('panelToggle').onclick = () => openPanel(panel.hidden);

@@ -38,4 +38,5 @@ export {
   MeshStandardMaterial,
   CanvasTexture,
   ShaderMaterial,
+  ShaderChunk,
 } from 'three';
