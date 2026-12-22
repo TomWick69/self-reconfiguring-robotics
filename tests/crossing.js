@@ -299,6 +299,23 @@ async function main() {
       'replay',
       { shape: 'hexagon', stance: 'upright', kind: 'around', options: { width: 6 }, modules: 24 },
     ],
+    // Lying prisms sidestep in a staircase and need a long way to do it.
+    [
+      'replay',
+      { shape: 'hexagon', stance: 'edge', kind: 'around', options: { width: 10 }, modules: 32 },
+    ],
+    // The top of this wall pokes out of the region that the planner searches.
+    [
+      'replay',
+      {
+        shape: 'cube',
+        stance: 'corner-turned',
+        kind: 'around',
+        options: { width: 6 },
+        modules: 48,
+        shift: [0.35, 0, 0],
+      },
+    ],
     [
       'siphon',
       { shape: 'dodecahedron', stance: 'flat', kind: 'wall', options: small, modules: 32, gain: 2 },
@@ -320,7 +337,7 @@ async function main() {
     ['strict', { base: 'hexagon' }],
     ['strict', { base: 'cube' }],
     ['strict', { base: 'dodecahedron' }],
-    ['fine', { shape: 'cube', stance: 'corner-turned', kind: 'stairs', modules: 32 }],
+    ['fine', { shape: 'cube', stance: 'corner-turned', kind: 'stairs', modules: 48 }],
     ['fine', { shape: 'dodecahedron', stance: 'flat', kind: 'wall', options: small, modules: 10 }],
     ['damage', { shape: 'hexagon', stance: 'edge', kind: 'wall', options: small, modules: 16 }],
   ];

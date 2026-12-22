@@ -687,21 +687,21 @@ courses,dodecahedron,flat,gap,48,1,in step,,0.8,,,,,,238.667,10.3282,9.97573,0.1
 courses,dodecahedron,flat,gap,48,1,siphon,,0.8,,,,,,238.667,10.3282,2.27463,0.0426184,2.06564
 courses,dodecahedron,flat,ledge,48,1,in step,,0.8,,,,,,270.667,13.9915,11.9475,0.177665,6.38082
 courses,dodecahedron,flat,ledge,48,1,siphon,,0.8,,,,,,279.333,13.9915,6.51196,0.10716,6.38082
-courses,dodecahedron,flat,window,48,1,in step,,0.8,,,,,,402.667,11.2316,10.2684,0.120318,2.24632
-courses,dodecahedron,flat,window,48,1,siphon,,0.8,,,,,,416,11.243,2.85401,0.0409256,2.2486
-courses,dodecahedron,flat,stairs,48,1,in step,,0.8,,,,,,332,14.8593,13.5888,0.176091,6.56373
-courses,dodecahedron,flat,stairs,48,1,siphon,,0.8,,,,,,345.333,14.8611,6.69291,0.0792973,6.5641
-courses,dodecahedron,blunt-turned,open,48,1,in step,,0.8,,,,,,260,1.90935,1.86668,0.0982393,0.381869
-courses,dodecahedron,blunt-turned,open,48,1,siphon,,0.8,,,,,,268,1.05783e-14,7.12e-15,1.37953e-16,7.09779e-15
-courses,dodecahedron,blunt-turned,wall,48,1,in step,,0.8,,,,,,305.333,3.9078,1.77869,0.0583999,0.781559
-courses,dodecahedron,blunt-turned,wall,48,1,siphon,,0.8,,,,,,301.333,3.72959,1.66088,0.0583999,0.757374
-courses,dodecahedron,blunt-turned,gap,48,1,in step,,0.8,,,,,,262.667,5.40982,5.24894,0.113234,1.08196
-courses,dodecahedron,blunt-turned,gap,48,1,siphon,,0.8,,,,,,288,1.14145e-14,7.70287e-15,1.32647e-16,7.64527e-15
-courses,dodecahedron,blunt-turned,ledge,48,1,in step,,0.8,,,,,,305.333,3.97144,3.95108,0.0875998,3.72704
-courses,dodecahedron,blunt-turned,ledge,48,1,siphon,,0.8,,,,,,304,3.69777,3.68352,0.0875998,3.67231
-courses,dodecahedron,blunt-turned,window,48,1,in step,,0.8,,,,,,317.333,2.94039,1.86373,0.0686986,0.588079
-courses,dodecahedron,blunt-turned,window,48,1,siphon,,0.8,,,,,,316,2.74309,1.64257,0.0583999,0.548619
-courses,dodecahedron,blunt-turned,stairs,48,1,in step,,0.8,,,,,,345.333,5.10432,4.58839,0.110573,3.95362
+courses,dodecahedron,flat,window,48,1,in step,,0.8,,,,,,400,11.2745,10.2698,0.120318,2.25489
+courses,dodecahedron,flat,window,48,1,siphon,,0.8,,,,,,409.333,11.3306,2.9641,0.0374163,2.26611
+courses,dodecahedron,flat,stairs,48,1,in step,,0.8,,,,,,356,14.7965,13.6331,0.170342,6.55118
+courses,dodecahedron,flat,stairs,48,1,siphon,,0.8,,,,,,356.667,14.8153,6.71302,0.087465,6.55494
+courses,dodecahedron,blunt-turned,open,48,1,in step,,0.8,,,,,,241.333,5.40982,5.24113,0.0982393,1.08196
+courses,dodecahedron,blunt-turned,open,48,1,siphon,,0.8,,,,,,264,1.05749e-14,7.14706e-15,1.32647e-16,7.11098e-15
+courses,dodecahedron,blunt-turned,wall,48,1,in step,,0.8,,,,,,294.667,3.97144,1.82745,0.0583999,0.794288
+courses,dodecahedron,blunt-turned,wall,48,1,siphon,,0.8,,,,,,316.667,3.83142,1.81457,0.0583999,0.766284
+courses,dodecahedron,blunt-turned,gap,48,1,in step,,0.8,,,,,,256,5.72804,5.5479,0.0982393,1.14561
+courses,dodecahedron,blunt-turned,gap,48,1,siphon,,0.8,,,,,,280,1.14075e-14,7.71327e-15,1.32647e-16,7.67719e-15
+courses,dodecahedron,blunt-turned,ledge,48,1,in step,,0.8,,,,,,278.667,3.97144,3.96533,0.0583999,3.72704
+courses,dodecahedron,blunt-turned,ledge,48,1,siphon,,0.8,,,,,,280,3.69777,3.68148,0.0583999,3.67231
+courses,dodecahedron,blunt-turned,window,48,1,in step,,0.8,,,,,,370.667,6.84183,5.29693,0.123605,1.36837
+courses,dodecahedron,blunt-turned,window,48,1,siphon,,0.8,,,,,,370,4.16238,2.22172,0.0689552,0.832475
+courses,dodecahedron,blunt-turned,stairs,48,1,in step,,0.8,,,,,,358.667,5.0725,4.69051,0.110573,3.94726
 courses,dodecahedron,blunt-turned,stairs,48,1,siphon,,0.8,,,,,,334.667,4.86883,4.02204,0.0686986,3.90652
 landing,hexagon,edge,wall,48,2,in step,,0.8,0,,,,,228,13.2147,10.7964,0.233918,2.64294
 landing,hexagon,edge,wall,48,2,siphon,1.5,0.8,0,,,,,230,13.2147,3.56074,0.0730096,2.64294
@@ -783,46 +783,46 @@ landing,cube,edge,wall,48,2,in step,,0.8,-12.0208,,,,,325,12.4038,7.08898,0.1895
 landing,cube,edge,wall,48,2,siphon,1,0.8,-12.0208,,,,,326,12.4038,2.92342,0.107024,0.925551
 landing,cube,edge,wall,96,2,in step,,0.8,-12.0208,,,,,549,20.5208,12.1042,0.165001,0.618718
 landing,cube,edge,wall,96,2,siphon,1,0.8,-12.0208,,,,,550,20.5208,2.61953,0.0571355,0.575442
-landing,dodecahedron,flat,wall,24,1,in step,,0.8,0,,,,,166.667,7.86663,5.72006,0.186425,1.57333
-landing,dodecahedron,flat,wall,24,1,siphon,,0.8,0,,,,,168,7.87081,2.93728,0.15095,1.57416
+landing,dodecahedron,flat,wall,24,1,in step,,0.8,0,,,,,152,7.89419,5.7023,0.200797,1.57884
+landing,dodecahedron,flat,wall,24,1,siphon,,0.8,0,,,,,155.333,7.89419,2.78892,0.13336,1.57884
 landing,dodecahedron,flat,wall,48,1,in step,,0.8,0,,,,,294.667,12.3451,10.0524,0.166298,2.46901
 landing,dodecahedron,flat,wall,48,1,siphon,,0.8,0,,,,,301.333,12.3703,3.09714,0.0647914,2.47405
-landing,dodecahedron,flat,wall,24,1,in step,,0.8,-1.12246,,,,,170.667,7.90392,5.3487,0.203946,1.27117
-landing,dodecahedron,flat,wall,24,1,siphon,,0.8,-1.12246,,,,,174,7.90392,2.62547,0.126152,1.25611
-landing,dodecahedron,flat,wall,48,1,in step,,0.8,-1.12246,,,,,294.667,12.3505,9.61535,0.162112,1.57213
-landing,dodecahedron,flat,wall,48,1,siphon,,0.8,-1.12246,,,,,304,12.3547,2.54927,0.0785243,1.57296
-landing,dodecahedron,flat,wall,24,1,in step,,0.8,-2.24492,,,,,178.667,7.87468,5.07384,0.200797,1.23939
-landing,dodecahedron,flat,wall,24,1,siphon,,0.8,-2.24492,,,,,172,7.93872,2.46389,0.13336,1.24139
-landing,dodecahedron,flat,wall,48,1,in step,,0.8,-2.24492,,,,,300,12.3715,9.20274,0.166231,0.705436
-landing,dodecahedron,flat,wall,48,1,siphon,,0.8,-2.24492,,,,,310,12.3736,2.14913,0.06474,0.687194
-landing,dodecahedron,flat,wall,24,1,in step,,0.8,-2.80616,,,,,197.333,7.79006,4.9977,0.200797,1.22484
-landing,dodecahedron,flat,wall,24,1,siphon,,0.8,-2.80616,,,,,196,7.87356,2.34841,0.13336,1.23465
+landing,dodecahedron,flat,wall,24,1,in step,,0.8,-1.12246,,,,,166.667,7.87748,5.34347,0.215168,1.20145
+landing,dodecahedron,flat,wall,24,1,siphon,,0.8,-1.12246,,,,,168.667,7.88584,2.56875,0.118389,1.216
+landing,dodecahedron,flat,wall,48,1,in step,,0.8,-1.12246,,,,,284,12.3625,9.60707,0.171295,1.57452
+landing,dodecahedron,flat,wall,48,1,siphon,,0.8,-1.12246,,,,,296,12.3625,2.62547,0.0746741,1.57452
+landing,dodecahedron,flat,wall,24,1,in step,,0.8,-2.24492,,,,,173.333,7.91116,5.03356,0.203946,1.27117
+landing,dodecahedron,flat,wall,24,1,siphon,,0.8,-2.24492,,,,,174.667,7.93872,2.53122,0.137767,1.25611
+landing,dodecahedron,flat,wall,48,1,in step,,0.8,-2.24492,,,,,301.333,12.3673,9.20931,0.175413,0.76
+landing,dodecahedron,flat,wall,48,1,siphon,,0.8,-2.24492,,,,,313.333,12.3673,2.32012,0.0746741,0.724923
+landing,dodecahedron,flat,wall,24,1,in step,,0.8,-2.80616,,,,,196,7.80677,4.99728,0.203946,1.2238
+landing,dodecahedron,flat,wall,24,1,siphon,,0.8,-2.80616,,,,,182.667,7.94178,2.46389,0.126152,1.22523
 landing,dodecahedron,flat,wall,48,1,in step,,0.8,-2.80616,,,,,366.667,12.2533,9.17762,0.157048,0.697652
 landing,dodecahedron,flat,wall,48,1,siphon,,0.8,-2.80616,,,,,314.667,12.4145,2.2369,0.0647914,0.685949
-landing,dodecahedron,flat,wall,24,1,in step,,0.8,-3.92862,,,,,194.667,7.82679,4.77021,0.200797,1.25587
-landing,dodecahedron,flat,wall,24,1,siphon,,0.8,-3.92862,,,,,191.333,7.89027,2.33584,0.13336,1.24139
-landing,dodecahedron,flat,wall,48,1,in step,,0.8,-3.92862,,,,,373.333,12.2588,8.791,0.157048,0.705436
-landing,dodecahedron,flat,wall,48,1,siphon,,0.8,-3.92862,,,,,329.333,12.3849,1.9388,0.0647914,0.698886
-landing,dodecahedron,flat,wall,24,1,in step,,0.8,-5.05108,,,,,200,7.82318,4.54657,0.200797,1.25587
-landing,dodecahedron,flat,wall,24,1,siphon,,0.8,-5.05108,,,,,181.333,7.91951,2.13062,0.13336,1.24139
-landing,dodecahedron,flat,wall,48,1,in step,,0.8,-5.05108,,,,,356,12.3121,8.47877,0.168905,0.721037
-landing,dodecahedron,flat,wall,48,1,siphon,,0.8,-5.05108,,,,,321.333,12.3966,1.74344,0.066993,0.695081
-landing,dodecahedron,flat,wall,24,1,in step,,0.8,-6.17354,,,,,209.333,7.85212,4.45739,0.203946,1.27117
-landing,dodecahedron,flat,wall,24,1,siphon,,0.8,-6.17354,,,,,193.333,7.93454,2.10374,0.111568,1.25599
-landing,dodecahedron,flat,wall,48,1,in step,,0.8,-6.17354,,,,,381.333,12.2693,8.10407,0.162112,0.713231
-landing,dodecahedron,flat,wall,48,1,siphon,,0.8,-6.17354,,,,,379.333,12.3115,1.82422,0.0629597,0.698886
-landing,dodecahedron,flat,wall,24,1,in step,,0.8,-7.85723,,,,,180,7.94484,4.36696,0.200797,1.27056
-landing,dodecahedron,flat,wall,24,1,siphon,,0.8,-7.85723,,,,,182.667,7.94484,2.10922,0.13336,1.26478
-landing,dodecahedron,flat,wall,48,1,in step,,0.8,-7.85723,,,,,322.667,12.3854,7.58782,0.175413,0.76
-landing,dodecahedron,flat,wall,48,1,siphon,,0.8,-7.85723,,,,,334,12.3833,1.71169,0.066993,0.728821
-landing,dodecahedron,flat,wall,24,1,in step,,0.8,-10.1022,,,,,204,7.95763,4.32442,0.203946,1.27117
-landing,dodecahedron,flat,wall,24,1,siphon,,0.8,-10.1022,,,,,205.333,7.95763,2.07846,0.111568,1.25611
-landing,dodecahedron,flat,wall,48,1,in step,,0.8,-10.1022,,,,,326.667,12.3794,7.15802,0.177665,0.744411
-landing,dodecahedron,flat,wall,48,1,siphon,,0.8,-10.1022,,,,,338,12.4064,1.64891,0.067926,0.722271
-landing,dodecahedron,flat,wall,24,1,in step,,0.8,-11.7859,,,,,221.333,7.89359,4.28906,0.200797,1.27056
-landing,dodecahedron,flat,wall,24,1,siphon,,0.8,-11.7859,,,,,206.667,7.97128,2.096,0.13336,1.26478
-landing,dodecahedron,flat,wall,48,1,in step,,0.8,-11.7859,,,,,380,12.3317,6.93102,0.171295,0.752205
-landing,dodecahedron,flat,wall,48,1,siphon,,0.8,-11.7859,,,,,388,12.3434,1.62813,0.0746741,0.713231
+landing,dodecahedron,flat,wall,24,1,in step,,0.8,-3.92862,,,,,200,7.82486,4.75069,0.203946,1.24013
+landing,dodecahedron,flat,wall,24,1,siphon,,0.8,-3.92862,,,,,193.333,7.89975,2.27443,0.111568,1.25611
+landing,dodecahedron,flat,wall,48,1,in step,,0.8,-3.92862,,,,,352,12.3063,8.85452,0.168905,0.721037
+landing,dodecahedron,flat,wall,48,1,siphon,,0.8,-3.92862,,,,,316,12.395,1.89612,0.066993,0.697641
+landing,dodecahedron,flat,wall,24,1,in step,,0.8,-5.05108,,,,,196,7.85074,4.53135,0.200797,1.25587
+landing,dodecahedron,flat,wall,24,1,siphon,,0.8,-5.05108,,,,,196.667,7.89639,2.28659,0.13336,1.24139
+landing,dodecahedron,flat,wall,48,1,in step,,0.8,-5.05108,,,,,378.667,12.2807,8.56511,0.157048,0.713231
+landing,dodecahedron,flat,wall,48,1,siphon,,0.8,-5.05108,,,,,341.333,12.37,1.86394,0.0647914,0.698886
+landing,dodecahedron,flat,wall,24,1,in step,,0.8,-6.17354,,,,,200,7.86883,4.41144,0.200797,1.25587
+landing,dodecahedron,flat,wall,24,1,siphon,,0.8,-6.17354,,,,,185.333,7.93093,2.10338,0.13336,1.24139
+landing,dodecahedron,flat,wall,48,1,in step,,0.8,-6.17354,,,,,385.333,12.2877,8.24073,0.157048,0.713231
+landing,dodecahedron,flat,wall,48,1,siphon,,0.8,-6.17354,,,,,326.667,12.4077,1.81764,0.0629597,0.698886
+landing,dodecahedron,flat,wall,24,1,in step,,0.8,-7.85723,,,,,194.667,7.94733,4.3577,0.203946,1.27117
+landing,dodecahedron,flat,wall,24,1,siphon,,0.8,-7.85723,,,,,196,7.94733,2.11942,0.111568,1.25611
+landing,dodecahedron,flat,wall,48,1,in step,,0.8,-7.85723,,,,,308,12.3842,7.59386,0.171295,0.76
+landing,dodecahedron,flat,wall,48,1,siphon,,0.8,-7.85723,,,,,318,12.3842,1.69008,0.0746741,0.740513
+landing,dodecahedron,flat,wall,24,1,in step,,0.8,-10.1022,,,,,188,7.95931,4.36239,0.200797,1.27056
+landing,dodecahedron,flat,wall,24,1,siphon,,0.8,-10.1022,,,,,190.667,7.95931,2.10136,0.13336,1.26478
+landing,dodecahedron,flat,wall,48,1,in step,,0.8,-10.1022,,,,,364,12.3404,7.19092,0.166231,0.728821
+landing,dodecahedron,flat,wall,48,1,siphon,,0.8,-10.1022,,,,,346,12.3843,1.6318,0.0610133,0.698886
+landing,dodecahedron,flat,wall,24,1,in step,,0.8,-11.7859,,,,,224,7.89415,4.29075,0.203946,1.27117
+landing,dodecahedron,flat,wall,24,1,siphon,,0.8,-11.7859,,,,,209.333,7.95625,2.11009,0.111568,1.25611
+landing,dodecahedron,flat,wall,48,1,in step,,0.8,-11.7859,,,,,410.667,12.2686,6.9225,0.171295,0.736616
+landing,dodecahedron,flat,wall,48,1,siphon,,0.8,-11.7859,,,,,376.667,12.3768,1.68291,0.0746741,0.710579
 buffer,hexagon,edge,wall,128,2,in step,0,0.8,,0,,,,554.667,28.4147,25.1675,0.194833,5.68294
 buffer,hexagon,edge,wall,128,2,siphon,0.5,0.8,,0,,,,555.333,28.4147,6.01507,0.0440873,5.68294
 buffer,hexagon,edge,wall,128,2,in step,0,0.8,,0.0025,,,,554.667,28.4147,24.1356,0.194833,5.68294

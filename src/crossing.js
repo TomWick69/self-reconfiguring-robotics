@@ -189,8 +189,9 @@ class World {
     if (this.blocked(to) || this.blocked(support) || this.blocked(stop))
       return (list[index] = null);
     const clear = m.clear.map((cell) => this.offset(id, cell));
-    // A pivot can only meet terrain inside a cell that it sweeps.
-    if (clear.some((cell) => this.kind(cell) === ROCK)) {
+    // A pivot can only meet terrain inside a cell that it sweeps. Cells outside the
+    // region were never compared with the terrain, so they may hold some as well.
+    if (clear.some((cell) => this.blocked(cell))) {
       const c = this.centers[id],
         r = 4 * this.shape.bodies[0].outer,
         here = this.boxes.filter((b) => c.every((x, i) => x + r > b.low[i] && x - r < b.high[i]));
@@ -282,13 +283,24 @@ class Heap {
  * @param {World} world
  * @param {number} from
  * @param {number} to
- * @param {{climb?: number, loose?: number, plane?: number, row?: number, drift?: number, avoid?: Map<number, number>, used?: Set<number>, limit?: number}} [options]
+ * @param {{climb?: number, loose?: number, plane?: number, row?: number, bends?: number[], drift?: number, avoid?: Map<number, number>, used?: Set<number>, limit?: number}} [options]
  */
 function strand(
   world,
   from,
   to,
-  { climb = 0, loose = 0.7, plane, row = 0, drift = 0.02, avoid, used, limit = 250000 } = {},
+  {
+    climb = 0,
+    loose = 0.7,
+    plane,
+    row = 0,
+    // Sideways steps belong between these two points. The swarm lines up outside them.
+    bends = [-Infinity, Infinity],
+    drift = 0.02,
+    avoid,
+    used,
+    limit = 250000,
+  } = {},
 ) {
   const goal = world.centers[to],
     { shape } = world,
@@ -318,6 +330,7 @@ function strand(
       if (!n.face || n.id === before || used?.has(n.id) || world.blocked(n.id)) continue;
       const q = world.centers[n.id];
       if (plane !== undefined && Math.abs(q[1] - plane) > 1e-6) continue;
+      if ((q[0] < bends[0] || q[0] > bends[1]) && Math.abs(q[1] - row) > 0.95) continue;
       const v = sub(q, c);
       let next = 0;
       if (axial) {
@@ -622,11 +635,14 @@ function cross({
       site.end,
       ...site.boxes.filter((b) => b.tag === 'floor' || site.kind === 'wall').map((b) => b.high[2]),
     );
+  // Lying prisms sidestep in a long staircase, so a wide wall needs more room to bend.
+  const bend = 8 + (site.kind === 'around' ? 1.2 * o.width : 0),
+    reach = row * 1.35 + 1 + bend;
   const world = new World(shape, site.boxes, {
     shift,
     ceiling: site.kind === 'window' ? o.sill + o.opening + 4 : top + (lateral ? 4 : 6),
     side: site.kind === 'around' ? o.width / 2 + 9 : 5,
-    range: [-row * 1.35 - 12, site.exit + row * 1.35 + 12],
+    range: [-reach - 3, site.exit + reach + 3],
   });
   // Lanes sit on neighboring rows of the lattice across the direction of travel.
   const pitch = Math.min(
@@ -639,54 +655,69 @@ function cross({
       { length: lanes },
       (_, i) => shift[1] + (i - Math.floor((lanes - 1) / 2)) * pitch,
     ),
-    reach = row * 1.35 + 9,
     avoid = new Map();
+  /** The part of a strand that the swarm uses. It starts and ends as a straight row on the floor. */
+  const straight = (path, plane) => {
+    const lowest = (ids) => Math.min(...ids.map((id) => world.centers[id][2])),
+      level = (id, z) =>
+        world.centers[id][2] < z + 0.75 && Math.abs(world.centers[id][1] - plane) < 0.95,
+      near = lowest(path.slice(0, 4)),
+      far = lowest(path.slice(-4));
+    let enter = 0,
+      leave = path.length - 1;
+    while (
+      enter + 1 < path.length &&
+      level(path[enter + 1], near) &&
+      world.centers[path[enter + 1]][0] < -1
+    )
+      enter++;
+    while (
+      leave > 0 &&
+      level(path[leave - 1], far) &&
+      world.centers[path[leave - 1]][0] > site.exit + 1
+    )
+      leave--;
+    return enter < row - 1 || path.length - leave < row
+      ? null
+      : path.slice(enter - row + 1, leave + row);
+  };
+  // Stay in one vertical plane when the course and the stance allow it, and bend only
+  // near the obstacle. If that leads nowhere, drop first one rule and then the other.
+  const inside = [-bend, site.exit + bend],
+    /** @type {[boolean, number[]?][]} */
+    rules = lateral ? [[false, inside], [false]] : [[true], [false, inside], [false]];
   let last;
   for (let attempt = 0; attempt < tries; attempt++) {
     const paths = [],
       used = new Set();
     for (const plane of planes) {
-      let path = null;
-      // Stay in one vertical plane when the course and the stance allow it.
-      for (const flat of lateral ? [undefined] : [plane, undefined]) {
-        const a = perch(world, [-reach, plane, 0.5], plane),
-          b = perch(world, [site.exit + reach, plane, site.end + 0.5], plane);
-        if (a >= 0 && b >= 0)
-          path = strand(world, a, b, {
-            climb,
-            loose,
-            plane: flat,
-            row: plane,
-            avoid,
-            used,
-            drift: lanes > 1 ? 0.3 : 0.02,
-          });
-        if (path) break;
+      const a = perch(world, [-reach, plane, 0.5], plane),
+        b = perch(world, [site.exit + reach, plane, site.end + 0.5], plane);
+      let path = null,
+        found = false;
+      for (const [flat, bends] of a >= 0 && b >= 0 ? rules : []) {
+        const whole = strand(world, a, b, {
+          climb,
+          loose,
+          plane: flat ? plane : undefined,
+          row: plane,
+          bends,
+          avoid,
+          used,
+          drift: lanes > 1 ? 0.3 : 0.02,
+        });
+        found ||= Boolean(whole);
+        path = whole && straight(whole, plane);
+        if (path) {
+          for (const id of whole) used.add(id);
+          break;
+        }
       }
-      if (!path) return last ?? fail('No strand can both land and leave');
-      // The swarm starts and ends as a straight row on the floor.
-      const lowest = (ids) => Math.min(...ids.map((id) => world.centers[id][2])),
-        level = (id, z) =>
-          world.centers[id][2] < z + 0.75 && Math.abs(world.centers[id][1] - plane) < 0.95,
-        near = lowest(path.slice(0, 4)),
-        far = lowest(path.slice(-4));
-      let enter = 0,
-        leave = path.length - 1;
-      while (
-        enter + 1 < path.length &&
-        level(path[enter + 1], near) &&
-        world.centers[path[enter + 1]][0] < -1
-      )
-        enter++;
-      while (
-        leave > 0 &&
-        level(path[leave - 1], far) &&
-        world.centers[path[leave - 1]][0] > site.exit + 1
-      )
-        leave--;
-      if (enter < row - 1 || path.length - leave < row) return fail('No room for a straight row');
-      for (const id of path) used.add(id);
-      paths.push(path.slice(enter - row + 1, leave + row));
+      if (!path)
+        return (
+          last ?? fail(found ? 'No room for a straight row' : 'No strand can both land and leave')
+        );
+      paths.push(path);
     }
     const initial = [],
       jobs = [];
