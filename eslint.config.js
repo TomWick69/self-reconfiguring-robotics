@@ -5,7 +5,7 @@ module.exports = [
     languageOptions: {
       globals: Object.fromEntries(
         (
-          'require module process __dirname Buffer console exports global performance structuredClone ' +
+          'require module process __dirname __filename Buffer console exports global performance structuredClone ' +
           'window document CSS history HTMLElement URLSearchParams localStorage location getComputedStyle matchMedia innerWidth innerHeight ' +
           'requestAnimationFrame cancelAnimationFrame setTimeout clearTimeout Blob URL Worker self ' +
           'Option ResizeObserver IntersectionObserver devicePixelRatio TextEncoder TextDecoder navigator ' +

@@ -2,6 +2,7 @@
 from pathlib import Path
 import csv,json
 from playwright.sync_api import sync_playwright
+from reach import Reach
 base=Path(__file__).resolve().parents[1]
 from tempfile import TemporaryDirectory
 workspace = TemporaryDirectory(prefix='morph-browser-')
@@ -10,7 +11,7 @@ with open(base/'results'/'family-study.csv',encoding='utf8') as f:
     rows=list(csv.DictReader(f))
 with sync_playwright() as pw:
     browser=pw.chromium.launch(channel="chrome",headless=True)
-    p=browser.new_page(reduced_motion='reduce',viewport={'width':1310,'height':830})
+    p=Reach(browser.new_page(reduced_motion='reduce',viewport={'width':1310,'height':830}))
     def planned():
         p.wait_for_function("typeof planner !== 'undefined' && !planner.busy && (document.body.classList.contains('atlas') ? !!r : !!run)")
     errors=[]

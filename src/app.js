@@ -1,15 +1,19 @@
 import { L, compute } from './lab-kernel.mjs';
 import {
   $,
-  icon,
   isDark,
+  tone,
   mode,
   controls,
   dialog,
   notice,
+  download,
+  file,
   fill,
   position,
+  playButton,
   ticks,
+  scores,
   dimensions,
   stage,
   courseTools,
@@ -25,11 +29,11 @@ const tips = {
   tunnel:
     'Watch the last row peel away. Compare the clearance bound with the point bound and check the expansion counts.',
   hidden:
-    'Only nearby cells are known. Turn on Truth to see the walls hidden from the robot. Choose Full map to compare.',
+    'Only nearby cells are known. Turn on Hidden obstacles in the View menu to see the walls the robot has not found. Choose Full map to compare.',
   maze: 'Try a six-module robot and then a larger one. The staggered gates force changes in both route and shape.',
   elbow:
     'The second opening is vertical. Switch to the low-profile library to see how a shape restriction affects feasibility.',
-  open: 'Click the seed to generate a fresh warehouse layout. Drag a wall across the planned route to force a new search.',
+  open: 'Click the seed for a fresh warehouse layout. Draw a wall across the planned route to force a new search.',
   yard: 'Three dividers alternate the side of the wide opening. Raise Distance to favor the short two-row lanes.',
   court:
     'The courtyard has a narrow central gate and two perimeter routes. Compare a fixed body with a reconfiguring one.',
@@ -41,7 +45,7 @@ const tips = {
   sealed:
     'Even single file cannot get through. Use Erase to open one cell across the wall, then run the mission.',
   blank:
-    'Select Wall and drag to draw. Place the start and destination using their upper-left cells. Export to keep this setup.',
+    'Press the pencil and drag to draw walls. Drag the robot and its goal into place. Export to keep this setup.',
 };
 for (const [id, label] of Object.entries(L.cases))
   if (!L.courses.isCourse(id)) $('scenario').add(new Option(label, id));
@@ -279,8 +283,7 @@ function setPlay(v) {
   animation = v ? requestAnimationFrame(clock) : 0;
   playing = v;
   prev = 0;
-  $('play').innerHTML = icon(v ? 'pause' : 'play');
-  $('play').ariaLabel = v ? 'Pause' : 'Play';
+  playButton(v);
 }
 function cancel() {
   clearTimeout(timer);
@@ -299,14 +302,12 @@ function solve() {
   position(0, 0);
   ticks([]);
   $('drivePanel').hidden = true;
-  $('status').className = '';
-  $('status').textContent = 'Planning…';
+  $('status').className = 'busy';
+  $('status').textContent = 'Planning';
   $('activity').textContent = '';
   $('events').replaceChildren();
-  $('scores').replaceChildren();
+  scores([]);
   $('summary').textContent = '';
-  $('position').textContent = '0 / 0';
-  $('timeline').value = String(0);
   function error(m) {
     $('status').textContent = 'Check setup';
     $('status').className = 'fail';
@@ -327,6 +328,7 @@ function solve() {
     function progress(count, label) {
       planning(label || 'Planning · ' + number(count) + ' expansions', () => {
         cancel();
+        $('status').className = '';
         $('status').textContent = 'Canceled';
         notice('Search canceled. Recompute to try again.');
       });
@@ -382,7 +384,7 @@ function report() {
     m.calls +
     (m.calls === 1 ? ' search' : ' searches');
   $('hint').textContent =
-    'Jump to a change below. Totals include ' +
+    'Select a change to jump to it. Totals include ' +
     m.attach +
     ' attachments, ' +
     m.detach +
@@ -402,23 +404,18 @@ function report() {
     if (!list.length) continue;
     const b = document.createElement('button'),
       t = document.createElement('b');
-    t.textContent = 'Act ' + i;
-    b.append(t, list.join('   '));
-    b.onclick = () => {
-      seek(i);
-      $('grid').scrollIntoView({ block: 'center' });
-    };
+    t.textContent = String(i);
+    b.append(t, list.join(' · '));
+    b.onclick = () => seek(i);
     $('events').append(b);
   }
-  $('scores').innerHTML = [
+  scores([
     ['Score', unit(m.J)],
-    ['Energy (' + energyUnit() + ')', unit(m.E)],
-    ['Time (s)', unit(m.T)],
-    ['Drive cells', m.D],
+    ['Energy', unit(m.E) + ' ' + energyUnit()],
+    ['Time', unit(m.T) + ' s'],
+    ['Drive', m.D + (m.D === 1 ? ' cell' : ' cells')],
     ['Transfers', m.transfers],
-  ]
-    .map(([k, v]) => '<div><span>' + k + '</span><b>' + v + '</b></div>')
-    .join('');
+  ]);
   $('drivePanel').hidden = !o.physics;
   if (o.physics) powerTotals();
 }
@@ -428,7 +425,6 @@ function describe() {
     s = lib.shapes[f.s],
     last = idx === run.frames.length - 1;
   position(idx, run.frames.length - 1);
-  $('timeline').value = String(idx);
   const action = last
     ? run.ok
       ? 'Arrived'
@@ -440,15 +436,15 @@ function describe() {
         : 'Ready';
   $('activity').textContent =
     action +
-    '   ·   ' +
+    ' · ' +
     s.w +
     ' × ' +
     s.h +
-    ' footprint   ·   ' +
+    ' footprint · ' +
     unit(Math.round(o.battery * 100) - f.E) +
     ' ' +
     energyUnit() +
-    ' left   ·   ' +
+    ' left · ' +
     unit(f.T) +
     ' s elapsed';
   const a = run.frames[idx + 1]?.act;
@@ -720,19 +716,19 @@ function draw() {
     visible: o.vision && f ? vis : null,
     visibility: [revision, idx].join('/'),
     terrain: [terrainRevision, !!f?.gate, reveal, !!(o.vision && f), course && o.n].join('/'),
+    plan: [revision, $('route').checked].join('/'),
     overlay: [revision, idx, $('route').checked, reveal].join('/'),
   });
 }
 $('modal').onclose = () => comparison.cancel();
-$('close').onclick = () => $('modal').close();
 $('compare').onclick = () => {
   setPlay(false);
   describe();
   dialog(
     'Same mission, seven searches',
-    '<p>Every planner starts from the same grid, profile and battery. Select a strategy to replay it.</p><table><thead><tr><th>Planner</th><th>Outcome</th><th>Cost</th><th>' +
+    '<p>Every planner starts from the same grid, profile and battery. Select a strategy to replay it.</p><div class="scrollTable"><table><thead><tr><th>Planner</th><th>Outcome</th><th>Cost</th><th>' +
       energyUnit() +
-      '</th><th>Time (s)</th><th>Moves¹</th><th>Expanded</th><th>ms</th></tr></thead><tbody id="rows"></tbody></table><p class="small" id="progress"></p><p class="small">¹ Single-module transfers. Physical totals are shown for completed runs. Milliseconds measure planning on this device. An incomplete run can reflect a policy, battery or search limit. Under partial sensing, plans are exact only for the current optimistic map under the joint searches.</p>',
+      '</th><th>Time (s)</th><th>Moves¹</th><th>Expanded</th><th>ms</th></tr></thead><tbody id="rows"></tbody></table></div><p class="small" id="progress"></p><p class="small">¹ Single-module transfers. Physical totals are shown for completed runs. Milliseconds measure planning on this device. An incomplete run can reflect a policy, battery or search limit. Under partial sensing, plans are exact only for the current optimistic map under the joint searches.</p>',
   );
   const queue = ['coupled', 'joint', 'point', 'fixed', 'reactive', 'greedy', 'zero'];
   function next() {
@@ -777,26 +773,23 @@ $('guide').onclick = () =>
   dialog(
     'How the model works',
     controls +
-      '<p><b>Goal.</b> Place every module inside the green target in the compact shape. Position is the leftmost module of the top row. A transfer can change which module defines that position. The dotted path shows the current plan for that module. The solid line shows travel so far.</p>' +
-      '<p><b>Playback.</b> Play animates drive strokes and perimeter transfers. Scrub or step to a docked state. The gold module follows the marked path. The meters under the map are episode totals. The Inspect panel tracks the current frame. Continuous drives accelerate and brake once per straight stroke. Transfers stop for docking. Study-mode playback is illustrative.</p>' +
+      '<p><b>Goal.</b> Place every module on the orange target in the compact shape. Position is the leftmost module of the top row. A transfer can change which module defines that position. The dashed line shows the current plan for that module. The solid line shows travel so far.</p>' +
+      '<p><b>Playback.</b> Play animates drive strokes and perimeter transfers. Scrub or step to a docked state. The amber module follows the marked path. The totals next to the timeline cover the whole mission. Inspect tracks the current frame. Continuous drives accelerate and brake once per straight stroke. Transfers stop for docking. Study-mode playback is illustrative.</p>' +
       '<p><b>Mechanics.</b> The body can translate in four directions. A single outer module may slide over two supports or round a corner with an ideal point tether. All other modules stay face-connected. A pink module has lost its motor. It can ride with the body but cannot transfer. Low-profile shapes never exceed the compact height. Short reach allows at most four cell steps per transfer.</p>' +
       '<p><b>Floor dynamics.</b> Select this under Motion costs for a flat surface with wheel traction, acceleration limits and idle power. The same battery number is now interpreted in joules. These are synthetic parameters. The corner support remains idealized. The grade setting prices every stroke uphill. Rotary mass ratio adds wheel inertia to the accelerating mass.</p>' +
       '<p><b>Planning.</b> Coupled A* prices both horizontal and vertical clearances together and checks connected regions on hard searches. Clearance A* reproduces the paper. A stronger bound may take longer on small problems.</p>' +
       '<p><b>Cost.</b> D counts whole-body steps. E is estimated energy in study units or joules. T is simulated seconds. R counts corner turns and drive steps in a shape with a cut vertex. The weights price these quantities. Battery is a separate hard limit. Keep Energy or Time positive.</p>' +
-      '<p><b>Sensing.</b> Local sensors cast rays from each module. The archived square model can see through walls. Unknown cells are assumed free until sensed. Truth reveals the world to you only. Editing restarts the experiment. Use seed 0 for the reference map.</p>' +
+      '<p><b>Sensing.</b> Local sensors cast rays from each module. The archived square model can see through walls. Unknown cells are assumed free until sensed. Hidden obstacles, in the View menu, reveals the world to you only. Editing restarts the experiment. Use seed 0 for the reference map.</p>' +
       '<p><b>Scope.</b> Joint A* optimizes over this finite shape and motion library for each known snapshot. No global guarantee applies with surprises. Profiles change actuation costs. Forces, real connector tolerances and torque require experimental validation.</p>',
   );
-$('save').onclick = () => {
-  const a = document.createElement('a');
-  a.href = URL.createObjectURL(
-    new Blob([JSON.stringify({ version: 1, map, options: o, episode: run }, null, 2)], {
-      type: 'application/json',
-    }),
+$('save').onclick = () =>
+  download(
+    'morph-' + map.kind + '-' + map.seed + '.json',
+    file(
+      [JSON.stringify({ version: 1, map, options: o, episode: run }, null, 2)],
+      'application/json',
+    ),
   );
-  a.download = 'morph-' + map.kind + '-' + map.seed + '.json';
-  a.click();
-  setTimeout(() => URL.revokeObjectURL(a.href), 2000);
-};
 $('load').onclick = () => $('file').click();
 $('file').onchange = async () => {
   const f = $('file').files[0];
@@ -835,6 +828,7 @@ $('file').onchange = async () => {
 // A second projection makes the stationary contact graph and the supported
 // path of the moving module visible even on the largest boards.
 function graph() {
+  const [ink, faint, paper, accent] = ['ink', 'faint', 'paper', 'accent'].map(tone);
   const g = $('detail').getContext('2d');
   g.resetTransform();
   g.clearRect(0, 0, 820, 360);
@@ -878,12 +872,11 @@ function graph() {
     g.fill();
     g.beginPath();
     g.arc(i, j, 0.1, 0, Math.PI * 2);
-    g.fillStyle = 'white';
+    g.fillStyle = paper;
     g.fill();
   }
   for (const u of core)
-    for (const d of [1, L.S])
-      if (core.includes(u + d)) link(L.xy(u), L.xy(u + d), '#517a7a', 0.105);
+    for (const d of [1, L.S]) if (core.includes(u + d)) link(L.xy(u), L.xy(u + d), faint, 0.105);
   let dot = null,
     active = [];
   $('phase').value = String(moving ? frac : 0);
@@ -904,9 +897,9 @@ function graph() {
       }
     }
     g.setLineDash([0.1, 0.085]);
-    for (let i = 1; i < pts.length; i++) link(pts[i - 1], pts[i], '#c4763b', 0.055);
+    for (let i = 1; i < pts.length; i++) link(pts[i - 1], pts[i], accent, 0.045);
     g.setLineDash([]);
-    for (const v of active) link(L.xy(v), dot, '#c6571f', 0.07);
+    for (const v of active) link(L.xy(v), dot, accent, 0.09);
     $('phaseText').textContent =
       (turn ? 'Corner tether' : 'Slide rail') +
       ' · step ' +
@@ -916,19 +909,8 @@ function graph() {
       ' · drag to inspect';
   } else $('phaseText').textContent = 'Edges show side contacts.';
   for (const v of core)
-    node(
-      L.xy(v),
-      f.lock === v
-        ? '#ef4f82'
-        : active.includes(v)
-          ? isDark()
-            ? '#78a1ff'
-            : '#22415c'
-          : isDark()
-            ? '#11a887'
-            : '#008568',
-    );
-  if (dot) node(dot, '#dd692d');
+    node(L.xy(v), f.lock === v ? tone('bad') : active.includes(v) ? ink : faint);
+  if (dot) node(dot, accent);
 }
 $('jump').onclick = () => {
   if (!run) return;
@@ -971,12 +953,13 @@ function powerTotals() {
     ' J of upward rounding across actions.';
 }
 function plotMotion(action, f) {
-  const model = L.dynamics.model(o, f.lock !== null);
-  const s = action?.motion || model.drive;
-  const ctx = $('speedPlot').getContext('2d');
+  const model = L.dynamics.model(o, f.lock !== null),
+    s = action?.motion || model.drive,
+    ctx = $('speedPlot').getContext('2d'),
+    [ink, sub, track] = ['ink', 'sub', 'track'].map(tone);
   ctx.clearRect(0, 0, 820, 260);
-  ctx.fillStyle = isDark() ? '#dbe6fa' : '#22415c';
-  ctx.font = '23px Segoe UI, Arial';
+  ctx.fillStyle = ink;
+  ctx.font = '500 32px Inter, sans-serif';
   $('driveState').textContent = s.blocked
     ? 'Stalled'
     : action && !action.D
@@ -985,36 +968,32 @@ function plotMotion(action, f) {
   const forces =
     s.available.toFixed(2) + ' N available, ' + s.resistance.toFixed(2) + ' N total resistance.';
   if (s.blocked) {
-    ctx.fillText('Insufficient force to roll', 55, 131);
+    ctx.fillText('Insufficient force to roll', 4, 131);
     $('driveInfo').textContent = forces;
     return;
   }
-  const span = (682 * s.ramp) / s.duration;
-  const pts = [
-    [60, 195],
-    [60 + span, 65],
-    [742 - (682 * s.brake) / s.duration, 65],
-    [742, 195],
-  ];
+  const w = 812,
+    pts = [
+      [4, 205],
+      [4 + (w * s.ramp) / s.duration, 70],
+      [4 + w - (w * s.brake) / s.duration, 70],
+      [4 + w, 205],
+    ];
   ctx.beginPath();
   for (const [x, y] of pts) ctx.lineTo(x, y);
-  ctx.fillStyle = isDark() ? '#144a45' : '#c0e7d9';
+  ctx.fillStyle = track;
   ctx.fill();
   ctx.lineWidth = 5;
-  ctx.strokeStyle = isDark() ? '#50ddba' : '#00755c';
+  ctx.lineJoin = 'round';
+  ctx.strokeStyle = ink;
   ctx.stroke();
-  ctx.beginPath();
-  ctx.moveTo(60, 195);
-  ctx.lineTo(742, 195);
-  ctx.lineWidth = 2;
-  ctx.strokeStyle = '#63838a';
-  ctx.stroke();
-  ctx.fillStyle = isDark() ? '#dbe6fa' : '#22415c';
-  ctx.fillText(s.peak.toFixed(3) + ' m/s peak', 60, 41);
-  ctx.fillText('0 s', 60, 231);
+  ctx.fillStyle = ink;
+  ctx.fillText(s.peak.toFixed(3) + ' m/s peak', 4, 40);
+  ctx.fillStyle = sub;
+  ctx.fillText('0 s', 4, 248);
   ctx.textAlign = 'right';
-  ctx.fillText(s.duration.toFixed(3) + ' s', 742, 231);
-  ctx.fillText(s.cruise > 1e-7 ? 'Trapezoidal' : 'Triangular', 742, 41);
+  ctx.fillText(s.duration.toFixed(3) + ' s', 816, 248);
+  ctx.fillText(s.cruise > 1e-7 ? 'Trapezoidal' : 'Triangular', 816, 40);
   ctx.textAlign = 'left';
   $('driveInfo').textContent =
     forces +

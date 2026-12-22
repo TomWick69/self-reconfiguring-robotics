@@ -2,11 +2,12 @@
 from pathlib import Path
 from tempfile import TemporaryDirectory
 from playwright.sync_api import sync_playwright
+from reach import Reach
 
 root = Path(__file__).resolve().parents[1]
 with TemporaryDirectory(prefix='morph-courses-') as tmp, sync_playwright() as pw:
     browser = pw.chromium.launch(channel='chrome', headless=True)
-    page = browser.new_page(offline=True, viewport={'width': 1366, 'height': 850})
+    page = Reach(browser.new_page(offline=True, viewport={'width': 1366, 'height': 850}))
     errors = []
     page.on('pageerror', lambda err: errors.append(str(err)))
 

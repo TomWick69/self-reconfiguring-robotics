@@ -1,6 +1,7 @@
 """Ground contact, legacy files and theme switching in offline Chrome."""
 from pathlib import Path
 from playwright.sync_api import sync_playwright
+from reach import Reach
 
 root=Path(__file__).resolve().parents[1]
 from tempfile import TemporaryDirectory
@@ -8,7 +9,7 @@ workspace = TemporaryDirectory(prefix='morph-browser-')
 tmp = Path(workspace.name)
 with sync_playwright() as pw:
     browser=pw.chromium.launch(channel='chrome',headless=True)
-    p=browser.new_page(reduced_motion='reduce',viewport={'width':1366,'height':850},color_scheme='light',offline=True)
+    p=Reach(browser.new_page(reduced_motion='reduce',viewport={'width':1366,'height':850},color_scheme='light',offline=True))
     def planned():
         p.wait_for_function("typeof planner !== 'undefined' && !planner.busy && (document.body.classList.contains('atlas') ? !!r : !!run)")
     errors=[]
@@ -70,7 +71,7 @@ with sync_playwright() as pw:
     snap('night-phone')
     assert p.evaluate('document.documentElement.scrollWidth<=innerWidth')
     p.click('nav .lab')
-    p.wait_for_selector('#policy')
+    p.wait_for_selector('#policy',state='attached')
     assert p.evaluate('isDark()')
     assert not errors,errors
     print('Offline theme, supported ascent and descent, contact patches and legacy mission passed.')
