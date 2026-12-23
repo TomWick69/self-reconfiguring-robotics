@@ -1,6 +1,6 @@
 # Morph Lab
 
-Offline 3D simulators and research papers about robots that change their shape. Open a page in a current Chrome or Edge with WebGL 2 and native gzip decompression enabled. There is nothing to install.
+Offline 3D simulators and research papers about robots that change their shape. New here? The [start guide](output/pdf/guide.pdf) explains everything in easy language. Open a page in a current Chrome or Edge with WebGL 2 and native gzip decompression enabled. There is nothing to install.
 
 | Page | What it shows |
 | --- | --- |
@@ -89,7 +89,7 @@ Replication compares the two Atlas CSVs byte-for-byte and the other three tables
 
 ## Five modules, four ways through a gap
 
-Read the [31-page study](output/pdf/spines.pdf), edit the [LaTeX source](research/spines.tex), or browse the [rendered views and diagrams](research/figures/spines/). In Robot Atlas open **Setup → Four new designs** for four worked examples. A local URL ending in `Robot%20Atlas.html?design=switchback` opens the mixed-height route on clutter seed 112. Use **Next shape change → Inspect → Halfway** to see the first lift.
+Read the [illustrated study](output/pdf/spines.pdf), edit the [LaTeX source](research/spines.tex), or browse the [rendered views and diagrams](research/figures/spines/). In Robot Atlas open **Setup → Four new designs** for four worked examples. A local URL ending in `Robot%20Atlas.html?design=switchback` opens the mixed-height route on clutter seed 112. Use **Next shape change → Inspect → Halfway** to see the first lift.
 
 | New design | Home geometry and mechanism | Solved at 40 | Locked | Static 3D model |
 | --- | --- | ---: | ---: | --- |
@@ -154,19 +154,35 @@ The earlier cube model used a freely translated carrier. The corrected version d
 
 The cube generator now starts and ends on the floor, alternates raised and floor-level slots and grows clutter upward from the ground. Old preset exports are regenerated with the corrected rules. Legacy custom walls are retained, with anchor heights recomputed from terrain. A custom mission may become infeasible. Compare results only within the same map and model version. Run `node tests/families.js` for the cliff, clearance, budget and return-to-floor checks, and `python tests/grounded_browser.py` for the animation and theme checks.
 
-Run `node build.js` to rebuild the three standalone files. Each page executes one kernel shared with its Blob workers. The viewer shares one WebGL renderer and lighting environment across the map, preview and portraits. The renderer is gzip-packed in each page. The first gallery visit renders one portrait per frame, then the same theme reuses the images. `node build.js --check` verifies the root files and any existing site directory. Include `--site` in the check to require that directory. For static hosting, `node build.js --site` also writes `index.html`, `atlas.html` and `crossing.html` to `output/site/` and copies the papers they link to. Serve those together. The [renderer and font](src/vendor/) are bundled locally under their included licenses. Opening a built page requires no installation. To check the browser interactions, run `python tests/browser.py`, `python tests/atlas_browser.py`, `python tests/crossing_browser.py` and `python tests/scene.py` with Playwright and Chrome installed.
+Run `node build.js` to rebuild the three standalone files. Each page executes one kernel shared with its Blob workers. The viewer shares one WebGL renderer and lighting environment across the map, preview and portraits. The renderer is gzip-packed in each page. The first gallery visit renders one portrait per frame, then the same theme reuses the images. `node build.js --check` verifies the root files and any existing site directory. Include `--site` in the check to require that directory. For static hosting, `node build.js --site` also writes `index.html`, `atlas.html` and `crossing.html` to `output/site/` and copies the papers and guides. Serve those together. The [renderer and font](src/vendor/) are bundled locally under their included licenses. Opening a built page requires no installation. To check the browser interactions, run `python tests/browser.py`, `python tests/atlas_browser.py`, `python tests/crossing_browser.py` and `python tests/scene.py` with Playwright and Chrome installed.
 
 ## Research materials
 
 - [Shapes and obstacles](output/pdf/crossing.pdf) and [the siphon gait](output/pdf/siphon.pdf), with [their sources](#swarms-that-cross-obstacles)
-- [Research paper](output/pdf/paper.pdf) and [editable LaTeX](research/paper.tex)
-- [Worked experiment guide](output/pdf/guide.pdf) and [editable LaTeX](research/guide.tex)
+- [Route and shape in one search](output/pdf/paper.pdf) and [editable LaTeX](research/paper.tex)
+- [Five kinds of robots](output/pdf/robot-families.pdf) and [four designs from five modules](output/pdf/spines.pdf)
+- [Study guides in easy language](#study-guides)
 - [Main and paired statistics](results/summary.csv) and [motion-model results](results/mechanics.csv)
 - [Example missions](examples/) and [source code](src/)
 
+## Study guides
+
+Six short guides explain the whole project in easy language, with pictures, graphs, worked examples, things to try in the simulator and questions with answers. Start with the first one.
+
+| Guide | What it explains |
+| --- | --- |
+| [Start here](output/pdf/guide.pdf) | What the project is about, a tour of the three pages, what to read next and a word list |
+| [1. Modules and the bodies they build](output/pdf/guide-1-modules.pdf) | Shapes that fit together, counting bodies, weak spots and the robots of the Atlas |
+| [2. How modules move](output/pdf/guide-2-motion.pdf) | Driving, rebuilding, lifting and rolling over, around and through obstacles |
+| [3. How the robot finds its way](output/pdf/guide-3-planning.pdf) | Scores, search, battery, sensors, surprises and obstacles with rules |
+| [4. Forces, balance and energy](output/pdf/guide-4-energy.pdf) | Grip, speed, support, torque, lifting work and the siphon gait |
+| [5. How we know](output/pdf/guide-5-evidence.pdf) | Fair tests, reading graphs, all studies at a glance, proofs in plain words and open questions |
+
+Their sources are the files `research/guide*.tex`, and each has a script `research/guide*-figures.py` that draws its pictures.
+
 ## Which robots can use the same planner?
 
-Read the [earlier illustrated comparative paper](output/pdf/robot-families.pdf) or edit its [LaTeX source](research/robot-families.tex). Open **[Robot Atlas.html](Robot%20Atlas.html)** for the five mechanisms in that study. Both applications use the same battery-constrained search in `src/engine.js`.
+Read the [illustrated comparative paper](output/pdf/robot-families.pdf) or edit its [LaTeX source](research/robot-families.tex). Open **[Robot Atlas.html](Robot%20Atlas.html)** for the five mechanisms in that study. Both applications use the same battery-constrained search in `src/engine.js`.
 
 Pick a hinged square assembly, a tracked chassis, a hexagonal robot, a mobile docking pod or the sliding cubes. Choose a layout and budget. **Lock internal shape** forbids folding and redocking but still permits steering and supported strides. The atlas re-solves the mission when inputs change. Its frames show stable poses and reserved cells. Orange in the cube pose thumbnail denotes an elevated cube. To see a route change, select Three hexagonal pods, Narrow slot, seed 0 and compare budgets 18 and 20.
 
@@ -184,9 +200,10 @@ Run the following from the repository root. The two study scripts honor `MORPH_R
 node tests/families.js
 node research/native-matrix.js
 node research/family-study.js
+node build.js
+python research/family-renders.py
 python research/family-figures.py
 python research/build_docs.py robot-families
-node build.js
 ```
 
 The optional `python tests/atlas_browser.py` checks the atlas in headless Chrome with Playwright. The results use illustrative integer prices `J = E + 2T`, unrelated to measured joules or seconds. In `family-study.csv` one row describes one budget on one graph. Blank score means infeasible. Locked and zero-bound comparisons are populated only at budget 40. In the native CSVs score and energy already use display units.
@@ -241,7 +258,7 @@ Try importing [the action-25 motor recovery](examples/anchor-recovery.json), [ra
 
 ## What was measured
 
-The project uses the full proposal supplied in chat. The original empty text file is unchanged. The research question is whether planning the route and module transfers together improves cost or reachability under an energy cap. The implementation uses JavaScript for both the offline simulator and batch runs. Python computes the tables and figures. Both documents are built with pdfLaTeX.
+The project uses the full proposal supplied in chat. The original empty text file is unchanged. The research question is whether planning the route and module transfers together improves cost or reachability under an energy cap. The implementation uses JavaScript for both the offline simulator and batch runs. Python computes the tables and figures. All documents are built with pdfLaTeX.
 
 On the 288 known-map tasks the joint solver and the point-bound solver agreed on all solved costs and feasibility outcomes. The clearance version expanded 68.69% fewer labels in aggregate. It completed 278 tasks versus 152 for the implemented reactive rule. On those 152 shared successes the relative score saving averaged 0.63%. This benchmark favors early staging. The separate clutter study reduces the full-map completion difference to 99 versus 87 of 120.
 
@@ -284,7 +301,7 @@ The CLI audits each run. A stopped run reports the cost spent so far. The standa
 
 ## Rebuild and reproduce
 
-The checked-in raw measurements are sufficient to rebuild the figures without rerunning any searches. Python 3.14, NumPy 2.4.2, Matplotlib 3.10.8 and MiKTeX pdfLaTeX were used here. Install the Python dependencies with `python -m pip install -r requirements.txt` in your preferred environment. The TeX sources share `research/layout.tex` and the vector figures in `research/figures/`. Common TeX packages include TeX Gyre, amsmath, amssymb, booktabs, tabularx, xcolor, enumitem, microtype, fancyhdr, titlesec and hyperref.
+The checked-in raw measurements are sufficient to rebuild the figures without rerunning any searches. Python 3.14, NumPy 2.4.2, Matplotlib 3.10.8 and MiKTeX pdfLaTeX were used here. Install the Python dependencies with `python -m pip install -r requirements.txt` in your preferred environment. The TeX sources share `research/layout.tex` and, except for the two newest papers, `research/study.tex`. Their pictures lie in `research/figures/`. The scripts in `research/` whose names end in `-renders.py`, `-figures.py` or `-plates.py` take them from the built pages with Playwright. Common TeX packages include TeX Gyre, amsmath, amssymb, booktabs, tabularx, xcolor, enumitem, microtype, fancyhdr, titlesec and hyperref.
 
 ```sh
 node build.js

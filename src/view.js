@@ -948,6 +948,26 @@ export function createView(edit, stop) {
       assembly.removeFromParent();
     }
   }
+  /**
+   * Picture of the scene from any side at any size, on a clear background.
+   * @param {{width?: number, height?: number, yaw?: number, tilt?: number, middle?: number[], wide?: number, flat?: boolean}} options
+   */
+  function plate({
+    width = 1600,
+    height = 900,
+    yaw = -0.32,
+    tilt = 0.88,
+    middle,
+    wide = 50,
+    flat = true,
+  } = {}) {
+    const camera = flat ? new T.OrthographicCamera() : new T.PerspectiveCamera(30, 1, 0.05, 900);
+    orbit(camera, middle ? point(middle) : center, yaw, tilt, wide, (wide * height) / width);
+    renderer.shadowMap.needsUpdate = true;
+    const image = capture(renderer, scene, camera, width, height).toDataURL('image/png');
+    changed();
+    return image;
+  }
   function mapPhoto() {
     rig.settle();
     paint.still();
@@ -1409,6 +1429,7 @@ export function createView(edit, stop) {
     refresh,
     recolor,
     portrait,
+    plate,
     mapPhoto,
     glb,
     motionGLB,

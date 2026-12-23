@@ -1,220 +1,145 @@
 \documentclass[11pt]{article}
-\newcommand{\doctype}{EXPERIMENT GUIDE}
-\newcommand{\running}{First mission}
+\newcommand{\doctype}{START HERE}
+\newcommand{\running}{Overview of the guides}
 \input{layout}
-\hypersetup{pdftitle={How a modular robot chooses its shape and route}}
+\input{study}
+\hypersetup{pdftitle={Robots that rebuild themselves: start here}}
 \begin{document}
-\eyebrow{WORKED EXAMPLE \quad / \quad 12 MODULES}
-\bigtitle{How a modular robot chooses\\its shape and route}
-\deck{An interactive companion to the research paper}
+\eyebrow{STUDY GUIDES \quad / \quad START HERE}
+\bigtitle{Robots that rebuild themselves}
+\deck{What this project is about, how to play with it and where to read on}
 
-Open \cmd{Morph Lab.html} in a modern desktop browser. Everything runs locally. Leave \textbf{Study model} selected for the first walkthrough. The first scene has a wall with three openings. An orange block of twelve modules starts on the left. The mission ends when every module fills the green target on the right in the original compact arrangement.
+\begin{plate}
+\shot{.325}{guide/rover.jpg}{Twelve cars squeeze through a gap in two rows.}\hfill\shot{.325}{guide/lift.jpg}{Four pods around a core. Two of them swing over a block.}\hfill\shot{.325}{guide/swarm.jpg}{Forty-eight prisms roll over a wall, one over the other.}
+\end{plate}
 
-\fig{1}{fork}{\textbf{One mission, three plans.} Each drawing shows the body during crossing. The route line follows its upper-left module. The central opening is just one cell tall.}
+\section{The idea in one minute}
+Most robots have one body for their whole life. The robots in this project do not. They consist of many equal parts, called \emph{modules}, and the modules can let go of each other and join again somewhere else. If a gap is narrow, the robot makes itself narrow. If a wall is in the way, the modules climb over each other until all of them are on the far side.
 
-\subsection*{Run the first experiment}
-\begin{enumerate}
-\item Leave \textbf{Three routes}, seed 0, 12 modules, Omni rover and Full map selected. The opening example gives Distance a weight of 5 so the robot uses the middle option.
-\item Press \textbf{Play}. At action 18 the robot has reached the staging area. Press \textbf{Next transfer} below the map to jump forward to a transfer. The gold module travels around the outside of the other eleven.
-\item Scrub to action 22. The robot now has two rows of six. It enters the upper opening, restores its compact shape on the far side, and finishes at action 57.
-\item Set \textbf{Distance} to 1, then 25. Keep Energy at 4, Time at 2 and Risk at 1. Watch the dotted plan change. \textbf{Study defaults} restores the paper's weights, including Distance 1. \textbf{Reset} restores the selected demonstration.
-\end{enumerate}
+That sounds simple, and it raises three hard questions:
+\begin{itemize}
+\item \textbf{What should a module look like?} A cube, a triangle, a hexagon? The shape decides how modules hold on to each other and which obstacles they can cross.
+\item \textbf{How does it move?} One wrong move and the robot falls apart, bumps into a wall or tips over.
+\item \textbf{How does it decide?} Even twelve modules on a small map can stand in 62,154 ways. The program has to find a good plan among all of them.
+\end{itemize}
+This project answers them with simulators, experiments and proofs. Nothing was built from metal. Everything happens in the computer, and the guides say clearly what that means for the results.
 
-\begin{center}\sffamily\small
-\begin{tabular*}{.96\linewidth}{@{\extracolsep{\fill}}rllrrr@{}}
-\toprule
-Distance weight & Opening & Body in gate & Drives & Transfers & EU \\\midrule
-1 & Lower & $4\times3$ &59&0&49.56\\
-5 & Upper & $6\times2$ &49&8&48.70\\
-25 & Center & $12\times1$ &39&16&59.48\\\bottomrule
-\end{tabular*}
-\end{center}
-\boxnote{Read the two clocks separately}{Time (s) estimates the duration of movement and docking. Milliseconds in the mission log measure computation on your device. The speed menu changes playback only. The tiles beneath the map show episode totals, and the status line shows the current frame.}
+\boxnote{How to use these guides}{Read this file first and play with the three pages. Then pick the guide whose question interests you most. Every guide stands on its own, uses easy words and has boxes marked \emph{Try it} and questions with answers. You need no more than school mathematics.}
 
-\page{Anatomy of a transfer}
-\section{How one body becomes another}
-A list gives the occupied lengths of consecutive rows from top to bottom. Every row starts at the robot's left edge. For example, $[4,4,4]$ is a compact body with 12 modules. To become $[6,6]$ it moves four modules out of the last row. The row lengths always sum to twelve. Individual transfers start and end at full side contacts.
+\topic{Three pages to play with}
+The project has three web pages. They run on your own computer and need no internet. Just open the files in a browser.
 
-\fig{1}{steps}{\textbf{Actions 18--22.} Read from left to right. Orange denotes the newly placed module. Each picture is an actual docked state from the first mission.}
+\begin{plate}
+\includegraphics[width=\linewidth]{figures/guide/tour.jpg}\par\vspace{3pt}
+\captext{\textbf{Simulator} (\cmd{Morph Lab.html}). 1~Map. 2~Kind of robot. 3~Play. 4~Time line, with a mark at every move that changes the shape. 5~Score, energy, time and distance of the plan. 6~Setup and details. 7~Draw your own walls. 8~Number of modules, battery, starting shape and sensors.}
+\end{plate}
 
-\subsection*{Look at the first transfer}
-At action 18, the anchor is $(15,7)$, counting from zero in the map's upper left. For this close-up, call that cell $(0,0)$. The module at $(3,2)$ has a neighbor above and another to its left. It can move because those two neighbors remain connected by another route. If removing a module splits the other units, that module is a \emph{cut vertex} and the transfer is forbidden.
+\sub{Simulator}
+Here a robot made of small cars drives across a flat floor and changes its shape on the way. You choose the map, the number of cars and what matters to you: distance, energy, time or risk. The orange line shows the plan. Drag with the mouse to turn the view, and scroll to zoom. The same controls work on all three pages.
 
-\fig{1}{corner}{\textbf{The first moving module.} It rounds the support at $(3,1)$, then slides upward. The path requires the extra cell $(4,2)$ even though neither docked endpoint occupies it.}
+\begin{plate}
+\shot{.492}{guide/atlas.jpg}{\textbf{Atlas} (\cmd{Robot Atlas.html}). Nine robots with different joints on the same maps. This one is called Switchback.}\hfill\shot{.492}{guide/crossing.jpg}{\textbf{Crossing} (\cmd{Crossing.html}). A swarm in 3D. Orange modules are climbing, blue ones are coming down.}
+\end{plate}
 
-Drag the slider in \textbf{Contact graph}. Green nodes form the stationary backbone. The dark support and orange link explain what supports the traveling module. At the outside corner, the squares touch at a point. The model assumes a connector can retain that contact. A device with face magnets alone would need a different movement rule.
+\sub{Atlas}
+Modules can be joined by hinges, rails, turning arms or magnets. The Atlas has nine robots, each with another way to change its shape. All of them face the same kinds of maps, so you can see which body is good for what.
 
-\subsection*{A small falsification test}
-Select \textbf{Reset}, then \textbf{Wall}. Add a wall at global cell $(19,9)$, which is local cell $(4,2)$ at the original staging site. The cursor position appears below the grid. The same endpoint shapes still fit at that site. The original first transfer is now impossible there. The planner can stage earlier, change route or use a different sequence. Use \textbf{Erase} to undo the edit. Editing always restarts the mission from the chosen start.
+\sub{Crossing}
+Here a whole swarm crosses a step, a wall, a window, a gap or stairs. You choose the shape of the modules and how they stand on the floor. The page also shows how much battery work the swarm needs, and how the \emph{siphon gait} saves most of it.
 
-\boxnote{What a link means}{A graph edge at rest represents side contact. The orange motion path is a sequence of reserved cells. The other eleven units remain connected throughout. Docking effort is counted from contacts gained and lost at the ends of a slide or corner maneuver.}
+\topic{Your first ten minutes}
+\tryit{\textbf{Watch a robot rebuild itself.} Open \cmd{Morph Lab.html} and press the round play button. The block of twelve cars drives to the wall. After action 18 it stops in front of the medium gap. Now single cars travel around the outside, four in all, and after action 22 the robot has two rows of six. Behind the wall it turns back into a block. The last action is number 57.}
+\tryit{\textbf{Change its mind.} Open \emph{Setup and details} (number 6) and scroll to \emph{Cost weights}. Set \emph{Distance} to 1. The robot now takes the wide gap and does not rebuild itself at all. Set it to 25, and it lines up all twelve cars for the narrow gap.}
+\tryit{\textbf{Build your own wall.} Click the pencil (number 7) and draw. The robot plans again after every change. Try to block all gaps, and it tells you that there is no way.}
+\tryit{\textbf{See a swarm climb.} Open \cmd{Crossing.html} and press play. Then open the tab \emph{Energy} on the right and switch \emph{Siphon gait} off and on again. Watch how the battery work changes.}
 
-\page{Cost and battery}
-\section{Check the arithmetic yourself}
-A useful score prices travel, energy, time and exposure separately. Choose the weight of each quantity to express how much it matters. The first demonstration uses
-\[
-   J=5D+4E+2T+R .
-\]
-Here $D$ counts whole-body drive steps. The energy estimate $E$ includes travel by every module and work during reshaping. $T$ is the modeled completion time. $R$ adds one per corner and one per drive with a cut vertex in the body. This is a count of potentially fragile situations. It is not a measured chance of failure.
+\topic{Where to read on}
+Five papers describe the research. They are written for people who know the field, with formulas and proofs. The five study guides explain the same things in easy words, sorted by topic.
 
-\subsection*{From a single transfer to the mission}
-The first moving module travels three cell steps. It keeps its corner support when rounding the bend, loses a side contact, then exchanges supports during the slide. This gives one new link and two releases. The rover therefore spends
-\[
- E_1=3(0.12)+1(0.08)+2(0.06)=0.56\ {\rm EU},\quad
- T_1=3(0.35)+3(0.15)=1.50\ {\rm s}.
-\]
-The completed mission contains 49 drives and eight transfers. Those transfers cover 36 cell steps, gain 23 links and release 23. The ten corners account for all ten exposure units in this particular plan. The simulator's totals follow directly.
-\begin{align*}
-E&=12(0.07)(49)+0.12(36)+0.08(23)+0.06(23)=48.70,\\
-T&=49+0.35(36)+0.15(23+23)=68.50,\\
-J&=5(49)+4(48.70)+2(68.50)+10=\mathbf{586.80}.
-\end{align*}
-The short single-file trip needs more work to stretch and restore the body. Its movement time is 107.40 seconds even with ten fewer drives.
+\figc{guide/reading.pdf}{Which guide explains which paper. The last one looks at all of them.}
 
-\subsection*{Turn the budget into a constraint}
-Press \textbf{Study defaults} in the three-route scene. Reducing the distance weight to one makes the wide route attractive. Set Battery to the following values one at a time, pressing Enter after each.
-\begin{center}\small\sffamily
-\begin{tabular*}{.95\linewidth}{@{\extracolsep{\fill}}rll@{}}
-\toprule
-Battery (EU)& Outcome & Explanation\\\midrule
-49.56 & Wide bypass & The cheapest plan just fits.\\
-49.00 & Two rows & The bypass would overdraw the battery.\\
-48.70 & Two rows & The plan spends the entire allowance.\\
-48.69 & Incomplete & Even the energy lower bound is too high.\\
-\bottomrule
-\end{tabular*}
-\end{center}
-\boxnote{Why keep several ways of getting to the same place?}{Suppose two prefixes end at the same anchor and shape. One has score 40 and uses 10 EU. The other scores 43 and uses 7 EU. If the finish needs 5 EU and capacity is 13 EU, only the second prefix can finish. A single best-score record would discard it.}
-
-\page{Understanding the search}
-\section{How the planner looks ahead}
-Imagine a map with one layer per shape. Each cell on the compact layer holds a whole $4\times3$ robot. When the planner drives, it stays on that layer. In this example a transfer changes layers at the same anchor. Twelve units give 77 layers. Cells whose bodies cross walls have no legal placement. Shape changes whose paths hit walls have no legal edge.
-
-\subsection*{Why an ordinary distance estimate wastes work}
-A point robot reaches the goal in 39 steps through the center. At the opening weights, even the cheapest possible drive costs
-\[
- b=5+4(12\times0.07)+2(1)+0=10.36 .
-\]
-A point-based estimate at the compact start is therefore $39\times10.36=404.04$. The starting and desired shapes match, so it sees no need to change shape. The best actual plan costs 586.80. That gap lets the search spend time exploring many tempting dead ends.
-
-\subsection*{A better estimate from the gate heights}
-Every plan has a smallest height. Imagine committing only to that one number. For each choice calculate the shortest walk whose anchors can support that height, then add the cheapest abstract transfer cost to reach the height and come back. Remove other constraints when estimating. That makes the result optimistic.
-\begin{center}\sffamily\small
-\begin{tabular*}{.98\linewidth}{@{\extracolsep{\fill}}rrrrr@{}}
-\toprule
-Minimum height & Drives & Drive bound & Shape bound & Combined\\\midrule
-1 & 39 &404.04 &265.68 &669.72\\
-2 & 49 &507.64 &79.16 &\textbf{586.80}\\
-3 & 59 &611.24 &0.00 &611.24\\\bottomrule
-\end{tabular*}
-\end{center}
-
-The smallest combined value is a lower bound because every feasible route belongs to one of the three rows. The planner repeats this idea for width and for the filled square at the anchor. It keeps the strongest of the bounds. In this example the height estimate happens to equal the true optimum. In a winding maze it can underestimate the effort needed to turn and reshape again.
-
-\subsection*{Verify the effect}
-Return to the opening example with \textbf{Reset} and click \textbf{Compare planners}. Compare Clearance \Astar{}, Point bound and Uniform cost. They search the same motion graph. In the reference run all three returned 586.80. They expanded 90, 12,137 and 56,489 labels respectively. A label is one candidate arrival with its own score and energy use.
-
-\boxnote{Read a stopped run carefully}{A search limit means the allotted work ran out. A fixed-body failure may disappear when transfers are allowed. A failed exact search with no limit proves infeasibility only for that map, shape library, allowed traces, goal and budget.}
-
-
-\page{Experiments to try}
-\section{Let the world surprise the robot}
-\subsection*{A. Reveal a blind alley}
-Choose \textbf{Blind alley}. At range three, modules cast rays within a three-cell square. A ray reveals the first wall. Two walls meeting at a corner block the diagonal. Choose \textbf{Square} for the archived through-wall sensor. The dotted route is the plan made with the knowledge available at that moment. \textbf{Truth} reveals the hidden walls to you alone. When a newly observed wall crosses a future sweep the controller replaces the suffix. Jump between searches in the mission log to see where the decision changes.
-
-\subsection*{B. Repeat a failed mission with better sensing}
-Use \textbf{Import} and choose \cmd{examples/clutter-106.json}. The scenario picker uses the empty-grid base for this custom map. Leave the walls untouched. Change only \textbf{Sensor range}. Observe how the same robot can consume very different amounts of energy before it learns enough about its surroundings.
-\begin{center}\small\sffamily
-\begin{tabular*}{.97\linewidth}{@{\extracolsep{\fill}}lrrl@{}}
-\toprule
-Knowledge & Searches & Energy spent & Outcome \\\midrule
-2 cells &23&118.78 EU&No affordable plan remains\\
-5 cells &18&180.82 EU&Destination reached\\
-Full map &1&83.00 EU&Destination reached\\
-\bottomrule
-\end{tabular*}
-\end{center}
-The failed run spent less than the five-cell success because it stopped early. Reporting only energy totals would obscure that distinction. The unused 81.22 EU cannot pay for a feasible suffix from the state where the two-cell run stopped.
-
-\subsection*{C. Lose a motor}
-Choose \textbf{Motor failure}. Under \textbf{Faults and constraints}, Motor loss is set to action 4. The last module in row order turns pink and can no longer transfer. It remains attached and incurs a towing charge. Change the value to zero to disable the fault. Next choose \textbf{Needle passage} and set Motor loss to 4. A lower-row passenger prevents the robot from becoming a single row. An intact contact network does not imply that the robot can still reach the goal.
-
-\subsection*{D. Close a gate during transit}
-Choose \textbf{Closing gate}. The two smaller openings close after seven actions unless occupied. Inspect the new route and the search log. Changing the sensor range delays discovery when the robot is far away. The \textbf{Event clock} accepts completed actions, drive cells or seconds. Events take effect at the first docked boundary reaching the threshold. A long drive can stop early for a timed event.
-
-\boxnote{Create your own trial}{Select Empty grid, draw walls and use Start and Goal to place the two upper-left anchors. Leave room for the entire body. Click Export to save the grid, settings and computed episode as JSON. Import recomputes the plan. Reset discards edits and restores the preset.}
-
-\page{Extending and testing the project}
-\section{From a demo to a research experiment}
-A useful follow-up experiment changes one factor while keeping the map and other inputs fixed. Compare the cargo crawler with the magnetic train. The crawler has expensive travel and inexpensive transfers. The train reverses that balance. Both share the same geometry. Their coefficients are hypotheses that can be replaced with measurements.
-
-To change the mechanics, reset Three routes and select \textbf{Faults and constraints}, then \textbf{Motion model}. Short reach limits a transfer to four cell steps. The 12-module rover now takes the wide detour. The low-profile frame instead limits the number of rows at rest. Try it on the right-angle maze.
-
-\subsection*{Where to make a change}
-\begin{center}\small\sffamily
-\begin{tabularx}{\linewidth}{@{}p{.29\linewidth}X@{}}
-\toprule
-Question & Starting point in \cmd{src/engine.js}\\\midrule
-How does a new motor affect cost? & Add an entry to \cmd{profiles}. Drive energy is per module. Costs and times are integer hundredths. The profile menu is populated automatically.\\
-Which bodies are legal? & \cmd{catalog} enumerates partitions. \cmd{perimeter} compiles routes around a shared core. Filter the catalogue to study a restricted platform.\\
-Where are sensors used? & \cmd{observe} updates the known grid. \cmd{simulate} checks future sweeps and manages gate and motor events.\\
-Can a different bound help? & \cmd{abstract} builds shape tables and \cmd{relaxation} computes the grid estimates. Compare with \cmd{point} and \cmd{zero} before claiming a speedup.\\
-How can I test new maps? & Export a hand-built map, or adapt \cmd{scenario}. The seeded clutter generator in \cmd{research/stress.js} demonstrates an external generator.\\\bottomrule
+\begin{tab}{The guides and the question that each of them answers.}
+\begin{tabularx}{\linewidth}{@{}lY@{}}\toprule
+File & Question\\\midrule
+\file{guide-1-modules} & Which shapes can modules have, how do they hold together, and which bodies can they build?\\
+\file{guide-2-motion} & How do modules drive, swing, slide and roll, and how does a swarm get over, around and through obstacles?\\
+\file{guide-3-planning} & How does the program find the best way, and what does it do when the battery is small or the map is wrong?\\
+\file{guide-4-energy} & Which forces act, when does a robot tip over, and how can sinking modules lift the rising ones?\\
+\file{guide-5-evidence} & How were the results tested, how do you read the graphs, and what is proven?\\\bottomrule
 \end{tabularx}
-\end{center}
+\end{tab}
 
-\subsection*{Run a controlled comparison}
-From the project directory, run the commands below with Node.js installed. The HTML itself needs no installation. The second command writes a compact result to the terminal. Use the JSON captured by Export in place of the example file to run your own test.
-\begin{quote}\small\ttfamily
-node tests/check.js\\
-node run.js examples/battery-49.json --compare\\
-node build.js
-\end{quote}
-The final command rebuilds the standalone simulator after source changes. The README covers the complete benchmarks, chart generation, the saved CSV columns and LaTeX build.
-
-\boxnote{When the anchor moves}{Try Needle passage with motor loss at action 25. Compare Fixed anchor with the automatic setting. The failed passenger can ride while healthy modules move around it. The solver tracks its slot as the anchor changes and switches to a displacement bound that also credits transfers.}
-
-\subsection*{Before using hardware}
-Measure drive, turn and docking work separately, including failed attempts. Check whether the proposed connector sustains the point-contact corner. Test localization error, stopping distance and command latency before relying on a one-cell sensor margin. These are open engineering tasks outside this simulation.
-\page{Dynamics and coupled planning}
-\section{Try the upgraded planner and floor model}
-\subsection*{See why two bottlenecks matter}
-Import \cmd{examples/coupled-elbow.json} and click \textbf{Compare planners}. A horizontal opening calls for a low body. The next vertical opening calls for a narrow one. Coupled \Astar{} prices the need to visit both kinds of shapes and considers both visit orders. On the reference map, the new planner expanded 279 labels and the earlier Clearance \Astar{} expanded 5,784. Both returned the same score, 572.92. The extra preprocessing can take longer than it saves on an easy map.
-
-\subsection*{Give the motors limits}
-Choose \textbf{Three routes} and reset the demonstration. Leave the distance weight at 5. Change \textbf{Motion costs} from Study model to Floor dynamics. The battery field now means joules. The simulator keeps its numeric value and does not convert study units into physical energy. The reference rover now chooses the wide detour with no transfers. Stopping and starting a single module repeatedly also consumes idle power in the other eleven.
-
-Open \textbf{Floor and motor settings}. The reference module weighs 0.30 kg. The grid pitch is 0.10 m. On a level floor, twelve motors can provide at most 7.80 N under the default grip. Rolling resistance costs about 0.88 N. The configured acceleration cap of 1.75 m/s$^2$ is reachable, so the robot accelerates, briefly cruises at 0.40 m/s and brakes. One step takes about 0.479 s before rounding.
-
-\begin{center}\small\sffamily
-\begin{tabularx}{\linewidth}{@{}p{.32\linewidth}X@{}}
-\toprule
-Change one setting & Expected observation \\\midrule
-Reduce Motor to 0.25 N & A lower acceleration limit produces a triangular speed curve. More time is spent powering the electronics.\\
-Set Grip to 0.01 & Traction cannot overcome rolling resistance. The robot stays at the start. Restore profile values to reset the controls.\\
-Import \cmd{floor-dynamics.json} & The single-file crossing needs 16 transfers. Inspect the motor, electronics and connector energy after the mission.\\
-Import \cmd{grip-loss.json} & The robot has enough grip to start. After four drives one motor fails and the others cannot tow it on this floor.\\
-\bottomrule
+\begin{tab}{The five papers and what each of them found.}
+\begin{tabularx}{\linewidth}{@{}lYY@{}}\toprule
+Paper & Question & Answer in short\\\midrule
+\file{paper} & Does it help to plan the route and the shape together? & Yes, to arrive at all: 278 of 288 missions, against 152 for a robot that rebuilds itself only when it is stuck.\\
+\file{robot-families} & How do five kinds of joints compare? & None is best everywhere. Each needs its own room for a change of shape.\\
+\file{spines} & What can five modules do with better joints? & Four new designs solve 140 to 148 of 164 maps, a rigid bar solves 134.\\
+\file{crossing} & Which module shape should a swarm have? & Cubes on an edge are the fastest. Hexagonal prisms on an edge have the surest footing.\\
+\file{siphon} & Can falling modules lift others? & Yes. A swarm that takes turns needs about a quarter of the battery work.\\\bottomrule
 \end{tabularx}
-\end{center}
+\end{tab}
 
-\boxnote{Continuous driving}{A straight run accelerates and brakes once. With local sensing the robot stops at the last verified footprint, observes again and replans. On Empty grid with 12 rover modules, range five takes eight searches and 18.68 J. Full map takes one search and 14.71 J.}
+\sub{Three ways through the material}
+\textbf{If you have half an hour:} this file, then the first sections of \guide{3} and the section on the siphon gait in \guide{4}.\\
+\textbf{If you want to understand it all:} guides 1 to 5 in this order. Each one builds a little on those before.\\
+\textbf{If you want to check or extend the work:} \guide{5} first, then the paper that you are interested in. Every paper names the files with its data.
 
-\page{Controls and experiments}
-\section{Inspect a mission in 3D}
-Drag to orbit, Shift-drag to pan and scroll to zoom. Select a module to inspect its identity, then press R to follow it. Press 0 to fit the scene, X for transparent walls and F for an expanded workspace. In the preview, drag the robot to look underneath. Use \textbf{3D views} for a still image or a motion GLB. The exported animation contains the modules alone.
+\topic{Words}
+\begin{plate}\begingroup\small
+\begin{tabularx}{\linewidth}{@{}>{\sffamily\bfseries}p{27mm}Y@{}}
+Module & One of the equal parts that a robot is made of.\\
+Body, shape & How the modules are arranged at the moment.\\
+Contact & A side where two modules touch and hold on to each other.\\
+Drive & The whole robot moves by one cell and keeps its shape.\\
+Transfer & A single module travels to a new place on the body.\\
+Reserved space & All cells that a move needs free, also those that it only passes through.\\
+State & A place on the map together with a shape. The program plans from state to state.\\
+Plan & The list of all moves from start to goal.\\
+\end{tabularx}\endgroup\end{plate}\vspace{-11pt}
+\begin{plate}\begingroup\small
+\begin{tabularx}{\linewidth}{@{}>{\sffamily\bfseries}p{27mm}Y@{}}
+Score & One number for a plan. It adds up distance, energy, time and risk. Lower is better.\\
+Weight & How much one of these things counts in the score.\\
+Lower bound & A promise that the rest of the way costs at least this much. It helps to skip bad ideas.\\
+\Astar{} & A search that always looks next where price so far plus lower bound is smallest.\\
+Seed & A number that makes a random map repeatable. The same seed always gives the same map.\\
+EU & Energy unit. Made up for the simulator, not a joule.\\
+\end{tabularx}\endgroup\end{plate}\vspace{-11pt}
+\begin{plate}\begingroup\small
+\begin{tabularx}{\linewidth}{@{}>{\sffamily\bfseries}p{27mm}Y@{}}
+Center of mass & The point where the weight of a body seems to act.\\
+Support area & The area between all feet on the floor. A robot stands if its center of mass is above it.\\
+Margin & How far the center of mass is from the edge of the support area.\\
+Torque & Force times lever arm. It tells how hard a joint has to hold.\\
+Stance & How a module lies on the floor: on a face, on an edge or upright.\\
+\end{tabularx}\endgroup\end{plate}\vspace{-11pt}
+\begin{plate}\begingroup\small
+\begin{tabularx}{\linewidth}{@{}>{\sffamily\bfseries}p{27mm}Y@{}}
+Beat & The common clock of a swarm. Rolling modules start and stop on it.\\
+Lane & One file of modules. A wide swarm has several lanes side by side.\\
+Dip & How far a corner sinks below the floor when a module steps up. With a dip, a stance cannot change level.\\
+Siphon gait & Lanes take turns, so that sinking modules lift the rising ones.\\
+Replay & A second program runs a finished plan again and looks for mistakes.\\
+\end{tabularx}\endgroup\end{plate}
 
-\subsection*{Try a different body}
-The ordinary library contains row partitions of 4 to 24 modules. Choose 4 to 8 modules for \textbf{Connected shapes}. Each orientation is distinct. The leftmost cell of the top row defines the anchor. Other rows can extend to its left. At eight modules there are 2,725 orientations, so the planner builds their transfers on demand. A search limit leaves the outcome undecided.
+\topic{Signs in the formulas}
+\begin{tab}{The papers use these signs. The guides mostly write the words.}
+\begin{tabularx}{\linewidth}{@{}lYlY@{}}\toprule
+Sign & Meaning & Sign & Meaning\\\midrule
+$n$ & number of modules & $J$ & score of a plan\\
+$p$ & place of the robot on the map & $D,E,T,R$ & distance, energy, time, risk\\
+$s$ & shape of the robot & $w_D,w_E,w_T,w_R$ & their weights\\
+$g$ & price paid so far & $B$ & battery, the most energy allowed\\
+$h$ & lower bound for the rest & $\eta$ & share of falling work that arrives\\
+$f=g+h$ & what \Astar{} sorts by & $\mu$ & grip between wheel and floor\\\bottomrule
+\end{tabularx}
+\end{tab}
 
-\textbf{All simple paths} tests alternative ways around a connected backbone. For the published experiments use a fixed anchor, the first shortest trace, the action clock and square sensing. The automatic setting allows anchor shifts for connected shapes and after a motor failure.
-
-\subsection*{Investigate a load}
-Grade applies the selected uphill percentage to every stroke. Rotary mass ratio increases the resistance to acceleration without adding weight. Latch and release energies are independent. Contact time affects both elapsed seconds and idle energy. Try raising the grade until acceleration becomes small. Gravity helps braking, so the two ramps can have different slopes.
-
-\subsection*{Compare designs in Robot Atlas}
-Enable the support check to screen stationary poses and motions. The load check also tests pressure, grip, individual arms and the combined hub moment. Sprint uses twice the selected acceleration. The optional yaw setting requires room to turn before driving across the current heading. In Sliding cubes, try the raised crossing with the skid screen enabled.
-
-\boxnote{Scope}{The displayed forces use assumed coefficients. The contact harness permits controlled tracking tests, but real actuator limits, compliance and contact behavior require measurements.}
+\begin{questions}
+\item What is the difference between a drive and a transfer?
+\item Why does a state need the shape and not only the place?
+\item A plan has a score of 300, another one 310. Which one does the program take?
+\end{questions}
+\answers{(1) In a drive the whole robot moves and keeps its shape. In a transfer one module moves and the shape changes. (2)~The same place can be free for a narrow body and blocked for a wide one. (3)~The one with 300. Lower is better.}
 \end{document}
-

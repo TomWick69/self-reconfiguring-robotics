@@ -7,7 +7,8 @@ temp=root/'tmp'/'pdfs'
 target=root/'output'/'pdf'
 temp.mkdir(parents=True,exist_ok=True)
 target.mkdir(parents=True,exist_ok=True)
-papers=['paper','guide','robot-families','spines','crossing','siphon']
+papers=['paper','robot-families','spines','crossing','siphon',
+        'guide','guide-1-modules','guide-2-motion','guide-3-planning','guide-4-energy','guide-5-evidence']
 for file in sys.argv[1:] or papers:
     assert file in papers
     for _ in range(2):

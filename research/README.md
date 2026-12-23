@@ -1,5 +1,23 @@
 # Follow-up experiments
 
+## Papers and guides
+
+`python research/build_docs.py` sets all papers and study guides with pdfLaTeX. Add names such as `paper guide-2-motion` to set only those. Their pictures come from these scripts, which read the tables in [results](../results/) or take pictures of the built pages with Playwright.
+
+| Document | Scripts |
+| --- | --- |
+| [paper](../output/pdf/paper.pdf) | `analyze.py` with `looks.js`, `paper-renders.py` |
+| [robot-families](../output/pdf/robot-families.pdf) | `family-renders.py`, then `family-figures.py` |
+| [spines](../output/pdf/spines.pdf) | `spine-analysis.py`, `spine-plates.py` |
+| [crossing](../output/pdf/crossing.pdf) | `crossing-figures.py`, `crossing-renders.py` |
+| [siphon](../output/pdf/siphon.pdf) | `siphon-figures.py`, `siphon-renders.py` |
+| [guide](../output/pdf/guide.pdf) | `guide-figures.py` |
+| [guide-1-modules](../output/pdf/guide-1-modules.pdf) to [guide-5-evidence](../output/pdf/guide-5-evidence.pdf) | `guide-1-figures.py` to `guide-5-figures.py`, the third with `guide-3-looks.js` |
+
+`figstyle.py` holds the common look of the charts and `plates.py` takes the 3D pictures.
+
+## Follow-up scripts
+
 Run commands from the project root. The browser pages expose event clocks, alternative perimeter routes, anchor shifting, larger libraries, spine yaw and the skid screen. The scripts below are separate numerical experiments. They produce no hardware commands.
 
 ## Swarms that cross obstacles

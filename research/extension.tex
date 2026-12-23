@@ -1,65 +1,82 @@
-\page{Algorithm update}
+\clearpage
 \appendix
-\section{Coupled clearance and connected regions}
-The original search in Sections 3--7 is retained as \textbf{Clearance A*}. The updated simulator offers \textbf{Coupled A*}. Both use the same transitions and nondominated battery labels. Consider a route passing first through a horizontal slit and then a vertical one. The two independent tests in Section 3 can each price an excursion from the compact body and back, missing the cost of getting from one thin body to the other.
+\section{The coupled bound}\label{coupled}
+The simulator offers two versions of the joint planner. \textbf{Joint A* · clearance} is the one from the main text. \textbf{Joint A* · coupled} is newer and the default today. Both use the same moves, the same costs and the same labels for the battery. They differ only in how well they guess.
 
-\subsection*{Price both visits on the same walk}
-Let $i$ and $j$ be the minimum height and width among the docked shapes of a suffix. The two minima may occur at different anchors. Search all positive pairs bounded above by the corresponding dimensions of both current and goal shapes. Define $H_i$ and $W_j$ as the sets of shapes with height exactly $i$ and width exactly $j$. For either price $m$, use
+\subsection*{What the clearance bound overlooks}
+Imagine a route that leads first through a low slit and then through a narrow shaft. The body has to become flat for the first and slim for the second. The clearance bound tests height and width one at a time. Each test prices one trip from the block to a thin body and back. Neither sees that the robot must also get from one thin body to the other.
+
+\subsection*{One walk that visits both}
+Let $i$ be the smallest height and $j$ the smallest width among the docked shapes on the rest of the way. The two may occur at different places. Search all pairs that neither the present shape nor the goal shape rules out. Let $H_i$ and $W_j$ be the sets of shapes with height exactly $i$ and width exactly $j$. For either price $m$ use
 \[
  A_m(s,U,V)=\min_{u\in U,\,v\in V}
  [\delta_m(s,u)+\delta_m(u,v)+\delta_m(v,g)].
 \]
-For $d_{ij}$ run a reverse flood from the goal retaining anchors with at least $i$ free cells down and $j$ across. Also exclude anchors unable to contain $n$ modules. To test capacity, take successive rightward free runs from that anchor down the first column. The sum of their running minima is the largest area of a partition at that anchor, since rows cannot grow. Stop when the sum reaches $n$ or the minimum reaches zero.
+The distances $d_{ij}$ come from a flood that starts at the goal and keeps only anchors with at least $i$ free cells down and $j$ across. It also leaves out anchors where $n$ modules cannot fit at all. To test this, go down the first column and take the free length of each row to the right. Rows of a body cannot grow downward, so the running minimum of these lengths limits each row, and the sum of the minima is the largest body that fits. The scan stops when the sum reaches $n$ or the minimum reaches zero.
 
-Use the larger of the square-footprint bound in Section 3 and
+The bound is the larger of the square test from Section \ref{bound} and
 \[
  \min_{i,j}\Big[b_m d_{ij}(p)+
    \min\{A_m(s,H_i,W_j),\,A_m(s,W_j,H_i)\}\Big].
 \]
-Every real suffix supplies one pair and one visit order. Its anchor walk survives the capacity and dimension tests. Its shape walk visits both sets in that order. The two charges cover disjoint actions. Minimizing gives an admissible estimate, even when the same shape realizes both minima. Reverse searches seeded by the one-visit tables compute both orders. Shape tables are cached by library, costs, fault state and model.
+Every real rest of a plan supplies one pair and one order of the two visits. Its anchors pass the tests for size and room, and its shapes visit both sets in that order. The two prices cover different actions. So the minimum never charges too much, even if one shape has both smallest values. Backward searches that start from the tables for a single visit give both orders. The program keeps the shape tables for each library, cost setting, fault and model.
 
-\subsection*{Pay for a stronger check only when needed}
-After $\max(1200,\lceil WHS/110\rceil)$ expansions, group each shape's valid anchors into connected components under drives. Here $S$ is the shape count. Assign zero price to motion inside each component. Connect components of adjacent shapes when their anchors overlap and charge the transfer price. Ignoring the actual sweep here only adds possibilities. Every real drive stays inside one component and every real transfer maps to an arc. The relaxed distance therefore lower-bounds transfer cost. Add the shortest capacity-filtered anchor distance times $b_m$ and take the maximum with the previous bound. Reprice queued labels and repeat the battery test. The final search still checks every swept cell. The threshold is an engineering choice, with up to $WHS$ placement identifiers stored for the component check.
+\subsection*{A stronger check, only when it is needed}
+Some searches stay hard. After $\max(1200,\lceil WHS/110\rceil)$ expansions, with $S$ the number of shapes, the planner takes a second look at the map. For each shape it joins all anchors that can reach each other by drives into one region. Moving inside a region is free. Regions of neighboring shapes are linked where their anchors overlap, at the price of the transfer. Ignoring the cells that this transfer would really sweep only adds possibilities. Every real drive stays inside one region, and every real transfer has its link, so the distance in this small graph is a lower bound on the cost of transfers. The planner adds the shortest anchor distance times $b_m$ and keeps the larger of this value and the previous bound. Waiting labels get their new keys and are tested against the battery again. The search itself still checks every swept cell. The threshold is a practical choice, and the check stores up to $WHS$ placements.
 
-\page{Dynamics and validation}
-\section{Ground motion and paired tests}
-For a stroke of length $d$, $q$ moving and $k$ powered modules give mass $M=qm$ and effective mass $M_e=M(1+\rho)$ with rotary mass ratio $\rho$. Let $\theta=\arctan(\mathrm{grade}/100)$ be the adverse slope allowance for every heading and $g=9.81$ m/s$^2$. With motor limit $F$, grip $\mu$, rolling coefficient $c$ and acceleration cap $a_c$, use
+\subsection*{What it saves}
+\begin{tab}{\textbf{Table 5.} Both bounds agreed on every answer and every best score. The 288 cases are the known maps of the main study. The other 54 cover six kinds of map, sizes 6, 8 and 12 and seeds 0--2, each seed with one of the three profiles. The battery holds 200 EU or 200 joules.}
+\begin{tabular*}{.96\linewidth}{@{\extracolsep{\fill}}lrrrr@{}}
+\toprule
+Model & Pairs & Both solved & Expansions, clearance & Expansions, coupled\\\midrule
+Study costs &288&278&1,276,175&310,609\\
+Floor dynamics &54&53&56,657&25,435\\\bottomrule
+\end{tabular*}
+\end{tab}
+
+\begin{plate}
+\begin{minipage}[c]{.56\linewidth}\includegraphics[width=\linewidth]{figures/paper/coupled.pdf}\end{minipage}\hfill
+\begin{minipage}[c]{.4\linewidth}\raggedright\captext{\textbf{Figure 14.} Every point is one mission. Points on the line need the same work with both bounds, points below it need less with the coupled one. Easy missions gain nothing. The large savings come from the hard ones at the right.}\end{minipage}
+\end{plate}
+
+On the 288 study cases the coupled bound cut the expansions by 75.66\%. On the same machine, with the order alternating, the summed planning time fell from 12.09 to 3.56 seconds. The median times were 1.51 and 1.48 ms, and the coupled search was faster on only 132 maps. Its gains lie in the hard problems, mostly with 16 modules. Times include building the tables when they are not in the cache. This compares the speed of two solvers. The robot itself saves no energy.
+
+\topic{Driving on a real floor}
+\label{floor}
+\subsection*{From model units to joules}
+The main text counts energy in made-up units. The simulator can also compute the drive from masses and forces. Think of one straight drive: the robot speeds up, rolls at its top speed and brakes. Two things limit how fast it speeds up, the force of its motors and the grip of its wheels.
+
+\figc{paper/speed.pdf}{\textbf{Figure 15.} Twelve rover modules drive eight cells of 10 cm. With a stop at every cell (violet) they speed up and brake eight times. In one stroke (green) they save more than half of the energy. The energy includes the idle draw of all modules.}
+
+Let a stroke of length $d$ move $q$ modules, $k$ of them with working motors. The mass is $M=qm$, and with the rotary mass ratio $\rho$ of the wheels the effective mass is $M_e=M(1+\rho)$. The angle $\theta=\arctan(\mathrm{grade}/100)$ charges a slope against every heading, and $g=9.81$ m/s$^2$. With the motor limit $F$, grip $\mu$, rolling coefficient $c$ and the cap $a_c$ on the acceleration, use
 \begin{align*}
  A&=k\min(F,\mu m g\cos\theta), & F_r&=Mg(c\cos\theta+\sin\theta),\\
  a&=\min(a_c,(A-F_r)/M_e), & b&=\min(a_c,(A+F_r)/M_e).
 \end{align*}
-Disable motion for $a\le10^{-8}$ m/s$^2$. For speed cap $v_c$, peak speed is $v=\min(v_c,\sqrt{2d/(1/a+1/b)})$. Duration is $d/v+v(1/a+1/b)/2$. With braking distance $s=v^2/(2b)$ and kinetic energy $K=M_ev^2/2$, positive work is
+Here $A$ is the force that is available, $F_r$ the resistance, $a$ the acceleration and $b$ the braking. The robot cannot move if $a\le10^{-8}$ m/s$^2$. With the speed cap $v_c$ the peak speed is $v=\min(v_c,\sqrt{2d/(1/a+1/b)})$, and the stroke lasts $d/v+v(1/a+1/b)/2$. With the braking distance $s=v^2/(2b)$ and the motion energy $K=M_ev^2/2$, the motors do the positive work
 \[
  W_+=K+F_r(d-s)+\max(0,F_rs-K).
 \]
-Divide by efficiency, then add all modules' idle draw and independent \cmd{attachJ} and \cmd{detachJ} charges. Each changed contact adds a configurable time, initially 0.15, 0.20 or 0.10 s for rover, cargo or magnetic train. Durations and energies round upward per action to hundredths. These are assumed values. The paired table below records the earlier level, cell-stop configuration.
+Divide by the efficiency, then add the idle draw of all modules and the charges \cmd{attachJ} and \cmd{detachJ} for contacts. Each changed contact also takes time, at first 0.15, 0.20 or 0.10 s for rover, cargo crawler and magnetic train. Times and energies are rounded up to hundredths for every action. All these values are assumptions. The runs in Table 5 use level ground and a stop at every cell.
 
-\subsection*{Paired comparison with the original planner}
-\begin{center}\small\sffamily
-\begin{tabular*}{.96\linewidth}{@{\extracolsep{\fill}}lrrrr@{}}
-\toprule
-Model & Pairs & Both solved & Clearance expansions & Coupled expansions\\\midrule
-Study costs &288&278&1,276,175&310,609\\
-Floor dynamics &54&53&56,657&25,435\\\bottomrule
-\end{tabular*}
-\end{center}
-\captext{\textbf{Table 5.} Both planners agreed on every feasibility decision and every solved score. The 288 cases reuse the original known-map study. The 54 additional cases cross six families, sizes 6, 8 and 12 and seeds 0--2 paired with the three profiles. The budget is 200 EU or 200 joules respectively.}
+\captext{\sloppy\textbf{Sources of the model.} See MathWorks on \href{https://www.mathworks.com/help/robotics/ug/design-a-trajectory-with-velocity-limits-using-a-trapezoidal-velocity-profile.html}{trapezoidal velocity profiles} and \href{https://www.mathworks.com/help/sdl/ref/rollingresistance.html}{rolling resistance}. The archived pairs are in \cmd{results/optimization.csv}. Run \cmd{node research/compare.js} for the present prices and \cmd{node tests/advanced.js} for the checks of motion and uniform costs.}
 
-In the 288 study pairs, coupled search cut total expansions by 75.66\%. On the same machine in alternating order, summed planning time fell from 12.09 to 3.56 seconds. Median times were 1.51 and 1.48 ms. Coupled search was faster on only 132 maps. Its gains concentrated in hard problems, particularly at 16 modules. Timings include table construction on cache misses. This is a solver speed comparison, not a reduction in mission energy.
+\topic{The rules of today's simulator}\label{today}
+The study above was run with simple rules, so that every run can be repeated exactly. The simulator has learned more since. The old rules remain available in its settings.
 
-\captext{\textbf{Model sources and reproduction.} See MathWorks on \href{https://www.mathworks.com/help/robotics/ug/design-a-trajectory-with-velocity-limits-using-a-trapezoidal-velocity-profile.html}{trapezoidal velocity profiles} and \href{https://www.mathworks.com/help/sdl/ref/rollingresistance.html}{rolling resistance}. The coefficients here are assumptions. The archived paired CSV is \cmd{results/optimization.csv}. Run \cmd{node research/compare.js} for current prices and \cmd{node tests/advanced.js} for motion and uniform-cost checks.}
+\subsection*{Long strokes}
+A straight drive of $D$ cells may be a single stroke of the length $D$ times pitch. The graph keeps all shorter strokes too and checks every footprint on the way. The lower bound for a drive uses the smallest price per cell over all stroke lengths, rounded down to whole hundredths. Transfers still stop at every step. A robot with a short sensor range prices the longest part of the stroke that it has checked and then plans again. The additional stops can use up a battery that looked large enough on the hopeful map.
 
-\page{Current motion library}
-\section{Visibility, changing anchors and replication}
-\subsection*{Cruise and observations}
-A straight drive of $D$ cells may use a single stroke of length $D$ times pitch. The graph retains all shorter prefixes and checks every intermediate footprint. A drive lower bound uses the smallest integer-rounded-down price per cell across stroke lengths. Transfers still stop at each primitive step. With limited range the executor reprices the longest verified prefix and replans. Extra stops can exhaust a battery that appeared sufficient on the optimistic map.
+\subsection*{Sensors with shadows}
+Each module casts rays from its center to the centers of the cells in its range. The first blocking cell is seen, and nothing behind it. Where a ray passes exactly through a corner, it is blocked if both cells beside the corner are walls. The square sensor of the study ignored all this. A clock for faults and gates can count drive cells or seconds instead of actions. A drive then splits at the first cell that qualifies. A transfer cannot be split, so it finishes before the event takes effect.
 
-Each module casts center-to-center rays inside its range square. The first blocking cell is observed. A vertex crossing is blocked when both adjacent orthogonal cells are walls. The archived square sensor ignores occlusion. An optional event clock uses drive cells or elapsed seconds. A drive splits at the first qualifying cell, and an indivisible transfer completes before an event takes effect.
+\subsection*{All ways around the body}
+The study compiled one shortest way for each transfer. The simulator now checks all simple ways around a connected resting core. Ways that visit a position twice can be left out, for cutting out the loop keeps both ends and never raises a nonnegative cost.
 
-\subsection*{One moving module, several routes}
-For a connected stationary core, all simple paths in its finite perimeter graph can be checked. Removing a repeated-vertex cycle preserves endpoints and cannot increase any nonnegative cost. The archived rule tests just one shortest path. Fixed polyominoes of four to eight modules include each orientation separately. Translate two congruent cores into coincidence to recover the new anchor. After a fault the state includes the passive module's slot. Re-anchoring subtracts the anchor displacement from that slot.
+\subsection*{Any connected shape, and a moving anchor}
+For four to eight modules the simulator also offers all connected shapes, each orientation on its own. If the module that defines the anchor moves, the program lays the two equal cores on top of each other and reads off the new anchor. After a fault the state also holds the slot of the broken module, and a change of anchor shifts this slot by the same amount.
 
-For price $m$, let $b_m$ be a drive lower bound per cell. Reduce it to the minimum of itself and $m(e)/\|\Delta p_e\|_1$ over transfers with nonzero anchor displacement. By the triangle inequality, the reduced rate times Manhattan distance is admissible. Take its maximum with the abstract shape price because the same transfer may advance both. The sum of module coordinates gives a second bound. A transfer step changes that sum by one unit, a drive cell by $n$. Multiply the remaining sum displacement by the lesser of the step price lower bound and $b_m/n$. Lazy libraries can use this test without enumerating every edge.
+Moving the anchor by a transfer needs a more careful bound. For the price $m$ let $b_m$ be a lower bound on a drive per cell. Lower it to the minimum of itself and $m(e)/\|\Delta p_e\|_1$ over all transfers that shift the anchor. By the triangle inequality this rate times the Manhattan distance is admissible. Take the larger of it and the price of the shape change, because one transfer may serve both. The sum of all module coordinates gives a second bound. A step of a transfer changes this sum by one, a drive by $n$. Multiply the difference that remains by the smaller of $b_m/n$ and the lowest price of a step. Large libraries can use this test without listing all their transfers.
 
-\subsection*{Removing the profile and map confound}
-The 288 original cases cycle profiles by seed. The follow-up in \cmd{research/factorial.js} runs every profile on every original field and size with the original fixed-anchor, first-trace study tariffs. At a budget of 200, rover and cargo each solved 279 of 288 and magnetic train solved 277. See \cmd{results/profiles.csv} for the paired records. Profile contrasts still depend on this field distribution.
+\subsection*{Every robot on every map}
+In the main study the profile changes with the seed, so each profile met its own maps. The follow-up in \cmd{research/factorial.js} runs every profile on every map and size, with the fixed anchor, the first way and the prices of the study. With a battery of 200 EU, rover and cargo crawler each completed 279 of 288 missions and the magnetic train 277. The paired records are in \cmd{results/profiles.csv}. How the profiles compare still depends on these maps.

@@ -1,0 +1,194 @@
+\documentclass[11pt]{article}
+\newcommand{\doctype}{STUDY GUIDE 1}
+\newcommand{\running}{Modules and bodies}
+\input{layout}
+\input{study}
+\hypersetup{pdftitle={Modules and the bodies they build}}
+% A picture on the left and its explanation beside it.
+\newcommand{\beside}[3]{\begin{plate}\begin{minipage}[t]{#1\linewidth}\vspace{0pt}\includegraphics[width=\linewidth]{figures/guide-1/#2.jpg}\end{minipage}\hfill\begin{minipage}[t]{\dimexpr.97\linewidth-#1\linewidth}\vspace{0pt}\setlength{\parskip}{5.3pt}#3\end{minipage}\end{plate}}
+\newcommand{\solid}[2]{\begin{minipage}[b]{.17\linewidth}\centering\includegraphics[height=23mm]{figures/guide-1/#1.jpg}\par\vspace{3pt}\captext{#2}\end{minipage}}
+\begin{document}
+\eyebrow{STUDY GUIDE 1 OF 5 \quad / \quad MODULES}
+\bigtitle{Modules and the bodies they build}
+\deck{Why robots are built from equal parts, and which shapes work}
+
+\begin{plate}\includegraphics[width=\linewidth]{figures/guide-1/swarm.jpg}\par\vspace{3pt}
+\captext{Thirty-two equal modules cross a wall as one body. Orange ones are on their way up, blue ones on their way down. The white ones hold still and carry the others.}\end{plate}
+
+\section{One part, many robots}
+Most machines are built for one job. A car is good on roads and helpless on stairs. A modular robot is built from many small and equal machines, its \emph{modules}. Each has its own motors, its own computer and its own battery, and each can hold on to its neighbors. Joined together they act as one robot. The special thing is that they can let go, move and join again somewhere else. The robot then has a new body, made of the same parts. This is called \emph{self-reconfiguration}.
+
+Equal parts have three advantages:
+\begin{itemize}
+\item \textbf{One robot for many tasks.} A wide block stands firmly. A thin line fits through a narrow gap. The same twelve modules can be both, one after the other.
+\item \textbf{Easy to repair.} If one module breaks, any other one can take its place.
+\item \textbf{Easy to build.} A factory makes one part many times.
+\end{itemize}
+The price is that every module has to carry motors, latches and a battery of its own, and that somebody has to work out who moves when. This project is about the second problem. This guide starts with the question that comes before all others: what should one module look like?
+
+\topic{Tiles that leave no holes}
+Modules that lie on a floor are like tiles. If they are to join in many ways, they should fit together without holes. Look at a point where corners meet. The angles around a point always add up to 360\textdegree. So the corners of the tiles that meet there have to add up to exactly 360\textdegree{} as well.
+
+\figc{guide-1/floor.pdf}{Equal tiles with equal sides around one point. Only the first three close the circle. Three pentagons leave a gap, and a fourth one does not fit.}
+
+A triangle with equal sides has corners of 60\textdegree, and six of them make 360\textdegree. Four squares with 90\textdegree{} fit, and so do three hexagons with 120\textdegree. The corner of a pentagon has 108\textdegree. Three of them make 324\textdegree, so 36\textdegree{} stay open. With seven or more sides every corner is larger than 120\textdegree. Then not even three tiles fit around a point. So among all tiles with equal sides and equal angles, only the triangle, the square and the hexagon fill a floor.
+
+\figc{guide-1/neighbors.pdf}{Two modules can only join well where a full side touches a full side. A triangle has three such neighbors, a square four and a hexagon six.}
+
+More sides mean more neighbors, and more neighbors mean a firmer hold. But more sides also mean more latches to build. The square is a good compromise and easy to count with. The simulator page uses it, and \guide{3} explains how such a robot finds its way.
+
+\begin{questions}
+\item A regular octagon has corners of 135\textdegree. Why do octagons alone not fill a floor?
+\item Which tile touches some of its neighbors only at a corner: the square or the hexagon?
+\end{questions}
+\answers{(1) Two octagons make 270\textdegree{} and leave 90\textdegree{} open, three make 405\textdegree{} and are too much. A square fits exactly into the open 90\textdegree, which is a pattern often seen on bathroom floors. (2) The square. It has four more neighbors across its corners. A hexagon shares a full side with every tile it touches.}
+
+\topic{Solids that fill space}
+A robot that climbs needs modules that also fit on top of each other. They have to fill space without holes. The Crossing page compares five solids that can do this. All have the same volume, so all have room for the same motors and battery. As a ruler we use the edge of the cube.
+
+\begin{plate}\solid{solid-triangle}{Triangular prism}\hfill\solid{solid-cube}{Cube}\hfill\solid{solid-hexagon}{Hexagonal prism}\hfill\solid{solid-dodecahedron}{Rhombic\\dodecahedron}\hfill\solid{solid-octahedron}{Truncated\\octahedron}\end{plate}
+
+\begin{tab}{Five solids of the same volume. Lengths are in cube edges. ``All neighbors'' also counts those that touch only along an edge or at a corner. A cube has 26: six at its faces, twelve at its edges and eight at its corners.}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrrr@{}}\toprule
+ & Triangular & Cube & Hexagonal & Rhombic & Truncated\\
+ & prism & & prism & dodecahedron & octahedron\\\midrule
+Neighbors at a full face & 5 & 6 & 8 & 12 & 14\\
+All neighbors & 38 & 26 & 20 & 18 & 14\\
+Edge length & 1.32 & 1.00 & 0.73 & 0.69 & 0.45\\
+Surface & 6.76 & 6.00 & 5.92 & 5.35 & 5.32\\\bottomrule
+\end{tabular*}
+\end{tab}
+
+Read the table from left to right. The solids get rounder, so they need less surface for the same volume. They also gain faces, and with them places to hold on. At the same time the neighbors that touch only in passing disappear. The truncated octahedron at the end touches every neighbor with a full face.
+
+So is the roundest solid the best module? No. These modules move by rolling over an edge onto the next neighbor. After the roll, the module has to fit into the pattern again. For the truncated octahedron that never works: after every possible turn it sits askew. It holds best and cannot move at all. The other four can roll.
+
+\sub{The same solid can stand in different ways}
+A cube can lie on a face, as we are used to. It can also balance on an edge, held by its neighbors. We call this the \emph{stance} of a module. The swarm keeps its stance during the whole trip, because all modules lie in one common pattern.
+
+\begin{plate}\solid{solid-cube}{Cube on a face}\hfill\solid{stance-cube-edge}{Cube on an edge}\hfill\solid{solid-hexagon}{Prism on a side}\hfill\solid{stance-hexagon-edge}{Prism on an edge}\hfill\solid{stance-hexagon-upright}{Prism, upright}\end{plate}
+
+The stance matters as much as the shape. A cube on its face cannot climb a wall by rolling, because one of its corners would dip into the floor. The same cube on an edge climbs well. In total the project compares 23 stances of the five solids. \guide{2} shows them in motion.
+
+\tryit{Open \cmd{Crossing.html}. The first two menus under the title choose the shape and its stance. Take \textbf{Cube} and switch between \textbf{On a face} and \textbf{On an edge}. In the first case the page tells you why no plan exists. In the second case press play.}
+
+\begin{questions}
+\item Why do all solids in the comparison get the same volume and not the same edge length?
+\item The truncated octahedron has the most neighbors. Why is it still no good module for a robot that rolls?
+\end{questions}
+\answers{(1) With equal edges, some modules would be much bigger than others. They would carry bigger motors and climb higher walls just because of their size. (2) After any roll it does not fit into the pattern of its neighbors, so it could never lock on again.}
+
+\topic{How many bodies can you build?}
+Let us count. Take four square modules and lay them in rows. Every row starts at the same left edge, and no row is longer than the one above. There are five ways: 4, then 3+1, 2+2, 2+1+1 and 1+1+1+1. The simulator page knows a robot's body as such a list of rows. For more modules the list grows quickly: 6 modules have 11 bodies, 8 have 22, 12 have 77 and 16 have 231.
+
+\figc{guide-1/bodies.pdf}{All 22 bodies of eight modules made of rows. Orange modules are weak spots: if one of them fails, the body falls into two parts. The three green bodies have no weak spot.}
+
+\sub{Weak spots}
+A line of eight cars has a problem. If one of the six cars in the middle breaks, the robot falls apart. We call such a module a \emph{weak spot}. A block has none, because every module has a second neighbor to hold on to. Of the 22 bodies above, 19 have at least one weak spot. For twelve modules it is 70 of 77. That is why the planner counts every step in such a body as a small risk.
+
+\sub{If every body is allowed}
+Rows that start at one edge are only a small part of what is possible. Suppose that modules may join in any way, as long as the body hangs together along full sides. Turned bodies count separately, because the robot has to work differently to get into them. Then eight modules already have 2,725 bodies, more than a hundred times as many as before.
+
+\figc{guide-1/growth.pdf}{The number of bodies grows faster and faster. Left: bodies made of rows, as used by most of the studies. Right: all connected bodies. Note the different scales.}
+
+This is the main difficulty of self-reconfiguration. With every added module the number of bodies multiplies, and a planner has to find its way through all of them. It helps to allow only useful bodies. The rows are such a choice: they include the block, the thin line and all steps in between.
+
+\tryit{Open \cmd{Morph Lab.html} and click the button with the two sliders at the top right. The small picture shows how many shapes the robot has. Change \textbf{Modules} from 12 to 6, and 77 shapes become 11. Now open \textbf{Faults and constraints} further down and set \textbf{Motion model} to \textbf{Connected shapes}. The number jumps to 216. With eight modules it is 2,725, and the search becomes noticeably slow.}
+
+\begin{questions}
+\item List all bodies of five modules that are made of rows.
+\item Six modules form two rows of three. Is there a weak spot?
+\end{questions}
+\answers{(1) Seven: 5, 4+1, 3+2, 3+1+1, 2+2+1, 2+1+1+1 and 1+1+1+1+1. (2) No. Take out any one of them, and the other five still hang together.}
+
+\topic{Five ways to change shape}
+So far one module after another walked around the body. Real robots do it in many ways. The Atlas page contains five kinds, each with its own rules. All five have the same task: pass through a gap that is too narrow for their normal shape. The pictures show each robot in the middle of its change. Amber marks the space that has to be free.
+
+\beside{.40}{hinge}{\textbf{Four hinged squares.} Two squares form the center, and two wings are joined to it by hinges. A wing swings through 180\textdegree{} around its corner. Block and bar are its two extremes. The hinges never open, so the robot cannot lose a part. But a swinging wing sweeps a wide area. Seven cells have to be free for a single swing.}
+\beside{.40}{track}{\textbf{Folding tracked chassis.} Three vehicles with tracks fold from side by side into a single line. Tracks grip well on rough ground, but they only drive forward and backward. To go sideways the robot has to turn first, and turning needs space as well.}
+\beside{.40}{hex}{\textbf{Three hexagonal pods.} One pod runs around the others on a guide. The robot can be a triangle, a curve or a bar, and it can face six directions. A hexagonal floor offers six directions to drive in, where squares have only four.}
+\beside{.40}{dock}{\textbf{Mobile docking pod.} One car lets go, drives around the other three and docks again in front. Nothing swings, so little space is needed. But for a moment the robot is in two parts. If docking fails, one car stays behind.}
+\beside{.40}{cube}{\textbf{Sliding cubes in 3D.} One cube moves along the other two, and it may also climb on top. This is the only one of the five that can step onto a ledge. Skids reach down and hold it until the rear has cleared the edge.}
+
+\begin{tab}{The five robots on 20 test maps each, with the same energy allowance of 40. The last two columns count the maps on which a route was found, first with a locked shape and then with changes allowed.}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrr@{}}\toprule
+Robot in the Atlas & Modules & Poses & Locked & Free to change\\\midrule
+Four hinged squares & 4 & 4 & 13 & 19\\
+Folding tracked chassis & 3 & 8 & 9 & 19\\
+Three hexagonal pods & 3 & 18 & 15 & 18\\
+Mobile docking pod & 4 & 2 & 13 & 19\\
+Sliding cubes in 3D & 3 & 6 & 13 & 19\\\bottomrule
+\end{tabular*}
+\end{tab}
+
+A \emph{pose} is a shape together with the direction it faces. The tracked robot has two shapes and four directions, which makes eight. The hexagonal one has three shapes and six directions, which makes eighteen. The table does not say which robot is best, for the robots drive on different maps and pay different prices. It shows something else: every one of them reaches more goals when it may change its shape.
+
+\tryit{Open \cmd{Robot Atlas.html}. Choose \textbf{Four hinged squares} in the menu under the title and play the plan. Then click the button with the two sliders and switch on \textbf{Lock internal shape}. Now there is no way through the slot.}
+
+\topic{Five modules, four designs}
+What is the best body for exactly five modules? The project designed four robots around the same idea. Three modules form a stiff \emph{spine}. The other two, the \emph{pods}, move along it on guides. All four can stretch out into a bar of five. They differ in where the pods rest when the robot is short.
+
+\begin{plate}
+\shot{.235}{guide-1/cradle-0.jpg}{\textbf{Cradle.} A fork. Both arms move together.}\hfill\shot{.235}{guide-1/compass-0.jpg}{\textbf{Compass.} A cross, one pod on each side.}\hfill\shot{.235}{guide-1/saddle-0.jpg}{\textbf{Saddle.} Both pods ride on top.}\hfill\shot{.235}{guide-1/switchback-0.jpg}{\textbf{Switchback.} One pod at each end.}\par\vspace{5pt}
+\shot{.235}{guide-1/cradle-1.jpg}{Both arms swung out: the bar.}\hfill\shot{.235}{guide-1/compass-4.jpg}{Both pods slid to the tips, halfway to the bar.}\hfill\shot{.235}{guide-1/saddle-3.jpg}{Both pods lowered: the bar again.}\hfill\shot{.235}{guide-1/switchback-5.jpg}{One pod in line, the other on top.}
+\end{plate}
+
+\begin{itemize}
+\item \textbf{Cradle} has only two poses, and one motor drives both arms. That is simple and quick. But both outer corners have to be free at the same time, and if one arm jams, the other is stuck too.
+\item \textbf{Compass} moves each pod on its own. A pod first slides along the spine to its tip and then swings into line. That makes nine poses, and every full change takes two strokes.
+\item \textbf{Saddle} is the shortest. With both pods on top it covers only three cells of floor. That helps in tight bends, as long as the roof is high enough.
+\item \textbf{Switchback} gives each pod three places: beside the spine, in line with it or on top. It is the most flexible one and needs the most mechanics.
+\end{itemize}
+A stiff bar of five modules serves as the yardstick. It cannot change at all.
+
+\sub{Which one gets through?}
+All five robots faced the same 164 missions with narrow slots, corners, low roofs and scattered blocks. Each had an energy allowance of 40.
+
+\figc{guide-1/designs.pdf}{Solved missions. The dark part is what each robot can do with a locked shape. The light part comes only from changing shape.}
+
+Switchback solves the most missions, 148 of 164. The plain bar solves 134, and that is the surprise: a thin line passes through most gaps by itself. On the 134 missions that all five solve, the bar is also the cheapest. Its mean score is 82, against 102 for Cradle and 125 for Compass. The designs pay for their extra moves. They are worth it where a bar gets stuck, such as in bends and beside pockets.
+
+This is a typical result of the whole project. The ability to change shape does not make every trip cheaper. It opens ways that are closed to a stiff robot.
+
+\tryit{In \cmd{Robot Atlas.html} open the settings and click \textbf{Four new designs}. Each card loads one mission in which that design shows its strength. Press \textbf{Next shape change} beside the play button to jump to the interesting moments.}
+
+\begin{questions}
+\item Compass solves 48 missions with a locked shape and 141 when it may change. Why is the difference so large?
+\item Which design would you take for a building with tight bends and high ceilings, and which for one with low ceilings?
+\end{questions}
+\answers{(1) As a cross it is three cells wide in both directions and fits through few gaps. Stretched into a bar it is one cell wide. (2) Saddle for tight bends, because it covers only three cells of floor. Under a low roof it would have to lower both pods, so there Cradle, Compass or the plain bar are the better choice.}
+
+\topic{So what should a module look like?}
+There is no single winner. The study of the five solids let whole swarms cross eight different courses, with walls, gaps, windows and stairs. Each shape turned out to be good at something else:
+
+\begin{tab}{Which shape for which job, in short. The full comparison is in the paper on shapes and obstacles.}
+\begin{tabularx}{\linewidth}{@{}>{\hsize=.75\hsize}Y>{\hsize=.95\hsize}Y>{\hsize=1.3\hsize}Y@{}}\toprule
+If the swarm must \ldots & Build & Because\\\midrule
+climb quickly & Cubes on an edge & They are the fastest over walls, ledges and stairs and through windows. On detours they can tip over.\\
+get across everything & Hexagonal prisms on an edge & They cross all eight courses with a firm foot, but they need more time.\\
+climb on little energy & Dodecahedra on a blunt corner & They lift themselves the least while they roll. They need 24 hinges, a cube only 12.\\
+stay on level ground & Cubes on a face & They are fast there and pass under low bars, but they can never change level.\\
+hold still & Truncated octahedra & They have fourteen firm neighbors and cannot roll.\\\bottomrule
+\end{tabularx}
+\end{tab}
+
+Builders therefore start with the job and not with the shape. Shape, stance and way of moving belong together, and a small change can matter a lot. The cube shows it best: tilted onto an edge, the same module that was stuck in front of every wall becomes the fastest climber.
+
+\topic{Words to remember}
+\begin{tabularx}{\linewidth}{@{}lY@{}}
+\textbf{Module} & One of the equal machines that form the robot.\\
+\textbf{Body, shape} & The way in which the modules are joined at the moment.\\
+\textbf{Stance} & The way up in which all modules of a swarm lie: on a face, an edge or a corner.\\
+\textbf{Weak spot} & A module without which the body would fall into two parts.\\
+\textbf{Pose} & A shape together with the direction it faces.\\
+\textbf{Spine, pod} & The stiff middle of a five-module design, and one of the two modules that move along it.\\
+\end{tabularx}
+
+\sub{Where to read more}
+\begin{itemize}
+\item \file{crossing} compares the five solids and all 23 stances at walls, gaps and windows.
+\item \file{robot-families} describes the five kinds of robots, with pictures of real machines that work in a similar way.
+\item \file{spines} contains the four designs with all measurements.
+\item \guide{2} goes on with the next question: how do all these bodies move?
+\end{itemize}
+\end{document}
