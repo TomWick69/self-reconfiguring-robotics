@@ -1,0 +1,192 @@
+\documentclass[11pt]{article}
+\newcommand{\doctype}{STUDY GUIDE 4}
+\newcommand{\running}{Forces, balance and energy}
+\input{layout}
+\input{study}
+\hypersetup{pdftitle={Forces, balance and energy},pdfsubject={Study guide 4 of 5}}
+\begin{document}
+\eyebrow{STUDY GUIDE 4 OF 5 \quad / \quad ENERGY}
+\bigtitle{Forces, balance and energy}
+\deck{What it costs to move, why robots tip over, and how a swarm can lift itself}
+
+\includegraphics[width=\linewidth]{figures/guide-4/hero.jpg}
+\captext{Four lanes of a swarm climb over a wall. Orange modules rise, blue ones sink. At every moment both kinds are about, and that is worth a lot of energy. Section 6 explains why.}
+
+\vspace{4pt}
+\section{What a robot pays for}
+A battery is a small bag of energy, and everything a robot does takes something out of it. Our driving robot has four kinds of expenses: driving, moving single cars around the body, opening and closing the latches between cars, and simply being switched on.
+
+The first model of this project, called the \emph{study model}, uses a price list. The prices are made up, so the unit is, too: the EU, short for energy unit. For the rover, one step of the whole robot costs 0.07 EU per car. For the way of a single car around the body, every cell costs 0.12 EU, every new contact 0.08 EU and every released contact 0.06 EU. Waiting is free in this model.
+
+\sub{A bill by hand}
+\guide{3} follows twelve cars through the medium gap of a wall. The robot drives 49 steps. Eight times, a car moves to a new place. That makes 36 cells of way, 23 new contacts and 23 released ones. The bill:
+\[\underbrace{49\cdot12\cdot0.07}_{41.16}+\underbrace{36\cdot0.12}_{4.32}+\underbrace{23\cdot0.08+23\cdot0.06}_{3.22}=48.70\text{ EU}.\]
+
+\figc{guide-4/bill.pdf}{The bills of the three ways from guide 3. The narrow gap saves the most driving, but its rebuilding costs more than that. The medium gap wins by a hair.}
+
+Prices like these are good for comparing plans. They do not tell how long a real battery lasts. For that we need real forces.
+
+\tryit{Open \cmd{Morph Lab.html}. The bar at the bottom shows \textbf{Energy 48.70 EU}. Now change \textbf{Omni rover} at the top left to \textbf{Magnetic train}. Its wheels are cheap and its latches are dear, so rebuilding no longer pays. The robot takes the wide gap as it is, for 28.32~EU.}
+
+\topic{Forces on the floor}
+\sub{Three numbers decide}
+A force is a push or a pull. It is measured in newtons (N). A bar of chocolate of 100 grams weighs about one newton. One car of the rover has 300 grams, so it weighs 2.94~N.
+
+\begin{plate}
+\begin{minipage}[c]{.5\linewidth}\includegraphics[width=\linewidth]{figures/guide-4/car.pdf}\end{minipage}\hfill
+\begin{minipage}[c]{.47\linewidth}\includegraphics[width=\linewidth]{figures/guide-4/start.jpg}\end{minipage}\par\vspace{3pt}
+\captext{Left: the forces on one car, in the model with real units. Right: the simulator shows them as arrows while the robot starts to move. The red arrow is the force of the wheels, the blue one the speed.}
+\end{plate}
+
+The \emph{motor} can push with 0.65~N. The \emph{floor} has to hold the wheel, or it just spins. How much the floor can hold depends on the weight and on the grip: a grip of 0.5 means half the weight, here 1.47~N. The smaller of the two numbers is what the car can really use. The third number is the \emph{rolling resistance}, 0.07~N, which slows the car down all the time.
+
+What is left over makes the car faster. For twelve cars that is $12\cdot0.65-0.88=6.92$~N, and they weigh 3.6 kilograms together. Force divided by mass gives an acceleration of 1.92 meters per second, every second. Our robot stays at 1.75, a limit we set for a gentle start.
+
+\figc{guide-4/floor.pdf}{Left: on a dry floor the motor sets the limit. On wet tiles and on ice it is the floor, and more motor would not help. Right: work for a step of 10 cm with a stop at the end. On a slope of a little more than 20\% the motors only just hold the robot, and it stands still.}
+
+\sub{Why stopping costs so much}
+Energy is force times distance. It is measured in joules (J). One joule lifts the bar of chocolate by one meter.
+
+To reach 0.4 meters per second, the robot needs energy of motion: half its mass times the speed squared, $\tfrac12\cdot3.6\cdot0.4^2=0.29$~J. When it brakes, this energy turns into heat. Rolling over one cell of 10 cm takes only 0.09~J. So a robot that stops after every cell pays three times as much for its stops as for its way. The motors lose another part, which makes 0.47~J per step from the battery.
+
+\figc{guide-4/run.pdf}{Left: speed of twelve cars over five cells. With a stop after each cell the way takes 2.39 seconds and 2.33~J. In one go it takes 1.48 seconds and 0.96~J. Right: the longer the run, the cheaper each cell. The gray part is what the electronics of the cars draw in the meantime, 0.08 watts each.}
+
+Time costs energy as well. Twelve cars draw almost one watt just by being switched on, and one watt is one joule per second. That is why a slow robot is not always a thrifty one.
+
+\tryit{Under \textbf{Planner}, set \textbf{Motion costs} to \textbf{Floor dynamics · cell stops}. The bar now counts in joules: 54.87~J for the whole way. Then choose \textbf{Floor dynamics · continuous}, and the same robot gets by with 23.11~J. In both cases it takes the wide gap, because now driving is cheap and rebuilding is not. In the \textbf{View} menu, \textbf{Velocity and wheel force} shows the arrows.}
+
+\begin{questions}
+\item A car weighs 2.94~N and stands on ice with a grip of 0.05. How hard can it push?
+\item Why does a stronger motor not help on ice?
+\item Which is cheaper: ten cells with one stop at the end, or five with a stop and then another five?
+\end{questions}
+\answers{(1) $0.05\cdot2.94=0.15$~N. (2) The floor cannot hold more than that, so the wheels spin. (3) Ten in one go. It takes 1.57~J, and twice five cells take $2\cdot0.96=1.91$~J.}
+
+\topic{Why a robot tips over}
+\sub{Two things to know}
+Every body has a \emph{center of mass}. It is the point on which you could balance the body on a fingertip. The second thing is the \emph{support area}. Imagine a rubber band around all feet that stand on the floor. The area inside is the support area. As long as the center of mass is above it, the robot stands. If it moves outside, the robot falls over that side.
+
+The distance from the center of mass to the nearest rim is the \emph{margin}. A big margin is comfortable. At zero, a breath of air is enough, and below zero the robot is already falling.
+
+\begin{plate}
+\shot{.325}{guide-4/stand.jpg}{Standing on five feet. The support area (green) is large, and the center of mass lies well inside.}\hfill
+\shot{.325}{guide-4/fold.jpg}{The two pods, yellow now, swing out and leave the floor. The area shrinks to the three cars in the back, and the center of mass lies in front of it.}\hfill
+\shot{.325}{guide-4/line.jpg}{All five in one line. The center of mass is back above the middle of the feet.}
+\end{plate}
+
+The robot in the pictures is the \emph{Cradle}, one of the four designs from \file{spines}. Its body has three cars, and two pods hang on arms. All modules weigh the same. While the pods swing out, they are one cell in front of the body. The center of mass then lies $\tfrac{0+0+0+1+1}{5}=0.4$ cells in front of the middle row. The feet reach only 0.35 cells far. The margin is $0.35-0.4=-0.05$, and the Cradle tips over its toes.
+
+\figc{guide-4/balance.pdf}{The Cradle from above. Black squares are the corners of the feet, the dot is the center of mass. Dashed modules have left the floor. The number is the margin in cells.}
+
+\sub{Two ways to fix it, and one to spoil it}
+Wider feet help at once. If they reach 0.45 cells, the margin becomes $+0.05$. Heavy pods spoil it again. If a pod weighs twice as much as a body module, the center of mass moves forward to $\tfrac{2+2}{7}=0.57$ cells, and even wide feet are too short.
+
+The best way is to never lift both pods to the same side. The \emph{Saddle} moves its pods in the line of its body, above the rail. Its center of mass never leaves the middle, whatever the pods weigh.
+
+\figc{guide-4/margins.pdf}{The four designs at their worst moment while they rebuild themselves. Only the Cradle ever leaves the safe side. The Saddle keeps the full width of its feet and does not care about heavy pods.}
+
+This check assumes a slow robot. A robot that brakes hard leans forward, just as you do in a bus. The simulator can add that, too.
+
+\tryit{Open \cmd{Robot Atlas.html} and choose \textbf{Cradle} and the course \textbf{Bypass}. In the \textbf{View} menu, switch on \textbf{Support and center of mass}. Open the panel, choose \textbf{Inspect} and click \textbf{Halfway}. The outline turns red. Then switch on \textbf{Require positive support} under \textbf{Design}. The robot now refuses to fold and takes the longer way. Open \textbf{Support and transfer costs} and set the \textbf{Pad half-width} to 0.45, and it folds again.}
+
+\begin{questions}
+\item A robot stands on three feet. One of them slips away. What happens to the support area?
+\item You carry a heavy bag in one hand. Why do you lean to the other side?
+\end{questions}
+\answers{(1) Only a line between the two others is left. No area, no margin: the robot falls. (2) The bag moves the center of mass out to its side. By leaning you bring it back above your feet.}
+
+\topic{Why long arms are hard to hold}
+Hold a bottle of water close to your chest. Easy. Now hold it out with a straight arm. The bottle weighs the same, but your shoulder complains. What counts for a joint is weight \emph{times} distance. This product is called \emph{torque}, and the distance is the \emph{lever}. Twice the lever means twice the torque.
+
+\figc{guide-4/lever.pdf}{Left: a pod at the end of an arm, two cells from the hub. Right: load on the hub for three places of the pod. A cell is 10 cm here, and a module weighs 300 grams.}
+
+A pod beside the end of the rail sits 1.41 cells from the hub. While it swings out, it is 2.24 cells away. The simulator knows two arms. The light one holds a torque of 1.8, so it cannot swing the pod out. The heavy one holds 5 and has plenty to spare. But a stronger arm weighs more, and that weight has to be carried, driven and balanced. Engineers go around this circle again and again.
+
+The same lever limits rolling modules. A cube that hangs on to its neighbor by one edge has its weight half an edge away from the hinge. If it carries two more cubes, the lever grows with every one of them. That is why in all our swarms each moving module travels alone.
+
+\topic{Up and down again}
+\sub{Lifting costs weight times height}
+Lifting a module takes its weight times the height, no matter how fast you do it or which way you take. That gives us a handy unit for swarms: \emph{one unit lifts one module by one cube edge}. A cube edge is the edge of a cube with the same volume as the module.
+
+Swarm modules move by rolling over their neighbors. Rolling looks level, but it is not. The module turns about an edge, and its center goes up over that edge and down again.
+
+\figc{guide-4/roll.pdf}{One roll of a hexagonal prism, seen from the side. The dot in the middle is the edge it turns about. In the first half the module rises (orange), in the second it sinks (blue).}
+
+One roll lifts the prism by 0.36 edges and carries it 1.26 edges forward. That is like walking up a slope of 16 degrees all the time without ever getting higher. Now let 128 prisms in two lanes cross a wall that is about four edges high. Each module travels 86 edges, and all its little climbs add up to 28 edges. The wall itself is only a small part of that.
+
+And then the sad part: every module also sinks by 28 edges. On the way down, gravity pushes and the motor has to brake. An ordinary robot turns this work into heat. The battery pays for every climb and gets nothing back.
+
+\begin{plate}
+\includegraphics[width=.245\linewidth]{figures/guide-4/open-0.jpg}\hfill\includegraphics[width=.245\linewidth]{figures/guide-4/open-25.jpg}\hfill\includegraphics[width=.245\linewidth]{figures/guide-4/open-50.jpg}\hfill\includegraphics[width=.245\linewidth]{figures/guide-4/open-75.jpg}\par\vspace{3pt}
+\captext{One beat of a swarm on the open floor, in quarters. All travelers rest, rise together, turn over at the top and sink together. The battery is busy in the second picture and idle in the fourth.}
+\end{plate}
+
+\topic{The siphon gait}
+\sub{Let the falling ones lift the rising ones}
+An electric motor can run backwards. If something turns it, it makes electricity. Electric trains brake that way. So a sinking module could feed its work into a wire, and a rising module could use it. The wire would run through the whole swarm, from latch to latch.
+
+There is one catch. In a normal swarm all modules roll to the same beat. They all rise in the first half of the beat, when nobody has anything to give. They all sink in the second half, when nobody needs anything. Only 16\% of the falling work finds a taker.
+
+The trick is simple: let every second lane start half a beat later. Now one lane sinks whenever the other one rises. Suddenly 99\% of the falling work finds a taker in the same instant. Nothing has to be stored. We call this the \emph{siphon gait}, after the hose in which falling water pulls other water over the rim of a bucket.
+
+\begin{plate}
+\shot{.492}{guide-4/step.jpg}{In step. Nearly all moving modules rise (orange) at the same time.}\hfill\shot{.492}{guide-4/late.jpg}{The far lane is half a beat late. Beside almost every rising module, another one sinks (blue).}
+\end{plate}
+
+\figc{guide-4/power.pdf}{Power per module over four beats, in hundredths of a unit per quarter turn. The black line is what the batteries have to deliver.}
+
+\sub{How much it saves}
+The wire is not perfect. We assume that 80\% of the falling work arrives. Then the battery pays 24.6 units per module if all lanes march in step, and 6.0 in the siphon gait. That is a quarter. The crossing takes 0.1\% longer.
+
+Could it be even less? No timing can beat 5.7 units, and this can be proven. Whatever goes up has to be paid for, and at least a fifth of the falling work is lost on the way. The proof is in \file{siphon}. The gait comes very close.
+
+\figc{guide-4/length.pdf}{Left: the longer the swarm, the more each module climbs on level ground and the more the gait saves. With 256 modules it pays 4.6 times less. Right: a better wire is worth nearly as much as it promises, but only if the lanes take turns.}
+
+\sub{Finding the beat without a leader}
+Who tells the second lane when to start? A clock would do, but clocks drift apart, and a latch may get stuck for a moment. Then the order is gone. There is a better way. If many modules rise at once, the voltage on the wire drops a little, and every module can feel that. The rule for a lane is: \emph{if others climb along with me, I let them go first.} It then slows down by at most 10\%.
+
+Lanes that all start together sort themselves out in about 40 beats. If the clocks of four lanes run wrong by up to 1\%, a fixed plan needs 12.4 units and lanes that listen need 5.9. No lane knows how many others there are, and none sends a message.
+
+\sub{When is it worth the wire?}
+Lifting gets expensive quickly when modules grow. Twice the size means eight times the weight and twice the height of every climb, so sixteen times the work. The electronics inside need about the same power in every size.
+
+\figc{guide-4/size.pdf}{Work of 128 hexagonal prisms at the wall if a quarter turn takes one second and the modules are a bit heavier than water. At the circles, lifting and electronics cost the same.}
+
+At five centimeters lifting takes 1.8~J per module and electronics of 0.1 watts take 55~J. There the gait is not worth a wire. From about ten centimeters on, lifting begins to matter, and with bigger modules it soon is nearly all that counts.
+
+\tryit{Open \cmd{Crossing.html}. It starts with four lanes in the siphon gait. Open the panel and choose \textbf{Energy}. Drag \textbf{Delay between lanes} to 0. All lanes fall into step, and the gray battery area in the \textbf{Power} chart jumps up and down. Click \textbf{Use the best delay} and it calms down. With \textbf{Self-timed} the lanes find the delay by themselves.}
+
+\begin{questions}
+\item Why does a single lane gain little if all its modules keep to one beat?
+\item A module doubles its size. How much more work does one climb take?
+\item With a perfect wire, would the swarm need no battery at all?
+\end{questions}
+\answers{(1) All of them rise together and sink together, so there is no partner. The planner can help by holding some modules back for a moment. (2) Sixteen times: eight times the weight, twice the height. (3) Not quite. The first climb has to be paid before anything can sink. In our test 2.1 units are left with a perfect wire.}
+
+\topic{The formulas in one place}
+\begin{tab}{All examples come from this guide. The weight of a mass is 9.81~N for every kilogram.}
+\begin{tabularx}{\linewidth}{@{}lYl@{}}\toprule
+What & Rule in words & Example\\\midrule
+Weight & mass times 9.81 & $0.3\cdot9.81=2.94$ N\\
+Hold of the floor & grip times weight & $0.5\cdot2.94=1.47$ N\\
+Acceleration & force that is left over, divided by mass & $6.92/3.6=1.92$ m/s\textsuperscript{2}\\
+Energy of motion & half the mass times speed squared & $\tfrac12\cdot3.6\cdot0.4^2=0.29$ J\\
+Work & force times distance & $0.88\cdot0.1=0.09$ J\\
+Lifting & weight times height & $2.94\cdot0.1=0.29$ J for one car and 10 cm\\
+Torque & weight times lever & $2.94\cdot0.224=0.66$ N\,m\\
+Margin & distance from the center of mass to the rim & $0.35-0.40=-0.05$ cells\\
+Energy over time & power times seconds & $0.96\cdot10=9.6$ J for twelve cars in 10 s\\\bottomrule
+\end{tabularx}
+\end{tab}
+
+\topic{In short}
+\begin{itemize}
+\item Stops cost energy, distance hardly does. Drive in long runs.
+\item The smaller of motor force and grip decides how hard a robot can push.
+\item Keep the center of mass above the feet, also in the middle of a move.
+\item Torque is weight times lever. Long arms need strong joints.
+\item On level ground, rolling swarms climb all the time. Let the sinking modules pay for it.
+\end{itemize}
+
+\textbf{Read on.} \file{siphon} has the siphon gait with its proofs, losses and tests. \file{spines} compares the four designs with arms and shows all balance checks. The appendix of \file{paper} explains the floor model. \guide{5} tells how such numbers are tested and how far you can trust them.
+\end{document}

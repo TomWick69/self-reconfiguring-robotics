@@ -980,7 +980,8 @@ $('guide').onclick = () =>
     controls +
       '<p><b>Mechanism.</b> ' +
       rules[task.m.key] +
-      '</p><p>Lock internal shape to forbid folding or redocking. Compare modes on the same map and energy allowance. Amber marks reserved cells. The continuous motion depicts the discrete model and does not predict real actuator dynamics.</p>',
+      '</p><p>Lock internal shape to forbid folding or redocking. Compare modes on the same map and energy allowance. Amber marks reserved cells. The continuous motion depicts the discrete model and does not predict real actuator dynamics.</p>' +
+      '<p><b>Read on.</b> Easy guides: <a href="output/pdf/guide-1-modules.pdf" target="_blank" rel="noopener">modules and robot designs</a> and <a href="output/pdf/guide-4-energy.pdf" target="_blank" rel="noopener">forces and balance</a>. Papers: <a href="output/pdf/robot-families.pdf" target="_blank" rel="noopener">five kinds of robots</a> and <a href="output/pdf/spines.pdf" target="_blank" rel="noopener">four designs from five modules</a>.</p>',
   );
 $('compare').onclick = () => {
   stop();

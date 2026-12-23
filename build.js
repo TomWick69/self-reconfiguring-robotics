@@ -59,7 +59,7 @@ function bundle(entry, kernel = false) {
         // Resolve the one kernel import against the already executed script.
         stdin: {
           contents: read(entry).replace(
-            /import (\{[^}]+\}) from '\.\/(?:lab-kernel\.mjs|planning\.js|crossing-kernel\.mjs)';/,
+            /import (\{[^}]+\}) from ['"]\.\/(?:lab-kernel\.mjs|planning\.js|crossing-kernel\.mjs)['"];/,
             'const $1 = MorphKernel;',
           ),
           resolveDir: __dirname + '/src',
@@ -141,7 +141,9 @@ for (const page of pages) {
     portable = portable.replaceAll('href="' + encodeURI(file) + '"', 'href="' + site + '"');
   emit(__dirname + '/output/site/' + page.site, portable);
 }
-for (const name of site ? ['spines', 'crossing', 'siphon'] : []) {
+const papers = ['paper', 'robot-families', 'spines', 'crossing', 'siphon', 'guide'];
+const guides = ['1-modules', '2-motion', '3-planning', '4-energy', '5-evidence'];
+for (const name of site ? [...papers, ...guides.map((topic) => 'guide-' + topic)] : []) {
   const paper = __dirname + '/output/pdf/' + name + '.pdf';
   if (fs.existsSync(paper))
     emit(__dirname + '/output/site/' + name + '.pdf', fs.readFileSync(paper));

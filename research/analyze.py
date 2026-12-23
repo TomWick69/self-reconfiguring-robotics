@@ -1,12 +1,12 @@
-"""Recreate numerical summaries and plots from the two logged CSVs."""
+"""Recreate the numerical summaries and the charts of the joint planning paper from the logged runs."""
 from pathlib import Path
 import csv, itertools, json, statistics as st
-import numpy as np
-import matplotlib
-matplotlib.use('Agg')
-import matplotlib.pyplot as plt
-from matplotlib.patches import Rectangle, FancyBboxPatch
 import subprocess
+import numpy as np
+from matplotlib.colors import ListedColormap, LogNorm
+from matplotlib.patches import Rectangle, FancyBboxPatch, FancyArrowPatch
+import figstyle as F
+from figstyle import plt, WIDE, INK, MUTED, GRID, FAINT, UP, AMOUNT, WALL, FLOOR
 root=Path(__file__).resolve().parents[1]
 out=root/'results'
 fig=root/'research'/'figures'
@@ -82,89 +82,247 @@ def report():
         yield ['clutter',k,*[sum(val(select(rows,vision=v),'ok')) for v in [0,2,5]]]
 static=select(allrows,group='static')
 online=select(allrows,group='online')
-with open(out/'summary.csv','w',newline='') as f:csv.writer(f).writerows(report())
+with open(out/'summary.csv','w',newline='') as f:csv.writer(f,lineterminator='\n').writerows(report())
 with open(out/'mechanics.csv','w',newline='') as f:
-    writer=csv.writer(f)
+    writer=csv.writer(f,lineterminator='\n')
     writer.writerow(['model','family','completed','total','frames','primitives'])
     for (model,kind),sub in split(platforms,'library','kind'):
         writer.writerow([model,kind,sum(val(sub,'ok')),len(sub),sum(val(sub,'frames')),sum(val(sub,'checked'))])
 
-ink='#173747';teal='#007961';amber='#bd551c';blue='#2766a6';light='#d6e2e4'
-plt.rcParams.update({'font.size':9,'axes.spines.top':False,'axes.spines.right':False,
-  'axes.labelcolor':ink,'axes.edgecolor':'#acc1c4','xtick.color':ink,'ytick.color':ink,'text.color':ink,
-  'axes.titleweight':'bold','pdf.fonttype':42,'font.family':'DejaVu Sans'})
-def finish(name):
-    plt.savefig(fig/(name+'.pdf'),bbox_inches='tight',pad_inches=.06)
-    plt.close()
-js="""const L=require('./src/engine'),m=L.scenario(),lib=L.catalog(12);
-console.log(JSON.stringify([m,[1,5,25].map(w=>L.simulate(m,{weights:[w,4,2,1]}).frames.map(f=>[f.p,lib.shapes[f.s].rows]))]))"""
-m,plans=json.loads(subprocess.check_output(['node','-e',js],cwd=root))
-def robot(ax,x,y,rows,color,mark=None):
+
+# Charts. Colors stay with a planner or a gap on every page.
+TEAL,GOLD,VIOLET,BERRY='#0b9a78','#b98a00','#5a3fd0','#a8326f'
+PLANNER={'joint':('Joint',TEAL),'point':('Point',VIOLET),'greedy':('Greedy',GOLD),'reactive':('Reactive',BERRY),'fixed':('Fixed',MUTED)}
+GAPS={'wide':('Wide gap',GOLD,59,316.24),'medium':('Two rows',TEAL,49,341.80),'narrow':('Single file',VIOLET,39,491.72)}
+KINDS={'open':'Warehouse','hidden':'Blind alley','fork':'Three gaps','maze':'Offset gates','elbow':'Elbow','tunnel':'Tunnel'}
+data=json.loads(subprocess.check_output(['node','research/looks.js'],cwd=root))
+W,H=data['W'],data['H']
+walls=np.array(data['walls']).reshape(H,W)
+edges=(np.arange(W+1)-.5,np.arange(H+1)-.5)
+def put(name,part='paper'):
+    F.save(plt.gcf(),(F.folder('paper') if part else fig)/name)
+def board(ax,ends=True):
+    F.bare(ax)
+    ax.set(xlim=(-.6,W-.4),ylim=(H-.4,-.6),aspect='equal')
+    ax.add_patch(Rectangle((-.5,-.5),W,H,facecolor=FLOOR,edgecolor=FAINT,lw=.6,zorder=0))
+    ax.pcolormesh(*edges,np.ma.masked_equal(walls,0),cmap=ListedColormap([WALL]),lw=0,rasterized=True,zorder=1)
+    if ends:
+        for q,c in ((data['start'],INK),(data['goal'],UP)):
+            ax.add_patch(Rectangle((q%W-.5,q//W-.5),4,3,fill=False,edgecolor=c,lw=1,zorder=4))
+def body(ax,x,y,rows,color,marked=(),size=.9,edge='none',alpha=1):
     for j,w in enumerate(rows):
         for i in range(w):
-            col=amber if mark==(i,j) else color
-            ax.add_patch(FancyBboxPatch((x+i+.045,y+j+.045),.91,.91,boxstyle='round,pad=0,rounding_size=0.13',lw=0,facecolor=col))
-            ax.add_patch(Rectangle((x+i+.32,y+j+.32),.36,.36,lw=0,facecolor='white',alpha=.65))
-def scene(ax):
-    ax.set(xlim=(0,48),ylim=(27,0),aspect='equal')
-    ax.axis('off');ax.add_patch(Rectangle((0,0),48,27,facecolor='#f1f5f4'))
-    for p,v in enumerate(m['walls']):
-        if v:ax.add_patch(Rectangle((p%48,p//48),1,1,facecolor='#607480',edgecolor='white',lw=.18))
-    ax.add_patch(Rectangle((41,12),4,3,facecolor='none',edgecolor=ink,linestyle='--',lw=1))
-    ax.text(2,10.7,'Start',size=8);ax.text(41,10.7,'Goal',size=8)
-fig1,axes=plt.subplots(1,3,figsize=(9.4,2.3))
-for a,plan,c,title,d in zip(axes,plans,[blue,teal,amber],['Wide detour','Two rows','Single file'],[59,49,39]):
-    scene(a)
-    a.plot([p%48+.5 for p,_ in plan],[p//48+.5 for p,_ in plan],lw=1.7,c=c,zorder=1.1)
-    pos,rows=next((p,rows) for p,rows in plan if p%48==20)
-    robot(a,pos%48,pos//48,rows,c)
-    a.set_title(title+'  /  '+str(d)+' steps',size=10,pad=6)
-fig1.subplots_adjust(wspace=.06)
-finish('fork')
-f,axes=plt.subplots(1,5,figsize=(8.5,1.75))
-for j,(a,(p,rows)) in enumerate(zip(axes,plans[1][18:23])):
-    a.set(xlim=(-.2,6.2),ylim=(3.5,-.4),aspect='equal');a.axis('off')
-    mark=None if j==0 else next((w-1,y) for y,w in enumerate(rows) if w>plans[1][17+j][1][y])
-    robot(a,0,0,rows,teal,mark);a.set_title('['+', '.join(map(str,rows))+']',size=10)
-finish('steps')
-f,axes=plt.subplots(1,2,figsize=(8.5,2.8),gridspec_kw={'wspace':.34})
-for ax,metric,title in zip(axes,['expanded','planMs'],['Search expansions','Planner time (ms)']):
-    for method,c,title2 in [('point',blue,'Point'),('joint',teal,'Clearance')]:
-        qs=np.array([np.percentile(val(sub,metric),[25,50,75]) for _,sub in split(select(static,policy=method),'n')])
-        x=np.array([6,8,12,16]);ax.plot(x,qs[:,1],'-o',ms=4,c=c,label=title2)
-        ax.fill_between(x,np.maximum(.01,qs[:,0]),qs[:,2],alpha=.11,color=c,lw=0)
-    ax.set(yscale='log',xticks=x,xlabel='Modules');ax.set_title(title,loc='left',size=10)
-    ax.grid(axis='y',color=light,lw=.6);ax.legend(frameon=False,fontsize=8,loc='upper left')
-finish('scaling')
-f,(a,b)=plt.subplots(1,2,figsize=(8.5,2.6),gridspec_kw={'wspace':.35})
-for j,(method,color,label) in enumerate([('joint',teal,'Joint'),('greedy',blue,'Greedy'),('reactive',amber,'Reactive'),('fixed',ink,'Fixed')]):
-    x=np.arange(3)+.185*(j-1.5)
-    a.bar(x,[100*np.mean(val(select(stress,policy=method,vision=v),'ok')) for v in [0,2,5]],width=.17,color=color,label=label)
-a.set(ylim=(0,101),xticks=[0,1,2],xticklabels=['Full','Radius 2','Radius 5'],ylabel='Completed (%)')
-a.legend(frameon=False,ncol=2,fontsize=8,loc='lower center',bbox_to_anchor=(.5,-.42))
-a.set_title('Random clutter',loc='left',size=10)
-for i,(q,col,label) in enumerate([(1,blue,'Wide'),(5,teal,'Two rows'),(25,amber,'Single file')]):
-    r=select(allrows,group='sweep',wd=q)[0]
-    b.plot([0,30],[r['J']-q*r['D'],r['J']+(30-q)*r['D']],color=col,lw=1,ls='--')
-    lo,hi=[(0,2.556),(2.556,14.992),(14.992,30)][i]
-    b.plot([lo,hi],[r['J']+(x-q)*r['D'] for x in (lo,hi)],lw=3,c=col,label=label)
-b.set(xlabel='Distance weight',ylabel='Mission cost',xlim=(0,30))
-b.set_title('Three-route example',loc='left',size=10);b.legend(frameon=False,fontsize=8,loc='upper left')
-finish('clutter')
+            ax.add_patch(FancyBboxPatch((x+i-size/2+.1,y+j-size/2+.1),size-.2,size-.2,boxstyle='round,pad=.1,rounding_size=.22',
+                lw=.7 if edge!='none' else 0,edgecolor=edge,facecolor=UP if (i,j) in marked else color,alpha=alpha,zorder=3))
+def bounds(ax,rows,metric,x,color,horizontal=False,**more):
+    """Median and quartiles of a group."""
+    lo,mid,hi=np.percentile(val(rows,metric),[25,50,75])
+    ax.plot(*(([lo,hi],[x,x]) if horizontal else ([x,x],[lo,hi])),color=color,lw=1.6,alpha=.45,zorder=2)
+    ax.plot(*((mid,x) if horizontal else (x,mid)),'o',color=color,ms=5.5,mec='white',mew=1,zorder=3,**more)
+    return mid
 
+# The three plans from above. Dots mark the places where the robot rebuilds itself.
+_,axes=plt.subplots(1,3,figsize=(WIDE,1.62))
+plt.subplots_adjust(left=.002,right=.998,top=.86,bottom=.13,wspace=.045)
+for ax,(key,(name,color,drives,_)) in zip(axes,GAPS.items()):
+    board(ax)
+    plan=data['routes'][key]
+    ax.plot([p%W for p,_ in plan],[p//W for p,_ in plan],color=color,lw=1.5,zorder=2)
+    changes=[(p,sum(1 for a,b in zip(plan,plan[1:]) if a[0]==b[0]==p)) for p in dict.fromkeys(p for p,_ in plan)]
+    for p,k in changes:
+        if k:
+            ax.plot(p%W,p//W,'o',ms=6.5,color='white',mec=color,mew=1.4,zorder=5)
+            left,close=p%W<21,key=='medium'
+            ax.text(p%W+(1.2 if left else -1.2)*close,p//W-2,f'{k} transfers',ha=('right' if left else 'left') if close else 'center',
+                fontsize=7,color=INK,zorder=6)
+    at,rows=next((p,r) for p,r in plan if p%W<=21 and p%W+r[0]>23)
+    body(ax,at%W,at//W,rows,color)
+    ax.set_title(name,fontsize=8,pad=4)
+    ax.text(0,-.04,f'{drives} drives',transform=ax.transAxes,va='top',fontsize=7.5,color=MUTED)
+put('fork',None)
 
-# The first three-step transfer, in local cell coordinates.
-f,axes=plt.subplots(1,4,figsize=(8.5,1.95))
-for i,(ax,(x,y),label) in enumerate(zip(axes,[(3,2),(4,2),(4,1),(4,0)],
-                                     ['Release','Outer corner','Side contact','Slide and dock'])):
-    ax.set(xlim=(-.3,5.3),ylim=(3.25,-.25),aspect='equal')
-    ax.axis('off');ax.set_title(label,size=10,pad=3)
-    for j in range(3):
-        for k in range(5):
-            ax.add_patch(Rectangle((k,j),1,1,lw=.55,ec='#ccdad9',fc='#f3f8f6'))
-    robot(ax,0,0,[4,4,3],teal)
-    ax.plot([3.5,4.5,4.5],[2.5,2.5,.5],color=amber,lw=1,ls='--',zorder=1.2)
-    if i==1:ax.plot([3.5,4.5],[1.5,2.5],color=ink,lw=2)
-    robot(ax,x,y,[1],amber);ax.text(2.5,3.75,f'({x}, {y})',ha='center',size=9)
-finish('corner')
+# From a block to two rows of six.
+_,axes=plt.subplots(1,5,figsize=(WIDE,.98))
+plt.subplots_adjust(left=0,right=1,top=.8,bottom=.02,wspace=.08)
+plan=[rows for p,rows in data['routes']['medium']][18:23]
+for j,(ax,rows) in enumerate(zip(axes,plan)):
+    F.bare(ax)
+    ax.set(xlim=(-.6,5.7),ylim=(2.6,-.6),aspect='equal')
+    before=plan[j-1] if j else rows
+    new=[(w-1,y) for y,w in enumerate(rows) if y>=len(before) or w>before[y]] if j else []
+    gone=[(w-1,y) for y,w in enumerate(before) if y>=len(rows) or w>rows[y]] if j else []
+    body(ax,0,0,rows,TEAL,new)
+    for x,y in gone:
+        ax.add_patch(FancyBboxPatch((x-.35,y-.35),.7,.7,boxstyle='round,pad=.1,rounding_size=.22',fill=False,edgecolor=UP,lw=.9,ls=(0,(2,1.6))))
+    ax.set_title(' + '.join(map(str,rows)),fontsize=8,pad=3)
+put('steps',None)
 
+# The two ways to move along the outside of the resting body.
+_,axes=plt.subplots(1,2,figsize=(WIDE,1.45))
+plt.subplots_adjust(left=0,right=1,top=.86,bottom=0,wspace=.12)
+for ax,title,path,core in ((axes[0],'Slide',[(1,0),(2,0)],[4,4]),(axes[1],'Corner',[(2,0),(3,0),(3,1)],[3,3])):
+    F.bare(ax)
+    ax.set(xlim=(-1.1,7.2),ylim=(2.7,-.75),aspect='equal')
+    body(ax,0,1,core,'#dfe5e8')
+    x,y=path[0]
+    body(ax,x,y,[1],UP)
+    for (a,b) in path[1:]:
+        body(ax,a,b,[1],'none',edge=UP)
+    for (a,b),(c,d) in zip(path,path[1:]):
+        ax.add_patch(FancyArrowPatch((a,b),(c,d),arrowstyle='-|>',mutation_scale=8,color=INK,lw=1.1,shrinkA=5,shrinkB=4,zorder=6))
+    ax.text(x,y+1,'$u+d$',ha='center',va='center',fontsize=7.5,zorder=7)
+    ax.text(x-.62,y-.02,'$u$',ha='right',va='center',fontsize=8)
+    if title=='Slide':
+        ax.text(2,1,'$u+d+t$',ha='center',va='center',fontsize=7,zorder=7)
+        ax.text(2.62,0,'$u+t$',va='center',fontsize=8)
+    else:
+        ax.text(3.62,0,'$u+t$ must be free',va='center',fontsize=8)
+        ax.text(3.62,1,'$u+d+t$',va='center',fontsize=8)
+    ax.set_title(title,fontsize=8,pad=2)
+put('corner',None)
+
+# All bodies of twelve modules.
+fig1,ax=plt.subplots(figsize=(WIDE,2.3))
+plt.subplots_adjust(left=0,right=1,top=.99,bottom=.01)
+F.bare(ax)
+used={'4+4+4':GOLD,'6+6':TEAL,'12':VIOLET}
+x=y=0;tall=0;right=121
+for item in sorted(data['shapes'],key=lambda s:(len(s['rows']),-s['rows'][0])):
+    rows=item['rows']
+    if x+rows[0]>right:
+        x=0;y+=tall+1.5;tall=0
+    c=used.get('+'.join(map(str,rows)),'#c3ccd1')
+    for j,w in enumerate(rows):
+        for i in range(w):ax.add_patch(Rectangle((x+i,y+j),.88,.88,lw=0,facecolor=c))
+    x+=rows[0]+1.7;tall=max(tall,len(rows))
+ax.set(xlim=(-.3,right),ylim=(y+tall+.3,-.4),aspect='equal')
+put('bodies')
+
+# What a wide footprint sees of the map.
+_,axes=plt.subplots(1,3,figsize=(WIDE,1.7))
+plt.subplots_adjust(left=.002,right=.998,top=.86,bottom=.16,wspace=.045)
+for ax,d,t in zip(axes,data['fields'],(1,2,3)):
+    board(ax)
+    d=np.array(d,float).reshape(H,W)
+    ax.pcolormesh(*edges,np.ma.masked_less(d,0),cmap=AMOUNT.reversed(),vmin=0,vmax=62,lw=0,rasterized=True,zorder=.5)
+    # Walk back from the start along falling distances.
+    p=data['start'];path=[p]
+    flat=d.ravel()
+    while p!=data['goal']:
+        p=next(q for q in (p+1,p-W,p+W,p-1) if 0<=q<W*H and flat[q]==flat[p]-1);path.append(p)
+    ax.plot([q%W for q in path],[q//W for q in path],color=UP,lw=1.4,zorder=3)
+    ax.set_title(['A single cell','A square of 2 × 2 cells','A square of 3 × 3 cells'][t-1],fontsize=8,pad=4)
+    ax.text(0,-.045,f'{int(flat[data["start"]])} steps from start to goal',transform=ax.transAxes,va='top',fontsize=7.5,color=MUTED)
+put('footprints')
+
+# Where three searches look.
+_,axes=plt.subplots(1,3,figsize=(WIDE,1.7))
+plt.subplots_adjust(left=.002,right=.998,top=.86,bottom=.16,wspace=.045)
+for ax,(key,name) in zip(axes,(('zero','No bound'),('point','Point bound'),('joint','Clearance bound'))):
+    board(ax)
+    found=data['looks'][key]
+    c=np.array(found['count'],float).reshape(H,W)
+    ax.pcolormesh(*edges,np.ma.masked_equal(c,0),cmap=AMOUNT,norm=LogNorm(1,77),lw=0,rasterized=True,zorder=.5)
+    ax.set_title(name,fontsize=8,pad=4)
+    ax.text(0,-.045,f"{found['expanded']:,} expansions",transform=ax.transAxes,va='top',fontsize=7.5,color=MUTED)
+put('search')
+
+# Score of the best plan that a battery allows.
+_,ax=plt.subplots(figsize=(WIDE,1.45))
+plt.subplots_adjust(left=.075,right=.985,top=.86,bottom=.27)
+battery=[(b,j) for b,j in data['battery'] if j]
+for score in sorted({j for _,j in battery}):
+    span=[b for b,j in battery if j==score]
+    color=GOLD if score<380 else TEAL
+    end=max(span) if score<380 else 49.56
+    ax.plot([min(span),end],[score,score],color=color,lw=2.4,solid_capstyle='butt')
+    ax.plot(min(span),score,'o',ms=5.5,color=color,mec='white',mew=1)
+    ax.text(min(span)+.03,score+2.4,('Wide gap' if score<380 else 'Two rows')+f', score {score:.2f}',fontsize=7.5)
+ax.axvspan(48.5,48.7,color='#f1f3f5',lw=0,zorder=0)
+ax.text(48.6,380,'no plan',ha='center',va='center',fontsize=7.5,color=MUTED)
+ax.set(xlim=(48.5,50),ylim=(370,398),yticks=[375,385,395],xticks=[48.5,48.7,49,49.56,50],xticklabels=['48.5','48.70','49','49.56','50'],xlabel='Battery (EU)')
+ax.set_title('Score of the best plan')
+put('battery')
+
+# Missions completed by planner and kind of map.
+fig1,(a,b)=plt.subplots(1,2,figsize=(WIDE,2.3),gridspec_kw={'width_ratios':[1.08,1],'wspace':.42})
+plt.subplots_adjust(left=.115,right=.985,top=.83,bottom=.17)
+methods=['joint','greedy','reactive','fixed']
+done=np.array([[sum(val(select(static,kind=k,policy=m),'ok')) for m in methods] for k in KINDS])
+a.pcolormesh(np.arange(5)-.5,np.arange(7)-.5,done,cmap=AMOUNT,vmin=0,vmax=62,edgecolor='white',lw=1.6)
+for i,row in enumerate(done):
+    for j,v in enumerate(row):a.text(j,i,v,ha='center',va='center',fontsize=7.5,color='white' if v>30 else INK)
+a.set(ylim=(5.5,-.5),xticks=range(4),xticklabels=[PLANNER[m][0] for m in methods],yticks=range(6),yticklabels=KINDS.values())
+a.grid(False);a.xaxis.tick_top();a.spines['bottom'].set_visible(False);a.tick_params(axis='x',pad=1)
+a.set_title('Missions completed out of 48',pad=17,x=-.27)
+for i,k in enumerate(KINDS):
+    for m,dy in (('point',-.17),('joint',.17)):bounds(b,select(static,kind=k,policy=m),'expanded',i+dy,PLANNER[m][1],True)
+b.set(xscale='log',ylim=(5.5,-.5),yticks=range(6),yticklabels=[],xlabel='Expansions, median and quartiles',xlim=(30,1e5))
+b.grid(axis='x');b.grid(axis='y',visible=False)
+b.set_title('Work of the two exact searches',pad=17)
+F.keys(b,[('Point bound',VIOLET,'dot'),('Clearance bound',TEAL,'dot')],loc='lower left',bbox_to_anchor=(-.04,.985),ncol=2,borderpad=0)
+put('families')
+
+# Growth with the number of modules.
+fig1,axes=plt.subplots(1,2,figsize=(WIDE,2.05),gridspec_kw={'wspace':.5})
+plt.subplots_adjust(left=.075,right=.9,top=.86,bottom=.2)
+for ax,metric,title in zip(axes,['expanded','planMs'],['Expansions','Planning time in ms']):
+    ax.set(yscale='log',xticks=[0,1,2,3],xticklabels=[6,8,12,16],xlabel='Modules',xlim=(-.35,3.3))
+    marks=[]
+    for m,dx in (('point',-.07),('joint',.07)):
+        mids=[bounds(ax,select(static,policy=m,n=n),metric,i+dx,PLANNER[m][1]) for i,n in enumerate((6,8,12,16))]
+        ax.plot([i+dx for i in range(4)],mids,color=PLANNER[m][1],lw=1.5,zorder=2)
+        marks.append(({'point':'Point','joint':'Clearance'}[m],mids[-1]))
+    for name,y in marks:ax.text(3.38,y,name,va='center',fontsize=7.5,clip_on=False)
+    ax.set_title(title)
+put('scaling',None)
+
+# Random clutter, and the price of distance.
+fig1,(a,b)=plt.subplots(1,2,figsize=(WIDE,2.1),gridspec_kw={'wspace':.62})
+plt.subplots_adjust(left=.06,right=.875,top=.86,bottom=.2)
+marks=[]
+for m in ('joint','greedy','reactive','fixed'):
+    y=[sum(val(select(stress,policy=m,vision=v),'ok')) for v in (0,5,2)]
+    F.dots(a,list(zip(range(3),y)),PLANNER[m][1],zorder=4 if m=='joint' else 3)
+    marks.append((PLANNER[m][0],2,y[-1]))
+a.set(ylim=(0,125),xlim=(-.15,2.1),xticks=[0,1,2],xticklabels=['Full map','Radius 5','Radius 2'],yticks=[0,40,80,120])
+F.ends(a,marks,9.5)
+a.set_title('Clutter missions completed out of 120')
+x=np.linspace(0,30,1201)
+low=np.min([c+d*x for _,_,d,c in GAPS.values()],0)
+for q in (2.556,14.992):b.plot([q,q],[0,425],color=FAINT,lw=.7,ls=(0,(3,2)),zorder=1)
+for name,color,d,c in GAPS.values():b.plot(x,c+d*x-low,color=color,lw=1.8)
+b.set(xlim=(0,30),ylim=(-12,425),xticks=[0,2.6,15,30],xticklabels=['0','2.6','15','30'],yticks=[0,200,400],xlabel='Weight of the distance')
+F.ends(b,[(name,30,c+d*30-low[-1]) for name,_,d,c in GAPS.values()],30)
+b.set_title('Points above the best plan')
+put('clutter',None)
+
+# Speed of a drive over eight cells.
+_,ax=plt.subplots(figsize=(WIDE,1.55))
+plt.subplots_adjust(left=.06,right=.985,top=.84,bottom=.26)
+one,eight=(data['speed'][k] for k in ('1','8'))
+def ramp(s,t0):return [t0,t0+s['ramp'],t0+s['ramp']+s['cruise'],t0+s['duration']],[0,s['peak'],s['peak'],0]
+for i in range(8):
+    ax.plot(*ramp(one,i*one['duration']),color=VIOLET,lw=1.3)
+ax.plot(*ramp(eight,0),color=TEAL,lw=2)
+work=lambda s,k:k*(s['batteryWork']+12*data['idle']*s['duration'])
+ax.text(eight['duration']+.05,.435,f"One stroke: {eight['duration']:.2f} s, {work(eight,1):.2f} J",ha='right',fontsize=7.5)
+ax.text(8*one['duration'],.435,f"A stop at every cell: {8*one['duration']:.2f} s, {work(one,8):.2f} J",ha='right',fontsize=7.5)
+print('strokes',eight['duration'],work(eight,1),8*one['duration'],work(one,8))
+ax.set(xlim=(0,3.9),ylim=(0,.48),yticks=[0,.2,.4],xticks=range(4),xlabel='Seconds')
+ax.set_title('Speed in m/s')
+put('speed')
+
+# Coupled bound against clearance bound, case by case.
+rows=[r for r in csv.DictReader(open(out/'optimization.csv'))]
+_,ax=plt.subplots(figsize=(WIDE*.56,2.5))
+plt.subplots_adjust(left=.17,right=.97,top=.9,bottom=.17)
+for model,color,name in (('study',TEAL,'Study costs'),('SI',GOLD,'Floor dynamics')):
+    sub=[r for r in rows if r['model']==model]
+    ax.plot([int(r['jointExpanded']) for r in sub],[int(r['coupledExpanded']) for r in sub],'o',ms=3.4,color=color,mec='white',mew=.4,alpha=.9)
+ax.plot([20,2e5],[20,2e5],color=FAINT,lw=.8,zorder=1)
+ax.set(xscale='log',yscale='log',xlim=(20,2e5),ylim=(20,2e5),xlabel='Expansions with the clearance bound')
+ax.set_title('Expansions with the coupled bound')
+ax.grid(axis='x')
+F.keys(ax,[('Study costs',TEAL,'dot'),('Floor dynamics',GOLD,'dot')],loc='upper left')
+put('coupled')

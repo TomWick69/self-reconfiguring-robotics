@@ -1,4 +1,4 @@
-"""One look for the charts and picture strips of the crossing and siphon papers."""
+"""One look for the charts and picture strips of all papers and guides."""
 import csv,statistics
 from collections import defaultdict
 from pathlib import Path
@@ -6,6 +6,7 @@ import matplotlib
 matplotlib.use('Agg')
 import matplotlib.pyplot as plt
 from matplotlib import font_manager
+from matplotlib.colors import LinearSegmentedColormap
 from matplotlib.lines import Line2D
 from matplotlib.patches import Polygon
 
@@ -17,6 +18,9 @@ INK,MUTED,GRID,FAINT='#162f3b','#5b6f79','#e2e8e7','#b3c0c0'
 # pictures, where they mean climbing and coming down.
 HUES={'triangle':'#a8326f','cube':'#b98a00','hexagon':'#0b9a78','dodecahedron':'#5a3fd0'}
 UP,DOWN,LEVEL='#ff5a1f','#2f7bf6','#7f8691'
+# One hue from light to dark for amounts, and the gray of walls on flat maps.
+AMOUNT=LinearSegmentedColormap.from_list('amount',['#d3ebe4','#7cc4b2','#1f9277','#00513f'])
+WALL,FLOOR='#c9cfd6','#f6f8f9'
 NAMES={'triangle':'Triangular prism','cube':'Cube','hexagon':'Hexagonal prism',
     'dodecahedron':'Rhombic dodecahedron','octahedron':'Truncated octahedron'}
 STANCES={'flat':'on a face','edge':'on an edge','edge-along':'on an edge, turned','upright':'upright',

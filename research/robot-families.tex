@@ -1,221 +1,245 @@
 \documentclass[11pt]{article}
 \newcommand{\doctype}{COMPARATIVE STUDY}
-\newcommand{\running}{Cross-platform planning}
+\newcommand{\running}{Five kinds of robots, one planner}
 \input{layout}
+\input{study}
 \hypersetup{pdftitle={Which self-reconfiguring robots can use the same planner?},pdfsubject={A comparative study of motion models and energy-constrained navigation}}
-\newcommand{\hardware}[4]{\par\noindent\begin{minipage}[c]{.445\linewidth}\centering
+\newcommand{\hardware}[4]{\begin{plate}\begin{minipage}[c]{.445\linewidth}\centering
 \includegraphics[width=#1\linewidth]{figures/platforms/#2}\end{minipage}\hfill
-\begin{minipage}[c]{.52\linewidth}\small #3\end{minipage}\par\captext{#4}}
+\begin{minipage}[c]{.52\linewidth}#3\end{minipage}\par\vspace{3pt}\captext{#4}\end{plate}}
 \newcommand{\lic}{\href{https://creativecommons.org/licenses/by/4.0/}{CC BY 4.0}}
-\newcommand{\rulegap}{\vspace{2pt}{\color{rulegray}\hrule height 0.5pt}\vspace{6pt}}
-\newcommand{\sub}[1]{\subsection*{#1}}
-\newcommand{\agent}[1]{\textcolor{teal}{\sffamily\bfseries #1}}
+\newcommand{\strip}[2]{\begin{plate}\includegraphics[width=.3267\linewidth]{figures/families/#1-start.jpg}\hfill
+\includegraphics[width=.3267\linewidth]{figures/families/#1-change.jpg}\hfill
+\includegraphics[width=.3267\linewidth]{figures/families/#1-gate.jpg}\par\vspace{3pt}\captext{#2}\end{plate}}
 \begin{document}
 \eyebrow{RESEARCH PAPER \quad / \quad ROBOT DESIGN AND MOTION PLANNING}
 \bigtitle{Which self-reconfiguring robots\\can use the same planner?}
-\deck{A study of mechanisms, motion constraints and battery-limited navigation}
+\deck{Five kinds of moving parts, one search for the cheapest way}
+
+\figc{families.pdf}{\textbf{Figure 1.} The five robots of this study at the start and in a narrow gap. All of them end up as a line. They get there by folding, orbiting, driving off and docking again, or sliding. That difference decides how much of a planner can be shared.}
 
 \sub{Abstract}
-A planner that tells square modules how to slide around a connected body cannot give the same commands to a hinged chain, a tracked vehicle and a lattice of cubes. Which part of the method survives a change of mechanism? We separate the search for a minimum-cost route from the physical rules used to construct each candidate move. We give sufficient conditions for exact search and derive a lower bound that accommodates nonrectangular footprints, heading and a third spatial dimension.
+A planner that tells square modules how to slide around a body cannot give the same commands to a hinged chain, a tracked vehicle or a stack of cubes. So which part of it survives when the moving parts change? We split the planner in two. One part knows the machine and lists the moves it can make. The other part searches these moves for the cheapest way that the battery allows. The second part never needs to know what kind of robot it steers. We state when its answer is exact, and derive a lower bound that also works for hexagons, for robots with a heading and for climbing cubes.
 
-We examine nine published platforms. Separately, we test 234 configurations of the original planar simulator and implement five additional mechanism models. All 234 complete a required shape restoration and translation. On the new models, search agrees with an exact-energy reference on all 4,100 combinations of layout and battery allowance. At the highest tested allowance, permitting internal changes increases completion from 63 to 94 of 100 model--layout pairs. The evidence covers discrete models. None of the nine physical platforms was operated in this study.
+We look at nine published machines and build five new models. On all 4,100 combinations of model, map and battery, the search agrees with an independent exact reference. At the largest battery tested, robots that may change their shape complete 94 of 100 missions. With their shape locked they complete 63. We also test 234 settings of the original planner for square modules, and all of them complete a mission that forces a change of shape. All evidence comes from discrete models. None of the nine real machines was operated in this study.
 
-\fig{1}{families}{\textbf{Figure 1.} Actual initial and mid-passage poses from the five new simulations. Each column uses its own geometry. The cubic view is oblique. The same line-like silhouette can require a hinge swing, a docking maneuver or a supported slide.}
+\boxnote{In short}{Share the search and write the moves anew for every machine. Whether a body fits through a door is the easy question. The hard one is whether the robot can form that body in front of the door.}
 
-\sub{The engineering answer}
-Reuse the energy-constrained search when the robot can be described by a finite state graph with reliable motion checks. Rebuild the movement rules whenever the connections, swept volume or driving constraints differ. In particular, a robot may have a body shape that fits through a doorway while having no feasible way to form that body nearby.
+\topic{Three questions for every robot}
+\textbf{Can it change its shape?} That depends on its joints, drives and connectors. \textbf{Can a planner find the sequence?} That depends on how these parts are described. \textbf{Can the machine carry it out?} That takes tracking, sensing, stability and docking on the real robot. A yes to one question says little about the next, so we answer them separately. This paper is about the second.
 
-\boxnote{Reading the evidence}{Pages 2--5 connect published machines to the planning assumptions. Pages 6--9 give the algorithm and motion rules. Page 9 explains the correction to cube travel. Pages 10--13 give the tests, results and limits. Open \cmd{Robot Atlas.html} to replay the five models offline.}
+\sub{Where we start}
+The first planner of this project searches a square grid. Its robots are rows of modules, aligned on the left, and no row is longer than the one above. The whole body drives one cell at a time. Between two drives, one outer module travels along the others to a new place, and at corners it hangs on an ideal tether. Prices, floor dynamics and the reach of a transfer can be chosen freely. Its lower bound, however, relies on rows and on the upper left cell. It breaks down as soon as a robot is made of hexagons or has a front and a back.
 
-\page{What transfers}
-\section{Three questions about compatibility}
-\textbf{Can the robot change shape?} The answer depends on its joints, drive and connectors. \textbf{Can a planner find a sequence?} This depends on how those mechanisms are represented. \textbf{Can the robot execute it?} This requires tracking, sensing, stability and docking evidence on the machine. We report the answers separately.
-
-\sub{The existing planner's assumptions}
-Morph Lab searches a bounded square grid. Its original poses are left-aligned rows of nonincreasing length, anchored at their top-left cell. Whole-body drives move one cell along either axis. Each transfer relocates one outer module along a connected core. A corner maneuver assumes an ideal tether at a point contact. The low-profile model limits height, and short reach limits a transfer to four cell steps. Prices and floor dynamics are selectable independently. The coupled clearance estimate relies on these row and anchor conventions.
-
-\sub{What each published machine would need}
-\begin{center}\small\sffamily
-\begin{tabularx}{\linewidth}{@{}p{.21\linewidth}p{.27\linewidth}>{\raggedright\arraybackslash}X@{}}
-\toprule
-Platform & Closest model & Missing step before deployment\\\midrule
-hTetro & Hinged squares & Calibrate axes, sweeps and joint costs.\\
-hTrihex & Hexagonal pods & Replace the guide with actual hinges.\\
-Omni-Pi-tent & Docking pod & Validate alignment and permitted releases.\\
-STORM & Tracked chassis & Model the switch between track sets.\\
-SMORES-EP & Docking pod & Track face pose and individual batteries.\\
-EM-Cube & Sliding cubes & Validate support and base locomotion.\\
-3D M-Blocks & Voxel grid only & Model impulse, pivot and recapture.\\
-PARTS & No direct match & Add closure and load-bearing constraints.\\
-KARAKASA & No direct match & Add footing, balance and gait phase.\\
-\bottomrule
+\begin{tab}{\textbf{Table 1.} What nine published machines would need. The assessment rests on the sources in the next two sections. It names a place to start and is not a test of the hardware.}
+\begin{tabularx}{\linewidth}{@{}p{.17\linewidth}p{.25\linewidth}Y@{}}\toprule
+Machine & Closest model & Missing before it could be used\\\midrule
+hTetro & Hinged squares & Calibrated axes, sweeps and joint costs\\
+hTrihex & Hexagonal pods & Real hinges in place of the ideal guide\\
+Omni-Pi-tent & Docking pod & Checked alignment and permitted releases\\
+STORM & Tracked chassis & A model of the switch between track sets\\
+SMORES-EP & Docking pod & Pose of every face, one battery per module\\
+EM-Cube & Sliding cubes & Checked support and travel on the ground\\
+3D M-Blocks & Voxel grid only & Impulse, pivot and recapture\\
+PARTS & No direct match & Closed loops and load-bearing limits\\
+KARAKASA & No direct match & Footing, balance and gait phase\\\bottomrule
 \end{tabularx}
-\end{center}
-\captext{\textbf{Table 1.} Engineering assessment based on the sources on pages 3--5. An analogy identifies where to start a device-specific model. No row constitutes a hardware pass.}
+\end{tab}
 
 \sub{Relation to earlier work}
-Route and morphology selection have been studied jointly, including on a position--heading--shape graph \cite{hasan}. Pathfinder supports multiple model definitions for short reconfiguration sequences \cite{uml}. The difference between sliding and pivoting models can even change whether every target is reachable \cite{pivot}. We address a narrower question about using the same budget-constrained search across mechanisms, while making explicit which geometric estimates must change.
+Others have planned route and shape together, for instance on a graph of position, heading and shape \cite{hasan}. Pathfinder finds short rebuilding sequences for several kinds of motion \cite{uml}. Whether modules slide or pivot can even decide if a target shape can be reached at all \cite{pivot}. Our question is narrower. We use one battery-limited search for different mechanisms and spell out which estimates have to change with them.
 
-\boxnote{Selection method}{We used targeted searches for primary hardware descriptions and planning papers through 19 December 2026. Cases were chosen to expose different constraints. This is a mechanism comparison, not a statistical sample of the robotics industry.}
+We searched for primary descriptions of hardware and for planning papers through 19 December 2026, and chose cases that expose different limits. This is a comparison of mechanisms, not a sample of the robotics industry.
 
-\page{Hinged robots}
-\section{Floor robots with permanent joints}
-The two cleaners below can reshape without releasing a free module. Their sweep, heading and footprint depend on different mechanisms. A controller that modeled them only by the number of occupied cells would erase the very information needed to avoid a collision.
+\topic{Robots with permanent joints}
+The two cleaning robots below change their shape without ever letting go of a module. Even so, each of them sweeps an area of its own while it changes. A planner that merely counted occupied cells would throw away what it needs to avoid a collision.
 
-\sub{hTetro \enspace / \enspace four linked squares}
-\hardware{.84}{htetro.jpg}{
-\agent{Published machine.} Four square blocks form a hinged assembly. Hayat et al.\ model and measure energy for two hinge arrangements \cite{tetro}. A particular angle sequence and motor load matter when choosing how to transform.
+\sub{hTetro: four squares on hinges}
+\hardware{.84}{htetro.jpg}{The real machine joins four square blocks with hinges. Hayat and co-workers model and measure its energy for two hinge arrangements \cite{tetro}. The order of the angles and the load on every motor matter.
 
 \medskip
-\agent{Model used here.} The four-square example keeps two center squares fixed relative to each other and swings two wings. It covers four docked poses. It does not reproduce the hTetro linkage, its full pose library or its measured currents.}
-{\textbf{Figure 2.} hTetro accessing a narrow space. Hayat, Karthikeyan, Vega-Heredia and Elara (2019), Fig.~2a \cite{tetro}, \lic. Photograph reproduced separately from the composite figure.}
-\rulegap
-\sub{hTrihex \enspace / \enspace three hexagonal modules}
-\fig{.74}{platforms/htrihex}{\textbf{Figure 3.} Bar, triangle and curve forms on the hTrihex platform. Le et al.\ (2020), Fig.~1 \cite{trihex}, \lic. Original photographs and drawings, scaled together.}
-Le et al.\ describe two active hinges and separate body transformation, translation and heading adjustment \cite{trihex}. Three hexagons can form a triangle in which every pair shares an edge. Three square cells with side adjacency cannot form that contact graph.
+Our model of four squares is simpler. Two squares in the middle stay fixed to each other, and two wings swing around them. It does not copy the linkage of hTetro, its full set of shapes or its measured currents.}
+{\textbf{Figure 2.} hTetro in a narrow space. Hayat, Karthikeyan, Vega-Heredia and Elara (2019), Fig.~2a \cite{tetro}, \lic. Photograph reproduced separately from the composite figure.}
 
-The simulated hexagonal robot uses an axial lattice, three shapes and six headings. Its movable pod runs on an ideal radial guide. That guide gives a precise geometric test for the study. Replacing it with hTrihex hardware would require the actual joint-axis locations, permitted angles, steering sequence and a measurement of the footprint swept throughout the turn.
+\sub{hTrihex: three hexagons}
+\begin{plate}\centering\includegraphics[width=.74\linewidth]{figures/platforms/htrihex.pdf}\par\vspace{3pt}
+\captext{\textbf{Figure 3.} Bar, triangle and curve on the hTrihex robot. Le et al.\ (2020), Fig.~1 \cite{trihex}, \lic. Original photographs and drawings, scaled together.}\end{plate}
+Le and co-workers use two active hinges and treat changing shape, driving and turning as separate steps \cite{trihex}. Three hexagons can form a triangle in which each touches both others. Three squares that share sides cannot do that, so the shapes of one robot cannot stand in for those of the other.
 
-\page{Mobile modules and carriers}
-\section{When a module drives on its own}
-\sub{Omni-Pi-tent \enspace / \enspace a mobile docking module}
-{\centering\includegraphics[width=.78\linewidth]{figures/platforms/omnipitent.jpg}\par}
-\captext{\textbf{Figure 4.} Omni-Pi-tent hardware with its drive, hinge and docking features. Peck, Timmis and Tyrrell (2022), Fig.~1 \cite{omni}, \lic. Original figure scaled to fit.}
-Peck et al.\ study assembly and repair while moving \cite{omni}. Independent mobility makes a free-pod path plausible, but releasing a module changes the contact graph. Our docking model leaves a connected three-unit bar parked while the fourth unit travels and rejoins. A controller requiring every unit to remain attached must exclude this model.
+Our hexagonal robot has the same three shapes in six headings. One pod runs on an ideal guide around the middle one. The guide gives a precise test for this study. For the real machine it would have to be replaced by the true joint axes, the permitted angles, the steering sequence and a measured sweep of every turn.
 
-\sub{STORM \enspace / \enspace changing the drive mode}
-\hardware{1}{storm}{
-Feng et al.\ describe a load carrier and locomotion modules with longitudinal and lateral track sets, switching mechanisms and active docking \cite{storm}. A command to move sideways may require preparation.
+\clearpage
+\section{Robots whose modules drive or climb}
+\sub{Omni-Pi-tent: a module that comes and goes}
+\begin{plate}\centering\includegraphics[width=.78\linewidth]{figures/platforms/omnipitent.jpg}\par\vspace{3pt}
+\captext{\textbf{Figure 4.} Omni-Pi-tent with its drive, hinge and docking features. Peck, Timmis and Tyrrell (2022), Fig.~1 \cite{omni}, \lic. Original figure scaled to fit.}\end{plate}
+Peck and co-workers study modules that join and repair a robot while it moves \cite{omni}. A module that can drive by itself may take any free path to its new place. But when it lets go, the body is no longer in one piece. In our model a bar of three units stays parked and connected while the fourth drives around it and docks again. A controller that insists on full connection at all times has to rule this model out.
 
-\medskip
-Our tracked chassis instead advances or reverses along its heading. It can turn and fold. It illustrates why drive mode matters. STORM needs a separate switch action and a docking controller.}
-{\textbf{Figure 5.} STORM system and docking layout. Feng, Liu, Pressgrove and Ben-Tzvi (2024), Fig.~1 \cite{storm}, \lic. The source presents a design drawing.}
-
-\sub{SMORES-EP \enspace / \enspace independent wheels and magnetic faces}
-The Penn platform has two wheels, pan and tilt joints and electro-permanent connectors. Its modules carry individual batteries \cite{smores,penn}. The pose must include the available face and the approach orientation. If a low battery on one module can prevent assembly, the planner needs separate energy labels for those batteries. Two allocations with the same total charge can have different reachable goals.
-
-\page{Spatial structures and terrain}
-\section{Beyond a flat floor}
-\sub{EM-Cube and 3D M-Blocks \enspace / \enspace two kinds of cube}
-EM-Cube experiments include linear walking and transitions around convex and concave features \cite{em}. Romanishin et al.\ describe 3D M-Blocks that pivot using internal angular momentum and magnetic attachment \cite{mblocks}. A drawing made of voxels could describe either system at rest.
-
-A surface slide requires the correct supporting neighbors. A momentum-driven pivot also depends on the pivot edge, angular momentum, release timing and capture at the next face. Our three-cube example adds hypothetical telescoping skids for ground travel. Neither cited platform is assumed to have these skids. Their load capacity and control would require separate validation.
-
-\rulegap
-\sub{PARTS \enspace / \enspace deformable triangular cells}
-\hardware{.98}{parts}{
-Gerbl et al.\ built triangular units with variable-length edges and revolute joints \cite{parts}. Their prototype demonstrates changes of structure, including the bridge shown here.
+\sub{STORM: switching between drives}
+\hardware{1}{storm.pdf}{STORM pairs a load carrier with driving modules. These have one set of tracks for going forward and one for going sideways, and they dock actively \cite{storm}. A command to move sideways may first need a switch.
 
 \medskip
-A valid state may need edge lengths and a closed-loop configuration in addition to docking relationships. A candidate motion must respect joint limits, closure and load support. A rectangular collision mask alone cannot certify a bridge.}
-{\textbf{Figure 6.} Two PARTS groups forming a bridge. Simulation appears at left and an experiment at right within each row. Gerbl, Pieber, Ulrich and Gerstmayr (2024), Fig.~15 \cite{parts}, \lic. The experiment belongs to the cited authors.}
+Our tracked chassis drives along its heading, turns on the spot and folds. It shows why the drive mode belongs in the state. STORM itself would need an extra switching action and a docking controller.}
+{\textbf{Figure 5.} STORM and its docking layout. Feng, Liu, Pressgrove and Ben-Tzvi (2024), Fig.~1 \cite{storm}, \lic. The source presents a design drawing.}
 
-\sub{KARAKASA \enspace / \enspace single-legged modules}
-Hayakawa and Matsuno investigate local adaptation to slopes and gaps by recruiting modules in response to risk \cite{kara}. The useful state includes footholds, terrain and gait phase. A body that fits in projection can still tip or have nowhere to plant a foot. A transferable high-level planner would need validated gait transitions or an explicit support test. Neither was exercised here.
+\sub{SMORES-EP: every module has its own battery}
+SMORES-EP modules have two wheels, a pan and a tilt joint and magnetic faces that can be switched \cite{smores,penn}. A plan has to say which face docks and from where. Each module also carries its own battery. If one empty battery can stop an assembly, the total charge is not enough to know. Two robots with the same total can have different goals within reach.
 
-\boxnote{A practical boundary}{The implemented mission preserves module count. A controller that can recruit or shed units needs a state for inventory and a goal that specifies which units must arrive. The shared search can accommodate a finite inventory once the new actions and their costs are defined.}
+\sub{EM-Cube and 3D M-Blocks: two kinds of cube}
+EM-Cubes slide along each other in a line and around corners \cite{em}. 3D M-Blocks flip over an edge: a flywheel inside brakes suddenly, and magnets catch the cube at its new place \cite{mblocks}. At rest the two look the same on a grid of cubes. In motion they do not. A slide needs the right neighbors as rails. A flip depends on the edge, on the spin, on the instant of release and on the catch. Our model of three cubes adds telescoping legs for driving on the ground. Neither machine has such legs, and their strength and control would need tests of their own.
 
+\sub{PARTS: triangles that change their edges}
+\hardware{.98}{parts.pdf}{Gerbl and co-workers build triangles whose edges change their length \cite{parts}. Groups of them can form a bridge.
 
-\page{Conditional guarantee}
-\section{What can be proved for every eligible model?}
-Consider a finite directed graph $G=(V,A)$ with a start state $s$ and target $g$. A state includes the pose, connection pattern, orientation, mode and every other variable affecting future actions. Each action $a$ has an additive score $j_a\ge0$ and expenditure $e_a\ge0$. In the implementation both use integer ticks. For battery allowance $B$, solve
+\medskip
+Here a state needs the length of every edge and has to close all loops. A move must respect joint limits and carry its load. A picture of occupied cells cannot tell whether a bridge will hold.}
+{\textbf{Figure 6.} Two PARTS groups forming a bridge. In each row the simulation is on the left and an experiment on the right. Gerbl, Pieber, Ulrich and Gerstmayr (2024), Fig.~15 \cite{parts}, \lic. The experiment belongs to the cited authors.}
+
+\sub{KARAKASA: modules on one leg}
+Hayakawa and Matsuno let single-legged modules gather where a slope or a gap gets risky \cite{kara}. Here the state is about footholds, ground and gait. A body that fits on the map may still tip over or have nowhere to put its foot. A planner on top would need tested gait steps or a real support test. We tried neither. Their robot can also call in more modules. In our missions the number of modules stays the same. To change that, the state would have to include the modules in store.
+
+\topic{How our five robots move}
+Every model below lists its moves together with a \emph{witness}: the cells that the move sweeps on its way. The planner accepts a move only if its witness is free. The strips show the same mission each time, a wall with a narrow gap.
+
+\strip{hinge}{\textbf{Figure 7.} Hinged squares. A wing swings from the side to the end of the body and reserves the amber cells. After both swings the robot is a bar and fits.}
+\textbf{Four hinged squares.} The two middle squares carry one wing each, and each wing has two rest positions. This gives four shapes. A wing turns by 180\textdegree{} about a corner, and its far corner reaches $\sqrt2$ cells from the hinge. That is why the planner reserves seven cells for it. Checking only the start and the end would not do:
+
+\figc{hinge-check.pdf}{\textbf{Figure 8.} Start and end are free, but on its way the wing hits the wall. The black dot is the hinge. The planner rejects this move.}
+
+\strip{track}{\textbf{Figure 9.} Tracked chassis. Both pods swing at once, and the robot becomes long and narrow. It drives only forward and backward, so its heading matters.}
+\textbf{Tracked chassis.} Two pods beside the body swing into line with it. With four headings and two stances there are eight modes. A quarter turn needs a free patch of $5\times5$ cells. A wide robot facing east and a narrow one facing south can cover the same cells, yet they can drive in different directions. The cells alone do not say what comes next.
+
+\strip{hex}{\textbf{Figure 10.} Hexagonal pods. One pod orbits the middle one in steps of 60\textdegree. The triangle becomes a curve and then a bar.}
+\textbf{Hexagonal pods.} The middle pod has one fixed neighbor and one that orbits. To orbit, the pod moves out to 1.30 pitches, turns by 60\textdegree{} and moves back in. Triangle, curve and bar in six headings give 18 modes. An orbit or a turn on the spot reserves all cells within two steps of the middle. A straight drive on a hexagonal floor brushes the two cells beside its way, so these must be free as well.
+
+\strip{dock}{\textbf{Figure 11.} Docking pod. The fourth unit lets go, drives around the parked bar and docks at its end.}
+\textbf{Docking pod.} Three units form a bar that stays parked. The fourth drives around it, inside a window of $7\times5$ cells, and must dock again before the robot moves on. A small search finds its shortest free path. Only the bar has to stay in one piece meanwhile.
+
+\strip{cube}{\textbf{Figure 12.} Sliding cubes. The upper cube slides down behind the others, and the robot drives through a tunnel. The walls are drawn as if they were glass.}
+\textbf{Sliding cubes.} Two fixed cubes guide a third through six positions. A slide runs along two faces. Around a corner the cube hangs on an ideal tether, and the cell outside the corner must be free. The two fixed cubes have to stand level before the third one moves, and the robot never drives and slides at the same time.
+
+\topic{Cubes that have to come down again}
+An early version of the cube model could move up and down at will. It never hit anything, but it could cross a wall and then hang in the air behind it. Modules can hold together and still have nothing below them that carries their weight. So we now ask every pose where its support is, and every stride how it lifts and lowers the body.
+
+\figc{support-steps.pdf}{\textbf{Figure 13.} Over a block two cells long. Amber legs reach down from the raised body. One cube always rests directly on the block or on the floor. Behind the block the legs pull in, and the robot comes down.}
+
+\sub{Height follows the ground}
+Let $h(c)$ be the number of solid cells stacked from the floor up in column $c$. A shelf that hangs in the air can be in the way, but it carries nothing. Let $P$ be the columns of all bottom cubes, including the third cube if it is carried beside the others. The body must be free, and
+\[
+  z=\max_{c\in P} h(c),\qquad 0\le z-h(c)\le 1\quad(c\in P).
+\]
+The difference $z-h(c)$ is the length of a leg, at most one cell. At least one bottom cube therefore stands directly on the ground, and on a flat floor the only height is $z=0$.
+
+\sub{Lift, cross and lower}
+A stride goes one cell sideways and keeps the shape. The same rule gives the height $z'$ at its end. The body travels at $H=\max(z,z')$, and the stride is rejected if a leg would have to reach farther than one cell anywhere under the start or the end. Both ends are also checked at height $H$, which covers all cells that the body passes. This finds, for instance, a low ceiling above the starting place that would block the lift.
+
+Going up, the robot first lifts and then crosses. Going down, it first crosses and then lowers. It has to lower, so no plan can save energy by staying up. A climb costs two extra units of energy and two of time. A descent costs one unit of energy and two of time.
+
+On six walls from one to six cells thick, the robot climbed once and came down once each time, and every crossing took at least 15 units of energy. A cliff two cells high without a step in between stopped it. The legs are ideal. Tipping, friction and impacts are left out.
+
+\topic{What the shared search guarantees}
+Think of all poses as points and of all moves as arrows between them. This is a finite directed graph $G=(V,A)$ with a start $s$ and a goal $g$. Every arrow $a$ has a score $j_a\ge0$ and uses energy $e_a\ge0$, both counted in whole units. For a battery $B$ we look for
 \[
  \min_{\pi:s\leadsto g}\ J(\pi)=\sum_{a\in\pi} j_a
  \qquad\text{subject to}\qquad E(\pi)=\sum_{a\in\pi}e_a\le B.
 \]
-\sub{Conditions for the guarantee}
+The search does not care what the arrows mean. It needs four things:
 \begin{enumerate}
-\item \textbf{Sufficient state.} Equal state keys imply the same legal futures and future costs. If orientation matters, it belongs in the key. Each query uses fixed terrain and failure status.
-\item \textbf{Motion rules.} Successor generation enumerates every allowed modeled edge. Its witness covers swept space, internal interference and the required support or reconnection condition. The goal represents the whole assembly.
-\item \textbf{Resources.} Costs and budget are nonnegative and additive. No unmodeled recharge, time windows or hidden thermal state can change future feasibility. Accumulated integer arithmetic is within the implementation's safe range.
-\item \textbf{Search.} Remaining-score and energy estimates are lower bounds, zero at the goal. Zero everywhere is safe. Better labels can reopen states. The search must run to a solution or exhaustion, without a limiting cutoff.
+\item \textbf{Complete states.} If two histories lead to the same state, they allow the same moves at the same cost from there on. If the heading matters, it is part of the state. The map and the condition of the robot stay fixed during one search.
+\item \textbf{Complete moves.} The machine part lists every allowed move. Its witness covers the swept space, collisions between the robot's own parts, and support or docking. The goal describes the whole robot.
+\item \textbf{Plain costs.} Costs and energy add up and are never negative. There is no recharging, no time window and no hidden heat. All sums stay within safe whole numbers.
+\item \textbf{Honest estimates.} The estimates for the remaining score and energy are never too high, and zero at the goal. Zero everywhere is allowed. The search may return to a state with a better label, and it runs until it finds a plan or has tried everything.
 \end{enumerate}
 
-\sub{Proposition 1. Conditional optimality}
-For every graph meeting these conditions, the shared exact label search returns a minimum-score feasible path or correctly reports that none exists in the graph.
+\sub{Proposition 1. The plan is the cheapest in the graph}
+Under these conditions the search returns a feasible path with the lowest score, or it reports correctly that the graph has none.
 
-\textbf{Proof.} At one state, discard label $(j_2,e_2)$ only if another has $j_1\le j_2$ and $e_1\le e_2$, or if a valid budget or reachability test excludes the suffix. Every affordable completion of a dominated label is affordable from its replacement at no higher score. Order remaining labels by $j+h_J$. Until an optimum is found, a prefix of an optimal path or an equally good substitute remains represented with key no larger than its final score. Thus the first live goal removed has optimal cost. Any cycle returning to the same state has nonnegative costs and can be removed. Duplicate labels are rejected, so only finitely many simple prefixes need consideration. Exhaustion establishes infeasibility. \hfill$\square$
+\textbf{Proof.} A \emph{label} is a way to reach a state, with its score $j$ and energy $e$. The search drops a label $(j_2,e_2)$ only if the same state has another with $j_1\le j_2$ and $e_1\le e_2$, or if a valid estimate shows that the battery cannot suffice. Whatever the dropped label could still reach, its replacement reaches as well, at no higher score. The remaining labels are taken in the order of $j+h_J$. Until an optimum is found, some label lies on an optimal path or on one that is just as good, and its key is no larger than the final score. So the first goal label taken is optimal. A cycle back to the same state costs nothing less than zero and can be cut out. Doubles are dropped, so only finitely many paths without cycles have to be looked at. If all are used up, no plan exists. \hfill$\square$
 
-\boxnote{Physical interpretation}{If every edge has a valid execution and consecutive witnesses join at compatible states, their concatenation is executable under those assumptions. Graph optimality gives physical optimality only if all relevant physical alternatives are represented with the same objective. A conservative action library may omit valid motions.}
+This is a statement about the graph. A real robot can carry out the plan if every witness holds in reality and each move ends where the next one begins. And the plan is the best for the real robot only if the graph contains every move that the robot has.
 
-\page{A lower bound for several geometries}
-\section{A shape estimate that travels across lattices}
-The standard \Astar{} principle \cite{astar} and resource-constrained path search \cite{rc} let us separate the shared label logic from the mechanism. The new models use a different geometric lower bound from Morph Lab's original height and width tests. It needs no top-left row ordering.
+\topic{A lower bound for hexagons, headings and heights}
+A good estimate of the remaining cost keeps \Astar{} \cite{astar} from looking everywhere, and it helps a search with a battery limit in the same way \cite{rc}. The estimate of the first planner measures heights and widths of rows. The new one asks a question that makes sense for any robot: how much rebuilding does it take to be here at all?
 
-\sub{Project the problem onto position and mode}
-Write a pose as $(p,s)$ with anchor $p$ and shape or orientation mode $s$. An edge either takes one drive stride at constant mode or changes mode at a stationary anchor. The relaxed cube graph includes all four planar strides paired with each $\Delta z\in\{-1,0,1\}$. Omitting the combined strides could overprice a climb. A machine changing mode and anchor together can use Proposition 1 with a zero bound.
+Take the hinged robot and the narrow gap of Figure 7. Inside the gap only the bar fits. On the left of the wall it will have to fold and later unfold, whatever its route through the gap looks like. We can add the price of that to the way it still has to drive.
 
-For one metric $m\in\{J,E\}$, let $b_m$ be the least drive price. Delete obstacles from the mode graph and use lower prices for any variable-cost edge. Write $c_m(i,j)$ for the resulting directed shortest cost between modes. At current mode $s$ and home mode $g$, define
+\sub{The estimate}
+A state is a position $p$ and a mode $s$, that is, a shape with its heading. For the score or the energy, written $m$, let $b_m$ be the price of the cheapest stride. Now forget all walls and let $c_m(i,j)$ be the lowest price of changing from mode $i$ to mode $j$. For a robot in mode $s$ whose goal mode is $g$,
 \[
- P_s^m(v)=c_m(s,v)+c_m(v,g).
+ P_s^m(v)=c_m(s,v)+c_m(v,g)
 \]
-A route that visits $v$ must pay at least this much in mode changes. This remains true when the two component paths attaining these distances are incompatible in the actual world.
-
-\sub{Turn an abstract price into a spatial restriction}
-For a threshold $t$ from the finite values of $P_s^m$, retain the union $U_t$ of all valid anchor placements of modes with $P_s^m(v)\le t$. Run a reverse breadth-first search through this union to the goal anchor $p_g$. Call the distance $d_t(p)$. Allow all neighbor directions for the underlying lattice, even if a particular vehicle must first turn. Use
+is the least it pays for changes if it visits mode $v$ on the way. For every value $t$ that occurs here, keep only the places where some mode with $P_s^m(v)\le t$ fits, and let $d_t(p)$ be the number of strides to the goal through these places. The estimate is
 \[
  \boxed{h_m(p,s)=\min_t\left[t+b_m d_t(p)\right].}
 \]
-Disconnected entries have infinite distance. We build the tables separately for score and energy, sharing distance maps for repeated mode subsets within each metric.
+It weighs every way of paying: change little and drive around, or change more and take the gap. Strides are counted in all directions of the grid, even if a vehicle would have to turn first. For the cubes, strides that also climb or descend count as one. A robot that changes its mode and its place in the same move can still use Proposition 1 with an estimate of zero.
 
-\textbf{Proposition 2.} This estimate is admissible. For any real suffix, choose $t^*$ as the largest $P_s^m$ of its visited modes. Its mode changes cost at least $t^*$. Its anchor walk survives in $U_{t^*}$, so it must pay at least $b_m d_{t^*}(p)$ for drives. The action types are disjoint, hence the amounts can be added. Taking the minimum over candidate thresholds preserves the lower bound. \hfill$\square$
+\textbf{Proposition 2.} The estimate is never too high. \textbf{Proof.} Take any real way to the goal, and let $t^*$ be the largest $P_s^m$ among the modes it visits. Its changes cost at least $t^*$. All its places belong to the map for $t^*$, so its strides cost at least $b_m d_{t^*}(p)$. No move is both a stride and a change, so the two add up. The minimum over $t$ can only be smaller. \hfill$\square$
 
-\boxnote{Computational cost}{With $K$ modes and $N$ anchors, the mode closure takes $O(K^3)$ time. At most $K^2$ distinct threshold floods are needed per metric. Each flood visits at most $N$ anchors, with up to $K$ pose checks per anchor in this implementation. The largest new library has 18 modes. These small libraries make the preprocessing practical.}
+With $K$ modes and $N$ places, the prices between modes take $O(K^3)$ steps, and at most $K^2$ maps are needed for score and energy each. The largest robot here has 18 modes, so this is quickly done.
 
-\sub{How much work did the bound save?}
-On the 100 model--layout pairs at budget 40, a zero-bound run expanded 383,648 labels. The estimate reduced the total to 56,492, an 85.3\% reduction with identical answers. Totals fell in each family. The cube model accounted for 74,583 avoided expansions. These figures exclude graph and bound construction. They do not establish a wall-clock speedup.
+\figc{families/effort.pdf}{\textbf{Figure 14.} Work of the search at a battery of 40 units. The answers are the same with and without the bound. Building the graph and the bound is not counted.}
+Without the bound the search opened 383,648 labels on the 100 pairs of model and map. With it, 56,492 were enough, which is 85.3\% less. The cubes alone saved 74,583. We count labels here and do not claim the same gain in seconds.
 
-\page{Motion witnesses}
-\section{How the five models move}
-\fig{.91}{hinge-check}{\textbf{Figure 7.} Both endpoints fit. During a 180-degree swing, the moving square intrudes into the wall at local cell $(0,2)$. The black dot is the pivot. The planner rejects the edge even though the final body would be clear.}
+\topic{How we tested the five robots}
+Every robot faces the same 20 maps, drawn on its own grid of $19\times13$ cells. It starts at $(3,6)$ and has to arrive at $(15,6)$ in its first shape and heading. One map is empty and one is sealed. The others have a wall between columns 6 and 12: six with a single slot, six with a slot and a way around, and six with scattered blocks. A slot is one cell wide, or three for the hexagons, which need the room beside their way. The cubes have five layers, and their slots lie on the floor or one layer above it. The scattered blocks fill about 10 to 22.5\% of the floor.
 
-\sub{Square mechanisms}
-\textbf{Four hinged squares.} Two center squares at $(0,0),(1,0)$ carry wings initially at $(0,1),(1,1)$. The left wing pivots around $(-0.5,0.5)$ to $(-1,0)$. Its tip reaches radius $\sqrt2$. The test reserves the seven cells in the rectangle $[-2,0]\times[0,2]$ of cell indices except the support $(0,0)$ and far corner $(-2,2)$. Reflect this mask for the other wing. Two independent binary hinges give four modes.
+We try every battery from 0 to 40 units and minimize $J=E+2T$. Every robot can cruise or sprint. Sprinting is faster but needs more energy, so there is a real choice even without any change of shape. All prices are made up. Scores can be compared for one robot on one map, but not between robots.
 
-\textbf{Tracked chassis.} Two pods on opposite sides swing into line with the direction of travel. The two swing masks are related by a half-turn. Four headings and two stances give eight modes. Translation is forward or backward. A quarter-turn requires a clear $5\times5$ patch. A wide robot facing east and an inline robot facing south can occupy the same cells while allowing different translations.
+\begin{tab}{\textbf{Table 2.} Energy $E$ and time $T$ of every action. The docking pod pays for the shortest free path of $\ell$ steps, at least three.}
+\begin{tabular*}{.98\linewidth}{@{\extracolsep{\fill}}lrrl@{}}\toprule
+Action & $E$ & $T$ & Robots\\\midrule
+Cruise one cell &1&3&All\\
+Sprint one cell &3&1&All\\
+Swing one wing &2&4&Hinged squares\\
+Fold both pods &4&8&Tracked chassis\\
+Turn to the next heading &2&2&Tracked chassis, hexagonal pods\\
+Orbit by one step &2&3&Hexagonal pods\\
+Dock again after $\ell$ steps &$\ell+2$&$\ell+2$&Docking pod\\
+Slide / go around an edge &1 / 2&2 / 3&Sliding cubes\\
+Extra for a climb / a descent &$+2$ / $+1$&$+2$ / $+2$&Sliding cubes\\\bottomrule
+\end{tabular*}
+\end{tab}
 
-\textbf{Docking pod.} Three stationary squares form a bar from $(0,0)$ to $(2,0)$. A fourth unit can move between $(1,1)$ and $(3,0)$ within $[-2,4]\times[-2,2]$. A breadth-first search finds a free path around the core. The pod can move independently, and reattachment is mandatory before another drive. Only the core must remain connected during relocation.
+\sub{Two referees}
+The first referee solves the same graph in a different way. It keeps a table $C[e,v]$ with the lowest score for reaching state $v$ with exactly $e$ units of energy. It starts with $C[0,s]=0$ and fills the table in the order of rising energy: each arrow $a:u\to v$ offers the value $C[e,u]+j_a$ for $C[e+e_a,v]$. Every move uses some energy, so the order works out. It has no estimate, no priority list and drops nothing. The second referee replays each plan and checks every pose, price, support and swept cell. At a battery of 40 units we also let every robot plan with its shape locked. It may still steer and choose its speed.
 
-\sub{Hexagons and cubes}
-\textbf{Hexagonal pods.} A central unit has one fixed and one orbiting neighbor. On a unit pitch, the latter moves radially out to 1.30 pitches, through a $60^\circ$ arc, then back. Triangle, curve and bar have six headings each. An orbit or yaw reserves the radius-two hex neighborhood. A straight hex translation checks the two flanking cells per tile as well as the endpoints.
+\topic{What came out}
+Search and reference agree on all 4,100 cases. They find the same best score 1,950 times, and 2,150 times they agree that there is no plan. No search hit its limit. The 41 batteries on one map belong together and are not 41 independent tests.
 
-\textbf{Sliding cubes.} Two fixed cubes guide a third through six positions. Slides use two faces. A corner move retains an ideal edge tether and checks the outer voxel. The two fixed units must sit flush on the terrain before a transfer. Travel and transfer are serial.
+\begin{tab}{\textbf{Table 3.} The second column covers all batteries. The others are for 40 units and 20 maps per robot. \emph{Reshaped} counts plans that changed the shape. \emph{Better} counts missions that both solved, with a lower score for the free robot.}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrrr@{}}\toprule
+Robot & Solved of 820 & Locked & Free & Reshaped & Better\\\midrule
+Hinged squares &415&13&19&6&0\\
+Tracked chassis &261&9&19&12&1\\
+Hexagonal pods &411&15&18&8&5\\
+Docking pod &403&13&19&7&1\\
+Sliding cubes &460&13&19&6&0\\\midrule
+Total &1,950&63&94&39&7\\\bottomrule
+\end{tabular*}
+\end{tab}
 
-\page{Terrain support}
-\section{Why the cubes must come down}
-The earlier model allowed a carrier to move freely in six axial directions. A collision-free body could therefore cross a wall and remain suspended. Connected modules can still lack a load path to the ground. We replace free vertical travel with a support constraint on every pose and a motion witness for every stride.
+\figc{family-results.pdf}{\textbf{Figure 15.} Left: missions completed with the shape locked and with a free shape. Right: the hexagonal robot in front of the central slot. Lower is better. With less than 18 units it cannot arrive.}
 
-\fig{1}{support-steps}{\textbf{Figure 8.} Side view of the raised crossing. Orange marks a telescoping skid. At the lip one module still rests on the obstacle. After the rear clears it, the skids retract and the base returns to the floor.}
+A free shape opened 31 more missions: 24 slots and 7 maps with scattered blocks. All five sealed maps were rejected, as they should be. The hexagonal robot also failed on one map with scattered blocks. On the 63 missions that both solved, the free robot did better seven times and equally well 56 times. It cannot do worse, because it may always keep its shape.
 
-\sub{Height follows the terrain}
-Let $h(c)$ be the number of consecutive solid voxels starting at the floor in horizontal column $c$. A suspended shelf can obstruct motion but cannot act as a foundation in this model. Let $P$ contain the columns of all bottom modules in the current pose, including a third cube when carried alongside the base. Require an unoccupied body and
-\[
-  z=\max_{c\in P} h(c),\qquad 0\le z-h(c)\le 1\quad(c\in P).
-\]
-The difference is the extension of a one-pitch skid. At least one bottom cube rests directly on the terrain. A flat floor thus admits only $z=0$. The vertical coordinate of an upper cube is still $z+1$.
+\figc{families/budgets.pdf}{\textbf{Figure 16.} Missions solved out of 20 as the battery grows. Gray lines show the other robots. All of them start at 12 units, the length of the way. The tracked chassis needs the most, because it pays for turning and folds both pods at once.}
 
-\sub{Lift, traverse and lower}
-A stride moves one cell horizontally without changing mode. For the destination footprint $P'$ compute $z'$ by the same rule. Set $H=\max(z,z')$. Reject the stride if $H-\min_{P\cup P'}h>1$. Check both body footprints at height $H$ as well as both resting poses. Along a unit axis translation these endpoint voxels cover the swept volume of the aligned body. This catches, for example, a ceiling above a legal departure pose that blocks the lift.
+\sub{Two units that pay off}
+The right side of Figure 15 shows why the battery belongs in the search. The slot is three cells wide here. With 18 units the hexagonal robot keeps its triangle, but the triangle cannot drive straight between the walls. It zigzags through in 18 cruise moves. Its score is $18+2\cdot54=126$. With 20 units it can afford four orbit steps. It becomes a bar, drives straight through in 12 moves and turns back into a triangle, for a score of $20+2\cdot48=116$. More battery then buys sprints, one after the other.
 
-An uphill stride extends the supports before translating. A downhill stride translates before lowering. Independent sliding pads follow the terrain under each overlapping part of a bottom face. Their reach is bounded by the union test. The lower endpoint is mandatory, so the planner cannot buy a cheaper route by skipping descent. A climb adds two energy and two time ticks. A descent adds one energy and two time ticks.
+\tryit{Open \cmd{Robot Atlas.html} and choose \textbf{Three hexagonal pods}, \textbf{Narrow slot} and seed 0. Set \textbf{Energy allowance} to 18 and then to 20, and watch the robot change its mind.}
 
-\boxnote{Scope and falsification}{These ideal supports model geometric contact. They assume sufficient actuation and omit tipping, friction and impact dynamics. On six full-width barriers one to six cells long, the test robot climbed once and descended once. All six required at least 15 energy ticks. A two-cell cliff without an intermediate step was impassable.}
+\topic{The original planner on 234 settings}
+The first planner has settings of its own. A profile changes prices, and a motion library changes the moves. That does not make new robots, so we keep these tests apart from the five models. Thirteen sizes (4 to 16 modules), three price profiles, three libraries and two cost models give 234 settings.
 
-\page{Original platform matrix}
-\section{Checking the original square planner}
-A robot profile changes prices, while a motion library changes the set of legal actions. Counting them as separate hardware inventions would inflate the apparent diversity. We therefore tested the entire preset product and report the five new mechanisms separately.
+\textbf{One mission that forces a change.} On an empty board of $13\times9$ cells, the robot starts one transfer away from its compact shape and must arrive compact, two cells to the east. All 234 settings solved it with two drives and one transfer. The scores match a search without any estimate, and a replay checked every action. The mission is easy on purpose. It tests the whole chain of parts, not whether every shape can be reached.
 
-\sub{A required transfer for every combination}
-Crossing 13 sizes (4--16 units), three price profiles (rover, cargo, magnetic), three motion libraries (full, low-profile, short reach) and two cost models (study and floor) gives 234 combinations. Continuous parameter overrides are held at their presets.
+\textbf{Four maps that ask for more.} The second test uses the $48\times27$ maps of the simulator with seed 0. The weights of distance, energy, time and risk are 5, 4, 2 and 1, and the battery holds 200 units or 200 modeled joules. Two exact versions of the planner worked through all 936 cases, and a replay checked their plans.
 
-On an empty $13\times9$ board we start in the first noncompact neighbor of the compact body, move the anchor two cells east and require compact restoration. All 234 combinations executed two drives and one transfer. Their coupled-search scores matched zero-heuristic search, and replay checked every action. This is a deliberately reachable test of the full interface. It cannot establish access to every desired shape.
-
-\sub{Four harder questions per combination}
-The second test uses the original $48\times27$ generator at seed zero. All runs start compact and restore compact. Distance, energy, time and exposure weights are $(5,4,2,1)$ and the allowance is 200 study units or 200 modeled joules. We paired Coupled \Astar{} and Clearance \Astar{} on 936 inputs and audited both returned paths.
-\begin{center}\small\sffamily
-\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}llrrrr@{}}
-\toprule
-Library & Prices & Bypass & Tunnel & Elbow & Sealed\\\midrule
+\begin{tab}{\textbf{Table 4.} Missions completed out of 39 in each field, for 13 sizes and three profiles. Both versions agree on every outcome and on all 502 scores. Floor costs include idle power and wheel grip, and the two units cannot be converted into each other.}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}llrrrr@{}}\toprule
+Motion library & Costs & Three routes & Tunnel & Elbow & Sealed\\\midrule
 Full & Study &39&39&39&0\\
 Full & Floor &39&30&31&0\\
 Low-profile & Study &39&39&3&0\\
@@ -223,115 +247,54 @@ Low-profile & Floor &39&30&3&0\\
 Short reach & Study &39&3&24&0\\
 Short reach & Floor &39&3&24&0\\\bottomrule
 \end{tabular*}
-\end{center}
-\captext{\textbf{Table 2.} Completions out of 39 in each cell. Each cell crosses 13 sizes with three profiles. The two exact planners agree on all outcomes and on all 502 solved scores. Floor costs include idle draw and traction-limited strokes. No unit conversion is implied.}
+\end{tab}
+Every setting got past the wall with three gaps, and none crossed the sealed one. A robot with short reach passed the tunnel only with four modules. A low robot can hardly ever stand its long body upright, so the elbow stopped it. Tunnel and elbow test different abilities, and a single success rate would hide that. The 502 successes describe these maps and say nothing about the chances of a robot in the field.
 
-\sub{Interpretation}
-All 234 configurations could use the bypass. None crossed the sealed wall. The short-reach tunnel successes were confined to four modules. A low-profile frame cannot generally rotate its elongated footprint into a tall column. The tunnel and elbow expose different mechanical restrictions. The 502 completions are a count on these chosen inputs, not an estimate of a robot's probability of success in the field.
+\topic{A checklist for a new robot}
+Before a new machine gets this planner, find out what its state has to contain. There is a good way to test a proposal. Look for two histories that end in the same recorded state. If the next command works after one and fails after the other, something is missing.
 
-
-\page{Experimental design}
-\section{How we tested the new mechanisms}
-\sub{One protocol, five motion graphs}
-All anchors start at $(3,6)$ and finish at $(15,6)$ in the initial mode and heading. Grids contain $19\times13$ cells. The cube grid has five layers with both endpoints on the floor. Cube strides follow terrain height. Other grids use four square or six axial neighbors, with heading restrictions for tracks.
-
-Each model has 20 layouts. One is empty and one sealed. Six slot offsets, six bypass layouts and six clutter seeds use columns 6--12. Slots occupy one row (three for hexagons) centered on $6,5,7,4,8,3$. Cube slots alternate between layers 1 and 0. Clutter starts with floor occupancy rates from 0.10 to 0.225. Each occupied cube column extends another layer with probability 0.5 until it stops or fills the grid. The revised cube layouts replace the suspended-carrier tests. The six additional barrier checks are outside the benchmark.
-
-\sub{Costs and comparison policy}
-We test every integer budget $B=0,\ldots,40$ with $J=E+2T$. The two drive speeds create a real score--energy tradeoff. Values are illustrative ticks. Scores should be compared within a model on a fixed map.
-\begin{center}\small\sffamily
-\begin{tabular*}{.98\linewidth}{@{\extracolsep{\fill}}lrrl@{}}
-\toprule
-Action & $E$ & $T$ & Availability\\\midrule
-Cruise one cell &1&3&All models\\
-Sprint one cell &3&1&All models\\
-One wing swing &2&4&Hinged squares\\
-Fold both pods &4&8&Tracked chassis\\
-Yaw one heading &2&2&Tracks or hexagons\\
-Orbit one increment &2&3&Hexagons\\
-Redock after $\ell$ steps &$\ell+2$&$\ell+2$&Independent pod\\
-Slide / round edge &1 / 2&2 / 3&Cubes\\
-Climb / descent surcharge &$+2$ / $+1$&$+2$ / $+2$&Cubes\\\bottomrule
-\end{tabular*}
-\end{center}
-\captext{\textbf{Table 3.} In the docking relaxation, $\ell$ is at least three by Manhattan distance. During planning the actual shortest free path is charged. At budget 40 a locked comparator forbids internal changes while retaining steering and both drive speeds.}
-
-\sub{Independent reference}
-For every graph we set $C[0,s]=0$ and other entries to infinity. In increasing energy order, each arc $a:u\to v$ updates $C[e+e_a,v]$ with the smaller of its current value and $C[e,u]+j_a$. All five models have strictly positive edge energy. The minimum entry at the goal over $e\le B$ is the reference answer. This method shares the compiled graph but uses no heuristic, heap or dominance pruning. Separate replay checks pose occupancy, action invoices, support and swept cells along successful paths.
-
-\page{Results}
-\section{Completion, cost and the effect of the budget}
-Across 4,100 model--layout--budget combinations, the reference and planner agreed on 1,950 solved optimum scores and 2,150 infeasibility decisions. No run reached a search limit. The budget levels on one graph are related measurements. They are not independent maps.
-\begin{center}\small\sffamily
-\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrrr@{}}
-\toprule
-Mechanism & Solved / 820 & Locked & Adaptive & Reshaped & Lower score\\\midrule
-Four hinged squares &415&13&19&6&0\\
-Tracked chassis &261&9&19&12&1\\
-Hexagonal pods &411&15&18&8&5\\
-Mobile docking pod &403&13&19&7&1\\
-Sliding cubes &460&13&19&6&0\\\midrule
-Total &1,950&63&94&39&7\\\bottomrule
-\end{tabular*}
-\end{center}
-\captext{\textbf{Table 4.} The first column after the name covers all budgets. The last four cover budget 40 only, with 20 layouts per row. Reshaped counts adaptive solutions that changed internal shape. Lower score counts strict improvements among missions both methods completed.}
-
-\fig{.96}{family-results}{\textbf{Figure 9.} Left, locked (gray) and adaptive (green) completions at budget 40. Right, the hexagonal robot's best score versus battery allowance on the central slot. Lower is better. Empty space below budget 18 means infeasible.}
-
-\sub{What changed in the 31 additional completions?}
-The internal shape change unlocked 24 slot crossings and seven clutter tasks. All five sealed cases were correctly rejected. One hexagonal clutter case also failed at budget 40. Among the 63 shared completions the score improved in seven and tied in 56. Because adaptive search includes the locked edges, it cannot have a worse optimum on the same fully known graph.
-
-\boxnote{Replay the switch}{Choose Three hexagonal pods, Narrow slot, seed 0 in the atlas. At 18 units, 18 cruise moves retain the triangle, so $J=18+2(54)=126$. At 20 units, four orbit steps reshape and restore the body. Twelve cruise moves complete the crossing, giving $J=20+2(48)=116$. Two more energy ticks buy a shorter route.}
-
-\page{Limits and replication}
-\section{A test for a new robot}
-Before adopting the planner on another machine, identify a planning state and test whether it predicts the outcome of every command. A useful negative test is to construct two histories that end in the same recorded state. If the next command can succeed in one and fail in the other, the state must be refined.
-
-\begin{center}\small\sffamily
-\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{.27\linewidth}>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X@{}}
-\toprule
-Question & Failing example & Required change\\\midrule
-Does occupancy imply mobility? & A tracked chassis faces the wrong way. & Add heading, steering state and permitted drive directions.\\
-Can the body get there? & A hinge intersects the wall in Figure 7. & Check the sweep or use a conservative reserved volume.\\
-Is connectivity sufficient? & A connected bridge buckles. & Add a validated load or stability test before accepting the action.\\
-Can a unit detach? & A radio or power chain breaks when one unit leaves. & Forbid release or model the separate power and communication links.\\
-Is the battery pooled? & One required actuator has no remaining charge. & Track a resource vector and use componentwise dominance.\\
-Is the world static? & A gate closes during a transfer. & Model time and safe interruption, or synchronize observations before commitment.\\
-\bottomrule
+\begin{tab}{\textbf{Table 5.} Questions for every new machine. Separate batteries, loads and interrupted moves are beyond the present planner.}
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{.255\linewidth}YY@{}}\toprule
+Question & What can go wrong & What to add\\\midrule
+Can it move from here? & A tracked robot faces the wrong way. & Heading, steering state and allowed directions\\
+Can it get into that shape? & A wing hits the wall on its way (Figure 8). & A test of the whole sweep, or a generous reserve\\
+Is holding together enough? & A connected bridge buckles. & A tested load or stability check\\
+May a module let go? & Radio or power is cut with it. & A ban on releases, or a model of these links\\
+Is there one battery? & One motor that is needed runs empty. & One energy count per battery\\
+Does the map stay the same? & A gate closes during a move. & Time and safe stops, or a fresh look before each move\\\bottomrule
 \end{tabularx}
-\end{center}
-\captext{\textbf{Table 5.} Decisions that have to be made for each device. Per-module batteries, load-bearing stability and interruption during a primitive are outside the present implementation.}
+\end{tab}
 
-\sub{Additional checks and limitations}
-A separate reverse relaxation checked 198,256 finite state--metric estimates against exact unrestricted distances without finding an overestimate. The shared search also matched Bellman--Ford on 240 small graph--budget pairs with directed arcs, zero-price cycles and simultaneous position and mode changes. These checks establish consistency with the discrete graph. An incorrect action catalogue could still mislead both solvers.
+\sub{Further checks, and what they cannot show}
+A separate program compared 198,256 estimates with the exact remaining cost and found none too high. The shared search also matched the Bellman--Ford method on 240 small test cases with one-way arrows, free cycles and moves that change place and mode at once. All this shows that the search handles its graph correctly. A wrong list of moves would mislead both the search and its referees.
 
-The map study is deterministic and deliberately includes bottlenecks. It does not estimate real-world reliability. None of the illustrative costs was fitted to the photographed machines. Experiments with uncertain perception, real actuator limits, dynamic instability or stochastic docking failures would need new state variables and physical measurements.
+The maps are fixed and full of bottlenecks on purpose. They say nothing about reliability in the real world. No price was measured on any of the pictured machines. Poor sensing, limits of real motors, swaying and failed docking would need new states and new measurements.
 
-\sub{Reproduction}
-From the project folder run \cmd{node tests/families.js} to test the motion rules. Recreate both studies with \cmd{node research/native-matrix.js} and \cmd{node research/family-study.js}. The CSVs in \cmd{results/} give each decision and score. Use \cmd{python research/family-figures.py} to regenerate the analytical drawings. The standalone atlas runs the same search directly in the browser.
+\sub{Repeat it}
+Run \cmd{node tests/families.js} in the project folder to test the moves. The studies are \cmd{node research/native-matrix.js} and \cmd{node research/family-study.js}, and every decision and score is in \cmd{results/}. The pictures come from \cmd{research/family-renders.py} and the charts from \cmd{research/family-figures.py}. \cmd{Robot Atlas.html} runs the same search in the browser, without a connection.
 
-\page{Sources and image credits}
+\vspace{12pt}
 \begingroup
 \renewcommand{\refname}{References and image credits}
 \small
 \begin{thebibliography}{99}
 \setlength{\itemsep}{4pt}
-\bibitem{hasan} M. W. Hasan. Morphology aware route selection for reconfigurable robot navigation in constrained environments. \emph{Discover Robotics} 2, 41 (2026). \doi{10.1007/s44430-026-00056-y}.
+\bibitem{hasan} M. W. Hasan. Morphology aware route selection for reconfigurable robot navigation in constrained environments. \emph{Discover Robotics} 2(1), 41 (2026). \doi{10.1007/s44430-026-00056-y}.
 \bibitem{uml} UML Modular Robotics Group et al. Finding shortest reconfiguration sequences for modular robots. \emph{SoCG}, LIPIcs 332, 85 (2025). \doi{10.4230/LIPIcs.SoCG.2025.85}.
 \bibitem{pivot} H. A. Akitaya et al. Characterizing universal reconfigurability of modular pivoting robots. \emph{SoCG}, LIPIcs 189, 10 (2021). \doi{10.4230/LIPIcs.SoCG.2021.10}.
-\bibitem{tetro} A. A. Hayat, P. Karthikeyan, M. Vega-Heredia and M. R. Elara. Modeling and assessing of self-reconfigurable cleaning robot hTetro based on energy consumption. \emph{Energies} 12, 4112 (2019). \doi{10.3390/en12214112}.
-\bibitem{trihex} A. V. Le, R. Parween, R. E. Mohan, N. H. K. Nhan and R. E. Abdulkader. Optimization complete area coverage by reconfigurable hTrihex tiling robot. \emph{Sensors} 20, 3170 (2020). \doi{10.3390/s20113170}.
-\bibitem{omni} R. H. Peck, J. Timmis and A. M. Tyrrell. Self-assembly and self-repair during motion with modular robots. \emph{Electronics} 11, 1595 (2022). \doi{10.3390/electronics11101595}.
-\bibitem{storm} S. Feng, Y. Liu, I. Pressgrove and P. Ben-Tzvi. Autonomous alignment and docking control for a self-reconfigurable modular mobile robotic system. \emph{Robotics} 13, 81 (2024). \doi{10.3390/robotics13050081}.
-\bibitem{smores} C. Liu, Q. Lin, H. Kim and M. Yim. SMORES-EP, a modular robot with parallel self-assembly. \emph{Autonomous Robots} 47, 211--228 (2023). \doi{10.1007/s10514-022-10078-1}.
+\bibitem{tetro} A. A. Hayat, P. Karthikeyan, M. Vega-Heredia and M. R. Elara. Modeling and assessing of self-reconfigurable cleaning robot hTetro based on energy consumption. \emph{Energies} 12(21), 4112 (2019). \doi{10.3390/en12214112}.
+\bibitem{trihex} A. V. Le, R. Parween, R. E. Mohan, N. H. K. Nhan and R. E. Abdulkader. Optimization complete area coverage by reconfigurable hTrihex tiling robot. \emph{Sensors} 20(11), 3170 (2020). \doi{10.3390/s20113170}.
+\bibitem{omni} R. H. Peck, J. Timmis and A. M. Tyrrell. Self-assembly and self-repair during motion with modular robots. \emph{Electronics} 11(10), 1595 (2022). \doi{10.3390/electronics11101595}.
+\bibitem{storm} S. Feng, Y. Liu, I. Pressgrove and P. Ben-Tzvi. Autonomous alignment and docking control for a self-reconfigurable modular mobile robotic system. \emph{Robotics} 13(5), 81 (2024). \doi{10.3390/robotics13050081}.
+\bibitem{smores} C. Liu, Q. Lin, H. Kim and M. Yim. SMORES-EP, a modular robot with parallel self-assembly. \emph{Autonomous Robots} 47(2), 211--228 (2023). \doi{10.1007/s10514-022-10078-1}.
 \bibitem{penn} University of Pennsylvania ModLab. \href{https://www.modlabupenn.org/smores-ep/}{SMORES-EP platform description}. Project hardware specifications, accessed December 2026.
-\bibitem{em} B. K. An. EM-Cube: Cube-shaped, self-reconfigurable robots sliding on structure surfaces. \emph{IEEE ICRA} (2008). \doi{10.1109/ROBOT.2008.4543690}.
-\bibitem{mblocks} J. W. Romanishin, K. Gilpin, S. Claici and D. Rus. 3D M-Blocks: Self-reconfiguring robots capable of locomotion via pivoting in three dimensions. \emph{IEEE ICRA} (2015). \doi{10.1109/ICRA.2015.7139450}.
-\bibitem{parts} M. Gerbl, M. Pieber, E. Ulrich and J. Gerstmayr. PARTS---A 2D self-reconfigurable programmable mechanical structure. \emph{Robotics} 13, 77 (2024). \doi{10.3390/robotics13050077}.
+\bibitem{em} B. K. An. EM-Cube: Cube-shaped, self-reconfigurable robots sliding on structure surfaces. \emph{IEEE ICRA}, 3149--3155 (2008). \doi{10.1109/ROBOT.2008.4543690}.
+\bibitem{mblocks} J. W. Romanishin, K. Gilpin, S. Claici and D. Rus. 3D M-Blocks: Self-reconfiguring robots capable of locomotion via pivoting in three dimensions. \emph{IEEE ICRA}, 1925--1932 (2015). \doi{10.1109/ICRA.2015.7139450}.
+\bibitem{parts} M. Gerbl, M. Pieber, E. Ulrich and J. Gerstmayr. PARTS---A 2D self-reconfigurable programmable mechanical structure. \emph{Robotics} 13(5), 77 (2024). \doi{10.3390/robotics13050077}.
 \bibitem{kara} T. Hayakawa and F. Matsuno. Autonomous distributed system for single-legged modular robots to traverse environments by adaptive reconfiguration. \emph{Robotics and Autonomous Systems} 155, 104152 (2022). \doi{10.1016/j.robot.2022.104152}.
 \bibitem{astar} P. E. Hart, N. J. Nilsson and B. Raphael. A formal basis for the heuristic determination of minimum cost paths. \emph{IEEE Transactions on Systems Science and Cybernetics} 4, 100--107 (1968). \doi{10.1109/TSSC.1968.300136}.
 \bibitem{rc} S. Ahmadi, G. Tack, D. D. Harabor and P. Kilby. A fast exact algorithm for the resource constrained shortest path problem. \emph{AAAI} 35, 12217--12224 (2021). \doi{10.1609/aaai.v35i14.17450}.
 \end{thebibliography}
-\captext{Figures 2--6 are credited to the original authors in their captions and used under \lic. Figures 1, 7, 8 and 9 are generated from the geometry and results of this study. No affiliation or endorsement is implied.}
+\captext{Figures 2--6 are credited to the original authors in their captions and used under \lic. Figures 1 and 7--16 are generated from the geometry and results of this study. No affiliation or endorsement is implied.}
 \endgroup
 \end{document}
