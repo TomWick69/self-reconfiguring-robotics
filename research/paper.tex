@@ -2,153 +2,213 @@
 \newcommand{\doctype}{RESEARCH PAPER}
 \newcommand{\running}{Joint navigation and reconfiguration}
 \input{layout}
-\hypersetup{pdftitle={Environment-aware autonomous navigation and energy-efficient self-reconfiguration of modular robots using graph-based optimization}}
+\input{study}
+\hypersetup{pdftitle={Environment-aware autonomous navigation and energy-efficient self-reconfiguration of modular robots using graph-based optimization},pdfsubject={Where to drive, and when to rebuild}}
 \begin{document}
-\eyebrow{RESEARCH ARTICLE \quad / \quad PLANAR MODULAR ROBOTICS}
-\bigtitle{Environment-aware autonomous navigation\\and energy-efficient self-reconfiguration\\of modular robots using\\graph-based optimization}
-\deck{A clearance lower bound for battery-constrained search}
+\eyebrow{RESEARCH PAPER \quad / \quad PLANAR MODULAR ROBOTICS}
+\bigtitle{Environment-aware autonomous navigation and energy-efficient self-reconfiguration of modular robots using graph-based optimization}
+\deck{Where to drive, and when to rebuild: one search that decides both}
+\vspace{2pt}
+\includegraphics[width=\linewidth]{figures/paper/hero.jpg}
+\captext{Twelve modules cross a wall in two rows of six. They left the start (gray) as a block and will be a block again at the goal (orange). The gap in the middle is shorter but needs a single file. The one at the bottom needs no rebuilding but is ten steps farther.}
 
-\subsection*{Abstract}
-A modular robot facing a narrow opening can change shape, seek a wider opening, or pay for a longer route. We model these decisions as one resource-constrained path problem. The robot translates on a square grid and transfers one module at a time along a connected backbone. A lower bound prices both the distance of a route and the least shape-change cost compatible with its tightest clearance. We prove that the bound preserves the minimum feasible cost in the specified finite graph. We then apply the solver repeatedly as simulated sensors reveal obstacles.
+\sub{Abstract}
+A robot made of equal modules can change its shape. In front of a narrow gap it has a choice. It can rebuild itself, look for a wider gap or take a longer way around. We treat route and shape as one question. The robot drives on a square grid, and between two drives single modules travel along the outside of the body to a new place. One search then finds the cheapest plan that the battery allows.
 
-On 288 known-map missions, the method matched a simpler exact search on every feasibility decision and every solved cost while reducing total label expansions by 68.7\%. It completed 278 missions, compared with 152 for a policy that delays reshaping until forward progress stops. Among their 152 shared completions, mean cost savings were only 0.63\%. Additional experiments expose failures under partial sensing and motor loss. The results concern idealized lattice motion and estimated energy. Hardware performance remains unmeasured.
+There are very many combinations of place and shape, so the search needs a good lower bound on the cost that lies ahead. Ours knows the gaps. It adds up the way to the goal and the least rebuilding that the tightest gap on that way asks for. We prove that the cheapest plan is never lost. On 288 missions with a known map, the search agrees with a simpler exact one in every answer and expands 68.7\% fewer labels.
 
-\fig{1}{fork}{\textbf{Figure 1.} Three solutions on the same 12-module map. Lines trace the upper-left module. Each body is shown during passage. The compact destination is outlined on the right.}
-\subsection*{Research question}
-Does pricing future bottlenecks let a robot reach more destinations, or spend less on those it reaches, than a robot that waits until it cannot advance? A second question concerns computation. Can a planner exploit passage geometry without excluding a cheaper route around it?
+Planning both together mainly helps to arrive at all. The joint planner solves 278 of the 288 missions. A robot that rebuilds itself only when it cannot get any closer solves 152. Where both arrive, the joint plan is just 0.63\% cheaper on average. We also let the robot discover the map with its own sensors, lose a motor or find a gap closing, and we show where the method fails. All results come from a simulation with estimated energy. No hardware was used.
 
-The distinction matters in Figure 1. The shortest route requires sixteen transfers, the middle route eight, and the longest none. A route chosen on distance alone can therefore impose substantial work on the reconfiguration controller.
-\boxnote{Scope of the result}{The optimization guarantee covers known occupancy, one battery budget, a specified library of connected shapes and its compiled motions. The online controller optimizes each current map. It has no guarantee of minimizing cost over future observations.}
+\boxnote{In short}{Decide on route and shape together when gaps are tight. The gain is in the goals that can be reached at all, and much less in the energy for those that any robot reaches.}
 
+\clearpage
+\section{One wall, three plans}
+Twelve modules stand to the left of a wall with three gaps. Their goal is on the right, and they must arrive as the block of three rows of four in which they started. Figure 1 shows three ways to do it.
 
-\page{Prior work}
-\section{Where joint planning helps}
-An autonomous robot must decide \emph{whether}, \emph{where} and \emph{how much} to reshape. Algorithms for predetermined target shapes solve part of this problem. Variable-footprint navigation already addresses other parts. We place the proposed bound in that context.
+\begin{plate}
+\shot{.325}{paper/route-wide.jpg}{As a block, through the wide gap: 59 drives, no rebuilding.}\hfill\shot{.325}{paper/route-medium.jpg}{In two rows, through the medium gap: 49 drives and 8 transfers.}\hfill\shot{.325}{paper/route-narrow.jpg}{In single file, through the narrow gap: 39 drives and 16 transfers.}
+\par\vspace{4pt}\captext{\textbf{Figure 1.} Three plans on the same map with twelve modules. A drive moves the whole robot by one cell. A transfer takes one module to a new place on the body. Black marks the way behind the robot, orange the way ahead.}
+\end{plate}
 
-\subsection*{Route selection and transformation sites}
-Samarakoon et al.\ \cite{sam} determine a path and then search for shape sequences that can follow it. The order is computationally attractive but can commit to a corridor with no usable staging area. DRiNA* \cite{drina} integrates reconfiguration into nested path search. Hasan \cite{hasan} studies a position--heading--morphology graph on a four-module platform and finds cases where the best projected path cannot be executed. The same study reports mixed outcomes against a stronger multi-route comparator. Those results caution against general claims about the superiority of joint planning.
+The shortest way asks for the most rebuilding, and the longest way for none. A route that is chosen by distance alone can therefore hand a lot of work to the part of the robot that rebuilds it. A robot that avoids all rebuilding may drive far, or not arrive.
 
-Site selection also appears in multi-objective assembly-zone optimization \cite{zone}. A recent preprint by Checker et al.\ \cite{checker} checks module routes, confirmation maneuvers and camera visibility. A location that fits both endpoint footprints can still be unusable. Our discrete counterpart reserves every traversed cell including the outside corner. It lacks the preprint's three-dimensional and external-camera checks.
+This leads to two questions. Does it pay to look ahead and price the gaps that are still to come, compared with a robot that waits until it is stuck? And can a planner make use of what it knows about the gaps without ever missing a cheaper way around them?
 
-\subsection*{Hardware, motion and search}
-Hayakawa and Matsuno \cite{kar} demonstrate distributed adaptation to slopes and gaps using local failure risk. SMORES-EP \cite{smores} illustrates the additional control work involved in docking mobile modules. Hayat et al.\ \cite{energy} measure hTetro reconfiguration power for two hinge layouts. Their findings motivate charging separately for motion and contacts. We use hypothetical coefficients because transferring measured hinge costs to sliding units would require an actuator model.
+\sub{How to read this paper}
+Sections \ref{robot} to \ref{search} describe the robot, the lower bound and the search, and prove that the search is exact on a known map. Section \ref{sense} adds sensors and faults. Sections \ref{tests} to \ref{when} hold the experiments. The bound of the main text is called \emph{clearance bound}. It was used in all runs of these sections. The simulator has since received a stronger one, the \emph{coupled bound}, which is its default today. It finds plans with the same score and is described in Appendix \ref{coupled}.
 
-Sliding-square theory distinguishes slides and convex transitions and studies parallel execution \cite{parallel}. The UML Modular Robotics Group and collaborators \cite{uml} provide general motion descriptions and exact short-sequence tools. Pivoting results \cite{pivot} show how changing the move set can change reachability. We retain a restricted serial library so every search edge has a replayable motion witness.
+\boxnote{What the guarantee covers}{A known map, one battery, a fixed list of connected shapes and the moves compiled for them. A robot that discovers walls on its way gets the best plan for each map it knows of. Nothing is promised about the sum of these plans.}
 
-The search builds on \Astar{} \cite{astar}, resource-constrained path planning \cite{rc} and optimistic unknown-terrain replanning \cite{dlite}. Our contribution here is a particular clearance relaxation, its correctness argument, and a controlled test against a point-distance relaxation within the same planner.
+\topic{What is known}
+A robot on its own must decide \emph{whether} to change shape, \emph{where} and \emph{how much}. Methods that turn one given shape into another solve a part of this. Work on vehicles with a variable footprint solves other parts.
 
-\boxnote{How the literature was selected}{Targeted English-language web searches through 18 December 2026 combined reconfigurable robots with route selection, narrow spaces, transition feasibility, energy, sliding squares and constrained search. We followed references to primary papers and separated preprints from refereed work. This focused review establishes close precedents. It cannot establish priority for the bound.}
+\sub{Routes and places for rebuilding}
+Samarakoon and co-workers first choose a path and then look for shapes that can follow it \cite{sam}. That is quick to compute, but the path may lead into a corridor where there is no room to rebuild. DRiNA* puts the change of shape into a nested path search \cite{drina}. Hasan searches a graph of position, heading and shape for a robot of four modules and finds cases in which the route that looks best cannot be driven \cite{hasan}. Against a stronger rival that compares several routes, the same study reports mixed results. It is a warning not to claim too much for joint planning.
 
-\page{Robot model}
-\section{A graph with executable edges}
-Let $F$ be the free cells of a bounded $W\times H$ integer grid. Each of $n$ identical units occupies one cell. At rest the contact graph $G=(V,E)$ has an edge exactly when units share a side. Each selected body is a nonincreasing partition
+The place for rebuilding matters as well. Pasumarthi and co-workers choose assembly zones with several goals in mind \cite{zone}. A recent preprint by Checker, Bray and Cheng checks the ways of the modules, their confirmation maneuvers and what the camera can see \cite{checker}. A place can be large enough for the old shape and the new one and still be useless, because a module has no room to pass. Our model reserves every cell that a moving module visits, the outer corners included. It has neither the three-dimensional checks nor the camera of that preprint.
+
+\sub{Hardware, moves and search}
+Hayakawa and Matsuno let modules adapt to slopes and gaps by judging their own risk of failure \cite{kar}. SMORES-EP shows how much control it takes to dock modules that drive \cite{smores}. Hayat and co-workers measured the power that hTetro needs for its changes of shape in two hinge layouts \cite{energy}. Their results are a reason to charge motion and contacts separately. We use made-up coefficients, because the cost of a hinge says little about the cost of a sliding module.
+
+The theory of sliding squares knows two moves, a slide and a turn around a corner, and studies how many can happen at once \cite{parallel}. The UML Modular Robotics Group and its partners offer general descriptions of moves and exact tools for short sequences \cite{uml}. Results on pivoting modules show that a different set of moves can change what is reachable \cite{pivot}. We keep to a small set of moves, one after the other, so that every step of a plan can be replayed.
+
+The search builds on \Astar{} \cite{astar}, on path planning with a limited resource \cite{rc} and on hopeful replanning in unknown terrain \cite{dlite}. Our part is one particular lower bound, the proof that it is safe, and a controlled test against a simpler bound inside the same planner.
+
+\captext{\textbf{How the literature was selected.} Targeted English-language web searches through 18 December 2026 combined reconfigurable robots with route selection, narrow spaces, transition feasibility, energy, sliding squares and constrained search. We followed references to primary papers and kept preprints apart from refereed work. This focused review finds close precedents. It cannot prove that nobody had the bound before.}
+
+\topic{The robot and its moves}\label{robot}
+\sub{Bodies}
+Every module fills one cell of a square grid. The body is made of rows that start at the same left edge, and no row is longer than the one above it. Such a body never falls apart, and it can be written down as a list of row lengths. Twelve modules have 77 bodies of this kind.
+
+\figc{paper/bodies.pdf}{\textbf{Figure 2.} All 77 bodies of twelve modules. The colored ones cross the wall of Figure 1: the block (gold), two rows (green) and the single file (violet). In 70 of them, losing one particular module would split the body.}
+
+In formal terms let $F$ be the free cells of a $W\times H$ grid. A body of $n$ modules is a partition
 \[
 s=(s_0,\ldots,s_{h-1}),\quad s_0\ge\cdots\ge s_{h-1}>0,\quad
 \sum_j s_j=n,\qquad P_s=\{(i,j):0\le j<h,\ 0\le i<s_j\}.
 \]
-The anchor $p$ is the upper-left cell, with $y$ increasing downward. A vertex $(p,s)$ is valid if $p+P_s\subseteq F$. Every row reaches the first column, hence every body is connected. The goal requires the entire compact footprint $P_g$ at anchor $p_g$. We pack rows of width $\lceil\sqrt n\rceil$, shortening the last as necessary. Shape counts for $6,8,12,16$ units are $11,22,77,231$. The optional low-profile library limits height to $h(g)$.
+The anchor $p$ is the upper left cell, and $y$ grows downward. A \emph{placement} $(p,s)$ is valid if $p+P_s\subseteq F$. Two modules are in contact exactly when they share a side. The goal asks for the complete footprint $P_g$ of the compact body at the anchor $p_g$. Its rows have the width $\lceil\sqrt n\rceil$, and the last one is shorter if necessary. For 6, 8, 12 and 16 modules there are 11, 22, 77 and 231 bodies. An optional low-profile library leaves out all bodies that are taller than the goal.
 
-\subsection*{Translation and transfer}
-A drive moves all units together by one cardinal step. Source and destination occupancy cover the sweep of axis-aligned unit squares. A transfer fixes $p$ and exchanges a removable row end $u$ for an addable end $v$. We index shapes by their common $(n-1)$-cell core $K$. Removing an allowed end leaves a connected partition.
+\sub{Drives and transfers}
+A \emph{drive} moves all modules together by one cell in one of four directions. A \emph{transfer} keeps the anchor and takes one module from the end of a row to the end of another. It travels along the outside of the others, which rest. Figure 3 shows one of the four transfers that turn the block into two rows.
 
-For each pair sharing $K$, shortest-path search on exposed positions compiles one minimum-cell-step trace. At each current position $u$, take a cardinal unit vector $d$ with support $u+d\in K$ and a perpendicular cardinal vector $t$ with $u+t\notin K$.
+\begin{plate}
+\shot{.243}{paper/move0.jpg}{Let go}\hfill\shot{.243}{paper/move1.jpg}{Turn the corner}\hfill\shot{.243}{paper/move2.jpg}{Touch the next side}\hfill\shot{.243}{paper/move3.jpg}{Arrive and dock}
+\par\vspace{4pt}\captext{\textbf{Figure 3.} One transfer, from the body $5+4+3$ to $6+4+2$. The amber cells are reserved and must be free of walls.}
+\end{plate}
+
+\figc{steps.pdf}{\textbf{Figure 4.} Four transfers turn the block into two rows of six. Orange marks the module that has just moved, the dashed square the place it left.}
+
+Two bodies are joined by a transfer if they share $n-1$ cells. These form the resting core $K$. For each such pair, a shortest-path search over the free positions around $K$ finds one way with the fewest cell steps. At a position $u$ take a unit vector $d$ that points to a support $u+d\in K$, and a unit vector $t$ across it with $u+t\notin K$.
 \begin{itemize}
-\item If $u+d+t\in K$, slide to $u+t$ along the two supports.
-\item Otherwise pass through $u+t$ to $u+d+t$ around the support. An ideal corner tether maintains contact at the intermediate point. This consumes two cell steps.
+\item If $u+d+t\in K$, the module \emph{slides} to $u+t$ along two supports.
+\item Otherwise it passes through $u+t$ and turns around the \emph{corner} to $u+d+t$. An ideal tether at the corner holds it meanwhile. This takes two cell steps.
 \end{itemize}
-Each stable stop has a face contact. The corner has point contact at its apex, so strict continuous face connectivity is \emph{not} claimed. The world must clear every visited cell. A blocked trace disables that edge even if an alternative trace might exist. The reverse edge uses the reversed trace. The graph omits arbitrary polyominoes, rotations, simultaneous transfers and drives during a transfer.
 
-\subsection*{Action accounting}
-Let $D$ count drives, $L$ the cell steps during transfers and $A,U$ newly gained and lost contacts at primitive endpoints. A retained support continues its link. Let $R$ count corner events plus drives in shapes having a cut vertex. $R$ measures structural exposure. In model energy units (EU) and simulated seconds the totals are
+\figc{corner.pdf}{\textbf{Figure 5.} The two kinds of motion along the resting core (gray).}
+
+At every stop the module touches a side of the core. In the middle of a corner it touches only a point, so we do \emph{not} claim that side contact is never lost. The world must leave every visited cell free. A blocked way disables the transfer even if there is another way around the body. The reverse transfer uses the reversed way. The graph contains no other shapes, no rotations, no two transfers at once and no drive during a transfer.
+
+\sub{What an action costs}
+Let $D$ count the drives and $L$ the cell steps in transfers. $A$ and $U$ count the contacts that are gained and lost at the ends of these steps. A support that stays in touch keeps its link. $R$ stands for risk. It counts corners and drives in a body that a single module could split. Energy, in model energy units (EU), and time, in simulated seconds, are
 \[
  E=nc_bD+c_sL+c_a A+c_u U+0.20D_f,\qquad
- T=\tau_b D+0.35L+0.15(A+U).
+ T=\tau_b D+0.35L+0.15(A+U),
 \]
-Here $D_f$ counts drives towing a failed motor. We minimize $J=w_DD+w_EE+w_TT+w_RR$ subject to $E\le B$. Weights are prices per cell, EU, second and exposure. Fixed price scales avoid dependence on the set of candidate routes.
+where $D_f$ counts drives that tow a failed motor. The plan minimizes the score
+\[J=w_DD+w_EE+w_TT+w_RR\qquad\text{subject to}\quad E\le B.\]
+The weights are prices for a cell, an EU, a second and a moment of risk. Because the prices are fixed, the score of one route does not depend on which others are compared with it.
 
-\page{Lower bound and proof}
-\section{Pricing a bottleneck before reaching it}
-For either metric $m\in\{J,E\}$ let $b_m$ be the cheapest one-step drive over shapes. Delete world obstacles from the transfer graph, retaining the motor restriction, and let $\delta_m(s,v)$ be its directed shortest cost. Combining point-grid distance $d_1$ with the cost of restoring the goal shape gives
+\topic{A lower bound that knows the gaps}
+\label{bound}
+\sub{The idea}
+A search that has no idea of the goal looks everywhere. A lower bound tells it what the rest of the way will cost at least, and lets it skip what cannot be good. The simplest bound asks how far a single cell would have to travel. On our map that is 39 steps, straight through the narrow gap. But the block does not fit there. A footprint of two by two cells needs 49 steps, one of three by three needs 59.
+
+\figc{paper/footprints.pdf}{\textbf{Figure 6.} Steps to the goal for the upper left cell of three square footprints. Dark is near, light is far, and a footprint does not fit in the pale cells next to the walls. Each size takes another gap. The lengths 39, 49 and 59 are exactly the drives of the three plans in Figure 1.}
+
+So a plan has two honest choices. Either the body stays large, and then the way is long. Or it becomes small at some point, and then it has to pay for the rebuilding. The bound adds both parts for every size and takes the cheapest.
+
+\sub{The point bound}
+For either price $m\in\{J,E\}$ let $b_m$ be the price of the cheapest drive over all bodies. Take the walls away and let $\delta_m(s,v)$ be the lowest price of transfers that turn $s$ into $v$. A broken motor still restricts them. With the distance $d_1$ of a single cell, the first bound is
 \[
  h_m^0(p,s)=b_m d_1(p,p_g)+\delta_m(s,g).
 \]
-It can undervalue a shortcut when even the smallest admissible transformation to enter that passage costs more than the detour.
+It adds the way of one cell and the price of restoring the goal shape. It is too hopeful about a shortcut if the smallest body that fits through costs more than the detour.
 
-\subsection*{Three necessary footprints}
-Let $k$ denote first-row width, first-column height or the side of the largest upper-left filled square. The last is $\max\{j:s_{j-1}\ge j\}$ for $1\le j\le h$. Each statistic specifies nested required cells at the anchor. For threshold $t$ retain only anchors where the corresponding $t$-cell row, $t$-cell column or $t\times t$ square fits. A reverse breadth-first search gives distances $d_{k,t}(p)$ to $p_g$ in this grid. Unreachable entries have value $+\infty$.
+\sub{The clearance bound}
+Let $k$ be one of three sizes of a body: the length of its first row, the height of its first column, or the side of the largest square in its upper left corner, $\max\{j:s_{j-1}\ge j\}$. A body with size $t$ needs a row, a column or a square of $t$ free cells at its anchor. For each threshold $t$ we keep only the anchors where this footprint fits. A flood from the goal gives the distances $d_{k,t}(p)$, and $+\infty$ where there is no way.
 
-A suffix whose minimum statistic is $t$ must visit at least one shape $v$ with $k(v)=t$. Relaxing the location of that visit yields
+Suppose that $t$ is the smallest size that occurs on the rest of the way. Then the body must visit at least one shape $v$ with $k(v)=t$. If we ignore where this happens, the transfers cost at least
 \[
  M^m_{k,t}(s)=\min_{v:k(v)=t}\{\delta_m(s,v)+\delta_m(v,g)\}.
 \]
-One reverse Dijkstra search from $g$ gives terminal distances. Another, seeded by each eligible $v$ at its terminal distance, gives all $M^m_{k,t}(s)$ for that threshold. The final bound is
+One backward Dijkstra search from $g$ gives the second term. Another, started from every eligible $v$ at that price, gives all $M^m_{k,t}(s)$ of a threshold. The bound is
 \[
 \boxed{\displaystyle h_m(p,s)=\max\left\{h_m^0(p,s),\
  \max_k\,\min_{1\le t\le \min(k(s),k(g))}
  \big[b_m d_{k,t}(p)+ M^m_{k,t}(s)\big]\right\}.}
 \]
+The minimum lets the robot avoid a narrow gap by a longer way. The maximum combines the three tests without charging a transfer twice. Width and height may each favor a different route, so the bound can still be too low.
 
-\subsection*{Proposition 1. The bound is admissible}
-Fix a feasible suffix and a statistic $k$. Its minimum over docked shapes, $t^*$, belongs to the stated interval. Delete transfers from the suffix. Every anchor on the remaining walk admits the $t^*$ footprint, so its drives cost at least $b_m d_{k,t^*}(p)$. Delete drives instead. The remaining shape walk visits a minimizer of the statistic and therefore costs at least $M^m_{k,t^*}(s)$. Drives and transfers partition the charged actions. Adding their lower bounds and minimizing over $t$ cannot overcharge this suffix. The point bound follows by dropping all footprint requirements except one cell. Taking the maximum of these valid lower bounds remains admissible. \hfill$\square$
+\sub{Proposition 1. The bound is admissible}
+\emph{Proof.} Take any feasible rest of a plan and one size $k$. Its smallest value over the docked shapes, $t^*$, lies in the stated interval. Remove the transfers. Every anchor on the remaining walk admits the footprint of $t^*$, so the drives cost at least $b_m d_{k,t^*}(p)$. Remove the drives instead. The remaining walk through shapes visits one with the smallest size and costs at least $M^m_{k,t^*}(s)$. Every charged action is either a drive or a transfer. Adding the two lower bounds and taking the minimum over $t$ therefore cannot charge too much. The point bound follows if only one cell is asked for. The maximum of valid lower bounds is a valid lower bound. \hfill$\square$
 
-\boxnote{Why the order matters}{The minimum permits the robot to avoid a narrow gate by choosing a longer walk. The maximum combines evidence from different footprint tests without billing a single transfer several times. Width and height may each favor different routes, so the bound can remain loose.}
+\topic{Search with a battery}\label{search}
+\sub{Why one number per placement is not enough}
+The battery makes the search harder. Two ways can lead to the same placement, one with a lower score and one that has used less energy. The first looks better, but only the second may reach the goal on what is left. So the planner keeps both. It drops a way only if another one is at least as good in both respects.
 
-\page{Planner and feedback}
-\section{Battery-constrained search and execution}
-A label stores $(p,s,j,e)$, cumulative score $j$, energy $e$, and parent action. The map and passive motor slot stay fixed during each call. The planner keeps multiple labels per vertex because two prefixes can trade elapsed time against remaining energy. Costs use integer hundredths. All weights are nonnegative, and the implementation requires a positive energy or time weight.
+Figure 7 shows what a battery can change. With enough charge, the wide gap has the best score. Below 49.56 EU this plan no longer fits, and the best one goes through the medium gap, which costs more points and less energy. Below 48.70 EU there is no plan. A high price on energy could not replace the limit, for it would answer another question.
 
-\subsection*{Algorithm 1. One planning call}
+\figc{paper/battery.pdf}{\textbf{Figure 7.} Score of the best plan for every battery between 48.5 and 50 EU, with the study weights $(1,4,2,1)$. Each of the 151 settings was solved on its own.}
+
+\sub{Algorithm 1. One planning call}
+A label stores the placement $(p,s)$, the score $j$ and the energy $e$ so far, and the action that led to it. The map and the slot of a broken module stay fixed during a call. Costs are whole hundredths. All weights are nonnegative, and energy or time must have a positive one.
 \begin{enumerate}[label=\textbf{\arabic*.},leftmargin=1.65em]
-\item Generate or retrieve the morphology graph. Build the $J$ and $E$ shape tables, grid clearances and reverse distance maps. Check the start and full goal footprints.
-\item Insert the zero-cost start label if its bounds permit completion. Order labels by $j+h_J$, then lower $h_J$, then insertion order.
-\item Pop the cheapest live label. Return its reconstructed suffix if it is at $(p_g,g)$. Otherwise enumerate valid translations and transfers, checking their swept cells.
-\item Reject a successor if $e+h_E>B_{\rm remaining}$ or if a label at the same vertex is no more costly in either $j$ or $e$. Retire labels dominated by the new one, enqueue it and allow re-expansion.
-\item Repeat until the queue empties or the explicit search cap is reached. Empty means infeasible under this graph and budget. A cap leaves feasibility unresolved.
+\item Build or fetch the graph of shapes. Compute the shape tables for $J$ and $E$, the free lengths on the grid and the distance maps. Check the footprints at start and goal.
+\item Insert the start label if its bounds allow a complete plan. Order labels by $j+h_J$, then by lower $h_J$, then by age.
+\item Take out the cheapest live label. If it is at $(p_g,g)$, return its plan. Otherwise list the valid drives and transfers and check the cells they sweep.
+\item Reject a successor if $e+h_E>B_{\rm remaining}$, or if a label at the same placement is no more costly in both $j$ and $e$. Retire labels that the new one beats, add it and allow its placement to be expanded again.
+\item Repeat until the queue is empty or a search limit is reached. An empty queue means that no plan exists in this graph with this battery. A limit leaves the question open.
 \end{enumerate}
 
-\subsection*{Proposition 2. Exactness for a static snapshot}
-A dominating prefix can follow all suffixes of its dominated counterpart because the fixed model has no hidden motion history and energy is additive. Proposition 1 makes battery pruning safe. Until an optimum is popped, some prefix of an optimal path, or a dominating substitute, has a queue key at most the optimum. The heuristic is zero at the goal. Hence the first popped goal has optimal score. Positive energy costs and a finite graph and battery make the number of nondominated labels finite. The claim assumes no cap interrupts search. \hfill$\square$
+\sub{Proposition 2. The search is exact on a known map}
+\emph{Proof.} A better label can follow every continuation of the label it beats, because the model has no hidden history of motion and energy adds up. Proposition 1 makes it safe to reject labels by their energy bound. Until a best plan is taken out, some beginning of a best plan, or a label that beats it, waits in the queue with a key no higher than the best score. The bound is zero at the goal. So the first goal label that is taken out has the best score. Energy costs are positive and the graph and the battery are finite, so there are finitely many labels to keep. The claim holds if no limit interrupts the search. \hfill$\square$
 
-\subsection*{Mapping and disturbances}
-Unknown cells start free in the planning map. Before each action all cells within Chebyshev radius $r\ge1$ of any module are observed exactly, without occlusion. A new wall invalidating a remaining sweep triggers a new search. Otherwise the suffix can be retained. Adding obstacles only removes paths, and a still-feasible optimal suffix stays optimal for that snapshot. A drive's new cells and a transfer's full perimeter trace lie within one cell of the original body or stationary core, so each is observable before execution. A separate truth check rejects collisions.
+\figc{paper/search.pdf}{\textbf{Figure 8.} Cells on which three searches placed the anchor for the medium plan of Figure 1. The darker a cell, the more bodies were tried there. All three return the score 586.80. The point bound takes the narrow gap for a bargain and tries every body in front of it.}
 
-A closing gate cannot close on the body. Motor loss locks the last cell of the current row-major shape. It rides during translation, incurs drag, and cannot transfer. The solver discards its old plan. Wall changes and failures occur only between actions. Irreversible discoveries, perfect localization and a central controller are explicit assumptions. Exploration can consume a battery that would have sufficed with a full map.
+\topic{Maps that are only partly known}\label{sense}
+\begin{plate}
+\shot{.492}{paper/sense0.jpg}{The unknown (gray) counts as free, so the first plan is a straight line.}\hfill\shot{.492}{paper/sense1.jpg}{The passage is a dead end. A second search leads back out.}
+\par\vspace{7pt}
+\shot{.492}{paper/sense2.jpg}{Another wall appears, and a third search finds the way below it.}\hfill\shot{.492}{paper/sense3.jpg}{Arrived after 85 drives and three searches.}
+\par\vspace{4pt}\captext{\textbf{Figure 9.} Twelve modules explore the map ``Blind alley'' with sensors that reach three cells.}
+\end{plate}
 
+Unknown cells count as free. Before each action the robot observes all cells within a square of radius $r\ge1$ around every module, exactly and without shadows. If a new wall cuts the rest of the plan, the planner searches again. Otherwise it may keep the plan: more walls only remove ways, so a best plan that is still possible is still the best for that map. All cells that a drive or a transfer needs lie within one cell of the body, so they are always seen before they are used. A separate check against the true map rejects collisions.
 
-\page{Experimental design}
-\section{Paired simulation protocol}
-All maps use $48\times27$ cells. Primary runs start compact, restore compact, set $B=200$ EU and fix $(w_D,w_E,w_T,w_R)=(1,4,2,1)$. Each search allows 350,000 expansions plus a limit check. Each episode allows 1,500 actions. A limit counts as a non-completion. Deterministic algorithm comparisons use identical mission inputs.
+A gate never closes on the body. When a motor fails, the last cell of the body in reading order is locked. This module can be towed, which costs extra energy, but it cannot transfer. The planner drops its old plan. Walls change and motors fail only between actions. The model assumes that discoveries never prove wrong, that the robot always knows its position, and that one central computer plans. Exploring can use up a battery that would have been enough with a complete map.
 
-\begin{center}\small\sffamily
+The simulator today sees along straight lines, so walls cast shadows. Appendix \ref{today} describes this and the other rules that have changed since the study.
+
+\topic{How we tested}\label{tests}
+All maps have $48\times27$ cells. Missions start and end in the compact shape, with $B=200$ EU and the weights $(w_D,w_E,w_T,w_R)=(1,4,2,1)$. A search may expand 350,000 labels, and a mission may take 1,500 actions. Reaching a limit counts as a failure. All planners get exactly the same missions.
+
+\begin{tab}{\textbf{Table 1.} Three made-up kinds of robot. Drive energy $c_b$ is per module and cell, $\tau_b$ is the time for a drive in seconds. All kinds move in the same ways. The time constants describe a simulated controller.}
 \begin{tabular*}{.98\linewidth}{@{\extracolsep{\fill}}lrrrrrl@{}}
 \toprule
-Profile & $c_b$ & $c_s$ & $c_a$ & $c_u$ & $\tau_b$ & Intended contrast\\\midrule
+Profile & $c_b$ & $c_s$ & $c_a$ & $c_u$ & $\tau_b$ & Meant to show\\\midrule
 Omni rover & .07 & .12 & .08 & .06 & 1.00 & Reference\\
-Cargo crawler & .12 & .08 & .05 & .05 & 1.55 & Costly body travel\\
-Magnetic train & .04 & .19 & .25 & .18 & .80 & Costly reconnects\\
+Cargo crawler & .12 & .08 & .05 & .05 & 1.55 & Costly driving\\
+Magnetic train & .04 & .19 & .25 & .18 & .80 & Costly docking\\
 \bottomrule
 \end{tabular*}
-\end{center}
-\captext{\textbf{Table 1.} Synthetic profile parameters. Drive energy is per module per cell. All profiles share the same kinematics. The time constants describe a simulated controller.}
+\end{tab}
 
-\subsection*{Comparators}
-\textbf{Fixed} permits drives only. \textbf{Reactive} permits a transfer only at anchors with no legal drive that decreases point-grid distance to the goal. It still searches the resulting graph, so it may backtrack or take detours. \textbf{Greedy} ranks the frontier by remaining point distance, then fewest transfers since the last drive, then total incurred cost. It stops at the first goal. This is a local preference with fallback search. All three use the same motion tests and budget. \textbf{Point} and \textbf{Clearance} are exact joint searches using $h^0$ and $h$, respectively, for both score and battery pruning.
-
-\subsection*{Sampling and measurement}
+\sub{Five planners}
 \begin{itemize}
-\item \textbf{Known maps.} Six generators (fork, tunnel, warehouse, offset gates, elbow and blind alley), 12 seeds and four sizes give 288 cases. Profiles cycle by seed, four per size and family. This balances counts but confounds profile with map. Some seeds generate the same geometry. These cases are benchmark tasks, not independent field samples.
-\item \textbf{Local maps.} Five families (elbow omitted), sizes 6, 8 and 12 and seeds 1--8 give 120 rover tasks at radius 3. A separate study uses 20 seeds, 12/24/36 random rectangles and 8/12 modules, yielding 120 clutter tasks at each of three sensor settings. Overlapping rectangles are allowed. No route is guaranteed.
-\item \textbf{Extensions.} We vary starting shape, trigger a motor fault or gate closure, sweep the distance weight and probe the battery threshold. With examples and 216 motion-model tests (Section 8), the full study contains 4,037 policy runs.
+\item \textbf{Fixed} may only drive.
+\item \textbf{Reactive} may transfer only where no legal drive brings it closer to the goal, measured for a single cell. It still searches the resulting graph and may turn back or take detours.
+\item \textbf{Greedy} always continues where the goal is nearest, then where the fewest transfers were made since the last drive, then where the cost is lowest. It stops at the first goal.
+\item \textbf{Point} and \textbf{Clearance} are exact joint searches with $h^0$ and with $h$. Both use their bound for the score and for the battery.
+\end{itemize}
+All of them share the same motion tests and the same battery.
+
+\sub{Missions}
+\begin{itemize}
+\item \textbf{Known maps.} Six generators, 12 seeds and four sizes give 288 missions. The generators are three gaps, tunnel, warehouse, offset gates, elbow and blind alley. Profiles change with the seed, four seeds each per size and map. This balances their number but ties each profile to certain maps. Some seeds give the same geometry. These are benchmark tasks and no random sample of real places.
+\item \textbf{Hidden maps.} Five generators (without the elbow), sizes 6, 8 and 12 and seeds 1--8 give 120 rover missions with a sensor radius of three cells. A separate study throws 12, 24 or 36 random rectangles on the map, with 20 seeds and 8 or 12 modules. That gives 120 clutter missions for each of three sensor settings. Rectangles may overlap, and no route is guaranteed.
+\item \textbf{Special cases.} We vary the first shape, break a motor, close a gate, change the distance weight and look for the smallest battery. With examples and the 216 tests of other motion models in Section \ref{when}, the study contains 4,037 runs.
 \end{itemize}
 
-Node.js 26.13.1 ran on a Windows x64 Intel Core i5-1135G7. The main study warms the shape cache and rotates planner order by seed. Timings include bound construction and replanning, excluding catalogue compilation, rendering and replay audits. Each timing is one observation. We report medians and quartiles where skew matters.
+\captext{\textbf{Machine.} Node.js 26.13.1 ran on a Windows x64 Intel Core i5-1135G7. The main study warms the shape cache and rotates the order of the planners with the seed. Timings include building the bound and replanning. They leave out compiling the catalog, drawing and replay audits. Each time was measured once. We report medians and quartiles where the values are skewed.}
 
-\page{Known-map results}
-\section{More completions, modest paired savings}
-\begin{center}\small\sffamily
+\topic{Known maps: more goals, small savings}
+The joint planner reached 278 of 288 goals. The robot that waits until it is stuck reached 152, just one more than the robot that never changes shape.
+
+\begin{tab}{\textbf{Table 2.} Known maps, 288 missions per planner. The means cover the missions that the planner itself completed. Fixed and reactive fail in many hard ones, so their means must not be compared with those of the joint planners.}
 \begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrrrr@{}}
 \toprule
-Planner & Reached & $J$ & EU & Time (s) & Transfers & Reshape (s)\\\midrule
+Planner & Reached & $J$ & EU & Time (s) & Transfers & Rebuilding (s)\\\midrule
 Fixed &151 &346.1 &42.8 &60.4 &0.0 &0.0\\
 Reactive &152 &346.0 &42.8 &60.3 &0.1 &0.1\\
 Greedy &276 &763.1 &86.2 &140.3 &22.1 &67.6\\
@@ -156,93 +216,99 @@ Point &278 &448.5 &53.7 &82.9 &6.8 &23.4\\
 \textbf{Clearance} &\textbf{278} &448.5 &53.7 &82.9 &6.8 &23.5\\
 \bottomrule
 \end{tabular*}
-\end{center}
-\captext{\textbf{Table 2.} Known maps, 288 attempts per planner. Means use each planner's own successes. Fixed and reactive omit many difficult cases. Comparing their raw means to the joint means would introduce selection bias.}
+\end{tab}
 
-The joint planner completed all 48 tunnel tasks. Neither fixed nor reactive completed any. The body often has to begin extending before it reaches the wall. Once a forward drive is impossible, the rear module may already lack room to move around the leading edge. The ten joint failures all occurred at 16 modules, six at offset gates and four at elbows. These are failures under the chosen graph and budget. Seven greedy runs hit the search limit.
+\figc{paper/families.pdf}{\textbf{Figure 10.} Left: missions completed on each kind of map, 48 per planner and map. Joint stands for both exact searches. Right: expansions of the two exact searches, with failures included. Points are medians, bars reach from the lower to the upper quartile.}
 
-For each pair of successes define savings as $100(1-J_{\rm joint}/J_{\rm other})$. Against reactive the mean was $0.63\%$ (sample SD $2.11$ percentage points), with 18 wins and 134 ties. Average paired energy savings were $1.22\%$. Against greedy, on 276 shared successes, cost savings averaged $33.74\%$ (SD $23.09$ points) and energy savings $29.37\%$. The large completion gap against reactive is a consequence of its specific permission rule.
+The difference comes from the maps with tight gaps. In the tunnel the joint planner completed all 48 missions, and neither fixed nor reactive completed any. The body often has to begin its change before it reaches the wall. When the robot is stuck, the last module may have no room left to pass the others. All ten failures of the joint planner happened with 16 modules, six at offset gates and four at elbows. They hold for this graph and this battery. Seven greedy runs hit the search limit.
 
-\subsection*{What the clearance bound changes}
-Both exact searches agreed on all 288 feasibility outcomes and all 278 optimal scores. Equal scores can have different energy and time. Median expansions fell from 2,900 to 89. Total expansions fell by $68.69\%$. Clearance expanded fewer labels in 275 cases, tied in ten and expanded more in three. Median planning time fell from 14.52 to 4.26 ms, but clearance was slower in 63 cases. Its extra maps and shape searches cost time even on easy routes.
+Where two planners both arrive, their plans can be compared directly. We define the saving as $100(1-J_{\rm joint}/J_{\rm other})$. Against reactive the mean is 0.63\% with a sample standard deviation (SD) of 2.11 percentage points. The joint plan is cheaper in 18 cases and equal in 134. It saves 1.22\% of the energy. Against greedy, on 276 missions, it saves 33.74\% of the score (SD 23.09 points) and 29.37\% of the energy. The large gap in completed missions against reactive follows from the rule that this robot obeys.
 
-\fig{.92}{scaling}{\textbf{Figure 2.} Median and interquartile range across 72 tasks per size, including failures. Both vertical axes are logarithmic. At 16 modules the clearance planner's median was 16.25 ms and its upper quartile was 134.66 ms. These timings do not imply a real-time guarantee.}
+\sub{What the clearance bound changes}
+Both exact searches agreed on all 288 answers and on all 278 best scores. Plans with equal scores can differ in energy and time. The median number of expansions fell from 2,900 to 89, and the total by 68.69\%. The clearance bound needed fewer expansions in 275 missions, as many in ten and more in three. The median planning time fell from 14.52 to 4.26 ms. In 63 missions the clearance search was slower, because its additional maps and shape searches cost time on easy routes too.
 
-\page{Partial sensing and disturbance tests}
-\section{What changes when walls are hidden}
-On the 120 structured radius-three missions, joint planning completed 120, greedy 119, reactive 78 and fixed 75. The joint planner called search $11.31\pm9.31$ times per mission (mean and sample SD). Among 78 joint and reactive successes it cost less in 23, tied in 46 and cost more in nine. Mean paired savings were $4.40\%$ with SD $13.72$ points. An exact current plan can lead the robot into a dead end.
+\figc{scaling.pdf}{\textbf{Figure 11.} Growth with the number of modules: medians and quartiles of 72 missions per size, failures included. Both scales are logarithmic. With 16 modules the median of the clearance search is 16.25 ms and its upper quartile 134.66 ms. This is no promise of real-time planning.}
 
-\subsection*{A separate test without designed gates}
-\begin{center}\small\sffamily
+\topic{Hidden walls and clutter}
+On the 120 structured missions with a sensor radius of three cells, joint planning completed 120, greedy 119, reactive 78 and fixed 75. The joint planner searched $11.31\pm9.31$ times per mission (mean and sample SD). In the 78 missions that both it and reactive completed, it was cheaper in 23, equal in 46 and dearer in nine. The mean saving was 4.40\% with an SD of 13.72 points. The best plan for the map known so far can lead into a dead end.
+
+\sub{A test without designed gaps}
+The structured maps were built around gaps, which favors a planner that knows gaps. Random clutter is a fairer test. Here the lead over reactive shrinks to about ten percentage points.
+
+\begin{tab}{\textbf{Table 3.} Clutter missions completed out of 120 per row and planner. The lead compares joint with reactive in percentage points. The exploratory intervals resample the 20 seeds with replacement 10,000 times and keep all sizes and densities of a seed together.}
 \begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrrrr@{}}
 \toprule
-Knowledge & Fixed & Reactive & Greedy & Joint & Joint gain (pp) & 95\% interval \\\midrule
+What the robot knows & Fixed & Reactive & Greedy & Joint & Lead of joint & 95\% interval \\\midrule
 Full map &68&87&99&99&10.0&5.0--16.7\\
-Radius 2 &68&84&98&98&11.7&5.8--18.3\\
 Radius 5 &68&88&98&99&9.2&4.2--15.8\\
+Radius 2 &68&84&98&98&11.7&5.8--18.3\\
 \bottomrule
 \end{tabular*}
-\end{center}
-\captext{\textbf{Table 3.} Completed clutter missions out of 120 per row and method. Gain compares joint with reactive in percentage points. Exploratory percentile intervals resample 20 whole seed clusters with replacement 10,000 times, retaining all sizes and block counts per seed.}
+\end{tab}
 
-Compared with the structured tests, the full-map completion advantage over reactive shrank to ten percentage points. Joint and greedy tied on completion with full sensing. On their 99 common successes, the joint planner's average cost saving was $35.39\%$ (SD $20.07$ points). On all 40 lightly cluttered tasks joint planning succeeded at every radius. With 36 rectangles it completed only 19 of 40 at each setting. Rectangle count measures generation attempts, not exact coverage.
+\figc{clutter.pdf}{\textbf{Figure 12.} Left: completed clutter missions. Joint and greedy complete almost the same ones, but greedy pays more for them. Right: the three plans of Figure 1 when the weight of the distance changes. A line that touches zero belongs to the best plan.}
 
-\fig{.95}{clutter}{\textbf{Figure 3.} Left, success rates in random clutter. Right, the three paths of Figure 1 repriced as the distance weight varies. Heavy segments mark the lower envelope of those candidates. The 31 integer settings were independently solved.}
+Joint and greedy completed equally many missions with the full map. On the 99 that both completed, the joint plan saved 35.39\% on average (SD 20.07 points). All 40 missions with 12 rectangles were completed by the joint planner at every sensor setting. With 36 rectangles it completed only 19 of 40. The number of rectangles says how often one was placed, not how much of the floor they cover.
 
-\boxnote{A reproducible failure}{Import \cmd{examples/clutter-106.json}. With 12 modules and 24 rectangles the fully informed planner spent 83.00 EU. At radius two it spent 119.98 EU before finding no affordable suffix after 23 searches. At radius five it finished using 177.46 EU. A feasible full-map solution does not guarantee that optimistic replanning can recover it.}
+\boxnote{A failure to try}{Import \cmd{examples/clutter-106.json}. It holds 12 modules and 24 rectangles. With the full map the plan costs 83.00 EU. In the study the robot with sensor radius 2 spent 119.98 EU and then, after 23 searches, had no plan left that its battery could pay. With radius 5 it arrived for 177.46 EU. A mission that is easy with a map can fail without one.
 
-\page{Interpretation and limitations}
-\section{When to change shape}
-For the rover of Figure 1, let $a=w_D$ and keep the other prices at $(4,2,1)$. The three representative plans have the following costs. Each includes restoring the compact body.
-\begin{center}\small\sffamily
+The simulator shows slightly different numbers today: 118.78 EU at the failure with radius 2, and 180.82 EU with radius 5. The study let sensors see through walls, kept the anchor fixed and knew one way per transfer. The page now uses line of sight and all ways around the body. Both sets of rules can be chosen in the settings.}
+
+\topic{When is it worth changing shape?}\label{when}
+\sub{It depends on the prices}
+For the rover of Figure 1 let $a=w_D$ vary and keep the other weights at $(4,2,1)$. The three plans then have these scores, each including the way back to the block:
+
+\begin{tab}{\textbf{Table 4.} The three plans of Figure 1. Their scores cross at $a=2.556$ and $a=14.992$. Solved for whole weights from 0 to 30, the planner chose the wide gap for 0--2, two rows for 3--14 and single file for 15--30.}
 \begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrrrl@{}}
 \toprule
-Passage & Drives & Transfers & EU & Seconds & Risk & $J(a)$\\\midrule
-Wide &59&0&49.56&59.0&0&$316.24+59a$\\
+Plan & Drives & Transfers & EU & Seconds & Risk & $J(a)$\\\midrule
+Wide gap &59&0&49.56&59.0&0&$316.24+59a$\\
 Two rows &49&8&48.70&68.5&10&$341.80+49a$\\
 Single file &39&16&59.48&107.4&39&$491.72+39a$\\
 \bottomrule
 \end{tabular*}
-\end{center}
-\captext{\textbf{Table 4.} Same grid and same body. Crossing points between these lines are 2.556 and 14.992. Integer-weight solves selected the wide route at 0--2, two rows at 3--14 and single file at 15--30.}
+\end{tab}
 
-At the study price $a=1$, the wide path wins with $J=375.24$. Capping energy at 49 EU reverses the decision. The two-row path scores 390.80 and fits, while the wide path exceeds the battery. A budget of 48.69 EU is infeasible. At 48.70 EU the solver finds the two-row solution. This illustrates why replacing the budget with a large energy weight can change the question.
+\figc{fork.pdf}{\textbf{Figure 13.} The same three plans from above. Rings mark the places where the robot rebuilds itself, once in front of the wall and once behind it.}
 
-\subsection*{Failure, gates and initial pose}
-In 48 cargo trials with a fault scheduled after four actions, joint planning finished all 24 forks and none of the 24 tunnels. A failed lower-row module cannot enter a one-row corridor while keeping its relative slot. The wide bypass allows towing. All four controllers completed all 24 gate-closure tests, so that test offers no evidence of a relative advantage. In 24 paired offset-gate tasks per starting pose, mean joint scores were 448.85 compact, 429.97 two-row and 461.74 upright. These means exclude the price of preparing the initial pose. For six units the compact and two-row starts coincide.
+At the study price $a=1$ the wide gap wins with $J=375.24$. A battery of 49 EU turns the decision around: the plan with two rows scores 390.80 and fits, while the wide gap needs too much. With 48.69 EU there is no plan. With 48.70 EU the planner finds the one with two rows.
 
-\subsection*{Changing the mechanical restrictions}
-We held the rover weights fixed at $(5,4,2,1)$ and paired three motion models on six seeds (0--5), four sizes and three families. On 24 forks all models finished. On 24 tunnels the full and low-profile models finished all, while a short-reach module limited to four cell steps per transfer finished none. On 24 elbows the full model completed 21, low-profile zero and short-reach four. The short-reach 12-unit graph retains all 77 shapes but only 214 of the 506 directed transfers. A shape can exist in the library and still be unreachable from the initial body.
+\sub{A broken motor, a closing gate and the first shape}
+In 48 cargo missions a motor failed after four actions. Joint planning finished all 24 maps with three gaps and none of the 24 tunnels. A broken module in a lower row can never enter a corridor of one row, because it cannot leave its place in the body. The wide gap lets the others tow it. All four planners completed all 24 missions with a closing gate, so this test shows no advantage for any of them.
 
-\subsection*{What the evidence supports}
-The benchmark supports earlier preparation for narrow passages and cheaper search through clearance bounds. It offers little reason to reshape when a good rigid route already exists. It also shows that a permissive greedy search can match completion rates in clutter while paying more for the route. None of these comparisons is a head-to-head evaluation of published robotic systems.
+On 24 paired missions at offset gates, the mean joint score was 448.85 from the compact shape, 429.97 from two rows and 461.74 from an upright shape. These numbers leave out what it costs to get into the first shape. For six modules the compact shape and two rows are the same.
 
-Next tests should identify motion and latch coefficients from measured current traces, verify the corner tether in a contact simulator, and compare multiple perimeter routes per transfer. A sensor model with occlusion, false negatives and delay needs a stopping or rescanning policy before an action is committed. A decentralized implementation would also require synchronization and link-loss recovery. The present central planner models none of those effects.
+\sub{Other ways to move}
+We compared three motion models on six seeds (0--5), four sizes and three kinds of map, always with the weights $(5,4,2,1)$. On 24 maps with three gaps all models finished. In 24 tunnels the full model and the low-profile one finished all missions. A module with short reach, limited to four cell steps per transfer, finished none. At 24 elbows the full model completed 21, the low-profile model none and short reach four. For twelve modules, short reach keeps all 77 bodies but only 214 of the 506 directed transfers. A body can be in the library and still be out of reach.
 
+\topic{What the results support}
+Early rebuilding helps at narrow passages, and a bound that knows the gaps makes the search cheaper. There is little reason to change shape when a good route for the rigid body exists. In clutter, a greedy search that may do everything reaches as many goals, but it pays more for its routes. None of this compares published robots with each other.
 
-\page{Verification and replication}
-\section{Computation, verification and replication}
-\subsection*{Cost of the method}
-Let $N=WH$, let $S$ be the number of shapes, $A_s$ the total number of directed transfer arcs, and $K=\sum_k k(g)$ the number of clearance thresholds. There are at most $NS$ docked states before battery labels. The 12-unit library has 77 shapes and 506 directed transfers, hence at most 99,792 docked states on the experimental grid. At 16 units there are 231 shapes and 2,066 arcs.
+\sub{What comes next}
+The next tests should take the costs of motion and docking from measured currents, check the corner tether in a contact simulator and compare several ways around the body for each transfer. A sensor with shadows, misses and delay needs a rule for when to stop or look again before an action begins. A planner without a central computer would also have to keep the modules in step and cope with lost links. The present planner models none of this.
 
-Rightward and downward runs and square capacities require $O(N)$ time by reverse scanning. Given the compiled graph, the threshold maps and two sets of shape tables cost
+\topic{Cost, checks and replication}
+\sub{Cost of the method}
+Let $N=WH$, let $S$ be the number of bodies, $A_s$ the number of directed transfers and $K=\sum_k k(g)$ the number of thresholds. There are at most $NS$ placements, before labels for the battery are counted. Twelve modules have 77 bodies and 506 directed transfers, and thus at most 99,792 placements on our grid. For 16 modules there are 231 bodies and 2,066 transfers.
+
+One backward scan finds the free lengths and squares in $O(N)$. With the graph of shapes compiled, the threshold maps and both sets of shape tables cost
 \[
  O\!\left(KN+K(S+A_s)\log(S+1)\right)
 \]
-with binary heaps and the simple graph here. Storage for these tables is $O(K(N+S))$. Shape tables are reusable until costs, goal shape or motor status change. Grid tables are recomputed on replanning.
+with binary heaps and this simple graph. The tables take $O(K(N+S))$ space. Shape tables stay valid until costs, goal shape or motors change. Grid tables are computed again for every plan.
 
-With $B_c$ integer energy ticks at most $B_c+1$ labels per state are simultaneously nondominated. A straightforward energy-layer graph has $O(NS(B_c+1))$ vertices. The implementation stores reached labels and scans each local frontier for dominance. Lazy heap deletion, parent pointers and reopening can keep additional records alive. The method is sensitive to both the size of the partition library and the budget. The preprocessing bound alone is not a bound on total search work.
+With $B_c$ whole energy ticks, at most $B_c+1$ labels per placement can be kept at once. A direct graph with a layer for each energy has $O(NS(B_c+1))$ vertices. The program stores only labels that were reached and compares them within one placement. Deleting lazily from the heap, keeping parents and expanding again can hold further records. The method is sensitive to the size of the library and to the battery. The bound on the preparation says nothing about the work of the whole search.
 
-\subsection*{Three checks on correctness}
+\sub{Three checks}
 \begin{enumerate}
-\item \textbf{Library.} For $n=4,\ldots,16$, tests checked 6,754 directed arcs comprising 30,094 slide and corner primitives. Checks include the stationary core, support positions, reverse edges and endpoint identity.
-\item \textbf{Optimization.} An independent dynamic program indexed by exact energy enumerated 120 small cases with four to six units. It shares compiled moves but uses separate placement tests, no heuristic, no priority queue and no dominance pruning. Clearance, point and zero-heuristic search matched all 57 solved scores and 63 infeasibility decisions. Of the 57 solved cases, 33 joint plans used transfers.
-\item \textbf{Execution.} A separate coordinate-based replay audited 243,068 docked frames and 106,309 transfer primitives across all 4,037 logged runs, including failed prefixes. It found no overlap, disconnected stationary backbone, unsupported primitive, energy overrun or score discrepancy. The audit tests discrete rules and leaves physical docking unverified.
+\item \textbf{Library.} For $n=4,\ldots,16$ the tests checked 6,754 directed transfers with 30,094 slides and corners: the resting core, the supports, the reverse transfers and the shapes at both ends.
+\item \textbf{Optimization.} An independent dynamic program with one layer per energy value solved 120 small cases with four to six modules. It shares the compiled moves but has its own placement tests and no bound, no priority queue and no comparison of labels. The searches with the clearance bound, the point bound and no bound matched all 57 scores and all 63 cases without a plan. In 33 of the 57 solved cases the joint plan used transfers.
+\item \textbf{Execution.} A separate replay by coordinates audited 243,068 docked frames and 106,309 slides and corners in all 4,037 runs, including the beginnings of failed ones. It found no overlap, no disconnected core, no unsupported step, no exceeded battery and no wrong score. This tests discrete rules. Physical docking remains unverified.
 \end{enumerate}
 
-\boxnote{Replication}{From the project root run \cmd{node tests/check.js}, \cmd{node research/benchmark.js}, \cmd{node research/stress.js}, \cmd{node research/platforms.js} and \cmd{python research/analyze.py}. The archived CSVs record scores, actions, timings and termination reasons. The README defines units, file formats and dependencies.}
+\boxnote{Replication}{From the project root run \cmd{node tests/check.js}, \cmd{node research/benchmark.js}, \cmd{node research/stress.js}, \cmd{node research/platforms.js} and \cmd{python research/analyze.py}. The archived tables record scores, actions, timings and the reasons for ending a run. \cmd{python research/paper-renders.py} takes the pictures. The README defines units, file formats and dependencies.}
 
-\page{References}
+\room{.3\textheight}\vspace{17pt}
 \begingroup
 \renewcommand{\refname}{References}
 \small
@@ -250,11 +316,11 @@ With $B_c$ integer energy ticks at most $B_c+1$ labels per state are simultaneou
 \setlength{\itemsep}{5pt}
 \bibitem{sam} S. M. B. P. Samarakoon, M. A. V. J. Muthugala and M. R. Elara. Metaheuristic based navigation of a reconfigurable robot through narrow spaces with shape changing ability. \emph{Expert Systems with Applications} 201, 117060 (2022). \doi{10.1016/j.eswa.2022.117060}.
 \bibitem{drina} W. K. R. Sachinthana et al. Dynamic reconfiguration integrated nested A*: A path planner for reconfigurable robot to improve performance in confined spaces. \emph{IEEE/RSJ IROS}, 5473--5480 (2024). \doi{10.1109/IROS58592.2024.10802331}.
-\bibitem{hasan} M. W. Hasan. Morphology aware route selection for reconfigurable robot navigation in constrained environments. \emph{Discover Robotics} 2, 41 (2026). \doi{10.1007/s44430-026-00056-y}.
-\bibitem{zone} R. Pasumarthi, S. M. B. P. Samarakoon, M. R. Elara and B. J. Sheu. Determining optimum assembly zone for modular reconfigurable robots using multi-objective genetic algorithm. \emph{Scientific Reports} 15, 615 (2025). \doi{10.1038/s41598-024-84637-0}.
+\bibitem{hasan} M. W. Hasan. Morphology aware route selection for reconfigurable robot navigation in constrained environments. \emph{Discover Robotics} 2(1), 41 (2026). \doi{10.1007/s44430-026-00056-y}.
+\bibitem{zone} R. Pasumarthi, S. M. B. P. Samarakoon, M. R. Elara and B. J. Sheu. Determining optimum assembly zone for modular reconfigurable robots using multi-objective genetic algorithm. \emph{Scientific Reports} 15(1), 615 (2025). \doi{10.1038/s41598-024-84637-0}.
 \bibitem{checker} R. Checker, L. K. Bray and N. Cheng. Where can a modular robot change shape? Joint route, morphology, and site selection under transition feasibility and sensing constraints. \emph{Preprint}, December 2026. \href{https://arxiv.org/abs/2612.09241}{arXiv:2612.09241}.
 \bibitem{kar} T. Hayakawa and F. Matsuno. Autonomous distributed system for single-legged modular robots to traverse environments by adaptive reconfiguration. \emph{Robotics and Autonomous Systems} 155, 104152 (2022). \doi{10.1016/j.robot.2022.104152}.
-\bibitem{smores} C. Liu, Q. Lin, H. Kim and M. Yim. SMORES-EP, a modular robot with parallel self-assembly. \emph{Autonomous Robots} 47, 211--228 (2023). \doi{10.1007/s10514-022-10078-1}. \href{https://arxiv.org/abs/2104.00800}{Open manuscript}.
+\bibitem{smores} C. Liu, Q. Lin, H. Kim and M. Yim. SMORES-EP, a modular robot with parallel self-assembly. \emph{Autonomous Robots} 47(2), 211--228 (2023). \doi{10.1007/s10514-022-10078-1}. \href{https://arxiv.org/abs/2104.00800}{Open manuscript}.
 \bibitem{energy} A. A. Hayat, P. Karthikeyan, M. Vega-Heredia and M. R. Elara. Modeling and assessing of self-reconfigurable cleaning robot hTetro based on energy consumption. \emph{Energies} 12(21), 4112 (2019). \doi{10.3390/en12214112}.
 \bibitem{parallel} H. A. Akitaya et al. Sliding squares in parallel. \emph{ESA}, LIPIcs 351, 28:1--28:17 (2025). \doi{10.4230/LIPIcs.ESA.2025.28}.
 \bibitem{uml} UML Modular Robotics Group et al. Finding shortest reconfiguration sequences for modular robots (Media Exposition). \emph{SoCG}, LIPIcs 332, 85:1--85:5 (2025). \doi{10.4230/LIPIcs.SoCG.2025.85}.
@@ -266,4 +332,3 @@ With $B_c$ integer energy ticks at most $B_c+1$ labels per state are simultaneou
 \endgroup
 \input{extension}
 \end{document}
-

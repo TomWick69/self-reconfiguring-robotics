@@ -10,119 +10,38 @@ interface Window {
   prepare(map: object): object;
 }
 
+// The element behind each id in the page templates and dialogs.
+interface Elements {
+  button:
+    | 'advanceStroke' | 'axes' | 'back' | 'bench' | 'cancel' | 'change' | 'close' | 'closePanel'
+    | 'compare' | 'curve' | 'defaultWeights' | 'dismiss' | 'editMap' | 'expand' | 'export' | 'fit'
+    | 'focus' | 'gallery' | 'guide' | 'jump' | 'load' | 'mapPhoto' | 'midpoint' | 'minus' | 'next'
+    | 'nominal' | 'panelToggle' | 'play' | 'plus' | 'prev' | 'projection' | 'race' | 'redo'
+    | 'reset' | 'restore' | 'retry' | 'save' | 'saveModel' | 'saveMotion' | 'savePhoto' | 'solve'
+    | 'remedy' | 'stopComparison' | 'studio' | 'swapBody' | 'theme' | 'track' | 'tune' | 'undo';
+  input:
+    | 'battery' | 'budget' | 'count' | 'delay' | 'dynamic' | 'envelope' | 'failure' | 'file' | 'ids'
+    | 'jam' | 'lanes' | 'lighting' | 'limit' | 'locked' | 'n' | 'panning' | 'phase' | 'photoLabels'
+    | 'plumb' | 'pricey' | 'route' | 'separate' | 'share' | 'shutter' | 'siphon' | 'skidLoads'
+    | 'stable' | 'step' | 'stroke' | 'timeline' | 'tinted' | 'truth' | 'vectors' | 'xray' | 'yaw';
+  select:
+    | 'acceleration' | 'anchors' | 'anglePick' | 'clock' | 'friction' | 'group' | 'initial'
+    | 'layer' | 'library' | 'massRatio' | 'model' | 'pad' | 'physics' | 'policy' | 'posePick'
+    | 'profile' | 'rating' | 'scenario' | 'seed' | 'sensing' | 'solid' | 'speed' | 'stance' | 'subset'
+    | 'traces' | 'variant' | 'view' | 'vision';
+  canvas: 'detail' | 'grid' | 'modelView' | 'speedPlot';
+  details: 'advanced' | 'loads' | 'tuning';
+  dialog: 'modal';
+  img: 'plate';
+  output:
+    | 'cap' | 'countValue' | 'delayValue' | 'lanesValue' | 'margin' | 'sensor' | 'shareValue'
+    | 'strokePercent';
+  tbody: 'cases' | 'ranking' | 'rows';
+}
 type Control<K extends string> = string extends K
   ? any
-  : K extends
-        | 'advanceStroke'
-        | 'axes'
-        | 'back'
-        | 'bench'
-        | 'cancel'
-        | 'change'
-        | 'close'
-        | 'compare'
-        | 'curve'
-        | 'defaultWeights'
-        | 'dismiss'
-        | 'enlarge'
-        | 'expand'
-        | 'export'
-        | 'fit'
-        | 'focus'
-        | 'gallery'
-        | 'guide'
-        | 'jump'
-        | 'load'
-        | 'mapPhoto'
-        | 'midpoint'
-        | 'minus'
-        | 'next'
-        | 'nominal'
-        | 'play'
-        | 'plus'
-        | 'prev'
-        | 'projection'
-        | 'race'
-        | 'redo'
-        | 'reset'
-        | 'retry'
-        | 'save'
-        | 'saveModel'
-        | 'saveMotion'
-        | 'savePhoto'
-        | 'solve'
-        | 'stopComparison'
-        | 'studio'
-        | 'swapBody'
-        | 'theme'
-        | 'track'
-        | 'undo'
-    ? HTMLButtonElement
-    : K extends
-          | 'yaw' | 'skidLoads'
-          | 'dynamic'
-          | 'battery'
-          | 'budget'
-          | 'envelope'
-          | 'failure'
-          | 'file'
-          | 'ids'
-          | 'jam'
-          | 'lighting'
-          | 'limit'
-          | 'locked'
-          | 'n'
-          | 'phase'
-          | 'photoLabels'
-          | 'plumb'
-          | 'pricey'
-          | 'route'
-          | 'separate'
-          | 'shutter'
-          | 'stable'
-          | 'step'
-          | 'stroke'
-          | 'timeline'
-          | 'truth'
-          | 'vectors'
-          | 'xray'
-      ? HTMLInputElement
-      : K extends 'detail' | 'grid' | 'modelView' | 'speedPlot'
-        ? HTMLCanvasElement
-        : K extends
-              | 'clock' | 'anchors' | 'traces'
-              | 'friction'
-              | 'acceleration'
-              | 'rating'
-              | 'anglePick'
-              | 'group'
-              | 'initial'
-              | 'layer'
-              | 'library'
-              | 'massRatio'
-              | 'model'
-              | 'pad'
-              | 'physics'
-              | 'policy'
-              | 'posePick'
-              | 'profile'
-              | 'scenario'
-              | 'seed'
-              | 'sensing'
-              | 'speed'
-              | 'subset'
-              | 'variant'
-              | 'view'
-              | 'vision'
-          ? HTMLSelectElement
-          : K extends 'advanced' | 'display' | 'loads' | 'tuning'
-            ? HTMLDetailsElement
-            : K extends 'modal'
-              ? HTMLDialogElement
-              : K extends 'cap' | 'margin' | 'strokePercent'
-                ? HTMLOutputElement
-                : K extends 'plate'
-                  ? HTMLImageElement
-                  : K extends 'cases' | 'ranking' | 'rows'
-                    ? HTMLTableSectionElement
-                    : HTMLElement;
+  : { [T in keyof Elements]: K extends Elements[T] ? HTMLElementTagNameMap[T] : never }[keyof Elements] extends infer E
+    ? [E] extends [never]
+      ? HTMLElement
+      : E
+    : never;

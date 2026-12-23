@@ -23,6 +23,7 @@ if (process.argv.includes('--browser')) {
     'spines_browser',
     'regression_browser',
     'courses_browser',
+    'crossing_browser',
   ]) {
     run(python, '-u', 'tests/' + script + '.py');
   }
@@ -35,6 +36,7 @@ if (process.argv.includes('--browser')) {
     'regressions',
     'upgrades',
     'challenges',
+    'crossing',
     'hashes',
   ])
     node('tests/' + test + '.js');
@@ -42,5 +44,5 @@ if (process.argv.includes('--browser')) {
   node('run.js');
   run(python, 'research/verify.py');
   node('node_modules/typescript/bin/tsc', '--noEmit', '--checkJs');
-  node('node_modules/eslint/bin/eslint.js', 'src', 'tests', 'build.js', 'run.js');
+  node('node_modules/eslint/bin/eslint.js', 'src', 'tests', 'research', 'build.js', 'run.js');
 }

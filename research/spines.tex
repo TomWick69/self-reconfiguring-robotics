@@ -2,101 +2,86 @@
 \newcommand{\doctype}{DESIGN STUDY}
 \newcommand{\running}{Five-module robots}
 \input{layout}
-\linespread{1.075}
+\input{study}
 \hypersetup{pdftitle={Five modules, four ways through a gap},pdfsubject={Mechanical concepts, swept-volume planning and comparative simulation}}
-\newcommand{\sub}[1]{\subsection*{#1}}
-\newcommand{\topic}[2]{\page{#1}\section{#2}}
-\newcommand{\pictureof}[2]{\includegraphics[width=#1\linewidth]{figures/spines/#2.png}}
-\newcommand{\viewpair}[3]{\par\noindent\pictureof{.485}{#1-#2}\hfill\pictureof{.485}{#1-#3}\par}
-\newcommand{\motion}[4]{\par\noindent\pictureof{.32}{#1-move#2}\hfill\pictureof{.32}{#1-move#3}\hfill\pictureof{.32}{#1-move#4}\par}
-\newcommand{\plate}[3]{\page{Design plates}\section{#2}
-\deck{#3}
-\viewpair{#1}{hero}{rear}
-\captext{A \quad Front oblique \hfill B \quad Reverse oblique \hspace{.22\linewidth}}
-\viewpair{#1}{plan}{exploded}
-\captext{C \quad Overhead \hfill D \quad Separated components \hspace{.16\linewidth}}
-\viewpair{#1}{front}{side}
-\captext{E \quad Along the row axis \hfill F \quad Along the rail axis \hspace{.18\linewidth}}}
-\newcommand{\tabstart}{\par\begingroup\small\begin{center}}
-\newcommand{\tabend}{\end{center}\endgroup}
-\newcommand{\figx}[2]{\fig{.98}{spines/#1}{#2}}
-\newcommand{\code}[1]{\texttt{\detokenize{#1}}}
-\newcommand{\spn}{\mathcal S}
-\newcommand{\cost}{\mathcal J}
+\newcommand{\pic}[2]{\includegraphics[width=#1\linewidth]{figures/spines/#2}}
+\newcommand{\trio}[4]{\begin{plate}\pic{.325}{#1}\hfill\pic{.325}{#2}\hfill\pic{.325}{#3}\par\vspace{3pt}\captext{#4}\end{plate}}
+\newcommand{\sheet}[2]{\begin{plate}\pic{.325}{#1-hero.png}\hfill\pic{.325}{#1-rear.png}\hfill\pic{.325}{#1-exploded.png}\par\vspace{4pt}
+\pic{.325}{#1-plan.png}\hfill\pic{.325}{#1-front.png}\hfill\pic{.325}{#1-side.png}\par\vspace{3pt}\captext{#2}\end{plate}}
+\newcommand{\code}[1]{\texttt{\small\detokenize{#1}}}
 \begin{document}
 \eyebrow{RESEARCH PAPER \quad / \quad SELF-RECONFIGURING ROBOTICS}
 \bigtitle{Five modules, four ways through a gap}
 \deck{How pod placement changes clearance, battery use and the risk of tipping}
-\pictureof{.46}{cradle-hero}\hfill\pictureof{.46}{compass-hero}\par
-\captext{Cradle (left) and Compass (right). The three orange modules form the spine. Colored pods move on guides.}
-\pictureof{.46}{saddle-hero}\hfill\pictureof{.46}{switchback-hero}\par
-\captext{Saddle (left) and Switchback (right). Saddle starts with both passengers above the rail. Switchback starts with one pod on each flank.}
+\vspace{2pt}
+\pic{1}{hero.jpg}
+\captext{Switchback, one of the four robots, on its way through a field of walls (gray) and low roofs (blue), drawn see-through. It has just begun to lift its left pod (gold) onto its own back, because the way ahead is too narrow for a pod at the side.}
 
 \sub{Abstract}
-We compare four ways of attaching two movable modules to a common three-module spine. Each robot must travel across the same obstacle field and recover its starting shape. The controls are the locked version of each design and a rigid five-module bar. We enumerate guided transfers, reserve intermediate space, solve a resource-constrained path problem and check the results with a separate dynamic program.
+We compare four ways of attaching two movable modules, the pods, to the same spine of three modules. Each robot has to cross the same fields of obstacles and be back in its starting shape at the goal. It competes with its own locked version and with a rigid bar of five modules. We list all guided moves of the pods, reserve the space they sweep, find the cheapest plan that the battery allows, and check the results with a separate dynamic program.
 
-At a budget of 40, Switchback reaches 148 of 164 goals, Saddle 144, Compass 141, Cradle 140 and the bar 134. The ranking changes with the objective. On the 134 layouts all five solve, the bar has the lowest mean score, 82.45, and Cradle leads the adaptive designs at 101.73. Under a conservative support model, Cradle loses 57 completions because both moving pods unload the same side of the chassis. A larger assumed contact area restores those routes only for sufficiently light pods.
+At a budget of 40, Switchback reaches 148 of 164 goals, Saddle 144, Compass 141, Cradle 140 and the bar 134. The ranking changes with the objective. On the 134 layouts that all five solve, the bar has the lowest mean score, 82.45, and Cradle leads the adaptive designs with 101.73. Under a conservative support model, Cradle loses 57 completions, because both of its moving pods leave the ground on the same side. Larger contact pads bring those routes back only if the pods are light enough.
 
-\boxnote{Design decision}{Use the bar for predictable straight passages. Test Saddle first for tall offset openings. Prototype a Switchback guide when lateral and overhead obstacles alternate. Verify the load path before treating Cradle's fast paired motion as usable.}
+\boxnote{Design decision}{Use the bar for predictable straight passages. Test Saddle first for tall openings that are offset. Build a Switchback guide when obstacles at the side and overhead alternate. Check how Cradle carries its load before trusting its fast paired move.}
 
 \captext{Morph Lab \quad / \quad Computational study and engineering concepts \quad / \quad Unreviewed\\
-All robot views are rendered from the simulator models. No hardware measurements enter the scores.}
+All robots are rendered from the simulator models. No hardware measurements enter the scores.}
 
-\topic{Motivation}{What should a shape buy?}
-A five-cell line clears a single-cell doorway. A three-cell line carrying two modules on its roof can pass a shorter landing, but the same arrangement strikes a low lintel. The design question is whether changing the way five modules occupy space earns enough extra routes to justify the joints. We measure this in two ways. A rescue turns an infeasible mission into a feasible one at the same budget. A saving reduces the score on a mission both alternatives complete.
+\topic{What should a shape buy?}
+A line of five cells fits through a doorway one cell wide. Put two of the five modules on the roof of the other three, and the robot can turn on a shorter landing, but it now hits a low lintel. Is it worth building joints for such changes of shape? We measure the gain in two ways. A \emph{rescue} turns a mission that fails into one that succeeds at the same budget. A \emph{saving} lowers the score of a mission that both alternatives complete.
+
+\begin{plate}
+\shot{.243}{spines/cradle-hero.png}{\textbf{Cradle.} Two arms in front fold outward together.}\hfill\shot{.243}{spines/compass-hero.png}{\textbf{Compass.} Each side pod slides to a tip, then around it.}\hfill\shot{.243}{spines/saddle-hero.png}{\textbf{Saddle.} Two pods ride on top and can be lowered.}\hfill\shot{.243}{spines/switchback-hero.png}{\textbf{Switchback.} Each pod goes to the side, the end or the top.}
+\end{plate}
 
 \sub{Where these designs fit}
-Morph Lab's original floor model builds nonincreasing row partitions and moves individual modules around a backbone. The earlier Robot Atlas adds four hinged squares, a tracked chassis, three hexagons, a detachable pod and three sliding cubes on terrain. Here the home forms are a U, a plus, two upper end pods and a staggered pair. Each has its own socket graph and a fixed central rail. A straight bar occurs in other libraries. The contribution here is the definition and comparison of these four mechanisms within this project. We make no claim that a geometric outline is new to robotics.
+The floor model of Morph Lab builds bodies from rows and moves single modules around them. The earlier study in the Robot Atlas adds four hinged squares, a chassis on tracks, three hexagons, a detachable pod and three sliding cubes on terrain. Here the starting shapes are a U, a plus, two pods on top and a staggered pair. Each has its own places for the pods and a fixed rail in the middle. A straight bar also occurs in the other libraries. What we add is the definition and comparison of these four mechanisms within this project. We do not claim that an outline is new to robotics.
 
 \sub{What existing machines establish}
-An's EM-Cube study describes physical surface slides and transitions on modular structures \cite{em}. It motivates asking where a module goes around an edge. The captive right-angle guides in this paper are engineering proposals with different actuation assumptions. Hayat et al.\ studied how hinge layout and reconfiguration affect energy in hTetro \cite{ht}. That work motivates pricing internal motion separately and checking the result under a change of price.
+An describes how the cubes of EM-Cube slide on the surface of a structure and pass from one face to the next \cite{em}. This raises the question where a module goes on its way around an edge. The guided right-angle moves in this paper are proposals with different assumptions about the drives. Hayat et al.\ studied how the layout of the hinges and the change of shape affect the energy of hTetro \cite{ht}. We therefore price internal motion separately and test other prices as well. Liu et al.\ describe parallel assembly, docking control and experiments with SMORES-EP \cite{sm}. A paired move in our graph takes it for granted that both pods keep time and seat properly, which is hard work in hardware. The search separates what is minimized from what is limited, as in resource-constrained shortest paths \cite{rc}. We use the label search of this project and check its answers separately.
 
-Liu et al.\ describe parallel assembly, docking control and experiments on SMORES-EP \cite{sm}. A paired move in our graph assumes successful synchronization and seating. Those are substantial hardware tasks. The shortest-path formulation follows the distinction between accumulated objective and constrained resource found in resource-constrained search \cite{rc}. We use the project's existing label search and validate its answers separately.
+The next sections introduce the robots, the rules of motion and the search. Then come the results, the question of balance and the choice of a prototype. Numbers that belong to a named layout can be reproduced. Statements about grippers, stiffness and uses are hypotheses to test.
 
-\sub{How to read the evidence}
-Sections 2--10 give geometry and mechanism plates. Sections 11--14 derive motion legality and search. The remaining sections separate performance, support assumptions and prototype decisions. Numbers attached to a named layout are reproducible instances. Claims about grippers, stiffness and use cases are hypotheses to test.
-
-\topic{Geometry}{One spine and two sockets}
-Let the pitch be $p$. All coordinates below are in pitches, with $x$ along the spine, $y$ increasing down the plan and $z$ increasing above the floor. The anchor is the center cell of the spine at floor index zero. A unit with grid offset $(x,y,z)$ has physical center $p(x,y,z+1/2)$ relative to the floor origin under the anchor. The three permanently linked modules occupy
-\[
- C=\{(0,0,0),(-1,0,0),(1,0,0)\}.
-\]
-Index a flank by $d\in\{-1,+1\}$, left first. Write $P_d=(d,0,0)$ for a rail tip. The two mobile units select offsets from the following alphabet.
-
-\tabstart
+\topic{One spine and five places for a pod}
+\sub{Coordinates}
+The pitch $p$ is the width of one cell, and all coordinates are in pitches: $x$ along the spine, $y$ down the plan, $z$ up from the floor. The anchor is the middle cell of the spine at floor level. A unit at the offset $(x,y,z)$ has its center at $p(x,y,z+1/2)$ from the floor point below the anchor. The three linked modules of the spine occupy
+\[ C=\{(0,0,0),(-1,0,0),(1,0,0)\}. \]
+Let $d\in\{-1,+1\}$ stand for the left and the right side, and let $P_d=(d,0,0)$ be the tip of the rail there. The two pods choose from these places, which we call sockets:
+\begin{tab}{Table 1. The five sockets on one side.}
 \begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lll@{}}\toprule
-Socket & Offset & Structural interpretation\\\midrule
-$F_d$ & $(d,1,0)$ & Both arms on the positive row side\\
-$C_d$ & $(0,d,0)$ & Opposite faces of the middle unit\\
-$S_d$ & $(d,d,0)$ & Staggered faces at the two tips\\
-$O_d$ & $(2d,0,0)$ & Outboard extension of the rail\\
-$H_d$ & $(d,0,1)$ & Upper face directly over a tip\\\bottomrule
-\end{tabular*}\tabend
-The body in mode $s=(i,j)$ is $B_s=C\cup\{L_i,R_j\}$. All five cells must be distinct. The occupied-cell adjacency graph uses shared faces. A stable pod always touches the central unit or its own tip. Thus every stable pose is connected, and the core stays connected throughout a transfer.
+Socket & Offset & Meaning\\\midrule
+$F_d$ & $(d,1,0)$ & In front of a tip, both arms on the same side of the rail\\
+$C_d$ & $(0,d,0)$ & Opposite faces of the middle module\\
+$S_d$ & $(d,d,0)$ & Beside the tips, one on each side of the rail\\
+$O_d$ & $(2d,0,0)$ & Outboard, as an extension of the rail\\
+$H_d$ & $(d,0,1)$ & High, right on top of a tip\\\bottomrule
+\end{tabular*}
+\end{tab}
+In mode $s=(i,j)$ the body is $B_s=C\cup\{L_i,R_j\}$, and all five cells must be different. Two modules are in contact if they share a face. A resting pod always touches the middle module or its own tip. So every resting pose hangs together, and the spine stays connected during every move.
 
-\sub{Counting the search space}
-Cradle has a single shared switch. Compass has a three-position path on each side. Saddle uses two binary switches. Switchback permits all pairs of its three sockets to communicate. With asynchronous independent actions, a product of two identical $n$-vertex graphs with $a$ directed edges has $n^2$ vertices and $2na$ directed edges.
-\tabstart
+\sub{How many shapes are there?}
+Cradle has a single switch that both arms share. Compass has a path of three places on each side. Saddle has two switches with two positions. Switchback can go from any of its three places to any other. If two sides move independently, each with $n$ places and $a$ directed moves, the product graph has $n^2$ modes and $2na$ directed arcs.
+\begin{tab}{Table 2. The reference bar keeps both pods at $O$. A locked design keeps them where they start.}
 \begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}llrrl@{}}\toprule
-Design & Local order & Modes & Arcs & Home span $x,y,z$\\\midrule
+Design & Order of places & Modes & Arcs & Size at the start $x,y,z$\\\midrule
 Cradle & $F,O$ coupled & 2 & 2 & $3,2,1$\\
 Compass & $C,S,O$ & 9 & 24 & $3,3,1$\\
 Saddle & $H,O$ & 4 & 8 & $3,1,2$\\
 Switchback & $S,O,H$ & 9 & 36 & $3,3,1$\\\bottomrule
-\end{tabular*}\tabend
-The reference bar fixes both pods at $O$. No model can yaw. Sideways drives require an omnidirectional base. The locked control freezes both home sockets.
+\end{tabular*}
+\end{tab}
 
-\plate{cradle}{Cradle}{Two arms on the same side leave a central recess one pitch wide.}
-\boxnote{Reading the plates}{Each page shows the home pose. Views are orthographic and fitted separately. D increases center spacing by 42\% to expose interfaces. The roller, fastener and latch details are visual concepts. Only the unit envelopes enter collision tests.}
+\topic{Cradle, a fork that opens}
+Cradle folds both of its arms outward at once, which turns the U into a straight bar.
 
-\topic{Cradle}{A synchronized fork}
-\motion{cradle}{0}{1}{2}
-\captext{Both arms move outward, then inward toward the rail axis. Gold identifies the moving pods. At the middle frame each occupies its own outside corner.}
+\trio{cradle-move0.png}{cradle-move1.png}{cradle-move2.png}{The paired move. Both arms go outward, then in toward the axis of the rail. Gold marks moving pods. Halfway, each of them fills its own outside corner.}
 
-\sub{How the mechanism could work}
-Mount an orthogonal carriage at each rail tip. A cross-shaft can couple the left and right horizontal strokes. A second cam or controlled pair of sliders then retracts the two arms toward the centerline. Each carriage needs a positive stop and a seated-latch signal before the drive base is released. A split guide could keep the arms rolling on the floor. The conservative balance test later assumes the wheels unload instead.
+\sheet{cradle}{Cradle in its starting shape: from the front, from behind and pulled apart (top), from above, along the rows and along the rail (bottom). The arms leave a recess one pitch wide between them. In all such sheets the views are orthographic and fitted one by one, and the pulled-apart view spaces the centers 42\% wider. Wheels, fasteners and latches are visual concepts. Only the unit cubes enter the collision tests.}
 
-For a normalized transfer coordinate $t\in[0,1]$, an arm starts at $F_d$ and ends at $O_d$. Its center follows
+\sub{How it could work}
+Mount a cross-carriage at each tip of the rail. A shaft can couple the two strokes to the side, and a second cam or a controlled pair of sliders then pulls both arms toward the centerline. Each carriage needs a hard stop and a signal that its latch is seated before the drive base may move. A split guide could keep the arms rolling on the floor. The balance test below assumes that they lift off.
+
+For a transfer coordinate $t\in[0,1]$ an arm starts at $F_d$ and ends at $O_d$. Its center follows
 \[
  q_d(t)=
  \begin{cases}
@@ -104,87 +89,88 @@ For a normalized transfer coordinate $t\in[0,1]$, an arm starts at $F_d$ and end
  (2d,2-2t,0),&1/2<t\le1 .
  \end{cases}
 \]
-The two centers remain at least two pitches apart along $x$. Each covers $2p$ and the total carriage travel is $4p$. Synchronization gives a modeled duration of three units, the same as one horizontal wrap, and energy four, twice a single wrap. This assumes both motors can draw power at once.
+The two centers stay at least two pitches apart along $x$. Each travels $2p$, together $4p$. Because both move at once, the model counts three units of time, as for a single wrap, and four units of energy, twice as many. This assumes that both motors can draw power together.
 
-\sub{Where it earns its cost}
-Under the two-row canopy the fork can remain open. On side-pocket seed 0 it traverses 18 cells for score 104. The next best solved design there costs 120. On the centered low slot it extends and restores once each. A blocked corner on either side vetoes the whole move, even when the other arm could move freely.
+\sub{Where it pays}
+\trio{cradle-scene0.jpg}{cradle-scene1.jpg}{cradle-scene2.jpg}{Fork, seed 0. Cradle opens in front of the wall, drives through the covered passage as a bar and folds again behind it.}
+Under a roof two rows wide the fork can stay open. On side pockets, seed 0, it drives 18 cells for a score of 104, while the next best design there needs 120. In the low slot in the middle it opens and folds once each. A blocked corner on either side stops the whole move, even if the other arm is free.
 
-\boxnote{Prototype condition}{Use this geometry for a recessed sensor or a two-row aisle if the arm load can remain supported. No payload occupies the recess in the benchmark. With both arms unloaded, the projected mass can leave the support polygon.}
+\boxnote{Prototype condition}{Use this shape for a recessed sensor or an aisle of two rows, provided that the load on the arms stays supported. No payload fills the recess in the benchmark. With both arms off the ground, the center of mass can leave the support area.}
 
-\plate{compass}{Compass}{A cross shifts each lateral pod independently along a face of the rail.}
-\boxnote{What the plan reveals}{Both pods begin beside the central module. Moving a single pod changes which side of a gate needs free space. The symmetric outline hides a directional constraint. The negative-row pod travels to the left tip only.}
+\topic{Compass, a cross that needs two strokes}
+Compass is a plus sign whose side pods slide along the rail one at a time.
 
-\topic{Compass}{Why a cross needs two strokes}
-\motion{compass}{0}{1}{2}
-\captext{First edge, from center to tip. A side carriage translates one pitch along the rail.}
-\motion{compass}{2}{3}{4}
-\captext{Second edge, from tip to outboard. The same carriage goes around the tip through a reserved intermediate cell. The opposite pod can remain parked.}
+\sheet{compass}{Compass in its starting shape. Both pods begin beside the middle module. The outline is symmetric but hides a handedness: the pod on the side of negative $y$ can only travel to the left tip.}
 
-The guide could use a linear slide along each face and a short captive cross-slide at the tip. The side-to-tip stroke has path $(td,d,0)$ for $0\le t\le1$. During the next stroke the pod passes through $(2d,d,0)$ before reaching $O_d$. The centerline distance from the central socket to the extension is $3p$ along the guide. The two edges cost $(E,T)=(1,2)$ and $(2,3)$. Travel from home to the full bar and back therefore costs
-\[
- (E_r,T_r)=4(1+2,2+3)=(12,20),\qquad J_r=52 .
-\]
-A controller can stop after the first stroke. That intermediate pose gives the cross a reason to exist even when the final bar is too long to turn.
+\begin{plate}\pic{.194}{compass-move0.png}\hfill\pic{.194}{compass-move1.png}\hfill\pic{.194}{compass-move2.png}\hfill\pic{.194}{compass-move3.png}\hfill\pic{.194}{compass-move4.png}\par\vspace{3pt}\captext{First one pod slides along the rail to the tip, then it goes around the tip through a reserved corner cell.}\end{plate}
 
-\sub{The penalty for handedness}
-On side pockets, seeds 0 and 1 reverse the bend. The planner needs two changes on seed 0 and six on seed 1. Both routes drive 20 cells. Their scores differ by 40. A geometric reflection of the cross also reverses the rail assignments, which the mechanism cannot do.
+The guide could use a straight slide along each face and a short cross-slide at the tip. The first stroke is $(td,d,0)$ for $0\le t\le1$, the second passes through $(2d,d,0)$ on the way to $O_d$. Together they are $3p$ long. They cost $(E,T)=(1,2)$ and $(2,3)$, so forming the full bar and going back costs
+\[ (E_r,T_r)=4(1+2,2+3)=(12,20),\qquad J_r=52 . \]
+Stopping after the first stroke helps where the full bar is too long to turn.
 
-\boxnote{Decision}{Compass rescues 93 missions relative to its own locked cross, but never wins outright across all five designs at budget 40. Choose it only if a centered cross is useful at the work site or a single rail shift solves a known obstruction. Test the slide-to-corner handoff for binding.}
+\trio{compass-scene0.jpg}{compass-scene1.jpg}{compass-scene2.jpg}{Side pockets, seed 1. The passage bends under a low roof, and Compass has to move its pods six times.}
 
-\plate{saddle}{Saddle}{Two upper pods shorten the footprint to three cells while retaining five modules.}
-\boxnote{Occlusion matters}{In plan the two end modules of the rail disappear below their passengers. The front view exposes the second layer and the unoccupied center above the hub. A planner that retained only the floor footprint would miss roof collisions.}
+\sub{The price of handedness}
+Side pockets with seeds 0 and 1 are mirror images. The planner needs two changes on seed 0 and six on seed 1. Both routes drive 20 cells, but their scores differ by 40. Mirroring the cross would also swap its rails, which the mechanism cannot do.
 
-\topic{Saddle}{Trade headroom for a shorter base}
-\motion{saddle}{0}{1}{2}
-\captext{One pod translates out at upper level, then lowers into the rail extension. Gold shows the transfer. The high outside cell must be empty before descent begins.}
+\boxnote{Decision}{Compass rescues 93 missions of its own locked cross but never wins alone among all five designs at budget 40. Choose it only if a centered cross is useful at the work site or if one shift along the rail solves a known obstruction. Test whether the handover from slide to corner binds.}
 
-\sub{A possible lifting mechanism}
-A tip-mounted vertical slide could carry a horizontal shuttle with a holding brake. To lower, engage the shuttle, release the upper face latch, extend above the outboard cell, descend and close the end latch. Reverse that order to raise. The guide must support a cantilever until seating is confirmed. A self-locking lift or independent brake would prevent a power interruption from dropping the pod.
+\topic{Saddle, headroom for a shorter base}
+Saddle carries both pods on its back, which leaves a footprint of only three cells.
 
-At $H_d$ a pod occupies only an already used floor column. At $O_d$ it adds one floor column and needs one less unit of height there. The axial span and maximum layer count are
+\sheet{saddle}{Saddle in its starting shape. From above, the two ends of the rail vanish under their passengers. The front view shows the second layer and the free space above the middle. A planner that kept only the footprint would miss collisions with a roof.}
+
+\trio{saddle-move0.png}{saddle-move1.png}{saddle-move2.png}{One pod moves out at the upper level and then comes down to extend the rail. The high cell outside must be free before the descent begins.}
+
+\sub{A possible lift}
+A vertical slide at the tip could carry a horizontal shuttle with a holding brake. To lower a pod, engage the shuttle, release the latch of the upper face, extend above the outboard cell, descend and close the end latch. To raise it, reverse the order. The guide has to hold a cantilever until the pod is seated. A self-locking lift or a separate brake would keep a power cut from dropping the pod.
+
+At $H_d$ a pod uses only a floor column that is taken anyway. At $O_d$ it adds one floor column and needs one unit less of height there. The length and the number of layers are
 \[
  L_x=3+\mathbf1_{L=O_-}+\mathbf1_{R=O_+},\qquad
  L_z=1+\mathbf1_{\{L=H_-\ \mathrm{or}\ R=H_+\}} .
 \]
-A single lowered pod gives a four-by-one footprint, yet the opposite end still reaches layer one. A ceiling across the entire corridor forces both down.
+One lowered pod gives a footprint of four by one, but the other end still reaches the upper layer. A ceiling over the whole corridor forces both down.
+
+\trio{saddle-scene0.jpg}{saddle-scene1.jpg}{saddle-scene2.jpg}{Elbow, seed 2. Two passages of one row are joined by a landing only three columns long. Saddle turns there without a single change of shape. A bar of five cells gets stuck.}
 
 \sub{Load and price}
-A payload of mass $m$ raised one pitch gains potential energy $mgp$. With total lift efficiency $\eta$, an ideal non-regenerating supply must furnish at least $mgp/\eta$ for the rise. At $m=0.40$ kg, $p=0.12$ m and $\eta=0.60$, that term alone is about $0.785$ J. This illustration excludes carriage mass, friction, holding current and acceleration. The search uses three abstract energy units up and two down, with no conversion to joules.
+A payload of mass $m$ that rises by one pitch gains the energy $mgp$. With a lift of total efficiency $\eta$ that returns nothing, the supply must deliver at least $mgp/\eta$. For $m=0.40$ kg, $p=0.12$ m and $\eta=0.60$ this term alone is about $0.785$ J, without carriage, friction, holding current and acceleration. The search uses three abstract units of energy up and two down and does not convert them to joules.
 
-\boxnote{Decision}{Saddle needs no changes in a tall offset gallery. In a continuous low roof it pays for two descents and two lifts. It is attractive when bends dominate and roof height is surveyed. Check brake holding capacity and overturning under lateral acceleration first.}
+\boxnote{Decision}{In a tall offset gallery Saddle needs no changes at all. Under a continuous low roof it pays for two descents and two lifts. It is attractive where bends dominate and the height of the roof is known. Check the holding capacity of the brake and tipping under sideways acceleration first.}
 
-\plate{switchback}{Switchback}{Two staggered end pods can move outboard or climb onto the rail independently.}
-\boxnote{A third route}{Each end carries a three-socket guide. A pod can go directly between flank and roof without occupying the outboard floor cell. This is the only new design that can select among all three of these tip faces.}
+\topic{Switchback, three places for every pod}
+Switchback starts with one pod at each side and can move each of them to the end of the rail or on top of it.
 
-\topic{Switchback}{One rail tip, three destinations}
-\motion{switchback}{0}{1}{2}
-\captext{A flank-to-roof lift. The pod rises over its own side cell before translating onto the tip. The horizontal bar remains three pitches long throughout this particular stroke.}
+\sheet{switchback}{Switchback in its starting shape. Each end has a guide with three places. A pod can go straight from the side to the top without using the outboard cell. Only this design can choose among all three faces of a tip.}
+
+\trio{switchback-move0.png}{switchback-move1.png}{switchback-move2.png}{A lift from the side to the top. The pod rises over its own side cell and then moves onto the tip. The rail stays three pitches long during the whole stroke.}
 
 \sub{Building the guide}
-A two-axis carriage with a selectable third direction could follow a pair of perpendicular tracks on a tip frame. Each move needs a load-bearing connection throughout the intermediate position, even when the cubes touch only along an edge. One implementation to investigate is a short telescoping link with orthogonal prismatic stages and three hard docking faces. The model requires the guide to fit within the reserved volume. Manufacturing that package remains an open question.
+A two-axis carriage with a third direction to choose from could follow a pair of perpendicular tracks on a frame at the tip. Every move needs a connection that carries the load all the way, even when the cubes touch only along an edge. One option is a short telescoping link with stages at right angles and three hard docking faces. The model requires the guide to fit into the reserved space. How to build that package is an open question.
 
-For a fixed $d$ the three unordered socket pairs have different intermediate offsets,
+For a fixed $d$ the three pairs of sockets have different cells in between:
 \[
  S_d\leftrightarrow O_d:(2d,d,0),\qquad
  S_d\leftrightarrow H_d:(d,d,1),\qquad
  O_d\leftrightarrow H_d:(2d,0,1).
 \]
-The geometrical graph is a triangle. Its prices are directed. The direct side-to-roof action costs $3+2(4)=11$ points. A detour through the outboard latch costs $8+11=19$ and needs an extra two energy units. That detour can remain legal if a panel covers the side cell but leaves the outer upper cell free.
+The graph of places is a triangle, and its prices have a direction. Going from the side straight to the top costs $3+2(4)=11$ points. The detour over the outboard latch costs $8+11=19$ and two more units of energy. It can still be the legal way if a panel covers the side cell and leaves the upper cell outside free.
+
+\trio{switchback-scene0.jpg}{switchback-scene1.jpg}{switchback-scene2.jpg}{Clutter, seed 112. Left: the first pod goes up. Middle: one pod on top, one at the side. Right: the pod on top comes down again under the next roof.}
 
 \sub{Why flexibility can lose}
-Switchback must restore the staggered footprint at the destination. Saddle starts and ends high, so it avoids four changes on an offset gallery. In the other direction, Switchback can move horizontally under a low roof without raising either pod. The extra choices are valuable on mixed maps, but they add latches, sensing requirements and potential jam sites. We charge no standby penalty for these extra mechanisms.
+Switchback has to restore its staggered shape at the goal. Saddle starts and ends high and so avoids four changes on an offset gallery. Under a low roof, on the other hand, Switchback can move its pods flat without lifting them. The extra choices are worth most on mixed maps. They also add latches, sensors and places that can jam. We charge nothing for these extra mechanisms while they rest.
 
-\boxnote{Decision}{Switchback gives the broadest coverage in this suite at a generous budget. It earns a unique lowest score on only one layout. Build a single interchangeable tip first and measure lift, wrap and seating reliability before duplicating the assembly.}
+\boxnote{Decision}{Switchback covers the most maps of this suite at a generous budget, but it has the lowest score alone on only one layout. Build a single tip first and measure how reliably it lifts, wraps and seats before building the second.}
 
-\topic{Kinematics}{Which moves are legal?}
-The workspace is $G=\{0,\ldots,18\}\times\{0,\ldots,12\}\times\{0,1\}$. Let $W$ contain the blocked voxels, including the complement of $G$. Each anchor $a=(x,y,0)$ places the five unit envelopes in $a+B_s$. Validity is the Boolean function
-\[
- V(a,s)=\mathbf1\{(a+B_s)\cap W=\varnothing\}.
-\]
-The base never climbs. A floor block prohibits a floor unit. An overhead panel can obstruct a high pod without blocking the floor. In the generated fields a floor wall occupies both levels. An edited field may contain individual voxels.
+\topic{Which moves are legal?}
+The workspace is $G=\{0,\ldots,18\}\times\{0,\ldots,12\}\times\{0,1\}$. Let $W$ hold the blocked cells, including everything outside $G$. An anchor $a=(x,y,0)$ places the five unit cubes at $a+B_s$, and a pose is valid if
+\[ V(a,s)=\mathbf1\{(a+B_s)\cap W=\varnothing\}. \]
+The base never climbs. A block on the floor stops a unit on the floor. A panel overhead can stop a high pod without blocking the floor. In the generated fields a wall fills both levels. An edited field may contain single blocks.
 
-\sub{A constructive sweep test}
-For an orthogonal unit translation, the swept box of a unit cube is the union of its initial and final cubes, ignoring boundary-only contact. Hence valid endpoints suffice for a drive. To round a tip, let $u=P_d+e_i$ and $v=P_d+e_j$, where $e_i,e_j$ are signed perpendicular coordinate directions. The captive guide carries the pod through
+\sub{A sweep test by construction}
+If a unit cube moves by one cell, the box it sweeps is the union of its first and its last cell, apart from touching boundaries. So for a drive it is enough that both ends are valid. To round a tip, let $u=P_d+e_i$ and $v=P_d+e_j$, where $e_i,e_j$ are signed coordinate directions at right angles. The guide carries the pod through
 \[
  w=u+v-P_d,\qquad q(t)=
  \begin{cases}
@@ -192,104 +178,93 @@ For an orthogonal unit translation, the swept box of a unit cube is the union of
  w+(2t-1)(v-w),&t>1/2 .
  \end{cases}
 \]
-Each leg is one axis-aligned pitch. The occupied set over the complete move is covered exactly by the endpoint bodies and the outside cell $w$. The guide is assumed to remain in that envelope. A face slide has no extra cell. A paired Cradle move reserves both corners. The tracks occupy disjoint $x$ ranges during that paired motion. All other transfers move only one pod, and its via cell is distinct from every stationary module.
+Each leg is one pitch along an axis. The space used by the whole move is covered exactly by the bodies at both ends and the outside cell $w$, if the guide stays within it. A slide along a face needs no extra cell. The paired move of Cradle reserves both corners, and its tracks occupy separate ranges of $x$. All other moves shift a single pod, whose corner cell differs from every resting module.
 
-\sub{A test that endpoints alone fail}
-With Saddle at $(3,6,0)$, the left pod starts at $(2,6,1)$ and finishes at $(1,6,0)$. A panel at $(1,6,1)$ leaves both stable poses valid but forbids that descent. The test must reject the reverse lift as well. A diagonal interpolation would enter blocked space and has no corresponding guide stroke.
+\sub{Why checking the ends is not enough}
+Put Saddle at $(3,6,0)$. The left pod starts at $(2,6,1)$ and ends at $(1,6,0)$. A panel at $(1,6,1)$ leaves both resting poses valid but forbids this descent, and the lift back as well. A diagonal shortcut would enter blocked space and matches no stroke of the guide.
 
-\boxnote{Boundary of the model}{The proof applies to translational cube envelopes on a perfect lattice. It permits tangency. Real rails need running clearance, cable space, stops, finite stiffness and a tolerance allowance. A geometric pass is only the first feasibility test.}
+\boxnote{Boundary of the model}{The argument holds for unit cubes on a perfect grid that move without turning, and it allows contact. Real rails need running clearance, room for cables, stops, finite stiffness and tolerances. Passing this test is only the first step.}
 
-\topic{Optimization}{Price the route and the shape together}
-Each drive advances one cell in $\pm x$ or $\pm y$. Two speed choices share geometry. Internal actions take place with the anchor stationary. A mission starts and ends in mode zero. For a plan $\pi$ with energy $E$ and duration $T$, solve
+\topic{Route and shape at one price}
+Each drive advances one cell in $\pm x$ or $\pm y$, at one of two speeds. No robot turns on the spot, so driving sideways needs an omnidirectional base. The base rests while a pod moves. A mission starts and ends in mode zero. Among all plans $\pi$ we look for
 \[
  \min_{\pi}\ J(\pi)=\sum_{a\in\pi}(E_a+2T_a),\qquad
  \sum_{a\in\pi}E_a\le B,\qquad 0\le B\le40.
 \]
-The time weight is a preference expressed in artificial units. It does not convert measured seconds into physical energy. A lower score can consume more energy.
-\tabstart
+The weight of time is a preference in artificial units. It does not turn seconds into energy. A lower score can use more energy.
+\begin{tab}{Table 3. Prices of all actions in energy $E$, time $T$ and score $J=E+2T$.}
 \begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrl@{}}\toprule
-Action & $E$ & $T$ & $J$ & Occurrence\\\midrule
+Action & $E$ & $T$ & $J$ & Where it occurs\\\midrule
 Cruise & 1&3&7& All designs\\
 Sprint &3&1&5& All designs\\
 Slide &1&2&5& Compass only\\
-Wrap or lower &2&3&8& Single corner, no rise\\
-Lift &3&4&11& Single rising corner\\
+Wrap or lower &2&3&8& One corner, no rise\\
+Lift &3&4&11& One corner, rising\\
 Paired wrap &4&3&10& Cradle only\\\bottomrule
-\end{tabular*}\tabend
+\end{tabular*}
+\end{tab}
 
-\sub{A closed form for fixed geometry}
-Suppose a geometric path has $D$ drives and internal totals $(E_r,T_r)$. If $k$ drives sprint, substitution gives
+\sub{A closed form for a fixed path}
+Suppose a path has $D$ drives and its changes of shape add up to $(E_r,T_r)$. If $k$ drives are sprints, then
 \[
  E=D+2k+E_r,\quad T=3D-2k+T_r,\quad
  J=7D-2k+E_r+2T_r .
 \]
-Each upgrade costs two energy and saves two score. A path with $B<D+E_r$ fails. Otherwise the optimum on that path uses
-\[
- k^*=\min\left(D,\left\lfloor\frac{B-D-E_r}{2}\right\rfloor\right).
-\]
-On the centered slot, Cradle has $D=12$, $E_r=8$ and $T_r=6$. At $B=40$, ten sprints leave two cruises. The invoice is $(40,22,84)$. Raising the allowance by one would leave this invoice unchanged. Discrete price increments explain many plateaus in the battery curve.
+Each sprint costs two more units of energy and saves two points. A path with $B<D+E_r$ fails. Otherwise the best choice on this path is
+\[ k^*=\min\left(D,\left\lfloor\frac{B-D-E_r}{2}\right\rfloor\right). \]
+In the slot in the middle, Cradle has $D=12$, $E_r=8$ and $T_r=6$. At $B=40$ it can afford ten sprints and two cruises. Energy, time and score come to $(40,22,84)$. One more unit of battery would change nothing. Such steps explain the many flat pieces of the battery curves.
 
-\boxnote{Useful check}{At budget 12, any success must move due east twelve times, all at cruise, without a shape change. Every successful score there must equal 84. The rigid bar does so on 38 layouts.}
+\boxnote{Useful check}{At budget 12, a robot that succeeds must drive east twelve times, always at cruise speed and without changing shape. Every such score must be 84. The rigid bar does this on 38 layouts.}
 
-\topic{Search}{A lower bound that retains clearance}
-At a node $(a,s)$, store labels $(g,e)$ for paid score and energy. A label dominates another when both values are no greater at the same node. If the dominated label has a feasible suffix, the dominating label can append exactly that suffix and meet both limits. This argument depends on a static map and on the mode recording every future-relevant latch position. A forgotten state such as battery temperature could invalidate it.
+\topic{A lower bound that remembers clearance}
+At a node $(a,s)$ the search keeps labels $(g,e)$ for the score and the energy spent so far. One label dominates another at the same node if neither value is larger. Whatever the dominated label can still do, the other can do as well and within both limits. This relies on a map that does not change and on a mode that records every latch position that matters later. A forgotten quantity such as the temperature of the battery could break it.
 
-\sub{Mode and position projections}
-For each metric $c\in\{J,E\}$, compute all-pairs shortest internal prices $d_c(i,j)$ without obstacles. Let $b_c$ be the cheapest drive in that metric, either 5 or 1. For a starting mode $s$ define
-\[
- v_s(i)=d_c(s,i)+d_c(i,0),\qquad I_t=\{i:v_s(i)\le t\}.
-\]
-For each distinct finite threshold $t$ in this row, admit any anchor where at least one mode in $I_t$ fits. On the admitted grid, let $\ell_t(a)$ be the shortest number of drives to the goal, allowing arbitrary free mode changes between cells. We use
-\[
- h_c(a,s)=\min_t\{t+b_c\,\ell_t(a)\}.
-\]
+\sub{The bound}
+For each measure $c\in\{J,E\}$, let $d_c(i,j)$ be the cheapest price of changing from mode $i$ to $j$ without obstacles, and let $b_c$ be the cheapest drive, 5 or 1. For the mode $s$ define
+\[ v_s(i)=d_c(s,i)+d_c(i,0),\qquad I_t=\{i:v_s(i)\le t\}. \]
+For each finite threshold $t$ that occurs, admit every anchor at which at least one mode of $I_t$ fits. On these cells let $\ell_t(a)$ be the smallest number of drives to the goal if modes may change freely between cells. The bound is
+\[ h_c(a,s)=\min_t\{t+b_c\,\ell_t(a)\}. \]
 
-\sub{Why this is admissible}
-Take any feasible suffix and choose $t$ as the largest $v_s(i)$ among its visited modes. The actual internal cost is at least $t$, since the journey to and from each visited mode cannot be cheaper than the unconstrained internal distances. Every anchor in the suffix is admitted at that same threshold. The number of drives is at least $\ell_t(a)$. Drives and transfers are separate actions, so adding these two costs is valid. Taking the minimum over thresholds preserves the lower bound. A filtered graph may delete actions while using this same relaxation.
+\sub{Why it never overestimates}
+Take any feasible rest of a plan and let $t$ be the largest $v_s(i)$ among the modes it visits. Its changes of shape cost at least $t$, since no way to a visited mode and on to the goal shape is cheaper than without obstacles. Every anchor on the way is admitted at this threshold, so the plan has at least $\ell_t(a)$ drives. Drives and changes are separate actions, so the two costs may be added. The minimum over all thresholds keeps the bound below the true cost. A graph with fewer actions may use the same bound.
 
-\sub{Stopping condition}
-Discard labels with $e+h_E>B$. Order the rest by $g+h_J$, then by $h_J$ and insertion order. Superseded labels are skipped. A better label can reopen a state. If the first live goal were suboptimal, an undominated prefix of a cheaper feasible path would still have a smaller queue key. This is a contradiction. Positive integer energy also bounds any path to at most $B$ actions here. These arguments cover complete searches without a time or label cutoff.
+\sub{When the search may stop}
+Labels with $e+h_E>B$ are discarded. The rest are ordered by $g+h_J$, then by $h_J$ and by age. Outdated labels are skipped, and a better label can reopen a node. If the first goal taken from the queue were not optimal, some undominated beginning of a cheaper plan would still have a smaller key, which is a contradiction. All energies are positive integers, so no plan has more than $B$ actions. These arguments cover complete searches without a limit on time or labels.
 
-\topic{Verification}{How the results were checked}
-The production solver uses dominance and a priority queue. A second solver evaluates the same compiled arcs by exact energy layer. Let $D[e,v]$ be the least score for reaching vertex $v$ after spending exactly $e$. Initialize the start at zero and all other entries at infinity. For every edge $(u,v)$ with prices $(E_a,J_a)$, update
-\[
- D[e+E_a,v]\gets\min\{D[e+E_a,v],D[e,u]+J_a\}.
-\]
-Every edge has $E_a>0$. Induction on $e$ therefore settles a row before it is used. The reference answer at budget $B$ is $\min_{0\le e\le B}D[e,v_g]$. The direct implementation takes $O(B(|V|+|A|))$ time and $O(B|V|)$ space for arc set $A$. Although up to $2(19)(13)K$ indices are reserved for $K$ modes, at most $247K$ vertices can be valid with a floor anchor.
-
-\sub{Accounting for the checks}
-\tabstart
+\topic{How the results were checked}
+The search uses dominance and a priority queue. A second solver works through the same arcs in layers of exact energy. Let $D[e,v]$ be the least score for reaching node $v$ after spending exactly $e$. The start has the value zero, everything else infinity. For every arc $(u,v)$ with prices $(E_a,J_a)$,
+\[ D[e+E_a,v]\gets\min\{D[e+E_a,v],D[e,u]+J_a\}. \]
+Every arc has $E_a>0$, so by induction a layer is final before it is used. The answer for budget $B$ is $\min_{0\le e\le B}D[e,v_g]$. This takes $O(B(|V|+|A|))$ time and $O(B|V|)$ space for the arc set $A$. Although up to $2(19)(13)K$ indices are reserved for $K$ modes, at most $247K$ nodes can be valid with an anchor on the floor.
+\begin{tab}{Table 4. What was compared.}
 \begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lr@{}}\toprule
 Comparison & Count\\\midrule
 Adaptive and locked, $164\times5\times41\times2$ & 67,240\\
 Left jam and double transfer energy, $164\times5\times2$ & 1,640\\
-Primary search versus energy-layer reference & 68,880\\
+Search against energy layers & 68,880\\
 Additional support variants, $164\times4\times4$ & 2,624\\\midrule
-Successful replay audits in primary study & 25,436\\
-Finite reverse-distance bound checks, both metrics & 996,050\\\bottomrule
-\end{tabular*}\tabend
-All compared feasibility decisions and optimal scores agree. Replay reconstructs positions, prices, swept corners, connectivity and restoration for solved primary adaptive, locked and jammed runs. The double-price and support runs receive the score comparison. The replay count excludes them. A separate reverse propagation checks that each finite true cost to go is at least the stored bound.
+Successful replays in the primary study & 25,436\\
+Finite checks of the bound, both measures & 996,050\\\bottomrule
+\end{tabular*}
+\end{tab}
+All compared decisions and optimal scores agree. The replay rebuilds positions, prices, swept corners, connection and the final shape for solved adaptive, locked and jammed runs. The runs with double prices and the support runs are compared by score only and are not part of the replay count. A separate backward pass confirms that every finite true cost is at least as large as the stored bound.
 
-\boxnote{What agreement means}{The dynamic program shares the compiled motion graph. It can detect search errors, but a missing or unrealistic action could affect both algorithms. Explicit collision fixtures and continuous interpolation tests address selected geometry errors. No solver check proves a physical latch will seat.}
+\boxnote{What agreement means}{The dynamic program shares the compiled graph of moves. It can find errors of the search, but a missing or unrealistic move could affect both. Collision cases made by hand and tests along the continuous paths cover selected geometry errors. No solver can show that a real latch will seat.}
 
-\topic{Experiment}{The same 164 maps for every robot}
-\figx{maps}{Example fields with seed numbers. Orange and green mark center anchors. Dark blocks obstruct both layers. Blue cells have an overhead obstruction only. The two controls, open and sealed, are omitted.}
+\topic{The same 164 maps for every robot}
+\figc{spines/maps.pdf}{Example fields. The ring marks the start of the center, the orange dot its goal. Gray cells are blocked in both layers, blue ones only in the upper layer. The two controls, open and sealed, are not shown.}
+Every field has 19 columns, 13 rows and two layers. The center starts at $(3,6,0)$ and must reach $(15,6,0)$. All obstacles lie in columns 6--12, so there is room for a line of five cells on both sides. Every design gets exactly the same walls. The study checks their hash and rejects fields that repeat.
 
-The grid has 19 columns, 13 rows and two layers. The center starts at $(3,6,0)$ and must reach $(15,6,0)$. All obstructions lie in columns 6--12. Staging bays leave space for a five-cell line. Each design receives exactly the same wall array. The study checks its hash and rejects repeated full layouts.
+\sub{Structured fields}
+Open and sealed contribute one control each. Seven other families have six variants each. The \emph{slot} is one row wide with a low ceiling. The \emph{fork} adds a bypass of four rows. The \emph{elbow} joins two passages of one row by a landing three columns long. The \emph{canopy} leaves two neighboring floor rows. The \emph{weave} has two gates four columns apart, with a roof on the second one in the last two cases. \emph{Side pockets} reverse the direction of a low offset passage. The storage aisles of the \emph{warehouse} separate wider gates and get a central canopy on the last three seeds.
 
-\sub{Structured cases}
-Open and sealed each contribute one control. Seven other families each contribute six variants. The slot is one row high in plan with a low ceiling. The fork adds a four-row bypass. The elbow connects two single-row passages with a three-column landing. The canopy leaves two adjacent floor rows. The weave uses two gates four columns apart, with a roof on the second gate in the last two cases. Side pockets reverse the direction of a low offset passage. Storage aisles separate wider gates and add a central canopy on the final three seeds.
+\sub{Random fields}
+The other 120 fields are clutter with seeds $s=0,\ldots,119$. Let $a=s\bmod6$. The generator goes through the cells column by column and draws twice per cell, for the floor and for the roof, with the probabilities
+\[ p_f=0.10+0.035a,\qquad p_r=0.12+0.025a . \]
+A blocked floor also blocks the roof. Each of the six groups has 20 fields. Both probabilities rise together, so this experiment cannot tell what the density of roofs does alone. The fields and the generator are archived with the study.
 
-\sub{Random cases}
-The remaining 120 fields are clutter, with seeds $s=0,\ldots,119$. Set $a=s\bmod6$. In column-major order the generator takes two draws per cell, for floor and roof probabilities
-\[
- p_f=0.10+0.035a,\qquad p_r=0.12+0.025a .
-\]
-Floor blockage forces roof blockage too. Each stratum has 20 fields. Both probabilities change together. The experiment cannot isolate the marginal effect of roof density. Seeded layouts and the exact generator are archived with the study.
-
-\topic{Main results}{Completion depends on the control}
-At $B=40$, the first useful question is which goals a robot reaches. In the entries below, the first number allows changes and the second locks the home pose. The bar has one pose throughout.
-\tabstart
+\topic{Which goals does a robot reach?}
+In Table 5 the first number allows changes of shape and the second locks the starting shape. The bar has only one shape.
+\begin{tab}{Table 5. Completed maps at budget 40, changing shape / locked.}
 \begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrrrr@{}}\toprule
 Layout & $n$ & Cradle & Compass & Saddle & Switchback & Bar\\\midrule
 Open &1&1/1&1/1&1/1&1/1&1\\
@@ -303,26 +278,28 @@ Pockets &6&6/6&6/0&0/0&3/3&0\\
 Warehouse &6&6/6&6/6&6/3&6/6&6\\
 Clutter &120&109/58&110/35&109/67&110/46&109\\\midrule
 All &164&140/83&141/48&144/87&148/62&134\\\bottomrule
-\end{tabular*}\tabend
-\sub{The difference between rescue and economy}
-Every locked action is available to the adaptive solver. Therefore the difference in solved counts is exactly the number of rescued maps, with no lost cases. A score saving is counted only on locked successes and requires a strict reduction. The savings column sums $J_{\rm locked}-J_{\rm adaptive}$ over those cases.
-\tabstart
+\end{tabular*}
+\end{tab}
+\figc{spines/stress.pdf}{Left: maps completed with locked pods (rings) and with moving pods (dots). Right: what remains of the full count if the left pod is jammed from the start (rings) or if every change of shape costs twice the energy (diamonds). Cradle loses nothing to double prices, and the bar has nothing to lose.}
+
+\sub{Rescue and economy are different things}
+Everything a locked robot can do, the adaptive one can do too. So the difference between the two numbers is exactly the number of rescued maps, and no map is lost. A saving counts only on maps that the locked robot solves and only if the score really falls. The third column of Table 6 adds up $J_{\rm locked}-J_{\rm adaptive}$ over these maps.
+\begin{tab}{Table 6. What changing shape buys each design at budget 40.}
 \begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrr@{}}\toprule
 Design & Rescues & Strict savings & Points saved & Plans with changes\\\midrule
 Cradle &57&22&536&79\\
 Compass &93&2&64&95\\
 Saddle &57&9&220&66\\
 Switchback &86&16&256&102\\\bottomrule
-\end{tabular*}\tabend
+\end{tabular*}
+\end{tab}
+Compass has the most rescues because its fixed cross solves only 48 layouts. That does not make it the best design. Switchback completes seven more layouts overall. Cradle changes its shape on fewer plans than Compass, yet saves more than eight times as many points against its own locked version.
 
-Compass has the largest rescue count because its fixed cross solves only 48 layouts. That does not make it the best adaptive design. Switchback completes seven more layouts overall. Conversely, Cradle changes on fewer plans than Compass yet saves over eight times as many score points against its own locked control.
+\boxnote{Scope}{Every map counts once. Clutter makes up 73.2\% of them. The 41 budgets of one map depend on each other. Treating them as 41 independent trials would overstate the evidence.}
 
-\boxnote{Scope}{These totals weight each map once. Clutter supplies 73.2\% of the layouts. The 41 budgets for a given map are dependent observations. Treating them as 41 independent trials would exaggerate the evidence.}
-
-\topic{Battery}{When a smaller battery changes the choice}
-\figx{budgets}{Cumulative completions as the hard cap increases. Each curve counts the same 164 layouts at every allowance. Vertical jumps correspond to the minimum feasible energy of one or more layouts.}
-
-\tabstart
+\topic{When a smaller battery changes the choice}
+\figc{spines/budgets.pdf}{Completed maps as the battery grows. Every curve counts the same 164 layouts. A step appears where the battery reaches the least energy that some layouts need. The numbers at the right are the totals at 40.}
+\begin{tab}{Table 7. Completed maps at eight budgets.}
 \begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrrrrrr@{}}\toprule
 Budget&12&16&20&24&28&32&36&40\\\midrule
 Cradle&11&45&78&118&130&140&140&140\\
@@ -330,20 +307,18 @@ Compass&5&21&54&87&119&130&140&141\\
 Saddle&14&59&78&117&132&139&144&144\\
 Switchback&5&28&79&116&135&146&148&148\\
 Bar&38&110&121&134&134&134&134&134\\\bottomrule
-\end{tabular*}\tabend
-
-At 16 units the bar completes 110 maps and the strongest adaptive design, Saddle, completes 59. At 28, Switchback leads the bar by a single layout in the totals. Counts alone do not imply that a design subsumes another at the smaller budgets.
+\end{tabular*}
+\end{tab}
+At 16 units the bar completes 110 maps and the best adaptive design, Saddle, 59. At 28 Switchback leads the bar by a single layout. Totals alone do not show that one design solves everything another one solves at these budgets.
 
 \sub{If the allowance is unknown}
-For layout $m$ define $b_m$ as its minimum feasible budget, or infinity for failure through 40. Under a hypothetical uniform integer allowance from 0 to 40 the expected number of solved maps is
-\[
- \frac{1}{41}\sum_m \max(0,41-b_m).
-\]
-The numerators are 2,924 for Cradle, 2,529 for Compass, 2,991 for Saddle, 2,944 for Switchback and 3,462 for the bar. This weighting favors the bar. If an operator usually starts near full charge, the appropriate weighting changes. These are exact summaries of the sweep under an assumed distribution.
+For layout $m$ let $b_m$ be the smallest budget that works, or infinity if none up to 40 does. If every whole budget from 0 to 40 were equally likely, the expected number of solved maps would be
+\[ \frac{1}{41}\sum_m \max(0,41-b_m). \]
+The sums are 2,924 for Cradle, 2,529 for Compass, 2,991 for Saddle, 2,944 for Switchback and 3,462 for the bar. This weighting favors the bar. An operator who usually starts with a full battery should weight differently. The sums are exact for this sweep under the assumed distribution.
 
-\topic{Paired comparisons}{How much does flexibility cost?}
-At the largest budget all 134 bar successes are shared by the four adaptive designs. We compute means over that identical set. A strict win, by contrast, compares a design with every other available solution on each of the 164 fields and credits no ties.
-\tabstart
+\topic{What does flexibility cost?}
+At the largest budget the four adaptive designs solve all 134 maps that the bar solves. Mean scores are taken over exactly these maps. A strict win means that a design beats every other solution on a map. Ties do not count.
+\begin{tab}{Table 8. The median takes each design's own successes up to 40. Expansions add up the live labels other than goals at budget 40 over all maps, including failures. Building the graph and the bounds is not included.}
 \begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrr@{}}\toprule
 Design & Mean $J$, shared & Strict wins & Median $b_m$ & Expansions\\\midrule
 Cradle &101.73&6&20&25,480\\
@@ -351,12 +326,9 @@ Compass &124.96&0&22&153,156\\
 Saddle &108.86&12&20&41,841\\
 Switchback &110.04&1&20&80,765\\
 Bar &82.45&78&14&8,590\\\bottomrule
-\end{tabular*}\tabend
-\captext{Median threshold uses each design's own successes through 40. Expansions sum live non-goal labels at budget 40 across all maps, including failures. They exclude graph construction and bound preprocessing.}
-
-\sub{Matched comparisons at budget 40}
-Read each row as first design versus second. The exclusive columns count cases solved by just that member of the pair. The last three columns partition joint successes according to the first design's score.
-\tabstart
+\end{tabular*}
+\end{tab}
+\begin{tab}{Table 9. Pairs at budget 40. ``Only'' counts maps that just this member of the pair solves. The last three columns compare the scores of the first design with those of the second on maps that both solve.}
 \begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrrr@{}}\toprule
 Pair & First only & Second only & Lower & Equal & Higher\\\midrule
 Cradle / Compass &0&1&123&15&2\\
@@ -366,20 +338,21 @@ Compass / Saddle &7&10&23&12&99\\
 Compass / Switchback &3&10&5&36&97\\
 Saddle / Switchback &0&4&64&9&71\\
 Switchback / Bar &14&0&3&5&126\\\bottomrule
-\end{tabular*}\tabend
+\end{tabular*}
+\end{tab}
 
-\sub{A decision rule with an explicit failure penalty}
-Assign an unsuccessful run a flat loss $P$ in score units. For Switchback versus Saddle, the common 144 missions favor Saddle by about $4.43$ points on average. Switchback alone solves four. With $U$ those four layouts, prefer Switchback on total loss if
+\sub{A rule with an explicit price for failure}
+Suppose a failed run costs a flat $P$ points. On the 144 missions that both solve, Saddle beats Switchback by about $4.43$ points on average. Switchback alone solves four more. With $U$ for those four layouts, Switchback is the better choice in total if
 \[
  4P>\sum_{m\in U}J_{\rm Switchback}(m)
        +\sum_{m\ {\rm shared}}(J_{\rm Switchback}-J_{\rm Saddle}).
 \]
-The solved-score totals are 16,953 and 15,723. The threshold is therefore $P>1{,}230/4=307.5$. This is a decision on this particular mix of fields.
+The scores add up to 16,953 and 15,723, so the threshold is $P>1{,}230/4=307.5$. This decision belongs to this particular mix of fields.
 
-\topic{Clutter}{A one-map difference in random fields}
-\figx{clutter}{Each column is one layout, aligned across robots. Teal means the locked home pose succeeds. Orange marks a rescue by reconfiguration. Gray means neither succeeds. Each group contains 20 seeds, ordered by increasing seed within the group.}
-
-\tabstart
+\topic{Random fields hardly separate the designs}
+On the 120 random fields the four designs reach 109 or 110 goals each. Every design solves the 109 fields that the bar solves, and Compass and Switchback add one each. In these fields, most of what a robot gains over its locked shape is access that a straight bar already has.
+\figc{spines/clutter.pdf}{Every column is one random field, the same for all robots. Green: solved in the starting shape. Orange: rescued by changing shape. Light gray: not solved. Each group holds 20 seeds in rising order.}
+\begin{tab}{Table 10. Completed fields out of 20 for each probability of a blocked floor cell.}
 \begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrrrr@{}}\toprule
 Floor probability (\%) &10&13.5&17&20.5&24&27.5\\\midrule
 Cradle &20&20&19&19&17&14\\
@@ -387,22 +360,20 @@ Compass &20&20&19&19&18&14\\
 Saddle &20&20&19&19&17&14\\
 Switchback &20&20&19&19&18&14\\
 Bar &20&20&19&19&17&14\\\bottomrule
-\end{tabular*}\tabend
-
-The adaptive totals range from 109 to 110. Every design solves the same 109 bar successes, because all bar successes are shared in the complete study. Compass and Switchback each add one. In these fields most of the additional reach measured against a locked home shape comes from recovering access already available to a straight bar.
-
+\end{tabular*}
+\end{tab}
 \sub{Why the structured maps matter}
-In the 44 structured fields, subtracting clutter gives 31 completions for Cradle, 31 for Compass, 35 for Saddle, 38 for Switchback and 25 for the bar. This is where the vertical options separate the designs. Remove side pockets and Cradle loses every strict win. A suite full of single-row slots would put the bar in a much stronger position.
+On the 44 structured fields the completions are 31 for Cradle, 31 for Compass, 35 for Saddle, 38 for Switchback and 25 for the bar. Here the vertical moves separate the designs. Without the side pockets Cradle would lose every strict win. A suite full of slots one row wide would favor the bar much more.
 
-\sub{Uncertainty and generalization}
-The six densities each use only twenty pseudorandom fields. Even under an independent Bernoulli sampling idealization, a rate near $14/20$ has estimated standard error $\sqrt{0.7(0.3)/20}\simeq0.102$. The actual generators are deterministic. Across robots the data are paired. A one-map gap is evidence about this sample and a poor basis for a population ranking. New buildings, unseen obstacle processes and a distribution of start orientations would be more informative than repeating the same budget sweep.
+\sub{How far the numbers reach}
+Each of the six densities uses only twenty random fields. Even if they were independent draws, a rate near $14/20$ would have an estimated standard error of $\sqrt{0.7(0.3)/20}\simeq0.102$. In fact the generators are deterministic, and the robots share their fields. A lead of one map says something about this sample and little about a ranking in general. New buildings, unseen kinds of obstacles and different starting directions would teach more than another sweep of budgets.
 
-\topic{Worked example}{A shortcut that costs more}
-\figx{crossing}{Fork, seed 0, budget 40. Lines trace the anchor. Rings mark endpoints. Diamonds mark transfers and can coincide. Cradle takes the covered opening. Compass drives around the block with the cross intact.}
-
-\sub{Price the short path}
-A centered slot forces both moving units into outboard sockets. For $D=12$ and $B=40$, Section 12 gives the following least costs for the direct geometry. The right column reports the optimal score when the bypass is also open.
-\tabstart
+\topic{Two missions step by step}
+\sub{A shortcut that costs more}
+On the fork a covered passage leads straight ahead, and an open bypass of four rows leads around. Compass can reach row 9 with its cross open and take the bypass. Its 18 drives include 11 sprints and cost $7(18)-2(11)=104$. Cradle fits into the bypass at row 8, but even that detour of 16 drives costs $112-24=88$. Its direct route with 12 drives wins by four points.
+\figc{spines/crossing.pdf}{Fork, seed 0, budget 40. The lines follow the center of the robot, and diamonds mark changes of shape. Cradle takes the covered passage. Compass drives around the block with its cross intact.}
+A slot in the middle forces both pods outboard. For $D=12$ and $B=40$ the closed form gives the cheapest direct crossing. The last column shows the best score if the bypass is open too.
+\begin{tab}{Table 11. Price of the direct crossing and the best score on the fork.}
 \begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrrr@{}}\toprule
 Design & $E_r$ & $T_r$ & Sprints & Slot $J$ & Fork $J$\\\midrule
 Cradle &8&6&10&84&84\\
@@ -410,200 +381,173 @@ Compass &12&20&8&120&104\\
 Saddle &10&14&9&104&88\\
 Switchback &8&12&10&96&96\\
 Bar &0&0&12&60&60\\\bottomrule
-\end{tabular*}\tabend
-Compass can reach row 9 with the cross open and drive through the four-row bypass. Its 18 drives include 11 sprints. The path costs $7(18)-2(11)=104$. Cradle fits the bypass in row 8, yet even a 16-drive detour costs $112-24=88$. Its 12-drive paired route wins by four.
+\end{tabular*}
+\end{tab}
+The same robot can change its mind. For Cradle at $B=16$, the direct route is out of reach because it needs at least 20 units. The bypass with 16 drives just works at cruise speed for $J=112$. At $B=20$ the bypass costs 108, and the direct route becomes possible without sprints for $84+20=104$. Moving the slider from 19 to 20 changes the passage. If the robot must keep a positive support margin with the default pads, this shortcut disappears at every budget.
 
-\sub{The same robot changes its mind}
-For Cradle at $B=16$, the direct route requires at least 20 energy and is excluded. The 16-drive bypass can just cruise through for $J=112$. At $B=20$ the bypass costs 108, while the direct route becomes feasible with no sprints, costing $84+20=104$. Moving the slider from 19 to 20 changes which opening the planner chooses. Requiring a positive support margin with the default pads removes this shortcut at every budget.
-
-\topic{Worked example}{A case for independent lifting}
-\figx{witness}{Clutter, seed 112. Saddle stays high on a 24-drive detour. Switchback takes 16 drives by changing the two ends at different locations. Both plans restore their initial arrangement.}
-
-Switchback's only strict win against all four alternatives occurs here. The following log gives the anchor immediately before each internal action. Left and right are defined by the rail axis, independent of the camera.
-\tabstart
+\sub{A case for lifting each side alone}
+\figc{spines/witness.pdf}{Clutter, seed 112. Saddle stays high and takes a detour of 24 drives. Switchback needs 16 drives and changes its two ends at different places. Both are back in their starting shape at the goal.}
+This is the only map on which Switchback beats all four alternatives. Table 12 gives the anchor just before each change. Left and right follow the rail, not the camera.
+\begin{tab}{Table 12. The five changes of Switchback on clutter, seed 112.}
 \begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lllr@{}}\toprule
-Anchor & Action & Resulting sockets & $(E,T)$\\\midrule
+Anchor & Action & Places afterwards & $(E,T)$\\\midrule
 $(6,6)$ & Lift left & $H_-,S_+$ & $(3,4)$\\
 $(9,8)$ & Wrap right & $H_-,O_+$ & $(2,3)$\\
 $(10,8)$ & Lower left & $O_-,O_+$ & $(2,3)$\\
 $(12,8)$ & Wrap right & $O_-,S_+$ & $(2,3)$\\
 $(15,8)$ & Wrap left & $S_-,S_+$ & $(2,3)$\\\bottomrule
-\end{tabular*}\tabend
-Transfers total 11 energy and 16 time. Six sprints and ten cruises add 28 energy and 36 time. The full invoice is $E=39$, $T=52$ and $J=143$. The one remaining energy unit cannot buy another sprint.
+\end{tabular*}
+\end{tab}
+The changes take 11 units of energy and 16 of time. Six sprints and ten cruises add 28 and 36. In total $E=39$, $T=52$ and $J=143$, and the last unit of energy cannot buy another sprint. Saddle and the bar cost 152 each. Compass also drives 16 cells, but ten changes bring it to 172. Cradle drives 24 cells and changes twice for 180. What decides this map is a mixed pose, with one pod on top and the other one outboard.
 
-Saddle and the rigid bar each cost 152. Compass drives the same 16 cells in count, but ten changes bring its score to 172. Cradle drives 24 cells and changes twice for 180. The decisive feature here is the ability to occupy a mixed pose with one upper passenger and one outboard extension.
+\tryit{Open \cmd{Robot Atlas.html}, choose \textbf{Switchback}, then \textbf{Clutter} and seed 112. Leave the energy budget at 40. The button \textbf{Next shape change} jumps from one change to the next, and \textbf{Compare designs} scores all five robots on this field.}
 
-\boxnote{Replay}{Open Robot Atlas, select Switchback, choose Clutter and set seed 112. Leave the allowance at 40 with both fault and support options off. Use the log to jump to a named transfer. Compare designs recomputes all five scores on the same field.}
+\topic{Does the robot stay upright?}
+A free path says nothing about the load. So we add a test for a robot at rest on a level floor that can only push, not pull. Each core module has the mass $m$ and each pod $\rho m$. Every resting floor unit stands on an ideal square pad of half width $a$ pitches below its center. A moving pod has weight but no contact. The rail and the locked guides pass on forces rigidly.
 
-\topic{Mechanics}{A conservative floor support test}
-A geometric sweep does not determine whether a carriage can support its load. We add a quasi-static test for a level floor with vertical compressive reactions only. Each core module has mass $m$. Each pod has mass $\rho m$. Every stationary floor unit contributes an ideal square contact patch of half-width $a$ pitches centered beneath it. A moving pod contributes mass but no contact. The rail and locked guides transmit forces rigidly.
+\begin{plate}
+\shot{.325}{spines/balance-cradle.jpg}{\textbf{Cradle} moves both arms at once. Seen from above, the center of mass (ball) is 0.05 pitches outside the support area (red outline).}\hfill\shot{.325}{spines/balance-switchback.jpg}{\textbf{Switchback} lifts one pod while the other one still stands. The center of mass stays inside, 0.15 pitches at worst.}\hfill\shot{.325}{spines/balance-saddle.jpg}{\textbf{Saddle} moves its pods along the rail. The center of mass stays on the axis, 0.35 pitches from the edge.}
+\end{plate}
 
-\sub{From equilibrium to a polygon}
-Let $r_i$ be the horizontal centers of all modules and let $w_i=1$ for core units and $\rho$ for pods. For the set $I$ of stationary floor contacts, define
+\sub{From forces to a polygon}
+Let $r_i$ be the horizontal centers of all modules, with $w_i=1$ for the core and $w_i=\rho$ for pods. For the set $I$ of resting contacts define
 \[
  c=\frac{\sum_i w_i r_i}{3+2\rho},\qquad
  P=\operatorname{conv}\bigcup_{i\in I}\left(r_i+[-a,a]^2\right).
 \]
-Vertical support forces $f_j$ at contact vertices $v_j$ require $\sum_j f_j=Mg$, $\sum_j f_j v_j=Mg\,c$ and $f_j\ge0$, where $M=m(3+2\rho)$. Dividing by $Mg$ writes the projection as a convex combination. Conversely any such combination gives a distribution of vertical reactions. Under the stated assumptions equilibrium is possible exactly when $c\in P$.
-
-For counterclockwise hull vertices $v_j$ with $e_j=v_{j+1}-v_j$, compute the smallest signed distance to a supporting line,
+Vertical forces $f_j$ at the corners $v_j$ of the pads need $\sum_j f_j=Mg$, $\sum_j f_j v_j=Mg\,c$ and $f_j\ge0$, where $M=m(3+2\rho)$. Divided by $Mg$, this writes $c$ as a convex combination of corners. The other way round, every such combination is a possible set of forces. So under these assumptions the robot can stand exactly when $c\in P$. For the corners $v_j$ in counterclockwise order and $e_j=v_{j+1}-v_j$, the margin is the smallest signed distance to an edge,
 \[
  \delta(c,P)=\min_j\frac{e_{jx}(c_y-v_{jy})-e_{jy}(c_x-v_{jx})}
  {\|e_j\|_2}.
 \]
-A negative margin violates at least one support half-plane. A zero margin leaves no reserve along one edge. The optional filter retains only moves with $\delta>10^{-9}$ in pitch units.
+A negative margin means that the robot tips. At zero there is no reserve along one edge. The optional filter keeps only moves with $\delta>10^{-9}$ pitches.
 
-\sub{Why three samples suffice}
-Throughout an internal action, the stationary contacts and thus the polygon are fixed. Each guide leg is affine in its stroke parameter, including both arms on Cradle. Every individual signed line distance is affine too. Its minimum on a leg occurs at an endpoint. Checking start, outside corner and finish therefore certifies every point on both legs under this contact model. Always remove the mover even at the instant of unloading. Drive acceleration and deformation are outside this proof.
+\sub{Why three samples are enough}
+During a change of shape the resting contacts, and with them the polygon, stay the same. On each leg of the guide all positions change linearly, also for the two arms of Cradle. So every distance to an edge changes linearly and is smallest at an end of the leg. Checking the start, the outside corner and the end therefore covers every point in between. The moving pod counts as lifted from the very first moment. Acceleration and bending are not part of this argument.
 
-\topic{Support results}{The paired fork can lose its advantage}
-\figx{margin}{Worst transfer margin versus pad half-width. Single flank denotes Compass and Switchback. The dotted line marks the simulator setting. The right panel doubles the mass of both pods relative to a single core module.}
-
-When Cradle unloads both arms at $y=1$, the rail alone supplies support with upper limit $y=a$. Its center projects to $2\rho/(3+2\rho)$. For a single unbalanced flank the corresponding limiting offset is $\rho/(3+2\rho)$. Saddle moves entirely at $y=0$. Direct enumeration gives the following minimum margins and completion counts at budget 40.
-
-\tabstart
+\sub{What it does to the results}
+\figc{spines/margin.pdf}{Smallest margin during a change of shape against the size of the pads. Below zero the robot tips over. The dashed line marks the setting of the simulator.}
+When Cradle lifts both arms at $y=1$, only the rail supports it, up to $y=a$. Its center of mass lies at $2\rho/(3+2\rho)$. If a single pod at the side is lifted, the offset is at most $\rho/(3+2\rho)$. Saddle moves entirely at $y=0$.
+\begin{tab}{Table 13. Smallest margin during a change / completed maps at budget 40. The smallest margin at rest equals $a$ in every row.}
 \begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}llrrrr@{}}\toprule
 $a$ & $\rho$ & Cradle & Compass & Saddle & Switchback\\\midrule
 0.35 &1&$-0.050$/83&0.150/141&0.350/144&0.150/148\\
 0.45 &1&0.050/140&0.250/141&0.450/144&0.250/148\\
 0.35 &2&$-0.221$/83&0.064/141&0.350/144&0.064/148\\
 0.45 &2&$-0.121$/83&0.164/141&0.450/144&0.164/148\\\bottomrule
-\end{tabular*}\tabend
-The worst resting margin over the stable poses equals $a$ in every row. Only the moving phase eliminates Cradle's two directed arcs. The default screen therefore reduces Cradle to its locked result. For a positive paired margin the mass ratio must satisfy
-\[
- \rho<\frac{3a}{2(1-a)} .
-\]
-At $a=0.35$ the threshold is about $0.808$. Two equal-mass arms exceed it. At $a=0.45$ the threshold rises to $1.227$. Support wheels that retain load could change the conclusion. They require their own contact analysis.
+\end{tabular*}
+\end{tab}
+Only the moving phase removes Cradle's two arcs. With the default pads the test leaves Cradle with what its locked shape can do. For a positive margin of the paired move the mass ratio must satisfy
+\[ \rho<\frac{3a}{2(1-a)} . \]
+At $a=0.35$ the limit is about $0.808$, so two arms as heavy as core modules are too heavy. At $a=0.45$ it rises to $1.227$. Wheels that keep carrying the arms could change the conclusion. They need a contact analysis of their own.
 
-\topic{Sensitivity}{What happens when a guide jams?}
-\figx{stress}{Upper panel, light bars lock the home pose and dark bars permit changes. Lower panel, light bars jam the left pod and dark bars double internal energy prices. All bars count successes out of 164 at budget 40.}
+\topic{What happens when a guide jams?}
+The jam freezes the left pod in its first place before departure. The right pod keeps all its moves unless the two are coupled. No pod jams in the middle of a stroke. The other test doubles the energy of every change of shape, leaves its time alone and plans again. Neither test uses the support filter. The right half of the chart below Table 5 shows both.
 
-The jam freezes the left pod in its initial socket from departure. The right pod retains all its actions unless mechanically coupled. No jam is injected mid-stroke. The energy test instead doubles $E_a$ on every internal edge, keeps $T_a$ unchanged and recomputes the objective and feasible set. Neither intervention uses the support screen.
+Cradle loses all 57 rescues to a jam on the left. Double prices cost it no completions, because the remaining paths still fit within 40, although scores can rise. Compass falls from 141 to 89 with the jam and to 121 with double prices, Saddle from 144 to 92 and 135, Switchback from 148 to 90 and 146. The bar has no guide and stays at 134.
 
-\sub{Different sources of fragility}
-Cradle loses all 57 rescues to a left jam. It loses no completions to double pricing because the surviving paths still fit within 40, although scores can rise. Compass falls from 141 to 89 under the jam and to 121 under double pricing. Saddle goes from 144 to 92 and 135. Switchback drops from 148 to 90 and 146. A rigid bar has no such guide and remains at 134.
+\boxnote{Interpretation}{The jam test measures how much a robot depends on one particular side. It is no failure rate. That would take exposure times, measured failure probabilities, rules for repair and a model of what happens after a failed move.}
 
-\boxnote{Interpretation}{The jam experiment measures dependence on one specific side. The results cannot be converted to a failure rate. An estimate of expected field performance would need exposure times, measured component failure probabilities, repair policies and behavior after a failed transfer.}
+\topic{From a legal path to a machine}
+\sub{Tipping under acceleration}
+Let $h$ be the height of the center of mass in meters and $\delta p$ the smallest margin in meters. For a rigid body with a uniform horizontal acceleration $A$, the tipping moment about the edge is $MAh$ and the holding moment $Mg\delta p$. In every direction the robot stays down if
+\[ |A|<g\delta p/h. \]
+With both pods up and equal masses, Saddle has $h=(3(0.5)+2(1.5))p/5=0.9p$. At $a=0.35$ this gives an illustrative limit of $0.389g$. A flat bar of the same width reaches $0.700g$. If friction allows only $|A|\le\mu g$, the smaller limit counts. Neither covers the jolt of a pod that breaks loose, and the two speeds of the simulation have no calibrated acceleration.
 
-\topic{Engineering limits}{From a legal path to a mechanism}
-\sub{Overturning under acceleration}
-Let $h$ be the center-of-mass height above the floor in meters and $\delta p$ the minimum positive horizontal margin in meters. Under a simplified rigid-body model with uniform horizontal acceleration $A$, the inertial moment about the support edge is $MAh$. The restoring moment is $Mg\delta p$. A direction-independent quasi-static condition is
-\[
- |A|<g\delta p/h.
-\]
-In Saddle's high home pose at equal masses, $h=(3(0.5)+2(1.5))p/5=0.9p$. At $a=0.35$ the illustrative acceleration bound is $0.389g$. A fully flat bar with the same transverse support width gives $0.700g$. If available friction imposes $|A|\le\mu g$, the lower of the two bounds applies. Neither describes the transient impact of an unlatched moving mass. The simulation's two speed labels have no calibrated acceleration.
+\sub{Size of lift and guide}
+A pod held out horizontally at the reach $\ell$ needs a moment of $\tau=m_{\rm pod}g\ell$ as a first estimate. For a pod of 0.40 kg at 0.12 m that is about 0.471 N\,m, before the weight of the guide and any dynamics. An ideal lead screw of lead $l$ and efficiency $\eta_s$ needs the torque $Fl/(2\pi\eta_s)$ to lift the force $F$. Loads on bearings, shocks, protection against backdriving and the stiffness of the tip need tests of their own.
 
-\sub{Lift and guide sizing}
-For a horizontally cantilevered pod, a first static estimate at reach $\ell$ is $\tau=m_{\rm pod}g\ell$. With the illustrative 0.40 kg pod and 0.12 m reach, the moment is about 0.471 N\,m before guide weight and dynamic amplification. An ideal lead screw of lead $l$ and efficiency $\eta_s$ needs input torque $Fl/(2\pi\eta_s)$ to lift force $F$. Bearing loads, shock, backdrive protection and the stiffness of the tip connection require separate tests.
+\sub{Room for errors}
+If a module is $w$ wide, an opening of one cell leaves the clearance $p-w$. Let $e_b$ bound the sideways error of the base, $e_g$ that of the guide and $e_w$ the uncertainty of the wall on either side. A careful condition is
+\[ w+2(e_b+e_g+e_w)<p. \]
+For $p=120$ mm, $w=110$ mm and errors of 2, 2 and 1 mm both sides are equal, and this strict test fails. So a narrow passage of the simulator can be useless in practice even before load, friction and cables count.
 
-\sub{Tolerance budget}
-If the physical module width is $w$, a one-cell opening leaves clearance $p-w$. Let $e_b$ bound lateral base error, $e_g$ guide error and $e_w$ wall uncertainty on either side. A conservative centered-fit requirement is
-\[
- w+2(e_b+e_g+e_w)<p.
-\]
-For $p=120$ mm, $w=110$ mm and errors of 2, 2 and 1 mm, this strict test fails at equality. A narrow passage in the simulator can therefore be unusable even before load, friction and wiring are considered.
-
-\topic{Shape metrics}{Mass distribution and connection loss}
-\figx{contacts}{Home contact graphs, with module IDs from the viewer. Saddle is shown from the front. Other views are from above. The hub is 1, the tips are 2 and 3, and the movable pods are 4 and 5.}
-
-Let $q_i$ denote the three-dimensional center of module $i$ in pitches and take equal masses. Subtract the common half-height offset, which cancels in the centered second moment. The squared radius of gyration of the point masses is
+\topic{Mass and connections}
+\figc{spines/contacts.pdf}{Contacts of the starting shapes with the module numbers of the atlas. Saddle is seen from the front, the others from above. Module 1 is the middle, 2 and 3 are the tips, 4 and 5 the pods.}
+Let $q_i$ be the center of module $i$ in pitches, and let all masses be equal. The squared radius of gyration of the point masses is
 \[
  R_g^2=\frac{1}{5}\sum_i\|q_i-\bar q\|^2
       =\frac{1}{5}\sum_i\|q_i\|^2-\|\bar q\|^2,\quad
  \bar q=\frac{1}{5}\sum_i q_i .
 \]
-For yaw around the vertical centroid axis, omit the height coordinate to obtain $R_{xy}^2$. Five uniform solid cubes of mass $m$ and side $p$ would have polar moment $I_z=5mp^2(R_{xy}^2+1/6)$ by the parallel-axis rule. This describes a possible steering load. The tested robots do not yaw.
-
-\tabstart
+For turning about the vertical axis through the center, leave out the height to get $R_{xy}^2$. Five solid cubes of mass $m$ and side $p$ then have the moment $I_z=5mp^2(R_{xy}^2+1/6)$ by the parallel-axis rule. It describes a possible steering load. The robots tested here do not turn.
+\begin{tab}{Table 14. Mass distribution and connections of the starting shapes. A cut vertex is a module whose loss splits the robot. The diameter counts the steps between the two modules that are farthest apart.}
 \begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrrr@{}}\toprule
-Home shape & Floor cells & $R_g^2$ & $R_{xy}^2$ & Cut vertices & Diameter\\\midrule
+Starting shape & Floor cells & $R_g^2$ & $R_{xy}^2$ & Cut vertices & Diameter\\\midrule
 Cradle & 5&1.04&1.04&3&4\\
 Compass & 5&0.80&0.80&1&2\\
 Saddle & 3&1.04&0.80&3&4\\
 Switchback & 5&1.20&1.20&3&4\\
 Bar & 5&2.00&2.00&3&4\\\bottomrule
-\end{tabular*}\tabend
+\end{tabular*}
+\end{tab}
+Every starting shape is a tree with four shared faces, which leaves $6(5)-2(4)=22$ faces exposed. So the surface area cannot tell these designs apart. Compass is a star. Losing an outer module keeps the rest together, while losing the middle leaves four single modules. The other four shapes are paths. Each of their three inner modules can split them, but only into two parts. These counts describe a module that vanishes completely, whereas a jammed pod stays attached. Short distances might help neighbors that pass on messages, but they guarantee neither reliable communication nor a safe failure.
 
-\sub{Four contacts can carry different risks}
-Each home graph is a tree with four shared faces, leaving $6(5)-2(4)=22$ exposed unit faces. Surface area therefore cannot distinguish these designs. Compass is a star. Removing a leaf preserves the rest, while removing its central unit leaves four isolated modules. The other four graphs are paths. Three internal vertices can each disconnect a path, though removing any one leaves only two components. Diameter counts edges on a longest shortest path.
+\topic{Which one should be built first?}
+Start from the task at the goal. If a straight line can do it, the rigid bar is a strong choice on known rows. It has the lowest cost on the shared maps and reaches the most goals with a small battery. It cannot change between passages of one row if the landing is shorter than the bar. A fork, a cross or a raised payload is a different task. The benchmark asks each robot to return to its own starting shape, so five modules do not always do the same service.
 
-These counts describe lost connections if a module disappears completely. The jam experiment leaves a pod attached. A small contact diameter might help message latency in a neighbor-only controller, but it would not guarantee resilient communication or a mechanically safe failure.
+\textbf{1. Measure a rail of three modules.} Drive it empty and loaded over one pitch along both axes. Record current, voltage, travel time, stopping error and the real contact patches, at several states of the battery. Fit the energy from $\int V(t)I(t)\,dt$ and its spread before replacing the abstract prices.
 
-\topic{Design decisions}{Which concept should be built first?}
-\sub{Start from the task at the destination}
-If a straight line can perform the end task, a rigid five-unit carrier is a strong default on known rows. It has the lowest cost on the common set and the strongest low-budget reach. It cannot shift between single-row passages when the landing is shorter than the rail. A required fork, cross or elevated payload changes the task. The benchmark requires each robot's own home form, so equal module count does not establish equal service capability.
+\textbf{2. Test one tip of Saddle.} One lift and one return exercise the load path that matters most and is least certain. Measure how the brake drifts, how far the pod sags and how the latch aligns. Note whether the pod stays firmly connected at the corner. Reject a guide that reaches into a blocked neighboring cell. A failed sweep removes the arc from the graph.
 
-\sub{A development sequence}
-\textbf{1. Instrument a three-module rail.} Measure empty and loaded drives over one pitch in both axes. Record bus current and voltage, travel time, stopping error and the actual support patches. Repeat at several battery states. Fit energy from $\int V(t)I(t)\,dt$ and quantify run-to-run spread before replacing the abstract tariffs.
+\textbf{3. Add the side of Switchback.} Measure all six moves at one end. Compare the short way from the side to the top with the detour over the end. Repeat clutter 112 on a fixture. The advantage over Saddle is nine points in the model, and small changes of price could reverse it.
 
-\textbf{2. Test one Saddle tip.} A single lift and return exercise the most consequential unverified load path. Measure brake drift, outboard deflection and latch alignment. Record whether the pod maintains a positive mechanical connection at the corner. Reject a guide that protrudes into a neighboring blocked cell. A failed sweep invalidates the corresponding graph edge.
+\textbf{4. Return to the two flat designs.} For Cradle, keep the arms on the floor or show a larger support area before testing the paired move. For Compass, find out what a centered cross is worth at the work site. If it is not worth the slides, choose a simpler shape.
 
-\textbf{3. Add the Switchback flank.} Measure all six directed transfers on one end. Compare the short side-to-roof path with the detour through the extension. Repeat the clutter 112 sequence on an instrumented fixture. The modeled advantage over Saddle is nine points. Small changes of price could reverse it.
+\boxnote{Conclusion}{On these layouts, pods on top buy access to short landings, folding in pairs buys time, and independent guides buy other routes. The bar is hard to beat wherever it fits. Cradle is the clearest warning that a plan without collisions can still rest on a load that nothing supports.}
 
-\textbf{4. Revisit the two flat designs.} For Cradle, retain floor reaction through the arms or enlarge measured support before testing the coupled motion. For Compass, quantify the benefit of a centered sensing cross at the work site. Choose a simpler geometry if that benefit does not justify the slide stages.
+\topic{Repeat it yourself}
+\sub{In the atlas}
+Open \cmd{Robot Atlas.html} in a browser with WebGL 2. \textbf{Four new designs} in the setup panel opens four worked examples. The reset button restores budget 40 and clears the lock, the jam and the support filter. Choose the layout and the seed after a reset. The atlas calls the fork \textbf{Bypass}, the elbow \textbf{Offset gallery}, the weave \textbf{Staggered gates} and the warehouse \textbf{Storage aisles}. The map editor uses layer 0 for blocks on the floor and layer 1 for panels. \textbf{See through walls} in the view menu shows the robot under a roof. \textbf{Halfway} in the Inspect panel stops a pod at its outside corner, and \textbf{Support and center of mass} in the view menu draws the support area.
 
-\boxnote{Conclusion}{On these layouts, overhead carriage buys access to short landings, coordinated folding buys time, and independent guides buy alternative routes. The bar remains competitive wherever it can work. Cradle is the clearest warning that a collision-free plan can depend on an unsupported load assumption.}
+To repeat the test of balance, choose Cradle and the narrow slot and switch on \textbf{Require positive support}. Under \textbf{Support and transfer costs}, raise the half width of the pads from 0.35 to 0.45. The route becomes possible. Doubling the mass of the pods makes it impossible again.
 
-\topic{Replication}{Reproduce a route or the whole study}
-\sub{Interactive reproduction}
-Open \code{Robot Atlas.html} with WebGL 2. Select Explore four new designs for the worked examples. Reset restores budget 40 and clears the lock, jam and support filters. Choose the layout and seed after reset. The two-layer editor uses layer zero for floor obstructions and layer one for panels. X-ray reveals modules under the roof. Select Inspect and Halfway to see the support hull and the moving pod at the intermediate cell of a corner transfer. At the final frame the polygon uses the resting contacts.
+\textbf{Pictures and 3D files} behind the camera button lists all resting shapes, even those that the present map blocks, and saves a picture or a GLB model at an illustrative pitch of 120 mm. \textbf{Benchmark} filters the 164 fields by condition and outcome, and a click on a score plans that case again. \textbf{Compare designs} solves the present field with all four robots and the bar. \textbf{Battery curve} plans it for 41 budgets. An exported mission keeps the field and the settings, and an import plans the route anew.
 
-To reproduce the mass study, choose Cradle and Narrow slot. Enable Require positive support margin. In Support and transfer costs, raise the pad half-width from 0.35 to 0.45. The route becomes feasible. Doubling pod mass makes it infeasible again.
+\sub{The whole study}
+Run these commands from the main folder. Node computes the graphs and builds the pages, Python with Matplotlib and NumPy draws the charts, and Playwright renders the pictures. The last build adds the paper to the hosted copy.
+\begin{plate}\small\ttfamily
+\begin{tabular*}{\linewidth}{@{}l@{\extracolsep{\fill}}l@{}}
+1. node research/spine-study.js & 6. python research/spine-plates.py\\
+2. node research/spine-support.js & 7. python tests/spines\_browser.py\\
+3. node tests/spines.js & 8. python research/build\_docs.py spines\\
+4. node build.js & 9. node build.js -{}-site\\
+5. python research/spine-analysis.py &
+\end{tabular*}\end{plate}
+In \code{results/spine-study.csv} a row stands for a layout, a design and a budget. A blank score in an evaluated column means that there is no plan. The columns for the jam and for double prices are filled only at 40. The short hash of a layout groups identical fields. The JSON file holds the full digests of sources and tables. The table on support reports the removed arcs, the smallest margins and the number of checked maps, and the summary table holds the totals of each design.
 
-The 3D views dialog lists stable modes even when the current map blocks them. Export a still image or a static GLB assembly at an illustrative pitch of 120 mm. Benchmark results filters the 164 fields by condition and outcome. Choose a score to replan that case. Compare designs solves the current field with all four robots and the bar. Battery curve re-solves across 41 allowances. Mission export preserves the field and controls. Import recomputes the route.
+\boxnote{Version boundary}{The earlier paper on five kinds of robots uses other bodies, fields and rules for terrain. Its scores are not mixed with these. A locked robot may be wider or taller than the bar. All conclusions refer to the maps, prices and rules given here.}
 
-\sub{Batch sequence}
-From the repository root, run these commands. Node computes the graphs and builds the offline pages. Python, Matplotlib and NumPy prepare plots. Playwright with Chrome renders the plates. The document builder runs pdfLaTeX twice. The final build copies the paper into the static site.
-\begin{flushleft}\small\ttfamily
-node research/spine-study.js\\
-node research/spine-support.js\\
-node tests/spines.js\\
-node build.js\\
-python research/spine-analysis.py\\
-python research/spine-plates.py\\
-python tests/spines\_browser.py\\
-python research/build\_docs.py spines\\
-node build.js --site
-\end{flushleft}
-
-\sub{Reading the data}
-In \code{results/spine-study.csv}, a row identifies a layout, design and budget. A blank score is infeasible in an evaluated column. The jam and double-price columns are evaluated only at 40. The abbreviated layout hash groups identical occupancy arrays. The JSON manifest records full source and CSV digests. The support CSV reports directed edges removed, worst margins and the number of checked maps. The summary CSV contains the per-design aggregates.
-
-\boxnote{Version boundary}{The earlier five-model paper uses different bodies, fields and terrain rules. Its scores are not pooled with these data. A locked robot may have a different height or width from the bar. All conclusions here refer to the specified maps, prices and policies.}
-
-\topic{Experimental extensions}{Loads and steering beyond the study}
+\topic{Beyond the study: loads and steering}
 \sub{Pressure and grip}
-The optional screen in \code{src/loads.mjs} uses pitch $p$ and one core weight $W$ as units. At center $(x_i,y_i,h_i)$, with $h_i=z_i+1/2$, a module of relative mass $m_i$ has effective load $(u_i,v_i,w_i)=m_i(a_i,b_i,1+c_i)$ for acceleration in multiples of gravity. Let $N=\sum_i w_i$. Reject $N\le0$, zero-area support or a pressure center outside or on the boundary of the stationary pad hull. Compute
+The optional test in \code{src/loads.mjs} measures in pitches $p$ and in the weight $W$ of one core module. A module of relative mass $m_i$ at $(x_i,y_i,h_i)$, with $h_i=z_i+1/2$, has the effective load $(u_i,v_i,w_i)=m_i(a_i,b_i,1+c_i)$ for an acceleration in multiples of gravity. Let $N=\sum_i w_i$. A pose is rejected if $N\le0$, if the support has no area, or if the center of pressure lies outside or on the edge of the resting pads. The test computes
 \[
  (x_P,y_P)=N^{-1}\sum_i (x_iw_i-h_i u_i,\ y_iw_i-h_i v_i),
- \qquad \mu_{\rm req}=N^{-1}\left\|\sum_i(u_i,v_i)\right\|_2 .
+ \qquad \mu_{\rm req}=N^{-1}\left\|\sum_i(u_i,v_i)\right\|_2
 \]
-The screen requires $\mu_{\rm req}$ within the selected grip limit. It samples both signs at both ends of each guide leg. Cruise uses the selected acceleration and sprint twice that value. The static screen also checks stationary modes, including a zero-length mission.
+and requires $\mu_{\rm req}$ to stay within the chosen grip. It samples both signs at both ends of each leg of a guide. A cruise uses the chosen acceleration and a sprint twice as much. Resting poses are checked too, even for a mission of length zero.
 
-\sub{Pod support and hub moment}
-An upper pod docked directly over a stationary rail tip sends its vertical load through the tip. The model conservatively assigns lateral inertia to the arm. An unsupported traveler transmits its full load. Compute each arm torque from the cross product about the hub center, and sum the torque vectors before testing the hub. The combined check permits cancellation but retains the separate arm limits. Light and heavy arm force limits are 1.4 and 3 $W$, with moment limits 1.8 and 5 $Wp$. The hub uses the same moment limit by default. These assumptions do not resolve contact stress or compliance.
+\sub{Load on the arms and the middle}
+A pod on top of a resting tip passes its weight through the tip. To be safe, its sideways inertia counts for the arm. A moving pod passes on its full load. The torques of both arms are cross products about the middle module and are added as vectors, so they may cancel there, while each arm keeps its own limit. Light and heavy arms may carry 1.4 and 3 $W$ and moments of 1.8 and 5 $Wp$. The middle has the same moment limit by default. Contact stress and bending are not resolved.
 
-\sub{Paired follow-ups}
-The steering experiment replaces omnidirectional travel with forward and reverse travel plus quarter turns. Each turn reserves a bounding disk on each occupied layer and the final heading must match home. At budget 40 the solved counts out of 164 changed from 140 to 122 for Cradle, 141 to 122 for Compass, 144 to 119 for Saddle and 148 to 122 for Switchback. The comparison changes both steering and turn clearance. It cannot isolate a benefit of yaw alone.
+\sub{Two follow-ups}
+In the first, the robots cannot drive sideways. They go forward and back and make quarter turns. Every turn reserves a disk around the robot on each layer it occupies, and the final heading must match the start. At budget 40 the solved maps out of 164 fall from 140 to 122 for Cradle, from 141 to 122 for Compass, from 144 to 119 for Saddle and from 148 to 122 for Switchback. Steering and room for turning change together here, so the effect of turning alone cannot be singled out.
 
-A separate $3\times3$ experiment crosses floor probabilities 0.10, 0.1875 and 0.275 with conditional roof probabilities 0, 0.12 and 0.245. Sixty paired seeds per combination reuse the same two random fields. At the highest floor probability, successes across the four designs were 220, 217 and 217 out of 240. The four designs share fields, so these are paired outcomes. Run \code{node research/factorial.js} to reproduce both follow-ups.
+The second crosses floor probabilities of 0.10, 0.1875 and 0.275 with conditional roof probabilities of 0, 0.12 and 0.245, with sixty paired seeds each and the same two random fields throughout. At the highest floor probability the four designs together solve 220, 217 and 217 of 240 cases. They share the fields, so the outcomes are paired. \code{node research/factorial.js} repeats both.
 
-\page{Sources and model record}
-\section{Source record and limitations}
-\sub{What is supplied with this study}
-The socket definitions and obstacle generator are in \code{src/spines.js}. The common motion compiler and projection bound are in \code{src/families.js}. The label search is in \code{src/engine.js}. The static screen is in \code{src/support.js}. The verification code in \code{tests/family-audit.js} has its own resource-layer algorithm and coordinate checks. Rendering code in \code{src/view.js} supplies both the simulator and exported images.
+\topic{Sources and limits}
+\sub{What comes with this study}
+The sockets and the obstacle generator are in \code{src/spines.js}, the compiler of moves and the bound in \code{src/families.js}, the label search in \code{src/engine.js} and the support test in \code{src/support.js}. The checks in \code{tests/family-audit.js} have their own energy layers and their own geometry. \code{src/view.js} draws both the simulator and the pictures in this paper, all from the same models. The pulled-apart views and the gold color only explain the concepts, and the wheels do not prescribe a drive. A real build would need a way to drive sideways, a safe load path and tested connectors.
 
-All illustrations of the four robots are generated from project geometry. The viewing angles share a common model. The exploded views and gold highlights explain the concepts and have no mechanical role. Standardized wheel graphics do not prescribe a drive train. A build would need a lateral drive solution, captive load path and verified connector design.
-
-\sub{Limits on interpretation}
-The work studies static full-information fields, identical grid pitch, perfect sensing, two ideal speed choices and recovery of the initial form. It omits yaw, unequal battery drains, flexible cables, stochastic contact loss, load-dependent tariffs and an external payload. Changing one of these assumptions can reverse a preference. The numerical results are computational observations. The four proposed machines have not been fabricated or certified.
+\sub{Limits}
+The study covers known, unchanging fields, one grid pitch, perfect sensing, two ideal speeds and a return to the starting shape. It leaves out turning on the spot, uneven batteries, flexible cables, contacts that fail at random, prices that depend on the load and a payload from outside. Each of these can reverse a preference. All numbers are computed. No machine has been built or certified.
 
 \begingroup\small
 \renewcommand{\refname}{References}
 \begin{thebibliography}{9}
-\bibitem{em} B. K. An. EM-Cube: Cube-shaped, self-reconfigurable robots sliding on structure surfaces. \emph{IEEE International Conference on Robotics and Automation} (2008). \doi{10.1109/ROBOT.2008.4543690}.
-\bibitem{ht} A. A. Hayat, P. Karthikeyan, M. Vega-Heredia and M. R. Elara. Modeling and assessing of self-reconfigurable cleaning robot hTetro based on energy consumption. \emph{Energies} 12, 4112 (2019). \doi{10.3390/en12214112}.
-\bibitem{sm} C. Liu, Q. Lin, H. Kim and M. Yim. SMORES-EP, a modular robot with parallel self-assembly. \emph{Autonomous Robots} 47, 211--228 (2023). \href{https://arxiv.org/abs/2104.00800}{Open manuscript, arXiv 2104.00800}.
+\bibitem{em} B. K. An. EM-Cube: Cube-shaped, self-reconfigurable robots sliding on structure surfaces. \emph{IEEE International Conference on Robotics and Automation}, 3149--3155 (2008). \doi{10.1109/ROBOT.2008.4543690}.
+\bibitem{ht} A. A. Hayat, P. Karthikeyan, M. Vega-Heredia and M. R. Elara. Modeling and assessing of self-reconfigurable cleaning robot hTetro based on energy consumption. \emph{Energies} 12(21), 4112 (2019). \doi{10.3390/en12214112}.
+\bibitem{sm} C. Liu, Q. Lin, H. Kim and M. Yim. SMORES-EP, a modular robot with parallel self-assembly. \emph{Autonomous Robots} 47(2), 211--228 (2023). \href{https://arxiv.org/abs/2104.00800}{Open manuscript, arXiv 2104.00800}.
 \bibitem{rc} S. Ahmadi, G. Tack, D. D. Harabor and P. Kilby. A fast exact algorithm for the resource constrained shortest path problem. \emph{Proceedings of AAAI} 35, 12217--12224 (2021). \doi{10.1609/aaai.v35i14.17450}.
 \end{thebibliography}\endgroup
 \end{document}

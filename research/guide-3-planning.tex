@@ -1,0 +1,212 @@
+\documentclass[11pt]{article}
+\newcommand{\doctype}{STUDY GUIDE 3}
+\newcommand{\running}{Finding the way}
+\input{layout}
+\input{study}
+\hypersetup{pdftitle={How the robot finds its way},pdfsubject={Study guide 3: planning}}
+\begin{document}
+\eyebrow{STUDY GUIDE 3 OF 5 \quad / \quad PLANNING}
+\bigtitle{How the robot finds its way}
+\deck{From a map full of walls to a list of moves}
+
+\begin{plate}
+\shot{.325}{guide-3/way-wide.jpg}{As it is, through the wide gap}\hfill\shot{.325}{guide-3/way-medium.jpg}{In two rows, through the medium gap}\hfill\shot{.325}{guide-3/way-narrow.jpg}{In one line, through the narrow gap}
+\par\vspace{4pt}\captext{Twelve small cars, joined together, form one robot. It has to get from the left of the wall to the field on the right, and it may rebuild itself on the way. The black line lies behind it, the orange one ahead.}
+\end{plate}
+
+\section{One wall, three gaps}
+The robot starts as a block of three rows with four cars each, and the wall has three gaps. The block drives through the wide gap as it is. For the medium gap it first has to rebuild itself into two rows of six. In the narrow gap all twelve cars have to line up one behind the other.
+
+\begin{tab}{A step drives the whole robot by one cell. A move takes one car to a new place. EU is a made-up unit of energy.}
+\begin{tabular*}{.94\linewidth}{@{\extracolsep{\fill}}lrrrrr@{}}\toprule
+Way & Rows in the gap & Driving & Rebuilding & Time & Energy\\\midrule
+Wide gap & 3 & 59 steps & none & 59.0 s & 49.56 EU\\
+Medium gap & 2 & 49 steps & 8 moves & 68.5 s & 48.70 EU\\
+Narrow gap & 1 & 39 steps & 16 moves & 107.4 s & 59.48 EU\\\bottomrule
+\end{tabular*}
+\end{tab}
+
+\sub{One number for every way}
+Which way is the best? The wide gap is the fastest, the narrow one saves the most driving. To compare them, the program turns every way into a single number, its \emph{score}. You say how much each thing counts, and the lowest score wins. These factors are called \emph{weights}. The example uses
+\[\text{score}=5\cdot\text{distance}+4\cdot\text{energy}+2\cdot\text{time}+1\cdot\text{risk}.\]
+Risk counts moments in which the robot breaks easily, such as a car swinging around a corner. The medium way has ten of them and scores $5\cdot49+4\cdot48.70+2\cdot68.5+1\cdot10=586.8$ points. The wide gap gets 611.2, the narrow one 686.7. So the robot takes the medium gap.
+
+\figc{guide-3/ways.pdf}{How many points each way lies above the best one, for every weight of the distance. A line that touches zero belongs to the best way. If distance hardly counts, the robot drives the long way and saves itself the rebuilding.}
+
+\tryit{Open \cmd{Morph Lab.html}. It starts with this map. Click the button with the two sliders at the top right and scroll to \textbf{Cost weights}. Set \textbf{Distance} to 2, then to 3, then to 15. Each time the orange line jumps to another gap, just as the chart says.}
+
+\topic{A board game with 62,154 fields}
+How does the program find the best way? Think of a board game. A field of this board is a place on the floor \emph{and} a shape of the robot. The map has 1,296 cells, and the program knows 77 shapes for twelve cars. That makes 99,792 combinations, and 62,154 of them fit between the walls. Every step and every move jumps from one field to another, and every jump has its price.
+
+A very careful player looks at the cheap fields first: everything that can be reached for 10 points, then for 20, and so on. When the goal turns up, the cheapest way is found. That works, but this player looks 56,489 times, mostly at fields that lead nowhere.
+
+\sub{A good guess saves work}
+A smarter player gives every field two numbers. One is the price paid so far. The other is a guess: what will the rest cost \emph{at least}? The next look always goes to the field with the smallest sum. This idea is from 1968 and is called \Astar{}, spoken ``A star''.
+
+There is one rule. The guess may be too low, but never too high. Then no better way can stay hidden: its sum would be smaller, so it would have had its turn already. And the closer the guess comes to the truth, the less there is to look at.
+
+\figc{guide-3/looks.pdf}{Where three searches look. The darker a cell, the more shapes were tried with the upper left car on it. The black frame marks the start, the orange one the goal. All three find the same best way, but the third one hardly looks to the side.}
+
+The guess in the middle picture asks how far a single car would have to drive. A single car fits through every gap, so this guess takes the narrow gap for a bargain, and the search tries every shape in front of the wall. The guess on the right knows the gaps. It also counts the least rebuilding that the gaps on the way ask for. With it, 90 looks are enough.
+
+\begin{questions}
+\item The guess says 40, but the rest of the way really costs 35. What can go wrong?
+\item Why does the number of fields grow so fast when you add cars?
+\end{questions}
+\answers{(1) The best way may look worse than it is. The search can then reach the goal on a dearer way first and stop there. (2)~Every new car adds shapes. Eight cars have 22 of them, twelve have 77 and sixteen have 231, and every shape can stand in hundreds of places.}
+
+\topic{How the guess learns the gaps}
+The good guess starts with a simple piece of homework. Before the search begins, the program walks over the map once and writes into every cell how many free cells follow below it. A robot with three rows can only stand where this number is at least three. So the numbers say at a glance how flat the robot has to be to pass somewhere.
+
+\figc{guide-3/heights.pdf}{Left: free rows from each cell down. Color marks the places where only one or two rows fit. That is the case in the two smaller gaps, and at the lower edge, where the map ends. Right: what the rest of the way costs at least from the start, depending on how flat the robot makes itself at its flattest.}
+
+Now the program asks one question for every height. \emph{Suppose the robot never gets flatter than this. How far does it have to drive, and what does it cost to get this flat and to become a block again?} In our example one step costs $5\cdot1+4\cdot0.84+2\cdot1=10.36$ points. Rebuilding has its own price list, which does not depend on the map and is worked out only once.
+
+\begin{tab}{The three guesses at the start of the example. The robot cannot know yet which height will be the best, so the guess is the smallest of the three sums.}
+\begin{tabular*}{.94\linewidth}{@{\extracolsep{\fill}}lrrrr@{}}\toprule
+Flattest shape on the way & Steps & Driving & Rebuilding at least & Sum\\\midrule
+3 rows & 59 & 611.24 & 0 & 611.24\\
+2 rows & 49 & 507.64 & 79.16 & \textbf{586.80}\\
+1 row & 39 & 404.04 & 265.68 & 669.72\\\bottomrule
+\end{tabular*}
+\end{tab}
+
+The smallest sum is 586.80, and that is exactly the score of the best way. The guess hits the truth from the first field on. That is why the third search in the picture above walks almost straight to the goal. The guess for a single car says 404.04 instead. It is not wrong, only too modest.
+
+\sub{Two gaps that ask for different things}
+A gap can also be narrow from the side. Then the number of columns counts, and the program keeps a second map with the free cells to the right. The first version of the planner looks at rows and columns one after the other and takes the larger of the two guesses.
+
+On some maps that is not enough. In the picture below, the first gap lets two rows pass, and the second one lets two columns pass. Twelve cars cannot do both at once, since two rows of two columns hold only four cars. The robot has to become flat first and slim later. Getting flat costs at least 79.16 points, getting slim at least 131.40. The first version counts only the larger number, although the robot will pay for both.
+
+\figc{guide-3/elbow.pdf}{The same mission with two guesses. The robot has to pass a gap of two rows and then one of two columns. Left: the guess counts the dearer gap only. Right: the guess counts what both gaps ask for together.}
+
+The newer guess, called \emph{coupled}, asks for a robot that must be flat at one time and slim at another, in whichever order is cheaper. That costs at least 210.40 points. With 57 steps of 6.36 points each, the guess is 572.92, once more exactly the true score. The search needs 279 looks. The first version guesses 493.92 and needs 5,784.
+
+\tryit{In \cmd{Morph Lab.html} open the menu with the three dots, choose \textbf{Import mission} and pick \cmd{examples/coupled-elbow.json}. Read the number of looks in the \textbf{Log} tab (the page calls them expansions). Then change \textbf{Strategy} from \textbf{Joint A* · coupled} to \textbf{Joint A* · clearance}. The way stays the same, the number of looks does not.}
+
+\begin{questions}
+\item Why may the program take the \emph{larger} of two guesses?
+\item A robot starts as a single line of twelve cars. Which rows of the table does the program still have to ask about?
+\end{questions}
+\answers{(1) Both guesses are never too high. So the larger one is never too high either, and it lies closer to the truth. (2)~Only the last one. The line is one row high from the start, so it never has to get flatter. What remains is the driving and the price of becoming a block again.}
+
+\topic{The battery is a second budget}
+So far the lowest score wins. But the battery sets a hard limit that no weight can soften. Take the first map with a distance weight of 1. The wide gap has the lowest score, 375.24, and needs 49.56 EU. With a battery of 49 EU the robot would stop shortly before the goal. The medium gap scores 390.80, but it gets by with 48.70 EU. So it is now the best way \emph{that works}.
+
+This changes the board game. When two paths meet on the same field, the player can no longer keep just the cheaper one. A path with more points but less energy spent may be the only one that still reaches the goal. So every field keeps a short list of candidates. A newcomer is thrown away only if somebody on the list is at least as good in both points and energy. In the right chart below, D has paid more points than B and used more energy as well. Nobody will ever need it.
+
+\figc{guide-3/battery.pdf}{Left: score and energy of the three ways with a distance weight of 1. A battery of 49 EU rules out everything in the gray area. Right: five ways to reach the same field, with made-up numbers. D and E are worse than another one in both respects and can go. A, B and C all have to stay.}
+
+The search also makes a guess about energy: how much will the rest of the way use at least? If the energy spent plus this guess is above the limit, the candidate is dropped on the spot. At the start of our map the guess is 48.70 EU, and that is exact. With a battery of 48.69 EU the program therefore says at once that there is no way.
+
+\tryit{Set \textbf{Distance} to 1 and type 49 into \textbf{Battery}. The robot now rebuilds itself although it does not like to. With 48.69 the page reports that no plan exists. With 49.56 the wide gap is back.}
+
+\begin{questions}
+\item Candidate F reaches the field with 105 points and 12 EU. Which candidates of the chart have to go?
+\item Why is it not enough to give energy a very large weight?
+\end{questions}
+\answers{(1) Only D and E, and they are out already. C has fewer points than F and B has used less energy, so both stay, and F joins the list. (2)~A large weight makes the robot thrifty, but it knows no limit. A plan can have a good score and still need more than the battery holds.}
+
+\topic{When the robot sees only part of the map}
+Up to now the robot knew the whole map. A real robot has to find out where the walls are. In the simulator every car sends out rays in all directions. A ray ends at the first wall, so the robot never sees around corners.
+
+What about the places that nobody has seen yet? The planner treats them as free. That sounds careless, but it has a good reason: if unknown places counted as walls, the robot would often see no way at all and stay where it is. So it makes a plan, takes the first steps, looks around and compares. As soon as a newly seen wall is in the way, it makes a new plan from the place where it stands.
+
+\begin{plate}
+\shot{.325}{guide-3/fog-start.jpg}{The start. Nearly all of the map is still gray, and the plan leads straight to the goal.}\hfill\shot{.325}{guide-3/fog-middle.jpg}{After 60 actions. The robot knows more walls, and the plan has changed many times.}\hfill\shot{.325}{guide-3/fog-end.jpg}{The end. The battery is no longer enough for any way that may be left.}
+\par\vspace{4pt}\captext{The map \cmd{clutter-106} with sensors that reach two cells. White floor has been seen, gray floor has not.}
+\end{plate}
+
+A robot that sees two cells far spends 118.78 EU on this map, makes 23 plans and has to give up. The battery holds 200 EU, but the rest is not enough for any way that might still exist. If the sensors reach five cells, it arrives after 18 plans with 180.82 EU. Somebody who knows the whole map needs only 83.00 EU.
+
+\figc{guide-3/radius.pdf}{Energy that the robot uses on the same map with different sensors. Gray bars stand for runs that ended before the goal.}
+
+Two things are worth a second look. First, the robot with the \emph{shorter} sight used less energy, but only because it gave up. When you compare robots, compare only those that arrived. Second, every plan is the best one for what the robot knows at that moment. The whole trip can still be far from the best one. No planner can promise more than that without knowing the map.
+
+\boxnote{Other numbers in the paper}{The tables of \file{paper} were recorded with older rules: the sensors saw a square and looked through walls. There the same map takes 177.46 EU with a reach of five cells. The page uses the stricter rays today, so your own run gives the numbers from this guide. To see the old rule, set \textbf{Visibility} to \textbf{Square · archived model}.}
+
+\tryit{Import the mission \cmd{examples/clutter-106.json} and press \textbf{Play}. Then change \textbf{Sensor range} from 2 to 5 cells. If you want to know more than the robot does, open the menu with the eye and switch on \textbf{Hidden obstacles}.}
+
+\topic{Surprises on the way}
+Walls that were always there are one kind of surprise. The other kind is a world that changes. The simulator knows two such events, and it handles both in the same way as a new wall: it stops at the next safe place, makes a new plan and goes on.
+
+\begin{plate}
+\shot{.492}{guide-3/fault.jpg}{A motor fails after four actions. The pink car can still ride along, but it can no longer move to a new place. The robot takes the wide gap.}\hfill\shot{.492}{guide-3/door.jpg}{After seven actions the two smaller gaps close. The wide gap is the only one left.}
+\end{plate}
+
+\sub{A motor fails}
+Both robots in the pictures are Cargo crawlers. Driving costs them more than the rover, and rebuilding costs them less. Without a fault the best plan takes the medium gap with eight moves and uses 75.84 EU. When the motor of one car dies after four steps, that car cannot take part in rebuilding any more, and the others have to pull it. The new plan gives up on the medium gap and drives 59 steps in the wide block. It uses 95.96 EU.
+
+Where do the extra costs come from? In the second example the two smaller gaps close, and the robot drives the same 59 steps with all its motors. That takes 84.96 EU. The difference is 11.00 EU, and it has a simple cause: pulling a dead car costs 0.20 EU per step, and it is pulled for 55 steps.
+
+\sub{A gate closes}
+A gate never closes on the robot. If a car stands in it, it stays open. That is a safety rule of the simulator, not a skill of the robot.
+
+\begin{questions}
+\item In 48 test missions with a dead motor, the joint planner solved exactly as many as a robot that never rebuilds itself: 24. What does that tell you?
+\end{questions}
+\answers{A robot with a motor loss often cannot make the shape that the gap asks for. Good planning does not replace a missing move. The paper lists this as one of the limits of the method.}
+
+\topic{Obstacles with rules}
+Some obstacles do not just stand in the way. They ask for something. The simulator has three courses of this kind, and all of them use the same trick: a step or a move that breaks a rule is simply taken off the board. The search does not have to learn anything new.
+
+\begin{plate}
+\shot{.325}{guide-3/course-tide.jpg}{\textbf{Tidal bridges.} Each slat of a bridge carries only two cars at a time.}\hfill\shot{.325}{guide-3/course-relay.jpg}{\textbf{Relay locks.} At each violet line the robot has to cover two rings at once.}\hfill\shot{.325}{guide-3/course-freight.jpg}{\textbf{Freight loop.} A belt takes only bodies that are long enough, and only in the direction of its arrows.}
+\end{plate}
+
+\begin{tab}{Twelve cars on the first map of each course, with the weights 1, 4, 2 and 1. The locked robot keeps its block shape.}
+\begin{tabular*}{.94\linewidth}{@{\extracolsep{\fill}}lrrrr@{}}\toprule
+Course & Driving & Rebuilding & Energy & Locked robot\\\midrule
+Tidal bridges & 49 steps & 8 moves & 48.70 EU & finds no way\\
+Relay locks & 43 steps & 10 moves & 43.10 EU & finds no way\\
+Freight loop & 41 steps & 4 moves & 36.72 EU & 71 steps, 59.64 EU\\\bottomrule
+\end{tabular*}
+\end{tab}
+
+On the bridges and at the locks, a robot with a fixed shape has no chance. On the belts it has one, but it must drive around them, and the detour costs 23 EU more than the short cut.
+
+\tryit{Choose \textbf{Freight loop} from the title menu. The violet line shows the way of a robot with a locked shape. Click \textbf{Lock body} below the title, and your robot has to take it.}
+
+\topic{How good are simpler robots?}
+A clever search is only worth its effort if simple rules do worse. So the study lets four robots run the same 288 missions with a known map:
+
+\begin{itemize}
+\item \textbf{Fixed body} never rebuilds itself. It searches for the best way for a block.
+\item \textbf{Reactive} drives as long as it gets closer to the goal and rebuilds itself only when it is stuck.
+\item \textbf{Greedy} always looks at the field that is closest to the goal and never at the price.
+\item \textbf{Joint search} is the one from this guide.
+\end{itemize}
+
+\figc{guide-3/rivals.pdf}{Left: missions that each robot solves. Right: how much lower the score of the joint search is on average, on the missions that the other robot solves too.}
+
+The left chart shows what rebuilding is good for: robots that use it freely reach nearly twice as many goals. The right chart shows what planning is good for. Greedy arrives almost everywhere, but in a typical mission it pays half as much again as necessary. Reactive and fixed robots lose hardly any points \emph{where they arrive}, because those are the easy missions with a wide way.
+
+The joint search misses ten missions. These cannot be solved at all with the given moves and battery, for the search has ruled out every way. Greedy misses two more. In seven of its twelve failures it ran out of looks before it found the goal.
+
+\begin{questions}
+\item Someone says: ``Planning together saves only 0.6\%, so it is useless.'' What is missing?
+\end{questions}
+\answers{The number counts only the 152 missions that the reactive robot solves as well. The joint search solves 126 more, and for these no saving can be given, because the rival never arrives.}
+
+\topic{Planning for a whole swarm}
+On the page \cmd{Crossing.html} a swarm can have more than a hundred modules, and many of them move at the same time. A board with a field for every shape of the swarm would be far too large. So the program splits the task into two smaller ones.
+
+\figc{guide-3/swarm.jpg}{Thirty-two hexagonal prisms cross a wall. The line is the strand, the path along which the swarm rebuilds itself.}
+
+\textbf{First the path.} The program looks for a chain of cells from the start to the goal, called a \emph{strand}. Each cell must touch the next one, and the chain has to hold at both ends: the first module must find a hold where it lands, and the last one must be able to leave. This is an ordinary search for the cheapest way, for only one module and not for the whole swarm.
+
+\textbf{Then the timetable.} The swarm now flows along the strand. Its last module lets go, rolls over all the others and locks on in front. All turns follow a common \emph{beat}. The program plans one module after another and gives each the earliest way in which it touches nobody. Cells that somebody sweeps through are taken for that time. If a module gets stuck, the strand is bent away from that place, and the timetable starts anew.
+
+This is fast, and in our studies an independent program checked every result. But there is no promise that the timetable is the shortest one. \guide{2} shows how the modules roll, and \guide{4} shows what the timing does for the battery.
+
+\topic{What to keep in mind}
+\begin{itemize}
+\item A field is a place \emph{and} a shape. That is why the board is so large.
+\item A guess that is never too high keeps the best way safe. A guess close to the truth saves the work.
+\item With a battery, the cheapest path is not always the right one to keep. Every field needs a short list.
+\item A robot that sees little plans well for what it knows, and can still take a long way.
+\item Rebuilding helps the robot to arrive. Planning helps it not to pay too much.
+\end{itemize}
+
+\boxnote{Read on}{\file{paper} proves that the guesses are never too high and shows all tests. \file{spines} uses the same search for robots with five modules and folding arms. \guide{5} explains how the tests work and how far you can trust them.}
+\end{document}
