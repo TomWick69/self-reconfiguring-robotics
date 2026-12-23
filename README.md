@@ -1,12 +1,60 @@
 # Morph Lab
 
-**Open [Morph Lab.html](Morph%20Lab.html) in a current Chrome or Edge with WebGL 2 and native gzip decompression enabled.** Choose [Robot Atlas](Robot%20Atlas.html) in the header to explore nine other mechanisms. Each page works offline with its own embedded simulator assets. Keep both files side by side for navigation. Both pages run searches and comparisons in workers. Cancel interrupts a worker search. If the browser blocks local workers the same code runs synchronously, and controls can pause until the search finishes. Editing the mission restarts the episode. Export the mission before switching pages to keep your changes.
+Offline 3D simulators and research papers about robots that change their shape. Open a page in a current Chrome or Edge with WebGL 2 and native gzip decompression enabled. There is nothing to install.
+
+| Page | What it shows |
+| --- | --- |
+| **[Morph Lab](Morph%20Lab.html)** | One robot of 4 to 24 square modules plans its route and its shape changes together. |
+| **[Robot Atlas](Robot%20Atlas.html)** | Nine other mechanisms solve the same kind of task, from hinged squares to sliding cubes. |
+| **[Crossing](Crossing.html)** | Swarms of triangles, cubes, hexagons or dodecahedra climb over walls, go around them, slip through windows and bridge gaps. |
+
+![Ninety-six hexagonal prisms in four lanes climb over a wall on the Crossing page](output/crossing.png)
+
+Each page works offline with its own embedded simulator assets. Keep the three files side by side so that the links in the header work. All pages run their planners in workers, and Cancel interrupts a search. If the browser blocks local workers the same code runs synchronously, and controls can pause until the search finishes. In Morph Lab and the Atlas, editing the mission restarts the episode. Export the mission before switching pages to keep your changes.
 
 The [experiment notes](research/README.md) cover the expanded motion library, paired follow-up data, research solvers and optional MuJoCo test. The browser controls and research commands have different scopes.
 
+## Swarms that cross obstacles
+
+On the [Crossing](Crossing.html) page, many identical modules travel by rebuilding their own swarm. The last ones let go, roll over the others around shared edges and lock on in front. Choose a course in the title, then a shape and a stance. The stance says whether the shape rests on a side, an edge or a corner. Press Space to play. Orange modules are rising and blue ones are sinking. Click a module to see its path.
+
+| Where | What you can do |
+| --- | --- |
+| **Title** | Pick one of nine courses: an open floor, over or around a wall, through a window, under a bar, across a gap, up or down a ledge, up a staircase. If a stance cannot cross, the page says why and suggests one that can. |
+| **Setup** | Choose the shape, 24 to 192 modules, one to four lanes and the size of the obstacle. |
+| **Energy** | Switch the siphon gait on or off, set the delay between lanes or let the lanes find it themselves, and compare the battery work with the least possible. |
+| **View** | Color by motion, see through walls, or draw the path of the swarm. |
+| **More → Compare shapes** | Plan the same course with all four shapes. |
+
+A link can open a certain crossing, such as `Crossing.html?course=stairs&shape=cube&stance=edge&modules=48`. Other keys are `lanes`, `siphon=0`, `timing=self` and the sizes `height`, `thickness`, `width`, `opening`, `sill`, `gap` and `landing`.
+
+Two papers describe the research behind the page. Both are unreviewed simulation studies without hardware.
+
+**[Over, around and through: which shape should a robot swarm have?](output/pdf/crossing.pdf)** compares five solids of equal volume in 23 stances. The planner solved 1,026 of 1,266 crossings, and an independent program replayed each of these without finding a collision. A single length, the dip, tells in advance which stances can never change level. Cubes on an edge cross walls, windows and stairs fastest. Hexagonal prisms on an edge cross every course with the surest footing.
+
+**[The siphon gait: a robot swarm that lifts itself with its own descent](output/pdf/siphon.pdf)** proposes a new way to move. Sinking modules act as generators and feed a power line through the swarm. Neighboring lanes start a fraction of a beat apart, so some modules always sink while others rise. For 128 hexagonal prisms at a wall this lowers the battery work from 24.6 to 6.0 units per module, if 80% of the falling work arrives. The proven limit is 5.7. No central clock is needed, because each lane can find its place by listening to the load on the line.
+
+| Topic | Source | Data | Code |
+| --- | --- | --- | --- |
+| Shapes and obstacles | [LaTeX](research/crossing.tex), [figures](research/figures/crossing/) | [Every crossing](results/crossings.csv) | [Solids and stances](src/lattice.js), [planner](src/crossing.js), [replay](tests/crossing-audit.js) |
+| Siphon gait | [LaTeX](research/siphon.tex), [figures](research/figures/siphon/) | [Energy](results/siphon.csv), [power over time](results/siphon-traces.csv), [flow along the swarm](results/siphon-links.csv) | [Energy model and self-timing](src/siphon.js) |
+
+Lengths are in edges of a cube with the same volume as one module. A quarter turn is the unit of time, and one unit of energy lifts a module by one cube edge. The commands below repeat both studies. Name a part, as in `node research/siphon-study.js landing`, to repeat only that part.
+
+```sh
+node research/crossing-study.js
+python research/crossing-figures.py
+python research/crossing-renders.py
+python research/build_docs.py crossing
+node research/siphon-study.js
+python research/siphon-figures.py
+python research/siphon-renders.py
+python research/build_docs.py siphon
+```
+
 ## Try the smart obstacles
 
-In **Setup**, choose a robot and select **Bridges**, **Locks** or **Belts**. Each course has six seeds. Select a crossing below the description to jump to it, or press Space to watch the full route. **Lock body** runs the same mission without internal changes. The Atlas still allows steering and supported climbs. [See both routes on Freight loop](output/smart-obstacles.png).
+In Morph Lab or the Atlas, choose a robot below the title. Then pick **Tidal bridges**, **Relay locks** or **Freight loop** from the title menu, or **Bridges**, **Locks** or **Belts** in **Setup**. Each course has six seeds. Select a crossing below the description to jump to it, or press Space to watch the full route. **Lock body** runs the same mission without internal changes. The Atlas still allows steering and supported climbs. [See both routes on Freight loop](output/smart-obstacles.png).
 
 | Course | What to watch |
 | --- | --- |
@@ -25,13 +73,14 @@ The standalone pages are ready to open offline. To develop locally, install Node
 | Command | Purpose |
 | --- | --- |
 | `npm ci` | Install the locked development dependencies. |
-| `npm run build` | Bundle the ES modules and worker source into both standalone pages. |
-| `npm test` | Check the build byte-for-byte, exercise the planners, verify GLBs, confirm result hashes, audit the CLI, type-check JavaScript and lint. |
-| `npm run test:browser` | Run seven Chrome suites including smart obstacles, WebGL, allocation, input, worker fallback and download checks using temporary directories. |
+| `npm run build` | Bundle the ES modules and worker source into the three standalone pages. |
+| `npm test` | Check that the pages match their sources, exercise the planners, replay crossings, verify GLBs, confirm result hashes, audit the CLI, type-check JavaScript and lint. |
+| `npm run test:browser` | Run eight Chrome suites including smart obstacles, crossings, WebGL, allocation, input, worker fallback and download checks using temporary directories. |
 | `npm run verify-hashes` | Check source and data hashes in all three study manifests. |
 | `npm run replicate` | Recompute all five raw tables in a temporary directory and refresh the manifests after comparisons pass. |
 | `npm run experiments` | Compare concurrent transfers, module energy limits, exploration, incremental search, graph searches and socket designs. |
 | `npm run factorial` | Recompute all three follow-up tables, preserving the original studies. |
+| `npm run crossings` | Plan, replay and measure every crossing of the two swarm studies. |
 | `python tests/performance.py` | Measure offline startup, redraw and gallery handler times in local Chrome. |
 | `npm run models` | Rebuild the four static spine models without changing the manuscript figures. |
 | `npm run build:renderer` | Regenerate the vendored Three.js bundle. Follow with `npm run build`. |
@@ -40,7 +89,7 @@ Replication compares the two Atlas CSVs byte-for-byte and the other three tables
 
 ## Five modules, four ways through a gap
 
-Read the [31-page study](output/pdf/spines.pdf), edit the [LaTeX source](research/spines.tex), or browse the [rendered views and diagrams](research/figures/spines/). In Robot Atlas select **Explore four new designs** for four worked examples. A local URL ending in `Robot%20Atlas.html?design=switchback` opens the mixed-height route on clutter seed 112. Use **Next shape change → Inspect → Halfway** to see the first lift.
+Read the [31-page study](output/pdf/spines.pdf), edit the [LaTeX source](research/spines.tex), or browse the [rendered views and diagrams](research/figures/spines/). In Robot Atlas open **Setup → Four new designs** for four worked examples. A local URL ending in `Robot%20Atlas.html?design=switchback` opens the mixed-height route on clutter seed 112. Use **Next shape change → Inspect → Halfway** to see the first lift.
 
 | New design | Home geometry and mechanism | Solved at 40 | Locked | Static 3D model |
 | --- | --- | ---: | ---: | --- |
@@ -50,17 +99,17 @@ Read the [31-page study](output/pdf/spines.pdf), edit the [LaTeX source](researc
 | Switchback | Staggered pods that can lift or extend | 148 | 62 | [GLB](output/models/switchback.glb) |
 | Rigid control | Five-cell bar with no internal changes | 134 | 134 | Available in Compare designs |
 
-All five traverse the same 164 two-layer fields. The default experiment checks collision envelopes and illustrative prices. The optional **Require positive support margin** filter rejects moves whose projected mass reaches or leaves the edge of the assumed support polygon. Cradle falls to 83 successes under equal masses and 0.35-pitch half-width pads. Open **Support and transfer costs** to vary pad size, pod mass or transfer energy. These concepts have no hardware calibration.
+All five traverse the same 164 two-layer fields. The default experiment checks collision envelopes and illustrative prices. The optional **Require positive support** filter rejects moves whose projected mass reaches or leaves the edge of the assumed support polygon. Cradle falls to 83 successes under equal masses and 0.35-pitch half-width pads. Open **Support and transfer costs** to vary pad size, pod mass or transfer energy. These concepts have no hardware calibration.
 
-**Benchmark results** lets you filter all 164 layouts by family, condition and outcome at budget 40. Select a design score to load and replan the original mission. The read-only bar column provides a common baseline. Rebuilding with `node build.js` refreshes this table from the study CSV.
+**Benchmark** lets you filter all 164 layouts by family, condition and outcome at budget 40. Select a design score to load and replan the original mission. The read-only bar column provides a common baseline. Rebuilding with `node build.js` refreshes this table from the study CSV.
 
-**Compare designs** replans on the current field, including custom edits. **Battery curve** shows the best score at each integer allowance. **Jam left pod at home** disables all moves of that pod. In two-layer maps, edit floor obstacles at layer 0 and roof panels at layer 1. The rail never leaves the floor. Blue surfaces identify suspended panels. The previous grounded cube model retains its own terrain rules.
+**Compare designs** replans on the current field, including custom edits. **Battery curve** shows the best score at each integer allowance. **Jam the left pod** disables all moves of that pod. In two-layer maps, edit floor obstacles at layer 0 and roof panels at layer 1. The rail never leaves the floor. Blue surfaces identify suspended panels. The previous grounded cube model retains its own terrain rules.
 
-Both pages include **3D views** with six angles, exploded spacing and PNG or GLB downloads for the current frame and catalog poses. **Pose GLB** saves the chosen assembly, including exploded spacing. **Motion GLB** exports the computed episode with sampled translation and rotation tracks, at normal spacing. Each module keeps its own node and identity. The pitch is 120 mm unless floor dynamics supplies the SI pitch. GLBs contain the modules only. The map and the illustrative linkage guides stay in the simulator. **IDs** overlays module numbers when space permits. **Save map PNG** produces an opaque image. The **3D display** controls let you include or hide the pins, visible IDs and legend. Undo and redo retain 60 brush strokes or anchor edits within the current map. Morph Lab also includes Switchyard, Courtyard and Funnel layouts.
+The camera button in the header opens **Pictures and 3D files** with six angles, exploded spacing and PNG or GLB downloads for the current frame and catalog poses. **Pose GLB** saves the chosen assembly, including exploded spacing. **Motion GLB** exports the computed episode with sampled translation and rotation tracks, at normal spacing. Each module keeps its own node and identity. The pitch is 120 mm unless floor dynamics supplies the SI pitch. GLBs contain the modules only. The map and the illustrative linkage guides stay in the simulator. **View → Module numbers** overlays the identities when space permits. **More → Save picture** produces an opaque image of the scene. **Labels in the picture** includes or hides the pins, visible numbers and legend. Undo and redo retain 60 brush strokes or anchor edits within the current map. Morph Lab also includes Switchyard, Courtyard and Funnel layouts.
 
 **Check acceleration and rail loads** is a separate experimental filter in **Support and transfer costs**. It bounds starting and braking at both ends of each straight leg, with acceleration specified in multiples of gravity. Drives accelerate all modules. Transfers accelerate the moving pods. Each candidate must keep the pressure center inside the stationary support polygon and the tangential force within the aggregate floor grip limit. Sprint uses twice the selected cruise acceleration. A docked upper pod transfers its vertical load to the supporting rail tip. Each unsupported pod loads a separate ideal arm from the hub center. The hub also receives the vector sum of all arm torques. Degenerate contacts and nonpositive normal forces fail the check. The screen checks resultant force and moment in units of one core weight and one core weight times pitch. Inspect reports the worst values over the stroke. The mass marker still shows the geometric projection of the center of mass.
 
-**Forward and reverse with 90° yaw** enables heading states, a conservative turning disk on each occupied layer and a return to the initial heading. This setting changes the travel directions as well as adding turns. **Check skid stability** on Sliding cubes requires a positive pressure margin with one-pitch skid extension. It tests the lowest supporting height under either footprint, upward and downward acceleration, grip and guide transfers.
+**Drive forward and turn 90°** enables heading states, a conservative turning disk on each occupied layer and a return to the initial heading. This setting changes the travel directions as well as adding turns. **Check skid stability** on Sliding cubes requires a positive pressure margin with one-pitch skid extension. It tests the lowest supporting height under either footprint, upward and downward acceleration, grip and guide transfers.
 
 These tests assume rigid modules, point masses, continuous support on stationary pads and prescribed acceleration. They do not resolve yaw friction, stress distribution, impacts or compliance. The assumed ratings have no hardware calibration.
 
@@ -87,28 +136,29 @@ node build.js --site
 | Task | Controls |
 | --- | --- |
 | Look around | Drag empty space to orbit. Right-drag or Shift-drag to pan. Scroll or pinch to zoom. On touchscreens use two fingers to pan. |
-| Switch themes | The moon or sun in the header toggles dark mode without restarting playback. Both pages follow the system setting initially and remember your choice when local storage is available. |
-| Frame the scene | Use the camera menu for angled, isometric, top, side and front views. The top button on the zoom toolbar switches between perspective and orthographic. Click the axes to restore the default angle. Press **0** to fit the map or **F** for a larger workspace. |
-| Inspect the robot | Click a module to pause and inspect its coordinates. Select **Follow module** or press **R** to follow. Drag the smaller 3D preview to turn it independently. |
-| Edit | At action 0, drag the robot to move the start. Drag the green goal tiles to reposition the target. The toolbar supports **V** for orbit, **P** for pan, **W** for wall, **E** for erase, **S** for start and **G** for goal. Release to replan. |
-| See inside | Press **X** to make walls translucent. In the cube model choose all layers, follow the body, or isolate one z level. In All layers, paint on top of a block to stack another or click a side to extend the wall. Select a layer for precise edits. The section follows the current anchor column through each stroke. In locally sensed missions the eye icon reveals hidden walls to the viewer. |
-| Show overlays | In **3D display**, toggle directional shadows and reserved volumes. Spine models also show the mass plumb line and support polygon. In floor dynamics, the blue arrow shows velocity and red shows signed wheel force. Lengths are scaled for visibility. |
-| Replay | Use Space to play or pause and the arrow keys to step. The small marks along the timeline indicate non-drive actions. **Inspect** shows live state and **Log** jumps to specific events. Each page imports its own exported JSON files. |
+| Switch themes | **More → Dark mode** changes the theme without restarting playback. All pages follow the system setting initially and remember your choice when local storage is available. |
+| Frame the scene | The eye in the header opens the **View** menu with angled, isometric, top, side and front cameras, the projection and zoom. Click the axes to return to the usual view. Press **0** to fit the map or **F** to hide the controls. |
+| Inspect the robot | Click a module to pause and inspect its coordinates. Select **Follow** or press **R** to follow. Drag the smaller 3D preview in **Setup** to turn it independently. |
+| Edit | The pencil in the header opens the map tools. At action 0, drag the robot to move the start. Drag the orange goal tiles to reposition the target. The keys are **V** for orbit, **P** for pan, **W** for wall, **E** for erase, **S** for start and **G** for goal. Release to replan. |
+| See inside | Press **X** to make walls translucent. In the cube model show all layers, follow the robot's layer, or isolate one z level. In All layers, paint on top of a block to stack another or click a side to extend the wall. Select a layer for precise edits. The section in **Inspect** follows the current anchor column through each stroke. In locally sensed missions **View → Hidden obstacles** reveals unseen walls to the viewer. |
+| Show overlays | **View** also toggles shadows and reserved space. Spine models add the support polygon and the center of mass. In floor dynamics, the blue arrow shows velocity and red shows signed wheel force. Lengths are scaled for visibility. |
+| Replay | Use Space to play or pause and the arrow keys to step. The small marks along the timeline indicate non-drive actions. **Inspect** shows live state and **Log** jumps to specific events. Each page imports its own exported JSON files through the **More** menu. |
 
-The models and maps are built from geometry in [view.js](src/view.js). Walls, planned paths, module identities, sensor observations and motion traces come from the existing planners. Planar robots stay on a plane even when seen from an angle. Sliding cubes move across terrain with a constrained height. The illustrated chassis, wheels and latches have no effect on collision checks or force calculations. Atlas animation interpolates the discrete actions. Its timing is for playback, with the modeled time reported separately.
+All geometry is generated in the browser. [models.js](src/models.js) builds the robots, [terrain.js](src/terrain.js) and [course-view.js](src/course-view.js) build the maps, and [view.js](src/view.js) puts the scene together. Walls, planned paths, module identities, sensor observations and motion traces come from the existing planners. Planar robots stay on a plane even when seen from an angle. Sliding cubes move across terrain with a constrained height. The illustrated chassis, wheels and latches have no effect on collision checks or force calculations. Atlas animation interpolates the discrete actions. Its timing is for playback, with the modeled time reported separately.
 
 ### Watch a supported crossing
 
-Choose **Robot Atlas → Sliding cubes in 3D → Raised crossing**. Leave the energy allowance at 40 and select **Front view**. Press **R** to follow the robot, then **Space** to play. The gold skids extend before the climb. Once the last bottom cube clears the step the skids retract and the base descends to layer zero. Seeds 0–5 vary the width from one to six cells. These extra demonstrations are separate from the published 20 layouts per mechanism.
+Choose **Robot Atlas → Sliding cubes in 3D → Raised crossing**. Leave the energy allowance at 40 and select **View → Camera → Front**. Press **R** to follow the robot, then **Space** to play. The amber skids extend before the climb. Once the last bottom cube clears the step the skids retract and the base descends to layer zero. Seeds 0–5 vary the width from one to six cells. These extra demonstrations are separate from the published 20 layouts per mechanism.
 
 The earlier cube model used a freely translated carrier. The corrected version derives support height from columns of solid cells connected vertically to the floor. A floating obstacle blocks travel but cannot support the robot. The highest surface below the footprint sets the resting height. Every bottom cube must reach its terrain with at most one cell of skid extension. The planner checks headroom over both footprints at the highest point of the stride. There is no free vertical action. An ascent adds two energy and two time units to a drive. A descent adds one energy and two time units. These are illustrative prices. The model assumes ideal actuators and does not resolve tipping, traction, load capacity or impacts.
 
 The cube generator now starts and ends on the floor, alternates raised and floor-level slots and grows clutter upward from the ground. Old preset exports are regenerated with the corrected rules. Legacy custom walls are retained, with anchor heights recomputed from terrain. A custom mission may become infeasible. Compare results only within the same map and model version. Run `node tests/families.js` for the cliff, clearance, budget and return-to-floor checks, and `python tests/grounded_browser.py` for the animation and theme checks.
 
-Run `node build.js` to rebuild both standalone files. Each page executes one kernel shared with its Blob workers. The viewer shares one WebGL renderer and lighting environment across the map, preview and portraits. The renderer is gzip-packed in each page. The first gallery visit renders one portrait per frame, then the same theme reuses the images. `node build.js --check` verifies the root files and any existing site directory. Include `--site` in the check to require that directory. For static hosting, `node build.js --site` also writes `output/site/index.html` and `output/site/atlas.html` and copies the four-design PDF when present. Serve those together. The [renderer and font](src/vendor/) are bundled locally under their included licenses. Opening a built page requires no installation. To check the browser interactions, run `python tests/browser.py`, `python tests/atlas_browser.py` and `python tests/scene.py` with Playwright and Chrome installed.
+Run `node build.js` to rebuild the three standalone files. Each page executes one kernel shared with its Blob workers. The viewer shares one WebGL renderer and lighting environment across the map, preview and portraits. The renderer is gzip-packed in each page. The first gallery visit renders one portrait per frame, then the same theme reuses the images. `node build.js --check` verifies the root files and any existing site directory. Include `--site` in the check to require that directory. For static hosting, `node build.js --site` also writes `index.html`, `atlas.html` and `crossing.html` to `output/site/` and copies the papers they link to. Serve those together. The [renderer and font](src/vendor/) are bundled locally under their included licenses. Opening a built page requires no installation. To check the browser interactions, run `python tests/browser.py`, `python tests/atlas_browser.py`, `python tests/crossing_browser.py` and `python tests/scene.py` with Playwright and Chrome installed.
 
 ## Research materials
 
+- [Shapes and obstacles](output/pdf/crossing.pdf) and [the siphon gait](output/pdf/siphon.pdf), with [their sources](#swarms-that-cross-obstacles)
 - [Research paper](output/pdf/paper.pdf) and [editable LaTeX](research/paper.tex)
 - [Worked experiment guide](output/pdf/guide.pdf) and [editable LaTeX](research/guide.tex)
 - [Main and paired statistics](results/summary.csv) and [motion-model results](results/mechanics.csv)
@@ -185,9 +235,9 @@ Try importing [the action-25 motor recovery](examples/anchor-recovery.json), [ra
 
 1. Start **Three routes** with 12 modules. Press Play or use the arrow buttons. The initial distance weight is 5. The robot travels in two rows and spends 48.70 estimated energy units.
 2. Set Distance to 1, then 25. The wide detour and single-file route should appear. Study defaults uses 1. Reset restores the demo.
-3. Compare planners on the same map. Select a row to replay it. Totals below the map cover the computed episode. The status line reports the current frame.
-4. Choose Inspect and jump to a transfer using the contact graph. Scrub the small slider for individual cell steps. In the graph, green points are modules, deep blue marks supports and orange marks the mover. In the 3D scene the moving unit turns gold. Pink identifies a disabled motor being towed.
-5. Choose Blind alley to hide unseen cells. Truth is a display option. Map edits and new seeds restart the mission. Use Export to save a map before resetting it. The two anchors indicate the top-left occupied cells.
+3. Choose **More → Compare planners** to see them on the same map. Select a row to replay it. The numbers next to the timeline cover the whole episode. **Inspect** reports the current frame.
+4. Choose Inspect and jump to a transfer using the contact graph. Scrub the small slider for individual cell steps. In the graph, gray points are modules, dark ones are supports and orange marks the mover. In the 3D scene the moving unit turns amber. Pink identifies a disabled motor being towed.
+5. Choose Blind alley to hide unseen cells. **View → Hidden obstacles** shows them to you only. Map edits and new seeds restart the mission. Use **More → Export mission** to save a map before resetting it. The two anchors indicate the top-left occupied cells.
 
 ## What was measured
 
@@ -279,7 +329,7 @@ In the raw CSVs `E` is hundredths of an energy unit, `T` and `reshapeTime` are h
 
 - Edit `src/engine.js` for the motion rules, profiles, sensors, cost or generator. Keep the audit and proofs in sync with any changes.
 - Edit `src/dynamics.js` for SI motion and energy. The grade allowance uses the same adverse uphill percentage for every stroke. It models design load independently of terrain elevation. The dimensionless rotary mass ratio adds reflected inertia to acceleration and kinetic energy while leaving weight unchanged. The motor work uses positive tractive power only, with no regenerative braking. All units consume idle power through the modeled action. Resistance reduces the accelerating force and assists braking. The settings `attachJ` and `detachJ` price changed contacts in joules. The editable `latchSeconds` defaults to 0.15 s for rover, 0.20 s for cargo and 0.10 s for magnetic train. The archived study tariffs retain their 0.15 s contact delay. Durations and charges round upward per action in 0.01 s and 0.01 J increments. The model assumes ideal corner support and omits detailed coupler forces, slip transients and impacts. No parameters have been hardware-calibrated.
-- Edit `src/lab.html`, `src/style.css` and `src/app.js` for the interface. Run `node build.js` after any source change. The HTML embeds the engine used by Node.
+- Edit `src/shell.html` and `src/style.css` for all pages, `src/lab.html` and `src/app.js` for the Morph Lab interface. Run `node build.js` after any source change. The HTML embeds the engine used by Node.
 - Add new experiments by requiring `./src/engine` and using `simulate(map, options)`. Call `require('./tests/audit')(map, result)` to replay a result independently. Study `research/stress.js` for a generator outside the engine.
 - The current local shape offsets use stride 64 and the validated size range. Increasing the range also requires reviewing encoding, complexity, shape counts, memory and browser controls. A new primitive that changes the anchor during reconfiguration requires a new lower-bound proof.
 
