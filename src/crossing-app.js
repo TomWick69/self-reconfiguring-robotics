@@ -716,7 +716,7 @@ $('guide').onclick = () =>
       '<p><b>Siphon gait.</b> A module that rolls down gives work back. If another climbs in the same instant, a shared power line can pass that work on, like water in a siphon. The Energy tab shows what the battery still has to pay.</p>' +
       '<p><b>Limits.</b> A separate test replays plans for collisions, support and connection. They are not proven to be the fastest. Motors, latches and swaying are not simulated.</p>' +
       '<p><b>Keys.</b> Space plays and the arrow keys step. R travels along or shows the whole course, 0 fits the view, + and − zoom, X looks through walls and F hides the controls. Click a module to see its path.</p>' +
-      '<p><a href="output/pdf/crossing.pdf">Paper on shapes and obstacles</a> · <a href="output/pdf/siphon.pdf">Paper on the siphon gait</a></p>',
+      '<p><a href="output/pdf/crossing.pdf" target="_blank" rel="noopener">Paper on shapes and obstacles</a> · <a href="output/pdf/siphon.pdf" target="_blank" rel="noopener">Paper on the siphon gait</a></p>',
   );
 $('mapPhoto').onclick = () => download('morph-crossing.png', scene.photo());
 shortcuts({
