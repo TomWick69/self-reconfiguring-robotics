@@ -17,6 +17,7 @@ import {
   alone,
   bound,
   stagger,
+  listen,
   sweep,
   tune,
 } from './crossing-kernel.mjs';
@@ -95,6 +96,8 @@ const fresh = () => ({
   siphon: true,
   /** Delay between lanes in twelfths of a beat, or null for the best one. */
   delay: null,
+  /** Lanes that find their delays by listening to the shared line. */
+  self: false,
 });
 let o = fresh();
 const swarm = () => (wide(o) ? o.many : o.few);
@@ -160,7 +163,7 @@ function adopt(result) {
   const { run: first } = plan;
   plan.shape = shape(first.shape, first.stance);
   plan.flow = first.ok ? flows(first) : null;
-  plan.costs = first.ok && first.lanes > 1 ? sweep(first, { share: o.share }) : null;
+  plan.costs = first.ok && plan.strict ? sweep(first, { share: o.share }) : null;
   report();
   choose();
 }
@@ -173,9 +176,16 @@ function choose(keep = false) {
   if (plan.costs) {
     const best = Math.round(12 * tune(first, { costs: plan.costs }));
     plan.late = o.delay ?? best;
-    $('tune').hidden = plan.late === best;
-    paired = stagger(first, plan.late / 12);
+    $('tune').hidden = o.self || plan.late === best;
+    // No two lanes ever start at exactly the same instant, and that is all they need.
+    paired = o.self
+      ? listen(first, {
+          share: o.share,
+          starts: Array.from({ length: first.lanes }, (_, i) => 0.02 * ((i * 0.618) % 1)),
+        })
+      : stagger(first, plan.late / 12);
   }
+  plan.self = plan.costs && o.self ? paired : null;
   run = o.siphon && paired ? paired : first;
   now = progress * run.beats;
   measure(first, paired);
@@ -221,24 +231,47 @@ function measure(first, paired) {
   energy();
 }
 function energy() {
-  const lanes = plan.run.lanes > 1;
   $('siphon').checked = o.siphon;
-  $('siphonHelp').textContent = lanes
-    ? 'Each lane starts a little after its neighbor. Modules that roll down then power the ones that climb.'
-    : 'The planner lets a module wait for a moment, so that one rolls down while another climbs.';
-  $('delayBox').hidden = !lanes || !o.siphon || !plan.costs;
+  $('siphonHelp').textContent = !plan.strict
+    ? 'The planner lets a module wait for a moment, so that one rolls down while another climbs.'
+    : o.self
+      ? 'All lanes start together. Each one feels the load on the shared line and slows down a little while others climb with it. So they spread out by themselves.'
+      : 'Each lane starts a little after its neighbor. Modules that roll down then power the ones that climb.';
+  $('delayBox').hidden = !o.siphon || !plan.costs;
   $('shareValue').textContent = Math.round(100 * o.share) + '%';
   $('share').value = String(100 * o.share);
   fill($('share'));
+  for (const button of $('timing').querySelectorAll('button'))
+    button.setAttribute('aria-pressed', String((button.dataset.timing === 'self') === o.self));
+  $('delay').hidden = o.self;
   if (plan.costs) {
     $('delay').value = String(plan.late);
     fill($('delay'));
-    $('delayValue').textContent =
-      format(plan.late / 12, 2) + (plan.late === 12 ? ' beat' : ' beats');
-    const high = Math.max(...plan.costs),
-      n = plan.costs.length - 1,
-      at = (c, i) => (7 + (266 * i) / n).toFixed(1) + ' ' + (43 - (38 * c) / high).toFixed(1);
-    $('delayCurve').firstElementChild.setAttribute('d', 'M' + plan.costs.map(at).join('L'));
+    const draw = (list, high) =>
+      'M' +
+      list
+        .map((c, i) => {
+          const x = 7 + (266 * i) / (list.length - 1);
+          return x.toFixed(1) + ' ' + (43 - (38 * c) / high).toFixed(1);
+        })
+        .join('L');
+    // Battery work for every delay, or else the delay of every lane during the crossing.
+    const lines = o.self
+      ? Array.from({ length: 121 }, (_, i) => delays(i / 120))
+      : plan.costs.map((c) => [c]);
+    const high = Math.max(0.1, ...lines.flat());
+    $('delayCurve').firstElementChild.setAttribute(
+      'd',
+      lines[0]
+        .map((_, k) =>
+          draw(
+            lines.map((l) => l[k]),
+            high,
+          ),
+        )
+        .join(''),
+    );
+    drawDelays();
   }
   $('bars').replaceChildren();
   if (!numbers) return;
@@ -265,6 +298,30 @@ function energy() {
   least.style.setProperty('--at', Math.min(100, (100 * numbers.least) / scale) + '%');
   least.textContent = 'Least possible ' + format(numbers.least);
   $('bars').append(least);
+}
+/** How many beats every lane is behind the first one, some part of the way through the crossing. */
+function delays(part) {
+  const { clocks, phases } = plan.self,
+    k = Math.round(part * (clocks[0].length - 1)),
+    lead = Math.min(...clocks.map((c) => c[k]));
+  return clocks.map((c) => (12 * (c[k] - lead)) / phases);
+}
+function drawDelays() {
+  const line = $('delayCurve').lastElementChild,
+    part = run.beats ? now / run.beats : 0;
+  line.setAttribute('visibility', o.self ? 'visible' : 'hidden');
+  if (!o.self) {
+    $('delayValue').textContent =
+      format(plan.late / 12, 2) + (plan.late === 12 ? ' beat' : ' beats');
+    return;
+  }
+  for (const end of ['x1', 'x2']) line.setAttribute(end, String(7 + 266 * part));
+  $('delayValue').textContent =
+    delays(part)
+      .sort((a, b) => a - b)
+      .slice(1)
+      .map((d) => format(d, 2))
+      .join(' · ') + ' beats';
 }
 /** Lifting, returned and battery power in the turns around the shown moment. */
 const reach = 6;
@@ -384,6 +441,7 @@ function draw() {
   $('back').disabled = now <= 0;
   $('next').disabled = now >= beats;
   drawPower();
+  if (o.self && plan.costs && !$('energy').hidden) drawDelays();
   describePick();
 }
 function seek(at) {
@@ -560,6 +618,12 @@ $('siphon').onchange = () => {
   o.siphon = $('siphon').checked;
   choose(true);
 };
+$('timing').onclick = (e) => {
+  const button = /** @type {HTMLElement} */ (e.target).closest('button');
+  if (!button) return;
+  o.self = button.dataset.timing === 'self';
+  choose(true);
+};
 $('delay').oninput = () => {
   o.delay = +$('delay').value;
   choose(true);
@@ -702,6 +766,7 @@ function fromLink() {
   if (modules >= 24 && modules <= 192) swarm().modules = modules;
   if (wide(o) && lanes >= 1 && lanes <= 4) swarm().lanes = lanes;
   if (query.get('siphon') === '0') o.siphon = false;
+  if (query.get('timing') === 'self') o.self = true;
 }
 fromLink();
 refreshForm();

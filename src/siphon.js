@@ -93,36 +93,46 @@ function battery({ up, down, heat, size, slice }, { share = 0, buffer = 0, loss 
 }
 /**
  * Battery work when every module lives on its own supply and can pass nothing on.
- * A falling joint may still pay for its own heat. Timing makes no difference here.
+ * A falling joint may still pay for its own heat. With a buffer it also saves up to
+ * that much for the next climbs of the same module. Timing makes no difference here.
  */
-function alone(run, { share = 0, loss = 0, samples = 24 } = {}) {
+function alone(run, { share = 0, loss = 0, buffer = 0, samples = 24 } = {}) {
+  const stores = new Float64Array(run.modules.length);
   let work = 0;
+  // Events come in the order of their start, and a module makes one move at a time.
   for (const e of run.events) {
     const steps = e.d * samples,
       slice = tick(run) / samples;
-    let before = 0;
+    let before = 0,
+      store = stores[e.id];
     for (let i = 0; i < steps; i++) {
       const now = rise(e, (i + 1) / steps),
-        step = now - before;
-      work += Math.max(
-        0,
-        (step > 0 ? step : share * step) + loss * torque(e, (i + 0.5) / steps) ** 2 * slice,
-      );
+        step = now - before,
+        need = (step > 0 ? step : share * step) + loss * torque(e, (i + 0.5) / steps) ** 2 * slice,
+        paid = Math.max(0, need - store);
+      store = Math.min(buffer, store - need + paid);
+      work += paid;
       before = now;
     }
+    stores[e.id] = store;
   }
   return work;
 }
 /**
- * Least battery work for these pivots, however well they are timed and shared.
+ * Least battery work for this run, even with a perfect store of any size on the line.
  *
- * The battery has to raise the swarm's weight to its highest point, and it has to
- * make up for the part of the falling work that is lost on the way.
+ * Up to any moment the battery has paid for all the climbing so far, less what the
+ * falling so far could pass on. At the end this is the work that was lost on the way.
+ * Before that it is the price of the first climb, which primes the siphon.
  */
-function bound(flow, share = 1) {
-  const total = (list) => list.reduce((a, b) => a + b, 0),
-    high = flow.stock.reduce((a, b) => Math.max(a, b), 0);
-  return Math.max(high, total(flow.up) - share * total(flow.down));
+function bound({ up, down }, share = 1) {
+  let paid = 0,
+    most = 0;
+  for (let i = 0; i < up.length; i++) {
+    paid += up[i] - share * down[i];
+    most = Math.max(most, paid);
+  }
+  return most;
 }
 /** Part of the falling work that finds a climbing partner in the same instant, from 0 to 1. */
 function match(flow, share = 1) {
@@ -134,15 +144,20 @@ function match(flow, share = 1) {
  *
  * Routes, pivots and their order stay the same, so nothing has to be planned again
  * and the crossing takes only the delay longer. Every lane has to keep to its own
- * cells, so plan with `keep`. The delay is in beats and rounded to twelfths.
+ * cells, so plan with `keep`. The delay is in beats and rounded to twelfths. A list
+ * gives every lane a start of its own.
+ * @param {any} run
+ * @param {number | number[]} delay
  */
 function stagger(run, delay) {
-  const twelfths = Math.round(delay * 12),
-    divisor = [12, 6, 4, 3, 2, 1].find((k) => twelfths % k === 0),
+  const starts = Array.from({ length: run.lanes }, (_, lane) =>
+      Array.isArray(delay) ? Math.round(delay[lane] * 12) : lane * Math.round(delay * 12),
+    ),
+    divisor = [12, 6, 4, 3, 2, 1].find((k) => starts.every((late) => late % k === 0)),
     phases = 12 / divisor,
     events = run.events.map((e) => ({
       ...e,
-      t: e.t * phases + (e.lane * twelfths) / divisor,
+      t: e.t * phases + starts[e.lane] / divisor,
       d: e.d * phases,
     }));
   events.sort((a, b) => a.t - b.t || a.id - b.id);
@@ -152,9 +167,98 @@ function stagger(run, delay) {
     phases: run.phases * phases,
     beat: run.beat / phases,
     beats,
-    delay: twelfths / 12,
+    delay: Array.isArray(delay) ? starts.map((late) => late / 12) : Math.round(delay * 12) / 12,
     events,
     metrics: { ...run.metrics, beats, time: (beats * tick(run)) / phases },
+  };
+}
+/**
+ * Let the lanes find their timing by listening to the shared line.
+ *
+ * Every lane runs on its own clock. It knows its own draw and the load on the line,
+ * which shows as a dip in the voltage. If the line is loaded more while its own draw
+ * grows than while it shrinks, the lane slows down by up to `most`. This leads
+ * downhill on the ripple of the line, so lanes that climb together drift apart. No
+ * lane has to know how many others there are or what they are doing.
+ *
+ * Plan with `keep`, as for `stagger`. The result is a run like any other, on a clock
+ * twelve times as fine. `starts` are the beats in which the lanes begin. `speed` gives
+ * the rate of a lane's clock at some beat and `noise` any other load on the line.
+ * `memory` is the time over which a lane listens, in ticks.
+ * @param {any} run
+ * @param {{share?: number, most?: number, gain?: number, memory?: number, starts?: number[], speed?: (lane: number, beat: number) => number, noise?: (beat: number) => number}} [options]
+ */
+function listen(
+  run,
+  {
+    share = 0.8,
+    most = 0.1,
+    gain = 4,
+    memory = 8,
+    starts = [],
+    speed = () => 1,
+    noise = () => 0,
+  } = {},
+) {
+  const samples = 24,
+    step = 1 / (memory * samples),
+    lanes = Array.from({ length: run.lanes }, (_, i) => {
+      const { up, down, size } = flows(
+          { ...run, events: run.events.filter((e) => e.lane === i) },
+          { samples },
+        ),
+        draw = Float64Array.from({ length: size + 2 }, (_, j) =>
+          j && j <= size ? up[j - 1] - share * down[j - 1] : 0,
+        );
+      return {
+        draw,
+        size,
+        // Where the lane is in its own plan, in samples, and when it passed every tick of it.
+        place: -(starts[i] ?? 0) * run.phases * samples,
+        passed: [],
+        link: 0,
+        own: 1e-12,
+      };
+    }),
+    at = (list, x) => {
+      const i = Math.floor(x);
+      return i < 0 || i + 1 >= list.length ? 0 : list[i] + (list[i + 1] - list[i]) * (x - i);
+    };
+  let load = 1e-12;
+  for (let now = 0; lanes.some((l) => l.place < l.size); now++) {
+    const beat = now / samples / run.phases;
+    let net = noise(beat) / samples;
+    for (const l of lanes) net += at(l.draw, l.place + 0.5);
+    load += step * (net * net - load);
+    for (const [i, l] of lanes.entries()) {
+      const slope = at(l.draw, l.place + 1.5) - at(l.draw, l.place - 0.5);
+      l.link += step * (slope * net - l.link);
+      l.own += step * (slope * slope - l.own);
+      const early = l.link / Math.sqrt(l.own * load),
+        pace = speed(i, beat) * (1 - Math.min(most, Math.max(0, gain * most * early))),
+        next = l.place + pace;
+      for (let k = Math.max(0, Math.ceil(l.place / samples)); k * samples < next; k++)
+        l.passed[k] ??= (now + (k * samples - l.place) / pace) / samples;
+      l.place = next;
+    }
+  }
+  const fine = 12,
+    when = (e, t) => Math.round(lanes[e.lane].passed[t] * fine),
+    events = run.events.map((e) => {
+      const t = when(e, e.t);
+      return { ...e, t, d: when(e, e.t + e.d) - t };
+    });
+  events.sort((a, b) => a.t - b.t || a.id - b.id);
+  const beats = events.reduce((a, e) => Math.max(a, e.t + e.d), 0);
+  return {
+    ...run,
+    phases: run.phases * fine,
+    beat: run.beat / fine,
+    beats,
+    events,
+    // The moment when every lane reaches each tick of the plan. Fast lanes have run on past its end.
+    clocks: lanes.map((l) => l.passed.slice(0, run.beats + 1)),
+    metrics: { ...run.metrics, beats, time: (beats * tick(run)) / fine },
   };
 }
 /** Battery work for every delay between lanes, from none to `most` ticks in steps of a twelfth. */
@@ -193,6 +297,7 @@ module.exports = {
   bound,
   match,
   stagger,
+  listen,
   sweep,
   tune,
 };

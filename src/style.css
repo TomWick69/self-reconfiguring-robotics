@@ -255,9 +255,10 @@ output{font-variant-numeric:tabular-nums}
 #solids button[aria-pressed=true]{background:var(--fill);box-shadow:inset 0 0 0 1.5px var(--ink)}
 #solids img{display:block;width:100%;aspect-ratio:1}
 #delayBox{display:grid;gap:8px;justify-items:start}
-#delayBox .slide{width:100%}
+#delayBox :is(.slide,.segments){width:100%}
 #delayCurve{width:100%;height:44px;margin-bottom:-6px}
-#delayCurve path{fill:none;stroke:var(--faint);stroke-width:1.5;stroke-linejoin:round;vector-effect:non-scaling-stroke}
+#delayCurve :is(path,line){fill:none;stroke:var(--faint);stroke-width:1.5;stroke-linejoin:round;vector-effect:non-scaling-stroke}
+#delayCurve line{stroke:var(--sub);stroke-width:1}
 #bars{position:relative;display:grid;gap:9px;padding-bottom:22px}
 #bars>div:not(.least){display:grid;grid-template-columns:1fr auto;gap:3px 8px;font-size:12px}
 #bars span{z-index:1;justify-self:start;padding-right:6px;background:var(--paper);color:var(--sub)}

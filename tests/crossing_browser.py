@@ -120,6 +120,17 @@ with sync_playwright() as pw:
     p.click('#tune')
     settle(p)
     assert abs(p.evaluate('numbers.siphon') - best) < 1e-9
+
+    # Lanes that listen to the line spread out by themselves and do almost as well.
+    p.click('[data-timing=self]')
+    settle(p)
+    assert p.is_hidden('#delay') and p.is_hidden('#tune')
+    assert p.evaluate('numbers.siphon') < 1.15 * best
+    assert p.evaluate('Math.max(...delays(0))') < .05
+    assert p.evaluate('delays(.25).sort((a, b) => a - b).every((d, i) => Math.abs(d - i / 4) < .1)')
+    p.click('[data-timing=set]')
+    settle(p)
+    assert p.is_visible('#delay') and abs(p.evaluate('numbers.siphon') - best) < 1e-9
     slide(p, '#share', 0)
     assert abs(p.evaluate('numbers.step - numbers.apart')) < .02 * p.evaluate('numbers.apart')
     slide(p, '#share', 80)
@@ -184,6 +195,13 @@ with sync_playwright() as pw:
     assert q.evaluate('!o.siphon && o.options.gap === 3')
     q = visit('?course=constructor&shape=__proto__&modules=1e9&lanes=-1&height=NaN')
     assert q.inner_text('#dimensions') == '96 modules in 4 lanes' and q.input_value('#scenario') == 'wall'
+
+    # Cubes are faster if they may leave their lane, so the planner pairs them instead.
+    q = visit('?shape=cube&modules=64&lanes=2&timing=self')
+    q.click('#panelToggle')
+    q.click('[data-scroll=energy]')
+    assert q.is_visible('#siphon') and q.is_hidden('#delayBox')
+    assert q.evaluate('numbers.siphon < numbers.step')
 
     # Phone layout.
     q = visit(size=(390, 844))
