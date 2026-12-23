@@ -39,7 +39,7 @@ def engine(s):
 def low(s):
     """The far floor lies lower, like the outlet of a real siphon."""
     s.plan('wall','hexagon','edge',modules=80,lanes=2,siphon=True,delay=.5,height=3,landing=-6)
-    shoot(s,'low',middle(s)+.27,(1600,900),yaw=-.42,tilt=.2,center=[1.2,0,-.35],span=25)
+    shoot(s,'low',middle(s)+.27,(1800,820),yaw=-.42,tilt=.2,center=[1.6,0,-.45],span=29.5)
 def file(s):
     """One lane. The planner holds a climber back until another module falls."""
     s.plan('gap','hexagon','edge',modules=48,siphon=True,gap=5)

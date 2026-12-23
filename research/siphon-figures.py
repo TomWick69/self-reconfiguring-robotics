@@ -319,13 +319,13 @@ def hardware():
     save(fig,out/'hardware')
 
 # Estimate for real machines: density close to that of 3D M-Blocks, one second for a quarter turn.
-DENSITY,GRAVITY,QUARTER=1150,9.81,1
+DENSITY,GRAVITY,QUARTER=1200,9.81,1
 def scale():
     """Energy of one crossing per module against the size of the module."""
     rows={r['mode']:r for r in pick('size',shape='hexagon',lanes=2,modules=128)}
     s=np.geomspace(.02,1,120)
     weight=DENSITY*GRAVITY*s**4
-    fig,ax=plt.subplots(figsize=(WIDE*.8,2.35),layout='constrained')
+    fig,ax=plt.subplots(figsize=(WIDE*.8,1.85),layout='constrained')
     time=rows['in step']['time']*QUARTER
     ax.fill_between(s*100,.1*time,1*time,color='#e9edec',lw=0)
     ax.text(2.15,.35*time,'electronics, 0.1 to 1 watt per module',fontsize=7.5,color=MUTED,va='center')
