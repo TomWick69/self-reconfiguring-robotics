@@ -5,7 +5,7 @@ const { validateBytes } = require('gltf-validator');
 const files = process.argv.slice(2);
 if (!files.length)
   for (const key of ['compass', 'cradle', 'saddle', 'switchback'])
-    files.push('output/models/' + key + '.glb');
+    files.push('models/' + key + '.glb');
 async function validate() {
   for (const file of files) {
     const data = fs.readFileSync(file);

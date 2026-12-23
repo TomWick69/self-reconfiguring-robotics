@@ -781,7 +781,7 @@ $('guide').onclick = () =>
       '<p><b>Cost.</b> D counts whole-body steps. E is estimated energy in study units or joules. T is simulated seconds. R counts corner turns and drive steps in a shape with a cut vertex. The weights price these quantities. Battery is a separate hard limit. Keep Energy or Time positive.</p>' +
       '<p><b>Sensing.</b> Local sensors cast rays from each module. The archived square model can see through walls. Unknown cells are assumed free until sensed. Hidden obstacles, in the View menu, reveals the world to you only. Editing restarts the experiment. Use seed 0 for the reference map.</p>' +
       '<p><b>Scope.</b> Joint A* optimizes over this finite shape and motion library for each known snapshot. No global guarantee applies with surprises. Profiles change actuation costs. Forces, real connector tolerances and torque require experimental validation.</p>' +
-      '<p><b>Read on.</b> Easy guides: <a href="output/pdf/guide.pdf" target="_blank" rel="noopener">start here</a> and <a href="output/pdf/guide-3-planning.pdf" target="_blank" rel="noopener">how the robot finds its way</a>. <a href="output/pdf/paper.pdf" target="_blank" rel="noopener">The research paper</a> has the proofs and tests.</p>',
+      '<p><b>Read on.</b> Easy guides: <a href="guides/guide.pdf" target="_blank" rel="noopener">start here</a> and <a href="guides/guide-3-planning.pdf" target="_blank" rel="noopener">how the robot finds its way</a>. <a href="papers/paper.pdf" target="_blank" rel="noopener">The research paper</a> has the proofs and tests.</p>',
   );
 $('save').onclick = () =>
   download(

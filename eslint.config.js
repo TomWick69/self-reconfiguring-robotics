@@ -1,5 +1,5 @@
 module.exports = [
-  { ignores: ['src/vendor/**'] },
+  { ignores: ['**/vendor/**', '_site/**', '**/tmp/**'] },
   {
     files: ['**/*.js', '**/*.mjs'],
     languageOptions: {

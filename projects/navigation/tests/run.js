@@ -1,6 +1,6 @@
 'use strict';
 const { spawnSync } = require('node:child_process');
-const { resolve } = require('node:path');
+const { dirname, join, resolve } = require('node:path');
 const root = resolve(__dirname, '..');
 const python = process.env.PYTHON || 'python';
 function run(program, ...args) {
@@ -43,6 +43,6 @@ if (process.argv.includes('--browser')) {
   node('tests/validate-models.js');
   node('run.js');
   run(python, 'research/verify.py');
-  node('node_modules/typescript/bin/tsc', '--noEmit', '--checkJs');
-  node('node_modules/eslint/bin/eslint.js', 'src', 'tests', 'research', 'build.js', 'run.js');
+  node(require.resolve('typescript/bin/tsc'), '--noEmit', '--checkJs');
+  node(join(dirname(require.resolve('eslint/package.json')), 'bin/eslint.js'), 'src', 'tests', 'research', 'build.js', 'run.js');
 }
