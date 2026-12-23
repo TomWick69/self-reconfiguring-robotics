@@ -1,6 +1,6 @@
 /* How much battery work a swarm saves when falling modules lift climbing ones.
  *
- * node research/siphon-study.js              all parts, about six minutes on four cores
+ * node research/siphon-study.js              all parts, about ten minutes on four cores
  * node research/siphon-study.js delay loss   only these parts, merged into the table
  *
  * All energies are per module, in module weights times cube edges. Powers are per
