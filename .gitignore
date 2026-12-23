@@ -1,9 +1,9 @@
-/tmp/
+tmp/
 /Morph-Lab-project.zip
 /Morph-Lab-3D.zip
 /Morph-Lab-expanded.zip
 /Morph-Lab-site.zip
-/output/site/
+/_site/
 node_modules/
 __pycache__/
 *.py[cod]

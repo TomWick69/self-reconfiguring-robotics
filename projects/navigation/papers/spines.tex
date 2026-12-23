@@ -505,13 +505,13 @@ To repeat the test of balance, choose Cradle and the narrow slot and switch on \
 \textbf{Pictures and 3D files} behind the camera button lists all resting shapes, even those that the present map blocks, and saves a picture or a GLB model at an illustrative pitch of 120 mm. \textbf{Benchmark} filters the 164 fields by condition and outcome, and a click on a score plans that case again. \textbf{Compare designs} solves the present field with all four robots and the bar. \textbf{Battery curve} plans it for 41 budgets. An exported mission keeps the field and the settings, and an import plans the route anew.
 
 \sub{The whole study}
-Run these commands from the main folder. Node computes the graphs and builds the pages, Python with Matplotlib and NumPy draws the charts, and Playwright renders the pictures. The last build adds the paper to the hosted copy.
+Run these commands from the folder \code{projects/navigation}. Node computes the graphs and builds the pages, Python with Matplotlib and NumPy draws the charts, and Playwright renders the pictures.
 \begin{plate}\small\ttfamily
 \begin{tabular*}{\linewidth}{@{}l@{\extracolsep{\fill}}l@{}}
 1. node research/spine-study.js & 6. python research/spine-plates.py\\
 2. node research/spine-support.js & 7. python tests/spines\_browser.py\\
 3. node tests/spines.js & 8. python research/build\_docs.py spines\\
-4. node build.js & 9. node build.js -{}-site\\
+4. node build.js &\\
 5. python research/spine-analysis.py &
 \end{tabular*}\end{plate}
 In \code{results/spine-study.csv} a row stands for a layout, a design and a budget. A blank score in an evaluated column means that there is no plan. The columns for the jam and for double prices are filled only at 40. The short hash of a layout groups identical fields. The JSON file holds the full digests of sources and tables. The table on support reports the removed arcs, the smallest margins and the number of checked maps, and the summary table holds the totals of each design.

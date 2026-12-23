@@ -2,7 +2,7 @@
 
     python3 research/spine-plates.py             all pictures of the paper
     python3 research/spine-plates.py portraits   only these parts: portraits, scenes
-    python3 research/spine-plates.py --models    also write output/models/*.glb
+    python3 research/spine-plates.py --models    also write models/*.glb
     python3 research/spine-plates.py --models-only   write only those (npm run models)
 """
 import sys
@@ -77,7 +77,7 @@ def scenes(board):
 def models(board):
     """Write the 3D files that the atlas offers for download."""
     p=board.page
-    target=ROOT/'output/models'
+    target=ROOT/'models'
     target.mkdir(parents=True,exist_ok=True)
     for key in PATHS:
         p.select_option('#model',key)

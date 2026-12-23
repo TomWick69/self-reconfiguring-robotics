@@ -3,8 +3,9 @@
 *.zip binary
 *.glb binary
 *.woff2 binary
-/src/vendor/three.js linguist-vendored -diff
-/*.html linguist-generated -diff
-/output/models/*.glb linguist-generated
-/output/pdf/*.pdf linguist-generated
-/research/figures/spines/* linguist-generated
+/projects/*/src/vendor/three.js linguist-vendored -diff
+/projects/*/*.html linguist-generated -diff
+/projects/*/models/*.glb linguist-generated
+/projects/*/papers/*.pdf linguist-generated
+/projects/*/guides/*.pdf linguist-generated
+/projects/navigation/research/figures/** linguist-generated

@@ -5,8 +5,6 @@ const fs = require('node:fs'),
   esbuild = require('esbuild');
 const read = (file) => fs.readFileSync(__dirname + '/src/' + file, 'utf8').replace(/\r\n/g, '\n');
 const check = process.argv.includes('--check');
-const site = process.argv.includes('--site') || fs.existsSync(__dirname + '/output/site');
-if (site && !check) fs.mkdirSync(__dirname + '/output/site', { recursive: true });
 
 const map =
   'Interactive 3D map. Drag to orbit, right-drag to pan, scroll to zoom. Select a module to inspect.';
@@ -15,7 +13,6 @@ const pages = [
     KIND: 'lab',
     TITLE: 'Simulator',
     file: 'Morph Lab.html',
-    site: 'index.html',
     entry: 'app.js',
     kernel: 'lab-kernel.mjs',
     CANVAS: map,
@@ -29,7 +26,6 @@ const pages = [
     KIND: 'atlas',
     TITLE: 'Atlas',
     file: 'Robot Atlas.html',
-    site: 'atlas.html',
     entry: 'atlas.js',
     kernel: 'planning.js',
     CANVAS: map,
@@ -43,7 +39,6 @@ const pages = [
     KIND: 'crossing',
     TITLE: 'Crossing',
     file: 'Crossing.html',
-    site: 'crossing.html',
     entry: 'crossing-app.js',
     kernel: 'crossing-kernel.mjs',
     CANVAS: 'Interactive 3D scene of modules crossing an obstacle. Drag to orbit, scroll to zoom.',
@@ -97,7 +92,7 @@ function emit(target, contents) {
         ? unpacked(old.toString()) === unpacked(contents)
         : old.equals(contents);
   } catch {}
-  if (!same) throw Error(target + ' is stale. Run npm run build -- --site.');
+  if (!same) throw Error(target + ' is stale. Run npm run build.');
 }
 // Compact copy of the study at B=40. Plans are always recomputed on load.
 function benchmark() {
@@ -134,17 +129,4 @@ for (const page of pages) {
     )
     .replace(/<!--([A-Z]+)-->|\/\*([A-Z]+)\*\//g, (_, a, b) => dict[a || b] ?? '');
   emit(__dirname + '/' + page.file, html);
-  if (!site) continue;
-  // A hosted copy keeps the pages and the papers in one folder.
-  let portable = html.replaceAll('href="output/pdf/', 'href="');
-  for (const { file, site } of pages)
-    portable = portable.replaceAll('href="' + encodeURI(file) + '"', 'href="' + site + '"');
-  emit(__dirname + '/output/site/' + page.site, portable);
-}
-const papers = ['paper', 'robot-families', 'spines', 'crossing', 'siphon', 'guide'];
-const guides = ['1-modules', '2-motion', '3-planning', '4-energy', '5-evidence'];
-for (const name of site ? [...papers, ...guides.map((topic) => 'guide-' + topic)] : []) {
-  const paper = __dirname + '/output/pdf/' + name + '.pdf';
-  if (fs.existsSync(paper))
-    emit(__dirname + '/output/site/' + name + '.pdf', fs.readFileSync(paper));
 }

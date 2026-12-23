@@ -981,7 +981,7 @@ $('guide').onclick = () =>
       '<p><b>Mechanism.</b> ' +
       rules[task.m.key] +
       '</p><p>Lock internal shape to forbid folding or redocking. Compare modes on the same map and energy allowance. Amber marks reserved cells. The continuous motion depicts the discrete model and does not predict real actuator dynamics.</p>' +
-      '<p><b>Read on.</b> Easy guides: <a href="output/pdf/guide-1-modules.pdf" target="_blank" rel="noopener">modules and robot designs</a> and <a href="output/pdf/guide-4-energy.pdf" target="_blank" rel="noopener">forces and balance</a>. Papers: <a href="output/pdf/robot-families.pdf" target="_blank" rel="noopener">five kinds of robots</a> and <a href="output/pdf/spines.pdf" target="_blank" rel="noopener">four designs from five modules</a>.</p>',
+      '<p><b>Read on.</b> Easy guides: <a href="guides/guide-1-modules.pdf" target="_blank" rel="noopener">modules and robot designs</a> and <a href="guides/guide-4-energy.pdf" target="_blank" rel="noopener">forces and balance</a>. Papers: <a href="papers/robot-families.pdf" target="_blank" rel="noopener">five kinds of robots</a> and <a href="papers/spines.pdf" target="_blank" rel="noopener">four designs from five modules</a>.</p>',
   );
 $('compare').onclick = () => {
   stop();
@@ -1136,7 +1136,7 @@ $('gallery').onclick = () => {
   stop();
   dialog(
     'Five modules, four designs',
-    '<p>Load an example from the study at budget 40. Choosing an example replaces the current map. Export first to keep your edits.</p><div id="demoCards"></div><p><a href="output/pdf/spines.pdf" target="_blank" rel="noopener">Read the illustrated study (PDF)</a></p>',
+    '<p>Load an example from the study at budget 40. Choosing an example replaces the current map. Export first to keep your edits.</p><div id="demoCards"></div><p><a href="papers/spines.pdf" target="_blank" rel="noopener">Read the illustrated study (PDF)</a></p>',
   );
   const pending = [];
   for (const [key, [kind, seed, title, info]] of Object.entries(demonstrations)) {

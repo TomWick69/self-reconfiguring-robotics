@@ -2,27 +2,27 @@
 
 ## Papers and guides
 
-`python research/build_docs.py` sets all papers and study guides with pdfLaTeX. Add names such as `paper guide-2-motion` to set only those. Their pictures come from these scripts, which read the tables in [results](../results/) or take pictures of the built pages with Playwright.
+`python research/build_docs.py` sets all papers and study guides with pdfLaTeX. Their texts are in [papers](../papers/) and [guides](../guides/), the shared styles `layout.tex` and `study.tex` and all pictures are here. Add names such as `paper guide-2-motion` to set only those. Their pictures come from these scripts, which read the tables in [results](../results/) or take pictures of the built pages with Playwright.
 
 | Document | Scripts |
 | --- | --- |
-| [paper](../output/pdf/paper.pdf) | `analyze.py` with `looks.js`, `paper-renders.py` |
-| [robot-families](../output/pdf/robot-families.pdf) | `family-renders.py`, then `family-figures.py` |
-| [spines](../output/pdf/spines.pdf) | `spine-analysis.py`, `spine-plates.py` |
-| [crossing](../output/pdf/crossing.pdf) | `crossing-figures.py`, `crossing-renders.py` |
-| [siphon](../output/pdf/siphon.pdf) | `siphon-figures.py`, `siphon-renders.py` |
-| [guide](../output/pdf/guide.pdf) | `guide-figures.py` |
-| [guide-1-modules](../output/pdf/guide-1-modules.pdf) to [guide-5-evidence](../output/pdf/guide-5-evidence.pdf) | `guide-1-figures.py` to `guide-5-figures.py`, the third with `guide-3-looks.js` |
+| [paper](../papers/paper.pdf) | `analyze.py` with `looks.js`, `paper-renders.py` |
+| [robot-families](../papers/robot-families.pdf) | `family-renders.py`, then `family-figures.py` |
+| [spines](../papers/spines.pdf) | `spine-analysis.py`, `spine-plates.py` |
+| [crossing](../papers/crossing.pdf) | `crossing-figures.py`, `crossing-renders.py` |
+| [siphon](../papers/siphon.pdf) | `siphon-figures.py`, `siphon-renders.py` |
+| [guide](../guides/guide.pdf) | `guide-figures.py` |
+| [guide-1-modules](../guides/guide-1-modules.pdf) to [guide-5-evidence](../guides/guide-5-evidence.pdf) | `guide-1-figures.py` to `guide-5-figures.py`, the third with `guide-3-looks.js` |
 
 `figstyle.py` holds the common look of the charts and `plates.py` takes the 3D pictures.
 
 ## Follow-up scripts
 
-Run commands from the project root. The browser pages expose event clocks, alternative perimeter routes, anchor shifting, larger libraries, spine yaw and the skid screen. The scripts below are separate numerical experiments. They produce no hardware commands.
+Run commands from the folder `projects/navigation`. The browser pages expose event clocks, alternative perimeter routes, anchor shifting, larger libraries, spine yaw and the skid screen. The scripts below are separate numerical experiments. They produce no hardware commands.
 
 ## Swarms that cross obstacles
 
-Two studies use the simulator of the [Crossing page](../Crossing.html). Both plan every run from scratch and replay it with [a separate program](../tests/crossing-audit.js) that measures the distance between all solids, checks that every hinge has a carrier and confirms that the resting modules hang together. The papers are [Over, around and through](../output/pdf/crossing.pdf) and [The siphon gait](../output/pdf/siphon.pdf). Both studies use all processor cores. Add the names of parts to repeat only those, such as `node research/crossing-study.js walls gaps`. The other rows of the table stay as they are.
+Two studies use the simulator of the [Crossing page](../Crossing.html). Both plan every run from scratch and replay it with [a separate program](../tests/crossing-audit.js) that measures the distance between all solids, checks that every hinge has a carrier and confirms that the resting modules hang together. The papers are [Over, around and through](../papers/crossing.pdf) and [The siphon gait](../papers/siphon.pdf). Both studies use all processor cores. Add the names of parts to repeat only those, such as `node research/crossing-study.js walls gaps`. The other rows of the table stay as they are.
 
 `node research/crossing-study.js` asks how the shape and the stance of a module decide what a swarm can cross. It writes [crossings.csv](../results/crossings.csv).
 
