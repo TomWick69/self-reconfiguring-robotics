@@ -635,15 +635,6 @@ function cross({
       site.end,
       ...site.boxes.filter((b) => b.tag === 'floor' || site.kind === 'wall').map((b) => b.high[2]),
     );
-  // Lying prisms sidestep in a long staircase, so a wide wall needs more room to bend.
-  const bend = 8 + (site.kind === 'around' ? 1.2 * o.width : 0),
-    reach = row * 1.35 + 1 + bend;
-  const world = new World(shape, site.boxes, {
-    shift,
-    ceiling: site.kind === 'window' ? o.sill + o.opening + 4 : top + (lateral ? 4 : 6),
-    side: site.kind === 'around' ? o.width / 2 + 9 : 5,
-    range: [-reach - 3, site.exit + reach + 3],
-  });
   // Lanes sit on neighboring rows of the lattice across the direction of travel.
   const pitch = Math.min(
       ...shape.near
@@ -654,8 +645,20 @@ function cross({
     planes = Array.from(
       { length: lanes },
       (_, i) => shift[1] + (i - Math.floor((lanes - 1) / 2)) * pitch,
+    );
+  // Lying prisms sidestep in a long staircase, so a wide wall needs more room to bend.
+  const bend = 8 + (site.kind === 'around' ? 1.2 * o.width : 0),
+    reach = row * 1.35 + 1 + bend;
+  const world = new World(shape, site.boxes, {
+    shift,
+    ceiling: site.kind === 'window' ? o.sill + o.opening + 4 : top + (lateral ? 4 : 6),
+    side: Math.max(
+      site.kind === 'around' ? o.width / 2 + 9 : 5,
+      ...planes.map((y) => Math.abs(y) + 1),
     ),
-    avoid = new Map();
+    range: [-reach - 3, site.exit + reach + 3],
+  });
+  const avoid = new Map();
   /** The part of a strand that the swarm uses. It starts and ends as a straight row on the floor. */
   const straight = (path, plane) => {
     const lowest = (ids) => Math.min(...ids.map((id) => world.centers[id][2])),

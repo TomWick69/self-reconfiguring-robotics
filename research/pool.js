@@ -50,6 +50,8 @@ function spread(file, jobs, tick = () => {}) {
 }
 /** Plain comma separated text. Numbers get at most six significant digits. */
 function csv(rows) {
+  if (rows.some((r) => Object.values(r).some(Number.isNaN)))
+    throw Error('A result is not a number');
   const columns = [...new Set(rows.flatMap((r) => Object.keys(r)))],
     cell = (v) =>
       v === undefined || v === null

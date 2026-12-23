@@ -1,0 +1,322 @@
+\documentclass[11pt]{article}
+\newcommand{\doctype}{ENERGY STUDY}
+\newcommand{\running}{The siphon gait}
+\input{layout}
+\linespread{1.07}
+\widowpenalty=10000 \clubpenalty=10000 \displaywidowpenalty=10000
+\hypersetup{pdftitle={The siphon gait},pdfsubject={How the sinking modules of a robot swarm can lift the rising ones}}
+\newcommand{\sub}[1]{\subsection*{#1}}
+% Sections run on. A heading moves to the next page only if little room is left below it.
+\makeatletter\@secpenalty=0
+\newcommand{\room}[1]{\par\penalty0\begingroup\dimen@=\pagegoal\advance\dimen@-\pagetotal\ifdim\dimen@<#1\clearpage\fi\endgroup}
+\makeatother
+\newcommand{\topic}[1]{\room{.2\textheight}\vspace{17pt}\section{#1}}
+% Pictures and tables stay together with their captions.
+\newenvironment{plate}{\par\vspace{5pt}\noindent\begin{minipage}{\linewidth}}{\end{minipage}\par\vspace{5pt}}
+\newcommand{\shot}[3]{\begin{minipage}[t]{#1\linewidth}\includegraphics[width=\linewidth]{figures/siphon/#2.jpg}\par\vspace{2pt}{\raggedright\captext{#3}}\end{minipage}}
+\newcommand{\figc}[2]{\begin{plate}\includegraphics[width=\linewidth]{figures/siphon/#1.pdf}\par\vspace{3pt}\captext{#2}\end{plate}}
+\newenvironment{tab}[1]{\def\tabcaption{#1}\begin{plate}\begingroup\small\sffamily\centering}{\par\endgroup\vspace{5pt}\captext{\tabcaption}\end{plate}}
+\newtheorem*{limit}{Limit}
+\newtheorem*{calm}{The ripple can only shrink}
+\begin{document}
+\eyebrow{RESEARCH PAPER \quad / \quad SELF-RECONFIGURING ROBOTICS}
+\bigtitle{The siphon gait: a robot swarm that lifts itself with its own descent}
+\deck{Lanes that take turns let sinking modules power the rising ones, without any energy store}
+\vspace{2pt}
+\includegraphics[width=\linewidth]{figures/siphon/hero.jpg}
+\captext{Ninety-six hexagonal prisms in two lanes cross a wall about four cube edges high. Both lanes follow the same plan, one of them half a beat later. While modules of one lane rise (orange), modules of the other sink (blue). A power line through the swarm carries the work from blue to orange.}
+
+\sub{Abstract}
+A swarm of robot modules can travel by rebuilding itself: modules leave the back, roll over the others and lock on in front. Every roll lifts a module and lets it down again. When 128 hexagonal prisms cross a wall about four cube edges high, each of them climbs 28 edges in total and sinks just as far. Batteries pay for all the climbing, and brakes turn the descents into heat.
+
+We propose the \emph{siphon gait}. Sinking modules use their motors as generators and feed a power line that runs through the swarm. Modules that rise in the same instant draw from it. Nothing is stored, so all depends on timing. All lanes of the swarm follow one plan, but each starts a fraction of a beat after its neighbor, like the cylinders of an engine. We prove how little battery work any timing can reach and test the gait on planned and replayed crossings. If 80\% of the falling work arrives, the gait lowers the battery work of the swarm above from 24.6 to 6.0 units per module, where one unit lifts a module by one cube edge. The proven limit is 5.7, and the crossing takes 0.1\% longer. Longer swarms save more, up to a factor of 4.6 in our tests. Cubes gain little in one or two lanes, because their fastest plans come close to the limit by themselves.
+
+No conductor is needed. Each lane finds its place by listening to the load on the line, and finds it again after a hold-up. A single file pairs its climbs and descents while it plans. Where the far floor lies lower, the sinking side pays for nearly everything but the first climb. The swarm is then a true siphon.
+
+\boxnote{In short}{Join all modules by a power line and let neighboring lanes start a fraction of a beat apart. Sinking modules then lift the rising ones, and the batteries pay about a quarter of what they paid before. The paths can stay the same. The gain counts for modules of about ten centimeters and more. Smaller ones spend more on electronics than on gravity.}
+
+\captext{Morph Lab \quad / \quad Planning, energy model and simulation \quad / \quad Unreviewed\\
+All pictures of robots are rendered from plans that passed the replay. No hardware was used.}
+
+\clearpage
+\section{Climbing on level ground}
+A rolling module does not glide. It turns about an edge that it shares with a resting neighbor, lifts its center over that edge and lets it down on the other side. One roll of a hexagonal prism that lies on an edge carries it 1.26 cube edges forward and lifts it by 0.36 on the way. So a module that travels over its own swarm climbs as if a slope of 16\textdegree{} led all the way to the front, and it sinks by the same amount.
+
+\figc{idea}{Left: a hexagonal prism rolls over its neighbors, rising in the first half of the turn (orange) and sinking in the second (blue). Right: height of the rolling modules in two lanes. Lane B starts half a beat after lane A. Whenever a module in one lane sinks, a module in the other rises.}
+
+\begin{tab}{Table 1. Gaits on level ground. A round is the pattern that a rolling module repeats. Lengths are in edges of a cube with the same volume as the module. A quarter turn is the time in which a joint turns by 90\textdegree.}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrr@{}}\toprule
+ & Hexagonal & Cube, & Triangular & Dodecahedron,\\
+ & prism, edge & edge & prism, edge & face\\\midrule
+Turns in a round & 120\textdegree & 180\textdegree & 180\textdegree{} + 60\textdegree & 120\textdegree\\
+Beats in a round & 1 & 2 & 4 & 1\\
+Quarter turns in a round & 1.33 & 2.00 & 2.67 & 1.33\\
+Way in a round & 1.26 & 1.41 & 2.29 & 1.12\\
+Climb in a round & 0.36 & 0.71 & 0.87 & 0.19\\
+Climb per edge of way & 0.29 & 0.50 & 0.38 & 0.17\\
+Same as a slope of & 16\textdegree & 27\textdegree & 21\textdegree & 9\textdegree\\\bottomrule
+\end{tabular*}
+\end{tab}
+
+These small climbs add up. When 128 hexagonal prisms in two lanes cross a wall about four edges high, every module travels 86 edges and climbs 28. The wall accounts for little of this. Most of the climbing is done on level ground, one hop after another. In the end the swarm stands at the height where it began. It has gained nothing, and in principle the crossing could be free. In practice every module pays for its climbs from its battery and brakes on the way down.
+
+\sub{Why a shared line is not enough}
+Suppose that all modules hang on one power line and that sinking modules feed it. The usual way to run a swarm of rolling modules is one shared beat, on which every turn starts and ends. Then all modules on level ground rise together in the first half of the beat and sink together in the second. The power comes when nobody needs it. In the swarm above only 16\% of the falling work finds a taker.
+
+\begin{plate}
+\shot{.492}{pair-step}{In step. Nearly all modules rise at the same time (orange). Half a beat later nearly all of them sink.}\hfill\shot{.492}{pair-late}{The same instant with the far lane half a beat late. Beside almost every rising module another one sinks (blue).}
+\end{plate}
+
+The cure is to let one of the two lanes start half a beat later. Nothing else changes. Now 99\% of the falling work finds a taker in the same instant.
+
+In a siphon, water climbs over the rim of a bucket because the water on the far side falls \cite{siphon}. The hose holds the two together. A swarm that crosses a wall looks much the same: its modules climb one side and sink on the other. Here the power line holds the two together, and we call this way of moving the \emph{siphon gait}.
+
+\topic{What is known}
+\sub{Modules that share power}
+Several self-reconfiguring robots pass power through their connectors. Chen and co-workers balance the batteries of SuperBot modules and report more than 30\% longer operation \cite{share13}. A later scheme comes near the best possible sharing \cite{share16}. Liang and co-workers built energy sharing into FreeBOT \cite{freebot}. Humza and Scholz simulate the power bus of a robot organism whose modules move in sine waves \cite{organism}. Holdcroft and co-workers let a module that has lost its power, sensing and communication live on the resources of its neighbors \cite{resilience}. In all this work energy moves from full batteries to empty ones, so that no module drops out. As far as we can tell, sinking modules play no part in it.
+
+\sub{Getting work back}
+Machines that lift and lower loads side by side have long shared their power. Elevators in one building can be joined to one direct-current line, on which a cabin that brakes helps one that climbs \cite{elevator}. Metro timetables are tuned so that one train brakes while another nearby accelerates \cite{metro}. Industrial robots on a joint supply exchange their braking energy \cite{industry}. The MIT Cheetah feeds the energy of its landing legs back through its motor drivers \cite{cheetah}. Among modular robots, a closed loop of modules that rolls like a wheel balances its rising and falling sides through its own structure \cite{loop}. A swarm on a lattice has no such structure, for its modules move one by one.
+
+\sub{Taking turns without a conductor}
+Power converters that feed one line switch in turns to smooth their joint current. Perreault and Kassakian showed that each converter can find its turn on its own, from what it measures on the shared line \cite{interleave}. Radios can spread their messages in time in a similar way \cite{desync}. Section \ref{self} takes this idea to a machine whose steps are the load.
+
+To our knowledge nobody has yet timed the moves of a self-reconfiguring swarm so that its descents pay for its climbs. This paper adds the gait, a proven limit, a rule by which lanes find the timing themselves, and tests on complete crossings in 3D.
+
+\topic{One power line and no store}
+\sub{The model}
+All modules weigh the same. We use their weight as the unit of force and the cube edge as the unit of length, so one unit of work lifts a module by one cube edge. Turns start and stop softly: the angle follows half a wave of a cosine. At any moment let $u$ be the power that all rising modules need against gravity, and $d$ the power that gravity gives to all sinking ones. A share $\eta$ of $d$ arrives at the rising modules. The rest is lost in motors, gears and wires, on the way in and on the way out. The batteries add what is missing, and a surplus is burnt in a brake resistor. The battery work of a crossing is then
+\[B=\int\max\bigl(0,\;u(t)-\eta\,d(t)\bigr)\,dt .\]
+We use $\eta=0.8$ unless stated otherwise. That is an assumption about good machinery, and Section \ref{machine} shows what other values do. Motion energy, friction and latches are left out.
+
+\figc{power}{Power per module over four beats in the middle of a crossing, in hundredths of a unit per quarter turn. Top: 128 hexagonal prisms in two lanes. Bottom: 64 dodecahedra in single file. In step, climbing and falling miss each other, and the battery (black line) pays for almost every climb. In the siphon gait falling work covers most of the climbing work at every instant.}
+
+\sub{A limit for any timing}
+\begin{limit}
+Let $U(t)$ and $D(t)$ be the climbing and the falling work done up to time $t$. If at most a share $\eta$ of the falling work can be used again, the batteries pay at least
+\[B^*=\max_t\,\bigl[\,U(t)-\eta\,D(t)\,\bigr],\]
+with or without stores in the swarm, as long as they start empty. A lossless store of unlimited size on the line reaches this limit.
+\end{limit}
+
+\emph{Proof.} Up to time $t$ the rising modules have received the work $U(t)$. At most $\eta D(t)$ of it came from sinking modules, so the batteries have paid for the rest by then. This holds for every $t$ and thus for the largest value. Now put an endless store on the line that starts empty, and let the batteries pay only when it is empty. At such a moment everything that arrived so far has been used, so the batteries have paid exactly $U(t)-\eta D(t)$. The last such moment gives the total, and it is no larger than the maximum. \hfill$\square$
+
+On level ground both sums end at the same value $U$. The limit is then at least $(1-\eta)\,U$, the work lost on the way through the line. No timing can save more than a factor of $1/(1-\eta)$, which is five for $\eta=0.8$. The dashed lines in all charts show the limit of the plan at hand.
+
+\topic{Lanes that take turns}
+Our swarms march in lanes, side by side, each in its own vertical plane. The planner is the one of the companion paper \cite{shape}. It finds a path over the obstacle and fits all turns to a shared beat, so that no two moving modules ever claim the same space. All lanes get the same plan. They touch only with their flat sides and never enter each other's space. One lane may therefore run ahead, wait or stop without any danger to the next. Delays need no new plan.
+
+In this section and the next, every module keeps to its lane from start to end. Prisms lose no time by that. Cubes do, because they are faster when they may step aside. Section \ref{pairs} deals with them.
+
+\begin{plate}
+\includegraphics[width=\linewidth]{figures/siphon/engine.jpg}\par\vspace{3pt}
+\captext{One hundred sixty hexagonal prisms in four lanes, each a quarter of a beat after the lane beside it. At every moment two lanes rise and two sink. Pale modules rise or sink only slowly.}
+\end{plate}
+
+\sub{Why delays work}
+On level ground each lane repeats its round every $P$ beats, with $P$ from Table 1. Its net power $g(t)=u(t)-\eta\,d(t)$ is a mean value plus a ripple. The ripple consists of waves with one, two, three and more periods per round. If $k$ equal lanes start $P/k$ beats apart, the waves of all lanes cancel, except for those whose number of periods is a multiple of $k$. The same rule smooths the torque of an engine with $k$ cylinders. The mean stays. It is $1-\eta$ times the climbing power. As soon as the ripple is smaller than the mean, no falling work is wasted any more. A better line has a smaller mean, so it asks for better timing.
+
+\figc{delay}{Battery work against the delay between neighboring lanes, for lanes of 48 modules, a wall about four edges high and $\eta=0.8$. The pattern repeats with the round of each gait: after one beat for hexagons, two for cubes and four for triangles.}
+
+Two lanes of hexagonal prisms need 19.4 units per module in step and 5.0 with half a beat between them. The limit is 4.6. For cubes the best delay is one beat, half of their round. It lowers the work from 16.7 to 5.0. Triangular prisms take a large and a small turn in each round. Two lanes cancel the first wave and leave the second, so 8.7 only falls to 5.3. A third lane helps, and the work drops to 4.2. From here on we use the shortest delay that comes within 3\% of the best.
+
+\sub{How many lanes does it take?}
+Many lanes smooth each other even if nobody cares about timing. We started up to 64 lanes at random moments, 401 times for every number of lanes. Chance works, but slowly: the mean ripple shrinks only with the square root of the number of lanes. Two lanes of hexagonal prisms that keep half a beat apart need 6.0 units per module. Even 64 lanes that start at random need 6.3 in the median. Two lanes of cubes one beat apart also do as well as 64 random ones. Triangular prisms, with their longer rounds, gain most from four to six lanes in good order. More lanes than that add nothing in energy. They only make the swarm wider.
+
+\figc{lanes}{Battery work against the number of lanes, with 64 modules in each. The dotted line is the median of random starts, and the band holds the middle 80\% of them.}
+
+\topic{Lanes that find their own time}\label{self}
+A fixed delay needs clocks that agree. Two clocks that differ by 0.1\% drift apart by four tenths of a beat during one crossing of 416 beats, and a lane that is held up once loses its place for good. So we let the lanes find their places themselves.
+
+\sub{Listening to the line}
+A loaded line sags and a line with a surplus rises. Every lane can read this from its own voltage. It also knows from its plan how much power it draws itself. It slows down a little if it sees that the line tends to be loaded while its own draw is growing. In plain words, if others climb along with me, I let them go first.
+
+Let lane $i$ be at the point $\varphi_i$ of its plan and draw the net power $g(\varphi_i)$. The load on the line is $G=\sum_i g(\varphi_i)$. Lane $i$ keeps a running mean of the product $g'(\varphi_i)\,G$ over the last eight beats and divides it by the typical size of both factors. The result $c_i$ lies between $-1$ and $1$. The lane then runs its plan at the speed
+\[\dot\varphi_i=1-\min\bigl(0.1,\;\max(0,\;0.4\,c_i)\bigr),\]
+which is at most 10\% slower than full speed. The same constants serve all shapes. No lane knows how many others there are, and none sends a message.
+
+\begin{calm}
+Let all lanes repeat the same round, and let their speeds change slowly. Then the rule never increases the ripple of the load. It rests only at delays where the ripple neither rises nor falls when any one lane shifts a little.
+\end{calm}
+
+\emph{Proof.} Let $V=\tfrac12\langle G^2\rangle$ be the mean over one round at fixed delays. The mean of $G$ does not depend on the delays, so $V$ measures the ripple. A shift of lane $i$ changes it by $V_i=\partial V/\partial\varphi_i=\langle g'(\varphi_i)\,G\rangle$, which is just what the lane measures. A shift of all lanes together changes nothing, hence $\sum_i V_i=0$. The rule gives $\dot\varphi_i=1-\varepsilon_i\max(0,V_i)$ with some $\varepsilon_i>0$, so
+\[\dot V=\sum_i V_i\,\dot\varphi_i=-\sum_i\varepsilon_i\max(0,V_i)^2\le0 .\]
+This is zero only if no $V_i$ is positive. As they add up to zero, all of them vanish. \hfill$\square$
+
+Lanes in step are such a resting point too, but not one that lasts. The ripple is largest there, because equal waves add up most when they coincide. Any small difference between the lanes grows until they have spread out.
+
+\figc{selftimed}{Lanes of hexagonal prisms that cross the wall in fours, with 64 modules in each. Left: all lanes set out within a hundredth of a beat and drift to their places by themselves. Middle and right: battery work when clocks run slow by random amounts, and when every lane is held up at random moments for up to one round. Dots are medians of 15 runs, bands the middle 80\%.}
+
+Lanes of hexagonal prisms that set out together are in good order after some 40 beats, a tenth of the way. Table 2 compares them with lanes that start with the best fixed delay and never correct it. With perfect clocks the fixed delay does slightly better, because it is right from the start: 5.8 units against 5.9 for four lanes. But if clocks run slow by up to 1\%, each by its own amount, the lanes with a fixed delay need 12.4 units, and the self-timed ones still 5.9. The rule keeps up as long as clocks differ by less than the 10\% that it may slow a lane down.
+
+A lane that is held up, for instance because a latch needs a second try, breaks a fixed pattern for the rest of the way. Self-timed lanes close ranks again. Five hold-ups of every lane raise their need from 5.9 to 7.1 units, and that of lanes with a fixed delay to 12.9. All this costs little time. Without hold-ups, self-timed lanes take between 0.4\% and 1.1\% longer than lanes with a fixed delay.
+
+\begin{tab}{Table 2. Battery work per module with a fixed delay and with self-timed lanes, for 64 modules per lane and the wall. Medians of 15 runs.}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrrrrr@{}}\toprule
+ & \multicolumn{2}{c}{Undisturbed} & \multicolumn{2}{c}{Clocks up to 1\% slow} & \multicolumn{2}{c}{Five hold-ups} & \\
+\cmidrule(lr){2-3}\cmidrule(lr){4-5}\cmidrule(lr){6-7}
+ & fixed & self & fixed & self & fixed & self & Limit\\\midrule
+Hexagonal prisms, 2 lanes & 6.0 & 6.3 & 17.5 & 6.3 & 17.1 & 8.8 & 5.7\\
+Hexagonal prisms, 4 lanes & 5.8 & 5.9 & 12.4 & 5.9 & 12.9 & 7.1 & 5.7\\
+Triangular prisms, 2 lanes & 6.9 & 6.7 & 8.2 & 6.6 & 8.3 & 7.0 & 3.9\\
+Triangular prisms, 4 lanes & 4.4 & 4.5 & 6.4 & 4.5 & 6.7 & 4.9 & 3.9\\
+Cubes, 2 lanes & 5.9 & 6.2 & 15.8 & 6.1 & 14.0 & 8.1 & 5.5\\
+Cubes, 4 lanes & 5.6 & 5.8 & 10.4 & 5.8 & 11.1 & 6.6 & 5.5\\\bottomrule
+\end{tabular*}
+\end{tab}
+
+The rule has a weak spot. Other machines on the same line deceive it if their load changes at the pace of the gait. We added a random load as strong as the ripple of all lanes in step, with four new values per round. Four lanes of hexagonal prisms then need 10.4 units, still less than half of what they need in step.
+
+\topic{Plans that look for partners}\label{pairs}
+Delays need lanes that keep to themselves. A single file has no neighbor. And cubes lose time if they may not step aside: with 64 of them in each of two lanes, the wall takes 587 quarter turns in strict lanes and 365 without that rule. In such cases the planner itself can do the pairing. It gets two changes. Turns may start on half beats, and the search for a module's route charges for every bit of climbing that no sinking module covers and for every bit of falling that no rising module can use. A module may then wait a moment, or take another way, to rise while others sink. All other rules stay: moving modules never share space, contacts hold, and the independent replay checks the result.
+
+A single file of hexagonal prisms needs a quarter of its former battery work on the open floor, 4.5 units after 17.9, and takes 5\% longer. Dodecahedra on a face do better still. They come down from 9.2 to 2.1 units without losing any time. Ledges and stairs save less, because the swarm ends higher than it began and somebody has to pay for that.
+
+Cubes and triangular prisms gain little in single file, for a good reason: their fastest plans are almost siphons already. A cube rises for one beat and sinks for the next, and modules set out on even and odd beats alike. On the open floor cubes in step need 4.5 units, and no timing of that plan can get below 3.8. All that such a swarm lacks is the power line.
+
+\begin{plate}
+\includegraphics[width=\linewidth]{figures/siphon/file-gap.jpg}\par\vspace{3pt}
+\captext{Forty-eight hexagonal prisms cross a gap in single file. The planner has paired their turns, so that four modules rise while four sink.}
+\end{plate}
+
+\figc{courses}{Single files of 48 modules on six courses. Open dots: planned for speed. Full dots: climbing modules paired with sinking ones. The short upright lines mark the least possible work.}
+
+\begin{plate}
+\noindent\begin{minipage}[c]{.55\linewidth}\includegraphics[width=\linewidth]{figures/siphon/file-wall.jpg}\end{minipage}\hfill
+\begin{minipage}[c]{.41\linewidth}{\raggedright\captext{Forty-eight dodecahedra climb over a wall in single file. They roll on all sides of the file, so partners are easy to find.}}\end{minipage}
+\end{plate}
+
+\topic{Longer swarms save more}
+Every module has to climb over the wall once, however long the swarm is. The climbs on level ground grow with the swarm, because in a longer swarm each module travels farther. These are the climbs that the siphon gait saves best.
+
+Table 3 lists swarms with 128 modules per lane. In two lanes of hexagonal prisms every module climbs 51 edges. Planned for speed, the batteries pay for 48 of them, and in the siphon gait for 10.4, less than 2\% above the limit. As seen by the batteries, the slope to the front drops from 16\textdegree{} to 4\textdegree. The highest draw on them falls even more, by a factor of nearly six. Weaker and lighter batteries will do.
+
+Cubes in two lanes are the exception. Their fastest plan already ends about a tenth above the limit, and with pairing it takes 9\% longer. In four lanes the inner modules have no room to step aside. The fastest plan then falls into step and needs three times the work of the siphon gait.
+
+\figc{size}{Battery work against the length of the swarm, for two lanes and a wall about four edges high. In step means the fastest plan, and the siphon gait is paired by the planner. The dashed line is the least possible work.}
+
+\begin{tab}{Table 3. Swarms with 128 modules per lane at the wall. Work is the battery work per module. The peak is the highest power that the batteries have to deliver. All siphon plans are paired by the planner.}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrrrrr@{}}\toprule
+ & Lanes & Work, & Work, & Limit & Work & Peak & Change\\
+ & & in step & siphon & & lower by & lower by & in time\\\midrule
+Hexagonal prisms & 1 & 47.8 & 10.8 & 10.3 & 4.4$\times$ & 4.9$\times$ & +7.5\%\\
+ & 2 & 47.8 & 10.4 & 10.3 & 4.6$\times$ & 5.9$\times$ & +0.1\%\\
+ & 4 & 48.2 & 10.4 & 10.3 & 4.6$\times$ & 5.3$\times$ & +0.1\%\\
+Dodecahedra & 1 & 25.1 & 6.0 & 5.7 & 4.2$\times$ & 3.2$\times$ & +5.5\%\\
+Triangular prisms & 1 & 23.3 & 7.5 & 6.6 & 3.1$\times$ & 2.7$\times$ & +4.4\%\\
+ & 2 & 23.3 & 6.8 & 6.6 & 3.5$\times$ & 4.3$\times$ & +2.1\%\\
+ & 4 & 18.3 & 6.7 & 6.6 & 2.7$\times$ & 3.1$\times$ & +1.7\%\\
+Cubes & 1 & 13.3 & 10.4 & 10.0 & 1.3$\times$ & 2.1$\times$ & +0.3\%\\
+ & 2 & 11.1 & 10.1 & 10.0 & 1.1$\times$ & 1.6$\times$ & +9.3\%\\
+ & 4 & 30.5 & 10.1 & 10.0 & 3.0$\times$ & 3.9$\times$ & \textminus3.8\%\\\bottomrule
+\end{tabular*}
+\end{tab}
+
+\topic{Momentum, stores or a line?}
+\sub{Momentum}
+A wheel rolls on by its momentum. Why should a prism need a power line to do the same? Because it lands. Each roll ends in the groove between two resting modules, where the next hinge stops it. A module that spins at the rate $\omega$ about its old hinge has the angular momentum
+\[L=\omega\,(I+\mathbf r_1\!\cdot\mathbf r_2)\]
+about its new one. Here $I$ is its moment of inertia about the center, and $\mathbf r_1$ and $\mathbf r_2$ lead from the old and the new hinge to the center. For the hexagonal prism the bracket is $0.220-0.264$. It is negative, so the module would rather bounce back than roll on. We checked every roll of the four swarms in Table 4. After 77\% to 99.8\% of the rolls nothing is left that could help the next one, and on average 2.4\% of the motion energy or less survives a landing.
+
+\sub{A store in every module}
+A spring, flywheel or capacitor in each module could keep the work of one descent for the next climb. The right panel of the figure in Section \ref{machine} shows how that compares. A private store that holds the work of lifting a module by 0.3 edges brings the battery work of our 128 prisms down to 10.3 units. Even an endless one ends at 8.2, because every module pays for its own first climb, and its last descent comes when nothing is left to climb. The siphon gait reaches 6.0 without any store.
+
+\sub{A store on the line}
+A store that all modules share is a serious rival. With 0.06 units per module, less than a joule for modules of 18 cm, even a swarm in step gets by with 5.8 units. Such a store has to be built, carried and wired, and it takes the full swing of the power in and out on every beat. The siphon gait leaves only a small ripple, so the two fit together well. A quarter of that store, 0.015 units per module, is enough to bring the gait down to its limit.
+
+\topic{Downhill, a true siphon}
+So far the swarm ended as high as it began, or higher. If the far floor is lower, gravity gives more than it takes, and the gait lives up to its name.
+
+We let 96 hexagonal prisms cross a wall three edges high to floors at different depths. The deeper they land, the smaller the bill. It falls from 4.9 units on level ground to 2.3 with a far floor twelve edges down. In step the same swarm still pays 14.7. The limit falls as well, but only to 1.7. This is the price of the first climb. Before anything can sink on the far side, the first modules have to be lifted over the wall, and no timing changes that. A real siphon has to be primed for the same reason.
+
+Once primed, the swarm keeps itself going if the sinking side delivers more than the rising side needs, that is, if $\eta D\ge U$. With a floor that is lower by $\Delta$, every module sinks by $U+\Delta$ in total. The condition becomes
+\[\Delta\;\ge\;U\,\Bigl(\frac1\eta-1\Bigr).\]
+The swarm in the chart climbs $U=22$ edges per module, which gives a depth of 5.5 edges. Longer swarms climb more on the way and need a deeper landing.
+
+\figc{landing}{Ninety-six hexagonal prisms in two lanes cross a wall three edges high to floors at different depths. Left: mean height of the modules during the crossing. Right: battery work. The dashed line is the least possible work.}
+
+\begin{plate}
+\includegraphics[width=\linewidth]{figures/siphon/low.jpg}\par\vspace{3pt}
+\captext{Eighty hexagonal prisms in two lanes cross a wall and land 5.5 edges lower. Once the first modules are over the wall, the sinking side carries nearly everything.}
+\end{plate}
+
+\topic{What the machine has to deliver}\label{machine}
+\figc{hardware}{Battery work of 2$\times$64 hexagonal prisms at the wall, when one property of the machine changes and all others stay as before. The dotted line is a swarm without a power line.}
+
+\sub{A good line}
+The first panel shows how much depends on the line. The battery work of the siphon gait falls almost in a straight line, from 28 units if nothing arrives to 2 if everything does. Every percent that the line gains is saved nearly in full. In step, even a perfect line saves only a few units.
+
+\sub{Motors that brake without waste}
+A motor heats up whenever it holds a torque, whether the load rises or sinks. For a torque $\tau$ this takes the power $(\tau/K)^2$ with the motor constant $K$ behind the gear. In our units the heat is governed by one number,
+\[\Lambda=\frac{\text{weight}\times\text{edge}\times\text{time of a quarter turn}}{K^2}.\]
+The second panel shows its effect. At $\Lambda=0.1$ the gait needs 8.1 units and a swarm without a line 29.2. At $\Lambda=1$ these are 28.0 and 40.9. The gait still saves 13 units, but heat now makes up most of its bill. For modules of 18 cm that take one second per quarter turn, $\Lambda=0.1$ means that a joint wastes 0.6 watts while it holds its neighbor out level, and $\Lambda=1$ means 6 watts. Strong gears lower $\Lambda$ but turn badly when they are driven backwards, so the joint needs a compromise, as in legged robots that recover energy \cite{cheetah}.
+
+\sub{Clocks that agree}
+Section \ref{self} dealt with clocks that differ between lanes. The third panel is about single joints. Here every time slot is a little longer than a turn, and each joint starts at a random moment that still fits. With a tenth of a beat to spare the battery work rises from 6.0 to 7.9 units, and with two tenths to 9.9.
+
+\sub{Contacts that carry a few modules}
+Table 4 follows the shared power through the swarm. In step the next taker can be far away, on average 19 edges for hexagonal prisms. In the siphon gait the partner is close by, often in the next lane, and the power travels only three to five edges. The busiest section of the swarm carries two to four times what one module needs at its peak.
+
+\begin{tab}{Table 4. The way of the shared power along the swarm, for 64 modules per lane and the wall. The dodecahedra march in single file, all others in two lanes. Ways are in edges and power in units per quarter turn. Prisms use a delay between their lanes, the others are paired by the planner.}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrrrrr@{}}\toprule
+ & \multicolumn{2}{c}{Falling work used} & \multicolumn{2}{c}{Mean way of power} & \multicolumn{2}{c}{Most in one section} & Peak of one\\
+\cmidrule(lr){2-3}\cmidrule(lr){4-5}\cmidrule(lr){6-7}
+ & in step & siphon & in step & siphon & in step & siphon & module\\\midrule
+Hexagonal prisms & 16\% & 99\% & 19.0 & 3.7 & 6.2 & 3.3 & 1.7\\
+Triangular prisms & 51\% & 82\% & 10.4 & 5.2 & 7.5 & 5.0 & 1.9\\
+Dodecahedra & 25\% & 95\% & 11.7 & 5.0 & 3.7 & 3.4 & 1.6\\
+Cubes & 93\% & 99\% & 4.4 & 2.8 & 10.5 & 6.5 & 1.7\\\bottomrule
+\end{tabular*}
+\end{tab}
+
+If the line breaks, nothing dramatic happens. Every module still has its battery and pays for its own climbs again. Paths, contacts and balance do not depend on the line.
+
+\topic{Where it pays}
+Gravity work grows with the fourth power of size: three for the weight and one for the height. The power of processors, radios and latches hardly grows at all. So there is a size below which none of this matters. The chart gives an estimate for hexagonal prisms with the density of the 3D M-Blocks \cite{mblocks}, about 1150 kg/m\textsuperscript{3}, that take one second for a quarter turn.
+
+\begin{plate}
+\centering\includegraphics[width=.8\linewidth]{figures/siphon/scale.pdf}\par\vspace{3pt}
+\raggedright\captext{Work of one crossing per module against module size, for 2$\times$64 hexagonal prisms and a wall four edges high. The gray band is the energy that electronics use in the same time.}
+\end{plate}
+
+At five centimeters, the size of an M-Block, gravity takes only 1.7 joules per crossing even in step, and electronics that draw 0.1 watts take 55. The gait is not worth a wire there. The two are equal at 12 cm for electronics of 0.1 watts, at 18 cm for 0.5 watts and at 21 cm for one watt.
+
+A module of 18 cm weighs 6.7 kg. Let a tenth of that be battery with 150 watt-hours per kilogram. If electronics take half a watt and the joints waste nothing beyond the 20\% on the line, the swarm travels about 10 km on one charge in step and 16 km in the siphon gait. At half a meter these become 19 and 74 km. Larger modules must move more slowly, though. Their motion energy, which we left out, is 3\% of the work of a climb at five centimeters, 12\% at 18 and a third at 50, all at one second per quarter turn.
+
+The first experiment is cheap. It takes two modules, one hinge each and one wire between them. One module rolls up while the other rolls down, and a meter at the battery shows which share $\eta$ really arrives.
+
+\sub{How the plans were checked}
+All plans in this study passed the independent replay that is described in the companion paper \cite{shape}. It moves the solids through every beat, measures all gaps and checks that every hinge has a carrier and that the resting modules hang together. This includes lanes with delays, paired plans and a self-timed run of each swarm in Section \ref{self} with slow clocks, hold-ups and other loads at once. The tests also check the energy books. Climbing less falling must equal the change in height, no timing may beat the limit, an endless store on the line must reach it, and private stores must not.
+
+\sub{Limits}
+This is a study on paper and in simulation. The share $\eta$ is assumed and constant. Real generators do worse at low load, where a siphon spends much of its time. The model holds no motion energy, friction, latches, wire resistance along the way or limits of the bus voltage, and the self-timing rule sees a clean mean of the load. Balance is static and is not affected by the siphon gait in any way that we modeled. The planner is a heuristic, so better pairs surely exist, and the limit belongs to the plan at hand: another route may have a lower one. The dodecahedron on a blunt corner, for instance, crosses level ground by swinging sideways without any climb at all \cite{shape}. A shape or stance that climbs less is always the better first step.
+
+\sub{Reproduce the study}
+The interactive page \cmd{Crossing.html} shows the gait. Its Energy tab sets the delay between lanes or lets the lanes find it themselves. The numbers and figures come from
+
+\cmd{node research/siphon-study.js}\\
+\cmd{python research/siphon-figures.py}\\
+\cmd{python research/siphon-renders.py}\\
+\cmd{python research/build_docs.py siphon}
+
+The results are in \cmd{results/siphon.csv}, \cmd{results/siphon-links.csv} and \cmd{results/siphon-traces.csv}. The model is in \cmd{src/siphon.js}. The tests run with \cmd{node tests/crossing.js}.
+
+\par\vspace{12pt}
+\begin{thebibliography}{99}\small\setlength{\itemsep}{2.5pt}
+\bibitem{siphon} A. Boatwright, S. Hughes and J. Barry. The height limit of a siphon. \emph{Scientific Reports} 5, 16790, 2015. \doi{10.1038/srep16790}
+\bibitem{share13} C.-A. Chen, A. Kamimura, L. Barrios and W.-M. Shen. Dynamic power sharing for self-reconfigurable modular robots. \emph{Towards Autonomous Robotic Systems}, 2013. \doi{10.1007/978-3-662-43645-5_1}
+\bibitem{share16} C.-A. Chen, T. Collins and W.-M. Shen. A near-optimal dynamic power sharing scheme for self-reconfigurable modular robots. \emph{IEEE ICRA}, 5183--5188, 2016. \doi{10.1109/ICRA.2016.7487724}
+\bibitem{freebot} G. Liang, Y. Tu, L. Zong, J. Chen and T. L. Lam. Energy sharing mechanism for a freeform robotic system -- FreeBOT. \emph{IEEE ICRA}, 4232--4238, 2022. \doi{10.1109/ICRA46639.2022.9811860}
+\bibitem{organism} R. Humza and O. Scholz. Dynamic power distribution and energy management in a reconfigurable multi-robotic organism. arXiv:1207.0350, 2012. \doi{10.48550/arXiv.1207.0350}
+\bibitem{resilience} K. Holdcroft, A. Bolotnikova, A. J. Monforte and J. Paik. Scalable robot collective resilience by sharing resources. \emph{Science Robotics}, 2026. \doi{10.1126/scirobotics.ady6304}
+\bibitem{elevator} Y. Zhang, Z. Yan, F. Yuan, J. Yao and B. Ding. A novel reconstruction approach to elevator energy conservation based on a DC micro-grid in high-rise buildings. \emph{Energies} 12(1), 33, 2019. \doi{10.3390/en12010033}
+\bibitem{metro} S. Das Gupta, J. K. Tobin and L. Pavel. A two-step linear programming model for energy-efficient timetables in metro railway networks. \emph{Transportation Research Part B} 93, 57--74, 2016. \doi{10.1016/j.trb.2016.07.003}
+\bibitem{industry} D. Meike and L. Ribickis. Recuperated energy savings potential and approaches in industrial robotics. \emph{IEEE CASE}, 299--303, 2011. \doi{10.1109/CASE.2011.6042435}
+\bibitem{cheetah} S. Seok et al. Design principles for energy-efficient legged locomotion and implementation on the MIT Cheetah robot. \emph{IEEE/ASME Transactions on Mechatronics} 20(3), 1117--1129, 2015. \doi{10.1109/TMECH.2014.2339013}
+\bibitem{loop} J. Sastra, S. Chitta and M. Yim. Dynamic rolling for a modular loop robot. \emph{International Journal of Robotics Research} 28(6), 758--773, 2009. \doi{10.1177/0278364908099463}
+\bibitem{interleave} D. J. Perreault and J. G. Kassakian. Distributed interleaving of paralleled power converters. \emph{IEEE Transactions on Circuits and Systems I} 44(8), 728--734, 1997. \doi{10.1109/81.611269}
+\bibitem{desync} J. Degesys, I. Rose, A. Patel and R. Nagpal. DESYNC: self-organizing desynchronization and TDMA on wireless sensor networks. \emph{IPSN}, 2007. \doi{10.1145/1236360.1236363}
+\bibitem{shape} Morph Lab. Over, around and through: which shape should a robot swarm have? Companion paper, 2026. \cmd{output/pdf/crossing.pdf}
+\bibitem{mblocks} J. W. Romanishin, K. Gilpin, S. Claici and D. Rus. 3D M-Blocks: self-reconfiguring robots capable of locomotion via pivoting in three dimensions. \emph{IEEE ICRA}, 2015. \doi{10.1109/ICRA.2015.7139450}
+\end{thebibliography}
+
+\end{document}

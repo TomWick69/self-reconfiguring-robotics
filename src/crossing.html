@@ -32,7 +32,8 @@
     <label class="switch strong">Siphon gait<input type="checkbox" id="siphon" checked></label>
     <p id="siphonHelp" class="small"></p>
     <div id="delayBox">
-      <label class="slide">Delay between lanes<output id="delayValue"></output><svg id="delayCurve" viewBox="0 0 280 44" preserveAspectRatio="none" aria-hidden="true"><path/></svg><input type="range" id="delay" min="0" max="48"></label>
+      <div class="segments" id="timing"><button data-timing="set">Set delay</button><button data-timing="self">Self-timed</button></div>
+      <label class="slide">Delay between lanes<output id="delayValue"></output><svg id="delayCurve" viewBox="0 0 280 44" preserveAspectRatio="none" aria-hidden="true"><path/><line y1="0" y2="44"/></svg><input type="range" id="delay" min="0" max="48"></label>
       <button id="tune" class="link">Use the best delay</button>
     </div>
   </section>

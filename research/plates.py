@@ -40,10 +40,11 @@ class Stage:
     def ready(self):
         self.page.wait_for_function('!planner.busy && !!run')
     def plan(self,kind,shape,stance,modules=48,lanes=1,siphon=False,delay=None,route=False,xray=False,**options):
-        """Plan one crossing. Extra keywords are sizes of the obstacle."""
+        """Plan one crossing. Extra keywords are sizes of the obstacle. The delay between lanes is in beats."""
+        delay=None if delay is None else round(delay*12)
         found=self.page.evaluate("""async ([kind,base,stance,options,modules,lanes,siphon,delay,route,xray])=>{
             for(const [id,on] of [['route',route],['xray',xray]]) if($(id).checked!==on) $(id).click();
-            Object.assign(o,{kind,base,stance,siphon,delay,options:{...o.options,opening:3.5,...options},
+            Object.assign(o,{kind,base,stance,siphon,delay,options:{...fresh().options,...options},
                 many:{modules,lanes},few:{modules,lanes}});
             solve();
             while(planner.busy) await new Promise(r=>setTimeout(r,30));

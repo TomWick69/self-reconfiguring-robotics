@@ -36,8 +36,13 @@ const jobs = {
     let before = Infinity;
     for (const share of [0, 0.5, 0.8, 1]) {
       const { work, spilled } = S.battery(flow, { share });
-      assert(work >= S.bound(flow, share) - 1e-6, 'Less battery work than the limit');
+      const least = S.bound(flow, share);
+      assert(work >= least - 1e-6, 'Less battery work than the limit');
       assert(work <= before + 1e-9, 'Better sharing cannot cost more');
+      // Only an endless store on the line gets there. Private stores never do better.
+      assert(near(S.battery(flow, { share, buffer: 1e9 }).work, least, 1e-6 * least + 1e-6));
+      assert(S.alone(run, { share, buffer: 1e9 }) >= least * (1 - 1e-3) - 1e-6);
+      assert(S.alone(run, { share, buffer: 0.2 }) >= S.alone(run, { share, buffer: 1 }) - 1e-9);
       // Energy in equals energy out.
       assert(
         near(
@@ -72,8 +77,36 @@ const jobs = {
     audit(late, { samples: 2, profile: pace });
     assert(late.metrics.time < run.metrics.time + 4 * job.lanes);
     assert(near(late.metrics.up, run.metrics.up));
+    // Lanes that start at any other moment are just as safe.
+    const loose = S.stagger(
+      run,
+      [5, 0, 10].slice(0, job.lanes).map((x) => x / 12),
+    );
+    audit(loose, { samples: 2 });
+    assert(near(loose.metrics.up, run.metrics.up));
     assert(work(late) * gain < work(run), `${work(run)} to ${work(late)}`);
     return { before: work(run), after: work(late) };
+  },
+  /** Lanes that set out together, on clocks that disagree, spread out by themselves and stay safe. */
+  listen({ gain, ...job }) {
+    const work = (run) => S.battery(S.flows(run), { share: 0.8 }).work / run.modules.length;
+    const run = plan({ ...job, keep: true });
+    assert(run.ok, run.reason);
+    const starts = Array.from({ length: job.lanes }, (_, i) => (0.02 * ((i * 7) % 5)) / 5),
+      speed = (lane, beat) => (lane === 1 && beat > 60 && beat < 60.4 ? 0 : 1 - lane / 200);
+    const own = S.listen(run, { starts, speed });
+    audit(own, { samples: 1 });
+    assert(near(own.metrics.up, run.metrics.up));
+    assert(own.metrics.time < run.metrics.time * 1.12);
+    assert(
+      own.clocks.every((c) => c.length === run.beats + 1 && c.every((t, k) => !k || t > c[k - 1])),
+    );
+    assert(work(own) * gain < work(run), `${work(run)} to ${work(own)}`);
+    // Without listening nothing changes, and lanes with equal clocks stay in step.
+    const deaf = S.listen(run, { most: 0 });
+    assert(near(deaf.metrics.time, run.metrics.time, 1e-6 * run.metrics.time));
+    assert(near(work(deaf), work(run), 1e-3 * work(run)));
+    return { before: work(run), after: work(own) };
   },
   /** The page mirrors plans that would pass on the far side. They have to be just as safe. */
   async mirror(job) {
@@ -327,6 +360,14 @@ async function main() {
     ['siphon', { shape: 'hexagon', stance: 'flat', kind: 'open', modules: 32, gain: 3 }],
     ['stagger', { shape: 'hexagon', stance: 'edge', kind: 'wall', modules: 64, lanes: 2, gain: 3 }],
     ['stagger', { shape: 'cube', stance: 'edge', kind: 'gap', modules: 48, lanes: 3, gain: 2 }],
+    [
+      'listen',
+      { shape: 'hexagon', stance: 'edge', kind: 'wall', modules: 128, lanes: 4, gain: 2.5 },
+    ],
+    [
+      'listen',
+      { shape: 'triangle', stance: 'edge', kind: 'wall', modules: 128, lanes: 8, gain: 1.4 },
+    ],
     ['mirror', { shape: 'triangle', stance: 'upright', kind: 'around', modules: 24 }],
     ['mirror', { shape: 'cube', stance: 'flat', kind: 'around', modules: 24 }],
     ['mirror', { shape: 'dodecahedron', stance: 'blunt-turned', kind: 'around', modules: 24 }],
