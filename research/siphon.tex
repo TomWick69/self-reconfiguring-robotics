@@ -31,7 +31,7 @@ A swarm of robot modules can travel by rebuilding itself: modules leave the back
 
 We propose the \emph{siphon gait}. Sinking modules use their motors as generators and feed a power line that runs through the swarm. Modules that rise in the same instant draw from it. Nothing is stored, so all depends on timing. All lanes of the swarm follow one plan, but each starts a fraction of a beat after its neighbor, like the cylinders of an engine. We prove how little battery work any timing can reach and test the gait on planned and replayed crossings. If 80\% of the falling work arrives, the gait lowers the battery work of the swarm above from 24.6 to 6.0 units per module, where one unit lifts a module by one cube edge. The proven limit is 5.7, and the crossing takes 0.1\% longer. Longer swarms save more, up to a factor of 4.6 in our tests. Cubes gain little in one or two lanes, because their fastest plans come close to the limit by themselves.
 
-No conductor is needed. Each lane finds its place by listening to the load on the line, and finds it again after a hold-up. A single file pairs its climbs and descents while it plans. Where the far floor lies lower, the sinking side pays for nearly everything but the first climb. The swarm is then a true siphon.
+No central clock is needed. Each lane finds its place by listening to the load on the line, and finds it again after a hold-up. A single file pairs its climbs and descents while it plans. Where the far floor lies lower, the sinking side pays for nearly everything but the first climb. The swarm is then a true siphon.
 
 \boxnote{In short}{Join all modules by a power line and let neighboring lanes start a fraction of a beat apart. Sinking modules then lift the rising ones, and the batteries pay about a quarter of what they paid before. The paths can stay the same. The gain counts for modules of about ten centimeters and more. Smaller ones spend more on electronics than on gravity.}
 
@@ -73,13 +73,13 @@ In a siphon, water climbs over the rim of a bucket because the water on the far 
 
 \topic{What is known}
 \sub{Modules that share power}
-Several self-reconfiguring robots pass power through their connectors. Chen and co-workers balance the batteries of SuperBot modules and report more than 30\% longer operation \cite{share13}. A later scheme comes near the best possible sharing \cite{share16}. Liang and co-workers built energy sharing into FreeBOT \cite{freebot}. Humza and Scholz simulate the power bus of a robot organism whose modules move in sine waves \cite{organism}. Holdcroft and co-workers let a module that has lost its power, sensing and communication live on the resources of its neighbors \cite{resilience}. In all this work energy moves from full batteries to empty ones, so that no module drops out. As far as we can tell, sinking modules play no part in it.
+Several self-reconfiguring robots pass power through their connectors. Chen and co-workers balance the batteries of SuperBot modules and report more than 30\% longer operation \cite{share13}. A later scheme comes near the best possible sharing \cite{share16}. Liang and co-workers built energy sharing into FreeBOT \cite{freebot}. Qadir gave the REPLICATOR modules a power system that keeps sharing energy when single modules fail, and tested it in simulation as well \cite{organism}. Holdcroft and co-workers let a module that has lost its power, sensing and communication live on the resources of its neighbors \cite{resilience}. In all this work energy moves from full batteries to empty ones, so that no module drops out. As far as we can tell, sinking modules play no part in it.
 
 \sub{Getting work back}
 Machines that lift and lower loads side by side have long shared their power. Elevators in one building can be joined to one direct-current line, on which a cabin that brakes helps one that climbs \cite{elevator}. Metro timetables are tuned so that one train brakes while another nearby accelerates \cite{metro}. Industrial robots on a joint supply exchange their braking energy \cite{industry}. The MIT Cheetah feeds the energy of its landing legs back through its motor drivers \cite{cheetah}. Among modular robots, a closed loop of modules that rolls like a wheel balances its rising and falling sides through its own structure \cite{loop}. A swarm on a lattice has no such structure, for its modules move one by one.
 
-\sub{Taking turns without a conductor}
-Power converters that feed one line switch in turns to smooth their joint current. Perreault and Kassakian showed that each converter can find its turn on its own, from what it measures on the shared line \cite{interleave}. Radios can spread their messages in time in a similar way \cite{desync}. Section \ref{self} takes this idea to a machine whose steps are the load.
+\sub{Taking turns without a leader}
+Power converters that feed one line switch in turns to smooth their joint current. Perreault and Kassakian let every converter find its turn on its own, with the help of one extra wire that all of them share \cite{interleave}. Sinha and co-workers need no such wire, for each of their converters reacts only to its own output current \cite{decentral}. Radios can spread their messages in time in a similar way \cite{desync}. Section \ref{self} takes this idea to a machine whose steps are the load.
 
 To our knowledge nobody has yet timed the moves of a self-reconfiguring swarm so that its descents pay for its climbs. This paper adds the gait, a proven limit, a rule by which lanes find the timing themselves, and tests on complete crossings in 3D.
 
@@ -188,7 +188,7 @@ Cubes and triangular prisms gain little in single file, for a good reason: their
 \topic{Longer swarms save more}
 Every module has to climb over the wall once, however long the swarm is. The climbs on level ground grow with the swarm, because in a longer swarm each module travels farther. These are the climbs that the siphon gait saves best.
 
-Table 3 lists swarms with 128 modules per lane. In two lanes of hexagonal prisms every module climbs 51 edges. Planned for speed, the batteries pay for 48 of them, and in the siphon gait for 10.4, less than 2\% above the limit. As seen by the batteries, the slope to the front drops from 16\textdegree{} to 4\textdegree. The highest draw on them falls even more, by a factor of nearly six. Weaker and lighter batteries will do.
+Table 3 lists swarms with 128 modules per lane. In two lanes of hexagonal prisms every module climbs 51 edges. Planned for speed, the batteries pay for 48 of them, and in the siphon gait for 10.4, less than 2\% above the limit. As seen by the batteries, the slope to the front drops from 16\textdegree{} to 4\textdegree. The highest draw on them falls even more, by a factor of nearly six. Weaker, lighter batteries will do.
 
 Cubes in two lanes are the exception. Their fastest plan already ends about a tenth above the limit, and with pairing it takes 9\% longer. In four lanes the inner modules have no room to step aside. The fastest plan then falls into step and needs three times the work of the siphon gait.
 
@@ -226,7 +226,7 @@ A store that all modules share is a serious rival. With 0.06 units per module, l
 \topic{Downhill, a true siphon}
 So far the swarm ended as high as it began, or higher. If the far floor is lower, gravity gives more than it takes, and the gait lives up to its name.
 
-We let 96 hexagonal prisms cross a wall three edges high to floors at different depths. The deeper they land, the smaller the bill. It falls from 4.9 units on level ground to 2.3 with a far floor twelve edges down. In step the same swarm still pays 14.7. The limit falls as well, but only to 1.7. This is the price of the first climb. Before anything can sink on the far side, the first modules have to be lifted over the wall, and no timing changes that. A real siphon has to be primed for the same reason.
+We let 96 hexagonal prisms cross a wall three edges high to floors at different depths. The deeper they land, the smaller the bill. It falls from 4.9 units on level ground to 2.3 with a far floor twelve edges down. In step the same swarm still pays 14.7. The limit falls as well, but only to 1.7. This is the price of the first climb. Before anything can sink on the far side, the first modules have to be lifted over the wall, and no timing changes that. A real siphon has to be primed, too.
 
 Once primed, the swarm keeps itself going if the sinking side delivers more than the rising side needs, that is, if $\eta D\ge U$. With a floor that is lower by $\Delta$, every module sinks by $U+\Delta$ in total. The condition becomes
 \[\Delta\;\ge\;U\,\Bigl(\frac1\eta-1\Bigr).\]
@@ -251,7 +251,7 @@ A motor heats up whenever it holds a torque, whether the load rises or sinks. Fo
 The second panel shows its effect. At $\Lambda=0.1$ the gait needs 8.1 units and a swarm without a line 29.2. At $\Lambda=1$ these are 28.0 and 40.9. The gait still saves 13 units, but heat now makes up most of its bill. For modules of 18 cm that take one second per quarter turn, $\Lambda=0.1$ means that a joint wastes 0.6 watts while it holds its neighbor out level, and $\Lambda=1$ means 6 watts. Strong gears lower $\Lambda$ but turn badly when they are driven backwards, so the joint needs a compromise, as in legged robots that recover energy \cite{cheetah}.
 
 \sub{Clocks that agree}
-Section \ref{self} dealt with clocks that differ between lanes. The third panel is about single joints. Here every time slot is a little longer than a turn, and each joint starts at a random moment that still fits. With a tenth of a beat to spare the battery work rises from 6.0 to 7.9 units, and with two tenths to 9.9.
+Section \ref{self} dealt with clocks that differ between lanes. The third panel is about single joints. Here every time slot is a little longer than a turn, and each joint starts at a random moment that still fits. With a tenth of a beat to spare the battery work rises from 6.0 to 7.9 units, with two tenths to 9.9.
 
 \sub{Contacts that carry a few modules}
 Table 4 follows the shared power through the swarm. In step the next taker can be far away, on average 19 edges for hexagonal prisms. In the siphon gait the partner is close by, often in the next lane, and the power travels only three to five edges. The busiest section of the swarm carries two to four times what one module needs at its peak.
@@ -271,16 +271,16 @@ Cubes & 93\% & 99\% & 4.4 & 2.8 & 10.5 & 6.5 & 1.7\\\bottomrule
 If the line breaks, nothing dramatic happens. Every module still has its battery and pays for its own climbs again. Paths, contacts and balance do not depend on the line.
 
 \topic{Where it pays}
-Gravity work grows with the fourth power of size: three for the weight and one for the height. The power of processors, radios and latches hardly grows at all. So there is a size below which none of this matters. The chart gives an estimate for hexagonal prisms with the density of the 3D M-Blocks \cite{mblocks}, about 1150 kg/m\textsuperscript{3}, that take one second for a quarter turn.
+Gravity work grows with the fourth power of size: three for the weight and one for the height. The power of processors, radios and latches hardly grows at all. So there is a size below which none of this matters. The chart gives an estimate for hexagonal prisms with the density of the 3D M-Blocks \cite{mblocks}, about 1200 kg/m\textsuperscript{3}, that take one second for a quarter turn.
 
 \begin{plate}
 \centering\includegraphics[width=.8\linewidth]{figures/siphon/scale.pdf}\par\vspace{3pt}
 \raggedright\captext{Work of one crossing per module against module size, for 2$\times$64 hexagonal prisms and a wall four edges high. The gray band is the energy that electronics use in the same time.}
 \end{plate}
 
-At five centimeters, the size of an M-Block, gravity takes only 1.7 joules per crossing even in step, and electronics that draw 0.1 watts take 55. The gait is not worth a wire there. The two are equal at 12 cm for electronics of 0.1 watts, at 18 cm for 0.5 watts and at 21 cm for one watt.
+At five centimeters, the size of an M-Block, gravity takes only 1.8 joules per crossing even in step, and electronics that draw 0.1 watts take 55. The gait is not worth a wire there. The two are equal at 12 cm for electronics of 0.1 watts, at 18 cm for 0.5 watts and at 21 cm for one watt.
 
-A module of 18 cm weighs 6.7 kg. Let a tenth of that be battery with 150 watt-hours per kilogram. If electronics take half a watt and the joints waste nothing beyond the 20\% on the line, the swarm travels about 10 km on one charge in step and 16 km in the siphon gait. At half a meter these become 19 and 74 km. Larger modules must move more slowly, though. Their motion energy, which we left out, is 3\% of the work of a climb at five centimeters, 12\% at 18 and a third at 50, all at one second per quarter turn.
+A module of 18 cm weighs 7 kg. Let a tenth of that be battery with 150 watt-hours per kilogram. If electronics take half a watt and the joints waste nothing beyond the 20\% on the line, the swarm travels about 10 km on one charge in step and 17 km in the siphon gait. At half a meter these become 19 and 75 km. Larger modules must move more slowly, though. Their motion energy, which we left out, is 3\% of the work of a climb at five centimeters, 12\% at 18 and a third at 50, all at one second per quarter turn.
 
 The first experiment is cheap. It takes two modules, one hinge each and one wire between them. One module rolls up while the other rolls down, and a meter at the battery shows which share $\eta$ really arrives.
 
@@ -306,7 +306,7 @@ The results are in \cmd{results/siphon.csv}, \cmd{results/siphon-links.csv} and 
 \bibitem{share13} C.-A. Chen, A. Kamimura, L. Barrios and W.-M. Shen. Dynamic power sharing for self-reconfigurable modular robots. \emph{Towards Autonomous Robotic Systems}, 2013. \doi{10.1007/978-3-662-43645-5_1}
 \bibitem{share16} C.-A. Chen, T. Collins and W.-M. Shen. A near-optimal dynamic power sharing scheme for self-reconfigurable modular robots. \emph{IEEE ICRA}, 5183--5188, 2016. \doi{10.1109/ICRA.2016.7487724}
 \bibitem{freebot} G. Liang, Y. Tu, L. Zong, J. Chen and T. L. Lam. Energy sharing mechanism for a freeform robotic system -- FreeBOT. \emph{IEEE ICRA}, 4232--4238, 2022. \doi{10.1109/ICRA46639.2022.9811860}
-\bibitem{organism} R. Humza and O. Scholz. Dynamic power distribution and energy management in a reconfigurable multi-robotic organism. arXiv:1207.0350, 2012. \doi{10.48550/arXiv.1207.0350}
+\bibitem{organism} R. H. Qadir. \emph{Self-Sufficiency of an Autonomous Reconfigurable Modular Robotic Organism}. Springer, 2015. \doi{10.1007/978-3-319-10289-4}
 \bibitem{resilience} K. Holdcroft, A. Bolotnikova, A. J. Monforte and J. Paik. Scalable robot collective resilience by sharing resources. \emph{Science Robotics}, 2026. \doi{10.1126/scirobotics.ady6304}
 \bibitem{elevator} Y. Zhang, Z. Yan, F. Yuan, J. Yao and B. Ding. A novel reconstruction approach to elevator energy conservation based on a DC micro-grid in high-rise buildings. \emph{Energies} 12(1), 33, 2019. \doi{10.3390/en12010033}
 \bibitem{metro} S. Das Gupta, J. K. Tobin and L. Pavel. A two-step linear programming model for energy-efficient timetables in metro railway networks. \emph{Transportation Research Part B} 93, 57--74, 2016. \doi{10.1016/j.trb.2016.07.003}
@@ -314,6 +314,7 @@ The results are in \cmd{results/siphon.csv}, \cmd{results/siphon-links.csv} and 
 \bibitem{cheetah} S. Seok et al. Design principles for energy-efficient legged locomotion and implementation on the MIT Cheetah robot. \emph{IEEE/ASME Transactions on Mechatronics} 20(3), 1117--1129, 2015. \doi{10.1109/TMECH.2014.2339013}
 \bibitem{loop} J. Sastra, S. Chitta and M. Yim. Dynamic rolling for a modular loop robot. \emph{International Journal of Robotics Research} 28(6), 758--773, 2009. \doi{10.1177/0278364908099463}
 \bibitem{interleave} D. J. Perreault and J. G. Kassakian. Distributed interleaving of paralleled power converters. \emph{IEEE Transactions on Circuits and Systems I} 44(8), 728--734, 1997. \doi{10.1109/81.611269}
+\bibitem{decentral} M. Sinha, J. Poon, B. B. Johnson, M. Rodriguez and S. V. Dhople. Decentralized interleaving of parallel-connected buck converters. \emph{IEEE Transactions on Power Electronics} 34(5), 4993--5006, 2019. \doi{10.1109/TPEL.2018.2868756}
 \bibitem{desync} J. Degesys, I. Rose, A. Patel and R. Nagpal. DESYNC: self-organizing desynchronization and TDMA on wireless sensor networks. \emph{IPSN}, 2007. \doi{10.1145/1236360.1236363}
 \bibitem{shape} Morph Lab. Over, around and through: which shape should a robot swarm have? Companion paper, 2026. \cmd{output/pdf/crossing.pdf}
 \bibitem{mblocks} J. W. Romanishin, K. Gilpin, S. Claici and D. Rus. 3D M-Blocks: self-reconfiguring robots capable of locomotion via pivoting in three dimensions. \emph{IEEE ICRA}, 2015. \doi{10.1109/ICRA.2015.7139450}
