@@ -1,12 +1,13 @@
 """Report local offline timings without asserting machine-dependent thresholds."""
 from pathlib import Path
 from playwright.sync_api import sync_playwright
+from reach import Reach
 
 root = Path(__file__).resolve().parents[1]
 with sync_playwright() as pw:
     browser = pw.chromium.launch(channel='chrome', headless=True)
-    page = browser.new_page(viewport={'width': 1440, 'height': 920}, offline=True,
-                            reduced_motion='reduce')
+    page = Reach(browser.new_page(viewport={'width': 1440, 'height': 920}, offline=True,
+                                  reduced_motion='reduce'))
     for name in ['Morph Lab', 'Robot Atlas']:
         path = root / (name+'.html')
         page.goto(path.as_uri())

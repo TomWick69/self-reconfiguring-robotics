@@ -12,10 +12,11 @@
     "models": "python research/spine-plates.py --models-only",
     "experiments": "node research/concurrency.js && node research/exploration.js && node research/incremental.js && node research/scaling.js",
     "factorial": "node research/factorial.js",
+    "crossings": "node research/crossing-study.js && node research/siphon-study.js",
     "replicate": "python research/reproduce.py",
     "verify-hashes": "node tests/hashes.js",
     "typecheck": "tsc --noEmit --checkJs",
-    "lint": "eslint src tests build.js run.js",
+    "lint": "eslint src tests research build.js run.js",
     "build:renderer": "esbuild src/vendor/entry.mjs --bundle --minify --global-name=Kit --outfile=src/vendor/three.js"
   },
   "devDependencies": {

@@ -1,6 +1,51 @@
 # Follow-up experiments
 
+## Papers and guides
+
+`python research/build_docs.py` sets all papers and study guides with pdfLaTeX. Add names such as `paper guide-2-motion` to set only those. Their pictures come from these scripts, which read the tables in [results](../results/) or take pictures of the built pages with Playwright.
+
+| Document | Scripts |
+| --- | --- |
+| [paper](../output/pdf/paper.pdf) | `analyze.py` with `looks.js`, `paper-renders.py` |
+| [robot-families](../output/pdf/robot-families.pdf) | `family-renders.py`, then `family-figures.py` |
+| [spines](../output/pdf/spines.pdf) | `spine-analysis.py`, `spine-plates.py` |
+| [crossing](../output/pdf/crossing.pdf) | `crossing-figures.py`, `crossing-renders.py` |
+| [siphon](../output/pdf/siphon.pdf) | `siphon-figures.py`, `siphon-renders.py` |
+| [guide](../output/pdf/guide.pdf) | `guide-figures.py` |
+| [guide-1-modules](../output/pdf/guide-1-modules.pdf) to [guide-5-evidence](../output/pdf/guide-5-evidence.pdf) | `guide-1-figures.py` to `guide-5-figures.py`, the third with `guide-3-looks.js` |
+
+`figstyle.py` holds the common look of the charts and `plates.py` takes the 3D pictures.
+
+## Follow-up scripts
+
 Run commands from the project root. The browser pages expose event clocks, alternative perimeter routes, anchor shifting, larger libraries, spine yaw and the skid screen. The scripts below are separate numerical experiments. They produce no hardware commands.
+
+## Swarms that cross obstacles
+
+Two studies use the simulator of the [Crossing page](../Crossing.html). Both plan every run from scratch and replay it with [a separate program](../tests/crossing-audit.js) that measures the distance between all solids, checks that every hinge has a carrier and confirms that the resting modules hang together. The papers are [Over, around and through](../output/pdf/crossing.pdf) and [The siphon gait](../output/pdf/siphon.pdf). Both studies use all processor cores. Add the names of parts to repeat only those, such as `node research/crossing-study.js walls gaps`. The other rows of the table stay as they are.
+
+`node research/crossing-study.js` asks how the shape and the stance of a module decide what a swarm can cross. It writes [crossings.csv](../results/crossings.csv).
+
+| Part | What it varies |
+| --- | --- |
+| `stances` | All 23 stances on eight courses, each with three positions of the obstacle against the lattice |
+| `walls`, `gaps`, `around` | Height of the wall, width of the gap and width of the wall to go around |
+| `clearance` | The lowest bar and the smallest window that a stance still passes |
+| `lanes`, `length` | Number of lanes and modules, which gives the time between two modules |
+| `balance` | Swarms of 12 to 48 modules, for the smallest one that never tips |
+
+`node research/siphon-study.js` asks how much of the climbing work sinking modules can pay for. It writes [siphon.csv](../results/siphon.csv), [power over a few beats](../results/siphon-traces.csv) and [the flow of power along the swarm](../results/siphon-links.csv).
+
+| Part | What it varies |
+| --- | --- |
+| `delay`, `crowd` | Delay between two or three lanes, and up to 64 lanes that start at random or evenly spaced |
+| `self` | Lanes that find their own time, with slow clocks, hold-ups and other loads on the line |
+| `size`, `courses` | Length of the swarm and number of lanes, and single files on six courses |
+| `share`, `loss`, `timing` | Quality of the line, heat in the motors and joints that start late |
+| `buffer` | A store on the line or in every module |
+| `landing` | Depth of the far floor |
+
+Work is in units that lift one module by one cube edge, time is in quarter turns, and all values are per module. `bound` is the least battery work that any timing of the same plan can reach. The self-timed runs use repeatable random numbers.
 
 ## Paired comparisons
 

@@ -1,0 +1,190 @@
+\documentclass[11pt]{article}
+\newcommand{\doctype}{STUDY GUIDE 2}
+\newcommand{\running}{How modules move}
+\input{layout}
+\input{study}
+\hypersetup{pdftitle={Study guide 2: How modules move},pdfsubject={Driving, rebuilding, rolling and crossing obstacles in easy language}}
+\begin{document}
+\eyebrow{STUDY GUIDE 2 OF 5 \quad / \quad MOTION}
+\bigtitle{How modules move}
+\deck{Driving, rebuilding, rolling, and getting over, around and through things}
+\vspace{2pt}
+\includegraphics[width=\linewidth]{figures/guide-2/wall.jpg}
+\captext{Sixty-four hexagonal prisms cross a wall. Orange modules are on their way up, blue ones on their way down. The gray ones rest and carry the others. No module is special, and every one of them takes its turn.}
+
+A robot made of modules can move in two very different ways. It can stay as it is and drive. Or it can take a piece of itself from one place and put it somewhere else. Do the second thing often enough and the whole robot has moved, although no wheel has turned. This guide shows both ways, from a single step to a swarm that climbs a staircase.
+
+\begin{tab}{The kinds of motion in this guide and the page of the simulator that shows them.}
+\begin{tabularx}{\linewidth}{@{}>{\hsize=.8\hsize}Y>{\hsize=1.4\hsize}Y>{\hsize=.8\hsize}Y@{}}\toprule
+Motion & What happens & Where to see it\\\midrule
+Driving & All modules move together, the shape stays & \cmd{Morph Lab.html}\\
+Rebuilding & One module travels around the others & \cmd{Morph Lab.html}\\
+Folding, swinging, lifting & A part of the robot turns or slides & \cmd{Robot Atlas.html}\\
+Rolling & Many modules turn over their neighbors at once & \cmd{Crossing.html}\\\bottomrule
+\end{tabularx}
+\end{tab}
+
+\topic{Driving together}
+The floor of the simulator is a grid of square cells, and every module fills one cell. In a drive all modules move by the same amount in the same direction: right, left, up or down. The robot does not turn, so its outline stays the same.
+
+For twelve cars of the type \emph{Omni rover}, a step of one cell costs 0.84 units of energy and takes one second. A step is allowed if all cells that the robot will cover are free. That is the whole rule.
+
+\figc{guide-2/drive.jpg}{Twelve cars drive as one block. The black line shows the way of the upper left car. Every dot on it is a cell.}
+
+\sub{Stop at every cell, or keep rolling?}
+A real robot does not like to stop. It has to speed up and brake again each time, and that costs time and energy. The simulator can count both ways. On the map with the three gaps, the robot drives 59 cells through the wide gap. If it stops at every cell, this takes 28.3 seconds and 54.9 joules. If it only stops where it has to turn, it needs three long runs, 15.4 seconds and 23.1 joules. Why this is so, and where the numbers come from, is the subject of \guide{4}.
+
+\tryit{Open \cmd{Morph Lab.html} and the panel \textbf{Setup and details} (the button with the two sliders). Under \textbf{Planner} set \textbf{Motion costs} to \textbf{Floor dynamics \textperiodcentered{} cell stops}, then to \textbf{Floor dynamics \textperiodcentered{} continuous}. Compare the time and the energy next to the timeline.}
+
+\topic{One module on the move}
+To change its shape, the robot sends one module after another around its own body. The others stand still and hold on to each other. The traveling module always keeps in touch with them. It knows two moves.
+
+\figc{guide-2/steps.pdf}{The two moves, seen from above. The amber module travels, the orange ones stand still. It needs all the light cells for itself.}
+
+\textbf{Slide.} The module glides along two neighbors that stand side by side. That is one cell step.
+
+\textbf{Turn a corner.} At the end of the row there is no second neighbor to glide along. The module goes past the corner and then down on the other side. That makes two cell steps, and halfway through it touches the body only at the corner point. The planner counts such a turn as a risk.
+
+\sub{Why a module needs room}
+A module on its way uses more cells than the one it leaves and the one it reaches. It also passes through every cell between them. The simulator calls this \emph{reserved space}. If a wall stands in just one of these cells, the move is off, even when the start and the end are free.
+
+This is why a robot cannot rebuild itself inside a tight gap. There is no free cell next to it. It has to stop in front of the gap, rebuild there and only then drive in.
+
+\begin{plate}
+\shot{.49}{guide-2/rebuild-1.jpg}{Move 1: from rows of 4, 4, 4 to 5, 4, 3}\hfill\shot{.49}{guide-2/rebuild-2.jpg}{Move 2: to 6, 4, 2}\par\vspace{7pt}
+\shot{.49}{guide-2/rebuild-3.jpg}{Move 3: to 6, 5, 1}\hfill\shot{.49}{guide-2/rebuild-4.jpg}{Move 4: to two rows of 6}\par\vspace{4pt}
+\captext{Four moves turn the block into two rows. Light boxes show the reserved space of each move. When the last car has arrived, the front of the robot stands right at the wall.}
+\end{plate}
+
+\begin{tab}{The four moves in numbers. New and old contacts are the sides that the module presses on and lets go of on its way. Each of them takes 0.15 seconds, and each cell step takes 0.35 seconds.}
+\begin{tabular*}{.94\linewidth}{@{\extracolsep{\fill}}lrrrrr@{}}\toprule
+Move & Cell steps & Corners & Contacts made and undone & Time & Energy\\\midrule
+1 & 3 & 1 & 3 & 1.50 s & 0.56 EU\\
+2 & 5 & 2 & 5 & 2.50 s & 0.94 EU\\
+3 & 4 & 1 & 6 & 2.30 s & 0.90 EU\\
+4 & 6 & 1 & 9 & 3.45 s & 1.36 EU\\\midrule
+Together & 18 & 5 & 23 & 9.75 s & 3.76 EU\\\bottomrule
+\end{tabular*}
+\end{tab}
+
+Check the first line by hand: $3\cdot0.35+3\cdot0.15=1.05+0.45=1.5$ seconds. All four moves together cost as much energy as driving four and a half cells. Behind the wall the robot does the same again in reverse. So in energy the rebuilding pays off if it saves a detour of more than nine cells. Here it saves ten.
+
+\tryit{Click \textbf{Next shape change} in the playback bar of \cmd{Morph Lab.html} to jump from move to move. Switch on \textbf{Reserved space} in the \textbf{View} menu (the eye). Then pull the slider under \textbf{Inspect} slowly to walk a single module around the corner.}
+
+\begin{questions}
+\item A module slides two cells along the side of the robot and then turns a corner. How many cell steps is that?
+\item The start and the end cell of a move are free. Why can the move still be impossible?
+\end{questions}
+\answers{(1) Each slide is one step and the corner is two, so $2+2=4$. (2) A cell on the way may be blocked. Most often it is the empty one outside a corner.}
+
+\topic{Robots that fold, swing and climb}
+The robots of \cmd{Robot Atlas.html} have fewer modules and a mechanism of their own. Each has just a few shapes, and for each change of shape the planner knows exactly which cells have to be free.
+
+\begin{plate}
+\shot{.49}{guide-2/change-hinge.jpg}{\textbf{Four hinged squares.} A wing swings half a turn around its corner, like a door. The simulator keeps seven cells free for it.}\hfill\shot{.49}{guide-2/change-track.jpg}{\textbf{Folding tracked chassis.} One side pod drives forward and the other one back, until all three stand in one line.}\par\vspace{7pt}
+\shot{.49}{guide-2/change-hex.jpg}{\textbf{Three hexagonal pods.} One pod swings around its neighbor on a round guide. Two swings make a triangle into a straight row.}\hfill\shot{.49}{guide-2/change-dock.jpg}{\textbf{Mobile docking pod.} One car lets go of the bar, drives around it by itself and docks again somewhere else.}
+\end{plate}
+\begin{plate}
+\shot{.49}{guide-2/change-cube.jpg}{\textbf{Sliding cubes in 3D.} A cube glides along the faces of the other two. It can move sideways and also up and down.}\hfill\shot{.49}{guide-2/change-cube-step.jpg}{The same robot on a raised ledge. Amber skids reach down to the floor and hold it while it crosses.}\par\vspace{4pt}
+\captext{Five ways to change shape, each caught halfway. Amber parts move, and light amber cells are reserved for them.}
+\end{plate}
+
+Compare the amber areas. The cube needs one extra cell, the hinge seven, the tracked robot fourteen and the hexagons nineteen. A robot that swings wide needs a wide place to do it. On a crowded floor that can matter more than how small the robot gets in the end.
+
+\sub{Lifting a foot}
+Two of the robots with five modules can raise their outer pods onto the bar and take them off the floor.
+
+\begin{plate}
+\shot{.49}{guide-2/change-saddle.jpg}{\textbf{Saddle.} The amber pod leaves its seat on top of the bar. It moves outward and then down, so that the robot fits under the blue roof.}\hfill\shot{.49}{guide-2/change-switchback.jpg}{\textbf{Switchback.} The amber pod rises next to the bar. Lifted, it passes over blocks on the floor.}
+\end{plate}
+
+Height is a trade. A robot with raised pods passes over low blocks but not under a low roof. With its pods down it is the other way around. The blue panels in the pictures are roofs. Lifting a pod is also dearer: for the Saddle it costs three units of energy, and letting it down costs two.
+
+\tryit{Open \cmd{Robot Atlas.html} and pick a robot at the top left. Press \textbf{Next shape change}, open \textbf{Setup and details} and click \textbf{Halfway} under \textbf{Inspect}. For the lifted pods, click \textbf{Four new designs} and choose \textbf{Switchback}.}
+
+\topic{A swarm that flows}
+Now to something else. Take away the wheels. Each module can only do one thing: turn about an edge that it shares with a neighbor until it lies on the next one. How can such a swarm travel?
+
+The last module lets go, rolls over all the others and locks on in front. Then the next one does the same. The row grows at the front and shrinks at the back, so it creeps ahead like the track of a tank.
+
+\figc{guide-2/flow.jpg}{Hexagonal prisms travel to the right. The gray ones form the road. The orange ones roll over it, one behind the other, and will be part of the road when they reach the front.}
+
+\sub{One hop}
+\figc{guide-2/hop.pdf}{Left: one hop from the pale orange place over the shared edge to the pale blue one. Right: the center goes up in the first half (orange) and down in the second (blue).}
+
+A hexagonal prism turns by 120 degrees in one hop. It gets 1.26 cube edges ahead, and halfway through its center is 0.36 cube edges higher. A \emph{cube edge} is the side of a cube with the same volume as the module. That makes shapes of different kinds easy to compare.
+
+\sub{One beat for all}
+If only one module moved at a time, the crossing would take forever. So many of them move at once, all to the same \emph{beat}. A beat is the time for one hop. Everybody starts and lands together. In between, each mover owns the space that it sweeps, and nobody else may enter it.
+
+The way of the swarm is planned first. It is a chain of places called a \emph{strand}.
+
+\figc{crossing/strand.pdf}{A strand with 19 places. At the start the swarm fills places 1 to 14. The module in place 1 rolls to place 15, the one in place 2 to place 16, and so on. In the end the swarm stands in places 6 to 19.}
+
+\sub{How long does it take?}
+Every module adds the same time, because it can start only when the one before it has made room. For hexagonal prisms on open floor that is 6.67 quarter turns per module. A quarter turn is the time in which a joint turns by 90 degrees. At a wall it is 8. So 48 more modules make the crossing $48\cdot8=384$ quarter turns longer.
+
+The cure is to walk side by side. The rows are called \emph{lanes}. Ninety-six prisms need 811 quarter turns to cross the wall in one lane, 427 in two and 235 in four.
+
+\tryit{Open \cmd{Crossing.html}. It starts with hexagonal prisms at a wall. Click on a module to see the way it takes. Then open \textbf{Setup and details} and move \textbf{Lanes} from 4 to 2 and then to 1.}
+
+\begin{questions}
+\item Forty-eight hexagonal prisms in one lane take 433 quarter turns over a wall. About how long do 60 take?
+\item Why can the first module not roll while it still carries another one?
+\end{questions}
+\answers{(1) Twelve more modules add $12\cdot8=96$ quarter turns, so about 529. (2) The other one turns about an edge of it. If that edge moved, the turn would go astray.}
+
+\topic{Over, around and through}
+A swarm can flow along the floor, up a wall, through a hole and across a gap. The road that it builds bends with the ground.
+
+\begin{plate}
+\shot{.49}{guide-2/around.jpg}{\textbf{Around a wall.} Cubes on a face. Orange ones roll over the top, gray ones along the side.}\hfill\shot{.49}{guide-2/window.jpg}{\textbf{Through a window.} Cubes on an edge climb to the opening and let themselves down behind it.}\par\vspace{7pt}
+\shot{.49}{guide-2/gap.jpg}{\textbf{Across a gap.} The row grows into the open until it reaches the other side. The modules behind it are the counterweight.}\hfill\shot{.49}{guide-2/stairs.jpg}{\textbf{Up a staircase.} The road bends from step to step.}\par\vspace{7pt}
+\shot{.49}{guide-2/under.jpg}{\textbf{Under a bar.} Only the sides of the row are used, so no headroom is needed.}\hfill\begin{minipage}[t]{.49\linewidth}\vspace*{-.48\linewidth}\small\raggedright The road over a wall does not stay there. First it is a row, then a ladder, then a bridge. When the last modules have crossed, they take the bridge along with them.\par\vspace{5pt}On the far side the swarm looks as it did before, and the wall is free again.\end{minipage}
+\end{plate}
+
+\sub{The dip: why some cubes cannot climb}
+You would think that a cube lying flat on the floor is the best climber. It is not, and the reason is a single length.
+
+Think of the first module that comes down behind a wall. Nobody stands there yet. The one that holds it hangs above the floor, so the newcomer swings in from above. While a flat cube turns, its corner reaches lower than its face. It would have to cut into the floor. How deep it would go is called the \emph{dip}.
+
+\figc{crossing/dip.pdf}{The last swing onto an empty floor. Pale: before. Orange: after. Gray: the module that holds it. The dot is the hinge. Flat shapes push a corner into the floor. Shapes on an edge come in from the side and just touch down.}
+
+For a cube the dip is easy to work out. The diagonal of a square with side 1 is $\sqrt2=1.414$ long. The face is only 1 away. So the corner reaches 0.414 too deep. An upright triangular prism dips by 0.427 and an upright hexagonal prism by 0.727.
+
+A swarm with a dip can never get off a level floor or onto one. That is proven, and no cleverer plan will help. The cure is simple: put the whole swarm on its edges. A cube on an edge has no dip, and it is one of the fastest climbers there are. How a shape rests on the floor is called its \emph{stance}. It matters more than the shape.
+
+\sub{Who can cross what}
+We let the planner try 1,266 crossings with five shapes in 23 stances. It found a way in 1,026 of them.
+
+\figc{guide-2/courses.pdf}{Which swarm manages which course, for the nine best-known stances with 48 modules. Filled: a plan for all three tested positions of the obstacle. Ring: for one of them. Dash: no plan. In the shaded courses the swarm has to change level, and there every stance with a dip fails.}
+
+Read the picture by rows. The first three stances have a dip. They manage everything on the level, and a gap as well, because at its rim a module can hang beside the floor and hold the newcomer from the side. The five below them climb. The truncated octahedron has the most neighbors of all, but no turn brings it back into place. It cannot roll at all.
+
+Six of the 23 stances cross all eight courses in every tested position. Only three of these six also stay balanced everywhere, and the hexagonal prism on an edge is the surest of them. It is not the fastest, though. Over the wall 48 of them take 433 quarter turns, and cubes on an edge take 296.
+
+\tryit{In \cmd{Crossing.html} choose \textbf{Cube} and \textbf{On a face} at the top left. The page tells you why there is no plan. Then choose \textbf{On an edge} and press play. Under \textbf{More} you find \textbf{Compare shapes}, which runs all shapes on the same obstacle.}
+
+\topic{The rules of a safe move}
+All robots in this project follow the same few rules. The planner obeys them while it searches. Afterwards a second program, written separately, plays every crossing again and checks them once more.
+
+\begin{enumerate}
+\item \textbf{No collision.} A moving module owns all the space that it sweeps, from the start of the move to its end. No wall and no other mover may be in it.
+\item \textbf{Always held.} A module that moves keeps in touch with one that stands still. The one that carries it must not move, and neither may the one that it lands on.
+\item \textbf{Everybody connected.} The resting modules always form one piece. Nobody may leave if the rest would fall apart.
+\item \textbf{A clean landing.} The move ends exactly in a place of the grid, face to face with a neighbor.
+\end{enumerate}
+
+The second program does not trust the planner. It only takes the start, the hinges and the times and measures the distances between all solids by itself. It once found a mistake: a cube cut into the top of a wall. The planner was corrected and all tests were run again.
+
+What the rules leave out is just as important. The modules here are perfectly stiff, exact and strong enough. There are no worn latches, no loose joints and no slippery floors. A real swarm would need some room to spare on every one of these points.
+
+\begin{questions}
+\item A row of five cars stands in a line. Which of them may leave the row to travel, and why not the others?
+\item Upright hexagonal prisms have the largest dip. Name an obstacle they are good at.
+\end{questions}
+\answers{(1) Only the two at the ends. If one from the middle left, the row would fall into two pieces. (2) A low bar. They slip through a slit of 0.75, hardly higher than they are themselves.}
+
+\sub{Read on}
+\guide{3} explains how the planner picks the best of all possible moves. \guide{4} explains what they cost. The research behind this guide is in \file{crossing} (swarms and obstacles), \file{paper} (driving and rebuilding on the grid), \file{robot-families} (the five mechanisms) and \file{spines} (Saddle, Switchback and their relatives).
+\end{document}

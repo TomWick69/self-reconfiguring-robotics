@@ -1,56 +1,65 @@
-<select id="model" class="robotChoice" aria-label="Mechanism"></select>
-<div class="studyLinks"><button class="link" id="gallery"><span data-icon="stack"></span> Explore four new designs</button>
-<button class="link" id="bench"><span data-icon="chart"></span> Benchmark results</button></div>
-<div id="designTools" hidden>
-  <div class="tools"><button id="race">Compare designs</button><button id="curve">Battery curve</button></div>
-  <label class="switch"><input type="checkbox" id="yaw">Forward and reverse with 90° yaw</label>
-  <label class="switch"><input type="checkbox" id="jam">Jam left pod at home</label>
-  <label class="switch"><input type="checkbox" id="stable">Require positive support margin</label>
-  <details id="loads"><summary>Support and transfer costs</summary>
-    <div class="pair"><label>Pad half-width<select id="pad"><option value="0.35">0.35 pitch</option><option value="0.45">0.45 pitch</option></select></label>
-    <label>Pod mass<select id="massRatio"><option value="1">1 × core</option><option value="2">2 × core</option></select></label></div>
-    <p class="small">Inspect shows the margin with these settings. Enable the support check for poses, drives and transfers.</p>
-    <label class="switch"><input type="checkbox" id="dynamic">Check acceleration and rail loads</label>
-    <div id="loadOptions" hidden>
-      <div class="pair"><label>Acceleration<select id="acceleration"><option value="0.1">0.10 g</option><option value="0.3">0.30 g</option></select></label>
-      <label>Floor grip μ<select id="friction"><option value="0.5">0.50</option><option value="0.2">0.20</option></select></label></div>
-      <label>Load limits per arm<select id="rating"><option value="light">Light · 1.4 W and 1.8 W·p</option><option value="heavy">Heavy · 3 W and 5 W·p</option></select></label>
-      <p class="small">W is one core module’s weight and p is the pitch. Check positive pressure margin, grip and hub loads on each leg. Sprint uses twice the selected acceleration. The hub uses the same moment rating as an arm. Limits are illustrative.</p>
-    </div>
-    <label class="switch"><input type="checkbox" id="pricey">Double transfer energy</label>
-  </details>
+<!--SLOT CHOICE-->
+<select id="model" class="fit" aria-label="Robot"></select><select id="seed" class="fit" aria-label="Seed"></select>
+<!--SLOT SCENARIOS-->
+<option value="slot">Narrow slot</option><option value="fork">Bypass</option><option value="clutter">Clutter</option><option value="open">Open floor</option><option value="sealed">Sealed</option>
+<!--SLOT PANEL-->
+<div class="pane" id="config" role="tabpanel">
+  <section class="preview"><canvas id="modelView" aria-label="3D robot preview. Drag to rotate."></canvas><span id="size"></span></section>
+  <p id="tryIt" class="note"></p>
+  <div class="tools"><button id="gallery">Four new designs</button><button id="bench">Benchmark</button></div>
+  <section><h2>Smart obstacles</h2>
+    <div class="segments" id="courseMenu"><button data-course="tide">Bridges</button><button data-course="relay">Locks</button><button data-course="freight">Belts</button></div>
+  </section>
+  <section><div class="head"><h2>Energy allowance</h2><output id="cap">40</output></div>
+    <input id="budget" type="range" min="0" max="40" value="40" aria-label="Energy allowance">
+    <label class="switch">Lock internal shape<input type="checkbox" id="locked"></label>
+    <label class="switch" id="skidLabel" hidden>Check skid stability<input type="checkbox" id="skidLoads"></label>
+  </section>
+  <section id="designTools" hidden><h2>Design</h2>
+    <label class="switch">Drive forward and turn 90°<input type="checkbox" id="yaw"></label>
+    <label class="switch">Jam the left pod<input type="checkbox" id="jam"></label>
+    <label class="switch">Require positive support<input type="checkbox" id="stable"></label>
+    <details id="loads"><summary>Support and transfer costs</summary>
+      <div class="pair"><label>Pad half-width<select id="pad"><option value="0.35">0.35 pitch</option><option value="0.45">0.45 pitch</option></select></label>
+      <label>Pod mass<select id="massRatio"><option value="1">1 × core</option><option value="2">2 × core</option></select></label></div>
+      <p class="small">Inspect shows the margin with these settings. Turn on the support check for poses, drives and transfers.</p>
+      <label class="switch">Check acceleration and rail loads<input type="checkbox" id="dynamic"></label>
+      <div id="loadOptions" hidden>
+        <div class="pair"><label>Acceleration<select id="acceleration"><option value="0.1">0.10 g</option><option value="0.3">0.30 g</option></select></label>
+        <label>Floor grip μ<select id="friction"><option value="0.5">0.50</option><option value="0.2">0.20</option></select></label></div>
+        <label>Load limits per arm<select id="rating"><option value="light">Light · 1.4 W and 1.8 W·p</option><option value="heavy">Heavy · 3 W and 5 W·p</option></select></label>
+        <p class="small">W is one core module’s weight and p is the pitch. Checks positive pressure margin, grip and hub loads on each leg. Sprint uses twice the selected acceleration. The hub uses the same moment rating as an arm. Limits are illustrative.</p>
+      </div>
+      <label class="switch">Double transfer energy<input type="checkbox" id="pricey"></label>
+    </details>
+    <div class="tools"><button id="race">Compare designs</button><button id="curve">Battery curve</button></div>
+  </section>
+  <button class="primary" id="retry" hidden>Try again</button>
 </div>
-<label class="switch" id="skidLabel" hidden><input type="checkbox" id="skidLoads">Check skid stability · 0.1 g cruise, 0.2 g sprint</label>
-<div class="sectionhead"><h2>Energy allowance</h2><output id="cap">40</output></div>
-<input id="budget" type="range" min="0" max="40" value="40" aria-label="Energy allowance">
-<label class="switch"><input type="checkbox" id="locked">Lock internal shape</label>
-<p class="small" id="tryIt"></p>
-<hr><div class="sectionhead"><h2>Current pose</h2><span id="plane"></span></div>
-<div class="pose"><svg id="shape" role="img" aria-label="Current form"></svg><span id="form"></span><svg id="section" role="img" aria-label="Robot cross-section"></svg></div>
-<div id="state"></div><p id="why"></p>
-<div id="invoice"></div>
-<p id="info"></p>
-<!--INSPECT-->
-<div class="panel">
-<div class="sectionhead"><h2 id="strokeName">Stroke</h2><output id="strokePercent"></output></div>
-<input type="range" min="0" max="100" value="0" id="stroke" aria-label="Inspect progress within this action">
-<div class="tools"><button id="midpoint">Halfway</button><button id="advanceStroke">Finish action</button></div>
-<p id="strokeHelp"></p>
-<div id="crossSection">
-  <div class="sectionhead"><h2>Body projection</h2><span>Front and side</span></div>
-  <svg id="bodyProjection" viewBox="0 0 12 3.4" aria-label="Front and side views of the current body" role="img"></svg>
+<div class="pane" id="inspect" role="tabpanel" hidden>
+  <p id="state"></p><p id="why" class="small"></p>
+  <div id="invoice"></div>
+  <section><div class="head"><h2 id="strokeName">Stroke</h2><output id="strokePercent"></output></div>
+    <input type="range" min="0" max="100" value="0" id="stroke" aria-label="Inspect progress within this action">
+    <div class="tools"><button id="midpoint">Halfway</button><button id="advanceStroke">Finish action</button></div>
+    <p id="strokeHelp" class="small"></p>
+  </section>
+  <section><div class="head"><h2>Pose</h2><span id="plane"></span></div>
+    <svg id="shape" role="img" aria-label="Current form"></svg><p id="form" class="small"></p><svg id="section" role="img" aria-label="Robot cross-section"></svg>
+  </section>
+  <section id="crossSection"><div class="head"><h2>Front and side</h2></div>
+    <svg id="bodyProjection" viewBox="0 0 12 3.4" aria-label="Front and side views of the current body" role="img"></svg>
+  </section>
+  <section id="supportBox" hidden><div class="head"><h2>Floor support</h2><output id="margin"></output></div>
+    <svg id="supportPlot" role="img" aria-label="Top view of the support polygon and center of mass" viewBox="-2.7 -1.65 5.4 3.3"></svg>
+    <p id="padSummary" class="small"></p><p id="loadSummary" class="small" hidden></p>
+    <p class="small">The dot marks projected mass. The shaded polygon spans stationary floor pads. During a transfer the moving pods carry no load through the floor.</p>
+  </section>
+  <section><h2 id="title"></h2><p id="rule" class="small"></p>
+    <p class="small">Amber tiles mark the next reserved area or docking path. The preview interpolates motion between checked poses. The section follows the nearest x column of the anchor and shows only modules crossing that plane. Blue blocks are overhead panels on two-layer maps.</p>
+    <p id="cost" class="small">Score = energy + 2 × time. Both quantities use illustrative units.</p>
+  </section>
 </div>
+<div class="pane" id="journal" role="tabpanel" hidden>
+  <p id="summary"></p><p id="info" class="small"></p><div id="events"></div>
 </div>
-<div class="panel">
-<div id="supportBox" hidden>
-  <div class="sectionhead"><h2>Floor support</h2><output id="margin"></output></div>
-  <svg id="supportPlot" role="img" aria-label="Top view of the support polygon and center of mass" viewBox="-2.7 -1.65 5.4 3.3"></svg>
-  <p id="padSummary"></p><p id="loadSummary" hidden></p>
-  <p>The dot marks projected mass. The shaded polygon spans stationary floor pads. During a transfer the moving pods carry no load through the floor.</p>
-</div>
-<h2 id="title"></h2><p id="rule"></p>
-<p>Gold tiles mark the next reserved area or docking path. The preview interpolates motion between checked poses. The section follows the nearest x column of the anchor and shows only modules crossing that plane. Blue tiles indicate overhead panels on two-layer maps.</p>
-<p id="cost">Score = energy + 2 × time. Both quantities use illustrative units.</p>
-</div>
-<!--FOOT-->
-<div class="foot"><button id="retry" hidden>Retry</button><button class="primary" id="change"><span data-icon="next"></span>Next shape change</button></div>

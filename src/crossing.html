@@ -1,0 +1,56 @@
+<!--SLOT CHOICE-->
+<select id="solid" class="fit" aria-label="Module shape"></select><select id="stance" class="fit" aria-label="Stance"></select>
+<!--SLOT DETAIL-->
+<div id="trouble" hidden><p id="reason"></p><button id="remedy" class="link"></button></div>
+<!--SLOT KEYS-->
+<div id="heightKeys"><span><i class="climb"></i>Climbing</span><span><i class="fall"></i>Coming down</span></div><span id="levelKey" hidden><i class="level"></i>Turning level</span>
+<!--SLOT TABS-->
+<button role="tab" data-scroll="config" aria-selected="true">Setup</button><button role="tab" data-scroll="energy" aria-selected="false">Energy</button>
+<!--SLOT TOGGLES-->
+<label class="switch">Color by motion<input type="checkbox" id="tinted" checked></label>
+<label class="switch">See through walls<input type="checkbox" id="xray"></label>
+<label class="switch">Path of the swarm<input type="checkbox" id="route"></label>
+<!--SLOT ACTIONS-->
+<button id="compare" data-act><i data-icon="chart"></i>Compare shapes</button>
+<hr>
+<!--SLOT PANEL-->
+<div class="pane" id="config" role="tabpanel">
+  <section><h2>Module</h2>
+    <div id="solids"></div>
+    <p id="about" class="small"></p>
+  </section>
+  <section><h2>Swarm</h2>
+    <label class="slide">Modules<output id="countValue"></output><input type="range" id="count" min="24" max="192" step="12"></label>
+    <label class="slide">Lanes<output id="lanesValue"></output><input type="range" id="lanes" min="1" max="4"></label>
+  </section>
+  <section id="obstacle"><h2>Obstacle</h2><div id="sizes"></div>
+    <p class="small">Lengths are in edges of a cube with the same volume as one module. Heights snap to whole layers of the swarm.</p>
+  </section>
+</div>
+<div class="pane" id="energy" role="tabpanel" hidden>
+  <section>
+    <label class="switch strong">Siphon gait<input type="checkbox" id="siphon" checked></label>
+    <p id="siphonHelp" class="small"></p>
+    <div id="delayBox">
+      <div class="segments" id="timing"><button data-timing="set">Set delay</button><button data-timing="self">Self-timed</button></div>
+      <label class="slide">Delay between lanes<output id="delayValue"></output><svg id="delayCurve" viewBox="0 0 280 44" preserveAspectRatio="none" aria-hidden="true"><path/><line y1="0" y2="44"/></svg><input type="range" id="delay" min="0" max="48"></label>
+      <button id="tune" class="link">Use the best delay</button>
+    </div>
+  </section>
+  <section><h2>Battery work per module</h2>
+    <div id="bars"></div>
+    <p class="small">One unit lifts a module by one cube edge.</p>
+  </section>
+  <section><div class="head"><h2>Power</h2><span id="moment"></span></div>
+    <svg id="power" viewBox="0 0 280 118" role="img" aria-label="Lifting power, returned power and battery power around the current moment">
+      <line class="rule" x1="0" x2="280" y1="8" y2="8"/><line class="rule" x1="0" x2="280" y1="58" y2="58"/><line class="axis" x1="0" x2="280" y1="108" y2="108"/>
+      <path class="battery"/><path class="fall"/><path class="climb"/><line class="now" y1="4" y2="108"/>
+      <text x="0" y="20" id="scaleTop"></text><text x="0" y="70" id="scaleHalf"></text>
+    </svg>
+    <div class="readout"><span><i class="climb"></i>Climbing<b id="climbNow"></b></span><span><i class="fall"></i>Returned<b id="fallNow"></b></span><span><i class="battery"></i>Battery<b id="batteryNow"></b></span></div>
+  </section>
+  <section>
+    <label class="slide">Sharing efficiency<output id="shareValue"></output><input type="range" id="share" min="0" max="100" step="5" value="80"></label>
+    <p class="small">The part of the falling work that arrives at a climbing motor in the same instant. Nothing is stored.</p>
+  </section>
+</div>

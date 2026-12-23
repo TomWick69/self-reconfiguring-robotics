@@ -1,6 +1,7 @@
 """Check the offline study UI and both shared 3D views."""
 from pathlib import Path
 from playwright.sync_api import sync_playwright
+from reach import Reach
 import csv,json,struct
 root=Path(__file__).resolve().parents[1]
 from tempfile import TemporaryDirectory
@@ -10,7 +11,7 @@ with (root/'results/spine-study.csv').open() as f:
     scores={(r['key'],r['kind'],int(r['seed'])):int(r['J'] or 0) for r in csv.DictReader(f) if r['budget']=='40'}
 with sync_playwright() as pw:
     browser=pw.chromium.launch(channel='chrome',headless=True)
-    p=browser.new_page(reduced_motion='reduce',viewport={'width':1440,'height':900})
+    p=Reach(browser.new_page(reduced_motion='reduce',viewport={'width':1440,'height':900}))
     p.set_default_timeout(12000)
     def planned():
         p.wait_for_function("typeof planner !== 'undefined' && !planner.busy && (document.body.classList.contains('atlas') ? !!r : !!run)")
