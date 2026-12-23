@@ -472,8 +472,14 @@ export function createView(edit, stop) {
       trace(trail, frame.route.map(cell), width, () => stroke(accent, { dash: 0.62 }), 0.12, true);
       trace(trail, past, width * 0.7, () => stroke(tones.ink), 0.125);
       const seen = new Set(),
-        dots = past
-          .slice(1)
+        path = past.filter((v, i) => !i || v.distanceToSquared(past[i - 1]) > 1e-9),
+        way = (from, to) => to.clone().sub(from).normalize(),
+        // The line is rounded where it turns. A dot would sit beside it there.
+        dots = path
+          .filter(
+            (v, i) =>
+              i && (i === path.length - 1 || way(path[i - 1], v).dot(way(v, path[i + 1])) > 0.9999),
+          )
           .filter((v) => level === null || v.y === level)
           .filter((v) => !seen.has(v.toArray().join()) && seen.add(v.toArray().join()))
           .map((v) =>

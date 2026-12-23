@@ -123,7 +123,6 @@ const common = {
   LICENSE:
     '<!--\n' + read('vendor/three-LICENSE.txt') + '\n' + read('vendor/inter-LICENSE.txt') + '\n-->',
 };
-const pdf = '/output/pdf/spines.pdf';
 for (const page of pages) {
   // A page file holds named parts that fill the shared shell.
   const parts = read(page.KIND + '.html').split(/<!--SLOT ([A-Z]+)-->/);
@@ -136,13 +135,14 @@ for (const page of pages) {
     .replace(/<!--([A-Z]+)-->|\/\*([A-Z]+)\*\//g, (_, a, b) => dict[a || b] ?? '');
   emit(__dirname + '/' + page.file, html);
   if (!site) continue;
-  let portable = html;
+  // A hosted copy keeps the pages and the papers in one folder.
+  let portable = html.replaceAll('href="output/pdf/', 'href="');
   for (const { file, site } of pages)
     portable = portable.replaceAll('href="' + encodeURI(file) + '"', 'href="' + site + '"');
-  emit(
-    __dirname + '/output/site/' + page.site,
-    portable.replace('href="output/pdf/spines.pdf"', 'href="spines.pdf"'),
-  );
+  emit(__dirname + '/output/site/' + page.site, portable);
 }
-if (site && fs.existsSync(__dirname + pdf))
-  emit(__dirname + '/output/site/spines.pdf', fs.readFileSync(__dirname + pdf));
+for (const name of site ? ['spines', 'crossing', 'siphon'] : []) {
+  const paper = __dirname + '/output/pdf/' + name + '.pdf';
+  if (fs.existsSync(paper))
+    emit(__dirname + '/output/site/' + name + '.pdf', fs.readFileSync(paper));
+}
