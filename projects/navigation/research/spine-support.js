@@ -24,3 +24,4 @@ for(const key of Object.keys(F.spines)){
   for(const row of stats){rows.push(row.join(','));console.log(row.join(','))}
 }
 fs.writeFileSync(path.join(out,'spine-support.csv'),rows.join('\n')+'\n');
+require('./stamp').stamp(__filename,['spine-support'],out);

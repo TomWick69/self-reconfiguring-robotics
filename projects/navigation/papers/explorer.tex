@@ -20,7 +20,7 @@ Planners for robots that change their shape are usually given a map on which not
 
 About machines the robot assumes one thing only: each of them repeats within 24 ticks. For every tile it keeps a list of suspects, the rhythms that fit everything it has seen there. A tile is certain at some moment if all suspects that are left agree about it. We prove that nothing more can be known, and that 46 ticks of watching settle any tile. The robot plans with hope, as if the longest rhythm that fits were true. But it takes a step only if that step is certain and is followed by a certain way to safe ground. We prove that it is then never hit if the assumption holds, and that it misses nothing among machines: as long as the way behind it stays open, it arrives wherever any careful robot can.
 
-In 260 unknown worlds it arrived 247 times and was never hit. No careful robot could have arrived more than 253 times. A robot that trusts its first guess was hit in 133 of these worlds, and one that only reacts to what it sees in 135. If the robot has to keep one shape, it arrives 76 times less. The price is time: the trips take about four times as long as with full knowledge. Four simple laws say how fast a careful robot can be, how long a door has to stay open, how far the robot has to see, and what it can never find out.
+In 260 unknown worlds it arrived 247 times and was never hit. No careful robot could have arrived more than 253 times. A robot that trusts its first guess was hit in 133 of these worlds, and one that only reacts to what it sees in 135. If the robot has to keep one shape, it arrives 75 times less. The price is time: the trips take about four times as long as with full knowledge. Four simple laws say how fast a careful robot can be, how long a door has to stay open, how far the robot has to see, and what it can never find out.
 
 \boxnote{In short}{Watch every tile until all rhythms that still fit say the same. Go only if the next step is certain and a certain way to safe ground remains. Be thin for a narrow gap and short for a brief one.}
 
@@ -212,7 +212,15 @@ In our tests we stop a robot after 1500 ticks.
 \figc{explorer/loop.pdf}{What the robot does in every tick.}
 
 \sub{Waiting for people}
-How long should the robot wait for somebody who stands in its way? It cannot know how long they will stay. This is the old problem of renting or buying skis. If the robot waits as long as a detour would take, and then takes the detour, it never needs more than twice the time that the best choice would have taken. A random waiting time does better on average. It lowers the factor from 2 to $e/(e-1)\approx1.58$ \cite{karlin}. Our robot draws such a time at every stop. Chance has a second use here: two that keep blocking each other do not do so forever.
+How long should the robot wait for somebody who stands in its way? It cannot know how long they will stay. This is the old problem of renting or buying skis. If the robot waits as long as a detour would take, and then takes the detour, it never loses more than twice the time that the best choice would have lost. A random waiting time does better on average. It lowers the factor from 2 to $e/(e-1)\approx1.58$ \cite{karlin}.
+
+Our robot borrows this rule. It draws a number $\nu=\ln(1+r\,(e-1))$ with $r$ even between 0 and~1. If the detour takes $D$ ticks longer, the rule says: leave as soon as the person has stood there for $w>\nu D$. The planner looks at it from the other side. It takes the person to stay another $w/\nu$ ticks and compares ways by their arrival, so it takes the detour as soon as $w/\nu>D$. That is the same rule.
+
+The program adds a few details. If somebody stands on a tile, the plan counts this tile as taken for the next
+\[T=\bigl\lceil\min(90,\;2+w/\nu)\bigr\rceil\]
+ticks. So the robot always allows two ticks more, which makes it leave a little earlier than the rule says. It never expects more than 90, and it rounds up, because the search counts in whole ticks. The number $w$ is the time for which the robot has seen the tile taken without a break. If the tile goes out of view, $T$ runs down as time passes. A panel or the goalkeeper will be back. So for them the robot also counts all ticks of the trip in which one of them stood on this tile while the plan needed it, and takes this number for $w$ if it is larger. The trip begins with $\nu=1$. Whenever the robot moves on after a stop and knows of somebody on the floor, it draws a new number, which holds until it moves on from its next stop.
+
+The factor 1.58 belongs to the plain game, with one person, one fixed detour, one draw, and a clock that starts when the waiting starts. The clock of our robot starts earlier, when it first sees somebody on the tile. If they have been in view for long before the robot needs the tile, it takes the detour at once, although they may leave in the very next tick. So 1.58 is no promise for our robot, not even for a single wait. For a whole trip it is even less of one, because other detours turn up all the time. Chance has a second use here: two that keep blocking each other are unlikely to do so forever.
 
 \topic{A way through place, shape and time}\label{search}
 \sub{A flood}
@@ -253,7 +261,11 @@ If no state at the goal is marked at the end of this, no robot that obeys the ru
 
 \emph{Proof.} We show by induction that such a robot is always in a marked state. At the start it is. Everything that it has seen until some tick was seen from marked states, so it is among the things that we have collected. More looks never make a certain thing uncertain. So the next step of the robot and its way back, which are certain for the robot, are certain for us as well, and the step ends in a marked state. \proofend
 
-We call this the \emph{careful limit}. Our computation asks whether the goal can be reached and is proven in the end. It looks 400 ticks ahead and then goes on from the proven place that is nearest to the goal. In principle it could miss a way that opens only after a longer time, but no careful robot ever arrived where it had said no.
+We call this the \emph{careful limit}. The computation follows the theorem step by step. It keeps the set of all safe places that it has marked so far, with every shape of the robot. In each round it sets out from all of them at once, marks what certain steps with a certain way back lead to, and adds what can be seen from there. It stops when the goal is marked or when a round brings neither a new place nor a new sight. Setting out again from every safe place at tick 0 is allowed, because a robot can wait at a safe place for as long as it likes, and the machines repeat.
+
+One gap remains between the theorem and the computation. Each round looks 400 ticks ahead, and the rhythms of all machines together may take longer to repeat. A way that needs a rare coincidence of several machines later than that would be missed. So a ``no'' of the computation is a proof only for such ways of up to 400 ticks between two safe places. No careful robot ever arrived where it had said no.
+
+An earlier version did not set out from all places at once. It went on from the one that was nearest to the goal, which could in principle lead it into a dead end. We ran all 1,290 cases of this study again with the full computation. Not one answer changed.
 
 How close does our robot come to this limit? As close as it gets, as long as the way behind it stays open.
 
@@ -323,7 +335,7 @@ We developed the planner on worlds with seeds below 30 and tested it on seeds 10
 \item \textbf{Knows everything.} It has the timetable of the whole world.
 \end{itemize}
 
-A separate program checked every trip. It moves all machines and modules in continuous time with its own geometry and looks for contact. It works out again what was certain, straight from the list of looks and from the definition, and it searches for the way back with a simple method of its own. It shares only the list of shapes with the planner. For the learning robot alone it went through 17.7 million looks, compared 2.4 million of them with the bare geometry, and searched for the way back 1890 times. The bit tricks of the memory and of the flood were tested against plain programs that follow the definitions word for word.
+A separate program checked every trip. It moves all machines and modules in continuous time with its own geometry and looks for contact. It works out again what was certain, straight from the list of looks and from the definition, and it searches for the way back with a simple method of its own. It shares only the list of shapes with the planner. For the learning robot alone it went through 17.5 million looks, compared 2.4 million of them with the bare geometry, and searched for the way back 1890 times. The bit tricks of the memory and of the flood were tested against plain programs that follow the definitions word for word.
 
 A robot counts as hit as soon as it uses a tile that is blocked during that tick. This is a little strict. In 241 of the 268 hits of the two careless robots the replay also saw the machine touch the robot. In the other 27 the machine was on the same tile in the same tick, but missed the robot.
 
@@ -334,7 +346,18 @@ The learning robot arrives in 247 of 260 worlds, and nothing ever touches it (Ta
 
 The two careless robots show why the proof matters. The one that trusts its first guess was hit in 133 of the 160 worlds with a rhythm, and the one that reacts in 135. In worlds that stand still, or where others make way, both do very well. There, care only costs time. The robot that avoids everything that ever moved is as safe as the learner but arrives in just 4 of the 160 worlds with a rhythm. Ferries, tides and hammers do not leave a way that is always free.
 
-One thing has to be said about these numbers. The rule about patience came late. A first run of these tests had shown us the robots that never came to an end, so we changed the planner and ran everything again. To be sure that we had not just fitted it to these worlds, we added 260 fresh ones, with seeds 200 to 219, that nobody had ever looked at. The robot arrived in 250 of them and was never hit. The careful limit there is 254, and three of these worlds have no way at all, not even for the robot that knows everything.
+One thing has to be said about these numbers. The rule about patience came late. A first run of these tests had shown us the robots that never came to an end, so we changed the planner and ran everything again. To be sure that we had not just fitted it to these worlds, we added 260 fresh ones, with seeds 200 to 219, that nobody had ever looked at. The robot arrives in 252 of them and is never hit. It was 250 before the correction that comes next. The careful limit there is 254, and three of these worlds have no way at all, not even for the robot that knows everything.
+
+\sub{A mistake that the checks did not see}
+A review of our program found a mistake in the rule for people from Section \ref{safe}. The robot did not round its estimate of how long somebody will stay, so the estimate could be a fraction, such as 4.17 ticks. The search, however, opens tiles only at whole ticks. A tile that was to open at 4.17 never opened at all and counted as taken for the whole plan. So the robot took a detour at once, or it had no plan until the person was gone. It was right only where the estimate happened to be a whole number: for somebody who had just come, before the first draw, at the limit of 90 ticks, and when the estimate had run out. In the crowds the number that it drew had hardly any effect.
+
+The checks had not noticed any of this. The replay asks whether a trip is safe and legal, and these trips were. A needless detour breaks no rule. The search had been compared with a plain program, but only with tiles that open at whole ticks. New tests now check the rule itself.
+
+Now the estimate is rounded up, and the program does what the text says. We made all 584 runs again in which this could matter, with five robots in the worlds with people, panels or a goalkeeper. The new trips passed the same replay, and nobody was hit. In the other ten kinds of worlds nobody stands in the way. The robot that knows everything compares numbers instead of opening tiles, so it was right from the start, and the careful limit leaves people out.
+
+The gain is modest. The learning robot still arrives in 247 of the 260 worlds. In 303 runs it arrived both before and after the correction. It is now faster in 151 of them, as fast in 29 and slower in 123. The mean fell from 293 to 265 ticks, but the median only from 220 to 215. The robot gained most in dense crowds. Against a goalkeeper with three ticks per step it arrives less often than before (Section \ref{breaks}).
+
+We then searched the program for relatives of this mistake and found one. If the robot trusts a quiet tile after a single tick, a tile could be due to open at a tick that the search had already passed, and then it stayed shut as well. This touches only the first bar on the left in the chart of Section \ref{breaks}. We made its 80 runs again. The robot now arrives in 37 of them instead of 30, and it no longer gives up at a ferry. It is still hit in 43, and before it was 44. All numbers in this paper come from the new runs.
 
 \sub{Is it right when it gives up?}
 Theorem \ref{complete} says that the robot is right when it gives up, unless the way behind it is gone. We put this to the test in 320 worlds with a rhythm, 160 of the tests and 160 fresh ones, and stopped nobody. Every trip came to an end by itself. The robot arrived in 308 worlds, always within 1400 ticks, and gave up in 12, after 2869 to 11{,}476 ticks. These 12 are exactly the worlds in which no careful robot can arrive. So its answer was right every time. The next picture shows another world of this kind.
@@ -371,10 +394,10 @@ Belts & 20 & 20 & 8 & 9 & 0 & 0 & 277 & 72\\
 All in a row & 20 & 20 & 16 & 0 & 0 & 0 & 313 & 61\\\midrule
 Crumbling floor & 16 & 20 & 16 & 20 & 20 & 16 & 147 & 49\\
 Crevasses & 20 & 20 & 10 & 20 & 20 & 20 & 144 & 56\\
-Crowd & 20 & 20 & 20 & 20 & 20 & 20 & 175 & 77\\
-Shifting walls & 20 & 20 & 20 & 20 & 20 & 20 & 270 & 64\\
-Goalkeeper & 18 & 20 & 19 & 20 & 17 & 18 & 446 & 75\\\midrule
-All & 247 & 253 & 171 & 127 & 101 & 98 & 308 & 65\\\bottomrule
+Crowd & 20 & 20 & 20 & 20 & 20 & 20 & 167 & 77\\
+Shifting walls & 20 & 20 & 20 & 20 & 20 & 20 & 271 & 64\\
+Goalkeeper & 18 & 20 & 20 & 20 & 18 & 18 & 409 & 75\\\midrule
+All & 247 & 253 & 172 & 127 & 102 & 98 & 305 & 65\\\bottomrule
 \end{tabular*}
 \end{tab}
 
@@ -384,7 +407,7 @@ Over all trips that end at the goal the learner takes 4.2 times as long in the m
 \figc{explorer/price.pdf}{Time to the goal compared with the robot that knows everything, in the same world. Dots are medians, and lines run from the best trip to the worst.}
 
 \sub{Where the shape decides}
-Taking away the change of shape costs 76 arrivals. The pictures show four reasons. A long body passes between two presses that never open at the same time. A long body also bridges a crevasse. A raft carries just eight modules in the right order. And the shadow of a wall in front of the lighthouse is as narrow as the wall.
+Taking away the change of shape costs 75 arrivals. The pictures show four reasons. A long body passes between two presses that never open at the same time. A long body also bridges a crevasse. A raft carries just eight modules in the right order. And the shadow of a wall in front of the lighthouse is as narrow as the wall.
 
 \begin{plate}
 \shot{.492}{explorer/body-long.jpg}{Presses. In a single file the robot puts its front between two of them.}\hfill\shot{.492}{explorer/body-bridge.jpg}{A crevasse. The modules in the middle hang over the gap.}
@@ -420,9 +443,13 @@ A single river shows why. The robot boards a raft only if it knows a certain way
 The round rooms of the revolving doors have walls of glass. We made these walls solid, so that the robot can look in only through the doorway. Now it arrives in 4 of 20 worlds instead of 20, and the careful limit is 4 as well. No careful robot could do better. Whoever builds a machine that robots have to pass should let them see what it does and what lies behind it.
 
 \sub{People and a goalkeeper}
-In the crowd the robot always arrives as long as at most a fifth of all tiles are taken. It only takes longer. With 25\% and with 30\% it ran out of time in one of twelve worlds each, because somebody was always in the way. The goalkeeper is harder. It runs to where the robot is, and the robot cannot learn a rhythm because there is none. If the guard needs three ticks or more for a step, the robot is fast enough to reach another gap before it, and gets past it in at least 18 of 20 worlds. At one step per tick nobody gets through, not even the robot that knows the ground but cannot know what the guard will do.
+In the crowd the robot arrives in all 96 trips, even if people take 30\% of all tiles. It only takes longer. The median grows from 145 ticks in an empty hall to 455. With 30\% the robot that knows the ground is no faster. In such a crowd the people decide how long a trip takes, and not the ground. Before the correction of Section \ref{tests} two of these trips ran out of time, and the other 94 took 278 ticks on average instead of 248.
 
-\figc{explorer/others.pdf}{Worlds without a rhythm. Left: time to the goal among people. Right: arrivals at a goalkeeper that needs one to eight ticks for a step.}
+The goalkeeper is harder. It runs to where the robot is, and the robot cannot learn a rhythm because there is none. If the guard needs five ticks or more for a step, the robot is fast enough to reach another gap before it, and gets past it in all 20 worlds. With four ticks it does so in 19 worlds, with three in 14 and with two in 8. At one step per tick nobody gets through, not even the robot that knows the ground but cannot know what the guard will do.
+
+The correction changed little here. Over all speeds the robot arrives in 101 of 140 trips, and before it was 102. With four and with five ticks per step it now gets through in three more worlds, but with three ticks in four fewer. With 20 worlds for each speed such differences can be chance. But the rule for people does not suit a guard. It expects that whoever is in the way will leave by themselves. The guard stands in front of the gap because the robot is there, so waiting for it is of little use.
+
+\figc{explorer/others.pdf}{Worlds without a rhythm. Left: time to the goal among people. Right: arrivals at a goalkeeper that needs one to eight ticks for a step. The robot that knows everything knows the ground, but not what the others will do.}
 
 \sub{More modules}
 Robots of 4 to 12 modules ran through five worlds of each of six kinds. With 4 and 6 modules all 30 trips end at the goal, with 8 modules 28, with 10 modules 22 and with 12 modules 18. The careful limit is the same except for one world, in which twelve modules locked themselves in between two hammers. In the tides and at the lighthouses the dry places and the shadows are too small for large robots, however well they plan.
@@ -438,6 +465,7 @@ More modules also mean more thinking. Eight modules have 22 shapes and twelve ha
 \item \textbf{It can lock itself out.} On the crumbling floor it cut off its own way in 4 of 20 worlds, and a robot of twelve modules once squeezed in between two hammers and found no certain way out again. The rule keeps it safe, but does not keep its options open. It would be wiser to learn everything on this side first and to burn a bridge only then.
 \item \textbf{It is not the fastest.} It goes for one goal after the other and does not look for the tour that shows the most. In the hall this costs up to 70\% more time than the law requires.
 \item \textbf{People and machines do not meet.} Our worlds have either rhythms or somebody who walks about. Somebody who stands in front of a machine hides its beats, and that case is still open.
+\item \textbf{It takes everybody for a passer-by.} The robot does not ask why somebody stands in its way. The goalkeeper stands there because the robot does. A robot that understood this could lure it to one gap and pass through another.
 \item \textbf{Balance counts only on whole tiles.} The robot checks that it stands firmly before and after every step, but not in between.
 \item \textbf{The floor is flat, and the modules are ideal.} They dock without fail and drive without slip. No robot was built. Swarms that climb over walls still need a map \cite{crossing}. To give them the eyes and the patience of this robot is the next step for this project.
 \end{itemize}

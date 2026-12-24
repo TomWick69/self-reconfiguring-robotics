@@ -1,0 +1,177 @@
+{
+  "ablation": {
+    "sha256": "5544cae71073b2b2a5069b98a142585acf20c08f03858c5667600cb448097dd6",
+    "sources": {
+      "research/ablation.js": "03849b6d6f4ea317b4d58e4d6f0bcaf748157b260b364c33f4d8f5b7a845f8d8",
+      "research/pool.js": "56af08187e92a763eaae976ee9a671cbffc16b8f779278ab987ae4fafdfaac43",
+      "src/challenges.js": "6a71e951c830bd5cf87f98486ca633effe0bd194c5eb438240dd3ef0e82d6e16",
+      "src/dynamics.js": "376930a9b89b5cf772b6833149b00cd41040128f0b28b46ebecfe2bbffaa587e",
+      "src/engine.js": "6f136dcba491e0ee1ffb20ca14c48413280f4e97496ee5e0bf6121e86f62fbc7",
+      "tests/audit.js": "87010d5b87ec2586c0f277bea969a85f0977d3dbb6e3faabb719b5dd1e3df36e"
+    }
+  },
+  "crossings": {
+    "sha256": "9ed5a608c42d87ff7806fd939d9df231f03dd33345cd06b9afd611bb626a8321",
+    "sources": {
+      "research/crossing-study.js": "4ad1ac1b9f36e5186c0dbe586af8482bfb866a6e2977bce7e68490b2d5b8a85c",
+      "research/pool.js": "56af08187e92a763eaae976ee9a671cbffc16b8f779278ab987ae4fafdfaac43",
+      "src/crossing.js": "c8f037ea9a3c6a9218cc0bee172748484295f805d46ea80ab419b7c76559a930",
+      "src/lattice.js": "3e48bd2f1324e731d68fb2cf12c5cb504b81c8487896b6ecbbf1e90f7e0ae6c5",
+      "src/siphon.js": "48cef330344f942f20beafce7eb95a4e5eb1799f41e3f636b677e5982f0eb300",
+      "tests/crossing-audit.js": "a3b1617fd6fd83ccc8df23514d3b9ea846aeb8f3303992e7c5316b3b672607c9"
+    }
+  },
+  "density": {
+    "sha256": "f53341ce0ca2c399fcf6c59caac926b69962d0bc867f22e416a76049ef92dac3",
+    "sources": {
+      "research/factorial.js": "7140d30ee52625559ce15e4b17b6449c2131dce768132c48434c8cdf6f6d0a48",
+      "src/challenges.js": "6a71e951c830bd5cf87f98486ca633effe0bd194c5eb438240dd3ef0e82d6e16",
+      "src/dynamics.js": "376930a9b89b5cf772b6833149b00cd41040128f0b28b46ebecfe2bbffaa587e",
+      "src/engine.js": "6f136dcba491e0ee1ffb20ca14c48413280f4e97496ee5e0bf6121e86f62fbc7",
+      "src/families.js": "68e38086e5e718014ecb0fa6301812f25d1e67f37205872f5a4b10f1e8b9140a",
+      "src/spines.js": "43c3876bdea83b892fa97bd8172f73a7b1ca73ecb12fd79da04ac31cf8db6ae4",
+      "tests/audit.js": "87010d5b87ec2586c0f277bea969a85f0977d3dbb6e3faabb719b5dd1e3df36e"
+    }
+  },
+  "explorer": {
+    "sha256": "bc7723320583ba741500708ba0f20cd9415b8d5f6eba1f6c3bc374faf15dc480",
+    "sources": {
+      "research/explorer-study.js": "16889982443d44d134005e0ae16f9ddbaf678142e3dcf19ab5a0ae88b53e9480",
+      "research/pool.js": "56af08187e92a763eaae976ee9a671cbffc16b8f779278ab987ae4fafdfaac43",
+      "src/body.js": "56da7e0240df5327755876a52122ae3d2789bb4b848ac7fae0162f3c7f613a16",
+      "src/challenges.js": "6a71e951c830bd5cf87f98486ca633effe0bd194c5eb438240dd3ef0e82d6e16",
+      "src/dynamics.js": "376930a9b89b5cf772b6833149b00cd41040128f0b28b46ebecfe2bbffaa587e",
+      "src/engine.js": "6f136dcba491e0ee1ffb20ca14c48413280f4e97496ee5e0bf6121e86f62fbc7",
+      "src/explorer.js": "689793a078cb18a360b139d3fe3dd9426d29e95911388a670d5a7cedc591d706",
+      "src/flood.js": "6ece19f3a6cef6315c3bfc21aeab4bf82f6a5eb70d38674e2699374f52b522b9",
+      "src/memory.js": "7a485a71b1f2fb845f807bdb7e62afadec2848d842e5137df8b2ff866a11d34d",
+      "src/worlds.js": "91dab85d49af8528e98bab68939e0a0c4797e6b30da9ad0cc721cb93f6513d03",
+      "tests/explorer-audit.js": "d32ae33effc92a6495978ae2f2280ef05b6caab9a68d3d72247c062cc8094931"
+    },
+    "note": "After the waiting time for people was fixed, the 1,048 runs in worlds with people, panels or a goalkeeper were repeated. In all other worlds this code always returns zero. After a second fix, for robots that trust a tile after a single tick, the 560 runs of the part trust were repeated. After the limit was rewritten before that, its 1,290 runs and a sample of 222 of the other 5,321 runs were repeated. These last ones were all the same."
+  },
+  "explorer-doors": {
+    "sha256": "e014310484bbdde1547d096298d784c08f0fa27662590db8c267cad68b0f11c6",
+    "sources": {
+      "research/explorer-study.js": "16889982443d44d134005e0ae16f9ddbaf678142e3dcf19ab5a0ae88b53e9480",
+      "research/pool.js": "56af08187e92a763eaae976ee9a671cbffc16b8f779278ab987ae4fafdfaac43",
+      "src/body.js": "56da7e0240df5327755876a52122ae3d2789bb4b848ac7fae0162f3c7f613a16",
+      "src/challenges.js": "6a71e951c830bd5cf87f98486ca633effe0bd194c5eb438240dd3ef0e82d6e16",
+      "src/dynamics.js": "376930a9b89b5cf772b6833149b00cd41040128f0b28b46ebecfe2bbffaa587e",
+      "src/engine.js": "6f136dcba491e0ee1ffb20ca14c48413280f4e97496ee5e0bf6121e86f62fbc7",
+      "src/explorer.js": "689793a078cb18a360b139d3fe3dd9426d29e95911388a670d5a7cedc591d706",
+      "src/flood.js": "6ece19f3a6cef6315c3bfc21aeab4bf82f6a5eb70d38674e2699374f52b522b9",
+      "src/memory.js": "7a485a71b1f2fb845f807bdb7e62afadec2848d842e5137df8b2ff866a11d34d",
+      "src/worlds.js": "91dab85d49af8528e98bab68939e0a0c4797e6b30da9ad0cc721cb93f6513d03",
+      "tests/explorer-audit.js": "d32ae33effc92a6495978ae2f2280ef05b6caab9a68d3d72247c062cc8094931"
+    },
+    "note": "Not repeated after the waiting time for people and the case of a single tick were fixed, because neither occurs in these runs."
+  },
+  "explorer-rhythms": {
+    "sha256": "5d0edc0c397057efef98a77b12767e2bd3f6df5a23e16b067ef7a3676cfd166a",
+    "sources": {
+      "research/explorer-study.js": "16889982443d44d134005e0ae16f9ddbaf678142e3dcf19ab5a0ae88b53e9480",
+      "research/pool.js": "56af08187e92a763eaae976ee9a671cbffc16b8f779278ab987ae4fafdfaac43",
+      "src/body.js": "56da7e0240df5327755876a52122ae3d2789bb4b848ac7fae0162f3c7f613a16",
+      "src/challenges.js": "6a71e951c830bd5cf87f98486ca633effe0bd194c5eb438240dd3ef0e82d6e16",
+      "src/dynamics.js": "376930a9b89b5cf772b6833149b00cd41040128f0b28b46ebecfe2bbffaa587e",
+      "src/engine.js": "6f136dcba491e0ee1ffb20ca14c48413280f4e97496ee5e0bf6121e86f62fbc7",
+      "src/explorer.js": "689793a078cb18a360b139d3fe3dd9426d29e95911388a670d5a7cedc591d706",
+      "src/flood.js": "6ece19f3a6cef6315c3bfc21aeab4bf82f6a5eb70d38674e2699374f52b522b9",
+      "src/memory.js": "7a485a71b1f2fb845f807bdb7e62afadec2848d842e5137df8b2ff866a11d34d",
+      "src/worlds.js": "91dab85d49af8528e98bab68939e0a0c4797e6b30da9ad0cc721cb93f6513d03",
+      "tests/explorer-audit.js": "d32ae33effc92a6495978ae2f2280ef05b6caab9a68d3d72247c062cc8094931"
+    },
+    "note": "Not repeated after the waiting time for people and the case of a single tick were fixed, because neither occurs in these runs."
+  },
+  "native-matrix": {
+    "sha256": "fbd7c75a352a552d740ac19322878c38e0cacc8a30323c1ef94dc1b496142063",
+    "sources": {
+      "research/native-matrix.js": "70a2c81cdac47a58d4eb5d25805e93e33fe0671c871580e781cdf184234c8177",
+      "src/challenges.js": "6a71e951c830bd5cf87f98486ca633effe0bd194c5eb438240dd3ef0e82d6e16",
+      "src/dynamics.js": "376930a9b89b5cf772b6833149b00cd41040128f0b28b46ebecfe2bbffaa587e",
+      "src/engine.js": "6f136dcba491e0ee1ffb20ca14c48413280f4e97496ee5e0bf6121e86f62fbc7",
+      "tests/audit.js": "87010d5b87ec2586c0f277bea969a85f0977d3dbb6e3faabb719b5dd1e3df36e"
+    }
+  },
+  "native-witnesses": {
+    "sha256": "608e0a8b24e14b1761d55b9c376940f99627854626d37fa89292dae8a7092acf",
+    "sources": {
+      "research/native-matrix.js": "70a2c81cdac47a58d4eb5d25805e93e33fe0671c871580e781cdf184234c8177",
+      "src/challenges.js": "6a71e951c830bd5cf87f98486ca633effe0bd194c5eb438240dd3ef0e82d6e16",
+      "src/dynamics.js": "376930a9b89b5cf772b6833149b00cd41040128f0b28b46ebecfe2bbffaa587e",
+      "src/engine.js": "6f136dcba491e0ee1ffb20ca14c48413280f4e97496ee5e0bf6121e86f62fbc7",
+      "tests/audit.js": "87010d5b87ec2586c0f277bea969a85f0977d3dbb6e3faabb719b5dd1e3df36e"
+    }
+  },
+  "profiles": {
+    "sha256": "a7298e363458f622871a2201d58fc07fd22ec64411368faef003a17379944b14",
+    "sources": {
+      "research/factorial.js": "7140d30ee52625559ce15e4b17b6449c2131dce768132c48434c8cdf6f6d0a48",
+      "src/challenges.js": "6a71e951c830bd5cf87f98486ca633effe0bd194c5eb438240dd3ef0e82d6e16",
+      "src/dynamics.js": "376930a9b89b5cf772b6833149b00cd41040128f0b28b46ebecfe2bbffaa587e",
+      "src/engine.js": "6f136dcba491e0ee1ffb20ca14c48413280f4e97496ee5e0bf6121e86f62fbc7",
+      "src/families.js": "68e38086e5e718014ecb0fa6301812f25d1e67f37205872f5a4b10f1e8b9140a",
+      "src/spines.js": "43c3876bdea83b892fa97bd8172f73a7b1ca73ecb12fd79da04ac31cf8db6ae4",
+      "tests/audit.js": "87010d5b87ec2586c0f277bea969a85f0977d3dbb6e3faabb719b5dd1e3df36e"
+    }
+  },
+  "siphon": {
+    "sha256": "f1fe11cb8ba29e0d5e4f724b7216a2d370720354eedcb13b2f6cc548254cbfe6",
+    "sources": {
+      "research/pool.js": "56af08187e92a763eaae976ee9a671cbffc16b8f779278ab987ae4fafdfaac43",
+      "research/siphon-study.js": "2b4a620d860e2a1057f2d7b9f5b5fe75a6f115468b0cd75116236478ed301132",
+      "src/crossing.js": "c8f037ea9a3c6a9218cc0bee172748484295f805d46ea80ab419b7c76559a930",
+      "src/lattice.js": "3e48bd2f1324e731d68fb2cf12c5cb504b81c8487896b6ecbbf1e90f7e0ae6c5",
+      "src/siphon.js": "48cef330344f942f20beafce7eb95a4e5eb1799f41e3f636b677e5982f0eb300",
+      "tests/crossing-audit.js": "a3b1617fd6fd83ccc8df23514d3b9ea846aeb8f3303992e7c5316b3b672607c9"
+    }
+  },
+  "siphon-links": {
+    "sha256": "20861b06c1ab91fe5e03d18233e1a99c53fc1df74f7db6d07dfe9ae82644227e",
+    "sources": {
+      "research/pool.js": "56af08187e92a763eaae976ee9a671cbffc16b8f779278ab987ae4fafdfaac43",
+      "research/siphon-study.js": "2b4a620d860e2a1057f2d7b9f5b5fe75a6f115468b0cd75116236478ed301132",
+      "src/crossing.js": "c8f037ea9a3c6a9218cc0bee172748484295f805d46ea80ab419b7c76559a930",
+      "src/lattice.js": "3e48bd2f1324e731d68fb2cf12c5cb504b81c8487896b6ecbbf1e90f7e0ae6c5",
+      "src/siphon.js": "48cef330344f942f20beafce7eb95a4e5eb1799f41e3f636b677e5982f0eb300",
+      "tests/crossing-audit.js": "a3b1617fd6fd83ccc8df23514d3b9ea846aeb8f3303992e7c5316b3b672607c9"
+    }
+  },
+  "siphon-traces": {
+    "sha256": "9ba44e44609cc372b0df449442bf4152fef604d7933cc179253dee700d8fb7ac",
+    "sources": {
+      "research/pool.js": "56af08187e92a763eaae976ee9a671cbffc16b8f779278ab987ae4fafdfaac43",
+      "research/siphon-study.js": "2b4a620d860e2a1057f2d7b9f5b5fe75a6f115468b0cd75116236478ed301132",
+      "src/crossing.js": "c8f037ea9a3c6a9218cc0bee172748484295f805d46ea80ab419b7c76559a930",
+      "src/lattice.js": "3e48bd2f1324e731d68fb2cf12c5cb504b81c8487896b6ecbbf1e90f7e0ae6c5",
+      "src/siphon.js": "48cef330344f942f20beafce7eb95a4e5eb1799f41e3f636b677e5982f0eb300",
+      "tests/crossing-audit.js": "a3b1617fd6fd83ccc8df23514d3b9ea846aeb8f3303992e7c5316b3b672607c9"
+    }
+  },
+  "spine-support": {
+    "sha256": "9a1713efcabd23e261643439eeede011119b80282d30144fb053076cfa48fd46",
+    "sources": {
+      "research/spine-support.js": "b3d6492028eb0cb2f0ff72becfe6b4ec8af90198eb34e46adaa9c1eec24d2622",
+      "src/challenges.js": "6a71e951c830bd5cf87f98486ca633effe0bd194c5eb438240dd3ef0e82d6e16",
+      "src/dynamics.js": "376930a9b89b5cf772b6833149b00cd41040128f0b28b46ebecfe2bbffaa587e",
+      "src/engine.js": "6f136dcba491e0ee1ffb20ca14c48413280f4e97496ee5e0bf6121e86f62fbc7",
+      "src/families.js": "68e38086e5e718014ecb0fa6301812f25d1e67f37205872f5a4b10f1e8b9140a",
+      "src/spines.js": "43c3876bdea83b892fa97bd8172f73a7b1ca73ecb12fd79da04ac31cf8db6ae4",
+      "src/support.js": "70c6b9858c96ca80570d02d902b003ad0cc673ecd5dbdf6fd64f5ba6dff4dd90",
+      "tests/family-audit.js": "bea2670161bd3869f2e5e0d8c43b11c42f6d287c087ae84eb0164ab54416b8e9"
+    }
+  },
+  "yaw": {
+    "sha256": "92fad892dcc4cf50a87783dc869c50d7eaf586c85e6aae6deb4d4162d0af516e",
+    "sources": {
+      "research/factorial.js": "7140d30ee52625559ce15e4b17b6449c2131dce768132c48434c8cdf6f6d0a48",
+      "src/challenges.js": "6a71e951c830bd5cf87f98486ca633effe0bd194c5eb438240dd3ef0e82d6e16",
+      "src/dynamics.js": "376930a9b89b5cf772b6833149b00cd41040128f0b28b46ebecfe2bbffaa587e",
+      "src/engine.js": "6f136dcba491e0ee1ffb20ca14c48413280f4e97496ee5e0bf6121e86f62fbc7",
+      "src/families.js": "68e38086e5e718014ecb0fa6301812f25d1e67f37205872f5a4b10f1e8b9140a",
+      "src/spines.js": "43c3876bdea83b892fa97bd8172f73a7b1ca73ecb12fd79da04ac31cf8db6ae4",
+      "tests/audit.js": "87010d5b87ec2586c0f277bea969a85f0977d3dbb6e3faabb719b5dd1e3df36e"
+    }
+  }
+}

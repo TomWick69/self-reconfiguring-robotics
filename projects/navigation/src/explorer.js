@@ -271,16 +271,19 @@ function explore(world, options = {}, report = () => {}) {
     log.push(Uint16Array.from(seen));
   }
   /**
-   * How long a guest will probably stay: as long as it has been there, and as long as the
-   * robot has already waited for this cell, times a factor. With the factor 1 a wait
-   * costs at most twice as much as the best choice would have. A factor drawn at random
-   * does better on average, and nobody can lock it in a loop.
+   * How long a guest will probably stay, in whole ticks. It has been in view for some
+   * time, or a panel or keeper has kept the robot out for longer than that. Divided by
+   * the nerve this is the rule for renting skis: go around when stay > nerve * detour.
+   * The clock starts at the first sight and not with the wait, so the bounds for the
+   * plain game are no promise here.
    */
   function busy(c) {
     const g = company.get(c);
     if (!g) return 0;
     const stay = Math.max(g.last - g.since, held[c]);
-    return Math.max(0, Math.min(90, 2 + stay / nerve) - (tick - 1 - g.last));
+    // Tiles open at whole ticks, so a part of a tick counts as a full one.
+    const ticks = Math.ceil(Math.min(90, 2 + (stay && stay / nerve)));
+    return Math.max(0, ticks - (tick - 1 - g.last));
   }
   const dice = X.rng(o.luck + 7919);
   /** Part of the price of a detour that it is ready to wait, between 0 and 1. */
@@ -363,7 +366,8 @@ function explore(world, options = {}, report = () => {}) {
   /** From tick k on a cell can be seen now and then, but only from places that are not safe. */
   function glimpse(cell, k) {
     const { c, stay, entry } = cell,
-      late = k + 6 * memory.watch,
+      // Not earlier than the boards that are made already.
+      late = k + Math.max(board.longest, 6 * memory.watch),
       now = tick;
     cell.glimpsed = true;
     if (first[c] < 0) return hopes.open(c, late);
@@ -667,6 +671,8 @@ function explore(world, options = {}, report = () => {}) {
     for (let i = 0; i < board.size; i++) if (sight[i] & eyes[at + i]) return true;
     return false;
   }
+  /** More places to set out from, for the limit of all careful robots. @type {Uint32Array[] | null} */
+  let camps = null;
   /** Follow every certain way that has a certain way back, and note where the eyes can be. */
   function scan(limit) {
     if (scanned === tick && scope >= limit) return;
@@ -678,6 +684,7 @@ function explore(world, options = {}, report = () => {}) {
     eyes.fill(0);
     flood(trip, outlook, {
       from: at,
+      also: camps,
       limit,
       within,
       rigid,
@@ -1137,7 +1144,7 @@ function explore(world, options = {}, report = () => {}) {
     if (uneven && !stands(lib, step.to, ground)) return 'fell';
     if (step.kind !== 'wait') {
       busyAt = tick;
-      // Every wait gets a new draw.
+      // When it moves on after a stop and knows of somebody, it draws a new number.
       if (company.size && arrived < tick - step.d) draw();
       at = step.to;
       arrived = tick;
@@ -1212,22 +1219,25 @@ function explore(world, options = {}, report = () => {}) {
         return fresh;
       };
     look();
-    for (let moves = 0; ; moves++) {
-      let news = false;
-      do {
-        while (gather()) news = true;
-        if (has(safe[lib.compact], 0, end)) return finish('reached');
-      } while (gather(true));
-      if ((moves && !news) || moves > 12) return finish('no way');
-      // Go on from the safe place that is nearest to the goal, as far as anyone knows.
-      const left = distances();
-      let best = at;
-      for (let s = 0; s < lib.list.length; s++)
-        for (let p = 0; p < N; p++)
-          if (has(safe[s], 0, board.index(p)) && left[p] >= 0 && left[p] < left[best.p])
-            best = { p, s };
-      if (best === at) return finish('no way');
-      at = best;
+    // Set out from all safe places at once, and do so again whenever there are more of them
+    // or anything new was seen. Both can only grow, so this ends. What a robot can do from
+    // one safe place does not depend on where else it could have gone.
+    camps = lib.list.map(() => board.make());
+    for (;;) {
+      let grew = false;
+      do while (gather()) grew = true;
+      while (gather(true));
+      const goal = lib.compact;
+      for (let k = 0; k <= far; k++)
+        if (trip.has(goal, k) && has(trip.rows[goal], k * board.size, end))
+          return finish('reached');
+      for (const [s, camp] of camps.entries())
+        for (let i = 0; i < board.size; i++) {
+          const all = (camp[i] | safe[s][i]) >>> 0;
+          if (all !== camp[i]) grew = true;
+          camp[i] = all;
+        }
+      if (!grew) return finish('no way');
     }
   }
   if (o.mind === 'limit') return fathom();

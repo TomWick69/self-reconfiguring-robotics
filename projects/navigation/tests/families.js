@@ -96,4 +96,31 @@ for(let seed=1;seed<=60;seed++){
     assert.equal(r.reason==='solved'?r.plan.reduce((s,v)=>s+v.act.J,0):Infinity,exact);
   }
 }
+// A search may close a state for good only if its estimate is consistent: along every
+// arrow it falls by no more than the price of the arrow. Being too low is not enough.
+function closing(consistent){
+  const arcs=[[[1,2,1],[2,1,1]],[[3,2,1]],[[1,0,1]],[]],h=[0,0,2,0];
+  return L.labelSearch({N:4,modes:1,start:{p:0,s:0},goal:{p:3,s:0},budget:9,consistent,
+    bound:(p,s,m)=>m==='J'?h[p]:0,
+    expand(p,s,offer){for(const [to,J,E] of arcs[p])offer(to,s,{J,E})}}).plan.reduce((n,v)=>n+v.act.J,0);
+}
+assert.deepEqual([closing(false),closing(true)],[3,4]);
+let arrows=0;
+for(const k of [...Object.keys(F.names),...Object.keys(F.spines)])
+  for(const [kind,seeds] of [['open',[0]],['slot',[0,3]],['fork',[0,3]],['clutter',[0,3,5]]])for(const seed of seeds){
+    const task=F.compile(F.world(k,kind,seed));F.solve(task,40);
+    if(!task.valid||!task.tables)continue;
+    for(const m of ['J','E']){
+      const h=task.tables[m];
+      assert.equal(h[0][task.map.goal],0);
+      for(let v=0;v<task.arcs.length;v++){
+        const here=h[Math.floor(v/task.N)][v%task.N];
+        for(const {p,s,act} of task.arcs[v]||[]){
+          assert(here<=act[m]+h[s][p],`${k} ${kind} ${seed}: the estimate drops too fast`);arrows++;
+        }
+      }
+    }
+  }
+assert(arrows>1e5);
+console.log(arrows+' arrows with a consistent estimate');
 console.log('Mechanism, grounding, climb, descent and 240 graph/budget checks passed.');

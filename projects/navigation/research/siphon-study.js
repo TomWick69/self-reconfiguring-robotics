@@ -13,7 +13,8 @@ const fs = require('node:fs'),
   X = require('../src/crossing'),
   S = require('../src/siphon'),
   audit = require('../tests/crossing-audit'),
-  { serve, spread, csv } = require('./pool');
+  { serve, spread, csv } = require('./pool'),
+  { stamp } = require('./stamp');
 const results = (name) => resolve(__dirname, '../results', name),
   file = results('siphon.csv');
 /** Part of the falling work that reaches a climbing module, unless a sweep says otherwise. */
@@ -199,7 +200,9 @@ const parts = {
         length = run.beats / run.phases,
         random = dice(3),
         each = (pick) => Array.from({ length: job.lanes }, (_, lane) => pick(lane)),
-        even = each((lane) => (lane * period) / job.lanes),
+        costs = S.sweep(run, { share: SHARE, most: period }),
+        best = costs.indexOf(Math.min(...costs)) / 12,
+        even = each((lane) => lane * best),
         { up, down } = S.flows(run, { samples: 24 }),
         ripple =
           24 * Math.sqrt(up.reduce((a, x, i) => a + (x - SHARE * down[i]) ** 2, 0) / up.length);
@@ -258,7 +261,7 @@ const parts = {
     jobs: () =>
       [...chosen, ['dodecahedron', 'flat']].flatMap(([shape, stance]) =>
         (shape === 'dodecahedron' ? [1] : [1, 2, 4]).flatMap((lanes) =>
-          [16, 32, 64, 128].map((row) => ({
+          [24, 32, 64, 128].map((row) => ({
             shape,
             stance,
             course: 'wall',
@@ -330,7 +333,15 @@ const parts = {
         ['cube', 'edge', 2],
         ['dodecahedron', 'flat', 1],
       ].flatMap(([shape, stance, lanes]) =>
-        [0, 1, 2, 3, 4, 5, 6, 8, 10, 12].flatMap((depth) =>
+        // Two depths can round to the same number of layers.
+        [
+          ...new Map(
+            [0, 1, 2, 3, 4, 5, 6, 8, 10, 12].map((depth) => [
+              X.fitted(shape, stance, 'wall', { height: 3, landing: -depth }).end.toFixed(6),
+              depth,
+            ]),
+          ).values(),
+        ].flatMap((depth) =>
           [24, 48].map((row) => ({
             shape,
             stance,
@@ -343,6 +354,11 @@ const parts = {
         ),
       ),
     run(job) {
+      // Rows of 24 are too short for the deepest floors: no module would stand on the ground.
+      const { shape, stance, course, options, ...rest } = job,
+        site = X.fitted(shape, stance, course, options),
+        trial = X.cross({ shape, stance, course: site, ...rest });
+      if (!trial.ok && job.modules / job.lanes === 24 && /too short/.test(trial.reason)) return [];
       const [plain, better] = both(job),
         landing = plain.course.end;
       return [
@@ -609,6 +625,7 @@ async function main() {
   fs.writeFileSync(file, [text[0], ...lines].join('\n') + '\n');
   fs.writeFileSync(results('siphon-traces.csv'), csv(record()));
   fs.writeFileSync(results('siphon-links.csv'), csv(links()));
+  if (!asked.length) stamp(__filename, ['siphon', 'siphon-links', 'siphon-traces']);
   console.log(
     `${rows.length} rows from ${jobs.length} jobs in ${((performance.now() - start) / 1000).toFixed(0)} s`,
   );

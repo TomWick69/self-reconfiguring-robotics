@@ -10,7 +10,8 @@ const fs = require('node:fs'),
   K = require('../src/lattice'),
   X = require('../src/crossing'),
   audit = require('../tests/crossing-audit'),
-  { serve, spread, csv } = require('./pool');
+  { serve, spread, csv } = require('./pool'),
+  { stamp } = require('./stamp');
 const file = resolve(__dirname, '../results/crossings.csv');
 /** The way the lattice lines up with the obstacle changes the result, so try several. */
 const offsets = [0, 0.35, 0.7];
@@ -206,6 +207,7 @@ async function main() {
     (a, b) => order.indexOf(a.split(',')[0]) - order.indexOf(b.split(',')[0]),
   );
   fs.writeFileSync(file, [text[0], ...lines].join('\n') + '\n');
+  if (!asked.length) stamp(__filename, ['crossings']);
   const good = rows.filter((r) => r.ok).length;
   console.log(
     `${rows.length} crossings, ${good} planned and audited, in ${((performance.now() - start) / 1000).toFixed(0)} s`,

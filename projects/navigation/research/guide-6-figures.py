@@ -294,7 +294,71 @@ def skis():
         assert abs(np.sum(cost*w)*D/200000-(e/(e-1)*min(s,D)))<1e-3
     save(fig,out/'skis')
 
-groups={f.__name__:f for f in (flood,corridor,bits,suspects,pair,rings,body,hall,sunday,lamp,skis)}
+def nerve():
+    """The rule of the robot as a line that crosses the price of the way around, and how its number is thrown."""
+    D,r=10,.34
+    e=math.e
+    draw=lambda r:np.log(1+r*(e-1))
+    nu=draw(r)
+    assert round(float(nu),2)==.46
+    nu=.46
+    fig,(ax,bx)=plt.subplots(1,2,figsize=(WIDE,2.35),width_ratios=[1.5,1])
+    fig.subplots_adjust(left=.05,right=.985,top=.89,bottom=.18,wspace=.2)
+    ax.axhspan(D,15,color='#fbf1e6',lw=0,zorder=0)
+    ax.plot([0,15],[D,D],color=UP,lw=1.6)
+    for v,color in ((nu,TEAL),(1,'#b98a00')):
+        end=min(12,15*v)
+        ax.plot([0,end],[0,end/v],color=color,lw=1.8)
+        ax.plot([v*D]*2,[0,D],color=color,lw=.9,ls=(0,(3,2)))
+        ax.plot(v*D,D,marker='o',ms=5.5,color=color,mec='white',mew=1.1,zorder=5)
+    ax.set_xlim(0,12); ax.set_ylim(0,15); ax.set_xticks([0,2,4.6,8,10,12],['0','2','4.6','8','10','12']); ax.set_yticks([0,5,10,15])
+    ax.text(4.35,12.6,'$\\nu$ = 0.46',ha='right',va='center',fontsize=7.5); ax.text(11.35,12.6,'$\\nu$ = 1',ha='right',va='center',fontsize=7.5)
+    ax.text(.15,14.1,'It goes around',va='center',fontsize=7.5,weight='bold'); ax.text(.15,10.75,'way around, $D$ = 10',va='center',fontsize=7.5)
+    ax.text(5.1,1.0,'It waits',va='center',fontsize=7.5,weight='bold')
+    ax.set_xlabel('Ticks $w$ that the person has stood there'); ax.set_title('Ticks that the robot expects to wait, $w/\\nu$')
+    x=np.linspace(0,1,201)
+    bx.plot(x,draw(x),color=TEAL,lw=1.8)
+    arrow(bx,(r,0),(r,nu-.015),color=UP,lw=1.2); arrow(bx,(r,nu),(.012,nu),color=UP,lw=1.2)
+    bx.plot(r,nu,marker='o',ms=5.5,color=TEAL,mec='white',mew=1.1,zorder=5)
+    bx.set_xlim(0,1); bx.set_ylim(0,1.04); bx.set_xticks([0,r,.5,1],['0','0.34','0.5','1']); bx.set_yticks([0,nu,1],['0','0.46','1'])
+    bx.set_xlabel('Throw $r$, each value equally likely'); bx.set_title('The number $\\nu$ that comes out')
+    save(fig,out/'nerve')
+
+def drawers():
+    """Whole ticks have drawers, and 4.17 has none. Below, the same tile in both plans."""
+    guess,T=4.17,11
+    whole=math.ceil(guess)
+    fig,ax=plt.subplots(figsize=(WIDE,2.5))
+    fig.subplots_adjust(left=0,right=1,top=1,bottom=0)
+    bare(ax); ax.set_xlim(-3.15,T+.75); ax.set_ylim(7.15,-1.6)
+    # The line of ticks with the guess on it
+    ax.plot([-.45,T-.3],[0,0],color=INK,lw=1)
+    for t in range(T):
+        ax.plot([t,t],[-.1,.1],color=INK,lw=1)
+    ax.text(-.8,0,'The guess',ha='right',va='center',fontsize=7.8)
+    ax.plot([guess]*2,[-.62,0],color=UP,lw=1.2)
+    ax.add_patch(FancyBboxPatch((guess-.42,-1.36),.84,.74,boxstyle='round,pad=0,rounding_size=.12',facecolor=UP,lw=0,zorder=4))
+    ax.text(guess,-.98,'4.17',ha='center',va='center_baseline',fontsize=8,color='white',weight='bold',zorder=6)
+    ax.plot(guess,0,marker='o',ms=5,color=UP,mec='white',mew=.9,zorder=6)
+    arrow(ax,(guess+.5,-.98),(whole,-.16),color=UP,lw=1.2,curve=-.35)
+    ax.text(whole+.3,-.82,'rounded up to the next whole tick',va='center',fontsize=7.5)
+    # One drawer for every whole tick
+    for t in range(T):
+        hit=t==whole
+        ax.add_patch(FancyBboxPatch((t-.43,.62),.86,1.16,boxstyle='round,pad=0,rounding_size=.09',facecolor='#d3ebe4' if hit else '#eef1f2',edgecolor=TEAL if hit else FAINT,lw=1.2 if hit else .7))
+        ax.text(t,1.0,str(t),ha='center',va='center_baseline',fontsize=8,weight='bold' if hit else 'normal')
+        ax.plot([t-.15,t+.15],[1.47,1.47],color=TEAL if hit else MUTED,lw=1.5)
+    ax.text(-.8,1.2,'The drawers',ha='right',va='center',fontsize=7.8)
+    # What the plan makes of the tile
+    for y,name,opens,note in ((3.35,'Plan with 4.17',99,'No drawer holds the tile, so it stays shut for all 420 ticks. The robot goes around at once.'),(5.75,'Plan with 5',whole,'The tile opens at tick 5. Waiting costs 5 ticks and the way around 10, so the robot waits.')):
+        for t in range(T):
+            tile(ax,t,y,FREE if t>=opens else BLOCKED,.86)
+        ax.text(-.8,y,name,ha='right',va='center',fontsize=7.8,weight='bold')
+        ax.text(-.43,y+.98,note,va='center',fontsize=7.5)
+        for k in range(3): ax.plot(T-.32+.2*k,y,marker='o',ms=1.6,color=MUTED)
+    save(fig,out/'drawers')
+
+groups={f.__name__:f for f in (flood,corridor,bits,suspects,pair,rings,body,hall,sunday,lamp,skis,nerve,drawers)}
 if __name__=='__main__':
     for name in sys.argv[1:] or groups:
         groups[name]()

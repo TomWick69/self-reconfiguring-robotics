@@ -221,8 +221,8 @@ The six papers ask seven big questions. This table and the chart below give the 
 2 & What if the robot sees only its surroundings? & 120 maps, 3 views & It still arrives, but on longer ways\\
 3 & Does this work for other kinds of robots? & 5 kinds, 20 maps each & Yes, one planner fits all five, and changing shape helps each of them\\
 4 & Which of four designs with five modules gets farthest? & 164 maps & Switchback with 148, but the order depends on the maps\\
-5 & Which module shape can cross which obstacle? & 1,266 crossings & 1,026 solved. Shapes that dip into the floor cannot climb\\
-6 & Can sinking modules lift the rising ones? & 1,624 table rows & Yes, the battery work falls from 24.6 to 6.0\\
+5 & Which module shape can cross which obstacle? & 1,266 crossings & 1,017 solved. Shapes that dip into the floor cannot climb\\
+6 & Can sinking modules lift the rising ones? & 1,610 table rows & Yes, the battery work falls from 24.6 to 6.0\\
 7 & Can a robot cross a moving world that it does not know? & 260 worlds & It arrives in 247 and is never hit\\\bottomrule
 \end{tabularx}
 \end{tab}
@@ -230,7 +230,7 @@ The six papers ask seven big questions. This table and the chart below give the 
 The papers are \file{paper} (studies 1 and 2), \file{robot-families} (3), \file{spines} (4), \file{crossing} (5), \file{siphon} (6) and \file{explorer} (7).
 
 \sub{Study 1: route and shape together}
-You know this one by now. Six kinds of maps, twelve seeds and four sizes make 288 missions, and every planner gets the same ones. The joint planner solves all 216 missions with 6, 8 and 12 modules. With 16 modules it solves 62 of 72. In nine of the ten others it found no plan that its battery and its rules allow, and in one there is no way at all. All ten are in the table.
+You know this one by now. Six kinds of maps, twelve seeds and four sizes make 288 missions, and every planner gets the same ones. The joint planner solves all 216 missions with 6, 8 and 12 modules. With 16 modules it solves 62 of 72. Nine of the ten others have no way at all, not even with a battery fifty times as large. The tenth would need 205.66 units, and its battery holds 200. All ten are in the table.
 
 \figc{guide-5/glance.pdf}{Charts 1 to 4 count solved maps. Chart 5 covers walls, ledges, windows and stairs. Chart 6 is about 128 hexagonal prisms at a wall. One unit of work lifts a module by one cube edge. In chart 7, what is missing to 260 found no way or ran out of time.}
 
@@ -261,16 +261,16 @@ Read the rows first: the bar at the bottom has only two colors, because it canno
 
 In chart 4 of the overview the rigid bar comes last with 134 maps. Yet it has the lowest score on 78 of the 134 maps that all five designs solve, for it never pays for a change of shape. A simple machine is hard to beat where it fits.
 
-\textbf{Be careful with} the order of the four. Between 140 and 148 lie only eight maps, and most of the maps were made by dice. Other maps could easily change the places.
+\textbf{Be careful with} the order of the four. Between 140 and 148 lie only eight maps, and most of the maps were made by dice. Other maps could easily change the places. There is a test for this. Cradle and Switchback differ on 14 maps, and Switchback wins 11 of them. Toss a coin 14 times: in about 6 of 100 tries it comes out at least as uneven, to one side or the other. That is too often to speak of a proof.
 
 \sub{Study 5: shapes against obstacles}
-This study tries out 1,266 crossings: shapes of modules, ways to stand, kinds of obstacles and their sizes. In 1,026 of them the planner finds a plan.
+This study tries out 1,266 crossings: shapes of modules, ways to stand, kinds of obstacles and their sizes. In 1,017 of them the planner finds a plan.
 
 \figc{crossing/climbing.pdf}{Time and climbing for walls and gaps of growing size, for six ways to stand. All swarms have the same number of modules of equal volume.}
 
 Two things can be read from the slopes. Time grows gently with the height of a wall, by 10 to 20 quarter turns for each edge. And even at zero, where there is no wall at all, the modules climb a lot. They climb over each other on flat ground, as \guide{4} explains.
 
-\textbf{Be careful with} crossings that failed. 240 of them have no plan. Where the shape has a dip, there is a proof that none exists. In the other cases our planner may just not have been clever enough.
+\textbf{Be careful with} crossings that failed. 249 of them have no plan. In 16 of these the swarm is too short and would lose the ground on the way. Where the shape has a dip, there is a proof that none exists. In the other cases our planner may just not have been clever enough.
 
 \sub{Study 6: sinking modules lift rising ones}
 The same plans are used again, but now the books of energy are kept. Each plan is timed in different ways, and the work of the battery is compared with the least possible one.
@@ -288,7 +288,7 @@ Thirteen kinds of worlds with 20 seeds each make 260. Hammers swing, rafts float
 
 Compare the two sides. On the right even careless robots arrive, because people make way and nothing else runs into the robot. If we had only shown the right half, learning would look useless. On the left it is the difference between arriving and being crushed.
 
-\textbf{Be careful with} the rule about patience. A first run had shown us robots that waited forever. So we changed the planner and ran everything again. Whoever changes a program after seeing the test may fit it to just these worlds. Therefore we made 260 fresh ones that nobody had ever looked at. The robot arrived in 250 of them and was never hit.
+\textbf{Be careful with} the rule about patience. A first run had shown us robots that waited forever. So we changed the planner and ran everything again. Whoever changes a program after seeing the test may fit it to just these worlds. Therefore we made 260 fresh ones that nobody had ever looked at. The robot arrived in 250 of them and was never hit. Later we found a mistake in the rule that tells the robot how long to wait for somebody, and \guide{6} tells its story. We made all trips again in which it could matter. Now the robot arrives in 252 of the fresh worlds, still without a hit.
 
 \begin{questions}
 \item In study 3, a curve of the score over the battery goes up at one point. What do you do?
@@ -306,11 +306,13 @@ The replay gets only the list of moves. It moves the robot step by step and asks
 
 Once the replay said no. In one plan a cube cut into the top of a wall. The planner had not searched high enough. We fixed it, added this case to the tests and ran all studies again. So a check that finds nothing should make you ask whether it \emph{could} find something. For this reason the tests also damage plans on purpose, in nine different ways. The replay has to notice every single one.
 
-The picture below shows them. Think about who notices what. If a move is missing (1), the next one starts from a place where nobody stands. If it comes a beat late (2), two modules meet at the same spot, or the next move has no partner. A wrong angle (3) or hinge (5) lets the module land between the places. Damage 6 and 7 makes solids overlap. Number 8 is only a wrong sum, and one finds it by adding everything up again. Number 9 changes no position at all. Only the times no longer fit.
+The checker of the unknown worlds is tested in the same way, with eight kinds of damage. Among them is a robot that claims to have looked at a tile which it could not see.
+
+The next picture shows the nine kinds of damage. Think about who notices what. If a move is missing (1), the next one starts from a place where nobody stands. If it comes a beat late (2), two modules meet at the same spot, or the next move has no partner. A wrong angle (3) or hinge (5) lets the module land between the places. Damage 6 and 7 makes solids overlap. Number 8 is only a wrong sum, and one finds it by adding everything up again. Number 9 changes no position at all. Only the times no longer fit.
+
+\textbf{What a replay cannot find.} It finds moves that are not allowed. It does not find a rule that is not used as it should be. This has happened to us. The robot of the unknown worlds has a rule with dice for how long it waits when somebody stands in its way. A small mistake switched this rule off most of the time, and the robot took a detour instead. Every detour was safe and allowed, so the replay had nothing to say. What helps here is another kind of test: change something that \emph{must} matter, and see whether the result changes. We sent the robot through halls with people again, with other dice, and most trips stayed exactly the same. \guide{6} tells the whole story.
 
 \figc{guide-5/damage.pdf}{The nine kinds of damage, drawn larger than they are. In the test, the hinge is moved by a twentieth of an edge, and the sum of all climbing is wrong by just one percent.}
-
-The checker of the unknown worlds is tested in the same way, with eight kinds of damage. Among them is a robot that claims to have looked at a tile which it could not see.
 
 \sub{Trying out everything}
 On a tiny map one can simply try all ways. This is slow, but there is nothing clever in it that could go wrong. Let us do it once by hand. Every move costs some energy and some points. We look for the way with the fewest points that the battery can pay.

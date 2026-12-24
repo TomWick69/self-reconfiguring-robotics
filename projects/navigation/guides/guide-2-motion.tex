@@ -327,13 +327,18 @@ Why do shapes on an edge have no dip? They come in from the side. Their lowest p
 A swarm with a dip can never get off a level floor or onto one. That is proven, and no cleverer plan will help. The cure is simple: put the whole swarm on its edges. A cube on an edge has no dip, and it is one of the fastest climbers there are. How a shape rests on the floor is called its \emph{stance}. It matters more than the shape.
 
 \sub{Who can cross what}
-We let the planner try 1,266 crossings with five shapes in 23 stances. It found a way in 1,026 of them.
+We let the planner try 1,266 crossings with five shapes in 23 stances. It found a way in 1,017 of them.
 
 \figc{guide-2/courses.pdf}{Which swarm manages which course, for the nine best-known stances with 48 modules. Filled: a plan for all three tested positions of the obstacle. Ring: for one of them. Dash: no plan. In the shaded courses the swarm has to change level, and there every stance with a dip fails.}
 
 Read the picture by rows. The first three stances have a dip. They manage everything on the level, and a gap as well, because at its rim a module can hang beside the floor and hold the newcomer from the side. The five below them climb. The truncated octahedron has the most neighbors of all, but no turn brings it back into place. It cannot roll at all.
 
-Six of the 23 stances cross all eight courses in every tested position. Only three of these six also stay balanced everywhere, and the hexagonal prism on an edge is the surest of them. It is not the fastest, though. Over the wall 48 of them take 433 quarter turns, and cubes on an edge take 296.
+Eight of the 23 stances cross all eight courses in every tested position. Only four of these eight also stay balanced everywhere, and the hexagonal prism on an edge is the surest of them. It is not the fastest, though. Over the wall 48 of them take 433 quarter turns, dodecahedra on a face take 300, and cubes on an edge 296.
+
+\sub{A mistake that nobody noticed at first}
+Our first version of this table was wrong in one place, and the story is worth telling. The planner looked for a landing place that \emph{touches} the ground. But a cell one layer above a ledge touches it, too, with a corner. So 48 dodecahedra went up a ledge and came to rest one layer above it, in mid-air. No module cut into another, so the checking program saw no collision and said nothing.
+
+Two simple rules now prevent this. The last row has to \emph{stand} on the floor. And at every beat at least one resting module must have ground under its foot, or the whole swarm would drop. The second rule also throws out swarms that are too short: when the front hangs over the wall and the tail has just left the floor, nobody is standing any more. A check finds only what it asks for. So ask for the obvious things as well.
 
 \sub{The times}
 \begin{tab}{Time in quarter turns for 48 modules in one lane, the middle one of three tests. A dash means no plan in at least one test.}
@@ -342,10 +347,10 @@ Stance & Open & Around & Bar & Gap & Wall & Ledge & Win\-dow & Stairs\\\midrule
 Cube on a face & 197 & 246 & 200 & 209 & -- & -- & -- & --\\
 Hexagonal prism, upright & 228 & 433 & 232 & 239 & -- & -- & -- & --\\
 Triangular prism, upright & 183 & 413 & 189 & 201 & -- & -- & -- & --\\
-Cube on an edge & 252 & 320 & -- & 279 & 296 & 272 & 264 & 280\\
-Triangular prism on an edge & 309 & -- & -- & 352 & 399 & 355 & 335 & 399\\
+Cube on an edge & 252 & 320 & -- & 279 & 296 & 272 & 264 & 283\\
+Triangular prism on an edge & 309 & -- & -- & 352 & 399 & 355 & 335 & 366\\
 Hexagonal prism on an edge & 327 & 517 & 332 & 343 & 433 & 399 & 337 & 423\\
-Dodecahedron on a face & 228 & 485 & 232 & 239 & 300 & 271 & 400 & 356\\
+Dodecahedron on a face & 228 & 485 & 232 & 239 & 300 & 269 & 400 & 356\\
 Dodecahedron on a blunt corner & 241 & 375 & 245 & 252 & 324 & 279 & 308 & 335\\\bottomrule
 \end{tabular*}
 \end{tab}

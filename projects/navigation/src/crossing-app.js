@@ -411,6 +411,9 @@ function report() {
       'On the way up, a corner would have to pass ' +
       format(depth, 2) +
       ' below the floor. In this stance the swarm can go around but never change level.';
+  else if (/too short/.test(first.reason))
+    $('reason').textContent =
+      'With so few modules in a lane, the swarm would lose the ground on both sides of the obstacle and drop. Try more modules or fewer lanes.';
   else if (kind === 'window' || kind === 'under')
     $('reason').textContent = 'The opening is too small for a module to roll past the others.';
   else
