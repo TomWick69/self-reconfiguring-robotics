@@ -27,16 +27,16 @@ Drag to look around, scroll to zoom, and press Space to play or pause. In Morph 
 
 ## Study guides
 
-No earlier knowledge needed. Each guide has pictures, worked examples, things to try in the simulators, and questions with answers.
+No earlier knowledge needed. Each guide has pictures, graphs, formulas worked out step by step, things to try in the simulators, and exercises with answers. Guides 1 to 6 have 20 to 25 pages each.
 
 | Guide | What it explains |
 | --- | --- |
 | [Start here](projects/navigation/guides/guide.pdf) | The idea, a tour of the simulators and a word list |
-| [1. Modules and the bodies they build](projects/navigation/guides/guide-1-modules.pdf) | Which shapes fit together, and which robots they make |
+| [1. Modules and the bodies they build](projects/navigation/guides/guide-1-modules.pdf) | Which shapes fit together and why, and which robots they make |
 | [2. How modules move](projects/navigation/guides/guide-2-motion.pdf) | Driving, rebuilding, rolling, and getting over, around and through things |
 | [3. How the robot finds its way](projects/navigation/guides/guide-3-planning.pdf) | Scores, search, battery, sensors and surprises |
-| [4. Forces, balance and energy](projects/navigation/guides/guide-4-energy.pdf) | Grip, torque, tipping over, and swarms that lift themselves |
-| [5. How we know](projects/navigation/guides/guide-5-evidence.pdf) | How to read the graphs, tests and proofs |
+| [4. Forces, balance and energy](projects/navigation/guides/guide-4-energy.pdf) | Grip, slopes, torque, tipping over, and swarms that lift themselves |
+| [5. How we know](projects/navigation/guides/guide-5-evidence.pdf) | How to read graphs, how much of a result is luck, all studies one by one, and seven proofs |
 | [6. A world that it has never seen](projects/navigation/guides/guide-6-unknown.pdf) | Finding a way without a map, among things that move, with every formula worked out step by step |
 
 ## Research papers

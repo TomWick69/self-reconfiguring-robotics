@@ -90,7 +90,7 @@ def reading():
     papers=[('robot-families','five kinds of robots'),('spines','four designs from five modules'),('paper','route and shape in one search'),
         ('crossing','shapes against obstacles'),('siphon','sinking modules lift others'),('explorer','unknown worlds that move')]
     level=lambda i:40.35-7.75*i
-    links={0:[0,1,3],1:[3,1],2:[2],3:[4,1],4:[0,1,2,3,4],5:[5]}
+    links={0:[0,1,3],1:[3,1],2:[2],3:[4,1],4:[0,1,2,3,4,5],5:[5]}
     for g,to in links.items():
         ax.plot([17.3,26.3],[21,level(g)+3],color=FAINT,lw=.9,zorder=0)
         for p in to:

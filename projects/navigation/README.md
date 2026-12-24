@@ -202,16 +202,16 @@ Run `node build.js` to rebuild the four standalone files. Each page executes one
 
 ## Study guides
 
-Seven guides explain the whole project in easy language, with pictures, graphs, worked examples, things to try in the simulator and questions with answers. Start with the first one.
+Seven guides explain the whole project in easy language, with pictures, graphs, derivations step by step, things to try in the simulator and exercises with answers. Guides 1 to 6 have 20 to 25 pages each. Start with the first one.
 
 | Guide | What it explains |
 | --- | --- |
 | [Start here](guides/guide.pdf) | What the project is about, a tour of the four pages, what to read next and a word list |
-| [1. Modules and the bodies they build](guides/guide-1-modules.pdf) | Shapes that fit together, counting bodies, weak spots and the robots of the Atlas |
-| [2. How modules move](guides/guide-2-motion.pdf) | Driving, rebuilding, lifting and rolling over, around and through obstacles |
-| [3. How the robot finds its way](guides/guide-3-planning.pdf) | Scores, search, battery, sensors, surprises and obstacles with rules |
-| [4. Forces, balance and energy](guides/guide-4-energy.pdf) | Grip, speed, support, torque, lifting work and the siphon gait |
-| [5. How we know](guides/guide-5-evidence.pdf) | Fair tests, reading graphs, all studies at a glance, proofs in plain words and open questions |
+| [1. Modules and the bodies they build](guides/guide-1-modules.pdf) | Which shapes fit together and why, the inside of a module, counting bodies by hand, weak spots and the robots of the Atlas |
+| [2. How modules move](guides/guide-2-motion.pdf) | Driving, rebuilding, the math of a roll, why some shapes cannot climb, and ways over, around and through obstacles |
+| [3. How the robot finds its way](guides/guide-3-planning.pdf) | A full search by hand, the lower bound sign by sign, battery, sensors, surprises and obstacles with rules |
+| [4. Forces, balance and energy](guides/guide-4-energy.pdf) | Grip, slopes, speeding up and braking, balance, torque, lifting work, and the siphon gait with its proof |
+| [5. How we know](guides/guide-5-evidence.pdf) | Maps from random numbers, fair tests, luck, reading graphs, all seven studies one by one, seven proofs and a small study of your own |
 | [6. A world that it has never seen](guides/guide-6-unknown.pdf) | Path finding from zero, the rhythm of machines, why the robot is never hit, and four laws with their derivations |
 
 Their sources lie next to them in [guides](guides/), and each has a script `research/guide*-figures.py` that draws its pictures.
