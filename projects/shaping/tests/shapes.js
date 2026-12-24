@@ -1,0 +1,631 @@
+/* Tests of the shapes: exactly n modules, one piece, honest numbers, and files, drawings and words
+ * that come out as what they mean. Slow and simple checks written here compare with the fast code.
+ *
+ * node tests/shapes.js           everything
+ * node tests/shapes.js meshes    one group
+ * node tests/shapes.js --write   make the files in tests/fixtures again */
+'use strict';
+const assert = require('node:assert/strict'),
+  fs = require('node:fs'),
+  path = require('node:path'),
+  { presets, makeShape, measure, connected, cutCells, voids } = require('../src/shapes'),
+  { parseMesh, maskFromImage } = require('../src/shapes'),
+  { identifyText, identifyMask, identifyCells } = require('../src/identify'),
+  { sketch, outline, subjects, unknown, SAME } = require('../research/sketches'),
+  { dice, kinds } = require('../research/bodies');
+
+const { PI, sin, cos, abs, max, min, hypot, round } = Math,
+  folder = path.join(__dirname, 'fixtures');
+const near = ([x, y, z]) => [
+  [x + 1, y, z],
+  [x - 1, y, z],
+  [x, y + 1, z],
+  [x, y - 1, z],
+  [x, y, z + 1],
+  [x, y, z - 1],
+];
+
+/* Slow and simple */
+/** Pieces of a set of cells, by painting one after the other. */
+function pieces(cells) {
+  const rest = new Map(cells.map((c) => [String(c), c])),
+    out = [];
+  while (rest.size) {
+    const [[name, first]] = rest,
+      piece = [first];
+    rest.delete(name);
+    for (const c of piece) for (const d of near(c)) if (rest.delete(String(d))) piece.push(d);
+    out.push(piece);
+  }
+  return out;
+}
+/** Free cells in a box around the shape that the corner of the box cannot reach. */
+function closedOff(cells) {
+  const has = new Set(cells.map(String)),
+    low = [0, 1, 2].map((k) => min(...cells.map((c) => c[k])) - 1),
+    high = [0, 1, 2].map((k) => max(...cells.map((c) => c[k])) + 1),
+    free = [];
+  for (let x = low[0]; x <= high[0]; x++)
+    for (let y = low[1]; y <= high[1]; y++)
+      for (let z = low[2]; z <= high[2]; z++) if (!has.has(String([x, y, z]))) free.push([x, y, z]);
+  return pieces(free).filter((piece) => !piece.some((c) => c.join() === low.join()));
+}
+const names = (cells) => cells.map(String).sort();
+
+function grids() {
+  const random = dice(5);
+  let count = 0;
+  for (const kind of Object.keys(kinds))
+    for (let k = 0; k < 25; k++) {
+      const n = 2 + Math.floor(random() * 60),
+        cells = kinds[kind](random, n),
+        rooms = closedOff(cells);
+      assert(connected(cells));
+      assert.deepEqual(
+        names(cutCells(cells)),
+        names(cells.filter((c) => pieces(cells.filter((d) => d !== c)).length > 1)),
+      );
+      assert.deepEqual(voids(cells).map(names).sort(), rooms.map(names).sort());
+      const some = cells.filter(() => random() < 0.8);
+      if (some.length) assert.equal(connected(some), pieces(some).length === 1);
+      count++;
+    }
+  assert.equal(connected([]), false);
+  return `${count} random bodies: pieces, cut modules and closed rooms as counted by hand`;
+}
+
+/** Everything that has to hold for any shape. */
+function sound(shape, n, what) {
+  const { cells, raw, repairs, metrics, notes } = shape,
+    own = new Set(cells.map(String)),
+    ideal = new Set(raw.map(String));
+  assert.equal(cells.length, n, what);
+  assert.equal(own.size, n, what + ': one cell twice');
+  assert(cells.flat().every(Number.isInteger), what);
+  assert.equal(pieces(cells).length, 1, what + ': in pieces');
+  assert.equal(min(...cells.map((c) => c[2])), 0, what + ': not on the floor');
+  // Nothing happens in silence: the list of repairs explains every single difference.
+  const told = new Set(ideal);
+  for (const c of repairs.pruned) assert(told.delete(String(c)), what + ': pruned nothing');
+  for (const c of repairs.bridged) assert(!told.has(String(c)) && told.add(String(c)), what);
+  for (const c of repairs.removed) assert(told.delete(String(c)), what + ': removed nothing');
+  for (const c of repairs.added) assert(!told.has(String(c)) && told.add(String(c)), what);
+  assert.deepEqual([...told].sort(), [...own].sort(), what + ': a silent change');
+  if (own.size !== ideal.size || [...own].some((c) => !ideal.has(c)))
+    assert(notes.length || what.includes('picture'), what + ': repaired without a word');
+  const both = [...own].filter((c) => ideal.has(c)).length,
+    rooms = closedOff(cells);
+  assert.equal(metrics.n, n);
+  assert(abs(metrics.iou - both / (n + ideal.size - both)) < 1e-12, what);
+  assert(abs(metrics.dice - (2 * both) / (n + ideal.size)) < 1e-12, what);
+  assert.equal(metrics.repairedVoxels, n + ideal.size - 2 * both, what);
+  assert.equal(metrics.voidCount, rooms.length, what);
+  assert.equal(metrics.voidCells, rooms.flat().length, what);
+  assert.equal(metrics.hasInternalVoids, rooms.length > 0, what);
+  assert.equal(metrics.isHollow, rooms.length > 0, what);
+  assert(metrics.likeness > 0 && metrics.likeness <= 1 + 1e-9, what);
+  return shape;
+}
+function known(part = 0, of = 1) {
+  const sizes = [16, 17, 32, 48, 64, 100, 128, 200, 256, 400, 512],
+    classic = ['simple', 'everyday', 'adversarial'];
+  let count = 0,
+    least = 1;
+  presets.forEach(({ id, group, hollow }, i) => {
+    if (i % of !== part) return;
+    // The shapes of the study in many sizes, the others in two of them.
+    const some = classic.includes(group) ? sizes : [sizes[i % 11], sizes[(3 * i + 5) % 11]];
+    for (const n of new Set(some)) {
+      const shape = sound(
+        makeShape({ type: 'preset', id }, n),
+        n,
+        id + ' ' + n + (group === 'pictures' ? ' picture' : ''),
+      );
+      if (hollow && n >= 32) assert(shape.metrics.isHollow, id + ' ' + n + ' is not hollow');
+      if (n >= 64) least = min(least, shape.metrics.iou);
+      const { cutVertexCount } = shape.metrics;
+      if (n <= 128)
+        assert.equal(
+          cutVertexCount,
+          shape.cells.filter((c) => pieces(shape.cells.filter((d) => d !== c)).length > 1).length,
+        );
+      count++;
+    }
+  });
+  return `${count} known shapes from 16 to 512 modules, IoU at least ${least.toFixed(2)} from 64 modules on`;
+}
+function hollow() {
+  const lines = [];
+  for (const id of ['cube', 'sphere', 'cylinder', 'heart', 'torus', 'thin-bridge']) {
+    const full = makeShape({ type: 'preset', id }, 256),
+      shell = sound(makeShape({ type: 'preset', id }, 256, { hollow: true }), 256, id + ' hollow');
+    // With the same number of modules an empty body is larger.
+    const box = (s) => s.metrics.size.reduce((a, b) => a * b);
+    if (shell.metrics.isHollow) {
+      assert(box(shell) > box(full), id);
+      lines.push(id);
+    } else
+      assert(
+        shell.notes.some((t) => t.includes('too thin')),
+        id,
+      );
+  }
+  assert(lines.length > 3);
+  return 'solid or hollow on demand: ' + lines.join(', ');
+}
+
+/* Drawings */
+const blank = (width, height, inside) => ({
+  width,
+  height,
+  data: Uint8Array.from({ length: width * height }, (_, i) =>
+    inside(i % width, Math.floor(i / width)) ? 1 : 0,
+  ),
+});
+function drawings() {
+  const random = dice(11);
+  // A filled rectangle of 3 by 2 becomes a plate of that proportion.
+  const plate = makeShape({ type: 'mask', mask: blank(90, 60, () => true), depth: 2 }, 192);
+  assert.deepEqual(plate.metrics.size, [12, 2, 8]);
+  assert.equal(plate.metrics.iou, 1);
+  // A full square turned around its middle is a cylinder.
+  const can = makeShape({ type: 'mask', mask: blank(60, 60, () => true), how: 'revolve' }, 200),
+    [w, d, h] = can.metrics.size;
+  assert(w === d && abs(w - h) < 2 && can.metrics.likeness > 0.85);
+  // It is round: hardly any layer has a module in its corner.
+  const corner = can.cells.filter(
+    (c) => c[0] === -Math.floor(w / 2) && c[1] === -Math.floor(d / 2),
+  );
+  assert(corner.length < 0.4 * h);
+  // Front and side outline. Seen from there, the block looks like them.
+  const disk = blank(64, 64, (x, y) => hypot(x - 31.5, y - 31.5) < 32),
+    box = blank(64, 64, () => true),
+    hull = sound(makeShape({ type: 'hull', front: disk, side: box }, 256), 256, 'hull');
+  const front = new Set(hull.cells.map((c) => c[0] + ' ' + c[2])),
+    side = new Set(hull.cells.map((c) => c[1] + ' ' + c[2]));
+  assert(front.size < 0.9 * side.size);
+  // Two separate spots need a bridge, and a speck is left out.
+  const spots = blank(100, 40, (x, y) => hypot(x - 20, y - 20) < 18 || hypot(x - 80, y - 20) < 18),
+    joined = sound(makeShape({ type: 'mask', mask: spots }, 128), 128, 'spots');
+  assert(joined.repairs.islands === 1 && joined.repairs.bridged.length > 0);
+  assert(joined.notes.some((t) => t.includes('separate piece')));
+  // Scribbles of all kinds.
+  let count = 0;
+  for (let k = 0; k < 40; k++) {
+    const n = 16 + Math.floor(random() * 240),
+      spec = [
+        { type: 'mask', mask: unknown(k), how: 'extrude' },
+        { type: 'mask', mask: unknown(k), how: 'extrude', depth: 1 + (k % 4) },
+        { type: 'mask', mask: unknown(k), how: 'revolve' },
+        { type: 'hull', front: unknown(k), side: unknown(k + 50) },
+        { type: 'text', text: ['R', 'A7', 'HI!', 'ROBOT', '#3'][k % 5] },
+      ][k % 5];
+    sound(makeShape(spec, n, { hollow: k % 7 === 0 }), n, JSON.stringify(spec).slice(0, 60) + n);
+    count++;
+  }
+  return `plates, turned bodies and two views, and ${count} scribbles and texts`;
+}
+/** Pixels as a browser gives them. */
+function pictures() {
+  const paint = (inside, ink, paper) => {
+    const width = 40,
+      height = 30,
+      data = new Uint8ClampedArray(4 * width * height);
+    for (let i = 0; i < width * height; i++)
+      data.set(inside(i % width, Math.floor(i / width)) ? ink : paper, 4 * i);
+    return { width, height, data };
+  };
+  const disk = (x, y) => hypot(x - 20, y - 15) < 10,
+    want = blank(40, 30, disk).data;
+  for (const [ink, paper] of [
+    [
+      [0, 0, 0, 255],
+      [255, 255, 255, 255],
+    ],
+    [
+      [250, 240, 200, 255],
+      [20, 30, 60, 255],
+    ],
+    [
+      [90, 90, 200, 255],
+      [0, 0, 0, 0],
+    ],
+    [
+      [255, 255, 255, 255],
+      [0, 0, 0, 0],
+    ],
+    [
+      [120, 60, 60, 255],
+      [170, 180, 160, 255],
+    ],
+  ])
+    assert.deepEqual(maskFromImage(paint(disk, ink, paper)).data, want, String([ink, paper]));
+  const gray = paint(disk, [100, 100, 100, 255], [200, 200, 200, 255]);
+  assert(!maskFromImage(gray, { threshold: 50, invert: false }).data.includes(1));
+  assert(!maskFromImage(gray, { threshold: 150, invert: true }).data[20 + 40 * 15]);
+  assert.throws(() => maskFromImage({ width: 3, height: 3, data: [] }), /damaged/);
+  return 'pictures with dark, bright, colored and clear backgrounds';
+}
+
+/* 3D files */
+/** A grid of corners that closes in both directions. */
+function wrapped(m, n, point) {
+  const points = [],
+    faces = [];
+  for (let i = 0; i < m; i++) for (let j = 0; j < n; j++) points.push(point(i / m, j / n));
+  const at = (i, j) => (i % m) * n + (j % n);
+  for (let i = 0; i < m; i++)
+    for (let j = 0; j < n; j++)
+      faces.push([at(i, j), at(i + 1, j), at(i + 1, j + 1), at(i, j + 1)]);
+  return { points, faces };
+}
+const ringMesh = (R, r) =>
+  wrapped(32, 16, (u, v) => [
+    (R + r * cos(2 * PI * v)) * cos(2 * PI * u),
+    (R + r * cos(2 * PI * v)) * sin(2 * PI * u),
+    r * sin(2 * PI * v),
+  ]);
+/** An upright body on an outline, with polygons as lid and bottom. */
+function column(corners, height) {
+  const n = corners.length,
+    points = [0, height].flatMap((z) => corners.map(([x, y]) => [x, y, z])),
+    faces = [corners.map((_, i) => n - 1 - i), corners.map((_, i) => n + i)];
+  for (let i = 0; i < n; i++) faces.push([i, (i + 1) % n, n + ((i + 1) % n), n + i]);
+  return { points, faces };
+}
+const starMesh = () =>
+  column(
+    Array.from({ length: 10 }, (_, i) => {
+      const r = i % 2 ? 4 : 10;
+      return [r * sin((PI * i) / 5), -r * cos((PI * i) / 5)];
+    }),
+    3,
+  );
+/** A body that is turned around the upright axis, closed with a tip at both ends. */
+function turnedMesh(radii, step = 1, m = 24) {
+  const points = [[0, 0, 0]],
+    faces = [];
+  radii.forEach((r, k) => {
+    for (let i = 0; i < m; i++)
+      points.push([r * cos((2 * PI * i) / m), r * sin((2 * PI * i) / m), k * step]);
+  });
+  points.push([0, 0, (radii.length - 1) * step]);
+  const at = (k, i) => 1 + k * m + (i % m);
+  for (let i = 0; i < m; i++) {
+    faces.push([0, at(0, i + 1), at(0, i)]);
+    for (let k = 0; k + 1 < radii.length; k++)
+      faces.push([at(k, i), at(k, i + 1), at(k + 1, i + 1), at(k + 1, i)]);
+    faces.push([points.length - 1, at(radii.length - 1, i), at(radii.length - 1, i + 1)]);
+  }
+  return { points, faces };
+}
+const triangles = ({ points, faces }) =>
+  faces.flatMap((f) =>
+    f.slice(2).map((_, i) => [points[f[0]], points[f[i + 1]], points[f[i + 2]]]),
+  );
+const objOf = ({ points, faces }, name) =>
+  [
+    '# ' + name,
+    ...points.map((p) => 'v ' + p.map((x) => String(round(x * 1e4) / 1e4)).join(' ')),
+    ...faces.map((f) => 'f ' + f.map((i) => i + 1).join(' ')),
+    '',
+  ].join('\n');
+const stlOf = (mesh, name) =>
+  [
+    'solid ' + name,
+    ...triangles(mesh).map(
+      (t) =>
+        ' facet normal 0 0 0\n  outer loop\n' +
+        t
+          .map((p) => '   vertex ' + p.map((x) => String(round(x * 1e4) / 1e4)).join(' '))
+          .join('\n') +
+        '\n  endloop\n endfacet',
+    ),
+    'endsolid ' + name,
+    '',
+  ].join('\n');
+function binaryOf(mesh) {
+  const list = triangles(mesh),
+    out = new DataView(new ArrayBuffer(84 + 50 * list.length));
+  // Some programs write files that begin like a text.
+  [...'solid made for a test'].forEach((c, i) => out.setUint8(i, c.charCodeAt(0)));
+  out.setUint32(80, list.length, true);
+  list.forEach((t, i) =>
+    t.flat().forEach((x, k) => out.setFloat32(84 + 50 * i + 12 + 4 * k, x, true)),
+  );
+  return new Uint8Array(out.buffer);
+}
+/** What the files in tests/fixtures hold. The star is an outline with hollows, so its lid is no simple fan. */
+const fixtures = () => ({
+  'ring.obj': objOf(ringMesh(8, 3), 'A ring lying on the floor, made of quads'),
+  'vase.stl': binaryOf(turnedMesh([4, 6, 7.5, 8, 7.5, 6, 4, 3, 3, 4, 5], 2)),
+  'gem.stl': stlOf(turnedMesh([0.01, 6, 9, 7], 3, 8), 'gem'),
+  'star.obj': objOf(
+    starMesh(),
+    'A star lying on the floor. Its lid is one polygon with ten corners',
+  ),
+});
+function meshes() {
+  const read = (name) => {
+    const file = path.join(folder, name),
+      bytes = new Uint8Array(fs.readFileSync(file)),
+      wanted = fixtures()[name];
+    assert.deepEqual(bytes, typeof wanted === 'string' ? new TextEncoder().encode(wanted) : wanted);
+    return parseMesh(name, bytes);
+  };
+  const solid = (name, mesh, n, up = 'z') =>
+    sound(makeShape({ type: 'mesh', triangles: mesh.triangles, up }, n), n, name);
+  const ring = solid('ring.obj', read('ring.obj'), 160);
+  assert(!ring.cells.some(([x, y]) => x === 0 && y === 0), 'the ring has lost its hole');
+  assert(ring.metrics.likeness > 0.7 && ring.metrics.size[0] === ring.metrics.size[1]);
+  const vase = solid('vase.stl', read('vase.stl'), 256);
+  assert(vase.metrics.size[2] > vase.metrics.size[0]);
+  solid('gem.stl', read('gem.stl'), 128);
+  const star = solid('star.obj', read('star.obj'), 200);
+  assert(star.metrics.likeness > 0.6);
+  // Files say y up or z up.
+  const { points, faces } = ringMesh(8, 3),
+    y = parseMesh('a.obj', objOf({ points: points.map(([a, b, c]) => [a, c, -b]), faces }, 'y up'));
+  assert.deepEqual(names(solid('y up', y, 160, 'y').cells), names(ring.cells));
+  // The same body as text, as bytes, with inverted faces, with doubled corners and as numbers from the end.
+  const body = turnedMesh([4, 6, 7.5, 8, 7.5, 6, 4], 2),
+    same = (name, data) => {
+      const mesh = parseMesh(name, data);
+      assert.deepEqual(
+        names(makeShape({ type: 'mesh', triangles: mesh.triangles, up: 'z' }, 200).cells),
+        names(
+          makeShape(
+            { type: 'mesh', triangles: parseMesh('b.stl', binaryOf(body)).triangles, up: 'z' },
+            200,
+          ).cells,
+        ),
+        name,
+      );
+    };
+  same('text.stl', stlOf(body, 'body'));
+  same('inverted.stl', binaryOf({ ...body, faces: body.faces.map((f) => [...f].reverse()) }));
+  same(
+    'mixed.stl',
+    binaryOf({ ...body, faces: body.faces.map((f, i) => (i % 3 ? f : [...f].reverse())) }),
+  );
+  const last = body.points.length + 1;
+  same(
+    'negative.obj',
+    objOf(body, '').replace(
+      /^f .*/gm,
+      (f) =>
+        'f ' +
+        f
+          .slice(2)
+          .split(' ')
+          .map((i) => i - last + '/1/2')
+          .join(' '),
+    ),
+  );
+  // A few missing triangles do not matter.
+  const holes = parseMesh('holes.stl', binaryOf({ ...body, faces: body.faces.slice(3) })),
+    patched = makeShape({ type: 'mesh', triangles: holes.triangles, up: 'z' }, 200);
+  assert(patched.metrics.likeness > 0.7 && patched.notes.some((t) => t.includes('holes')));
+  assert.equal(voids(patched.cells).length, 0, 'the body is hollow');
+  // A box in a box is empty inside.
+  const square = (r, z, h) => {
+    const box = column(
+      [
+        [-r, -r],
+        [r, -r],
+        [r, r],
+        [-r, r],
+      ],
+      h,
+    );
+    return { ...box, points: box.points.map((p) => [p[0], p[1], p[2] + z]) };
+  };
+  const outer = square(5, 0, 10),
+    inner = square(3, 2, 6),
+    both = {
+      points: [...outer.points, ...inner.points],
+      faces: [...outer.faces, ...inner.faces.map((f) => f.map((i) => i + 8).reverse())],
+    },
+    box = solid('box', parseMesh('box.obj', objOf(both, 'box')), 392);
+  assert(box.metrics.isHollow && box.metrics.voidCells > 50);
+  // A single sheet has no inside. It becomes a skin.
+  const sheet = parseMesh('sheet.obj', 'v 0 0 0\nv 9 0 0\nv 9 9 0\nv 0 9 3\nf 1 2 3 4\n'),
+    skin = makeShape({ type: 'mesh', triangles: sheet.triangles, up: 'z' }, 64);
+  sound(skin, 64, 'sheet');
+  assert(skin.notes.some((t) => t.includes('open surface')));
+  for (const [name, data, message] of [
+    ['a.obj', '', /empty/],
+    ['a.obj', 'hello', /no triangles/],
+    ['a.stl', 'solid a\nendsolid a', /no triangles/],
+    ['a.stl', new Uint8Array(90), /no triangles/],
+    ['a.obj', 'v 0 0 0\nv 1 0 0\nv 1 1 0\nf 7 8 9', /no triangles/],
+    ['a.obj', 'v x y z\nv 1 0 0\nv 1 1 0\nf 1 2 3', /no triangles/],
+    ['a.obj', null, /could not be read/],
+  ])
+    assert.throws(() => parseMesh(name, /** @type {any} */ (data)), message);
+  return 'files with quads, polygons, text, bytes, holes, inverted faces and rooms inside';
+}
+
+/* Sculptures */
+function sculptures() {
+  const random = dice(3);
+  let count = 0;
+  for (const kind of ['loose', 'thin', 'closed'])
+    for (let k = 0; k < 8; k++) {
+      const n = 20 + Math.floor(random() * 60),
+        cells = kinds[kind](random, n).map(([x, y, z]) => [x + 40, y - 7, z + 3]),
+        exact = sound(makeShape({ type: 'voxels', cells }, n), n, 'sculpture');
+      assert.equal(exact.metrics.iou, 1);
+      assert.equal(exact.metrics.likeness, 1);
+      assert.equal(exact.notes.length, 0);
+      const other = 16 + Math.floor(random() * 180);
+      sound(makeShape({ type: 'voxels', cells }, other), other, 'sculpture in another size');
+      count += 2;
+    }
+  // Two times as large in every direction means eight times the modules.
+  const step = [
+      [0, 0, 0],
+      [1, 0, 0],
+      [2, 0, 0],
+      [0, 0, 1],
+      [1, 0, 1],
+      [0, 0, 2],
+      [0, 1, 0],
+      [1, 1, 0],
+      [2, 1, 0],
+      [0, 1, 1],
+      [1, 1, 1],
+      [0, 1, 2],
+    ],
+    twice = makeShape({ type: 'voxels', cells: step }, 96);
+  assert.deepEqual(twice.metrics.size, [6, 4, 6]);
+  assert.equal(twice.metrics.iou, 1);
+  // An L made of two cells that touch only at an edge gets a bridge.
+  const gap = makeShape(
+    {
+      type: 'voxels',
+      cells: [
+        [0, 0, 0],
+        [1, 0, 1],
+        [2, 0, 1],
+        ...Array.from({ length: 14 }, (_, i) => [3 + i, 0, 1]),
+      ],
+    },
+    17,
+  );
+  assert(gap.repairs.bridged.length > 0);
+  for (const cells of [[], null, [[0, 0]], [[0, 0, 0.5]], ['a'], [[0, 0, 1e9]]])
+    assert.throws(() => makeShape({ type: 'voxels', cells }, 20), /sculpture/i);
+  return `${count} sculptures in their own and in other sizes`;
+}
+
+/* Meaning */
+const MEANINGS = `
+heart: Heart | make a big red heart, please: Heart | HEART!: Heart | hart: Heart | donut: Torus | coffee cup: Mug
+a hollow sphere: Hollow sphere | stairs: Staircase | Eiffel tower: Tower | elefant: Elephant | girafe: Giraffe
+R: Letter R | letter b: Letter B | the number 42: "42" | "heart": "HEART" | question mark: Sign ? | three: Number 3
+clock: Clock | train: Train | a chair, then a mug: Chair > Mug | cube -> sphere -> R: Cube > Sphere > Letter R
+heart, star and moon: Heart > Star > Moon | bow and arrow: Arrow | turn into a snake!: Snake | ❤️: Heart | 🏠: House
+xyzzy: "XYZZY" | : null | ,,,: null`;
+function words() {
+  let count = 0;
+  for (const row of MEANINGS.trim().split(/\s*[|\n]\s*/)) {
+    const cut = row.lastIndexOf(': '),
+      [text, want] = [row.slice(0, cut), row.slice(cut + 2)],
+      answer = identifyText(text),
+      got = answer.list ? answer.list.map((a) => a.name).join(' > ') : String(answer.name);
+    assert.equal(got, want, text);
+    count++;
+  }
+  for (const p of presets) {
+    assert.equal(identifyText(p.name).spec.id, p.id, p.name);
+    assert.equal(identifyText('make a ' + p.id.replace('-', ' ') + ' please').spec.id, p.id);
+    // Every synonym leads to a shape that has it.
+    for (const word of p.words) {
+      const { id } = identifyText(word).spec,
+        owner = presets.find((q) => q.id === id);
+      assert(
+        [owner.id, owner.name.toLowerCase(), ...owner.words].includes(word),
+        word + ' > ' + id,
+      );
+      count++;
+    }
+  }
+  assert.equal(identifyText('a hollow heart').hollow, true);
+  assert.equal(identifyText('hollow sphere').hollow, false);
+  return `${count} words and sentences for ${presets.length} shapes`;
+}
+function recognition(part = 0, of = 1) {
+  let clean = 0,
+    wobbly = 0,
+    models = 0,
+    count = 0;
+  subjects.forEach((id, i) => {
+    if (i % of !== part) return;
+    const { cells } = makeShape({ type: 'preset', id }, 200),
+      right = ({ matches }) => matches.slice(0, 3).some((m) => m.id === id || m.id === SAME[id]);
+    clean += right(
+      identifyMask(outline(cells, ['torus', 'plane', 'snake'].includes(id) ? 'top' : 'front')),
+    )
+      ? 1
+      : 0;
+    wobbly += right(identifyMask(sketch(id, 77))) ? 1 : 0;
+    models += right(identifyCells(cells)) ? 1 : 0;
+    count++;
+  });
+  const share = (x) => round((100 * x) / count);
+  assert(clean >= 0.9 * count, 'clean ' + clean + ' of ' + count);
+  assert(wobbly >= 0.85 * count, 'wobbly ' + wobbly + ' of ' + count);
+  assert(models >= 0.9 * count, 'models ' + models + ' of ' + count);
+  for (const id of ['hollow-cube', 'hollow-sphere'])
+    assert.equal(identifyCells(makeShape({ type: 'preset', id }, 128).cells).matches[0].id, id);
+  assert.deepEqual(identifyMask(blank(20, 20, () => false)), { matches: [], best: null });
+  return (
+    `${count} shapes recognized among the first three guesses: outlines ${share(clean)} %, ` +
+    `wobbly sketches ${share(wobbly)} %, models ${share(models)} %`
+  );
+}
+function refusals() {
+  for (const n of [15, 513, 0, -5, 20.5, NaN, '64', undefined])
+    assert.throws(
+      () => makeShape({ type: 'preset', id: 'cube' }, /** @type {any} */ (n)),
+      /modules/,
+    );
+  for (const spec of [
+    null,
+    5,
+    {},
+    { type: 'preset', id: 'nothing' },
+    { type: 'magic' },
+    { type: 'text', text: '' },
+    { type: 'mask', mask: blank(9, 9, () => false) },
+    { type: 'mask' },
+    { type: 'mesh', triangles: [] },
+  ])
+    assert.throws(() => makeShape(spec, 64), Error, JSON.stringify(spec));
+  const {
+    iou,
+    dice: same,
+    repairedVoxels,
+  } = measure(
+    [
+      [0, 0, 0],
+      [1, 0, 0],
+    ],
+    [
+      [1, 0, 0],
+      [2, 0, 0],
+      [3, 0, 0],
+    ],
+  );
+  assert.deepEqual([iou, same, repairedVoxels], [1 / 4, 2 / 5, 3]);
+  return 'wishes that make no sense are refused with a sentence';
+}
+
+const groups = {
+  grids,
+  known,
+  hollow,
+  drawings,
+  pictures,
+  meshes,
+  sculptures,
+  words,
+  recognition,
+  refusals,
+};
+/** @param {string} [only] a group, or a group and a part of it such as "known 1/3" */
+function run(only) {
+  for (const [name, test] of Object.entries(groups)) {
+    const [wanted, share] = only?.split(' ') ?? [];
+    if (wanted && wanted !== name) continue;
+    console.log('shapes · ' + test(...(share ? share.split('/').map(Number) : [])));
+  }
+}
+module.exports = { run };
+if (require.main === module) {
+  if (process.argv[2] === '--write')
+    for (const [name, data] of Object.entries(fixtures()))
+      fs.writeFileSync(path.join(folder, name), data);
+  else run(process.argv.slice(2).join(' '));
+}

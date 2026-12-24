@@ -1,0 +1,14 @@
+{
+  "name": "shaping",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "build": "node build.js",
+    "test": "node tests/run.js",
+    "test:browser": "node tests/run.js --browser",
+    "study": "node research/study.js",
+    "typecheck": "tsc --noEmit --checkJs",
+    "lint": "eslint src tests research build.js",
+    "build:renderer": "esbuild src/vendor/entry.mjs --bundle --minify --global-name=Kit --outfile=src/vendor/three.js"
+  }
+}

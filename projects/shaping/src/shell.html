@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title><!--TITLE--></title>
+<script>
+// Select before first paint. The fragment also works for offline browsers
+// that isolate the local documents in separate storage areas.
+(()=>{
+  let theme=location.hash.match(/^#(dark|light)$/)?.[1];
+  try{
+    if(theme)localStorage.setItem('morph-theme',theme);
+    else theme=localStorage.getItem('morph-theme')
+  }catch{}
+  document.documentElement.dataset.theme=theme||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light')
+})();
+</script>
+<style>/*CSS*/</style>
+</head>
+<body class="<!--KIND-->">
+<canvas id="grid" tabindex="0" aria-label="<!--CANVAS-->"></canvas>
+<header>
+  <div class="brand"><svg viewBox="0 0 36 38" aria-hidden="true"><path d="M2 10 18 1l7 4-16 9zm9 5 16-9 7 4-16 9z" fill="#ff793e"/><path d="M2 12l7 4v9l2 1v-9l6 3.5v16L2 28z" fill="#ed4b13"/><path d="M19 20.5 34 12v7l-9 5v2l9-5v7l-15 8.5z" fill="#ff6328"/></svg><span><!--TITLE--></span></div>
+  <div class="actions">
+    <button class="icon" popovertarget="viewMenu" title="View" aria-label="View"><i data-icon="eye"></i></button>
+    <button class="icon" popovertarget="moreMenu" title="More" aria-label="More"><i data-icon="more"></i></button>
+    <button id="panelToggle" class="icon" title="Setup and numbers" aria-label="Setup and numbers" aria-controls="panel" aria-expanded="false"><i data-icon="settings"></i></button>
+  </div>
+</header>
+<section class="title" aria-label="The change">
+  <!--HEADING-->
+</section>
+<div class="stack">
+  <!--STACK-->
+  <div class="planning" hidden id="planning"><span id="work" role="status"></span><button id="cancel" class="link">Cancel</button></div>
+  <div id="notice" role="status" hidden></div>
+</div>
+<div class="corner">
+  <button id="axes" title="Back to the usual view" aria-label="Back to the usual view"><svg viewBox="-35 -35 70 70"></svg></button>
+  <div class="keys" id="legend"></div>
+</div>
+<div id="pick" hidden><strong id="picked"></strong><span id="pickedInfo"></span><button id="dismiss" class="icon small" aria-label="Close selection"><i data-icon="close"></i></button></div>
+<div class="zoom">
+  <button id="fit" class="icon" title="Fit to window (0)" aria-label="Fit to window"><i data-icon="fit"></i></button>
+</div>
+<section class="bar" aria-label="Playback">
+  <div class="buttons">
+    <button id="back" class="icon previous" title="One tick back (left arrow)" aria-label="One tick back"><i data-icon="back"></i></button>
+    <button id="play" title="Play or pause (space)" aria-label="Play"><i data-icon="play"></i></button>
+    <button id="next" class="icon" title="One tick on (right arrow)" aria-label="One tick on"><i data-icon="next"></i></button>
+  </div>
+  <div class="scrub"><div id="ticks"></div><input type="range" id="timeline" min="0" max="100" value="0" aria-label="Moment"></div>
+  <span id="position">0 / 0</span>
+  <button id="lapse" hidden aria-pressed="true" title="Long plans play faster. Press to see every tick at the usual pace."></button>
+  <select id="speed" class="fit" aria-label="Speed"><option value="0.25">0.25×</option><option value="0.5">0.5×</option><option selected value="1">1×</option><option value="2">2×</option><option value="4">4×</option></select>
+  <div id="scores"></div>
+</section>
+<aside id="panel" aria-label="Setup and numbers" hidden>
+  <div class="tabs" role="tablist">
+    <!--TABS-->
+    <button id="closePanel" class="icon small" title="Close" aria-label="Close panel"><i data-icon="close"></i></button></div>
+  <!--PANEL-->
+</aside>
+<div id="viewMenu" class="menu" popover aria-label="View">
+  <label>Camera<select id="view"><option value="angled">3D view</option><option value="iso">Isometric</option><option value="front">Front</option><option value="side">Side</option><option value="back">Back</option><option value="top">Top</option><option value="free" disabled>Free</option></select></label>
+  <div class="row"><button id="projection" aria-pressed="false">Perspective</button><button id="minus" class="icon" title="Zoom out (−)" aria-label="Zoom out"><i data-icon="minus"></i></button><button id="plus" class="icon" title="Zoom in (+)" aria-label="Zoom in"><i data-icon="plus"></i></button></div>
+  <hr>
+  <!--TOGGLES-->
+  <label class="switch">Shadows<input type="checkbox" id="lighting" checked></label>
+  <hr>
+  <button id="expand" data-act title="Hide the controls (F)"><i data-icon="hide"></i>Hide controls<kbd>F</kbd></button>
+</div>
+<div id="moreMenu" class="menu" popover aria-label="More">
+  <!--ACTIONS-->
+  <hr>
+  <button id="theme" aria-pressed="false">Dark mode</button>
+  <button id="guide" data-act><i data-icon="help"></i>Help and keys</button>
+</div>
+<button id="restore" class="icon" title="Show the controls (F)" aria-label="Show the controls"><i data-icon="show"></i></button>
+<dialog id="modal"><div class="head"><h2 id="modalTitle"></h2><button id="close" class="icon" aria-label="Close"><i data-icon="close"></i></button></div><div id="content"></div></dialog>
+<!--LICENSE-->
+<script id="workerSource">/*WORKER*/</script>
+<script type="text/plain" id="workerHandler">/*HANDLER*/</script>
+<script type="text/plain" id="application">/*APP*/</script>
+<script>
+(async () => {
+  // Inflate the bundled renderer locally, including on file:// pages.
+  const bytes = Uint8Array.from(atob('/*THREE*/'), c => c.charCodeAt(0));
+  const stream = new Blob([bytes]).stream().pipeThrough(new DecompressionStream('gzip'));
+  const script = document.createElement('script');
+  script.textContent = await new Response(stream).text() + '\n' + document.getElementById('application').textContent;
+  document.body.append(script);
+})().catch(error => {
+  document.getElementById('notice').hidden = false;
+  document.getElementById('notice').textContent = 'Unable to start 3D view. ' + error.message;
+});
+</script>
+</body></html>
