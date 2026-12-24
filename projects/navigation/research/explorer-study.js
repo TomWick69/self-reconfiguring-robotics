@@ -4,6 +4,7 @@
  * node research/explorer-study.js              all parts, about two hours on four cores
  * node research/explorer-study.js worlds hall  only these parts, merged into the table
  * node research/explorer-study.js worlds --robot=limit  only one robot in these parts
+ * node research/explorer-study.js --people     only worlds in which somebody walks about
  *
  * The worlds and the planner were developed on seeds below 30. Everything here uses
  * seeds from 100 on. One rule was added after a first run of this study: the robot keeps
@@ -340,10 +341,13 @@ const rhythms = () =>
 
 const work = { drive, door, settle };
 async function main() {
-  // With --robot=limit only the runs of this robot are made again, in all parts asked for.
+  // With --robot=limit only the runs of this robot are made again, in all parts asked for,
+  // and with --people only the runs in worlds with people, panels or a keeper.
   const robot = process.argv.find((a) => a.startsWith('--robot='))?.slice(8),
+    people = process.argv.includes('--people'),
+    some = robot || people,
     asked = process.argv.slice(2).filter((a) => !a.startsWith('--')),
-    names = asked.length ? asked : [...Object.keys(parts), 'doors', 'rhythms'],
+    names = asked.length ? asked : [...Object.keys(parts), ...(some ? [] : ['doors', 'rhythms'])],
     start = performance.now();
   const clock = () => ((performance.now() - start) / 1000).toFixed(0) + ' s';
   for (const name of names)
@@ -366,32 +370,33 @@ async function main() {
   for (const study of names.filter((name) => Object.hasOwn(parts, name))) {
     const jobs = parts[study]()
         .filter((job) => !robot || job.robot === robot)
+        .filter((job) => !people || build(job).guests.length)
         .map((job) => ({ task: 'drive', study, ...job })),
-      rows = await collect(jobs, tick(jobs.length)),
-      // Every part has the same columns, so that parts can be run one by one.
-      text = csv([Object.fromEntries(columns.map((c) => [c, undefined])), ...rows])
-        .trimEnd()
-        .split('\n');
+      rows = await collect(jobs, tick(jobs.length));
+    if (!rows.length) continue;
+    // Every part has the same columns, so that parts can be run one by one.
+    const text = csv([Object.fromEntries(columns.map((c) => [c, undefined])), ...rows])
+      .trimEnd()
+      .split('\n');
     if (text[0] !== columns.join()) throw Error('Unknown column in ' + text[0]);
     const old = fs.existsSync(file) ? fs.readFileSync(file, 'utf8').trimEnd().split('\n') : [],
       // The first columns say which run it was. Runs that were not made again keep their rows.
       job = (line) => line.split(',').slice(0, columns.indexOf('ok')).join(),
       fresh = new Set(text.slice(2).map(job)),
-      stale = robot ? (line) => fresh.has(job(line)) : (line) => line.split(',')[0] === study,
+      stale = some ? (line) => fresh.has(job(line)) : (line) => line.split(',')[0] === study,
       kept = old[0] === text[0] ? old.slice(1).filter((line) => !stale(line)) : [],
       place = new Map(old.map((line, i) => [job(line), i])),
       order = Object.keys(parts),
       lines = [...kept, ...text.slice(2)].sort(
         (a, b) =>
           order.indexOf(a.split(',')[0]) - order.indexOf(b.split(',')[0]) ||
-          (robot ? (place.get(job(a)) ?? 0) - (place.get(job(b)) ?? 0) : 0),
+          (some ? (place.get(job(a)) ?? 0) - (place.get(job(b)) ?? 0) : 0),
       );
     fs.writeFileSync(file, [text[0], ...lines].join('\n') + '\n');
     const good = rows.filter((r) => r.ok).length;
     console.log(`${study}: ${rows.length} runs, ${good} arrived, ${clock()}`);
   }
-  if (!asked.length && !robot)
-    stamp(__filename, ['explorer', 'explorer-doors', 'explorer-rhythms']);
+  if (!asked.length && !some) stamp(__filename, ['explorer', 'explorer-doors', 'explorer-rhythms']);
 }
 const columns = [
   'study',

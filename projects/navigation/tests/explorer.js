@@ -3,6 +3,7 @@
 'use strict';
 const assert = require('node:assert/strict'),
   os = require('node:os'),
+  { isDeepStrictEqual } = require('node:util'),
   { Worker, isMainThread, parentPort } = require('node:worker_threads');
 const X = require('../src/worlds'),
   F = require('../src/flood'),
@@ -447,6 +448,85 @@ const jobs = {
     assert.equal(run.why, most.why, `${kind} ${seed}: ${run.why} after ${run.ticks} ticks`);
     return { ends: 1 };
   },
+  /**
+   * The search looks up openings by whole ticks. One at a part of a tick, or at a tick that has
+   * been worked out already, would be lost, and the tile would stay blocked for good.
+   */
+  openings({ kind, seed, options }) {
+    const { open } = F.Outlook.prototype;
+    let later = 0;
+    F.Outlook.prototype.open = function (c, k) {
+      assert(
+        k >= F.TICKS || (Number.isInteger(k) && k >= this.ready),
+        `Cell ${c} opens at ${k}, and tick ${this.ready} is next`,
+      );
+      later += +(k > 0);
+      return open.call(this, c, k);
+    };
+    try {
+      E.explore(X.create(kind, seed), { luck: seed, limit: 90, ...options });
+    } finally {
+      F.Outlook.prototype.open = open;
+    }
+    assert(later > 0, 'No cell ever opens later');
+    return {};
+  },
+  /** How long the robot waits for others is drawn at random, and the same seed repeats a trip. */
+  luck({ mind, seeds }) {
+    const steps = (seed, luck) =>
+      E.explore(X.create('crowd', seed), { mind, luck, limit: 60 }).steps;
+    let differ = 0;
+    for (const seed of seeds) {
+      const [a, b, c] = [1, 1, 2].map((luck) => steps(seed, luck));
+      assert.deepEqual(a, b);
+      differ += +!isDeepStrictEqual(a, c);
+    }
+    assert(differ > 0, 'The draw changes nothing');
+    return {};
+  },
+  /**
+   * A panel stands in the near gap of a wall, and the other gap is some rows away. The longer
+   * the way round, the longer the robot waits before it takes it.
+   */
+  gaps() {
+    /** A hall with walls. The first panel leaves after 14 ticks, the second one stays. */
+    const trip = (walls, luck = 0) => {
+      const world = X.create('belts', 0),
+        { ground, guests } = world;
+      world.things.length = 0;
+      world.goal = 28 + W * 10;
+      for (const { x, far } of walls) {
+        for (let y = 2; y < 21; y++)
+          if (y < 10 || (y > 12 && !(y >= 10 + far && y < 13 + far))) ground[x + W * y] = X.WALL;
+        const stops = [10, guests.length ? 10 : 6];
+        guests.push({ type: 'panel', x: x + 1, y: 10, w: 1, h: 3, stops, least: 999, most: 999 });
+      }
+      world.given = [...ground.keys()].filter((c) => ground[c] === X.FLOOR);
+      while (X.hosts(world).list[0].rest !== 14) world.seed++;
+      const run = E.explore(world, { rigid: true, luck, limit: 200 });
+      assert(run.ok);
+      audit(world, run, { retreat: 1 });
+      return run.steps;
+    };
+    // The panel is gone soon. The robot waits for it, unless the way round is short.
+    const row = (far) => Math.max(...trip([{ x: 14, far }]).map((s) => Math.floor(s.to.p / W)));
+    assert.equal(row(4), 14);
+    assert.equal(row(8), 10);
+    // The second panel never leaves. How long the robot waits for it is a matter of luck.
+    const waits = (far, luck) => {
+      const walls = [
+        { x: 10, far: 99 },
+        { x: 20, far },
+      ];
+      return trip(walls, luck).filter((s) => s.kind === 'wait' && s.to.p % W > 10).length;
+    };
+    const lucks = [0, 1, 2, 3, 4, 5],
+      near = lucks.map((luck) => waits(5, luck)),
+      far = lucks.map((luck) => waits(8, luck));
+    assert(far.every((wait, j) => wait >= near[j] && wait <= 16));
+    assert(new Set(far).size > 1 && Math.max(...far) > Math.max(...near));
+    return {};
+  },
   /** The check has to notice every kind of damage. */
   damage({ kind, seed }) {
     const run = E.explore(X.create(kind, seed)),
@@ -574,6 +654,14 @@ async function main() {
       ['trip', { kind: 'crowd', seed: 2, options: { luck: 5 }, world: { density: 0.12 } }],
       ...['hammers', 'carousel', 'belts'].map(empty),
       ...kinds.map((kind) => ['trip', { kind, seed: 2, options: { mind: 'know' } }]),
+      ...['crowd', 'maze', 'keeper'].flatMap((kind) =>
+        ['learn', 'guess'].map((mind) => ['openings', { kind, seed: 1, options: { mind } }]),
+      ),
+      ['openings', { kind: 'crowd', seed: 1, options: { mind: 'react' } }],
+      ['openings', { kind: 'hammers', seed: 1, options: { watch: 1 } }],
+      ['luck', { mind: 'learn', seeds: [1] }],
+      ['luck', { mind: 'guess', seeds: [1, 2, 3] }],
+      ['gaps', {}],
       ['damage', { kind: 'hammers', seed: 2 }],
       ['damage', { kind: 'carousel', seed: 1 }],
       ['crash', { kind: 'hammers', seeds: [0, 1, 2, 3], mind: 'guess' }],

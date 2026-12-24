@@ -237,21 +237,145 @@ People have no rhythm. How long should the robot wait for somebody before it tak
 
 \figc{guide-6/skis.pdf}{Ticks that are lost, depending on how long the person stays. A random waiting time does better in the bad case and worse in the good one.}
 
-\textbf{A better rule rolls dice.} Draw the waiting time $x$ at random between 0 and $D$, with a density $w(x)$ that we have to find. We want the mean loss to be the same multiple $c$ of the least possible loss, however long the person stays. Let them stay $s\le D$ ticks. Then the least possible loss is $s$. The robot loses $x+D$ if it gives up before, and $s$ otherwise:
-\[\int_0^s (x+D)\,w(x)\,dx+s\int_s^D w(x)\,dx=c\,s .\]
-Take the derivative with respect to $s$. Two terms with $s\,w(s)$ cancel, and what remains is
-\[D\,w(s)+\int_s^D w(x)\,dx=c .\]
-Take the derivative once more: $D\,w'(s)=w(s)$. A function whose slope is always $1/D$ times its own value is $w(x)=k\,e^{x/D}$. All chances together have to give 1, so
+\textbf{A better rule rolls dice.} Draw the waiting time $x$ at random between 0 and $D$, with a density $q(x)$ that we have to find. We want the mean loss to be the same multiple $c$ of the least possible loss, however long the person stays. Let them stay $s\le D$ ticks. Then the least possible loss is $s$. The robot loses $x+D$ if it gives up before, and $s$ otherwise:
+\[\int_0^s (x+D)\,q(x)\,dx+s\int_s^D q(x)\,dx=c\,s .\]
+Take the derivative with respect to $s$. Two terms with $s\,q(s)$ cancel, and what remains is
+\[D\,q(s)+\int_s^D q(x)\,dx=c .\]
+Take the derivative once more: $D\,q'(s)=q(s)$. A function whose slope is always $1/D$ times its own value is $q(x)=k\,e^{x/D}$. All chances together have to give 1, so
 \[k\int_0^D e^{x/D}dx=k\,D\,(e-1)=1,\qquad k=\frac1{D(e-1)} .\]
-Now put $s=D$ into the second formula. The integral is empty, and $c=D\,w(D)=\dfrac{e}{e-1}\approx1.58$. If the person stays longer than $D$, nothing changes any more: the robot has given up, and the best choice still costs $D$. So with dice the robot loses 58\% more than the best choice on average, instead of 100\%. Our robot draws such a random time whenever it stops. Two that block each other also part sooner if they do not think in the same step. The number 1.58 is proven for one person and one way around. On a whole trip there are many stops and many ways around, and there it is a good habit and no proof.
+Now put $s=D$ into the second formula. The integral is empty, and $c=D\,q(D)=\dfrac{e}{e-1}\approx1.58$. If the person stays longer than $D$, nothing changes any more: the robot has given up, and the best choice still costs $D$. So with dice the robot loses 58\% more than the best choice on average, instead of 100\%. Anna Karlin and three colleagues published this in 1994.
+
+\sub{How our robot uses this rule}
+The game above has one person and one way around, and its price $D$ is known. A real trip is not so tidy. When the robot stops, it does not know $D$ yet. Only the flood finds the ways around, and it finds all of them at once. So the robot turns the rule around. It makes a \emph{guess about the tile} and leaves the rest to the flood.
+
+\textbf{The guess.} Somebody has stood on a tile for $w$ ticks. How much longer will they stay? Nobody can know. A fair first guess is: \emph{as long again}. Whoever has just stepped there may be gone in a moment. Whoever has stood there for 8 ticks is perhaps having a chat, so expect 8 more. The robot divides this guess by a number $\nu$ between 0 and 1 that comes from the dice. This is a Greek letter, and you say ``new''. So the robot expects the person to stay another
+\[\frac w\nu\ \text{ticks}.\]
+With $\nu=1$ this is ``as long again''. With $\nu=0.5$ it is twice as long, so the robot is less patient. The smaller the number, the sooner it gives up.
+
+\textbf{The comparison.} Let the robot stand right in front of the person. If it waits and its guess is right, it arrives $w/\nu$ ticks later than without the person. If it goes around, it arrives $D$ ticks later. The flood takes the way that arrives first. So the robot goes around as soon as $w/\nu$ is larger than $D$. Multiply both sides by $\nu$:
+\[\frac w\nu>D\qquad\text{means the same as}\qquad w>\nu\,D .\]
+On the left is what the program does. On the right is the rule of the game: wait until the time $x=\nu D$ is over, then go. It is one and the same rule. For $\nu=1$ it is the simple one, which leaves after $D$ ticks.
+
+The right side also shows why a single number is enough. The dice only have to say \emph{which share} of $D$ the robot will wait. It can throw this share before it knows $D$, and the same share fits every way around that the flood may find.
+
+\figc{guide-6/nerve.pdf}{Left: the longer the person has stood there, the longer the robot expects to wait. Where a line crosses the price of the way around, the robot leaves. This happens at $w=\nu D$, so at 4.6 for the green line and at 10 for the yellow one. Right: how a throw of the dice becomes the number $\nu$.}
+
+\textbf{How to throw such a number.} A computer can throw a number $r$ between 0 and 1 so that all values are equally likely. But our density $q$ is not flat. It is larger for long waits. The share $\nu=x/D$ has the density $e^\nu/(e-1)$, so the chance that it is at most $v$ is
+\[\int_0^v\frac{e^u}{e-1}\,du=\frac{e^v-1}{e-1} .\]
+This chance grows from 0 at $v=0$ to 1 at $v=1$. The throw $r$ covers the same range evenly. So let the throw \emph{be} the chance, and solve for $v$:
+\[r=\frac{e^v-1}{e-1},\qquad e^v=1+r\,(e-1),\qquad \nu=v=\ln\bigl(1+r\,(e-1)\bigr) .\]
+The throw $r=0.34$ gives $\nu=\ln(1+0.34\cdot1.718)=\ln1.584=0.46$. Large numbers come up more often than small ones. Only 38 of 100 throws give a $\nu$ below one half.
+
+\textbf{An example.} The way around costs $D=10$, and the dice gave $\nu=0.46$. In the plain game the robot leaves as soon as $w>0.46\cdot10=4.6$, so at $w=5$. The program does two more things. It adds 2 ticks to every guess. Otherwise somebody who has only just come into view, with $w=0$, would count as gone already. And it rounds up, because it plans in whole ticks.
+
+\begin{tab}{The same person, tick by tick, for $\nu=0.46$ and a way around that costs 10 ticks. As soon as the guess is larger than 10, the way around is faster.}
+\begin{tabular*}{.96\linewidth}{@{\extracolsep{\fill}}lrrrrrr@{}}\toprule
+The person has stood there for $w$ ticks & 0 & 1 & 2 & 3 & 4 & 5\\\midrule
+Plain game, $w/\nu$ & 0 & 2.17 & 4.35 & 6.52 & 8.70 & 10.87\\
+Two ticks more, $2+w/\nu$ & 2 & 4.17 & 6.35 & 8.52 & 10.70 & 12.87\\
+Guess of the robot, rounded up & 2 & 5 & 7 & 9 & 11 & 13\\
+What the robot does & waits & waits & waits & waits & goes & goes\\\bottomrule
+\end{tabular*}
+\end{tab}
+
+So our robot leaves at $w=4$ and not at $w=5$. You can see it in the formula, too: $2+w/\nu>D$ means the same as $w>\nu\,(D-2)$, and here that is $0.46\cdot8=3.68$. The two extra ticks work as if the way around were two ticks shorter. Rounding up changes nothing in this comparison, because $D$ is a whole number.
+
+\textbf{Where the robot differs from the game.} There are more differences, and it is only fair to list them.
+\begin{itemize}
+\item \textbf{The clock starts earlier.} In the game, $w$ is how long the robot has waited. For our robot it is how long the person has stood there since it first saw them on that tile. If it sees them from afar for 6 ticks, it arrives with 6 on the clock, and perhaps it does not wait at all.
+\item \textbf{Panels and goalkeepers have a second clock.} They come back again and again, and each time the first clock would start at zero. So the robot also counts all ticks at which such a thing stood on a tile that the plan needed. This count never goes back. The larger of the two is $w$.
+\item \textbf{The guess has a ceiling.} The robot never expects more than 90 ticks. If it cannot see the tile any more, it subtracts the ticks that have passed since its last look.
+\item \textbf{There are many throws.} A trip begins with $\nu=1$, the simple rule. When the robot moves on after a stop and knows of somebody on the floor, it throws a new number. This number holds until it moves on from its next stop.
+\item \textbf{The way around changes.} The robot learns while it waits, so the flood may find another way with another price. And a waiting robot mostly thinks again only every five ticks, not at every single one.
+\end{itemize}
+So the number 1.58 holds for the plain game: one person, one way around with a fixed price, one throw, and a clock that starts when the robot starts to wait. For our robot it is a good habit and no promise, not even for a single wait. The dice have a second use as well. Two that block each other part sooner if they do not think in the same step.
+
+\tryit{Open \cmd{Explorer.html?world=crowd&seed=102} and press play. Eight people walk about on every 100 tiles. The trip takes 170 ticks, and the robot stands still for 37\% of them. Now open \emph{Setup} and change \textbf{People on 100 tiles}. With 16 it takes 249 ticks and stands still for 61\%. With 24 it takes 437 and stands still for 70\%.}
+
+\sub{A mistake that no check noticed: the wrong drawer}
+For a while our robot did not do what you have just read, although the rule stood in its program. The story is worth telling, because you can learn more from it than from a rule that works.
+
+\textbf{The drawers.} How does the flood get to know when a tile opens? Think of a cabinet with one drawer for every tick: 0, 1, 2 and so on up to 420. One part of the program makes the guesses. If it thinks that a tile will be free from tick 5 on, it puts a note with the name of this tile into drawer 5. The other part is the flood. It rises from tick to tick. At tick 0 it opens drawer 0, at tick 1 drawer 1, and so on. Every note that it finds there opens a tile.
+
+Now remember that the first part divides by $\nu$. For $w=1$ and $\nu=0.46$ the guess is $2+1/0.46=4.17$, and at first nobody had thought of rounding it. So the note went into a drawer with the label 4.17. The computer did not complain. It simply added a new drawer with this label. But the flood opens only the drawers 0, 1, 2, 3, 4, 5 and so on. \emph{Nobody ever opens drawer 4.17.} The note was never read, and for the flood the tile stayed shut for all 420 ticks that it looks ahead.
+
+\figc{guide-6/drawers.pdf}{The tile on which the person stands, as the plan sees it. Red means shut and green means open. Without rounding, the note lies in a drawer that does not exist for the flood. Rounded up to 5, it is found.}
+
+\textbf{What this did to the robot.} Take the example from above again. The person has stood there for 1 tick, and the way around costs 10. With the guess 5 the robot waits. With the lost note the person looks like a wall, so the robot goes around at once. If there is no way around, it has no plan at all until the person is gone. Its patience is lost, and so is the throw of the dice. How bad is that? It depends on how long the person really stays.
+
+\begin{tab}{Ticks that are lost if the person has stood there for 1 tick already, for $\nu=0.46$. The robot with the right guess waits for 3 more ticks and then goes around.}
+\begin{tabular*}{.96\linewidth}{@{\extracolsep{\fill}}lrrrr@{}}\toprule
+The person stays for another & 1 tick & 3 ticks & 5 ticks & 20 ticks\\\midrule
+Whoever knows the future & 1 & 3 & 5 & 10\\
+Lost note: goes around at once & 10 & 10 & 10 & 10\\
+Right guess: waits first & 1 & 3 & 13 & 13\\\bottomrule
+\end{tabular*}
+\end{tab}
+
+Look at the last two columns. There the mistake does \emph{better}. Whoever goes around at once is right whenever the person stays for long. The rule with the dice does not promise to win every time. It only promises something about the mean. So a robot with this mistake is not bad. It is only different from what we said about it, and this makes the mistake hard to see.
+
+\room{.12\textheight}\textbf{Why did nobody notice?} There were three reasons.
+\begin{enumerate}
+\item \textbf{The checks asked other questions.} A second program replays every trip. It asks: Was the robot hit? Was every step certain? Was there a way back? The answers were right each time, because a detour is just as safe as a wait. Nobody had asked: does the robot wait for as long as the rule says?
+\item \textbf{Sometimes the rule worked.} Some guesses are whole numbers anyway. If a person has just come into view, the guess is 2. At the first stop $\nu$ is 1, so nothing turns into a fraction. And a guess that is cut to 90 or that has run out is a whole number, too. These notes lay in the right drawers. So now and then the robot did stop and wait, and it all looked fine.
+\item \textbf{The results looked good.} The robot arrived in 247 of 260 worlds and was never hit. If the numbers are good, nobody goes looking for a mistake.
+\end{enumerate}
+
+\textbf{What gave it away.} Somebody read the program line by line and saw that one part writes fractions while the other one reads only whole numbers. Then we tested this suspicion. The dice of a computer start from a number, the \emph{seed}. Another seed gives other throws, so other numbers $\nu$ and other waits. We sent the robot through the same 20 halls with people, each time with four other seeds for the dice. With the lost notes, 61 of these 80 trips stayed exactly the same, step by step. In the others the throw still had a say, for example when it made a guess so large that it was cut to 90. After the repair, only 17 of the 80 trips stayed the same. \emph{If you change the dice of a random rule and most trips do not notice, something is wrong.}
+
+\textbf{The repair} is to round up to the next whole tick. Why up and not down? A guess of 4.17 says that the person is still there when tick 4 begins. The first tick that is free from its beginning to its end is tick 5. Whoever rounds down promises the tile too early. New tests now check the rule itself.
+
+\textbf{What came out.} We made all 584 trips again in which the mistake could matter, and the second program replayed each of them. Nobody was hit, neither before nor after. The table shows our learning robot.
+
+\begin{tab}{The learning robot before and after the repair. The times are means over the trips that arrive in both cases.}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrrr@{}}\toprule
+ & & \multicolumn{2}{c}{Arrived} & \multicolumn{2}{c}{Ticks}\\
+Worlds with people, panels or a goalkeeper & Trips & before & after & before & after\\\midrule
+From the first test & 60 & 58 & 58 & 287 & 272\\
+Fresh ones that nobody had seen before & 60 & 58 & 60 & 292 & 253\\
+Halls with 0 to 30 people on 100 tiles & 96 & 94 & 96 & 278 & 248\\
+Goalkeepers from fast to slow & 140 & 102 & 101 & 314 & 285\\\midrule
+All together & 356 & 312 & 315 & 293 & 265\\\bottomrule
+\end{tabular*}
+\end{tab}
+
+Let us read this honestly. The mean fell from 293 to 265 ticks, by about a tenth. But the median, the trip in the middle, only fell from 220 to 215. So a usual trip hardly changed, and most of the gain comes from some long trips that became much shorter. In halls with 8 people on 100 tiles nothing was gained, with 172 ticks before and 173 after. With 30 people it was a lot, with 546 before and 436 after. A likely reason is that in a full hall there is somebody on every way around as well, so patience pays.
+
+Of the 303 trips that arrive in both cases, 151 became faster, 123 became slower and 29 stayed the same. Twelve of these 29 led through halls without any people, where nothing may change. Is 151 against 123 a clear win? Toss a coin 274 times. In about 10 of 100 tries it comes out at least as uneven. So this count alone would not convince anybody.
+
+\textbf{One number even became worse.} The goalkeeper runs to where the robot is. In this test we let it run at seven speeds, in 20 worlds each.
+
+\begin{tab}{Arrivals of the learning robot at a goalkeeper, out of 20 trips for each speed.}
+\begin{tabular*}{.96\linewidth}{@{\extracolsep{\fill}}lrrrrrrr@{}}\toprule
+Ticks that the goalkeeper needs for a step & 1 & 2 & 3 & 4 & 5 & 6 & 8\\\midrule
+Before the repair & 0 & 8 & 18 & 18 & 18 & 20 & 20\\
+After the repair & 0 & 8 & 14 & 19 & 20 & 20 & 20\\\bottomrule
+\end{tabular*}
+\end{tab}
+
+At four and five ticks for a step the robot gains three worlds, but at three ticks it loses four. With only 20 worlds for each speed this may be chance. Still, there is something to learn from it. The rule hopes that whoever stands in the way will leave by themselves. People do. But the goalkeeper stands there \emph{because} the robot is there, so waiting for it is of little use. A rule is only as good as the guess behind it.
+
+To sum up: of the 260 worlds of the first test the robot still solves 247, and it is a little faster on average. The gain is modest. The more important thing is that the robot now does what this guide says.
+
+\textbf{A second lost note.} A mistake seldom comes alone, so we looked for others of its kind. We let the program raise an alarm whenever a note went into a drawer that nobody would open any more. There was one more case. If the robot is told to trust a tile after a single quiet tick, a note could go into a drawer that the flood had \emph{already passed}. The label was a whole number, but the note came too late. None of the robots in the tables above does this. It only happens in the test that makes the robot careless on purpose, at the far left of the chart on broken assumptions further below. There it now arrives in 37 of 80 trips instead of 30.
+
+\textbf{What you can take home.}
+\begin{itemize}
+\item \textbf{A check finds only what it asks for.} The second program asked whether a trip is safe. Nothing asked whether the robot follows its own rule.
+\item \textbf{Turn every knob once.} If a program has a knob, turn it and see whether anything happens. If nothing happens, the knob is not connected. It takes little time, and it would have shown us our mistake early on. Now one of our tests does just this with the dice.
+\item \textbf{Where two parts meet, they have to agree on the form.} Each part of our program was fine on its own. Only one sentence was missing between them: ticks are whole numbers.
+\end{itemize}
+\guide{5} tells more about how we test our programs.
 
 \begin{questions}
 \item The robot is in a safe place, and nothing around it is certain. What does the rule allow?
 \item Why may the robot assume that unknown ground is free when it plans, but not when it drives?
 \item A robot comes back to a lookout every 36 ticks and stays for five ticks. Which beats of the suspect 24 does it see?
 \item The way around costs 30 ticks. The robot uses the simple rule. How many ticks can it lose at most?
+\item Somebody has stood in front of our robot for 3 ticks. The dice gave $\nu=0.5$, and the way around costs 9 ticks. Does the robot wait? And if the person is still there one tick later?
+\item A program has a switch with the name ``be careful''. You try it on and off, and all trips stay exactly the same. What do you make of it?
 \end{questions}
-\answers{(1) It may stay, because its own tiles are proven. That is always allowed. (2)~A wrong plan costs only time. A wrong step costs the robot. (3)~36 leaves the remainder 12 when divided by 24, and 72 leaves 0 again. So it sees the beats 0 to 4 and 12 to 16, and never the others. (4)~$30+30=60$.}
+\answers{(1) It may stay, because its own tiles are proven. That is always allowed. (2)~A wrong plan costs only time. A wrong step costs the robot. (3)~36 leaves the remainder 12 when divided by 24, and 72 leaves 0 again. So it sees the beats 0 to 4 and 12 to 16, and never the others. (4)~$30+30=60$. (5)~The guess is $2+3/0.5=8$. That is less than 9, so it waits. One tick later the guess is $2+4/0.5=10$, and it goes around. (6)~Either the switch is not connected to anything, or none of these trips needed it. Look for a trip in which it has to make a difference, and try again.}
 
 \topic{Four laws that you can work out yourself}
 These laws hold for every careful robot, not only for ours. You need no more than counting.
@@ -259,10 +383,11 @@ These laws hold for every careful robot, not only for ours. You need no more tha
 \sub{Law 1: who sees little goes slowly}
 Take an empty hall. Nothing moves there, but the robot cannot know that. It has to watch every new tile for 24 ticks. Let it see $R$ tiles far.
 
-\figc{guide-6/hall.pdf}{A robot that sees five tiles far in an empty hall. White tiles are proven, small squares are being watched, and gray tiles have never been seen. After 24 ticks it may drive on, five tiles in five ticks. Then the next five tiles are not proven yet.}
-
 Count one round. A new column comes into view in the tick after the front has moved up. It takes 24 looks to prove it. In the tick after that, the front may enter it. So \emph{25 ticks pass until the robot is $R$ tiles farther}. Its speed is
 \[v=\frac{R}{25}\quad\text{tiles per tick, or}\quad v=\frac{R}{B+1}\ \text{if the longest rhythm is }B.\]
+
+\figc{guide-6/hall.pdf}{A robot that sees five tiles far in an empty hall. White tiles are proven, small squares are being watched, and gray tiles have never been seen. After 24 ticks it may drive on, five tiles in five ticks. Then the next five tiles are not proven yet.}
+
 With 8 tiles of sight the robot reaches a third of its top speed, even though nothing is in its way. To drive at full speed it has to see 25 tiles far.
 
 \figc{explorer/sight.pdf}{Left: a robot in the hall that sees 7 tiles and expects rhythms up to 16. The front climbs a staircase. Right: measured times (dots) and the law (lines).}
@@ -329,7 +454,7 @@ On the right nobody is hit. These are worlds without machines, and people step a
 Hardly, as long as it is careful. The computer can find out what a careful robot could ever learn. Take everything that can be seen from the first room. Mark all states that have a certain way there and a certain way back. Add what can be seen from them, and start again, until nothing new turns up. A careful robot can only ever be in a marked state. So if the goal is not marked in the end, no careful robot can reach it. This is so in 7 of the 260 worlds. Of the other 253 our robot solves 247.
 
 \begin{plate}
-\centering\includegraphics[width=.86\linewidth]{figures/explorer/lost.jpg}\par\vspace{3pt}
+\centering\includegraphics[width=.7\linewidth]{figures/explorer/lost.jpg}\par\vspace{3pt}
 \captext{A lighthouse that no careful robot can pass. Nearly all yellow tiles keep blind beats, as in law 4. The robot looks for a better view. If nobody stops it, it gives up after 5134 ticks.}
 \end{plate}
 
@@ -358,7 +483,7 @@ A second program replays every trip. It moves the hammers and rafts smoothly and
 What do we call a hit? The robot uses a tile while something blocks it. This happened to the two careless robots 268 times. In 241 cases the second program also saw the machine touch the robot. In the other 27 the machine was on the same tile in the same tick, but just missed it.
 
 \sub{Does the shape matter?}
-Very much. Without it the robot arrives 76 times less. Look at the pictures.
+Very much. Without it the robot arrives 75 times less. Look at the pictures.
 
 \begin{plate}
 \shot{.492}{explorer/body-long.jpg}{Long and thin. The front lies between two presses that are never open at the same time.}\hfill\shot{.492}{explorer/body-bridge.jpg}{Long, to bridge a gap. The modules in the middle hang on the others.}
@@ -369,11 +494,11 @@ Very much. Without it the robot arrives 76 times less. Look at the pictures.
 \sub{Breaking it on purpose}
 The proof says: never hit, \emph{if} every machine repeats itself within 24 ticks and the robot watches long enough. We broke both conditions. The charts show what happened in 80 worlds each time.
 
+\figc{explorer/broken.pdf}{Eighty trips for every bar. Left: the robot trusts a quiet tile too early. Right: it expects rhythms that are shorter or longer than those of the machines, which take up to 24 ticks.}
+
 Read the left chart first. A robot that trusts a tile after 4 quiet ticks is hit in half of the worlds. After 12 ticks it is still hit in 7 of 80, and after 20 ticks in one of 80. The last bar is our robot.
 
 Now the right chart. Here the robot believes that the slowest rhythm is shorter or longer than it is. If it expects 28 or 32 ticks, it only needs more time. If it expects too little, it gets into trouble. With 12 ticks it arrives nowhere. In 30 of 80 worlds it is hit, and in the other 50 it gets stuck: a tile does something that no suspect can explain, so the robot starts to learn this tile anew, again and again.
-
-\figc{explorer/broken.pdf}{Eighty trips for every bar. Left: the robot trusts a quiet tile too early. Right: it expects rhythms that are shorter or longer than those of the machines, which take up to 24 ticks.}
 
 We looked at all 165 hits in the right chart. In each of these worlds there was a machine that was slower than the robot believed. In all the trips in which its belief was right, it was not hit a single time. This is just what the proof says.
 
@@ -408,20 +533,6 @@ Command & What it does\\\midrule
 \end{tabularx}
 \end{tab}
 
-\sub{All formulas on one page}
-\begin{plate}\begingroup\small
-\begin{tabularx}{\linewidth}{@{}p{49mm}Y@{}}\toprule
-$t \bmod p$ & The beat of tick $t$ in the rhythm $p$, which is the remainder of the division\\
-$F_{k+1}$ = stay in $F_k$ + step from $F_k$ & The flood. The first $k$ with the goal in $F_k$ is the earliest arrival\\
-$P+p-d$ & So long two rhythms have to agree to agree forever. $d$ is the largest common divisor\\
-24 ticks, 46 ticks & So long a quiet tile and any other tile have to be watched if rhythms go up to 24\\
-$v=R/(B+1)$ & Top speed in an unknown hall with sight $R$ and rhythms up to $B$\\
-$d+\ell$ & Ticks that a door $d$ deep has to be open for a body of length $\ell$, and tiles that the robot has to see\\
-$n=w\,(V-d)$ & Modules that pass in one go through a gap $w$ wide that is open for $V$ ticks\\
-$a,\ a+d,\ a+2d,\dots$ & Beats of a suspect $s$ that can be seen from a raft with rhythm $p$ that is out at beat $a$. Here $d$ is the largest common divisor of $p$ and $s$\\
-$2$ and $e/(e-1)\approx1.58$ & How much more time than necessary the robot loses by waiting, with the simple rule and with dice\\\bottomrule
-\end{tabularx}\endgroup\end{plate}
-
 \sub{Words}
 \begin{plate}\begingroup\small
 \begin{tabularx}{\linewidth}{@{}>{\sffamily\bfseries}p{27mm}Y@{}}
@@ -434,6 +545,21 @@ Proven & Certain to be free forever. The robot can rest there.\\
 State & Where the robot is and which shape it has.\\
 Errand & A short trip to a place from which the robot can see what it needs to know.\\
 Blind beat & A beat that cannot be seen from any place that the robot may enter.\\
+\end{tabularx}\endgroup\end{plate}
+
+\sub{All formulas on one page}
+\begin{plate}\begingroup\small
+\begin{tabularx}{\linewidth}{@{}p{49mm}Y@{}}\toprule
+$t \bmod p$ & The beat of tick $t$ in the rhythm $p$, which is the remainder of the division\\
+$F_{k+1}$ = stay in $F_k$ + step from $F_k$ & The flood. The first $k$ with the goal in $F_k$ is the earliest arrival\\
+$P+p-d$ & So long two rhythms have to agree to agree forever. $d$ is the largest common divisor\\
+24 ticks, 46 ticks & So long a quiet tile and any other tile have to be watched if rhythms go up to 24\\
+$v=R/(B+1)$ & Top speed in an unknown hall with sight $R$ and rhythms up to $B$\\
+$d+\ell$ & Ticks that a door $d$ deep has to be open for a body of length $\ell$, and tiles that the robot has to see\\
+$n=w\,(V-d)$ & Modules that pass in one go through a gap $w$ wide that is open for $V$ ticks\\
+$a,\ a+d,\ a+2d,\dots$ & Beats of a suspect $s$ that can be seen from a raft with rhythm $p$ that is out at beat $a$. Here $d$ is the largest common divisor of $p$ and $s$\\
+$w/\nu>D$, or $w>\nu D$ & When to stop waiting: somebody has stood there for $w$ ticks, the way around costs $D$, and $\nu$ comes from the dice\\
+$2$ and $e/(e-1)\approx1.58$ & How many times the least possible loss one pays in the plain waiting game, at most with the simple rule and on average with dice\\\bottomrule
 \end{tabularx}\endgroup\end{plate}
 
 The proofs in full, all measurements and the earlier work of others are in the paper \file{explorer}. The \href{guide.pdf}{start guide} lists all guides and papers.

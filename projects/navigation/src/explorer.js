@@ -271,16 +271,19 @@ function explore(world, options = {}, report = () => {}) {
     log.push(Uint16Array.from(seen));
   }
   /**
-   * How long a guest will probably stay: as long as it has been there, and as long as the
-   * robot has already waited for this cell, times a factor. With the factor 1 a wait
-   * costs at most twice as much as the best choice would have. A factor drawn at random
-   * does better on average, and nobody can lock it in a loop.
+   * How long a guest will probably stay, in whole ticks. It has been in view for some
+   * time, or a panel or keeper has kept the robot out for longer than that. Divided by
+   * the nerve this is the rule for renting skis: go around when stay > nerve * detour.
+   * The clock starts at the first sight and not with the wait, so the bounds for the
+   * plain game are no promise here.
    */
   function busy(c) {
     const g = company.get(c);
     if (!g) return 0;
     const stay = Math.max(g.last - g.since, held[c]);
-    return Math.max(0, Math.min(90, 2 + stay / nerve) - (tick - 1 - g.last));
+    // Tiles open at whole ticks, so a part of a tick counts as a full one.
+    const ticks = Math.ceil(Math.min(90, 2 + (stay && stay / nerve)));
+    return Math.max(0, ticks - (tick - 1 - g.last));
   }
   const dice = X.rng(o.luck + 7919);
   /** Part of the price of a detour that it is ready to wait, between 0 and 1. */
@@ -363,7 +366,8 @@ function explore(world, options = {}, report = () => {}) {
   /** From tick k on a cell can be seen now and then, but only from places that are not safe. */
   function glimpse(cell, k) {
     const { c, stay, entry } = cell,
-      late = k + 6 * memory.watch,
+      // Not earlier than the boards that are made already.
+      late = k + Math.max(board.longest, 6 * memory.watch),
       now = tick;
     cell.glimpsed = true;
     if (first[c] < 0) return hopes.open(c, late);
@@ -1140,7 +1144,7 @@ function explore(world, options = {}, report = () => {}) {
     if (uneven && !stands(lib, step.to, ground)) return 'fell';
     if (step.kind !== 'wait') {
       busyAt = tick;
-      // Every wait gets a new draw.
+      // When it moves on after a stop and knows of somebody, it draws a new number.
       if (company.size && arrived < tick - step.d) draw();
       at = step.to;
       arrived = tick;

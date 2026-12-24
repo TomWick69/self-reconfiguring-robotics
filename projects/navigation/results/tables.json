@@ -34,53 +34,55 @@
     }
   },
   "explorer": {
-    "sha256": "445dd04fc387ce5ef23964f5e4103a57e17bd4d00221d9f47b49c0247c5f68fb",
+    "sha256": "bc7723320583ba741500708ba0f20cd9415b8d5f6eba1f6c3bc374faf15dc480",
     "sources": {
-      "research/explorer-study.js": "e72e3f99bca6366b599cbda2289532bc9011f09e200fa43a91c442d5ca45a8c5",
+      "research/explorer-study.js": "16889982443d44d134005e0ae16f9ddbaf678142e3dcf19ab5a0ae88b53e9480",
       "research/pool.js": "56af08187e92a763eaae976ee9a671cbffc16b8f779278ab987ae4fafdfaac43",
       "src/body.js": "56da7e0240df5327755876a52122ae3d2789bb4b848ac7fae0162f3c7f613a16",
       "src/challenges.js": "6a71e951c830bd5cf87f98486ca633effe0bd194c5eb438240dd3ef0e82d6e16",
       "src/dynamics.js": "376930a9b89b5cf772b6833149b00cd41040128f0b28b46ebecfe2bbffaa587e",
       "src/engine.js": "6f136dcba491e0ee1ffb20ca14c48413280f4e97496ee5e0bf6121e86f62fbc7",
-      "src/explorer.js": "88f3239eab63d8ae85f9ff5c139a01f01f3a56a742694054ebd63ff21ef420f1",
+      "src/explorer.js": "689793a078cb18a360b139d3fe3dd9426d29e95911388a670d5a7cedc591d706",
       "src/flood.js": "6ece19f3a6cef6315c3bfc21aeab4bf82f6a5eb70d38674e2699374f52b522b9",
       "src/memory.js": "7a485a71b1f2fb845f807bdb7e62afadec2848d842e5137df8b2ff866a11d34d",
       "src/worlds.js": "91dab85d49af8528e98bab68939e0a0c4797e6b30da9ad0cc721cb93f6513d03",
       "tests/explorer-audit.js": "d32ae33effc92a6495978ae2f2280ef05b6caab9a68d3d72247c062cc8094931"
     },
-    "note": "After the last change to the planner only the 1,290 runs of the limit and a sample of 222 of the other 5,321 runs were repeated. All were the same."
+    "note": "After the waiting time for people was fixed, the 1,048 runs in worlds with people, panels or a goalkeeper were repeated. In all other worlds this code always returns zero. After a second fix, for robots that trust a tile after a single tick, the 560 runs of the part trust were repeated. After the limit was rewritten before that, its 1,290 runs and a sample of 222 of the other 5,321 runs were repeated. These last ones were all the same."
   },
   "explorer-doors": {
     "sha256": "e014310484bbdde1547d096298d784c08f0fa27662590db8c267cad68b0f11c6",
     "sources": {
-      "research/explorer-study.js": "e72e3f99bca6366b599cbda2289532bc9011f09e200fa43a91c442d5ca45a8c5",
+      "research/explorer-study.js": "16889982443d44d134005e0ae16f9ddbaf678142e3dcf19ab5a0ae88b53e9480",
       "research/pool.js": "56af08187e92a763eaae976ee9a671cbffc16b8f779278ab987ae4fafdfaac43",
       "src/body.js": "56da7e0240df5327755876a52122ae3d2789bb4b848ac7fae0162f3c7f613a16",
       "src/challenges.js": "6a71e951c830bd5cf87f98486ca633effe0bd194c5eb438240dd3ef0e82d6e16",
       "src/dynamics.js": "376930a9b89b5cf772b6833149b00cd41040128f0b28b46ebecfe2bbffaa587e",
       "src/engine.js": "6f136dcba491e0ee1ffb20ca14c48413280f4e97496ee5e0bf6121e86f62fbc7",
-      "src/explorer.js": "88f3239eab63d8ae85f9ff5c139a01f01f3a56a742694054ebd63ff21ef420f1",
+      "src/explorer.js": "689793a078cb18a360b139d3fe3dd9426d29e95911388a670d5a7cedc591d706",
       "src/flood.js": "6ece19f3a6cef6315c3bfc21aeab4bf82f6a5eb70d38674e2699374f52b522b9",
       "src/memory.js": "7a485a71b1f2fb845f807bdb7e62afadec2848d842e5137df8b2ff866a11d34d",
       "src/worlds.js": "91dab85d49af8528e98bab68939e0a0c4797e6b30da9ad0cc721cb93f6513d03",
       "tests/explorer-audit.js": "d32ae33effc92a6495978ae2f2280ef05b6caab9a68d3d72247c062cc8094931"
-    }
+    },
+    "note": "Not repeated after the waiting time for people and the case of a single tick were fixed, because neither occurs in these runs."
   },
   "explorer-rhythms": {
     "sha256": "5d0edc0c397057efef98a77b12767e2bd3f6df5a23e16b067ef7a3676cfd166a",
     "sources": {
-      "research/explorer-study.js": "e72e3f99bca6366b599cbda2289532bc9011f09e200fa43a91c442d5ca45a8c5",
+      "research/explorer-study.js": "16889982443d44d134005e0ae16f9ddbaf678142e3dcf19ab5a0ae88b53e9480",
       "research/pool.js": "56af08187e92a763eaae976ee9a671cbffc16b8f779278ab987ae4fafdfaac43",
       "src/body.js": "56da7e0240df5327755876a52122ae3d2789bb4b848ac7fae0162f3c7f613a16",
       "src/challenges.js": "6a71e951c830bd5cf87f98486ca633effe0bd194c5eb438240dd3ef0e82d6e16",
       "src/dynamics.js": "376930a9b89b5cf772b6833149b00cd41040128f0b28b46ebecfe2bbffaa587e",
       "src/engine.js": "6f136dcba491e0ee1ffb20ca14c48413280f4e97496ee5e0bf6121e86f62fbc7",
-      "src/explorer.js": "88f3239eab63d8ae85f9ff5c139a01f01f3a56a742694054ebd63ff21ef420f1",
+      "src/explorer.js": "689793a078cb18a360b139d3fe3dd9426d29e95911388a670d5a7cedc591d706",
       "src/flood.js": "6ece19f3a6cef6315c3bfc21aeab4bf82f6a5eb70d38674e2699374f52b522b9",
       "src/memory.js": "7a485a71b1f2fb845f807bdb7e62afadec2848d842e5137df8b2ff866a11d34d",
       "src/worlds.js": "91dab85d49af8528e98bab68939e0a0c4797e6b30da9ad0cc721cb93f6513d03",
       "tests/explorer-audit.js": "d32ae33effc92a6495978ae2f2280ef05b6caab9a68d3d72247c062cc8094931"
-    }
+    },
+    "note": "Not repeated after the waiting time for people and the case of a single tick were fixed, because neither occurs in these runs."
   },
   "native-matrix": {
     "sha256": "fbd7c75a352a552d740ac19322878c38e0cacc8a30323c1ef94dc1b496142063",
