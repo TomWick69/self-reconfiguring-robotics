@@ -1,0 +1,440 @@
+\documentclass[11pt]{article}
+\newcommand{\doctype}{STUDY GUIDE 6}
+\newcommand{\running}{Unknown worlds}
+\input{layout}
+\input{study}
+\hypersetup{pdftitle={How the robot crosses a world that it has never seen},pdfsubject={Study guide 6: finding a way without a map, among things that move}}
+\begin{document}
+\eyebrow{STUDY GUIDE 6 OF 6 \quad / \quad UNKNOWN WORLDS}
+\bigtitle{How the robot crosses a world that it has never seen}
+\deck{Finding a way from zero, the rhythm of machines, and why this robot is never hit}
+
+\begin{plate}
+\shot{.325}{explorer/grow-1.jpg}{Tick 30. Nearly everything is still gray, which means that nobody has seen it.}\hfill\shot{.325}{explorer/grow-3.jpg}{Tick 120. The robot has passed the presses. Now it studies the rafts on a river.}\hfill\shot{.325}{explorer/grow-6.jpg}{Tick 264. It has arrived, and it has learned what every machine on its way does.}
+\par\vspace{4pt}\captext{Eight modules cross a world without a map. White tiles are proven to be safe. The dashed line is the plan, and the orange outline is the goal.}
+\end{plate}
+
+\section{A walk through a strange factory}
+Imagine that you have to cross a factory hall that you have never been in. You can see only eight steps far. In front of you heavy presses slam down, rafts float across a basin and belts start and stop. Nobody gives you a map. How do you get through without being hit?
+
+You would probably do this. You stop in front of the first press and watch it for a while. When you know its rhythm, you go, and you go only if you have seen a place behind it where you can stand. This is just what our robot does. In this guide you will see how a machine can do it with simple arithmetic, and why it is then never hit.
+
+\sub{The rules of the game}
+The floor consists of square \emph{tiles}. Time runs in \emph{ticks}. In one tick the robot drives one tile. During a tick a tile does one of three things:
+\begin{itemize}
+\item It is \textbf{free}. The robot can stand there or drive over it.
+\item It is \textbf{blocked}, because a machine touches it or water covers it.
+\item It \textbf{carries} the robot one tile in some direction, like a belt or a raft.
+\end{itemize}
+The robot has eight modules, each as large as a tile. All of them look around, up to eight tiles far. The robot can change its shape. A long, thin robot fits through a narrow gap, and a short one is out of a door sooner.
+
+The robot counts on one thing: \emph{every machine repeats itself within 24 ticks}. It does not know how often a machine repeats, or what kind of machine it is. People also walk about in some worlds. They have no rhythm, but they are polite and do not step on a tile that the robot is using.
+
+\begin{plate}
+\shot{.325}{explorer/world-hammers.jpg}{Swinging hammers}\hfill\shot{.325}{explorer/world-tide.jpg}{Rising tide}\hfill\shot{.325}{explorer/world-ferries.jpg}{Ferries}
+\par\vspace{5pt}
+\shot{.325}{explorer/world-lighthouse.jpg}{A lighthouse beam that must not touch the robot}\hfill\shot{.325}{explorer/world-crumble.jpg}{Plates that fall as soon as the robot has left them}\hfill\shot{.325}{explorer/world-crowd.jpg}{A crowd}
+\par\vspace{4pt}\captext{Six of the thirteen worlds as they really are. The robot sees none of this when it starts.}
+\end{plate}
+
+\tryit{Open \cmd{Explorer.html} and press the round play button. Gray is unknown. A white square grows on a tile while the robot watches it. Then open the menu with the eye and switch on \textbf{Show the hidden world}. Now you know more than the robot does.}
+
+\topic{Finding a way, from zero}
+We start with an easy case and make it harder in three steps: first a map that stands still, then a map that moves, and then a robot that changes its shape.
+
+\sub{A map that stands still: let it flood}
+Pour water on the start and let it spread. After one step it reaches all neighbors of the start, after two steps all their neighbors, and so on. Write on every tile in which step it got wet.
+
+\figc{guide-6/flood.pdf}{A flood on a small map. Gray tiles are walls. The number says in which step a tile got wet. From the goal you walk back along falling numbers, and that is a shortest way.}
+
+Why is this number the length of the \emph{shortest} way? There are two things to show.
+
+\emph{There is a way this long.} A tile gets the number 7 only because a neighbor had the number 6. That one had a neighbor with 5, and so on down to 0. Walk back along falling numbers and you have a way of 7 steps.
+
+\emph{There is no shorter way.} Suppose that somebody finds a way of only 5 steps to a tile with the number 7. Walk along with them. At the start the number is 0. With every step the number grows by at most 1, because a wet tile wets its neighbors in the very next step. After 5 steps it is at most 5. But the tile has a 7. So there is no such way.
+
+\sub{A map that moves: add time}
+Now let a door in a corridor open and close. The question is no longer only \emph{where} the robot is, but where it is \emph{at which tick}. So we draw a picture with the place from left to right and time from bottom to top. A door that is shut for a while becomes a red bar.
+
+\figc{guide-6/corridor.pdf}{A corridor with a door that is shut for four ticks and open for two. Left: the door in time. Right: all places where the robot can be at each tick. The orange line is the way that arrives first. It waits one tick at the start and then slips through.}
+
+The flood works as before, but it now rises from tick to tick. Call $F_k$ the set of all places where the robot can be at tick $k$. At first there is only one, the start. Then
+\[F_{k+1}=\text{places in }F_k\text{ where it can wait}\;+\;\text{places that it can reach from }F_k\text{ with one step}.\]
+Read it like this: \emph{where can I be a tick from now? Where I am, if I may stay, or next to it, if I may go.} To wait, the tile has to stay free during that tick. To step, both tiles have to be free, the old one and the new one, because the robot is on both of them while it moves.
+
+The first $k$ for which the goal is in $F_k$ is the \emph{earliest possible arrival}. The proof is the same as above. Everything in $F_k$ can be reached in $k$ ticks, step by step. And every way of $k$ ticks is caught, because its last step starts from a place that was already in the set before.
+
+The trick is that waiting counts as a step. A door is then no longer an obstacle. It is a timetable, and the flood finds the connection, just as you find a train.
+
+\sub{A robot that changes its shape: a third question}
+Now a state has three parts: \emph{where, in which shape, and when}. A change of shape takes a few ticks. A change that takes 5 ticks and starts from $F_k$ puts the new shape into $F_{k+5}$. That is all. The proof does not change.
+
+Eight modules can take 22 shapes. The map has $46\cdot23=1058$ tiles, and the robot looks up to 420 ticks ahead. That makes
+\[22\cdot1058\cdot420=9{,}775{,}920\]
+states. This sounds like a lot, but there is a nice shortcut.
+
+\begin{plate}
+\includegraphics[width=\linewidth]{figures/explorer/shapes.pdf}\par\vspace{2pt}
+\captext{The 22 shapes of eight modules, seen from above. The numbers give the length and the width. The robot starts in the orange one.}
+\end{plate}
+
+\sub{Thirty-two tiles in one go}
+A computer stores a number as a row of zeros and ones, for instance 32 of them. Let every digit stand for one tile: 1 means ``the robot can be here''. To move \emph{all} possible robots one tile to the right, shift the whole row by one digit. That is a single instruction. Then keep only the ones that landed on a free tile. The instruction for this is called AND. It gives a 1 only where both rows have one.
+
+\figc{guide-6/bits.pdf}{One step of the flood for sixteen tiles. Three instructions do the work, no matter how many ones are in the row: shift, AND, OR. From the seventh tile there is no way to the right, because the eighth one is blocked. The AND cuts it away.}
+
+So one instruction handles 32 states, and a search through millions of them takes a fraction of a second.
+
+\begin{questions}
+\item Which number would the flood write on the tile below the goal in the first picture?
+\item In the corridor, the robot sets out at tick 2 instead of tick 0. When does it reach the goal?
+\item Why does the robot need the door to be open for two ticks, although the door is only one tile deep?
+\end{questions}
+\answers{(1) 16, one more than the goal. (2)~It can stand in front of the door at tick 5. The door is open during tick 5, but the robot would have to leave it during tick 6, when it is shut again. So it waits until tick 10, is through at tick 12 and at the goal at tick 15. (3)~One tick to drive in and one to drive out. Later we turn this into a law.}
+
+\topic{The rhythm of a tile}
+The flood needs to know what every tile will do in the future. Nobody tells the robot. It has to find out by watching.
+
+\sub{Beats}
+A tile has the rhythm 5 if it does the same thing every 5 ticks. Then only the remainder counts that is left when you divide the tick by 5. Tick 17 leaves the remainder 2, because $17=3\cdot5+2$. We call this remainder the \emph{beat}. Ticks 2, 7, 12 and 17 all have the beat 2, so the tile does the same thing at all of them.
+
+\sub{Six suspects}
+Now play detective. A tile has a rhythm between 1 and 6, but you do not know which. So there are six suspects. You watch the tile, and each suspect has to explain what you see. A suspect is out as soon as it would need \emph{two different answers for the same beat}.
+
+\figc{guide-6/suspects.pdf}{The tile is free (green) or blocked (red). In each row the numbers are the beats of one suspect. Rhythm 3 is out at tick 5: ticks 2 and 5 both have the beat 2, but the tile was red at tick 2 and is green now.}
+
+After eight looks only one suspect is left. The robot does exactly this for every tile that it sees, with 24 suspects. It does not even have to store the looks. For every suspect it notes which beats it has seen and what happened there. With 24 suspects that is a handful of numbers per tile.
+
+\sub{The verdict has to be unanimous}
+Often several suspects are left. That is no problem, as long as they agree. Think of a jury. The robot asks: ``Will the tile be free at tick 40?'' If every suspect that is left has seen the beat of tick 40, and all of them say ``free'', the answer is certain. If a single one disagrees or has not seen that beat yet, the robot does not know.
+
+\textbf{Why is a unanimous answer always true?} The true rhythm never contradicts itself, so it is never struck out. It always sits in the jury. If all agree, the true one agrees too, and it is right by definition.
+
+\textbf{Could a smarter robot know more?} No. Suppose that two suspects disagree about tick 40. Then there is one world in which the first is right and another in which the second is right, and both worlds have looked exactly the same up to now. No cleverness in the world can tell them apart. Only another look can.
+
+A tile with the rhythm 2 shows how useful this is. The suspects 2, 4, 6 and all other even ones are never struck out, because whatever repeats every 2 ticks also repeats every 4 or 6. The robot never finds out which one is right. It does not have to, because they all say the same.
+
+\begin{questions}
+\item Look at the picture again. After tick 4, which suspects are left? What do they say about tick 5?
+\item With the same six suspects, the robot has seen a tile only at ticks 0, 2, 4 and 6, and it was free each time. Is it certain to be free at tick 8? At tick 9? At tick 10?
+\end{questions}
+\answers{(1) 3, 4, 5 and 6. Rhythm 3 says red, 4 and 5 say green, and 6 has not seen this beat yet. So nothing is certain. (2)~Tick 8: no. The suspect 5 has the beat 3 there and has never seen it. Tick 9: no. The suspect 2 has never seen an odd tick. Tick 10: yes. All six suspects have seen this beat, and it was free.}
+
+\topic{How long does it have to watch?}
+Here is the most beautiful bit of mathematics in this guide. It needs only division with remainder and a picture of a ring.
+
+\sub{A tile that is always free}
+Let nothing ever happen on a tile. How long until the robot can be sure? The suspect 24 is the slowest. It has 24 beats, and one of them could be the bad one. So the robot has to see all 24 beats, and that takes 24 ticks. Then every suspect has seen all its beats, and all of them say ``free forever''. We call such a tile \emph{proven}. On proven ground the robot can rest as long as it likes.
+
+\sub{Two rhythms can look alike for a while}
+If something does happen, the robot has to tell the true rhythm from the false ones. Two rhythms can agree for some time before they part.
+
+\figc{guide-6/pair.pdf}{Rhythm 3 and rhythm 5 look the same for six ticks. How long could it last at most?}
+
+\boxnote{The claim}{Take two rhythms $P$ and $p$. Let $d$ be the largest number that divides both. If they agree for $P+p-d$ ticks in a row, they agree forever.}
+
+For 3 and 5 we have $d=1$, so the number is $3+5-1=7$. Six ticks can be alike, as in the picture, but if the seventh is alike as well, they never part. Nathan Fine and Herbert Wilf published this in 1965. Here is a proof that you can draw.
+
+\sub{Step 1: one tick tells you about another}
+Call the first tile $f$. It has the rhythm $P=5$. Call the second one $g$. It has the rhythm $p=3$. Let them agree during the seven ticks 0 to 6. Take tick 1. Then
+\[f(1)=g(1)=g(4)=f(4).\]
+The first step holds because they agree at tick 1. The second holds because $g$ repeats after 3 ticks. The third holds because they agree at tick 4. So we have learned something about $f$ alone: \emph{it does the same at tick 1 and at tick 4}.
+
+This works for every tick $t$, as long as $t+3$ still lies within the seven ticks. So it works for $t=0,1,2$ and $3$. In general it works for the first $P-d$ ticks, because $t+p$ has to stay below $P+p-d$.
+
+\sub{Step 2: draw a ring}
+The tile $f$ has only 5 beats. Draw them on a circle, and draw an arrow from every beat $t$ to the beat $t+3$. Tick 5 is beat 0 again, and tick 6 is beat 1. So the arrows go $0\to3$, $1\to4$, $2\to0$ and $3\to1$. By step 1, both ends of an arrow do the same.
+
+\figc{guide-6/rings.pdf}{Beats of the first rhythm on a circle, with arrows of the length of the second. A solid arrow means: these two beats are known to do the same. The dashed arrows are not known.}
+
+Follow the arrows in the left picture: $2\to0\to3\to1\to4$. They pass through \emph{all five} beats. So all five beats do the same thing! Only the arrow from 4 to 2 is missing, but that does not matter. If you cut a ring at one place, you get a string, and a string still holds together.
+
+So $f$ always does the same thing. Then $g$ does too, because it agrees with $f$ for at least 3 ticks, and these are all the beats that it has. They agree forever.
+
+\sub{Step 3: when the rhythms have a common divisor}
+Take 6 and 4, in the right picture. Both are even, so $d=2$. An arrow of length 4 on a circle of 6 leads from even beats to even beats and from odd ones to odd ones. There are \emph{two} rings. We know the arrows for the first $6-2=4$ beats, so the last two are missing. But these two start at an even beat and at an odd one. Each ring lacks only one arrow, and each still holds together. So all even beats do the same, and all odd beats do the same. The tile has the rhythm 2.
+
+\textbf{How many rings are there in general?} Start at some beat and jump by $p$ again and again. You are back when the jumps add up to whole rounds, that is, when $k\,p$ is a multiple of $P$. The first such $k$ is $P/d$, because $P/d$ and $p/d$ have no common divisor left. So every ring has $P/d$ beats, and there are $d$ rings.
+
+\textbf{Why does each ring lack only one arrow?} Look at the remainder that a beat leaves when you divide it by $d$. An arrow never changes it, because $d$ divides both $p$ and $P$. So each ring has a remainder of its own. The $d$ missing arrows start at $d$ beats in a row, and these have $d$ different remainders. So each ring lacks just one of them and still holds together.
+
+\textbf{The end of the proof.} Now $f$ does the same on all beats of a ring, so it has the rhythm $d$. As $d$ divides $p$, it repeats every $p$ ticks as well, just like $g$. Both agree for $p$ ticks in a row, so they agree forever.
+
+\textbf{Could the number be smaller?} No. With one tick less, one more arrow is missing. Then one ring falls into two pieces, and the tile may be red on one piece and green on the other. Our six ticks for 3 and 5 are such a case.
+
+\sub{What it means for the robot}
+Let the true rhythm be $P$. After $P+p-d$ ticks the suspect $p$ has either been caught, or it says the same as the truth forever. The robot has 24 suspects, so it has to wait for the slowest one:
+\[\text{ticks of watching}=\text{the largest value of }P+p-d\text{ for }p=1,2,\dots,24 .\]
+
+\begin{tab}{How long a tile has to be watched until everything about it is certain. The slowest suspect is the one that decides.}
+\begin{tabular*}{.96\linewidth}{@{\extracolsep{\fill}}lrrrrrr@{}}\toprule
+True rhythm $P$ & 1 & 7 & 12 & 16 & 20 & 24\\\midrule
+Slowest suspect $p$ & 24 & 24 & 23 & 23 & 23 & 23\\
+Largest common divisor $d$ & 1 & 1 & 1 & 1 & 1 & 1\\
+Ticks at most, $P+p-d$ & 24 & 30 & 34 & 38 & 42 & 46\\\bottomrule
+\end{tabular*}
+\end{tab}
+
+So 46 ticks are always enough. That is less than two rounds of the slowest machine. Most tiles are faster. In our tests the mean was between 24 and 27 ticks.
+
+\tryit{Pause the page and select a tile that a machine touches. The tab \textbf{Memory} shows what the robot saw, in rows of one round each, and the rhythms that still fit. Move back in time with the time line and watch the list of suspects grow.}
+
+\begin{questions}
+\item How long can the rhythms 4 and 6 look alike without being the same?
+\item Why is 24 not the slowest suspect for a tile with the rhythm 12?
+\item A tile has been blocked at every look so far. Is it certain to be blocked at the next tick after 10 looks? After 24?
+\end{questions}
+\answers{(1) $4+6-2=8$ ticks would force them to be the same, so 7 ticks at most. (2)~24 is a multiple of 12, so $d=12$ and $12+24-12=24$. The suspect 23 needs $12+23-1=34$. (3)~After 10 looks the suspect 11 has not seen its last beat, so no. After 24 looks all suspects have seen everything, so yes.}
+
+\topic{Never a step into doubt}
+Knowing the next tick is not enough. If you walk into a corridor full of hammers, you also have to get out again.
+
+\boxnote{The rule}{Before every step the robot asks two questions. \emph{Is the step certain}, for every tile that it touches and for as long as it takes? And \emph{is there still a certain way to a safe place} afterwards? Only if both answers are yes does it take the step.}
+
+A safe place is a spot where all tiles under the robot are proven. It does not have to be the goal. It may be the place where the robot came from.
+
+\sub{How does the robot find the way back?}
+It uses the flood again, but \emph{backwards in time}. It starts with all safe places at the last tick. Then it goes back tick by tick and asks: from which states does one certain step lead into the wet set? At the end, the wet set holds exactly the states from which a certain way to safety exists. In the next picture these are the dark squares on the right.
+
+\figc{explorer/retreat.pdf}{A door that is open for 9 ticks out of 24. Time runs upwards. Left: the orange robot passes in time. Right: dark squares show where its front may be so that it can still get to safety. The white field in the middle is the trap. A robot whose front is there has its tail in the closing door.}
+
+\sub{Why it is never hit}
+The proof works like a row of dominoes.
+\begin{enumerate}
+\item \textbf{The first domino.} At the start the robot is in a safe place.
+\item \textbf{Each one knocks over the next.} Suppose that at some tick there is a certain way to safety. If the robot is on safe ground, it can simply stay. If not, it can take the first step of that way. The rest of the way is then the certain way that it needs at the next tick. And if it takes another step, it may do so only if there is a certain way afterwards. So at the next tick there is a certain way again.
+\item \textbf{Nothing gets lost.} While the robot learns, suspects only go out and never come back. So whatever was certain stays certain.
+\item \textbf{Certain is true.} That was the jury with the true rhythm in it.
+\end{enumerate}
+So the robot never steps on a tile that is blocked at that time. This holds for every world in which the machines repeat within 24 ticks, no matter how strange it looks, as long as the eyes and the wheels of the robot do what they should.
+
+\sub{Hope and doubt}
+There is a catch. A robot that plans only with what is certain never leaves the first room, because nothing outside is certain yet. So the robot has two heads.
+
+\emph{The hopeful head makes the plan.} It assumes that the longest suspect is right and that unknown ground is free, once it has been watched for 24 ticks. \emph{The doubtful head checks every step.} If the plan has an open question, the robot stops and looks until it is answered. If it cannot see the tile from where it stands, it goes to a place from which it can. If there is nothing left to look at, it makes a new plan or gives up.
+
+\figc{explorer/loop.pdf}{What the robot does in every tick.}
+
+\tryit{Below the title, choose \textbf{Trusts its first guess} and press play. This robot is hit after 12 ticks. Then try \textbf{Reacts to what it sees}. \textbf{Compare robots} in the menu with the three dots sends all of them through the same world.}
+
+\sub{Why it has to be patient: the Sunday trap}
+How long should the robot stay at a lookout? This sounds reasonable: if nothing new turns up for five ticks, leave and try something else. Our first robot did that, and some of its trips never ended.
+
+Here is why. Suppose that one round trip to a lookout and back takes 48 ticks, and that the robot stays for five ticks each time. It is there at the ticks 0 to 4, 48 to 52, 96 to 100 and so on. Now look at the suspect 24. Because $48=2\cdot24$, these are the beats 0 to 4 every single time. The robot never sees the beats 5 to 23, so it never gets its answer, and it goes back and forth forever. It is like a customer who tries a shop every Sunday. They always find it closed and will never know that it opens on Monday.
+
+\figc{guide-6/sunday.pdf}{What the suspect 24 gets to see at a lookout. Each row is one round of 24 ticks, and dark squares are ticks at which the robot looks. Left: it always comes back at the same beats, so 19 beats stay unseen (red) forever. Right: a robot that stays sees all of them in one round.}
+
+The cure is simple. \emph{Stay until you have learned something.} If the robot stands still, every beat comes round sooner or later, and it cannot miss any.
+
+\textbf{Does every trip end now?} Count what there is to learn about one tile. There are 24 suspects, and each of them can be struck out only once. The suspect 1 has one beat to see, the suspect 2 has two, and the suspect 24 has 24. To add them up, write the sum forwards and below it backwards:
+\[\begin{array}{ccccccc}1&+&2&+\;\cdots\;+&23&+&24\\24&+&23&+\;\cdots\;+&2&+&1\end{array}\]
+Each of the 24 columns adds up to 25. So the two rows together make $24\cdot25=600$, and one of them makes 300. A tile can surprise the robot at most $300+24=324$ times. The floor has 1058 tiles. That is a large number of surprises, but it is not endless. The robot goes on only as long as it can still learn something. So one day there is nothing left to learn. Then it either has a way without any doubt, or there is none and it gives up.
+
+\sub{Somebody is standing in the way}
+People have no rhythm. How long should the robot wait for somebody before it takes a longer way around? Let the way around cost $D=10$ ticks.
+
+\textbf{A simple rule.} Wait 10 ticks, then go around. If the person leaves after $s\le10$ ticks, waiting was the best choice, and the robot has lost $s$ ticks. If the person stays longer, the robot has lost $10+10=20$ ticks, while somebody who knows the future would have gone around at once and lost 10. So \emph{it never loses more than twice the least possible time}.
+
+\figc{guide-6/skis.pdf}{Ticks that are lost, depending on how long the person stays. A random waiting time does better in the bad case and worse in the good one.}
+
+\textbf{A better rule rolls dice.} Draw the waiting time $x$ at random between 0 and $D$, with a density $w(x)$ that we have to find. We want the mean loss to be the same multiple $c$ of the least possible loss, however long the person stays. Let them stay $s\le D$ ticks. Then the least possible loss is $s$. The robot loses $x+D$ if it gives up before, and $s$ otherwise:
+\[\int_0^s (x+D)\,w(x)\,dx+s\int_s^D w(x)\,dx=c\,s .\]
+Take the derivative with respect to $s$. Two terms with $s\,w(s)$ cancel, and what remains is
+\[D\,w(s)+\int_s^D w(x)\,dx=c .\]
+Take the derivative once more: $D\,w'(s)=w(s)$. A function whose slope is always $1/D$ times its own value is $w(x)=k\,e^{x/D}$. All chances together have to give 1, so
+\[k\int_0^D e^{x/D}dx=k\,D\,(e-1)=1,\qquad k=\frac1{D(e-1)} .\]
+Now put $s=D$ into the second formula. The integral is empty, and $c=D\,w(D)=\dfrac{e}{e-1}\approx1.58$. If the person stays longer than $D$, nothing changes any more: the robot has given up, and the best choice still costs $D$. So with dice the robot loses 58\% more than the best choice on average, instead of 100\%. Our robot draws such a random time whenever it stops. Two that block each other also part sooner if they do not think in the same step.
+
+\begin{questions}
+\item The robot is in a safe place, and nothing around it is certain. What does the rule allow?
+\item Why may the robot assume that unknown ground is free when it plans, but not when it drives?
+\item A robot comes back to a lookout every 36 ticks and stays for five ticks. Which beats of the suspect 24 does it see?
+\item The way around costs 30 ticks. The robot uses the simple rule. How many ticks can it lose at most?
+\end{questions}
+\answers{(1) It may stay, because its own tiles are proven. That is always allowed. (2)~A wrong plan costs only time. A wrong step costs the robot. (3)~36 leaves the remainder 12 when divided by 24, and 72 leaves 0 again. So it sees the beats 0 to 4 and 12 to 16, and never the others. (4)~$30+30=60$.}
+
+\topic{Four laws that you can work out yourself}
+These laws hold for every careful robot, not only for ours. You need no more than counting.
+
+\sub{Law 1: who sees little goes slowly}
+Take an empty hall. Nothing moves there, but the robot cannot know that. It has to watch every new tile for 24 ticks. Let it see $R$ tiles far.
+
+\figc{guide-6/hall.pdf}{A robot that sees five tiles far in an empty hall. White tiles are proven, small squares are being watched, and gray tiles have never been seen. After 24 ticks it may drive on, five tiles in five ticks. Then the next five tiles are not proven yet.}
+
+Count one round. A new column comes into view in the tick after the front has moved up. It takes 24 looks to prove it. In the tick after that, the front may enter it. So \emph{25 ticks pass until the robot is $R$ tiles farther}. Its speed is
+\[v=\frac{R}{25}\quad\text{tiles per tick, or}\quad v=\frac{R}{B+1}\ \text{if the longest rhythm is }B.\]
+With 8 tiles of sight the robot reaches a third of its top speed, even though nothing is in its way. To drive at full speed it has to see 25 tiles far.
+
+\figc{explorer/sight.pdf}{Left: a robot in the hall that sees 7 tiles and expects rhythms up to 16. The front climbs a staircase. Right: measured times (dots) and the law (lines).}
+
+\sub{Law 2: thin for narrow, short for brief}
+How long does a door have to stay open? Let it be $d$ tiles deep and the robot $\ell$ tiles long.
+
+\figc{guide-6/body.pdf}{A robot of length 4 passes a door 2 tiles deep. It touches the door for $2+4=6$ ticks.}
+
+The front enters the door with the first step. The front needs $d$ steps to come out on the other side, and the tail follows $\ell$ steps later. So the door is in use for
+\[d+\ell\ \text{ticks}.\]
+Now the shape counts. If the gap is $w$ tiles wide, the robot may be at most $w$ modules wide. With $n$ modules it is then at least $n/w$ long, rounded up.
+
+\begin{tab}{How long a door three tiles deep has to stay open for a robot of eight modules. The simulator finds exactly these numbers.}
+\begin{tabular*}{.96\linewidth}{@{\extracolsep{\fill}}lrrrrr@{}}\toprule
+Width of the gap $w$ & 1 & 2 & 3 & 4 & 8\\\midrule
+Shortest body that fits, $\ell$ & 8 & 4 & 3 & 2 & 1\\
+Ticks that the door has to be open, $3+\ell$ & 11 & 7 & 6 & 5 & 4\\\bottomrule
+\end{tabular*}
+\end{tab}
+
+You can turn it around. A door that is open for $V$ ticks leaves $V-d$ ticks for the length of the body. So at most
+\[n=w\,(V-d)\]
+modules get through in one go. The gap is like a window in space \emph{and} time, and this is its area. A gap 4 tiles wide and 2 deep that opens for 12 ticks lets $4\cdot10=40$ modules pass.
+
+\sub{Law 3: see where you land}
+Before the robot drives into the door, its landing place has to be proven. Each module drives straight ahead and ends up exactly $d+\ell$ tiles farther on. So it is enough if the robot can see $d+\ell$ tiles far. It lines up, watches, and waits for the next opening.
+
+\figc{explorer/doors.pdf}{Left: how long a door three tiles deep has to stay open. Right: how far eight modules have to see. The dots are measured, the lines are the laws.}
+
+At shallow doors the robot sometimes manages with less. It lands on the small piece of ground that it could see and changes its shape right behind the door.
+
+\sub{Law 4: what a flashing lamp hides}
+In a film, wheels sometimes seem to stand still. The camera takes a picture only once per turn, so it always sees the same thing. The robot has the same problem. Suppose that it can see the far bank of a river only from a raft, and only while the raft is out on the water.
+
+\figc{guide-6/lamp.pdf}{A tile on the far bank is dangerous on every fourth tick. Raft 1 also has the rhythm 4 and is always at home when it happens. From raft 1 the tile looks safe forever.}
+
+From raft 1 the robot sees only free tiles. But it does not fall for it. The suspect 4 has beats that the robot has never seen, so the tile never becomes proven. A second raft with the rhythm 5 solves the problem, because it is out at other beats every time.
+
+\textbf{Which beats can a raft show?} The raft is out at beat $a$ of its rhythm $p$, that is, at the ticks $a,\ a+p,\ a+2p,\dots$ What beats are these for a suspect $s$? Draw the $s$ beats on a circle and jump on by $p$ again and again. We know this picture already: it is the ring from the last section. The jumps reach every beat of one ring, and there are $d$ rings, where $d$ is the largest number that divides $p$ and $s$. So from a raft that is out at beat $a$, the robot sees the beats
+\[a,\ a+d,\ a+2d,\ \dots\]
+of the suspect $s$, and no others. For the raft with $p=4$ and the suspect $s=4$ we have $d=4$, so it sees only one beat each time. For $p=5$ and $s=4$ we have $d=1$, so it sees all of them sooner or later.
+
+\figc{explorer/blind.pdf}{The same for all 24 suspects. Each column is a suspect and each square one of its beats. Dark beats can never be seen. A raft with rhythm 16 that is out on 6 beats leaves blind spots for the suspects 8, 16 and 24, which share a large divisor with 16. A second raft with rhythm 18 clears them all.}
+
+\begin{questions}
+\item A robot expects rhythms up to 9 ticks and sees 4 tiles far. How fast can it cross an empty hall?
+\item Twelve modules stand in front of a door that is 2 tiles deep, 3 tiles wide and open for 5 ticks. Do they get through in one go?
+\item A raft has the rhythm 6 and is out only at beat 0. Which beats of the suspect 9 can the robot see from it?
+\end{questions}
+\answers{(1) $4/(9+1)=0.4$ tiles per tick. (2)~No. At most $3\cdot(5-2)=9$ modules fit. Or: in a gap 3 wide they are 4 long and need $2+4=6$ ticks. (3)~$d=3$, so the beats 0, 3 and 6.}
+
+\topic{Does it really work?}
+\sub{Six robots, 260 worlds}
+We sent six robots through the same 260 worlds, twenty of each kind. The first is ours. The second learns as well, but it may not change its shape. The third takes the first rhythm that fits for the truth. The fourth only looks at what is there right now. The fifth never uses a tile on which it has ever seen anything move. The last one is not fair: it knows the timetable of the whole world.
+
+\figc{explorer/outcomes.pdf}{How the trips ended. Each bar is one robot, and its parts are numbers of trips.}
+
+Read the first row. Our robot arrived $153+94=247$ times and was never hit. Now read the third row. The robot that trusts its first guess was hit in 133 of the 160 worlds with machines. The fifth robot was never hit either, but it got through only 4 of these worlds. So being careful is not enough. You also have to understand what moves.
+
+On the right nobody is hit. These are worlds without machines, and people step aside. There a careless robot does very well, and care only costs time.
+
+\sub{Could a better robot do more?}
+Hardly, as long as it is careful. The computer can find out what a careful robot could ever learn. Take everything that can be seen from the first room. Mark all states that have a certain way there and a certain way back. Add what can be seen from them, and start again, until nothing new turns up. A careful robot can only ever be in a marked state. So if the goal is not marked in the end, no careful robot can reach it. This is so in 7 of the 260 worlds. Of the other 253 our robot solves 247.
+
+\begin{plate}
+\centering\includegraphics[width=.86\linewidth]{figures/explorer/lost.jpg}\par\vspace{3pt}
+\captext{A lighthouse that no careful robot can pass. Nearly all yellow tiles keep blind beats, as in law 4. The robot looks for a better view. If nobody stops it, it gives up after 5134 ticks.}
+\end{plate}
+
+\sub{May you believe it when it gives up?}
+Think of somebody who looks for a key in a strange house. They have been in every room that they can get into, and from there they have looked into every corner. If they have not found the key, it lies in none of the places that they can get to.
+
+It is the same with the robot. Suppose that there is nothing left to learn for it, and that it can still go back to the first room. Then it knows everything that can be seen from the first room, because otherwise there would be something left to learn there. So it knows a certain way to every state that the computer marks in the first round. It could go there and look around. So it also knows everything that can be seen from these states, and so on, round after round. In the end it knows everything that the computer has collected. If the goal was marked, the robot has a certain way to it. If not, no careful robot has one.
+
+There is one condition: the way behind the robot has to stay open. On the crumbling floor the plates fall behind it, and there it sometimes misses a way.
+
+We checked this as well. In 320 worlds with machines the robot was allowed to run for as long as it liked. Every trip came to an end. In 308 worlds the robot arrived, and in the other 12 it gave up, after 11{,}476 ticks at the latest. The computer says that these are exactly the 12 worlds in which no careful robot can arrive.
+
+\begin{plate}
+\shot{.492}{explorer/trapped-crumble.jpg}{The plates around this island have fallen. The robot stretches out, but the next island is too far away.}\hfill\shot{.492}{explorer/trapped-hammers.jpg}{Twelve modules have squeezed in between two hammers. On either side a hammer comes back too soon.}
+\par\vspace{4pt}\captext{Two robots that cannot go back. They are safe, but here the promise does not hold.}
+\end{plate}
+
+\sub{What does it cost?}
+Time. In half of all trips our robot needs more than four times as long as the one that knows everything. Half of the time it stands still and watches.
+
+\figc{explorer/price.pdf}{How many times as long the learning robot takes. The dots are medians: half of the trips took less, half took more. The lines go from the best trip to the worst. An empty dot is the robot that may not change its shape.}
+
+\sub{How do we know that the program has not cheated?}
+A second program replays every trip. It moves the hammers and rafts smoothly and not in ticks, and looks for contact. It also checks for every step whether the robot could really have known what it claims to have known. It shares only the list of shapes with the first one.
+
+What do we call a hit? The robot uses a tile while something blocks it. This happened to the two careless robots 268 times. In 241 cases the second program also saw the machine touch the robot. In the other 27 the machine was on the same tile in the same tick, but just missed it.
+
+\sub{Does the shape matter?}
+Very much. Without it the robot arrives 76 times less. Look at the pictures.
+
+\begin{plate}
+\shot{.492}{explorer/body-long.jpg}{Long and thin. The front lies between two presses that are never open at the same time.}\hfill\shot{.492}{explorer/body-bridge.jpg}{Long, to bridge a gap. The modules in the middle hang on the others.}
+\par\vspace{5pt}
+\shot{.492}{explorer/body-raft.jpg}{Two by four. No other shape fits on this raft.}\hfill\shot{.492}{explorer/body-shade.jpg}{Hidden behind a wall while the beam of the lighthouse passes.}
+\end{plate}
+
+\sub{Breaking it on purpose}
+The proof says: never hit, \emph{if} every machine repeats itself within 24 ticks and the robot watches long enough. We broke both conditions. The charts show what happened in 80 worlds each time.
+
+Read the left chart first. A robot that trusts a tile after 4 quiet ticks is hit in half of the worlds. After 12 ticks it is still hit in 7 of 80, and after 20 ticks in one of 80. The last bar is our robot.
+
+Now the right chart. Here the robot believes that the slowest rhythm is shorter or longer than it is. If it expects 28 or 32 ticks, it only needs more time. If it expects too little, it gets into trouble. With 12 ticks it arrives nowhere. In 30 of 80 worlds it is hit, and in the other 50 it gets stuck: a tile does something that no suspect can explain, so the robot starts to learn this tile anew, again and again.
+
+\figc{explorer/broken.pdf}{Eighty trips for every bar. Left: the robot trusts a quiet tile too early. Right: it expects rhythms that are shorter or longer than those of the machines, which take up to 24 ticks.}
+
+We looked at all 165 hits in the right chart. In each of these worlds there was a machine that was slower than the robot believed. In all the trips in which its belief was right, it was not hit a single time. This is just what the proof says.
+
+\tryit{In \cmd{Explorer.html}, open \emph{Setup} and pull \textbf{Trusts quiet ground after} down to 8 ticks. The robot is hit at tick 10. At 10 ticks it gets through and is faster than before, but that was luck. Then pull \textbf{Sight} up to 16. The trip takes 122 ticks instead of 264.}
+
+\begin{questions}
+\item The robot that avoids everything that ever moved is never hit. Why is it still a poor robot?
+\item A robot trusts quiet tiles after 12 ticks and gets through ten worlds in a row. Is it safe?
+\item Why did we test on other worlds than those that we built the program with?
+\end{questions}
+\answers{(1) It hardly ever arrives. On a river with rafts or a floor under a hammer there is no way that is always free. (2)~No. It was hit in 7 of 80 worlds, so ten good trips in a row are nothing special. Only the proof says something about all worlds. (3)~Otherwise we might have built a program that fits just those worlds, without noticing it.}
+
+\topic{What it cannot do yet}
+\begin{itemize}
+\item \textbf{It needs the bound.} Somebody has to promise that every machine repeats itself within 24 ticks. If one of them takes longer, or if its clock jumps, the proof is worth nothing for it.
+\item \textbf{Its eyes are perfect.} A real camera is wrong now and then. One wrong look could strike out the true rhythm.
+\item \textbf{It can lock itself out.} On the crumbling floor the plates fall behind it, and in 4 of 20 worlds it cut off its own way. A wiser robot would first look at everything on its side of a bridge before it burns the bridge.
+\item \textbf{It is safe, but not the fastest.} Law 1 says how fast it could be. In an empty hall it sometimes takes 1.7 times as long.
+\item \textbf{People and machines come one at a time.} There are worlds with people and worlds with machines, but none with both.
+\item \textbf{The floor is flat.} The swarms of \guide{2} climb over walls, but they need a map. To climb without one is the next step.
+\item \textbf{Nobody has built it.} Everything happens in the computer.
+\end{itemize}
+
+\topic{Do it yourself}
+\begin{tab}{Commands for the folder \cmd{projects/navigation}. The page needs none of them.}
+\begin{tabularx}{\linewidth}{@{}lY@{}}\toprule
+Command & What it does\\\midrule
+\cmd{node tests/explorer.js} & Tests the memory, the flood and the worlds, and checks trips through all of them\\
+\cmd{node research/explorer-study.js hall} & Measures law 1 again. The other parts are listed in the file\\
+\cmd{python research/explorer-figures.py} & Draws the charts from the tables in \cmd{results/}\\
+\cmd{python research/guide-6-figures.py} & Draws the pictures of this guide\\\bottomrule
+\end{tabularx}
+\end{tab}
+
+\sub{All formulas on one page}
+\begin{plate}\begingroup\small
+\begin{tabularx}{\linewidth}{@{}p{49mm}Y@{}}\toprule
+$t \bmod p$ & The beat of tick $t$ in the rhythm $p$, which is the remainder of the division\\
+$F_{k+1}$ = stay in $F_k$ + step from $F_k$ & The flood. The first $k$ with the goal in $F_k$ is the earliest arrival\\
+$P+p-d$ & So long two rhythms have to agree to agree forever. $d$ is the largest common divisor\\
+24 ticks, 46 ticks & So long a quiet tile and any other tile have to be watched if rhythms go up to 24\\
+$v=R/(B+1)$ & Top speed in an unknown hall with sight $R$ and rhythms up to $B$\\
+$d+\ell$ & Ticks that a door $d$ deep has to be open for a body of length $\ell$, and tiles that the robot has to see\\
+$n=w\,(V-d)$ & Modules that pass in one go through a gap $w$ wide that is open for $V$ ticks\\
+$a,\ a+d,\ a+2d,\dots$ & Beats of a suspect $s$ that can be seen from a raft with rhythm $p$ that is out at beat $a$. Here $d$ is the largest common divisor of $p$ and $s$\\
+$2$ and $e/(e-1)\approx1.58$ & How much more time than necessary the robot loses by waiting, with the simple rule and with dice\\\bottomrule
+\end{tabularx}\endgroup\end{plate}
+
+\sub{Words}
+\begin{plate}\begingroup\small
+\begin{tabularx}{\linewidth}{@{}>{\sffamily\bfseries}p{27mm}Y@{}}
+Tile, tick & The smallest piece of floor and of time. In one tick the robot drives one tile.\\
+Rhythm & The number of ticks after which a tile does the same again.\\
+Beat & Where a tick lies within the rhythm.\\
+Suspect & A rhythm that still fits everything that the robot has seen of a tile.\\
+Certain & All suspects have seen this beat, and all of them say the same.\\
+Proven & Certain to be free forever. The robot can rest there.\\
+State & Where the robot is and which shape it has.\\
+Errand & A short trip to a place from which the robot can see what it needs to know.\\
+Blind beat & A beat that cannot be seen from any place that the robot may enter.\\
+\end{tabularx}\endgroup\end{plate}
+
+The proofs in full, all measurements and the earlier work of others are in the paper \file{explorer}. The \href{guide.pdf}{start guide} lists all guides and papers.
+\end{document}

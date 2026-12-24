@@ -18,7 +18,7 @@
 \newcommand{\tryit}[1]{\par\vspace{4pt}\begingroup\setlength{\fboxsep}{9pt}\noindent\colorbox{sand}{\parbox{\dimexpr\linewidth-2\fboxsep}{\small\textcolor{rust}{\sffamily\bfseries Try it}\quad #1}}\par\endgroup\vspace{4pt}}
 \newenvironment{questions}{\room{.12\textheight}\vspace{4pt}{\sffamily\bfseries\large\color{teal}Check yourself}\par\begin{enumerate}[itemsep=1pt]}{\end{enumerate}}
 \newcommand{\answers}[1]{{\footnotesize\sffamily\color{muted}\textbf{Answers.} #1\par}}
-% Links between the documents, which lie in one folder.
+% Links between the documents. The guides lie in one folder, and the papers in the one next to it.
 \hypersetup{filecolor=teal}
-\newcommand{\guide}[1]{\ifcase#1 \href{guide.pdf}{the start guide}\or\href{guide-1-modules.pdf}{Study guide 1}\or\href{guide-2-motion.pdf}{Study guide 2}\or\href{guide-3-planning.pdf}{Study guide 3}\or\href{guide-4-energy.pdf}{Study guide 4}\or\href{guide-5-evidence.pdf}{Study guide 5}\fi}
-\newcommand{\file}[1]{\href{#1.pdf}{\nolinkurl{#1.pdf}}}
+\newcommand{\guide}[1]{\ifcase#1 \href{guide.pdf}{the start guide}\or\href{guide-1-modules.pdf}{Study guide 1}\or\href{guide-2-motion.pdf}{Study guide 2}\or\href{guide-3-planning.pdf}{Study guide 3}\or\href{guide-4-energy.pdf}{Study guide 4}\or\href{guide-5-evidence.pdf}{Study guide 5}\or\href{guide-6-unknown.pdf}{Study guide 6}\fi}
+\newcommand{\file}[1]{\IfFileExists{../papers/#1.tex}{\href{../papers/#1.pdf}{\nolinkurl{#1.pdf}}}{\href{#1.pdf}{\nolinkurl{#1.pdf}}}}
