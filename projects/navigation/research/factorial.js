@@ -97,5 +97,6 @@ if (require.main === module) {
   compareProfiles();
   compareDensity();
   compareYaw();
+  require('./stamp').stamp(__filename, ['yaw', 'density', 'profiles'], out);
 }
 module.exports = { clutter };

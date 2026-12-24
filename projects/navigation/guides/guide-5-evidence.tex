@@ -221,8 +221,8 @@ The six papers ask seven big questions. This table and the chart below give the 
 2 & What if the robot sees only its surroundings? & 120 maps, 3 views & It still arrives, but on longer ways\\
 3 & Does this work for other kinds of robots? & 5 kinds, 20 maps each & Yes, one planner fits all five, and changing shape helps each of them\\
 4 & Which of four designs with five modules gets farthest? & 164 maps & Switchback with 148, but the order depends on the maps\\
-5 & Which module shape can cross which obstacle? & 1,266 crossings & 1,026 solved. Shapes that dip into the floor cannot climb\\
-6 & Can sinking modules lift the rising ones? & 1,624 table rows & Yes, the battery work falls from 24.6 to 6.0\\
+5 & Which module shape can cross which obstacle? & 1,266 crossings & 1,017 solved. Shapes that dip into the floor cannot climb\\
+6 & Can sinking modules lift the rising ones? & 1,610 table rows & Yes, the battery work falls from 24.6 to 6.0\\
 7 & Can a robot cross a moving world that it does not know? & 260 worlds & It arrives in 247 and is never hit\\\bottomrule
 \end{tabularx}
 \end{tab}
@@ -230,7 +230,7 @@ The six papers ask seven big questions. This table and the chart below give the 
 The papers are \file{paper} (studies 1 and 2), \file{robot-families} (3), \file{spines} (4), \file{crossing} (5), \file{siphon} (6) and \file{explorer} (7).
 
 \sub{Study 1: route and shape together}
-You know this one by now. Six kinds of maps, twelve seeds and four sizes make 288 missions, and every planner gets the same ones. The joint planner solves all 216 missions with 6, 8 and 12 modules. With 16 modules it solves 62 of 72. In nine of the ten others it found no plan that its battery and its rules allow, and in one there is no way at all. All ten are in the table.
+You know this one by now. Six kinds of maps, twelve seeds and four sizes make 288 missions, and every planner gets the same ones. The joint planner solves all 216 missions with 6, 8 and 12 modules. With 16 modules it solves 62 of 72. Nine of the ten others have no way at all, not even with a battery fifty times as large. The tenth would need 205.66 units, and its battery holds 200. All ten are in the table.
 
 \figc{guide-5/glance.pdf}{Charts 1 to 4 count solved maps. Chart 5 covers walls, ledges, windows and stairs. Chart 6 is about 128 hexagonal prisms at a wall. One unit of work lifts a module by one cube edge. In chart 7, what is missing to 260 found no way or ran out of time.}
 
@@ -261,16 +261,16 @@ Read the rows first: the bar at the bottom has only two colors, because it canno
 
 In chart 4 of the overview the rigid bar comes last with 134 maps. Yet it has the lowest score on 78 of the 134 maps that all five designs solve, for it never pays for a change of shape. A simple machine is hard to beat where it fits.
 
-\textbf{Be careful with} the order of the four. Between 140 and 148 lie only eight maps, and most of the maps were made by dice. Other maps could easily change the places.
+\textbf{Be careful with} the order of the four. Between 140 and 148 lie only eight maps, and most of the maps were made by dice. Other maps could easily change the places. There is a test for this. Cradle and Switchback differ on 14 maps, and Switchback wins 11 of them. Toss a coin 14 times: in about 6 of 100 tries it comes out at least as uneven, to one side or the other. That is too often to speak of a proof.
 
 \sub{Study 5: shapes against obstacles}
-This study tries out 1,266 crossings: shapes of modules, ways to stand, kinds of obstacles and their sizes. In 1,026 of them the planner finds a plan.
+This study tries out 1,266 crossings: shapes of modules, ways to stand, kinds of obstacles and their sizes. In 1,017 of them the planner finds a plan.
 
 \figc{crossing/climbing.pdf}{Time and climbing for walls and gaps of growing size, for six ways to stand. All swarms have the same number of modules of equal volume.}
 
 Two things can be read from the slopes. Time grows gently with the height of a wall, by 10 to 20 quarter turns for each edge. And even at zero, where there is no wall at all, the modules climb a lot. They climb over each other on flat ground, as \guide{4} explains.
 
-\textbf{Be careful with} crossings that failed. 240 of them have no plan. Where the shape has a dip, there is a proof that none exists. In the other cases our planner may just not have been clever enough.
+\textbf{Be careful with} crossings that failed. 249 of them have no plan. In 16 of these the swarm is too short and would lose the ground on the way. Where the shape has a dip, there is a proof that none exists. In the other cases our planner may just not have been clever enough.
 
 \sub{Study 6: sinking modules lift rising ones}
 The same plans are used again, but now the books of energy are kept. Each plan is timed in different ways, and the work of the battery is compared with the least possible one.

@@ -28,9 +28,9 @@
 \sub{Abstract}
 A swarm of identical modules can travel by rolling its last modules over the others to the front. We ask how the shape of the module decides which obstacles such a swarm can cross, and what the crossing costs. Five solids of equal volume are compared: a triangular prism, a cube, a hexagonal prism, a rhombic dodecahedron and a truncated octahedron. All of them fill space. Their lattices can lie on the floor in 23 different ways, which we call stances. A planner moves every module by pivots about shared edges, reserves all the space that a pivot sweeps and keeps one beat for the whole swarm. An independent program then replays each plan and measures the distance between all solids.
 
-We tried 1,266 crossings. The planner solved 1,026 of them, and every one of these passed the replay. A single length, the \emph{dip}, tells in advance which stances can never change level. A cube standing on its face, the usual picture of a modular robot, dips by $\sqrt2-1$ of its edge and cannot get over a wall by pivoting. The same cube standing on an edge can. Six stances cross all eight courses in every alignment we tried, but only three stay balanced on all of them. The hexagonal prism on an edge is the surest of these. The dodecahedron on a blunt corner needs about a quarter less time and a quarter of the climbing, with a thinner margin. The truncated octahedron cannot pivot at all.
+We tried 1,266 crossings. The planner solved 1,017 of them, and every one of these passed the replay. A single length, the \emph{dip}, tells in advance which stances can never change level. A cube standing on its face, the usual picture of a modular robot, dips by $\sqrt2-1$ of its edge and cannot get over a wall by pivoting. The same cube standing on an edge can. Eight stances cross all eight courses in every alignment we tried, but only four stay balanced on all of them. The hexagonal prism on an edge is the surest of these. The dodecahedron on a face is faster on seven of the eight courses, by 6 to 33\%. On a blunt corner it needs about a quarter of the climbing, with a thinner margin. The truncated octahedron cannot pivot at all.
 
-\boxnote{In short}{Choose the stance before the shape. Cubes on an edge cross walls, windows and stairs fastest. Hexagonal prisms on an edge cross everything with a sure footing. Cubes on a face and upright prisms are quick on level ground and stay there.}
+\boxnote{In short}{Choose the stance before the shape. Cubes on an edge cross walls, windows and stairs fastest. Hexagonal prisms on an edge cross everything with the surest footing, and dodecahedra on a face do so faster. Cubes on a face and upright prisms are quick on level ground and stay there.}
 
 \captext{Morph Lab \quad / \quad Geometry, planning and simulation \quad / \quad Unreviewed\\
 All pictures of robots are rendered from plans that passed the replay. No hardware was used.}
@@ -71,7 +71,7 @@ For rolling modules the main question so far has been which arrangements can be 
 
 All five solids fill space without gaps and have the volume of a unit cube. A swarm of 48 modules therefore holds the same amount of material whatever its shape. Lengths are given in cube edges and forces in module weights. Prisms are as tall as their base edge is long.
 
-\begin{tab}{Table 2. The solids at equal volume. The lever is the longest horizontal distance between the hinge and the center of the moving module. Times the weight, it gives the torque that the joint must hold. Swept cells are those that a pivot touches besides its start and its goal.}
+\begin{tab}{Table 2. The solids at equal volume. The lever is the arm of the weight about the hinge axis. For a level axis it is the horizontal distance between the axis and the center of the module. For a slanted axis only a part of the weight turns the joint, so the arm is shorter. Times the weight, it gives the torque that the joint must hold. The table shows the longest lever over all stances. Swept cells are those that a pivot touches besides its start and its goal.}
 \begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrrr@{}}\toprule
  & Triangular & Cube & Hexagonal & Rhombic & Truncated\\
  & prism & & prism & dodecahedron & octahedron\\\midrule
@@ -83,14 +83,14 @@ Neighbors by face / edge / corner & 5 / 15 / 18 & 6 / 12 / 8 & 8 / 12 / 0 & 12 /
 Turn that sets the beat & 60\textdegree & 90\textdegree & 120\textdegree & 120\textdegree & none\\
 Pivots open to a module & 36 & 48 & 36 & 48 & 0\\
 Longest lever & 0.763 & 0.707 & 0.727 & 0.648 & --\\
-Most cells swept by one pivot & 14 & 6 & 14 & 10 & --\\\bottomrule
+Most cells swept by one pivot & 13 & 5 & 13 & 9 & --\\\bottomrule
 \end{tabular*}
 \end{tab}
 
 \figc{pivots}{Side views of modules rolling along a row that lies on the floor, one shared beat at a time. Pale outlines show where the module is halfway through each turn. The dodecahedron looks square from the side and still turns by 120\textdegree{} about slanted edges.}
 
 \sub{Which solids can roll}
-A rolling module turns about one of its edges, which it shares with a resting neighbor, until it lies flat against the next one. It has to arrive in a place of the lattice and with a permitted orientation. The turn must therefore be a symmetry of the solid. For the triangular prism it may also swap the two orientations that fill space together. Four cubes meet along each edge, so a cube turns by 90\textdegree, and its edges run along fourfold axes. Three dodecahedra meet along each edge, so a dodecahedron turns by 120\textdegree, and its edges run along threefold axes. Prisms roll about their long edges. About the edges of their base they can only turn over by 180\textdegree.
+A rolling module turns about one of its edges, which it shares with a resting neighbor, until it lies flat against the next one. It has to arrive in a place of the lattice and with a permitted orientation. The turn must therefore be a symmetry of the solid. For the triangular prism it may also swap the two orientations that fill space together. Four cubes meet along each edge, so a cube turns by 90\textdegree, and its edges run along fourfold axes. If the next place is empty it may go on to 180\textdegree{} in two beats, and many plans use this. Three dodecahedra meet along each edge, so a dodecahedron turns by 120\textdegree, and its edges run along threefold axes. Prisms roll about their long edges. About the edges of their base they can only turn over by 180\textdegree.
 
 The truncated octahedron fails this test. All 36 of its edges run along twofold axes, which would need half turns, while the room around an edge allows only 109.5\textdegree{} or 125.3\textdegree. After any such turn the module sits askew and none of its faces fit. This solid has the most face neighbors and the smallest surface of the five. It would make a fine building block, but it cannot walk by pivoting. We keep it in the comparison as the zero case. The elongated dodecahedron, the last of the solids that fill space by shifting alone, is left for later.
 
@@ -109,6 +109,8 @@ All joints follow one clock. A beat is the time of the turn in Table 2, and larg
 \item All resting modules hang together through complete faces at every beat.
 \item Nobody enters the terrain, and nobody blocks a place that an earlier mover still needs.
 \end{itemize}
+
+One more thing is checked when the plan is complete: in every beat at least one resting module must stand on the floor, a ledge, a step or the top of the wall. A swarm that is too short for its obstacle can lose the ground on both sides at once. Such a plan is refused, because the swarm would simply drop.
 
 If a module gets stuck, the strand is bent away from that spot and the plan starts again, up to six times. The method finds safe schedules quickly. It does not promise the shortest ones.
 
@@ -136,7 +138,7 @@ Hexagonal prism on an edge & 6.67 & 6.67 & 8.00\\\bottomrule
 \end{tabular*}
 \end{tab}
 
-A module that sweeps many cells keeps the next one waiting longer. A cube sweeps at most six. On an edge its slope stays the same at the wall, and in the turned stance it grows by one beat. A lying hexagonal prism sweeps up to fourteen, starts from a steeper slope and also loses a beat for every module. On long rows the slope decides and the obstacle hardly counts: for 96 cubes on an edge the wall adds 8\% to the time on open floor.
+A module that sweeps many cells keeps the next one waiting longer. A cube sweeps at most five cells. On an edge its slope stays the same at the wall, and in the turned stance it grows by one beat. A lying hexagonal prism sweeps up to 13, starts from a steeper slope and also loses a beat for every module. On long rows the slope decides and the obstacle hardly counts: for 96 cubes on an edge the wall adds 8\% to the time on open floor.
 
 \topic{The dip decides who can climb}
 A lattice can lie on the floor in several ways. A cube may rest on a face, on an edge or on a corner, and each time its rolling direction can be turned against the direction of travel. We call each of these a \emph{stance} and tested 23 of them.
@@ -167,7 +169,7 @@ All other stances of these solids and all of the dodecahedron & $0$ & 0\\\bottom
 \end{tabular*}
 \end{tab}
 
-A dip of zero is necessary for climbing and not sufficient. Three stances with $\delta=0$ cannot even form a walking row. In practice a small dip could be met by soft edges, a groove in the floor or a short lift. The numbers say how much would be needed: 41\% of an edge for a cube on its face.
+A dip of zero is necessary for climbing and not sufficient. It says that a first landing is not ruled out, and no more. Three stances with $\delta=0$ cannot even form a walking row. In practice a small dip could be met by soft edges, a groove in the floor or a short lift. The numbers say how much would be needed: 41\% of an edge for a cube on its face.
 
 \topic{Over a wall}
 \begin{plate}
@@ -187,7 +189,7 @@ The captions also give the lift, the sum of all climbs of an average module duri
 \captext{One wall, six stances, 48 modules each. Gray movers turn level at this moment. Times and lifts are medians over three alignments of the lattice with the wall. The wall is 4 high, rounded to whole layers of each stance. Here and below, the dodecahedron on a blunt corner is the turned one of the table on page \pageref{matrix}.}
 \end{plate}
 
-The turned cube is the fastest of all stances that climb, but it stands on a single line. Every module touches the floor along an edge that points in the direction of travel, and neighboring lanes lie a layer higher, so more lanes do not widen the foot. Without something to lean on, the row falls over sideways. Section \ref{balance} returns to balance.
+The turned cube is the fastest of all stances that climb, but it stands on a single line. Every module touches the floor along an edge that points in the direction of travel. The lane right beside it lies a layer higher. The next lane at floor height touches the first one only along an edge, so the two would have to be tied together from above. Our planner does not do that, and more lanes therefore do not widen the foot here. Without something to lean on, the row falls over sideways. Section \ref{balance} returns to balance.
 
 \topic{Around a wall}
 On level ground the picture is reversed. Stances that cannot climb are at home here. Upright prisms turn about vertical edges, so their modules stay at floor height and the lift is close to zero. Cubes on a face use the side and the top of the row at once. This makes them the quickest around every wall that we tried, with 232 to 276 quarter turns for widths from 2 to 12.
@@ -217,6 +219,7 @@ In an opening the path and the traffic have to share the space. The smallest ope
 
 Under a bar, stances that roll along the side of the row need no headroom at all. Upright hexagonal prisms slip through a slit of 0.75, which is their own height of 0.727 rounded up to the next step. Cubes on a face pass at exactly their height. Stances that roll over the top need between 2.1 and 3.4.
 
+\enlargethispage{2\baselineskip}
 A window demands climbing as well, which rules out every stance with a dip. The others need between 2.75 and 3.38, so a window must be about three cube edges wide.
 
 \topic{Gaps, ledges and stairs}
@@ -227,7 +230,7 @@ A window demands climbing as well, which rules out every stance with a dip. The 
 
 Over a gap the row grows into the open as a cantilever until its front reaches the other bank. The modules behind serve as the counterweight. A gap is cheap. Each cube edge of width adds between 3 and 10 quarter turns, because only the start of the crossing gets longer and the traffic behind it flows as before.
 
-A ledge needs a stance without a dip to leave the lower floor. Going down is the same motion run backward, so whatever climbs a ledge can also descend it. The staircase has four steps, each about 1 high and 2 deep. A strand of dodecahedra or hexagonal prisms bends from step to step, while cubes and triangular prisms on an edge lean across the steps like a ladder.
+A ledge needs a stance without a dip to leave the lower floor. Going down is the same motion run backward, so whatever climbs a ledge can also descend it. The staircase is about 4 high, and its steps are 2 deep. Each step has to be a whole number of layers. So a stance gets three, four or five steps, whichever comes closest to a height of 4. The staircases are 3.5 to 4.5 high. A strand of dodecahedra or hexagonal prisms bends from step to step, while cubes and triangular prisms on an edge lean across the steps like a ladder.
 
 \sub{What size costs}
 Time and lift grow slowly and nearly in proportion to the size of the obstacle. A wall of height 8 makes the cube on an edge 28\% slower than open floor, the triangular prism on an edge 51\% and the hexagonal prism 45\%. The hexagonal prism loses most of this at once, between one layer and two, where its headway grows from 5.33 to 6.67 quarter turns.
@@ -244,13 +247,13 @@ The table on page \pageref{matrix} holds the main result of the paper. Five obse
 
 \begin{itemize}
 \item \textbf{The dip separates two groups.} All seven stances with a positive dip fail the wall, the ledge, the window and the stairs, as the criterion demands. Of the fifteen without a dip, eleven get over the wall.
-\item \textbf{No solid wins everywhere.} Upright triangular prisms are fastest on open floor, across the gap and under the bar. Cubes on a face win the detour. Among balanced stances cubes on an edge win the wall, the ledge, the window and the stairs.
-\item \textbf{The cube is best twice, in two stances.} A cube swarm would win five of eight courses if it could tilt its whole lattice by 45\textdegree{} between floor and wall. We know of no such maneuver for a rolling swarm and think that it is worth looking for.
-\item \textbf{Six stances cross everything in every alignment.} They are the turned cube on an edge, the hexagonal prism on an edge, and the dodecahedron on a face, on a face turned, on a sharp corner and on a turned blunt corner.
-\item \textbf{Three of these stay balanced throughout.} The hexagonal prism keeps its center of mass at least 0.34 inside its footprint on every course. The dodecahedron on a blunt corner keeps 0.04 to 0.23, and the one on a turned face as little as 0.01.
+\item \textbf{No solid wins everywhere.} Upright triangular prisms are fastest on open floor, across the gap and under the bar. Cubes on a face win the detour. Among balanced stances cubes on an edge win the wall, the window and the stairs, and dodecahedra on a face win the ledge by a hair.
+\item \textbf{The cube is best twice, in two stances.} A cube swarm would win four of eight courses if it could tilt its whole lattice by 45\textdegree{} between floor and wall. We know of no such maneuver for a rolling swarm and think that it is worth looking for.
+\item \textbf{Eight stances cross everything in every alignment.} They are the turned cubes on an edge and on a corner, the hexagonal prism on an edge, and the dodecahedron on a face, on a face turned, on a sharp corner and on both blunt corners.
+\item \textbf{Four of these stay balanced throughout.} The hexagonal prism keeps its center of mass at least 0.34 inside its footprint on every course, and the dodecahedron on a face at least 0.17. For the dodecahedron on a turned blunt corner the margin of a single run lies between 0.04 and 0.26. The one on a turned face keeps as little as 0.01. The other four stand on points or on a line, so their foot has no area and nothing would keep them upright.
 \end{itemize}
 
-A missing plan means different things. Where the dip is positive it is a proven limit. Elsewhere it only says that this planner found nothing. In the 219 failed runs behind the table, 102 had no strand that could both land and leave, 79 had no room for a straight row, 24 belonged to the truncated octahedron and 14 got stuck on the way.
+A missing plan means different things. Where the dip is positive it is a proven limit. Elsewhere it only says that this planner found nothing. In the 212 failed runs behind the table, 96 had no strand that could both land and leave, 78 had no room for a straight row, 24 belonged to the truncated octahedron and 14 got stuck on the way.
 
 \sub{Why alignment matters}
 Lattice and obstacle rarely line up, so each crossing was planned with the lattice shifted by 0, 0.35 and 0.7 against the wall. Most times change by less than 15\%. The exceptions are the cube on an edge on its detour (293 to 403), the dodecahedron on a turned face at the window (311 to 409) and the dodecahedron on a blunt corner at the wall (295 to 412) and the window (307 to 371). A swarm that can choose where to begin its climb should try several places.
@@ -264,9 +267,9 @@ By the law of the row, time depends on the number of modules per lane. Two lanes
 \sub{Will it tip over?}
 A crossing swarm must also stand. We compute the center of mass of all modules twice per beat and measure how far it lies inside the footprint. Small swarms have too little weight on the ground. The arch over the wall needs a crew behind it before its front lands, and ahead of it once the rear lets go.
 
-\figc{balance}{Smallest distance during the crossing from the center of mass to the edge of the footprint, for swarms of growing size in single file. The footprint is the convex hull of all floor contacts of resting modules. Runs below $-1.2$ are left out.}
+\figc{balance}{Smallest distance during the crossing from the center of mass to the edge of the footprint, for swarms of growing size in single file. The footprint is the convex hull of all places where resting modules stand on something: the floor, a ledge, a step or the top of the wall. Runs below $-1.2$ are left out, and so are swarms that lost the ground.}
 
-At the wall 16 hexagonal prisms suffice, while cubes and dodecahedra need 24 and triangular prisms 40. At the gap 12 hexagonal prisms, 16 dodecahedra on a face, or 20 modules of the other stances are enough. These numbers hold for one alignment. In another one even 48 triangular prisms tip at the wall. Beyond a certain size the margin no longer grows. In single file it is capped by half the width of a module's foot, which is 0.364 for the hexagonal prism on an edge. A second lane of the same height doubles the foot. The turned cube on an edge is missing from the figure because its foot has no width at all.
+At the wall at least 16 to 24 modules are needed to keep any foot on the ground at all, except for dodecahedra and turned cubes. To stay balanced, 16 hexagonal prisms suffice there, while cubes and dodecahedra need 24 and triangular prisms 40. At the gap 12 hexagonal prisms, 16 dodecahedra on a face, or 20 modules of the other stances are enough. These numbers hold for one alignment. In another one even 48 triangular prisms tip at the wall. Beyond a certain size the margin no longer grows. In single file it is capped by half the width of a module's foot, which is 0.364 for the hexagonal prism on an edge. A second lane of the same height doubles the foot. The turned cube on an edge is missing from the figure because its foot has no width at all.
 
 This test is static. It ignores the push of accelerating modules and the give of the latches, so a real swarm needs a reserve on top.
 
@@ -275,8 +278,9 @@ This test is static. It ignores the push of accelerating modules and the give of
 \begin{tabularx}{\linewidth}{@{}>{\hsize=.72\hsize}Y>{\hsize=.88\hsize}Y>{\hsize=1.4\hsize}Y@{}}\toprule
 If the swarm must \ldots & Build & Because\\\midrule
 cross every course and never tip & Hexagonal prisms on an edge & All eight courses with a margin of 0.34 or more; also the smallest swarm that balances. The price is time: 1.3 to 2.1 times the best balanced stance in each column\\
+do the same in less time & Dodecahedra on a face & Faster than the hexagons on all courses but the window, with a margin of 0.17 or more. One of three runs around a wall only 2 wide tips\\
 climb quickly & Cubes on an edge & 264 to 296 quarter turns for wall, ledge, window and stairs, with a margin of 0.34. Fails under a bar at 3 and tips on detours\\
-climb on little energy & Dodecahedra on a blunt corner, turned & A lift of 4 to 6 on every course, against 19 to 24 for lying cubes and hexagons, and the shortest lever. The margin is thin\\
+climb on little energy & Dodecahedra on a blunt corner, turned & A median lift of 4 to 6 on every course, against 19 to 24 for lying cubes and hexagons, and a short lever of 0.611. The margin is thin, and in one of the three runs at the wall the lift is 10\\
 stay on level ground & Cubes on a face or upright prisms & Fastest of all, passes slits as low as 0.75. Can never change level\\
 hold still & Truncated octahedra & Fourteen face neighbors, no way to roll\\\bottomrule
 \end{tabularx}
@@ -284,15 +288,17 @@ hold still & Truncated octahedra & Fourteen face neighbors, no way to roll\\\bot
 
 Cubes on an edge deserve more attention than they get. Existing cubic robots already have the right hinges. The only change is to start with the lattice tilted, for instance on a grooved start plate. The gain is a swarm that climbs walls, which the same cubes on their faces cannot do.
 
-The dodecahedron is the most rewarding of the harder shapes. Its twelve faces are alike, its 24 edges are alike, every pivot is the same 120\textdegree{} turn, and it needs the lowest torque at equal weight. A builder pays with 24 hinges in place of the 12 of a cube.
+The dodecahedron is the most rewarding of the harder shapes. Its twelve faces are alike, its 24 edges are alike, every pivot is the same 120\textdegree{} turn, and its lever is short: 0.648 on a face, 0.611 on a blunt corner and 0.529 on a sharp one, the shortest of all. A cube has 0.707 on a face or an edge and 0.577 on a corner. A builder pays with 24 hinges in place of the 12 of a cube.
 
 \sub{How the plans were checked}
 The planner tests cells and separating planes. The replay takes only the corner points of the solids from it and shares no other code. It reads starting poses, hinge lines, angles and times and moves the solids through every beat in four steps. At each step it measures the gap between every moving solid and all solids and terrain nearby with the GJK distance algorithm \cite{gjk}. It also checks that each hinge is an edge of the mover and of a resting neighbor, that each landing fits a complete face, that the resting modules hang together at every beat and that the climbing work adds up. Solids are shrunk by 0.1\% so that flush faces count as apart. In the tests some plans are replayed a second time with an uneven pace in every joint, and others are damaged on purpose in nine ways, each of which the replay has to notice.
 
 The replay proved its worth. It rejected one plan in which a cube cut into the top of a wall that rose above the region the planner had searched. We corrected the planner, added this case to the tests and ran all studies again.
 
+It also missed something at first. A review found plans in which the swarm had come to rest one layer above the ledge, or hung on the wall without any foot on the ground. No solid cut into another, so the replay had nothing to complain about, and only the balance column showed it. This concerned 31 of the 1,026 plans that we had counted as solved. The cause was a goal that lay \emph{against} the terrain and not \emph{on} it. Now the row has to land on the floor, the planner refuses a swarm that loses the ground, and the replay stops at any beat without a foot. We ran the whole study again. Sixteen plans of short swarms were lost, and seven came in on ledges and stairs that had looked impossible.
+
 \sub{Limits}
-Modules here are rigid, exact and always strong enough. Hinges engage on any edge. The study contains no motors, latch forces, sag, sway, friction or sensing errors, and balance is static. Walls, ledges and stairs are rounded to whole layers of each stance, which moves them by at most half a layer and favors no shape in particular. The planner is a heuristic, so faster schedules surely exist, and a dash in the table is a proof only where the dip criterion applies. Equal joint speed is one way to compare shapes. With equal torque limits the short lever of the dodecahedron would count in its favor.
+Modules here are rigid, exact and always strong enough. Hinges engage on any edge. The study contains no motors, latch forces, sag, sway, friction or sensing errors, and balance is static. Walls, ledges and stairs are rounded to whole layers of each stance. This moves a wall or ledge by at most half a layer, so stances with thick layers get slightly different obstacles. Some sizes round to the same course, and some parts of the study share a run: the 1,266 crossings are 1,101 different ones. Only three alignments along the way were tried. We did not shift the lattice sideways or turn it against the obstacle, so ``every alignment'' means these three. The planner is a heuristic, so faster schedules surely exist, and a dash in the table is a proof only where the dip criterion applies. Equal joint speed is one way to compare shapes. With equal torque limits the short lever of the dodecahedron would count in its favor.
 
 \sub{Reproduce the study}
 The interactive page \cmd{Crossing.html} plans and shows any of these crossings in the browser. The numbers and figures come from

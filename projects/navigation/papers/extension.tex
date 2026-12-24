@@ -1,7 +1,7 @@
 \clearpage
 \appendix
 \section{The coupled bound}\label{coupled}
-The simulator offers two versions of the joint planner. \textbf{Joint A* · clearance} is the one from the main text. \textbf{Joint A* · coupled} is newer and the default today. Both use the same moves, the same costs and the same labels for the battery. They differ only in how well they guess.
+The simulator offers two versions of the joint planner. \textbf{Joint A* · clearance} is the one from the main text. \textbf{Joint A* · coupled} is newer and the default on the page. A program that calls the planner directly still gets the clearance version unless it asks for the other. Both use the same moves, the same costs and the same labels for the battery. They differ only in how well they guess.
 
 \subsection*{What the clearance bound overlooks}
 Imagine a route that leads first through a low slit and then through a narrow shaft. The body has to become flat for the first and slim for the second. The clearance bound tests height and width one at a time. Each test prices one trip from the block to a thin body and back. Neither sees that the robot must also get from one thin body to the other.
@@ -19,7 +19,7 @@ The bound is the larger of the square test from Section \ref{bound} and
  \min_{i,j}\Big[b_m d_{ij}(p)+
    \min\{A_m(s,H_i,W_j),\,A_m(s,W_j,H_i)\}\Big].
 \]
-Every real rest of a plan supplies one pair and one order of the two visits. Its anchors pass the tests for size and room, and its shapes visit both sets in that order. The two prices cover different actions. So the minimum never charges too much, even if one shape has both smallest values. Backward searches that start from the tables for a single visit give both orders. The program keeps the shape tables for each library, cost setting, fault and model.
+Every real rest of a plan supplies one pair and one order of the two visits. Its anchors pass the tests for size and room, and its shapes visit both sets in that order. The two prices cover different actions. So the minimum never charges too much, even if one shape has both smallest values. Backward searches that start from the tables for a single visit give both orders. The program keeps the shape tables for each library, cost setting, fault and model. If a sensor finds new walls, it repairs the distance maps where the walls cut them and does not flood the whole grid again. Walls are only added during a mission, so the repaired map equals a fresh one.
 
 \subsection*{A stronger check, only when it is needed}
 Some searches stay hard. After $\max(1200,\lceil WHS/110\rceil)$ expansions, with $S$ the number of shapes, the planner takes a second look at the map. For each shape it joins all anchors that can reach each other by drives into one region. Moving inside a region is free. Regions of neighboring shapes are linked where their anchors overlap, at the price of the transfer. Ignoring the cells that this transfer would really sweep only adds possibilities. Every real drive stays inside one region, and every real transfer has its link, so the distance in this small graph is a lower bound on the cost of transfers. The planner adds the shortest anchor distance times $b_m$ and keeps the larger of this value and the previous bound. Waiting labels get their new keys and are tested against the battery again. The search itself still checks every swept cell. The threshold is a practical choice, and the check stores up to $WHS$ placements.
@@ -39,7 +39,20 @@ Floor dynamics &54&53&56,657&25,435\\\bottomrule
 \begin{minipage}[c]{.4\linewidth}\raggedright\captext{\textbf{Figure 14.} Every point is one mission. Points on the line need the same work with both bounds, points below it need less with the coupled one. Easy missions gain nothing. The large savings come from the hard ones at the right.}\end{minipage}
 \end{plate}
 
-On the 288 study cases the coupled bound cut the expansions by 75.66\%. On the same machine, with the order alternating, the summed planning time fell from 12.09 to 3.56 seconds. The median times were 1.51 and 1.48 ms, and the coupled search was faster on only 132 maps. Its gains lie in the hard problems, mostly with 16 modules. Times include building the tables when they are not in the cache. This compares the speed of two solvers. The robot itself saves no energy.
+On the 288 study cases the coupled bound cut the expansions by 75.66\%. This number needs a second look, because the ten missions without a plan weigh so much in it. There the coupled bound proves almost at once that nothing works:
+
+\begin{tab}{\textbf{Table 6.} Which part does what? Expansions on the 288 study cases, split by outcome. Pairs prices height and width together. Room also leaves out anchors where the modules cannot fit. Regions adds the graph of regions instead. Coupled has all three. The count for clearance without a plan is 12 higher than in Table 5, which is from an earlier version of the program.}
+\begin{tabular*}{.96\linewidth}{@{\extracolsep{\fill}}lrrrrr@{}}
+\toprule
+Missions & Clearance & Pairs & Pairs, room & Pairs, regions & Coupled\\\midrule
+278 with a plan &549,545&332,477&332,115&305,527&305,165\\
+10 without a plan &726,642&659,266&189,160&24,498&5,444\\\bottomrule
+\end{tabular*}
+\end{tab}
+
+On the missions that can be solved, the saving is 44.47\%. Nearly all of it comes from the prices for pairs, and the regions add the rest. On the ten hopeless ones it is 99.25\%. Seven of these are settled by the test for room before the search has begun, one by the prices for pairs, and the last two by the regions. So the honest summary is: a little less than half the work where there is a plan, and a quick ``no'' where there is none. The numbers come from \cmd{research/ablation.js}.
+
+On the same machine, with the order alternating, the summed planning time fell from 12.09 to 3.56 seconds. For the solved missions alone it fell by a third, from 5.10 to 3.44 seconds. The median times were 1.51 and 1.48 ms, and the coupled search was faster on only 132 maps. Its gains lie in the hard problems, mostly with 16 modules. Times include building the tables when they are not in the cache. Only one profile was warmed up, so the first mission of another one can take twenty times as long as the next. One coupled search with eight modules took 22.9 ms for this reason, against 1.0 ms of its rival. This compares the speed of two solvers. The robot itself saves no energy.
 
 \topic{Driving on a real floor}
 \label{floor}
@@ -57,7 +70,7 @@ Here $A$ is the force that is available, $F_r$ the resistance, $a$ the accelerat
 \[
  W_+=K+F_r(d-s)+\max(0,F_rs-K).
 \]
-Divide by the efficiency, then add the idle draw of all modules and the charges \cmd{attachJ} and \cmd{detachJ} for contacts. Each changed contact also takes time, at first 0.15, 0.20 or 0.10 s for rover, cargo crawler and magnetic train. Times and energies are rounded up to hundredths for every action. All these values are assumptions. The runs in Table 5 use level ground and a stop at every cell.
+Divide by the efficiency, then add the idle draw of all modules and the charges \cmd{attachJ} and \cmd{detachJ} for contacts. Each changed contact also takes time, at first 0.15, 0.20 or 0.10 s for rover, cargo crawler and magnetic train. Times and energies are rounded up to hundredths for every action. The idle draw is charged for the rounded time, so the energy can come out slightly too high and never too low. All these values are assumptions. The runs in Table 5 use level ground and a stop at every cell.
 
 \captext{\sloppy\textbf{Sources of the model.} See MathWorks on \href{https://www.mathworks.com/help/robotics/ug/design-a-trajectory-with-velocity-limits-using-a-trapezoidal-velocity-profile.html}{trapezoidal velocity profiles} and \href{https://www.mathworks.com/help/sdl/ref/rollingresistance.html}{rolling resistance}. The archived pairs are in \cmd{results/optimization.csv}. Run \cmd{node research/compare.js} for the present prices and \cmd{node tests/advanced.js} for the checks of motion and uniform costs.}
 
@@ -76,7 +89,7 @@ The study compiled one shortest way for each transfer. The simulator now checks 
 \subsection*{Any connected shape, and a moving anchor}
 For four to eight modules the simulator also offers all connected shapes, each orientation on its own. If the module that defines the anchor moves, the program lays the two equal cores on top of each other and reads off the new anchor. After a fault the state also holds the slot of the broken module, and a change of anchor shifts this slot by the same amount.
 
-Moving the anchor by a transfer needs a more careful bound. For the price $m$ let $b_m$ be a lower bound on a drive per cell. Lower it to the minimum of itself and $m(e)/\|\Delta p_e\|_1$ over all transfers that shift the anchor. By the triangle inequality this rate times the Manhattan distance is admissible. Take the larger of it and the price of the shape change, because one transfer may serve both. The sum of all module coordinates gives a second bound. A step of a transfer changes this sum by one, a drive by $n$. Multiply the difference that remains by the smaller of $b_m/n$ and the lowest price of a step. Large libraries can use this test without listing all their transfers.
+Moving the anchor by a transfer needs a more careful bound. For the price $m$ let $b_m$ be a lower bound on a drive per cell. Lower it to the minimum of itself and $m(e)/\|\Delta p_e\|_1$ over all transfers that shift the anchor. By the triangle inequality this rate times the Manhattan distance is admissible. The program rounds the product down to whole hundredths. The rate is a fraction with a small denominator, so an error in the last digit of a floating-point number cannot lift the product past the next whole number. Take the larger of it and the price of the shape change, because one transfer may serve both. The sum of all module coordinates gives a second bound. A step of a transfer changes this sum by one, a drive by $n$. Multiply the difference that remains by the smaller of $b_m/n$ and the lowest price of a step. Large libraries can use this test without listing all their transfers.
 
 \subsection*{Every robot on every map}
 In the main study the profile changes with the seed, so each profile met its own maps. The follow-up in \cmd{research/factorial.js} runs every profile on every map and size, with the fixed anchor, the first way and the prices of the study. With a battery of 200 EU, rover and cargo crawler each completed 279 of 288 missions and the magnetic train 277. The paired records are in \cmd{results/profiles.csv}. How the profiles compare still depends on these maps.

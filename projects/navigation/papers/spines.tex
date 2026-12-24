@@ -228,6 +228,9 @@ For each finite threshold $t$ that occurs, admit every anchor at which at least 
 \sub{Why it never overestimates}
 Take any feasible rest of a plan and let $t$ be the largest $v_s(i)$ among the modes it visits. Its changes of shape cost at least $t$, since no way to a visited mode and on to the goal shape is cheaper than without obstacles. Every anchor on the way is admitted at this threshold, so the plan has at least $\ell_t(a)$ drives. Drives and changes are separate actions, so the two costs may be added. The minimum over all thresholds keeps the bound below the true cost. A graph with fewer actions may use the same bound.
 
+\sub{Why a node may be closed}
+The program drops a label unseen if an earlier one was taken at the same node with no more energy. For this the bound must also be \emph{consistent}: along every action it may fall by no more than the action costs. It is. A drive in mode $s$ joins two anchors at which $s$ fits, and $s$ belongs to every $I_t$ that occurs, since $v_s(s)=d_c(s,0)$ is the smallest value of all. So $\ell_t$ falls by at most one, and the bound by at most $b_c$. A change from $s$ to $s'$ costs at least $d_c(s,s')$, and $v_s(i)\le d_c(s,s')+v_{s'}(i)$ for every mode $i$. So each threshold of $s'$, raised by this price, admits at least the same anchors for $s$. The companion paper on five kinds of robots gives the full proof, and an example in which a bound that is low enough but not consistent leads to a wrong answer. The tests check the inequality on the graphs of these four designs, too.
+
 \sub{When the search may stop}
 Labels with $e+h_E>B$ are discarded. The rest are ordered by $g+h_J$, then by $h_J$ and by age. Outdated labels are skipped, and a better label can reopen a node. If the first goal taken from the queue were not optimal, some undominated beginning of a cheaper plan would still have a smaller key, which is a contradiction. All energies are positive integers, so no plan has more than $B$ actions. These arguments cover complete searches without a limit on time or labels.
 
@@ -283,7 +286,7 @@ All &164&140/83&141/48&144/87&148/62&134\\\bottomrule
 \figc{spines/stress.pdf}{Left: maps completed with locked pods (rings) and with moving pods (dots). Right: what remains of the full count if the left pod is jammed from the start (rings) or if every change of shape costs twice the energy (diamonds). Cradle loses nothing to double prices, and the bar has nothing to lose.}
 
 \sub{Rescue and economy are different things}
-Everything a locked robot can do, the adaptive one can do too. So the difference between the two numbers is exactly the number of rescued maps, and no map is lost. A saving counts only on maps that the locked robot solves and only if the score really falls. The third column of Table 6 adds up $J_{\rm locked}-J_{\rm adaptive}$ over these maps.
+Everything a locked robot can do, the adaptive one can do too. So the difference between the two numbers is exactly the number of rescued maps, and no map is lost. A saving counts only on maps that the locked robot solves and only if the score really falls. The column \emph{Points saved} of Table 6 adds up $J_{\rm locked}-J_{\rm adaptive}$ over these maps.
 \begin{tab}{Table 6. What changing shape buys each design at budget 40.}
 \begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrr@{}}\toprule
 Design & Rescues & Strict savings & Points saved & Plans with changes\\\midrule
@@ -294,6 +297,27 @@ Switchback &86&16&256&102\\\bottomrule
 \end{tabular*}
 \end{tab}
 Compass has the most rescues because its fixed cross solves only 48 layouts. That does not make it the best design. Switchback completes seven more layouts overall. Cradle changes its shape on fewer plans than Compass, yet saves more than eight times as many points against its own locked version.
+
+\sub{How sure are the differences?}
+All designs face the same maps, so only maps that one design solves and the other does not can tell two designs apart. If chance alone decided, each of these maps would fall to either side with equal probability. The exact two-sided test of McNemar asks how likely a split at least as uneven would then be. Among the four designs none is convincing:
+
+\begin{center}\small
+\begin{tabular}{@{}lrr@{\qquad\qquad}lrr@{}}\toprule
+Pair & Split & $p$ & Pair & Split & $p$\\\midrule
+Cradle / Switchback &3 : 11&0.057&Switchback / Bar &14 : 0&0.0001\\
+Compass / Switchback &3 : 10&0.092&Saddle / Bar &10 : 0&0.002\\
+Saddle / Switchback &0 : 4&0.125&Compass / Bar &7 : 0&0.016\\
+Cradle / Saddle &6 : 10&0.455&Cradle / Bar &6 : 0&0.031\\
+Compass / Saddle &7 : 10&0.629&Cradle / Compass &0 : 1&1.000\\\bottomrule
+\end{tabular}
+\end{center}
+
+Ten pairs are tested at once, so a few small values are to be expected. After Holm's correction only the lead of Switchback (0.001) and of Saddle (0.018) over the bar stays below 0.05. For Compass it is 0.13 and for Cradle 0.22. The ranking of the four designs by the number of maps is thus a description of this suite and no more. The structured maps were also drawn by hand and come in families, so they are no random sample, and the test can only be a rough guide.
+
+\sub{Where the maps do not separate the designs}
+On the 120 fields of clutter all five robots solve 109 or 110. Every difference in reach comes from the 44 other maps. The scores tell another story. Where both arrive, the bar is cheaper than Cradle on 90 fields of clutter, than Compass on 105, than Saddle on 75 and than Switchback on 102. Cradle and Compass never beat it there, Saddle does twice and Switchback three times.
+
+Switchback has a hand, too. Its starting shape is staggered, and side pockets with odd seeds are the mirror images of those with even ones. It solves seeds 0, 2 and 4 and fails on 1, 3 and 5. Cradle and Compass solve all six. A mirrored Switchback would solve the other three.
 
 \boxnote{Scope}{Every map counts once. Clutter makes up 73.2\% of them. The 41 budgets of one map depend on each other. Treating them as 41 independent trials would overstate the evidence.}
 
@@ -342,7 +366,7 @@ Switchback / Bar &14&0&3&5&126\\\bottomrule
 \end{tab}
 
 \sub{A rule with an explicit price for failure}
-Suppose a failed run costs a flat $P$ points. On the 144 missions that both solve, Saddle beats Switchback by about $4.43$ points on average. Switchback alone solves four more. With $U$ for those four layouts, Switchback is the better choice in total if
+Suppose a failed run costs a flat $P$ points. On the 144 missions that both solve, Saddle beats Switchback by about $4.43$ points on average. This mean hides that Switchback is the cheaper one more often, on 71 maps against 64. Saddle's wins are fewer and larger. Switchback alone solves four more. With $U$ for those four layouts, Switchback is the better choice in total if
 \[
  4P>\sum_{m\in U}J_{\rm Switchback}(m)
        +\sum_{m\ {\rm shared}}(J_{\rm Switchback}-J_{\rm Saddle}).
@@ -514,7 +538,7 @@ Run these commands from the folder \code{projects/navigation}. Node computes the
 4. node build.js &\\
 5. python research/spine-analysis.py &
 \end{tabular*}\end{plate}
-In \code{results/spine-study.csv} a row stands for a layout, a design and a budget. A blank score in an evaluated column means that there is no plan. The columns for the jam and for double prices are filled only at 40. The short hash of a layout groups identical fields. The JSON file holds the full digests of sources and tables. The table on support reports the removed arcs, the smallest margins and the number of checked maps, and the summary table holds the totals of each design.
+In \code{results/spine-study.csv} a row stands for a layout, a design and a budget. A blank score in an evaluated column means that there is no plan. The columns for the jam and for double prices are filled only at 40. The short hash of a layout groups identical fields. The JSON file holds the full digests of the sources and of this table. The digests of the other tables and of the code that made them are in \code{results/tables.json}. The table on support reports the removed arcs, the smallest margins and the number of checked maps, and the summary table holds the totals of each design.
 
 \boxnote{Version boundary}{The earlier paper on five kinds of robots uses other bodies, fields and rules for terrain. Its scores are not mixed with these. A locked robot may be wider or taller than the bar. All conclusions refer to the maps, prices and rules given here.}
 
@@ -528,19 +552,35 @@ The optional test in \code{src/loads.mjs} measures in pitches $p$ and in the wei
 and requires $\mu_{\rm req}$ to stay within the chosen grip. It samples both signs at both ends of each leg of a guide. A cruise uses the chosen acceleration and a sprint twice as much. Resting poses are checked too, even for a mission of length zero.
 
 \sub{Load on the arms and the middle}
-A pod on top of a resting tip passes its weight through the tip. To be safe, its sideways inertia counts for the arm. A moving pod passes on its full load. The torques of both arms are cross products about the middle module and are added as vectors, so they may cancel there, while each arm keeps its own limit. Light and heavy arms may carry 1.4 and 3 $W$ and moments of 1.8 and 5 $Wp$. The middle has the same moment limit by default. Contact stress and bending are not resolved.
+A pod on top of a resting tip passes its weight through the tip. To be safe, its sideways inertia counts for the arm. A moving pod passes on its full load. The torques of both arms are cross products about the middle module and are added as vectors, so they may cancel there, while each arm keeps its own limit. Light and heavy arms may carry 1.4 and 3 $W$ and moments of 1.8 and 5 $Wp$. The middle has the same moment limit by default. Contact stress and bending are not resolved. All these limits are chosen by us. None comes from a measured part, and we give no table of results for them. The test shows how such limits would enter the planner and not which loads a robot can bear.
 
 \sub{Two follow-ups}
-In the first, the robots cannot drive sideways. They go forward and back and make quarter turns. Every turn reserves a disk around the robot on each layer it occupies, and the final heading must match the start. At budget 40 the solved maps out of 164 fall from 140 to 122 for Cradle, from 141 to 122 for Compass, from 144 to 119 for Saddle and from 148 to 122 for Switchback. Steering and room for turning change together here, so the effect of turning alone cannot be singled out.
+In the first, the robots cannot drive sideways. They go forward and back and make quarter turns. Every turn reserves a disk around the robot on each layer it occupies, and the final heading must match the start. At budget 40 the solved maps out of 164 fall from 140 to 122 for Cradle, from 141 to 122 for Compass, from 144 to 119 for Saddle and from 148 to 122 for Switchback. The bar was not part of this test.
 
-The second crosses floor probabilities of 0.10, 0.1875 and 0.275 with conditional roof probabilities of 0, 0.12 and 0.245, with sixty paired seeds each and the same two random fields throughout. At the highest floor probability the four designs together solve 220, 217 and 217 of 240 cases. They share the fields, so the outcomes are paired. \code{node research/factorial.js} repeats both.
+The order turns around: Saddle falls from second place to last. Clutter is not the reason, for there all four end at 97 of 120. The structured maps are. Without driving sideways, nobody solves an elbow, a weave or a side pocket any more. That takes away six elbows and four weaves from Saddle and from Switchback, three pockets from Switchback and six from Cradle and Compass. Saddle also loses three of its six warehouses. So the gains of the tall designs on short landings depend on wheels that drive sideways. The disk is a cautious choice, for a quarter turn does not sweep all of it. Steering and room for turning change together here, so the effect of turning alone cannot be singled out.
+
+The second crosses floor probabilities of 0.10, 0.1875 and 0.275 with conditional roof probabilities of 0, 0.12 and 0.245, with sixty paired seeds each and the same two random fields throughout. At the highest floor probability the four designs together solve 220, 217 and 217 of 240 cases. That sounds as if roofs hardly mattered. Split by design, it is different:
+
+\begin{center}\small
+\begin{tabular}{@{}lrrrrr@{}}\toprule
+ & \multicolumn{3}{c}{Solved of 60 at roof} & \multicolumn{2}{c}{Mean extra score at roof}\\
+\cmidrule(lr){2-4}\cmidrule(l){5-6}
+Design & 0 & 0.12 & 0.245 & 0.12 & 0.245\\\midrule
+Cradle &53&53&53&0&0\\
+Compass &53&53&53&0&0\\
+Saddle &57&55&55&24.29&42.16\\
+Switchback &57&56&56&1.14&1.95\\\bottomrule
+\end{tabular}
+\end{center}
+
+The extra score compares each field with the same field without a roof, where both are solved. The flat designs do not notice a roof, because they never use the upper layer. Saddle pays for it dearly: 33 of its 55 missions get dearer with few roofs and 51 of 55 with many. Switchback can go flat and pays little. The designs share the fields, so the outcomes are paired. \code{node research/factorial.js} repeats both.
 
 \topic{Sources and limits}
 \sub{What comes with this study}
 The sockets and the obstacle generator are in \code{src/spines.js}, the compiler of moves and the bound in \code{src/families.js}, the label search in \code{src/engine.js} and the support test in \code{src/support.js}. The checks in \code{tests/family-audit.js} have their own energy layers and their own geometry. \code{src/view.js} draws both the simulator and the pictures in this paper, all from the same models. The pulled-apart views and the gold color only explain the concepts, and the wheels do not prescribe a drive. A real build would need a way to drive sideways, a safe load path and tested connectors.
 
 \sub{Limits}
-The study covers known, unchanging fields, one grid pitch, perfect sensing, two ideal speeds and a return to the starting shape. It leaves out turning on the spot, uneven batteries, flexible cables, contacts that fail at random, prices that depend on the load and a payload from outside. Each of these can reverse a preference. All numbers are computed. No machine has been built or certified.
+The study covers known, unchanging fields, one grid pitch, perfect sensing, two ideal speeds and a return to the starting shape. It leaves out turning on the spot, uneven batteries, flexible cables, contacts that fail at random, prices that depend on the load and a payload from outside. Each of these can reverse a preference. All numbers are computed. No machine has been built or certified. One switch in the code has a known gap. The setting \code{archive} repeats the older bound, in which every robot may drive in all directions. It handles at most 32 modes, and the robots with quarter turns have 36. No study combines the two, and nobody should: the bound could then come out too high.
 
 \begingroup\small
 \renewcommand{\refname}{References}

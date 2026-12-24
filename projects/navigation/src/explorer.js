@@ -667,6 +667,8 @@ function explore(world, options = {}, report = () => {}) {
     for (let i = 0; i < board.size; i++) if (sight[i] & eyes[at + i]) return true;
     return false;
   }
+  /** More places to set out from, for the limit of all careful robots. @type {Uint32Array[] | null} */
+  let camps = null;
   /** Follow every certain way that has a certain way back, and note where the eyes can be. */
   function scan(limit) {
     if (scanned === tick && scope >= limit) return;
@@ -678,6 +680,7 @@ function explore(world, options = {}, report = () => {}) {
     eyes.fill(0);
     flood(trip, outlook, {
       from: at,
+      also: camps,
       limit,
       within,
       rigid,
@@ -1212,22 +1215,25 @@ function explore(world, options = {}, report = () => {}) {
         return fresh;
       };
     look();
-    for (let moves = 0; ; moves++) {
-      let news = false;
-      do {
-        while (gather()) news = true;
-        if (has(safe[lib.compact], 0, end)) return finish('reached');
-      } while (gather(true));
-      if ((moves && !news) || moves > 12) return finish('no way');
-      // Go on from the safe place that is nearest to the goal, as far as anyone knows.
-      const left = distances();
-      let best = at;
-      for (let s = 0; s < lib.list.length; s++)
-        for (let p = 0; p < N; p++)
-          if (has(safe[s], 0, board.index(p)) && left[p] >= 0 && left[p] < left[best.p])
-            best = { p, s };
-      if (best === at) return finish('no way');
-      at = best;
+    // Set out from all safe places at once, and do so again whenever there are more of them
+    // or anything new was seen. Both can only grow, so this ends. What a robot can do from
+    // one safe place does not depend on where else it could have gone.
+    camps = lib.list.map(() => board.make());
+    for (;;) {
+      let grew = false;
+      do while (gather()) grew = true;
+      while (gather(true));
+      const goal = lib.compact;
+      for (let k = 0; k <= far; k++)
+        if (trip.has(goal, k) && has(trip.rows[goal], k * board.size, end))
+          return finish('reached');
+      for (const [s, camp] of camps.entries())
+        for (let i = 0; i < board.size; i++) {
+          const all = (camp[i] | safe[s][i]) >>> 0;
+          if (all !== camp[i]) grew = true;
+          camp[i] = all;
+        }
+      if (!grew) return finish('no way');
     }
   }
   if (o.mind === 'limit') return fathom();

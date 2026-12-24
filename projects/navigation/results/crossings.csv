@@ -20,9 +20,9 @@ stances,triangle,flat,0.177088,ledge,3.81571,,,,0.7,48,1,0,No strand can both la
 stances,triangle,flat,0.177088,window,,,,4,0,48,1,0,No strand can both land and leave,,,,,,,
 stances,triangle,flat,0.177088,window,,,,4,0.35,48,1,0,No strand can both land and leave,,,,,,,
 stances,triangle,flat,0.177088,window,,,,4,0.7,48,1,0,No strand can both land and leave,,,,,,,
-stances,triangle,flat,0.177088,stairs,4.57886,,,,0,48,1,0,No strand can both land and leave,,,,,,,
-stances,triangle,flat,0.177088,stairs,4.57886,,,,0.35,48,1,0,No strand can both land and leave,,,,,,,
-stances,triangle,flat,0.177088,stairs,4.57886,,,,0.7,48,1,0,No strand can both land and leave,,,,,,,
+stances,triangle,flat,0.177088,stairs,3.81571,,,,0,48,1,0,No strand can both land and leave,,,,,,,
+stances,triangle,flat,0.177088,stairs,3.81571,,,,0.35,48,1,0,No strand can both land and leave,,,,,,,
+stances,triangle,flat,0.177088,stairs,3.81571,,,,0.7,48,1,0,No strand can both land and leave,,,,,,,
 stances,triangle,edge,0,open,,,,,0,48,1,1,,308,12.0874,1263,7,0.763143,3,0.631775
 stances,triangle,edge,0,open,,,,,0.35,48,1,1,,312.667,12.3175,1287,7,0.763143,4,0.631775
 stances,triangle,edge,0,open,,,,,0.7,48,1,1,,308.667,12.0964,1262,7,0.763143,3,0.631775
@@ -44,9 +44,9 @@ stances,triangle,edge,0,ledge,3.96541,,,,0.7,48,1,1,,348,16.1814,1436,7,0.763143
 stances,triangle,edge,0,window,,,,4,0,48,1,1,,330,12.8504,1335,7,0.763143,6,0.631775
 stances,triangle,edge,0,window,,,,4,0.35,48,1,1,,334.667,13.0715,1360,7,0.763143,7,0.631775
 stances,triangle,edge,0,window,,,,4,0.7,48,1,1,,352.667,13.7979,1434,7,0.763143,10,0.631775
-stances,triangle,edge,0,stairs,5.28721,,,,0,48,1,1,,392.667,18.1539,1610,7,0.763143,17,0.600862
-stances,triangle,edge,0,stairs,5.28721,,,,0.35,48,1,1,,398.667,18.365,1632,7,0.763143,18,0.600862
-stances,triangle,edge,0,stairs,5.28721,,,,0.7,48,1,1,,408.667,18.8528,1682,7,0.763143,20,-1.68857
+stances,triangle,edge,0,stairs,3.96541,,,,0,48,1,1,,363.333,16.6901,1511,7,0.763143,13,0.631775
+stances,triangle,edge,0,stairs,3.96541,,,,0.35,48,1,1,,366,16.7086,1511,7,0.763143,13,0.631775
+stances,triangle,edge,0,stairs,3.96541,,,,0.7,48,1,1,,369.333,16.527,1511,7,0.763143,13,0.631775
 stances,triangle,upright,0.426778,open,,,,,0,48,1,1,,183.333,4.28824e-15,1224,12,2.22045e-16,3,0.548509
 stances,triangle,upright,0.426778,open,,,,,0.35,48,1,1,,183.333,4.44089e-15,1224,12,2.22045e-16,3,0.548509
 stances,triangle,upright,0.426778,open,,,,,0.7,48,1,1,,183.333,4.44089e-15,1224,12,2.22045e-16,3,0.548509
@@ -68,9 +68,9 @@ stances,triangle,upright,0.426778,ledge,3.96541,,,,0.7,48,1,0,No strand can both
 stances,triangle,upright,0.426778,window,,,,4,0,48,1,0,No strand can both land and leave,,,,,,,
 stances,triangle,upright,0.426778,window,,,,4,0.35,48,1,0,No strand can both land and leave,,,,,,,
 stances,triangle,upright,0.426778,window,,,,4,0.7,48,1,0,No strand can both land and leave,,,,,,,
-stances,triangle,upright,0.426778,stairs,5.28721,,,,0,48,1,0,No strand can both land and leave,,,,,,,
-stances,triangle,upright,0.426778,stairs,5.28721,,,,0.35,48,1,0,No strand can both land and leave,,,,,,,
-stances,triangle,upright,0.426778,stairs,5.28721,,,,0.7,48,1,0,No strand can both land and leave,,,,,,,
+stances,triangle,upright,0.426778,stairs,3.96541,,,,0,48,1,0,No strand can both land and leave,,,,,,,
+stances,triangle,upright,0.426778,stairs,3.96541,,,,0.35,48,1,0,No strand can both land and leave,,,,,,,
+stances,triangle,upright,0.426778,stairs,3.96541,,,,0.7,48,1,0,No strand can both land and leave,,,,,,,
 stances,triangle,upright-turned,0.426778,open,,,,,0,48,1,1,,238,0.12719,1230,10,0.763143,3,0.891308
 stances,triangle,upright-turned,0.426778,open,,,,,0.35,48,1,1,,237.333,0.0635952,1251,10,0.763143,4,0.891308
 stances,triangle,upright-turned,0.426778,open,,,,,0.7,48,1,1,,236.667,0.0635952,1228,9,0.763143,3,0.968867
@@ -92,9 +92,9 @@ stances,triangle,upright-turned,0.426778,ledge,3.96541,,,,0.7,48,1,0,No strand c
 stances,triangle,upright-turned,0.426778,window,,,,4,0,48,1,0,No strand can both land and leave,,,,,,,
 stances,triangle,upright-turned,0.426778,window,,,,4,0.35,48,1,0,No strand can both land and leave,,,,,,,
 stances,triangle,upright-turned,0.426778,window,,,,4,0.7,48,1,0,No strand can both land and leave,,,,,,,
-stances,triangle,upright-turned,0.426778,stairs,5.28721,,,,0,48,1,0,No strand can both land and leave,,,,,,,
-stances,triangle,upright-turned,0.426778,stairs,5.28721,,,,0.35,48,1,0,No strand can both land and leave,,,,,,,
-stances,triangle,upright-turned,0.426778,stairs,5.28721,,,,0.7,48,1,0,No strand can both land and leave,,,,,,,
+stances,triangle,upright-turned,0.426778,stairs,3.96541,,,,0,48,1,0,No strand can both land and leave,,,,,,,
+stances,triangle,upright-turned,0.426778,stairs,3.96541,,,,0.35,48,1,0,No strand can both land and leave,,,,,,,
+stances,triangle,upright-turned,0.426778,stairs,3.96541,,,,0.7,48,1,0,No strand can both land and leave,,,,,,,
 stances,cube,flat,0.414214,open,,,,,0,48,1,1,,200,0,2448,17,0,3,0.474852
 stances,cube,flat,0.414214,open,,,,,0.35,48,1,1,,197,0,2400,17,0,2,0.474852
 stances,cube,flat,0.414214,open,,,,,0.7,48,1,1,,197,0,2400,17,0,2,0.474852
@@ -140,9 +140,9 @@ stances,cube,edge,0,ledge,4.24264,,,,0.7,48,1,1,,272,22.4803,2133,13,0.707107,7,
 stances,cube,edge,0,window,,,,4,0,48,1,1,,258,19.2566,1990,13,0.707107,4,0.344176
 stances,cube,edge,0,window,,,,4,0.35,48,1,1,,264,19.6397,2016,13,0.707107,5,0.344176
 stances,cube,edge,0,window,,,,4,0.7,48,1,1,,264,19.6397,2016,13,0.707107,5,0.344176
-stances,cube,edge,0,stairs,2.82843,,,,0,48,1,1,,280,22.495,2163,13,0.707107,9,0.344176
-stances,cube,edge,0,stairs,2.82843,,,,0.35,48,1,1,,279,22.5158,2188,14,0.707107,9,0.344176
-stances,cube,edge,0,stairs,2.82843,,,,0.7,48,1,1,,281,22.495,2164,13,0.707107,9,0.344176
+stances,cube,edge,0,stairs,4.24264,,,,0,48,1,1,,280,23.1935,2206,13,0.707107,9,0.344176
+stances,cube,edge,0,stairs,4.24264,,,,0.35,48,1,1,,283,23.223,2208,13,0.707107,9,0.344176
+stances,cube,edge,0,stairs,4.24264,,,,0.7,48,1,1,,283,23.223,2208,13,0.707107,9,0.344176
 stances,cube,flat-turned,0.414214,open,,,,,0,48,1,1,,221,4.06828,1785,16,0.707107,3,1.0312
 stances,cube,flat-turned,0.414214,open,,,,,0.35,48,1,1,,221,3.75552,1709,16,0.707107,2,0.972272
 stances,cube,flat-turned,0.414214,open,,,,,0.7,48,1,1,,219,4.23224,1801,16,0.707107,3,1.00173
@@ -188,9 +188,9 @@ stances,cube,edge-along,0,ledge,4.24264,,,,0.7,48,1,1,,237,12.1434,2556,15,0.707
 stances,cube,edge-along,0,window,,,,4,0,48,1,1,,219,9.79547,2594,17,0.707107,8,-inf
 stances,cube,edge-along,0,window,,,,4,0.35,48,1,1,,207,9.33277,2451,17,0.707107,5,-inf
 stances,cube,edge-along,0,window,,,,4,0.7,48,1,1,,209,9.33277,2453,17,0.707107,5,-inf
-stances,cube,edge-along,0,stairs,2.82843,,,,0,48,1,1,,229,11.6785,2738,17,0.707107,11,-inf
-stances,cube,edge-along,0,stairs,2.82843,,,,0.35,48,1,1,,221,11.3886,2645,17,0.707107,9,-inf
-stances,cube,edge-along,0,stairs,2.82843,,,,0.7,48,1,1,,221,11.3592,2642,17,0.707107,9,-inf
+stances,cube,edge-along,0,stairs,4.24264,,,,0,48,1,1,,240,13.1074,2788,17,0.707107,13,-inf
+stances,cube,edge-along,0,stairs,4.24264,,,,0.35,48,1,1,,229,12.7881,2689,17,0.707107,11,-inf
+stances,cube,edge-along,0,stairs,4.24264,,,,0.7,48,1,1,,232,12.7881,2692,17,0.707107,11,-inf
 stances,cube,corner,0,open,,,,,0,48,1,0,No room for a straight row,,,,,,,
 stances,cube,corner,0,open,,,,,0.35,48,1,0,No room for a straight row,,,,,,,
 stances,cube,corner,0,open,,,,,0.7,48,1,0,No room for a straight row,,,,,,,
@@ -212,9 +212,9 @@ stances,cube,corner,0,ledge,4.04145,,,,0.7,48,1,0,No room for a straight row,,,,
 stances,cube,corner,0,window,,,,4,0,48,1,0,No room for a straight row,,,,,,,
 stances,cube,corner,0,window,,,,4,0.35,48,1,0,No room for a straight row,,,,,,,
 stances,cube,corner,0,window,,,,4,0.7,48,1,0,No room for a straight row,,,,,,,
-stances,cube,corner,0,stairs,4.6188,,,,0,48,1,0,No room for a straight row,,,,,,,
-stances,cube,corner,0,stairs,4.6188,,,,0.35,48,1,0,No room for a straight row,,,,,,,
-stances,cube,corner,0,stairs,4.6188,,,,0.7,48,1,0,No room for a straight row,,,,,,,
+stances,cube,corner,0,stairs,3.4641,,,,0,48,1,0,No room for a straight row,,,,,,,
+stances,cube,corner,0,stairs,3.4641,,,,0.35,48,1,0,No room for a straight row,,,,,,,
+stances,cube,corner,0,stairs,3.4641,,,,0.7,48,1,0,No room for a straight row,,,,,,,
 stances,cube,corner-turned,0,open,,,,,0,48,1,1,,215,15.1314,2057,16,0.57735,3,-inf
 stances,cube,corner-turned,0,open,,,,,0.35,48,1,1,,211,14.8307,2009,16,0.57735,2,-inf
 stances,cube,corner-turned,0,open,,,,,0.7,48,1,1,,215,15.1314,2057,16,0.57735,3,-inf
@@ -230,15 +230,15 @@ stances,cube,corner-turned,0,around,,,6,,0.7,48,1,1,,363,19.6059,2534,13,0.57735
 stances,cube,corner-turned,0,wall,4.04145,,,,0,48,1,1,,285,18.1504,2415,14,0.57735,13,-inf
 stances,cube,corner-turned,0,wall,4.04145,,,,0.35,48,1,1,,262,18.1745,2530,16,0.57735,13,-inf
 stances,cube,corner-turned,0,wall,4.04145,,,,0.7,48,1,1,,262,18.1745,2530,16,0.57735,13,-inf
-stances,cube,corner-turned,0,ledge,4.04145,,,,0,48,1,1,,250,18.6316,2149,16,0.57735,7,-inf
-stances,cube,corner-turned,0,ledge,4.04145,,,,0.35,48,1,1,,244,18.9323,2378,16,0.57735,8,-inf
-stances,cube,corner-turned,0,ledge,4.04145,,,,0.7,48,1,1,,244,18.9323,2379,16,0.57735,8,-inf
+stances,cube,corner-turned,0,ledge,4.04145,,,,0,48,1,1,,264,18.8481,2173,14,0.57735,8,-inf
+stances,cube,corner-turned,0,ledge,4.04145,,,,0.35,48,1,1,,256,18.5353,2128,14,0.57735,7,-inf
+stances,cube,corner-turned,0,ledge,4.04145,,,,0.7,48,1,1,,256,18.5353,2129,14,0.57735,7,-inf
 stances,cube,corner-turned,0,window,,,,4,0,48,1,1,,265,17.104,2276,14,0.57735,9,-inf
 stances,cube,corner-turned,0,window,,,,4,0.35,48,1,1,,264,16.5267,2318,13,0.57735,7,-inf
 stances,cube,corner-turned,0,window,,,,4,0.7,48,1,1,,264,16.5267,2317,13,0.57735,7,-inf
-stances,cube,corner-turned,0,stairs,4.6188,,,,0,48,1,1,,282,21.807,2578,15,0.57735,17,-inf
-stances,cube,corner-turned,0,stairs,4.6188,,,,0.35,48,1,1,,299,22.0355,2635,14,0.57735,18,-inf
-stances,cube,corner-turned,0,stairs,4.6188,,,,0.7,48,1,0,No room for a straight row,,,,,,,
+stances,cube,corner-turned,0,stairs,3.4641,,,,0,48,1,1,,267,19.2089,2239,15,0.57735,11,-inf
+stances,cube,corner-turned,0,stairs,3.4641,,,,0.35,48,1,1,,246,19.257,2329,16,0.57735,11,-inf
+stances,cube,corner-turned,0,stairs,3.4641,,,,0.7,48,1,1,,246,19.257,2329,16,0.57735,11,-inf
 stances,hexagon,flat,0,open,,,,,0,48,1,1,,386.667,20.8655,2402,10,0.727416,1,0.363708
 stances,hexagon,flat,0,open,,,,,0.35,48,1,1,,392,21.278,2450,10,0.727416,2,0.363708
 stances,hexagon,flat,0,open,,,,,0.7,48,1,1,,392,21.278,2450,10,0.727416,2,0.363708
@@ -260,9 +260,9 @@ stances,hexagon,flat,0,ledge,3.77976,,,,0.7,48,1,1,,413.333,24.8746,2598,11,0.72
 stances,hexagon,flat,0,window,,,,4,0,48,1,1,,400,21.7146,2500,10,0.727416,3,0.343006
 stances,hexagon,flat,0,window,,,,4,0.35,48,1,1,,405.333,22.1271,2548,10,0.727416,4,0.343006
 stances,hexagon,flat,0,window,,,,4,0.7,48,1,1,,405.333,22.1271,2548,10,0.727416,4,0.343006
-stances,hexagon,flat,0,stairs,5.03968,,,,0,48,1,1,,440,26.7899,2794,10,0.727416,9,0.363708
-stances,hexagon,flat,0,stairs,5.03968,,,,0.35,48,1,1,,437.333,26.7636,2792,10,0.727416,9,0.363708
-stances,hexagon,flat,0,stairs,5.03968,,,,0.7,48,1,1,,445.333,27.2023,2842,10,0.727416,10,0.363708
+stances,hexagon,flat,0,stairs,3.77976,,,,0,48,1,1,,420,25.0917,2647,11,0.727416,6,0.363708
+stances,hexagon,flat,0,stairs,3.77976,,,,0.35,48,1,1,,426.667,25.3088,2696,10,0.727416,7,0.363708
+stances,hexagon,flat,0,stairs,3.77976,,,,0.7,48,1,1,,418.667,24.8701,2646,10,0.727416,6,0.363708
 stances,hexagon,edge,0,open,,,,,0,48,1,1,,321.333,18.5643,2401,13,0.727416,1,0.363708
 stances,hexagon,edge,0,open,,,,,0.35,48,1,1,,326.667,18.9431,2450,13,0.727416,2,0.363708
 stances,hexagon,edge,0,open,,,,,0.7,48,1,1,,326.667,18.9431,2450,13,0.727416,2,0.363708
@@ -308,9 +308,9 @@ stances,hexagon,upright,0.727416,ledge,3.63708,,,,0.7,48,1,0,No strand can both 
 stances,hexagon,upright,0.727416,window,,,,4,0,48,1,0,No strand can both land and leave,,,,,,,
 stances,hexagon,upright,0.727416,window,,,,4,0.35,48,1,0,No strand can both land and leave,,,,,,,
 stances,hexagon,upright,0.727416,window,,,,4,0.7,48,1,0,No strand can both land and leave,,,,,,,
-stances,hexagon,upright,0.727416,stairs,2.90966,,,,0,48,1,0,No strand can both land and leave,,,,,,,
-stances,hexagon,upright,0.727416,stairs,2.90966,,,,0.35,48,1,0,No strand can both land and leave,,,,,,,
-stances,hexagon,upright,0.727416,stairs,2.90966,,,,0.7,48,1,0,No strand can both land and leave,,,,,,,
+stances,hexagon,upright,0.727416,stairs,3.63708,,,,0,48,1,0,No strand can both land and leave,,,,,,,
+stances,hexagon,upright,0.727416,stairs,3.63708,,,,0.35,48,1,0,No strand can both land and leave,,,,,,,
+stances,hexagon,upright,0.727416,stairs,3.63708,,,,0.7,48,1,0,No strand can both land and leave,,,,,,,
 stances,hexagon,upright-turned,0.727416,open,,,,,0,48,1,1,,258.667,0,2369,17,0,1,0.87932
 stances,hexagon,upright-turned,0.727416,open,,,,,0.35,48,1,1,,262.667,0,2411,17,0,2,0.87932
 stances,hexagon,upright-turned,0.727416,open,,,,,0.7,48,1,1,,268,0,2411,17,0,2,0.853072
@@ -332,9 +332,9 @@ stances,hexagon,upright-turned,0.727416,ledge,3.63708,,,,0.7,48,1,0,No strand ca
 stances,hexagon,upright-turned,0.727416,window,,,,4,0,48,1,0,No strand can both land and leave,,,,,,,
 stances,hexagon,upright-turned,0.727416,window,,,,4,0.35,48,1,0,No strand can both land and leave,,,,,,,
 stances,hexagon,upright-turned,0.727416,window,,,,4,0.7,48,1,0,No strand can both land and leave,,,,,,,
-stances,hexagon,upright-turned,0.727416,stairs,2.90966,,,,0,48,1,0,No strand can both land and leave,,,,,,,
-stances,hexagon,upright-turned,0.727416,stairs,2.90966,,,,0.35,48,1,0,No strand can both land and leave,,,,,,,
-stances,hexagon,upright-turned,0.727416,stairs,2.90966,,,,0.7,48,1,0,No strand can both land and leave,,,,,,,
+stances,hexagon,upright-turned,0.727416,stairs,3.63708,,,,0,48,1,0,No strand can both land and leave,,,,,,,
+stances,hexagon,upright-turned,0.727416,stairs,3.63708,,,,0.35,48,1,0,No strand can both land and leave,,,,,,,
+stances,hexagon,upright-turned,0.727416,stairs,3.63708,,,,0.7,48,1,0,No strand can both land and leave,,,,,,,
 stances,dodecahedron,flat,0,open,,,,,0,48,1,1,,225.333,9.54872,2401,20,0.374154,1,0.374803
 stances,dodecahedron,flat,0,open,,,,,0.35,48,1,1,,228,9.74359,2450,20,0.374154,2,0.374803
 stances,dodecahedron,flat,0,open,,,,,0.7,48,1,1,,228,9.74359,2450,20,0.374154,2,0.374803
@@ -350,9 +350,9 @@ stances,dodecahedron,flat,0,around,,,6,,0.7,48,1,1,,478.667,13.2316,2884,13,0.64
 stances,dodecahedron,flat,0,wall,3.92862,,,,0,48,1,1,,288,13.4885,2790,17,0.648054,9,0.33622
 stances,dodecahedron,flat,0,wall,3.92862,,,,0.35,48,1,1,,300,13.4901,2795,17,0.648054,9,0.347244
 stances,dodecahedron,flat,0,wall,3.92862,,,,0.7,48,1,1,,301.333,13.4802,2794,17,0.648054,9,0.347244
-stances,dodecahedron,flat,0,ledge,3.92862,,,,0,48,1,1,,270.667,13.9915,2596,17,0.648054,5,-inf
-stances,dodecahedron,flat,0,ledge,3.92862,,,,0.35,48,1,1,,270.667,13.9915,2596,17,0.648054,5,-inf
-stances,dodecahedron,flat,0,ledge,3.92862,,,,0.7,48,1,1,,274.667,14.1747,2644,17,0.648054,6,-inf
+stances,dodecahedron,flat,0,ledge,3.92862,,,,0,48,1,1,,269.333,13.4722,2595,18,0.648054,5,0.314173
+stances,dodecahedron,flat,0,ledge,3.92862,,,,0.35,48,1,1,,269.333,13.4722,2595,18,0.648054,5,0.314173
+stances,dodecahedron,flat,0,ledge,3.92862,,,,0.7,48,1,1,,269.333,13.4722,2595,18,0.648054,5,0.314173
 stances,dodecahedron,flat,0,window,,,,4,0,48,1,1,,400,11.2745,2599,11,0.648054,5,0.198425
 stances,dodecahedron,flat,0,window,,,,4,0.35,48,1,1,,398.667,11.2765,2599,11,0.648054,5,0.198425
 stances,dodecahedron,flat,0,window,,,,4,0.7,48,1,1,,404,11.2298,2596,11,0.648054,5,0.198425
@@ -374,9 +374,9 @@ stances,dodecahedron,flat-turned,0,around,,,6,,0.7,48,1,1,,466.667,21.5342,2996,
 stances,dodecahedron,flat-turned,0,wall,3.92862,,,,0,48,1,1,,452,18.7056,2806,10,0.648054,11,0.0272821
 stances,dodecahedron,flat-turned,0,wall,3.92862,,,,0.35,48,1,1,,492,19.3212,3024,13,0.648054,11,0.128615
 stances,dodecahedron,flat-turned,0,wall,3.92862,,,,0.7,48,1,1,,428,20.2999,3043,14,0.648054,11,0.245539
-stances,dodecahedron,flat-turned,0,ledge,3.92862,,,,0,48,1,1,,394.667,18.5443,2622,12,0.648054,6,0.128615
-stances,dodecahedron,flat-turned,0,ledge,3.92862,,,,0.35,48,1,1,,384,18.8149,2707,14,0.648054,6,0.0818462
-stances,dodecahedron,flat-turned,0,ledge,3.92862,,,,0.7,48,1,1,,432,19.3871,2703,12,0.648054,6,0.0818462
+stances,dodecahedron,flat-turned,0,ledge,3.92862,,,,0,48,1,1,,398.667,19.9324,2710,14,0.648054,6,0.210462
+stances,dodecahedron,flat-turned,0,ledge,3.92862,,,,0.35,48,1,1,,442.667,18.8047,2693,12,0.648054,6,0.163692
+stances,dodecahedron,flat-turned,0,ledge,3.92862,,,,0.7,48,1,1,,402.667,19.4626,2700,13,0.648054,6,0.155898
 stances,dodecahedron,flat-turned,0,window,,,,4,0,48,1,1,,310.667,16.9017,2697,17,0.648054,7,0.0545641
 stances,dodecahedron,flat-turned,0,window,,,,4,0.35,48,1,1,,398.667,17.4953,2663,13,0.648054,5,0.245539
 stances,dodecahedron,flat-turned,0,window,,,,4,0.7,48,1,1,,409.333,17.658,2599,11,0.648054,5,0.0116923
@@ -398,15 +398,15 @@ stances,dodecahedron,corner,0,around,,,6,,0.7,48,1,1,,441.333,16.2378,2842,11,0.
 stances,dodecahedron,corner,0,wall,3.9685,,,,0,48,1,1,,482.667,17.8748,2938,12,0.529134,11,-inf
 stances,dodecahedron,corner,0,wall,3.9685,,,,0.35,48,1,1,,493.333,17.7701,2932,12,0.529134,11,-inf
 stances,dodecahedron,corner,0,wall,3.9685,,,,0.7,48,1,1,,484,17.9134,2949,12,0.529134,11,-inf
-stances,dodecahedron,corner,0,ledge,3.9685,,,,0,48,1,1,,409.333,18.437,2682,12,0.529134,6,-inf
-stances,dodecahedron,corner,0,ledge,3.9685,,,,0.35,48,1,1,,460,18.2661,2689,11,0.529134,6,-inf
-stances,dodecahedron,corner,0,ledge,3.9685,,,,0.7,48,1,1,,412,18.6961,2728,12,0.529134,7,-inf
+stances,dodecahedron,corner,0,ledge,3.9685,,,,0,48,1,1,,409.333,17.9189,2683,12,0.529134,6,-inf
+stances,dodecahedron,corner,0,ledge,3.9685,,,,0.35,48,1,1,,460,17.748,2690,11,0.529134,6,-inf
+stances,dodecahedron,corner,0,ledge,3.9685,,,,0.7,48,1,1,,406.667,17.9024,2680,12,0.529134,6,-inf
 stances,dodecahedron,corner,0,window,,,,4,0,48,1,1,,392,15.4882,2628,11,0.529134,4,-inf
 stances,dodecahedron,corner,0,window,,,,4,0.35,48,1,1,,397.333,15.7307,2672,11,0.529134,5,-inf
 stances,dodecahedron,corner,0,window,,,,4,0.7,48,1,1,,396,15.1189,2597,11,0.529134,5,-inf
-stances,dodecahedron,corner,0,stairs,3.1748,,,,0,48,1,1,,461.333,17.4835,2736,12,0.529134,7,-inf
-stances,dodecahedron,corner,0,stairs,3.1748,,,,0.35,48,1,1,,466.667,17.759,2785,12,0.529134,8,-inf
-stances,dodecahedron,corner,0,stairs,3.1748,,,,0.7,48,1,1,,409.333,17.9134,2775,12,0.529134,7,-inf
+stances,dodecahedron,corner,0,stairs,3.9685,,,,0,48,1,1,,428,19.4898,2965,13,0.529134,11,-inf
+stances,dodecahedron,corner,0,stairs,3.9685,,,,0.35,48,1,1,,436,19.1646,2940,12,0.529134,12,-inf
+stances,dodecahedron,corner,0,stairs,3.9685,,,,0.7,48,1,1,,430.667,18.889,2890,12,0.529134,11,-inf
 stances,dodecahedron,corner-turned,0,open,,,,,0,48,1,0,No room for a straight row,,,,,,,
 stances,dodecahedron,corner-turned,0,open,,,,,0.35,48,1,0,No room for a straight row,,,,,,,
 stances,dodecahedron,corner-turned,0,open,,,,,0.7,48,1,0,No room for a straight row,,,,,,,
@@ -428,9 +428,9 @@ stances,dodecahedron,corner-turned,0,ledge,3.9685,,,,0.7,48,1,0,No room for a st
 stances,dodecahedron,corner-turned,0,window,,,,4,0,48,1,0,No room for a straight row,,,,,,,
 stances,dodecahedron,corner-turned,0,window,,,,4,0.35,48,1,0,No room for a straight row,,,,,,,
 stances,dodecahedron,corner-turned,0,window,,,,4,0.7,48,1,0,No room for a straight row,,,,,,,
-stances,dodecahedron,corner-turned,0,stairs,3.1748,,,,0,48,1,0,No room for a straight row,,,,,,,
-stances,dodecahedron,corner-turned,0,stairs,3.1748,,,,0.35,48,1,0,No room for a straight row,,,,,,,
-stances,dodecahedron,corner-turned,0,stairs,3.1748,,,,0.7,48,1,0,No room for a straight row,,,,,,,
+stances,dodecahedron,corner-turned,0,stairs,3.9685,,,,0,48,1,0,No room for a straight row,,,,,,,
+stances,dodecahedron,corner-turned,0,stairs,3.9685,,,,0.35,48,1,0,No room for a straight row,,,,,,,
+stances,dodecahedron,corner-turned,0,stairs,3.9685,,,,0.7,48,1,0,No room for a straight row,,,,,,,
 stances,dodecahedron,blunt,0,open,,,,,0,48,1,1,,225.333,8.25728e-15,2401,20,2.22045e-16,1,-inf
 stances,dodecahedron,blunt,0,open,,,,,0.35,48,1,1,,228,8.58688e-15,2450,20,2.22045e-16,2,-inf
 stances,dodecahedron,blunt,0,open,,,,,0.7,48,1,1,,228,8.58688e-15,2450,20,2.22045e-16,2,-inf
@@ -446,15 +446,15 @@ stances,dodecahedron,blunt,0,around,,,6,,0.7,48,1,1,,418.667,1.80751,2799,13,0.6
 stances,dodecahedron,blunt,0,wall,3.66595,,,,0,48,1,1,,350.667,4.55061,2744,13,0.610991,8,-inf
 stances,dodecahedron,blunt,0,wall,3.66595,,,,0.35,48,1,1,,321.333,7.05185,2907,16,0.610991,9,-inf
 stances,dodecahedron,blunt,0,wall,3.66595,,,,0.7,48,1,1,,349.333,7.24915,2837,15,0.610991,9,-inf
-stances,dodecahedron,blunt,0,ledge,3.66595,,,,0,48,1,0,No strand can both land and leave,,,,,,,
-stances,dodecahedron,blunt,0,ledge,3.66595,,,,0.35,48,1,0,No strand can both land and leave,,,,,,,
-stances,dodecahedron,blunt,0,ledge,3.66595,,,,0.7,48,1,0,No strand can both land and leave,,,,,,,
+stances,dodecahedron,blunt,0,ledge,3.66595,,,,0,48,1,1,,330.667,3.97781,2639,14,0.610991,5,-inf
+stances,dodecahedron,blunt,0,ledge,3.66595,,,,0.35,48,1,1,,328,4.25784,2596,15,0.610991,5,-inf
+stances,dodecahedron,blunt,0,ledge,3.66595,,,,0.7,48,1,1,,297.333,4.06054,2653,16,0.610991,5,-inf
 stances,dodecahedron,blunt,0,window,,,,4,0,48,1,1,,332,3.03586,2547,13,0.610991,4,-inf
 stances,dodecahedron,blunt,0,window,,,,4,0.35,48,1,1,,336,3.0295,2596,13,0.610991,5,-inf
 stances,dodecahedron,blunt,0,window,,,,4,0.7,48,1,1,,333.333,3.33499,2599,14,0.610991,5,-inf
-stances,dodecahedron,blunt,0,stairs,3.66595,,,,0,48,1,0,No strand can both land and leave,,,,,,,
-stances,dodecahedron,blunt,0,stairs,3.66595,,,,0.35,48,1,0,No strand can both land and leave,,,,,,,
-stances,dodecahedron,blunt,0,stairs,3.66595,,,,0.7,48,1,0,No strand can both land and leave,,,,,,,
+stances,dodecahedron,blunt,0,stairs,3.66595,,,,0,48,1,1,,318.667,10.7242,2792,15,0.610991,9,-inf
+stances,dodecahedron,blunt,0,stairs,3.66595,,,,0.35,48,1,1,,325.333,10.4378,2840,15,0.610991,10,-inf
+stances,dodecahedron,blunt,0,stairs,3.66595,,,,0.7,48,1,1,,325.333,11.367,2840,15,0.610991,10,-inf
 stances,dodecahedron,blunt-turned,0,open,,,,,0,48,1,1,,241.333,5.40982,2465,19,0.610991,3,0.257231
 stances,dodecahedron,blunt-turned,0,open,,,,,0.35,48,1,1,,241.333,5.09159,2419,19,0.610991,2,0.233846
 stances,dodecahedron,blunt-turned,0,open,,,,,0.7,48,1,1,,236,5.09159,2416,19,0.610991,2,0.245539
@@ -548,9 +548,9 @@ stances,octahedron,flat,inf,ledge,3.77976,,,,0.7,48,1,0,This shape cannot pivot 
 stances,octahedron,flat,inf,window,,,,4,0,48,1,0,This shape cannot pivot and stay on its lattice,,,,,,,
 stances,octahedron,flat,inf,window,,,,4,0.35,48,1,0,This shape cannot pivot and stay on its lattice,,,,,,,
 stances,octahedron,flat,inf,window,,,,4,0.7,48,1,0,This shape cannot pivot and stay on its lattice,,,,,,,
-stances,octahedron,flat,inf,stairs,5.03968,,,,0,48,1,0,This shape cannot pivot and stay on its lattice,,,,,,,
-stances,octahedron,flat,inf,stairs,5.03968,,,,0.35,48,1,0,This shape cannot pivot and stay on its lattice,,,,,,,
-stances,octahedron,flat,inf,stairs,5.03968,,,,0.7,48,1,0,This shape cannot pivot and stay on its lattice,,,,,,,
+stances,octahedron,flat,inf,stairs,3.77976,,,,0,48,1,0,This shape cannot pivot and stay on its lattice,,,,,,,
+stances,octahedron,flat,inf,stairs,3.77976,,,,0.35,48,1,0,This shape cannot pivot and stay on its lattice,,,,,,,
+stances,octahedron,flat,inf,stairs,3.77976,,,,0.7,48,1,0,This shape cannot pivot and stay on its lattice,,,,,,,
 walls,triangle,edge,0,open,,,,,0,48,1,1,,308,12.0874,1263,7,0.763143,3,0.631775
 walls,triangle,edge,0,open,,,,,0.35,48,1,1,,312.667,12.3175,1287,7,0.763143,4,0.631775
 walls,triangle,edge,0,open,,,,,0.7,48,1,1,,308.667,12.0964,1262,7,0.763143,3,0.631775
@@ -573,7 +573,7 @@ walls,triangle,edge,0,wall,5.94811,,,,0,48,1,1,,421.333,18.3715,1731,7,0.763143,
 walls,triangle,edge,0,wall,5.94811,,,,0.35,48,1,1,,487.333,19.5404,2036,8,0.763143,34,-inf
 walls,triangle,edge,0,wall,5.94811,,,,0.7,48,1,1,,438.667,17.9255,1734,7,0.763143,22,-1.53012
 walls,triangle,edge,0,wall,7.93081,,,,0,48,1,1,,465.333,19.7659,1831,7,0.763143,26,-1.79628
-walls,triangle,edge,0,wall,7.93081,,,,0.35,48,1,1,,555.333,22.3834,2335,8,0.763143,46,-inf
+walls,triangle,edge,0,wall,7.93081,,,,0.35,48,1,0,The swarm is too short to keep a foot on the ground,,,,,,,
 walls,triangle,edge,0,wall,7.93081,,,,0.7,48,1,1,,460,20.6768,1932,8,0.763143,30,0.631775
 walls,cube,edge,0,open,,,,,0,48,1,1,,252,18.9203,1875,13,0.707107,3,0.344176
 walls,cube,edge,0,open,,,,,0.35,48,1,1,,249,18.5607,1827,13,0.707107,2,0.344176
@@ -1029,36 +1029,36 @@ lanes,hexagon,edge,0,wall,4.36449,,,,0,24,1,1,,234.667,13.6604,799,6,0.727416,8,
 lanes,hexagon,edge,0,wall,4.36449,,,,0,48,1,1,,426.667,22.33,2743,11,0.727416,8,0.343006
 lanes,hexagon,edge,0,wall,4.36449,,,,0,96,1,1,,810.667,39.7583,10087,21,0.727416,8,0.353357
 lanes,hexagon,edge,0,wall,4.36449,,,,0,144,1,1,,1194.67,57.2063,22039,30,0.727416,8,0.356807
-lanes,hexagon,edge,0,wall,4.36449,,,,0,24,2,1,,134.667,9.43799,518,8,0.727416,8,-inf
+lanes,hexagon,edge,0,wall,4.36449,,,,0,24,2,0,The swarm is too short to keep a foot on the ground,,,,,,,
 lanes,hexagon,edge,0,wall,4.36449,,,,0,48,2,1,,234.667,13.672,1598,12,0.727416,8,0.727416
 lanes,hexagon,edge,0,wall,4.36449,,,,0,96,2,1,,426.667,22.3358,5486,22,0.727416,8,0.727416
 lanes,hexagon,edge,0,wall,4.36449,,,,0,144,2,1,,618.667,31.0431,11678,32,0.727416,8,0.727416
-lanes,hexagon,edge,0,wall,4.36449,,,,0,24,4,1,,77.3333,7.7591,392,12,0.727416,8,-inf
-lanes,hexagon,edge,0,wall,4.36449,,,,0,48,4,1,,134.667,9.63365,1039,16,0.727416,8,-inf
+lanes,hexagon,edge,0,wall,4.36449,,,,0,24,4,0,The swarm is too short to keep a foot on the ground,,,,,,,
+lanes,hexagon,edge,0,wall,4.36449,,,,0,48,4,0,The swarm is too short to keep a foot on the ground,,,,,,,
 lanes,hexagon,edge,0,wall,4.36449,,,,0,96,4,1,,234.667,13.8746,3199,24,0.727416,8,1.44448
 lanes,hexagon,edge,0,wall,4.36449,,,,0,144,4,1,,330.667,18.1979,6511,32,0.727416,8,1.44793
 lanes,cube,edge,0,wall,4.24264,,,,0,24,1,1,,169,13.3622,765,7,0.707107,11,0.298816
 lanes,cube,edge,0,wall,4.24264,,,,0,48,1,1,,289,21.7803,2421,13,0.707107,11,0.349112
 lanes,cube,edge,0,wall,4.24264,,,,0,96,1,1,,529,38.7173,8325,25,0.707107,11,0.346644
 lanes,cube,edge,0,wall,4.24264,,,,0,144,1,1,,769,55.6767,17685,37,0.707107,11,0.347466
-lanes,cube,edge,0,wall,4.24264,,,,0,24,2,1,,101,9.42636,508,10,0.707107,11,-inf
+lanes,cube,edge,0,wall,4.24264,,,,0,24,2,0,The swarm is too short to keep a foot on the ground,,,,,,,
 lanes,cube,edge,0,wall,4.24264,,,,0,48,2,1,,165,13.4657,1446,14,0.707107,11,0.353553
 lanes,cube,edge,0,wall,4.24264,,,,0,96,2,1,,285,21.8321,4614,26,0.707107,11,1
 lanes,cube,edge,0,wall,4.24264,,,,0,144,2,1,,405,30.2778,9510,38,0.707107,11,1
-lanes,cube,edge,0,wall,4.24264,,,,0,24,4,1,,83,7.61483,376,10,0.707107,11,-inf
-lanes,cube,edge,0,wall,4.24264,,,,0,48,4,1,,141,9.43333,945,17,0.707107,11,-inf
+lanes,cube,edge,0,wall,4.24264,,,,0,24,4,0,The swarm is too short to keep a foot on the ground,,,,,,,
+lanes,cube,edge,0,wall,4.24264,,,,0,48,4,0,The swarm is too short to keep a foot on the ground,,,,,,,
 lanes,cube,edge,0,wall,4.24264,,,,0,96,4,1,,253,13.4139,2650,21,0.707107,11,1.47744
 lanes,cube,edge,0,wall,4.24264,,,,0,144,4,1,,348,17.5986,5104,28,0.707107,11,1.95952
 lanes,triangle,edge,0,wall,3.96541,,,,0,24,1,1,,238.667,10.7183,484,4,0.763143,14,-inf
 lanes,triangle,edge,0,wall,3.96541,,,,0,48,1,1,,398.667,15.6112,1534,7,0.763143,14,0.631775
 lanes,triangle,edge,0,wall,3.96541,,,,0,96,1,1,,718.667,25.8461,5362,12,0.763143,14,0.646338
 lanes,triangle,edge,0,wall,3.96541,,,,0,144,1,1,,1038.67,36.1808,11494,17,0.763143,14,0.651192
-lanes,triangle,edge,0,wall,3.96541,,,,0,24,2,1,,158,8.72107,350,6,0.763143,14,-inf
+lanes,triangle,edge,0,wall,3.96541,,,,0,24,2,0,The swarm is too short to keep a foot on the ground,,,,,,,
 lanes,triangle,edge,0,wall,3.96541,,,,0,48,2,1,,238.667,10.7183,968,8,0.763143,14,-inf
 lanes,triangle,edge,0,wall,3.96541,,,,0,96,2,1,,398.667,15.6112,3068,14,0.763143,14,1.3218
 lanes,triangle,edge,0,wall,3.96541,,,,0,144,2,1,,558.667,20.7037,6320,18,0.763143,14,1.3218
-lanes,triangle,edge,0,wall,3.96541,,,,0,24,4,1,,111.333,8.52769,285,8,0.763143,14,-inf
-lanes,triangle,edge,0,wall,3.96541,,,,0,48,4,1,,160.667,8.80071,685,12,0.763143,14,-inf
+lanes,triangle,edge,0,wall,3.96541,,,,0,24,4,0,The swarm is too short to keep a foot on the ground,,,,,,,
+lanes,triangle,edge,0,wall,3.96541,,,,0,48,4,0,The swarm is too short to keep a foot on the ground,,,,,,,
 lanes,triangle,edge,0,wall,3.96541,,,,0,96,4,1,,242,10.7987,1912,16,0.763143,14,-inf
 lanes,triangle,edge,0,wall,3.96541,,,,0,144,4,1,,322,13.1955,3715,20,0.763143,14,-0.80747
 length,triangle,edge,0,open,,,,,0,24,1,1,,160,6.96347,345,4,0.763143,3,0.602649
@@ -1169,9 +1169,9 @@ length,triangle,upright,0.426778,wall,3.96541,,,,0,24,1,0,No strand can both lan
 length,triangle,upright,0.426778,wall,3.96541,,,,0,48,1,0,No strand can both land and leave,,,,,,,
 length,triangle,upright,0.426778,wall,3.96541,,,,0,72,1,0,No strand can both land and leave,,,,,,,
 length,triangle,upright,0.426778,wall,3.96541,,,,0,96,1,0,No strand can both land and leave,,,,,,,
-balance,triangle,edge,0,wall,3.96541,,,,0,12,1,1,,158,8.72107,175,3,0.763143,14,-inf
-balance,triangle,edge,0,wall,3.96541,,,,0,16,1,1,,185.333,9.287,262,3,0.763143,14,-inf
-balance,triangle,edge,0,wall,3.96541,,,,0,20,1,1,,212,9.97271,365,4,0.763143,14,-inf
+balance,triangle,edge,0,wall,3.96541,,,,0,12,1,0,The swarm is too short to keep a foot on the ground,,,,,,,
+balance,triangle,edge,0,wall,3.96541,,,,0,16,1,0,The swarm is too short to keep a foot on the ground,,,,,,,
+balance,triangle,edge,0,wall,3.96541,,,,0,20,1,0,The swarm is too short to keep a foot on the ground,,,,,,,
 balance,triangle,edge,0,wall,3.96541,,,,0,24,1,1,,238.667,10.7183,484,4,0.763143,14,-inf
 balance,triangle,edge,0,wall,3.96541,,,,0,28,1,1,,265.333,11.4981,619,5,0.763143,14,-2.47929
 balance,triangle,edge,0,wall,3.96541,,,,0,32,1,1,,292,12.2994,770,5,0.763143,14,-1.67431
@@ -1185,8 +1185,8 @@ balance,triangle,edge,0,gap,,4,,,0,28,1,1,,228.667,9.82164,576,5,0.763143,11,0.6
 balance,triangle,edge,0,gap,,4,,,0,32,1,1,,253.333,10.6372,721,5,0.763143,11,0.617212
 balance,triangle,edge,0,gap,,4,,,0,40,1,1,,302.667,12.2982,1059,6,0.763143,11,0.62595
 balance,triangle,edge,0,gap,,4,,,0,48,1,1,,352,13.9824,1461,7,0.763143,11,0.631775
-balance,cube,edge,0,wall,4.24264,,,,0,12,1,1,,108,9.25377,261,5,0.707107,11,-inf
-balance,cube,edge,0,wall,4.24264,,,,0,16,1,1,,129,10.5826,404,5,0.707107,11,-inf
+balance,cube,edge,0,wall,4.24264,,,,0,12,1,0,The swarm is too short to keep a foot on the ground,,,,,,,
+balance,cube,edge,0,wall,4.24264,,,,0,16,1,0,The swarm is too short to keep a foot on the ground,,,,,,,
 balance,cube,edge,0,wall,4.24264,,,,0,20,1,1,,149,11.9602,570,7,0.707107,11,-0.707107
 balance,cube,edge,0,wall,4.24264,,,,0,24,1,1,,169,13.3622,765,7,0.707107,11,0.298816
 balance,cube,edge,0,wall,4.24264,,,,0,28,1,1,,189,14.7572,981,8,0.707107,11,0.327556
@@ -1217,7 +1217,7 @@ balance,cube,edge-along,0,gap,,4,,,0,28,1,1,,132,6.00951,980,10,0.5,7,-inf
 balance,cube,edge-along,0,gap,,4,,,0,32,1,1,,148,6.5732,1248,12,0.5,7,-inf
 balance,cube,edge-along,0,gap,,4,,,0,40,1,1,,180,7.71384,1880,14,0.5,7,-inf
 balance,cube,edge-along,0,gap,,4,,,0,48,1,1,,212,8.86479,2640,17,0.5,7,-inf
-balance,hexagon,edge,0,wall,4.36449,,,,0,12,1,1,,134.667,9.41471,259,4,0.727416,8,-inf
+balance,hexagon,edge,0,wall,4.36449,,,,0,12,1,0,The swarm is too short to keep a foot on the ground,,,,,,,
 balance,hexagon,edge,0,wall,4.36449,,,,0,16,1,1,,170.667,10.8101,407,5,0.727416,8,0.301604
 balance,hexagon,edge,0,wall,4.36449,,,,0,20,1,1,,202.667,12.2293,587,6,0.727416,8,0.314024
 balance,hexagon,edge,0,wall,4.36449,,,,0,24,1,1,,234.667,13.6604,799,6,0.727416,8,0.322305

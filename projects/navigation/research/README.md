@@ -22,6 +22,10 @@
 
 Run commands from the folder `projects/navigation`. The browser pages expose event clocks, alternative perimeter routes, anchor shifting, larger libraries, spine yaw and the skid screen. The scripts below are separate numerical experiments. They produce no hardware commands.
 
+`node research/ablation.js` switches off the parts of the coupled bound one by one on the 288 known maps and tries missions without a plan again with a battery fifty times as large. It writes [ablation.csv](../results/ablation.csv).
+
+Every script that writes a table calls [stamp.js](stamp.js) at the end. It saves the checksum of the table and of all code behind it in [tables.json](../results/tables.json). `node tests/hashes.js` fails if the code has changed since. Then the script has to run again. The full explorer study takes about two hours. After the last change to the planner we repeated all 1,290 runs of the limit, both small tables, and a sample of 222 of the other 5,321 runs. Nothing differed. A note in `tables.json` says so.
+
 ## Swarms that cross obstacles
 
 Two studies use the simulator of the [Crossing page](../Crossing.html). Both plan every run from scratch and replay it with [a separate program](../tests/crossing-audit.js) that measures the distance between all solids, checks that every hinge has a carrier and confirms that the resting modules hang together. The papers are [Over, around and through](../papers/crossing.pdf) and [The siphon gait](../papers/siphon.pdf). Both studies use all processor cores. Add the names of parts to repeat only those, such as `node research/crossing-study.js walls gaps`. The other rows of the table stay as they are.
@@ -53,7 +57,7 @@ Work is in units that lift one module by one cube edge, time is in quarter turns
 
 `node research/explorer-study.js` sends the robot of the [Explorer page](../Explorer.html) and five others through worlds that they do not know. The paper is [Watch, learn, go](../papers/explorer.pdf). Every trip is replayed by [a separate program](../tests/explorer-audit.js). It moves all solids in continuous time and looks for contact, works out again what was certain from the list of looks, and searches for the way back with a method of its own. The planner was developed on worlds with seeds below 30, and the study uses seeds from 100 on. One rule was added after a first run of the study, so everything ran again, and `fresh` uses worlds that nobody had looked at before.
 
-The study writes [explorer.csv](../results/explorer.csv), and the last two parts have tables of their own, [explorer-doors.csv](../results/explorer-doors.csv) and [explorer-rhythms.csv](../results/explorer-rhythms.csv). It uses all processor cores and takes about two hours on four of them. Add the names of parts to repeat only those, such as `node research/explorer-study.js worlds hall`.
+The study writes [explorer.csv](../results/explorer.csv), and the last two parts have tables of their own, [explorer-doors.csv](../results/explorer-doors.csv) and [explorer-rhythms.csv](../results/explorer-rhythms.csv). It uses all processor cores and takes about two hours on four of them. Add the names of parts to repeat only those, such as `node research/explorer-study.js worlds hall`. With `--robot=limit` only the runs of one robot are repeated.
 
 | Part | What it varies |
 | --- | --- |

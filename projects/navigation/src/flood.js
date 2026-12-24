@@ -310,15 +310,16 @@ class Water extends Sheet {
  * @param {{
  *   from: { p: number, s: number },
  *   limit: number,
+ *   also?: Uint32Array[] | null,
  *   target?: (s: number, k: number, wet: Uint32Array, here: number) => number,
  *   visit?: (k: number) => { k: number, s: number, i: number } | null,
  *   near?: (k: number) => Uint32Array,
  *   within?: Sheet | null,
  *   rigid?: boolean,
- * }} options target names a bit that ends the search, visit sees every tick, near
+ * }} options also holds more places to start from, one board per shape, target names a bit that ends the search, visit sees every tick, near
  *   masks places by the ticks that are left, within masks states.
  */
-function flood(water, outlook, { from, limit, target, visit, near, within, rigid = false }) {
+function flood(water, outlook, { from, also, limit, target, visit, near, within, rigid = false }) {
   const { board } = outlook,
     { size, steps, edges, begin, shapes, longest } = board,
     { on, kept, keptAt, keptTo, stay, start } = water;
@@ -327,6 +328,12 @@ function flood(water, outlook, { from, limit, target, visit, near, within, rigid
   keptAt.fill(-1);
   const first = water.open(from.s, 0);
   board.set(water.rows[from.s], from.p, first);
+  if (also)
+    for (let s = 0; s < shapes; s++) {
+      if (!also[s].some(Boolean)) continue;
+      const here = water.open(s, 0);
+      for (let i = 0; i < size; i++) water.rows[s][here + i] |= also[s][i];
+    }
   /** States that are reached by tick k + d if everything that is wet just waits. */
   function waiting(s, k, d) {
     const base = s * (longest + 1) * size;

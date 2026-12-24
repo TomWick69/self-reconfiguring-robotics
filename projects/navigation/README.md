@@ -31,7 +31,7 @@ A link can open a certain crossing, such as `Crossing.html?course=stairs&shape=c
 
 Two papers describe the research behind the page. Both are unreviewed simulation studies without hardware.
 
-**[Over, around and through: which shape should a robot swarm have?](papers/crossing.pdf)** compares five solids of equal volume in 23 stances. The planner solved 1,026 of 1,266 crossings, and an independent program replayed each of these without finding a collision. A single length, the dip, tells in advance which stances can never change level. Cubes on an edge cross walls, windows and stairs fastest. Hexagonal prisms on an edge cross every course with the surest footing.
+**[Over, around and through: which shape should a robot swarm have?](papers/crossing.pdf)** compares five solids of equal volume in 23 stances. The planner solved 1,017 of 1,266 crossings, and an independent program replayed each of these. It checks for collisions and that the swarm never loses the ground. A single length, the dip, tells in advance which stances can never change level. Cubes on an edge cross walls, windows and stairs fastest. Hexagonal prisms on an edge cross every course with the surest footing, and dodecahedra on a face do so faster.
 
 **[The siphon gait: a robot swarm that lifts itself with its own descent](papers/siphon.pdf)** proposes a new way to move. Sinking modules act as generators and feed a power line through the swarm. Neighboring lanes start a fraction of a beat apart, so some modules always sink while others rise. For 128 hexagonal prisms at a wall this lowers the battery work from 24.6 to 6.0 units per module, if 80% of the falling work arrives. The proven limit is 5.7. No central clock is needed, because each lane can find its place by listening to the load on the line.
 
@@ -111,7 +111,7 @@ The standalone pages are ready to open offline. To develop locally, install Node
 | `npm run build` | Bundle the ES modules and worker source into the four standalone pages. |
 | `npm test` | Check that the pages match their sources, exercise the planners, replay crossings and trips without a map, verify GLBs, confirm result hashes, audit the CLI, type-check JavaScript and lint. |
 | `npm run test:browser` | Run nine Chrome suites including smart obstacles, crossings, unknown worlds, WebGL, allocation, input, worker fallback and download checks using temporary directories. |
-| `npm run verify-hashes` | Check source and data hashes in all three study manifests. |
+| `npm run verify-hashes` | Check that every table still belongs to the code that made it, from the three study manifests and [tables.json](results/tables.json). |
 | `npm run replicate` | Recompute all five raw tables in a temporary directory and refresh the manifests after comparisons pass. |
 | `npm run experiments` | Compare concurrent transfers, module energy limits, exploration, incremental search, graph searches and socket designs. |
 | `npm run factorial` | Recompute all three follow-up tables, preserving the original studies. |
@@ -227,7 +227,7 @@ The paper examines nine published robots with [credited hardware images](researc
 | Evidence | Files |
 | --- | --- |
 | Every one of 234 combinations of sizes, profiles, motion libraries and price models completed a required transfer and translation. | [Witness runs](results/native-witnesses.csv) |
-| Two exact searches agreed on all 936 standard navigation cases. | [Native matrix](results/native-matrix.csv) |
+| Two lower bounds gave the same answers on all 936 standard navigation cases. Both run in the same search program. | [Native matrix](results/native-matrix.csv) |
 | Five new motion graphs were compared with an independent exact-energy solver at 41 budgets per map. All 4,100 decisions and solved scores matched. | [Every case](results/family-study.csv) and [summary and source hashes](results/family-study.json) |
 
 Run the following from this folder, `projects/navigation`. The two study scripts honor `MORPH_RESULTS`. By default they regenerate the cross-platform CSVs in `results/`. The figure and paper builds read the default paths.

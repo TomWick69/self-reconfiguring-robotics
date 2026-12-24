@@ -55,3 +55,4 @@ for(let n=4;n<=16;n++){
 }
 assert.equal(witnesses.length,235);
 fs.writeFileSync(path.join(dir,'native-witnesses.csv'),witnesses.join('\n')+'\n');
+require('./stamp').stamp(__filename,['native-matrix','native-witnesses'],dir);

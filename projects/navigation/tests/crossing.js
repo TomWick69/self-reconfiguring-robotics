@@ -295,8 +295,34 @@ function limits() {
   const none = X.cross({ shape: 'octahedron', modules: 12 });
   assert(!none.ok && /cannot pivot/.test(none.reason) && !none.events.length);
 }
+/** The rounded courses stay close to the wish, and every step is a whole number of layers. */
+function heights() {
+  for (const [shape, list] of Object.entries(K.stances))
+    for (const stance of Object.keys(list)) {
+      const layer = K.layer(K.shape(shape, stance)),
+        { height, steps } = X.fitted(shape, stance, 'stairs').options,
+        rise = height / steps / layer;
+      assert(near(rise, Math.round(rise), 1e-9), `${shape} ${stance}: steps of ${rise} layers`);
+      assert(Math.abs(height - 4) < 0.55, `${shape} ${stance}: stairs of ${height}`);
+    }
+}
+/** The last row stands on the upper floor, and a swarm that would hang in the air is refused. */
+function feet() {
+  const run = plan({ shape: 'dodecahedron', stance: 'flat', kind: 'ledge', modules: 48 });
+  assert(run.ok, run.reason);
+  const last = run.modules.map((m) => m.at);
+  for (const e of run.events) last[e.id] = e.to;
+  const floor = K.shape('dodecahedron', 'flat').floor,
+    low = Math.min(...last.map((c) => c[2])) - floor;
+  assert(near(low, run.course.end, 1e-6), `The swarm ends ${low - run.course.end} above the floor`);
+  audit(run, { samples: 2 });
+  const short = plan({ shape: 'triangle', stance: 'edge', kind: 'wall', modules: 16 });
+  assert(!short.ok && /foot on the ground/.test(short.reason), short.reason);
+}
 async function main() {
   const start = performance.now();
+  heights();
+  feet();
   geometry();
   contacts();
   dips();
@@ -366,7 +392,7 @@ async function main() {
     ],
     [
       'listen',
-      { shape: 'triangle', stance: 'edge', kind: 'wall', modules: 128, lanes: 8, gain: 1.4 },
+      { shape: 'triangle', stance: 'edge', kind: 'wall', modules: 192, lanes: 8, gain: 1.4 },
     ],
     ['mirror', { shape: 'triangle', stance: 'upright', kind: 'around', modules: 24 }],
     ['mirror', { shape: 'cube', stance: 'flat', kind: 'around', modules: 24 }],

@@ -356,6 +356,7 @@ function audit(run, { samples = 6, profile = (u) => (1 - Math.cos(Math.PI * u)) 
             contact.push(...clip(foot, b));
           }
         }
+        assert(contact.length, 'Nothing stands on the ground at beat ' + now.toFixed(2));
         stable = Math.min(stable, margin(contact, mul(weight, 1 / state.length)));
       }
     }

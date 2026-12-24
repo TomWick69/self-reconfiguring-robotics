@@ -225,7 +225,7 @@ def length():
         dots(a,pts,c); a.text(pts[-1][0]-12,pts[-1][1]+(-.6 if mode=='in step' else 2.6),f'{pts[-1][1]:.1f}',ha='right',fontsize=7.5)
         pts=[(r['share'],r['work']) for r in table('siphon',study='share',shape='hexagon',stance='edge',modules=128,mode=mode)]
         b.plot(*zip(*pts),color=c,lw=1.8)
-    a.set_xlim(20,266); a.set_ylim(0,52); a.set_xticks([32,64,128,256]); a.set_yticks([0,20,40]); a.set_xlabel('Modules in two lanes'); a.set_title('Battery work per module')
+    a.set_xlim(20,266); a.set_ylim(0,52); a.set_xticks([48,128,256]); a.set_yticks([0,20,40]); a.set_xlabel('Modules in two lanes'); a.set_title('Battery work per module')
     keys(a,[('in step','#7f8691','dot'),('siphon gait','#1f9277','dot')],loc='upper left',borderaxespad=.2)
     b.set_xlim(0,1); b.set_ylim(0,32); b.set_xticks([0,.2,.4,.6,.8,1]); b.set_xticklabels(['0','20%','40%','60%','80%','all']); b.set_yticks([0,10,20,30]); b.set_xlabel('Part of the falling work that arrives'); b.set_title('Two lanes of 64')
     b.plot([.8,.8],[6.02,24.6],'o',ms=5,color=INK,mec='white'); b.text(.78,7.3,'6.0',ha='right',fontsize=7.5); b.text(.8,26,'24.6',ha='center',fontsize=7.5)

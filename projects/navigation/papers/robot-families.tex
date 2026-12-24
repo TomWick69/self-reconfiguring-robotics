@@ -110,7 +110,7 @@ Every model below lists its moves together with a \emph{witness}: the cells that
 \textbf{Tracked chassis.} Two pods beside the body swing into line with it. With four headings and two stances there are eight modes. A quarter turn needs a free patch of $5\times5$ cells. A wide robot facing east and a narrow one facing south can cover the same cells, yet they can drive in different directions. The cells alone do not say what comes next.
 
 \strip{hex}{\textbf{Figure 10.} Hexagonal pods. One pod orbits the middle one in steps of 60\textdegree. The triangle becomes a curve and then a bar.}
-\textbf{Hexagonal pods.} The middle pod has one fixed neighbor and one that orbits. To orbit, the pod moves out to 1.30 pitches, turns by 60\textdegree{} and moves back in. Triangle, curve and bar in six headings give 18 modes. An orbit or a turn on the spot reserves all cells within two steps of the middle. A straight drive on a hexagonal floor brushes the two cells beside its way, so these must be free as well.
+\textbf{Hexagonal pods.} The middle pod has one fixed neighbor and one that orbits. To orbit, the pod moves out to 1.30 pitches, turns by 60\textdegree{} and moves back in. Triangle, curve and bar in six headings give 18 modes. An orbit or a turn on the spot reserves all cells within two steps of the middle. A straight drive on a hexagonal floor brushes two cells beside the way of every pod, so these must be free as well. Where they do not belong to the robot itself, that makes three to six more cells per stride.
 
 \strip{dock}{\textbf{Figure 11.} Docking pod. The fourth unit lets go, drives around the parked bar and docks at its end.}
 \textbf{Docking pod.} Three units form a bar that stays parked. The fourth drives around it, inside a window of $7\times5$ cells, and must dock again before the robot moves on. A small search finds its shortest free path. Only the bar has to stay in one piece meanwhile.
@@ -143,18 +143,23 @@ Think of all poses as points and of all moves as arrows between them. This is a 
  \min_{\pi:s\leadsto g}\ J(\pi)=\sum_{a\in\pi} j_a
  \qquad\text{subject to}\qquad E(\pi)=\sum_{a\in\pi}e_a\le B.
 \]
-The search does not care what the arrows mean. It needs four things:
+The search does not care what the arrows mean. It needs four things, and a fifth if it is to run fast:
 \begin{enumerate}
 \item \textbf{Complete states.} If two histories lead to the same state, they allow the same moves at the same cost from there on. If the heading matters, it is part of the state. The map and the condition of the robot stay fixed during one search.
 \item \textbf{Complete moves.} The machine part lists every allowed move. Its witness covers the swept space, collisions between the robot's own parts, and support or docking. The goal describes the whole robot.
 \item \textbf{Plain costs.} Costs and energy add up and are never negative. There is no recharging, no time window and no hidden heat. All sums stay within safe whole numbers.
 \item \textbf{Honest estimates.} The estimates for the remaining score and energy are never too high, and zero at the goal. Zero everywhere is allowed. The search may return to a state with a better label, and it runs until it finds a plan or has tried everything.
+\item \textbf{Closing only with a consistent estimate.} A faster version of the search closes a state: once a label with energy $e$ was taken there, all later ones that use as much or more are dropped unseen. This is allowed only if the estimate is \emph{consistent}. Along every arrow from $u$ to $v$ it may fall by no more than the price of the arrow, $h_J(u)\le j_a+h_J(v)$.
 \end{enumerate}
 
 \sub{Proposition 1. The plan is the cheapest in the graph}
 Under these conditions the search returns a feasible path with the lowest score, or it reports correctly that the graph has none.
 
-\textbf{Proof.} A \emph{label} is a way to reach a state, with its score $j$ and energy $e$. The search drops a label $(j_2,e_2)$ only if the same state has another with $j_1\le j_2$ and $e_1\le e_2$, or if a valid estimate shows that the battery cannot suffice. Whatever the dropped label could still reach, its replacement reaches as well, at no higher score. The remaining labels are taken in the order of $j+h_J$. Until an optimum is found, some label lies on an optimal path or on one that is just as good, and its key is no larger than the final score. So the first goal label taken is optimal. A cycle back to the same state costs nothing less than zero and can be cut out. Doubles are dropped, so only finitely many paths without cycles have to be looked at. If all are used up, no plan exists. \hfill$\square$
+\textbf{Proof.} A \emph{label} is a way to reach a state, with its score $j$ and energy $e$. The search drops a label $(j_2,e_2)$ only if the same state has another with $j_1\le j_2$ and $e_1\le e_2$, or if a valid estimate shows that the battery cannot suffice. Whatever the dropped label could still reach, its replacement reaches as well, at no higher score. The remaining labels are taken in the order of $j+h_J$. Until an optimum is found, some label lies on an optimal path or on one that is just as good, and its key is no larger than the final score. So the first goal label taken is optimal. A cycle back to the same state costs nothing less than zero and can be cut out. Doubles are dropped, so only finitely many paths without cycles have to be looked at. If all are used up, no plan exists.
+
+With the fifth condition the keys $j+h_J$ never fall along a path. So the search takes labels in the order of rising keys, and at one state, where $h_J$ is the same for all of them, in the order of rising scores. A label that comes later therefore has no lower score. If it also uses no less energy, it is beaten by the one that closed the state. \hfill$\square$
+
+\boxnote{Why honest is not enough}{Take states 0 to 3 with the arrows $0\to1$ $(j,e)=(2,1)$, $0\to2$ $(1,1)$, $2\to1$ $(0,1)$ and $1\to3$ $(2,1)$. The best way to 3 leads over 2 and costs 3. Let the estimate be 2 at state 2 and zero elsewhere. It is honest, but it falls by 2 along the free arrow $2\to1$. The search now closes state 1 too early, with the direct label, and drops the cheaper one that comes later. It answers 4. Without closing it finds 3. Both runs are part of our tests.}
 
 This is a statement about the graph. A real robot can carry out the plan if every witness holds in reality and each move ends where the next one begins. And the plan is the best for the real robot only if the graph contains every move that the robot has.
 
@@ -172,17 +177,23 @@ is the least it pays for changes if it visits mode $v$ on the way. For every val
 \[
  \boxed{h_m(p,s)=\min_t\left[t+b_m d_t(p)\right].}
 \]
-It weighs every way of paying: change little and drive around, or change more and take the gap. Strides are counted in all directions of the grid, even if a vehicle would have to turn first. For the cubes, strides that also climb or descend count as one. A robot that changes its mode and its place in the same move can still use Proposition 1 with an estimate of zero.
+It weighs every way of paying: change little and drive around, or change more and take the gap. A stride from one place to the next counts only if some mode of the map can really drive it in this direction. A tracked robot, for instance, has to be in a mode that faces that way. The estimate leaves out only the price of getting into this mode at this very place. For the cubes, strides that also climb or descend count as one. A robot that changes its mode and its place in the same move can still use Proposition 1 with an estimate of zero.
 
 \textbf{Proposition 2.} The estimate is never too high. \textbf{Proof.} Take any real way to the goal, and let $t^*$ be the largest $P_s^m$ among the modes it visits. Its changes cost at least $t^*$. All its places belong to the map for $t^*$, so its strides cost at least $b_m d_{t^*}(p)$. No move is both a stride and a change, so the two add up. The minimum over $t$ can only be smaller. \hfill$\square$
 
-With $K$ modes and $N$ places, the prices between modes take $O(K^3)$ steps, and at most $K^2$ maps are needed for score and energy each. The largest robot here has 18 modes, so this is quickly done.
+\textbf{Proposition 3.} The estimate is consistent. \textbf{Proof.} First a stride from $p$ to $q$ in mode $s$. Let $t$ be the value that gives $h_m(q,s)$. Every value that occurs is at least $c_m(s,g)=P_s^m(s)$, so mode $s$ belongs to the map for $t$. The stride is therefore part of this map, and $d_t(p)\le1+d_t(q)$. Hence $h_m(p,s)\le t+b_m+b_md_t(q)=b_m+h_m(q,s)$, and the stride costs at least $b_m$.
+
+Now a change from $s$ to $s'$ at the place $p$, at a price $c\ge c_m(s,s')$. Let $t'$ give $h_m(p,s')$. For every mode $v$ we have $P_s^m(v)\le c+P_{s'}^m(v)$, because the robot may go through $s'$. Let $t$ be the largest $P_s^m(v)$ among the modes with $P_{s'}^m(v)\le t'$. Then $t\le c+t'$, and the map for $t$ and $s$ holds every mode of the map for $t'$ and $s'$. More modes never make a way longer, so $d_t(p)\le d_{t'}(p)$ and $h_m(p,s)\le t+b_md_t(p)\le c+h_m(p,s')$. \hfill$\square$
+
+The tests also check this inequality directly on 1.67 million arrows of all robots, and it never fails.
+
+With $K$ modes, $N$ places and at most $\Delta$ strides that lead to one place, the prices between modes take $O(K^3)$ steps. Then at most $K^2$ maps are flooded for score and energy each, so the whole bound takes $O(K^3+K^2N\Delta)$ steps and $O(K^2N)$ memory. Many thresholds share a map, and the program floods each map once. The largest robot here has 18 modes, so this is quickly done.
 
 \figc{families/effort.pdf}{\textbf{Figure 14.} Work of the search at a battery of 40 units. The answers are the same with and without the bound. Building the graph and the bound is not counted.}
 Without the bound the search opened 383,648 labels on the 100 pairs of model and map. With it, 56,492 were enough, which is 85.3\% less. The cubes alone saved 74,583. We count labels here and do not claim the same gain in seconds.
 
 \topic{How we tested the five robots}
-Every robot faces the same 20 maps, drawn on its own grid of $19\times13$ cells. It starts at $(3,6)$ and has to arrive at $(15,6)$ in its first shape and heading. One map is empty and one is sealed. The others have a wall between columns 6 and 12: six with a single slot, six with a slot and a way around, and six with scattered blocks. A slot is one cell wide, or three for the hexagons, which need the room beside their way. The cubes have five layers, and their slots lie on the floor or one layer above it. The scattered blocks fill about 10 to 22.5\% of the floor.
+Every robot faces the same 20 maps, drawn on its own grid of $19\times13$ cells. It starts at $(3,6)$ and has to arrive at $(15,6)$ in its first shape and heading. One map is empty and one is sealed. The others have a wall between columns 6 and 12: six with a single slot, six with a slot and a way around, and six with scattered blocks. A slot is one cell wide, or three for the hexagons, which need the room beside their way. So the hexagons face an easier wall, and their count of solved maps must not be compared with the others. The cubes have five layers, and their slots lie on the floor or one layer above it. For scattered blocks, every cell in columns 6 to 12 is blocked with a chance that rises from 10 to 22.5\% over the six maps. In fact 8 to 25\% of these columns are blocked, which is only 3 to 9\% of the whole floor.
 
 We try every battery from 0 to 40 units and minimize $J=E+2T$. Every robot can cruise or sprint. Sprinting is faster but needs more energy, so there is a real choice even without any change of shape. All prices are made up. Scores can be compared for one robot on one map, but not between robots.
 
@@ -202,7 +213,7 @@ Extra for a climb / a descent &$+2$ / $+1$&$+2$ / $+2$&Sliding cubes\\\bottomrul
 \end{tab}
 
 \sub{Two referees}
-The first referee solves the same graph in a different way. It keeps a table $C[e,v]$ with the lowest score for reaching state $v$ with exactly $e$ units of energy. It starts with $C[0,s]=0$ and fills the table in the order of rising energy: each arrow $a:u\to v$ offers the value $C[e,u]+j_a$ for $C[e+e_a,v]$. Every move uses some energy, so the order works out. It has no estimate, no priority list and drops nothing. The second referee replays each plan and checks every pose, price, support and swept cell. At a battery of 40 units we also let every robot plan with its shape locked. It may still steer and choose its speed.
+The first referee solves the same graph in a different way. It keeps a table $C[e,v]$ with the lowest score for reaching state $v$ with exactly $e$ units of energy. It starts with $C[0,s]=0$ and fills the table in the order of rising energy: each arrow $a:u\to v$ offers the value $C[e,u]+j_a$ for $C[e+e_a,v]$. Every move uses some energy, so the order works out. For a robot with free moves this referee would need another order. It has no estimate, no priority list and drops nothing. The second referee replays each plan and checks every pose, price, support and swept cell. For the hinged squares and the tracked chassis it takes the list of swept cells from the model and does not work it out again, so a wrong list would escape it. Hand-made collision cases cover this gap only in part. At a battery of 40 units we also let every robot plan with its shape locked. It may still steer and choose its speed.
 
 \topic{What came out}
 Search and reference agree on all 4,100 cases. They find the same best score 1,950 times, and 2,150 times they agree that there is no plan. No search hit its limit. The 41 batteries on one map belong together and are not 41 independent tests.
@@ -235,20 +246,20 @@ The first planner has settings of its own. A profile changes prices, and a motio
 
 \textbf{One mission that forces a change.} On an empty board of $13\times9$ cells, the robot starts one transfer away from its compact shape and must arrive compact, two cells to the east. All 234 settings solved it with two drives and one transfer. The scores match a search without any estimate, and a replay checked every action. The mission is easy on purpose. It tests the whole chain of parts, not whether every shape can be reached.
 
-\textbf{Four maps that ask for more.} The second test uses the $48\times27$ maps of the simulator with seed 0. The weights of distance, energy, time and risk are 5, 4, 2 and 1, and the battery holds 200 units or 200 modeled joules. Two exact versions of the planner worked through all 936 cases, and a replay checked their plans.
+\textbf{Four maps that ask for more.} The second test uses the $48\times27$ maps of the simulator with seed 0. The weights of distance, energy, time and risk are 5, 4, 2 and 1, and the battery holds 200 units or 200 modeled joules. Two versions of the exact planner with different estimates worked through all 936 cases, and a replay checked their plans. Both run the same search program, so their agreement tests the estimates and not the search itself. The referee with the energy table does that, on smaller cases.
 
-\begin{tab}{\textbf{Table 4.} Missions completed out of 39 in each field, for 13 sizes and three profiles. Both versions agree on every outcome and on all 502 scores. Floor costs include idle power and wheel grip, and the two units cannot be converted into each other.}
+\begin{tab}{\textbf{Table 4.} Missions completed out of 39 in each field, for 13 sizes and three profiles. Both versions agree on every outcome and on all 501 scores. Floor costs include idle power and wheel grip, and the two units cannot be converted into each other.}
 \begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}llrrrr@{}}\toprule
 Motion library & Costs & Three routes & Tunnel & Elbow & Sealed\\\midrule
 Full & Study &39&39&39&0\\
-Full & Floor &39&30&31&0\\
+Full & Floor &39&29&32&0\\
 Low-profile & Study &39&39&3&0\\
-Low-profile & Floor &39&30&3&0\\
+Low-profile & Floor &39&29&3&0\\
 Short reach & Study &39&3&24&0\\
 Short reach & Floor &39&3&24&0\\\bottomrule
 \end{tabular*}
 \end{tab}
-Every setting got past the wall with three gaps, and none crossed the sealed one. A robot with short reach passed the tunnel only with four modules. A low robot can hardly ever stand its long body upright, so the elbow stopped it. Tunnel and elbow test different abilities, and a single success rate would hide that. The 502 successes describe these maps and say nothing about the chances of a robot in the field.
+Every setting got past the wall with three gaps, and none crossed the sealed one. A robot with short reach passed the tunnel only with four modules. A low robot can hardly ever stand its long body upright, so the elbow stopped it. Tunnel and elbow test different abilities, and a single success rate would hide that. The 501 successes describe these maps and say nothing about the chances of a robot in the field.
 
 \topic{A checklist for a new robot}
 Before a new machine gets this planner, find out what its state has to contain. There is a good way to test a proposal. Look for two histories that end in the same recorded state. If the next command works after one and fails after the other, something is missing.

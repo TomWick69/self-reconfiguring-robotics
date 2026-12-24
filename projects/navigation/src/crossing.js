@@ -35,6 +35,8 @@ const defaults = {
   sill: 1.5,
   gap: 4,
   landing: 0,
+  /** Steps of a staircase. Zero stands for one step per unit of height. */
+  steps: 0,
 };
 /**
  * Solid boxes for one obstacle. The near face is always at x = 0, the start
@@ -61,7 +63,7 @@ function course(kind, options = {}) {
     boxes = [floor(-FAR, 0, 0), floor(0, FAR, end)];
     exit = 0;
   } else if (kind === 'stairs') {
-    const steps = Math.max(1, Math.round(h));
+    const steps = Math.round(o.steps) || Math.max(1, Math.round(h));
     boxes = [floor(-FAR, 0, 0)];
     for (let i = 0; i < steps; i++)
       boxes.push(floor(i * 2, i === steps - 1 ? FAR : i * 2 + 2, (h * (i + 1)) / steps));
@@ -87,16 +89,28 @@ function course(kind, options = {}) {
 /**
  * The same course with heights rounded to whole layers of one stance. A strand
  * then rests on top of a wall or a ledge instead of hovering just above it.
+ *
+ * Every step of a staircase has to be a whole number of layers too. The staircase gets
+ * number of steps, up to one more or less, that brings its height closest to the wish.
  */
 function fitted(base, stance, kind, options = {}) {
   const step = K.layer(K.shape(base, stance)),
     o = { ...defaults, ...options };
   const snap = (z, least) =>
     Math.sign(z || 1) * Math.max(least, Math.round(Math.abs(z) / step)) * step;
-  const stairs = kind === 'stairs' ? Math.max(1, Math.round(o.height)) : 1;
+  if (kind === 'stairs') {
+    const wish = Math.round(o.steps) || Math.max(1, Math.round(o.height));
+    let best = { off: Infinity, steps: wish, height: o.height };
+    for (let steps = Math.max(1, wish - 1); steps <= wish + 1; steps++) {
+      const height = snap(o.height / steps, 1) * steps,
+        off = Math.abs(height - o.height) + 1e-6 * Math.abs(steps - wish);
+      if (off < best.off) best = { off, steps, height };
+    }
+    return course(kind, { ...o, steps: best.steps, height: best.height });
+  }
   return course(kind, {
     ...o,
-    height: kind === 'under' ? o.height : snap(o.height / stairs, 1) * stairs,
+    height: kind === 'under' ? o.height : snap(o.height, 1),
     sill: snap(o.sill, 0),
     landing: snap(o.landing, 0),
   });
@@ -123,6 +137,7 @@ class World {
     this.state = [];
     this.near = [];
     this.legal = [];
+    this.feet = [];
     this.all = [];
   }
   id(u, v, w, t) {
@@ -177,6 +192,23 @@ class World {
   /** Does the cell lie against the floor, a wall or an edge of the terrain? */
   hugs(id) {
     return this.neighbors(id).some((n) => this.kind(n.id) === ROCK);
+  }
+  /** Does a module in this cell rest on top of something: the floor, a ledge or a wall? */
+  stands(id) {
+    if (this.feet[id] !== undefined) return this.feet[id];
+    const c = this.centers[id],
+      points = this.shape.bodies[this.cells[id][3]].points,
+      low = Math.min(...points.map((p) => p[2])),
+      foot = points.filter((p) => p[2] < low + 1e-6),
+      reach = (i) => foot.map((p) => p[i] + c[i]);
+    return (this.feet[id] = this.boxes.some(
+      (b) =>
+        Math.abs(b.high[2] - low - c[2]) < 1e-3 &&
+        [0, 1].every(
+          (i) =>
+            Math.max(...reach(i)) > b.low[i] + 1e-6 && Math.min(...reach(i)) < b.high[i] - 1e-6,
+        ),
+    ));
   }
   /** One pivot out of a cell, or null if the terrain is in the way. */
   pivot(id, index) {
@@ -283,7 +315,7 @@ class Heap {
  * @param {World} world
  * @param {number} from
  * @param {number} to
- * @param {{climb?: number, loose?: number, plane?: number, row?: number, bends?: number[], drift?: number, avoid?: Map<number, number>, used?: Set<number>, limit?: number}} [options]
+ * @param {{climb?: number, loose?: number, plane?: number, row?: number, bends?: number[], drift?: number, avoid?: Map<number, number>, used?: Set<number>, limit?: number, beside?: {y: number, from: number}}} [options]
  */
 function strand(
   world,
@@ -299,6 +331,7 @@ function strand(
     drift = 0.02,
     avoid,
     used,
+    beside,
     limit = 250000,
   } = {},
 ) {
@@ -346,9 +379,14 @@ function strand(
       const length = norm(v),
         total =
           cost +
-          length * (world.hugs(n.id) ? 1 : 1 + loose) +
+          length *
+            ((beside && q[0] > beside.from ? world.stands(n.id) : world.hugs(n.id))
+              ? 1
+              : 1 + loose) +
           climb * Math.max(0, v[2]) +
-          drift * length * Math.abs(q[1] - (plane ?? row)) +
+          drift *
+            length *
+            Math.abs(q[1] - (plane ?? (beside && q[0] > beside.from ? beside.y : row))) +
           (avoid?.get(n.id) ?? 0),
         k = state(n.id, id, next);
       if (total > (best.get(k) ?? Infinity) - 1e-9) continue;
@@ -361,7 +399,7 @@ function strand(
   }
   return null;
 }
-/** The free cell on the terrain closest to a point. */
+/** The free cell closest to a point in which a module stands on the ground. */
 function perch(world, [x, y, z], plane) {
   let best = -1,
     gap = Infinity;
@@ -383,7 +421,7 @@ function perch(world, [x, y, z], plane) {
             c = world.centers[id];
           if (plane !== undefined && Math.abs(c[1] - plane) > 1e-6) continue;
           const d = norm(sub(c, [x, y, z]));
-          if (d < gap && !world.blocked(id) && world.hugs(id)) {
+          if (d < gap && !world.blocked(id) && world.stands(id)) {
             gap = d;
             best = id;
           }
@@ -694,11 +732,19 @@ function cross({
     const paths = [],
       used = new Set();
     for (const plane of planes) {
-      const a = perch(world, [-reach, plane, 0.5], plane),
-        b = perch(world, [site.exit + reach, plane, site.end + 0.5], plane);
+      const a = perch(world, [-reach, plane, 0.5], plane);
+      /** @type {[number, number, number]} */
+      const far = [site.exit + reach, plane, site.end + 0.5];
+      // Some lattices shift sideways from layer to layer. Then nothing in the plane of the
+      // lane stands on a higher floor, and the row lands beside it.
+      let b = perch(world, far, plane);
+      let beside;
+      if (b < 0 && (b = perch(world, far)) >= 0)
+        beside = { y: world.centers[b][1], from: site.exit + bend };
       let path = null,
         found = false;
       for (const [flat, bends] of a >= 0 && b >= 0 ? rules : []) {
+        if (flat && beside) continue;
         const whole = strand(world, a, b, {
           climb,
           loose,
@@ -707,6 +753,7 @@ function cross({
           bends,
           avoid,
           used,
+          beside,
           drift: lanes > 1 ? 0.3 : 0.02,
         });
         found ||= Boolean(whole);
@@ -737,8 +784,12 @@ function cross({
       }
     const plan = schedule(world, initial, jobs, { beat, phases, thrift, progress });
     const run = report(world, plan, { initial, jobs, paths, site, lanes, row, phases });
-    if (plan.ok) return run;
-    last = run;
+    if (!plan.ok) {
+      last = run;
+    } else if (grounded(world, plan, initial, jobs)) return run;
+    // Another strand would hang over the same gap, so there is no point in trying again.
+    else
+      return { ...run, ok: false, reason: 'The swarm is too short to keep a foot on the ground' };
     // Bend the strand away from the place where a module got stuck and try again.
     const { home, target } = jobs[plan.stuck];
     for (const id of [home, target])
@@ -746,6 +797,34 @@ function cross({
         avoid.set(cell, (avoid.get(cell) ?? 0) + (cell === id ? 1.5 : 0.5));
   }
   return last;
+}
+/** Does some resting module stand on the ground in every beat? Else the swarm would drop. */
+function grounded(world, plan, initial, jobs) {
+  // In the beats of a pivot its module holds nothing up. It rests from the end of one to
+  // the start of the next.
+  const feet = new Int32Array(plan.finish + 2),
+    count = (id, from, to) => {
+      if (from < to && world.stands(id)) {
+        feet[from]++;
+        feet[to]--;
+      }
+    },
+    place = new Map(initial.map((id) => [id, { id, since: 0 }])),
+    turns = jobs.map(() => []);
+  for (const e of plan.events) turns[e.job].push(e);
+  for (const [i, { home, target }] of jobs.entries()) {
+    const at = place.get(home);
+    place.delete(home);
+    for (const e of turns[i].sort((a, b) => a.t - b.t)) {
+      count(at.id, at.since, e.t);
+      at.id = e.to;
+      at.since = e.t + e.d;
+    }
+    place.set(target, at);
+  }
+  for (const { id, since } of place.values()) count(id, since, plan.finish);
+  for (let t = 0, now = 0; t < plan.finish; t++) if ((now += feet[t]) < 1) return false;
+  return true;
 }
 /** Turn cells and jobs into poses in space that need no lattice to replay. */
 function report(world, plan, { initial, jobs, paths, site, lanes, row, phases }) {

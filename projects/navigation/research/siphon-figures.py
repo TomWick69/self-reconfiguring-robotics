@@ -217,7 +217,7 @@ def size():
         dots(ax,found['siphon'],HUES[shape])
         limit(ax,low,zorder=1)
         ends(ax,[('in step',*found['in step'][-1]),('siphon',*found['siphon'][-1])],4.5,reach=.03,pad=.015)
-        ax.set_xticks([16,32,64,128])
+        ax.set_xticks([24,64,128])
         ax.set_yticks(range(0,51,10))
         ax.set_title(shape.capitalize()+' on an edge',fontsize=8,pad=3)
     axes[1].set_xlabel('Modules in each of two lanes')

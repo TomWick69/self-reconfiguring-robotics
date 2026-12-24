@@ -212,8 +212,13 @@ In our tests we stop a robot after 1500 ticks.
 \figc{explorer/loop.pdf}{What the robot does in every tick.}
 
 \sub{Waiting for people}
-How long should the robot wait for somebody who stands in its way? It cannot know how long they will stay. This is the old problem of renting or buying skis. If the robot waits as long as a detour would take, and then takes the detour, it never needs more than twice the time that the best choice would have taken. A random waiting time does better on average. It lowers the factor from 2 to $e/(e-1)\approx1.58$ \cite{karlin}. Our robot draws such a time at every stop. Chance has a second use here: two that keep blocking each other do not do so forever.
+How long should the robot wait for somebody who stands in its way? It cannot know how long they will stay. This is the old problem of renting or buying skis. If the robot waits as long as a detour would take, and then takes the detour, it never needs more than twice the time that the best choice would have taken. A random waiting time does better on average. It lowers the factor from 2 to $e/(e-1)\approx1.58$ \cite{karlin}.
 
+Our robot borrows this rule. At every stop it draws a number $\nu=\ln(1+r\,(e-1))$ with $r$ even between 0 and 1. If the detour takes $D$ ticks longer, the rule says: leave as soon as the person has stood there for $w>\nu D$. The planner looks at it from the other side. It takes the person to stay another $w/\nu$ ticks and compares ways by their arrival, so it takes the detour as soon as $w/\nu>D$. That is the same rule.
+
+The factor 1.58 belongs to the plain game, with one person, one fixed detour and one draw. It is no promise for a whole trip. The robot adds two ticks to every estimate, never expects more than 90, draws again at the next stop and finds other detours on the way. Chance has a second use here: two that keep blocking each other do not do so forever.
+
+\clearpage
 \topic{A way through place, shape and time}\label{search}
 \sub{A flood}
 A state of the robot is its place and its shape. We ask which states it can reach, tick by tick, and collect them in sets. Let $F_0$ hold only the present state. Then
@@ -253,7 +258,11 @@ If no state at the goal is marked at the end of this, no robot that obeys the ru
 
 \emph{Proof.} We show by induction that such a robot is always in a marked state. At the start it is. Everything that it has seen until some tick was seen from marked states, so it is among the things that we have collected. More looks never make a certain thing uncertain. So the next step of the robot and its way back, which are certain for the robot, are certain for us as well, and the step ends in a marked state. \proofend
 
-We call this the \emph{careful limit}. Our computation asks whether the goal can be reached and is proven in the end. It looks 400 ticks ahead and then goes on from the proven place that is nearest to the goal. In principle it could miss a way that opens only after a longer time, but no careful robot ever arrived where it had said no.
+We call this the \emph{careful limit}. The computation follows the theorem step by step. It keeps the set of all safe places that it has marked so far, with every shape of the robot. In each round it sets out from all of them at once, marks what certain steps with a certain way back lead to, and adds what can be seen from there. It stops when the goal is marked or when a round brings neither a new place nor a new sight. Setting out again from every safe place at tick 0 is allowed, because a robot can wait at a safe place for as long as it likes, and the machines repeat.
+
+One gap remains between the theorem and the computation. Each round looks 400 ticks ahead, and the rhythms of all machines together may take longer to repeat. A way that needs a rare coincidence of several machines later than that would be missed. So a ``no'' of the computation is a proof only for such ways of up to 400 ticks between two safe places. No careful robot ever arrived where it had said no.
+
+An earlier version did not set out from all places at once. It went on from the one that was nearest to the goal, which could in principle lead it into a dead end. We ran all 1,290 cases of this study again with the full computation. Not one answer changed.
 
 How close does our robot come to this limit? As close as it gets, as long as the way behind it stays open.
 
