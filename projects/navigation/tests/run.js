@@ -24,6 +24,7 @@ if (process.argv.includes('--browser')) {
     'regression_browser',
     'courses_browser',
     'crossing_browser',
+    'explorer_browser',
   ]) {
     run(python, '-u', 'tests/' + script + '.py');
   }
@@ -37,6 +38,7 @@ if (process.argv.includes('--browser')) {
     'upgrades',
     'challenges',
     'crossing',
+    'explorer',
     'hashes',
   ])
     node('tests/' + test + '.js');
