@@ -1,0 +1,44 @@
+\usepackage[a4paper,left=23mm,right=23mm,top=24mm,bottom=23mm,headheight=23pt,headsep=7mm,footskip=11mm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{tgpagella}
+\usepackage[scale=.95]{tgheros}
+\usepackage{graphicx,booktabs,tabularx,array,xcolor,enumitem,microtype,fancyhdr,titlesec}
+\usepackage{hyperref}
+\definecolor{ink}{HTML}{162F3B}
+\definecolor{teal}{HTML}{006F59}
+\definecolor{rust}{HTML}{A34519}
+\definecolor{muted}{HTML}{48606B}
+\definecolor{wash}{HTML}{E9F3F0}
+\definecolor{rulegray}{HTML}{BACDCB}
+\hypersetup{colorlinks=true,linkcolor=teal,citecolor=teal,urlcolor=teal,pdfauthor={Morph Lab project}}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\sffamily\bfseries\color{teal}MORPH LAB\hspace{7pt}\color{rulegray}/\hspace{7pt}\color{muted}\doctype}
+\fancyhead[R]{\footnotesize\sffamily\color{muted}\running}
+\fancyfoot[L]{\footnotesize\sffamily\color{muted}Modular robotics \quad / \quad Simulation study \quad / \quad December 2026}
+\fancyfoot[R]{\sffamily\bfseries\color{teal}\thepage}
+\renewcommand{\headrule}{\hbox to\headwidth{\color{rulegray}\leaders\hrule height .6pt\hfill}}
+\renewcommand{\footrulewidth}{0pt}
+\setlength{\parskip}{5.3pt}
+\setlength{\parindent}{0pt}
+\setlength{\abovedisplayskip}{7pt}\setlength{\belowdisplayskip}{7pt}
+\setlist{leftmargin=1.45em,itemsep=2pt,topsep=3pt,parsep=2pt}
+\setlength{\emergencystretch}{1.4em}
+\renewcommand{\arraystretch}{1.19}
+\titleformat{\section}{\sffamily\bfseries\color{ink}\fontsize{19}{22}\selectfont}{\textcolor{teal}{\thesection}}{.6em}{}
+\titleformat{\subsection}{\sffamily\bfseries\large\color{teal}}{}{0pt}{}
+\titlespacing*{\section}{0pt}{0pt}{7pt}
+\titlespacing*{\subsection}{0pt}{8pt}{1.5pt}
+\newcommand{\eyebrow}[1]{{\sffamily\bfseries\small\color{teal}#1\par}}
+\newcommand{\bigtitle}[1]{{\sffamily\bfseries\fontsize{21.5}{24.7}\selectfont\raggedright\color{ink}#1\par}\vspace{4pt}}
+\newcommand{\deck}[1]{{\sffamily\large\color{muted}#1\par}\vspace{2pt}}
+\newcommand{\boxnote}[2]{\par\begingroup\setlength{\fboxsep}{9pt}\noindent\colorbox{wash}{\parbox{\dimexpr\linewidth-2\fboxsep}{\small\textcolor{teal}{\sffamily\bfseries #1}\quad #2}}\par\endgroup}
+\newcommand{\fig}[3]{\par\begingroup\centering\includegraphics[width=#1\linewidth]{figures/#2.pdf}\par\endgroup\vspace{-3pt}{\footnotesize\sffamily\color{muted}#3\par}}
+\newcommand{\captext}[1]{{\footnotesize\sffamily\color{muted}#1\par}}
+\newcommand{\cmd}[1]{\texttt{\small\detokenize{#1}}}
+\newcommand{\Astar}{A\textsuperscript{*}}
+\newcommand{\doi}[1]{\href{https://doi.org/#1}{\nolinkurl{#1}}}
+\newcommand{\page}[1]{\clearpage\renewcommand{\running}{#1}}
+\AtBeginDocument{\color{ink}\raggedbottom}
+

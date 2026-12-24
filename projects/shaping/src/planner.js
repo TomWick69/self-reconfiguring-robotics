@@ -560,7 +560,7 @@ function greedy(b, report) {
       map[c] = MODULE;
       if (to >= 0) best = { from: c, to, cost: walker.cost[to] };
     }
-    if (!best) return 'no loose module can reach one of them';
+    if (!best) return 'no loose module can get there';
     b.send(best.from, best.to);
   }
 }
@@ -715,9 +715,10 @@ function attempt(mode, start, goal, set, report) {
   const b = new Builder(start, goal, set, log);
   if (mode === 'greedy') {
     b.secure();
-    const trouble = greedy(b, report);
-    if (trouble)
-      log.reason = 'Stuck: ' + b.open().length + ' cells are still open, but ' + trouble + '.';
+    const trouble = greedy(b, report),
+      { length } = b.open(),
+      open = length === 1 ? 'one cell is' : length + ' cells are';
+    if (trouble) log.reason = 'Stuck: ' + open + ' still open, but ' + trouble + '.';
   } else if (!grow(b, report)) {
     // Nothing to grow from, or no way in. Over a line it always works, unless the balance forbids it.
     const rest = journal(log.clock);

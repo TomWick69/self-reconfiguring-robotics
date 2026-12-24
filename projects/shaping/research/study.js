@@ -14,6 +14,7 @@
  * waves        how many modules move in every tick of a few plans
  * shapes       how well the shapes look with few and with many modules
  * recognition  how often a sketch is recognized
+ * mutants      changes every line of the auditor and looks whether its tests notice
  *
  * Every plan is replayed by the independent auditor. Tables go to results/, and
  * results/shaping.json holds the SHA-256 of every table and of every file that made them. */
@@ -29,6 +30,7 @@ const fs = require('node:fs'),
   tiny = require('./tiny'),
   bodies = require('./bodies'),
   enumerate = require('./enumerate'),
+  mutants = require('./mutants'),
   lockedBodies = require('../tests/fixtures/locked.json'),
   { serve, spread, csv } = require('./pool');
 
@@ -381,6 +383,11 @@ const parts = {
     jobs: () => require('./sketches').jobs(),
     work: (task) => require('./sketches').work(task),
   },
+
+  mutants: {
+    jobs: () => mutants.changes().map((_, i) => ({ i })),
+    work: ({ i }) => [mutants.face(i).row],
+  },
 };
 
 /** What the whole study says, split by class. No pooled numbers, and failures stand in their own column. */
@@ -469,6 +476,8 @@ async function main() {
   const sources = [
     ...files('src'),
     'tests/audit.js',
+    'tests/audit-cases.js',
+    'tests/fixtures/locked.json',
     ...files('research').filter((f) => /^research\/[\w-]+\.js$/.test(f)),
   ];
   fs.writeFileSync(

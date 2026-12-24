@@ -1,0 +1,325 @@
+"""Drawings that explain the rules, the proofs and the planner. Used by the paper and the guide.
+
+python research/drawings.py               every drawing
+python research/drawings.py moves edge    only these
+"""
+import sys
+
+from matplotlib.patches import Rectangle
+
+from figstyle import *
+
+WHITE, WASH = '#ffffff', '#eef4f3'
+BAD = '#c23b3b'
+
+
+def cross(ax, x, y, r=.2, lw=2):
+    for s in (1, -1):
+        ax.plot([x - r, x + r], [y - s * r, y + s * r], color=BAD, lw=lw, zorder=9, solid_capstyle='round')
+
+
+def tick_mark(ax, x, y, r=.2, lw=2):
+    ax.plot([x - r, x - r * .25, x + r], [y, y - r * .7, y + r * .8], color=HUES['overlap'], lw=lw, zorder=9)
+
+
+def moves():
+    """The two moves, and what the floor does not do."""
+    fig, ax = canvas(WIDE, 2.02)
+
+    def panel(k, rest, u, v, corner=None, title='', note=''):
+        at = (5.0 * k, 0)
+        cubes(ax, [*rest, u], color=lambda c: MOVING if c == u else REST, clear=[v] + ([corner] if corner else []), at=at)
+        ax.text(at[0] - .72, 3.95, title, fontsize=8.5, weight='bold', va='bottom')
+        ax.text(at[0] - .72, 3.82, note, fontsize=7.5, va='top', color=MUTED, linespacing=1.35)
+        return [spot(*c, at) for c in (u, v, corner or v)]
+    row = [(x, 0, 0) for x in range(4)]
+    a, b, _ = panel(0, row, (1, 0, 1), (2, 0, 1), title='Slide', note='1 tick, along two\nresting modules')
+    arrow(ax, a, b)
+    a, b, _ = panel(1, [*row, (2, 0, 1), (2, 0, 2), (3, 0, 1)], (1, 0, 1), (1, 0, 2), title='Slide up a wall',
+                    note='the same move in\nanother direction')
+    arrow(ax, a, b)
+    a, b, c = panel(2, row[:3], (2, 0, 1), (3, 0, 0), corner=(3, 0, 1), title='Wrap', note='2 ticks, around the\nedge of one module')
+    ax.plot([a[0], c[0] - .3], [a[1], c[1] + .06], color=INK, lw=1.4, zorder=8)
+    arrow(ax, (c[0] - .3, c[1] + .06), (b[0], b[1] - .1), bend=-.42)
+    a, b, _ = panel(3, row[:2], (2, 0, 0), (3, 0, 0), title='No move', note='the floor carries\nnobody')
+    arrow(ax, a, b)
+    cross(ax, *b, r=.26)
+    ax.set_xlim(-.8, 18.9)
+    ax.set_ylim(-1.5, 4.65)
+    save(fig, 'moves')
+
+
+def edge():
+    """All that can lie around an edge. The walk of Theorem 1 goes from one marked face to its partner."""
+    fig, ax = canvas(WIDE, 1.62)
+    # Cells around the middle: lower left, lower right, upper right, upper left
+    spots = [(-.5, -.5), (.5, -.5), (.5, .5), (-.5, .5)]
+    cases = [([3], 'One free cell', 'stay: both faces\nbelong to it'), ([3, 2], 'Two side by side', 'slide'),
+             ([3, 2, 1], 'Three', 'wrap'), ([3, 1], 'Two across', 'two pairs:\nstay in each')]
+    for k, (free, title, note) in enumerate(cases):
+        x0 = 3.4 * k
+        for i, (x, y) in enumerate(spots):
+            ax.add_patch(Rectangle((x0 + x - .5, y - .5), 1, 1, facecolor=WHITE if i in free else REST,
+                                   edgecolor=shade(REST, -.3), lw=.6, zorder=2))
+        # Faces between a free cell and a module
+        for i in range(4):
+            j = (i + 1) % 4
+            if (i in free) == (j in free):
+                continue
+            x, y = [(spots[i][n] + spots[j][n]) / 2 for n in (0, 1)]
+            dx, dy = (0, .5) if abs(x) < .1 else (.5, 0)
+            y, x = (y, x)
+            ax.plot([x0 + x - dx, x0 + x + dx], [y - dy, y + dy], color=HUES['overlap'], lw=3, zorder=4, solid_capstyle='butt')
+        ax.plot(x0, 0, marker='o', ms=4.5, color=INK, mec='white', mew=.8, zorder=6)
+        for i in free if k in (0, 3) else free[:1]:
+            ax.add_patch(FancyBboxPatch((x0 + spots[i][0] - .3, spots[i][1] - .3), .6, .6, boxstyle='round,pad=0,rounding_size=.08',
+                                        facecolor=MOVING, edgecolor=shade(MOVING, -.4), lw=.6, zorder=5))
+        if k == 1:
+            arrow(ax, (x0 - .5, .5), (x0 + .55, .5))
+        if k == 2:
+            ax.plot([x0 - .5, x0 + .32], [.5, .5], color=INK, lw=1.4, zorder=8)
+            arrow(ax, (x0 + .32, .5), (x0 + .5, -.55), bend=-.4)
+        words(ax, x0, 1.78, title, weight='bold', va='baseline')
+        words(ax, x0, 1.62, note, va='top', fontsize=7.2, color=MUTED, linespacing=1.2)
+    ax.set_xlim(-1.5, 3.4 * 3 + 1.5)
+    ax.set_ylim(-1.12, 2.1)
+    save(fig, 'edge')
+
+
+def parity():
+    """Why the walk of Theorem 1 reaches everything: the marked faces separate two colors."""
+    fig, ax = canvas(WIDE, 1.95)
+    room = {(2, 3), (3, 3), (3, 2)}
+    body = {(x, y) for x in range(1, 8) for y in range(1, 5)} - room - {(5, 4), (5, 3)} | {(8, 1), (8, 2)}
+    outer = {(x, y) for x in range(-1, 11) for y in range(-1, 7)} - body - room
+    marked = [(c, (c[0] + a, c[1] + b)) for c in body for a, b in ((1, 0), (-1, 0), (0, 1), (0, -1)) if (c[0] + a, c[1] + b) in outer]
+
+    def crossed(c):
+        return sum(1 for a, b in marked if a[1] == b[1] == c[1] and (a[0] + b[0]) / 2 > c[0])
+    for x0, title in ((0, 'Marked: all faces that the walk reaches'), (13.4, 'Marked faces that a ray to the right crosses')):
+        for x in range(0, 10):
+            for y in range(0, 6):
+                odd = crossed((x, y)) % 2
+                face = (HOME if odd else WASH) if x0 else (REST if (x, y) in body else WHITE)
+                ax.add_patch(Rectangle((x0 + x - .5, y - .5), 1, 1, facecolor=shade(face, .35) if x0 and odd else face,
+                                       edgecolor=GRID if not (x, y) in body or x0 else shade(REST, -.3), lw=.5, zorder=2))
+                if x0:
+                    words(ax, x0 + x, y - .03, str(crossed((x, y))), fontsize=7, color=INK)
+        for a, b in marked:
+            mx, my = x0 + (a[0] + b[0]) / 2, (a[1] + b[1]) / 2
+            dx, dy = (0, .5) if a[0] != b[0] else (.5, 0)
+            ax.plot([mx - dx, mx + dx], [my - dy, my + dy], color=MOVING, lw=2.6, zorder=4, solid_capstyle='projecting')
+        words(ax, x0 - .5, 5.85, title, ha='left', va='bottom', weight='bold', fontsize=8)
+    words(ax, 4, 1.02, 'R', color='white', weight='bold', fontsize=9)
+    words(ax, 9, 4, 'W', weight='bold', fontsize=9)
+    words(ax, 2.5, 3, 'room', fontsize=7.5)
+    ax.set_xlim(-.7, 23.1)
+    ax.set_ylim(-.75, 6.6)
+    save(fig, 'parity')
+
+
+def free():
+    """Lemma 2 in a section through a wall: how a module that holds others is freed."""
+    fig, ax = canvas(WIDE, 1.75)
+    wall = [(x, 4) for x in range(8) if x != 3] + [(0, y) for y in range(4)] + [(7, y) for y in range(4)] + [(x, 0) for x in range(1, 7)]
+    m, d, y, e = (3, 4), (3, 3), (3, 2), (4, 3)
+    steps = [('1. m cannot leave: two others hang on it', [m, d, y], None),
+             ('2. The last one, y, walks over to the cell e', [m, d, e], None),
+             ('3. Now d hangs on y, and m may go', [(5, 5), d, e], m)]
+    for k, (title, cells, gone) in enumerate(steps):
+        x0 = 10.4 * k
+        ax.add_patch(Rectangle((x0 + .5, .5), 6, 3, facecolor=WASH, edgecolor='none', zorder=1))
+        squares(ax, [(x0 + a, b) for a, b in wall], color=REST)
+        colors = [SECOND, HOME, MOVING]
+        for (a, b), name, color in zip(cells, 'mdy', colors):
+            squares(ax, [(x0 + a, b)], color=color, zorder=3)
+            words(ax, x0 + a, b - .04, name, weight='bold', color=INK, fontsize=8)
+        if k == 0:
+            ax.add_patch(Rectangle((x0 + e[0] - .44, e[1] - .44), .88, .88, facecolor='none', edgecolor=INK, lw=.8, ls=(0, (2, 1.6)), zorder=3))
+            words(ax, x0 + e[0], e[1] - .04, 'e', fontsize=8)
+            words(ax, x0 + 4, 4 - .04, 'k', fontsize=8, color='white')
+            words(ax, x0 + 3.5, .95, 'closed room', fontsize=7, color=MUTED)
+            words(ax, x0 + 1.5, 5.1, 'outside', fontsize=7, color=MUTED)
+        if k == 1:
+            ax.plot([x0 + 3.15, x0 + 3.9], [2, 2], color=INK, lw=1.3, zorder=8)
+            arrow(ax, (x0 + 3.9, 2), (x0 + 4, 2.62), bend=.3)
+        if k == 2:
+            ax.add_patch(Rectangle((x0 + m[0] - .44, m[1] - .44), .88, .88, facecolor=WHITE, edgecolor=INK, lw=.8, ls=(0, (2, 1.6)), zorder=3))
+            ax.plot([x0 + 3, x0 + 3], [4.1, 4.85], color=INK, lw=1.3, zorder=8)
+            arrow(ax, (x0 + 3, 4.85), (x0 + 4.45, 5.02), bend=-.25)
+        words(ax, x0 - .5, 6.35, title, ha='left', va='bottom', fontsize=7.6, weight='bold')
+    ax.set_xlim(-.8, 28.7)
+    ax.set_ylim(-.7, 7.3)
+    save(fig, 'free')
+
+
+def line():
+    """How a body is unrolled, and where the target will be rolled up. Numbers count the cells of each way."""
+    fig, ax = canvas(WIDE, 2.5)
+    start = [(0, 5), (1, 5), (2, 5), (0, 4), (2, 4), (0, 3), (1, 3), (2, 3)]
+    goal = [(x, y) for x in range(4) for y in (0, 1)]
+    ax.add_patch(Rectangle((4.5, -.7), 1, 6.6, facecolor=WASH, zorder=0))
+    words(ax, 5, 6.05, 'the plane in which\none steps aside', fontsize=7, color=MUTED, va='bottom', linespacing=1.2)
+
+    def cell(c, face, edge, ls='-'):
+        ax.add_patch(FancyBboxPatch((c[0] - .44, c[1] - .44), .88, .88, boxstyle='round,pad=0,rounding_size=.1',
+                                    facecolor=face, edgecolor=edge, lw=.85, ls=ls, zorder=2))
+    dashed, dark = (0, (2, 1.6)), shade(HOME, -.55)
+    squares(ax, start, color=lambda c: SECOND if c == (2, 4) else REST)
+    for c in goal:
+        cell(c, shade(HOME, .3 if c == (3, 1) else .75), HOME)
+    for c in [(3, 4), (4, 4)]:
+        cell(c, 'none', INK, dashed)
+    for c in [(4, 1), (5, 1), (5, 2), (5, 3)]:
+        cell(c, 'none', HOME, dashed)
+    for x in range(5, 13):
+        cell((x, 4), shade(MOVING, .6), MOVING)
+        words(ax, x, 4.19, str(x - 2), fontsize=6.6)
+        words(ax, x, 3.79, str(x), fontsize=6.6, color=dark)
+    words(ax, 2, 3.96, 'p', weight='bold', color='white')
+    words(ax, 3, .96, 'q', weight='bold', color=dark)
+    for i, c in enumerate([(3, 4), (4, 4)]):
+        words(ax, c[0], c[1] - .04, str(i + 1), fontsize=7)
+    for i, c in enumerate([(4, 1), (5, 1), (5, 2), (5, 3)]):
+        words(ax, c[0], c[1] - .04, str(i + 1), fontsize=7, color=dark)
+    words(ax, 1, 5.7, 'start', weight='bold', va='bottom')
+    words(ax, 1.5, 1.65, 'target', weight='bold', va='bottom')
+    words(ax, 9, 4.65, 'the line: the last n cells of both ways', weight='bold', va='bottom')
+    arrow(ax, (6.6, 1.6), (11.4, 1.6))
+    words(ax, 9, 1.8, 'direction s', va='bottom')
+    ax.set_xlim(-.8, 13)
+    ax.set_ylim(-.7, 7.3)
+    save(fig, 'line')
+
+
+def rooms():
+    """Why the core must not close a door too early. A section through a box with something inside."""
+    fig, ax = canvas(WIDE, 1.55)
+    walls = [(x, 0) for x in range(7)] + [(x, y) for x in (0, 6) for y in (1, 2, 3)] + [(x, 4) for x in range(7) if x != 4]
+    door, inside = (4, 4), [(2, 1), (3, 1), (3, 2)]
+    for k, (title, filled, waiting) in enumerate([
+            ('The room needs three modules and has none', [], [(9, 0), (10, 0), (11, 0), (9, 1), (10, 1)]),
+            ('Now it has all that it needs', inside, [(9, 0), (10, 0)])]):
+        x0 = 14.5 * k
+        ax.add_patch(Rectangle((x0 + .5, .5), 5, 3, facecolor=WASH, zorder=0))
+        squares(ax, [(x0 + a, b) for a, b in walls + filled], color=HOME)
+        squares(ax, [(x0 + a, b) for a, b in waiting], color=MOVING)
+        for c in [door] + ([] if filled else inside):
+            ax.add_patch(FancyBboxPatch((x0 + c[0] - .44, c[1] - .44), .88, .88, boxstyle='round,pad=0,rounding_size=.1', zorder=2,
+                                        facecolor=WHITE, edgecolor=INK, lw=.9, ls=(0, (2, 1.6))))
+        for c in [door] + ([] if filled else inside):
+            good = bool(filled) or c != door
+            if c == (3, 2) and not filled:
+                continue
+            (tick_mark if good else cross)(ax, x0 + c[0], c[1], r=.2, lw=1.8)
+        words(ax, x0 - .5, 5.0, title, ha='left', va='bottom', weight='bold', fontsize=8)
+        words(ax, x0 + 10 - (0 if not filled else .5), 1.75 if not filled else .75, 'waiting', fontsize=7, color=MUTED, va='bottom')
+    ax.set_xlim(-.8, 26.5)
+    ax.set_ylim(-.7, 5.85)
+    save(fig, 'rooms')
+
+
+def timetable():
+    """Three modules in a row, seen in space and time. Every slide books two cells for one tick."""
+    fig, ax = canvas(WIDE, 2.75)
+    size, ticks = 14, 10
+    trips = [('A', 4, 12, 0), ('B', 2, 11, 0), ('C', 1, 10, 1)]
+    for x in range(size):
+        for t in range(ticks):
+            ax.add_patch(Rectangle((x - .5, t), 1, 1, facecolor='none', edgecolor=GRID, lw=.5, zorder=1))
+    for name, a, b, t0 in trips:
+        end = t0 + b - a
+        for t in range(ticks):
+            if t0 <= t < end:
+                x = a + t - t0
+                ax.add_patch(FancyBboxPatch((x - .42, t + .1), 1.84, .8, boxstyle='round,pad=0,rounding_size=.14',
+                                            facecolor=MOVING, edgecolor='none', zorder=3))
+                arrow(ax, (x - .05, t + .5), (x + 1.05, t + .5), lw=1, head=5)
+            else:
+                x = a if t < t0 else b
+                ax.add_patch(FancyBboxPatch((x - .42, t + .1), .84, .8, boxstyle='round,pad=0,rounding_size=.14',
+                                            facecolor=REST, edgecolor='none', zorder=3))
+                words(ax, x, t + .47, name, color='white', weight='bold')
+        words(ax, a, -.42, name, weight='bold')
+    for t in range(ticks):
+        words(ax, -.8, t + .5, 'tick %d' % t, ha='right', color=MUTED)
+    ax.text(size + .1, 5.6, 'C waits one tick,\nbecause B still\nleaves the cell\nbeside it.\n\nThen the three run\none cell apart.', fontsize=7.8, va='center', linespacing=1.35)
+    words(ax, 6.5, -.95, 'cells along the surface', color=MUTED)
+    ax.set_xlim(-3.2, size + 5.6)
+    ax.set_ylim(-1.35, ticks + .25)
+    save(fig, 'timetable')
+
+
+def chain(body):
+    """The cells of a locked body from one end to the other."""
+    cells = [tuple(c) for c in json.loads((ROOT / 'tests/fixtures/locked.json').read_text())[body]['cells']]
+    beside = lambda c: [d for d in cells if sum(abs(a - b) for a, b in zip(c, d)) == 1]
+    row = [next(c for c in cells if len(beside(c)) == 1)]
+    while len(row) < len(cells):
+        row.append(next(d for d in beside(row[-1]) if d not in row[-2:]))
+    return row
+
+
+# The way along a chain, from one end to the other. Light enough for dark numbers.
+ALONG = LinearSegmentedColormap.from_list('along', ['#ffd08a', '#f0a08c', '#c7a0dd', '#94b3ea', '#8fd3c4'])
+
+
+def floors(ax, row, at, pitch, wide=1):
+    """A chain layer by layer from the bottom to the top, with numbers. Cells of closed rooms are hatched."""
+    place = {c: i for i, c in enumerate(row)}
+    size = [max(c[k] for c in row) + 1 for k in range(3)]
+    floor = len(row) == 45
+    seen, stack = {(-1, -1, size[2])}, [(-1, -1, size[2])]
+    while stack:
+        c = stack.pop()
+        for k in range(3):
+            for s in (1, -1):
+                d = tuple(v + s * (j == k) for j, v in enumerate(c))
+                low = [-1, -1, 0 if floor else -1]
+                if d not in seen and d not in place and all(low[j] <= d[j] <= size[j] for j in range(3)):
+                    seen.add(d)
+                    stack.append(d)
+    for z in range(size[2]):
+        x0, y0 = at[0] + pitch * (z % wide), at[1] - (size[1] + 1.9) * (z // wide)
+        for x in range(size[0]):
+            for y in range(size[1]):
+                c, spot_ = (x, y, z), (x0 + x - .5, y0 + y - .5)
+                if c in place:
+                    ax.add_patch(Rectangle(spot_, 1, 1, facecolor=ALONG(place[c] / (len(row) - 1)), edgecolor='white', lw=.8, zorder=2))
+                    end = place[c] in (0, len(row) - 1)
+                    words(ax, x0 + x, y0 + y - .04, str(place[c] + 1), fontsize=5.6, weight='bold' if end else None)
+                    if end:
+                        ax.add_patch(Rectangle((spot_[0] + .06, spot_[1] + .06), .88, .88, facecolor='none', edgecolor=INK, lw=1.3, zorder=4))
+                elif c not in seen:
+                    ax.add_patch(Rectangle(spot_, 1, 1, facecolor=WASH, edgecolor=FAINT, lw=0, hatch='//////', zorder=1))
+                else:
+                    ax.add_patch(Rectangle(spot_, 1, 1, facecolor='none', edgecolor=GRID, lw=.5, zorder=0))
+        words(ax, x0 - .5, y0 + size[1] - .1, f'Layer {z + 1}', ha='left', color=MUTED)
+
+
+def locked():
+    """A body on a floor in which no visible module can leave."""
+    row = chain('floor')
+    place = {c: i for i, c in enumerate(row)}
+    fig, ax = canvas(WIDE, 1.56)
+    cubes(ax, row, color=lambda c: ALONG(place[c] / (len(row) - 1)), at=(0, .9))
+    floors(ax, row, (13.2, -.4), 8.1, wide=3)
+    ax.set_xlim(-.8, 36.2)
+    ax.set_ylim(-1.75, 7.2)
+    save(fig, 'locked')
+
+
+def lockedfree():
+    """The same without a floor."""
+    row = chain('free')
+    fig, ax = canvas(WIDE, 1.25)
+    floors(ax, row, (0, 0), 7.1, wide=6)
+    ax.set_xlim(-.7, 41.4)
+    ax.set_ylim(-.6, 7.55)
+    save(fig, 'locked-free')
+
+
+groups = {f.__name__: f for f in (moves, edge, parity, free, line, rooms, timetable, locked, lockedfree)}
+if __name__ == '__main__':
+    for name in sys.argv[1:] or groups:
+        groups[name]()
