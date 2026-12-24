@@ -24,9 +24,31 @@ The first model of this project, called the \emph{study model}, uses a price lis
 
 \figc{guide-4/bill.pdf}{The bills of the three ways from guide 3. The narrow gap saves the most driving, but its rebuilding costs more than that. The medium gap wins by a hair.}
 
+\sub{The same way, three robots}
+Another robot has another price list. The \emph{cargo crawler} is heavy, so driving is dear. The \emph{magnetic train} rolls almost for free, but its strong magnets need a lot of energy each time they let go.
+
+\begin{tab}{Three price lists in EU, and what each robot pays for the wide and for the medium gap. The cheaper way is printed in bold.}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrrrr@{}}\toprule
+Robot & Step, per car & Cell of way & New contact & Released & Wide gap & Medium gap\\\midrule
+Rover & 0.07 & 0.12 & 0.08 & 0.06 & 49.56 & \textbf{48.70}\\
+Cargo crawler & 0.12 & 0.08 & 0.05 & 0.05 & 84.96 & \textbf{75.84}\\
+Magnetic train & 0.04 & 0.19 & 0.25 & 0.18 & \textbf{28.32} & 40.25\\\bottomrule
+\end{tabular*}
+\end{tab}
+
+Check one of them. The wide gap takes 59 steps and no rebuilding. For the train that is $59\cdot12\cdot0.04=28.32$. Through the medium gap it saves ten steps, worth $10\cdot12\cdot0.04=4.80$. But the rebuilding costs $36\cdot0.19+23\cdot0.25+23\cdot0.18=16.73$. That is far more than it saves.
+
+So whether changing shape is a good idea is not a question about shapes. It depends on what a step costs compared to a latch.
+
 Prices like these are good for comparing plans. They do not tell how long a real battery lasts. For that we need real forces.
 
 \tryit{Open \cmd{Morph Lab.html}. The bar at the bottom shows \textbf{Energy 48.70 EU}. Now change \textbf{Omni rover} at the top left to \textbf{Magnetic train}. Its wheels are cheap and its latches are dear, so rebuilding no longer pays. The robot takes the wide gap as it is, for 28.32~EU.}
+
+\begin{questions}
+\item What does the rover pay for the wide gap? Work it out from the price list.
+\item At which price per step and car would the magnetic train find both gaps equally dear?
+\end{questions}
+\answers{(1) $59\cdot12\cdot0.07=49.56$ EU. (2) The ten steps that it saves must be worth 16.73 EU. That is $16.73/120=0.14$ EU, three and a half times its real price.}
 
 \topic{Forces on the floor}
 \sub{Three numbers decide}
@@ -44,12 +66,55 @@ What is left over makes the car faster. For twelve cars that is $12\cdot0.65-0.8
 
 \figc{guide-4/floor.pdf}{Left: on a dry floor the motor sets the limit. On wet tiles and on ice it is the floor, and more motor would not help. Right: work for a step of 10 cm with a stop at the end. On a slope of a little more than 20\% the motors only just hold the robot, and it stands still.}
 
+\sub{Up a slope}
+On a slope the weight does two things at once. A part of it presses the car onto the floor, and a part pulls it back down. How large are they?
+
+The angle $\alpha$ of the slope turns up again between the weight and its part across the slope. In this right triangle the weight is the longest side. So the part along the slope is $G\sin\alpha$, and the part across is $G\cos\alpha$. Only the second one presses the wheels onto the floor, so the rolling resistance is $0.025\cdot G\cos\alpha$. Altogether the robot is pulled back by
+\[F=G\sin\alpha+0.025\,G\cos\alpha.\]
+\textbf{Example.} A slope of 10\% rises by 10 cm for each meter. Then $\tan\alpha=0.1$, and $\sin\alpha$ and $\cos\alpha$ are 0.0995 and 0.995. Twelve cars weigh 35.3~N. This gives $F=3.51+0.88=4.39$~N. The motors push with 7.8~N, so 3.41~N are left, and the robot speeds up with only 0.95 instead of 1.75.
+
+\figc{guide-4/slope.pdf}{Left: the weight $G$ points straight down. We replace it by two forces, one along the slope and one across it. Together they do the same. Right: rolling resistance and pull of the slope for twelve cars. Where the line crosses the force of the motors, the robot can just hold itself.}
+
+At a slope of 20\% nothing is left. The motors use all their force to hold the robot. A tiny bit steeper, and it stands still. That is not a matter of patience: without a surplus of force it never starts.
+
 \sub{Why stopping costs so much}
 Energy is force times distance. It is measured in joules (J). One joule lifts the bar of chocolate by one meter.
 
 To reach 0.4 meters per second, the robot needs energy of motion: half its mass times the speed squared, $\tfrac12\cdot3.6\cdot0.4^2=0.29$~J. When it brakes, this energy turns into heat. Rolling over one cell of 10 cm takes only 0.09~J. So a robot that stops after every cell pays three times as much for its stops as for its way. The motors lose another part, which makes 0.47~J per step from the battery.
 
+\sub{How long does a step take?}
+Speeding up from zero to $v$ with the acceleration $a$ takes $v/a$ seconds. How far does the robot get in the meantime? Draw the speed over time. The way is the \emph{area below the line}, because speed times time is way.
+
+While the robot speeds up, this area is a triangle with the width $v/a$ and the height $v$. So
+\[\text{way}=\tfrac12\cdot\tfrac va\cdot v=\frac{v^2}{2a}.\]
+With $v=0.4$ and $a=1.75$ that is $0.16/3.5=0.0457$ meters, about 4.6 cm. Braking takes just as much. Together they need 9.1 of the 10 cm of a cell! Only 0.86 cm are left for rolling at full speed.
+
+\figc{guide-4/ramp.pdf}{Speed in meters per second for three distances. The colored area is the distance. Orange: speeding up. Gray: rolling at full speed. Blue: braking.}
+
+Now we can add up the time of one step: $0.2286$ seconds to speed up, $0.0086/0.4=0.0214$ to roll and $0.2286$ to brake. That makes \textbf{0.4786 seconds}. On a run of five cells, ramps are needed only once. Then 40.9 cm are left for full speed, and the time is $0.2286+1.0214+0.2286=1.4786$ seconds. Five single steps take $5\cdot0.4786=2.39$.
+
+If the way is shorter than 9.1 cm, the robot never reaches its full speed. The picture is a triangle then, and its height follows from $v^2/a=\text{way}$.
+
+\sub{Where does the energy go?}
+\figc{guide-4/share.pdf}{The energy of twelve cars for one cell. Above: with a stop after it. Below: as one of 39 cells in a single run.}
+
+Let us work out the upper bar.
+\begin{enumerate}
+\item \textbf{Energy of motion.} We found 0.288~J. All of it is lost when the robot brakes.
+\item \textbf{Rolling.} The resistance is 0.883~N. While the robot brakes, the energy of motion pays for it, so the motor pays only on the first $10-4.57=5.43$ cm: $0.883\cdot0.0543=0.048$~J.
+\item \textbf{Lost in the motors.} Of every joule from the battery only 0.72 reach the wheels. So $0.336$~J at the wheels take $0.336/0.72=0.467$~J from the battery, and 0.131~J become heat.
+\item \textbf{Electronics.} Twelve cars draw $12\cdot0.08=0.96$ watts for 0.4786 seconds: 0.459~J.
+\end{enumerate}
+The sum is 0.93~J. With 59 steps this gives $59\cdot0.93=54.87$~J, exactly what the simulator shows.
+
+In one go, the same way has three runs of 10, 39 and 10 cells. For the long run, $0.288+0.883\cdot3.854=3.69$~J at the wheels become 5.13~J at the battery. It lasts 9.98 seconds, so the electronics take 9.58~J. That makes 14.71~J. Each short run takes 4.20~J in the same way. The sum is $4.20+14.71+4.20=23.11$~J. Less than half, for the same robot on the same way.
+
 \figc{guide-4/run.pdf}{Left: speed of twelve cars over five cells. With a stop after each cell the way takes 2.39 seconds and 2.33~J. In one go it takes 1.48 seconds and 0.96~J. Right: the longer the run, the cheaper each cell. The gray part is what the electronics of the cars draw in the meantime, 0.08 watts each.}
+
+\sub{How many trips does a battery last?}
+A common round battery cell, as in many flashlights, holds about 34,000~J. With stops, a trip takes 54.87~J, so the cell lasts for $34{,}000/54.87\approx620$ trips. In one go it lasts for $34{,}000/23.11\approx1470$. That is 8.7 kilometers instead of 3.7, just from not stopping.
+
+Do not trust such numbers too much. A real robot also feeds a computer and sensors, and they often need more than the wheels.
 
 Time costs energy as well. Twelve cars draw almost one watt just by being switched on, and one watt is one joule per second. That is why a slow robot is not always a thrifty one.
 
@@ -65,6 +130,24 @@ Time costs energy as well. Twelve cars draw almost one watt just by being switch
 \topic{Why a robot tips over}
 \sub{Two things to know}
 Every body has a \emph{center of mass}. It is the point on which you could balance the body on a fingertip. The second thing is the \emph{support area}. Imagine a rubber band around all feet that stand on the floor. The area inside is the support area. As long as the center of mass is above it, the robot stands. If it moves outside, the robot falls over that side.
+
+\sub{How to find the center of mass}
+Think of a seesaw. Two children of equal weight balance it in the middle. If one is three times as heavy, it has to sit three times as close.
+
+As a rule: multiply every weight by its place, add everything up, and divide by the whole weight. With the weights $w_i$ at the places $x_i$,
+\[\boxed{x=\frac{w_1x_1+w_2x_2+\cdots}{w_1+w_2+\cdots}.}\]
+For the picture in the middle, $(3\cdot0+1\cdot4)/(3+1)=1$. On a floor you do this twice, once for left and right and once for front and back.
+
+\figc{guide-4/seesaw.pdf}{The green wedge stands below the center of mass, so the plank balances. On the right, three cars stand at place 0 and two pods at place 1.}
+
+\textbf{Both directions by hand.} Three modules form an L. They stand at $(0,0)$, $(1,0)$ and $(0,1)$. Left and right, the center is at $(0+1+0)/3=0.33$. Front and back, it is at $(0+0+1)/3=0.33$, too. The feet of each module reach 0.35 cells to every side. So the left rim lies at $-0.35$, and the distance to it is $0.33+0.35=0.68$. The robot stands well.
+
+Now the module at $(0,1)$ lifts its feet, because it wants to move. The center stays where it is. But the front rim is now only at $0.35$, and $0.35-0.33=0.02$ cells are left. That is 2 millimeters if a cell is 10 cm wide. By our rule this robot still stands. In a real room it would fall as soon as somebody closes a door.
+
+\sub{Why it has to be inside the rubber band}
+A floor can only push up. It cannot hold on to a foot and pull. Suppose that the center of mass lies in front of all feet. Then look at the front edge of the rubber band. The weight turns the robot forward over this edge. The pushes of all feet lie behind the edge or on it. To hold the robot back, a foot \emph{behind} the edge would have to be pulled down. The floor cannot do that. So the robot falls.
+
+The other way around, if the center lies inside, the feet can always share the weight so that everything is in balance. For two feet at the places 0 and 1 and a center at 0.4, the first foot carries 60\% and the second one 40\%, because $0.6\cdot0+0.4\cdot1=0.4$. No foot has to pull.
 
 The distance from the center of mass to the nearest rim is the \emph{margin}. A big margin is comfortable. At zero, a breath of air is enough, and below zero the robot is already falling.
 
@@ -85,7 +168,24 @@ The best way is to never lift both pods to the same side. The \emph{Saddle} move
 
 \figc{guide-4/margins.pdf}{The four designs at their worst moment while they rebuild themselves. Only the Cradle ever leaves the safe side. The Saddle keeps the full width of its feet and does not care about heavy pods.}
 
+\sub{How heavy may the pods be?}
+Let us find the limit for the Cradle. A body module has the weight 1, a pod the weight $\rho$. The feet reach $a$ cells to the front. While the pods swing, the center of mass lies at
+\[\frac{3\cdot0+2\rho\cdot1}{3+2\rho}=\frac{2\rho}{3+2\rho}.\]
+It has to stay behind the edge of the feet, so this number must be smaller than $a$. Multiply by $3+2\rho$:
+\[2\rho<3a+2a\rho\quad\Rightarrow\quad2\rho\,(1-a)<3a\quad\Rightarrow\quad\boxed{\rho<\frac{3a}{2(1-a)}.}\]
+With the narrow feet, $a=0.35$, a pod may weigh at most $1.05/1.3=0.81$ of a body module. With the wide ones, $a=0.45$, it is $1.35/1.1=1.23$. Now you know why equal pods tip the robot with narrow feet and not with wide ones.
+
+\sub{Is it enough to check three moments?}
+A pod moves on a path of straight pieces. Do we have to check every moment? No. On a straight piece the center of mass moves on a straight line, at an even pace. The distance to each edge of the rubber band then grows or shrinks evenly, too. It is smallest at one of the two ends. So the start, the corner and the end of the path are enough, and everything in between is safe if these are.
+
+\sub{What braking does}
 This check assumes a slow robot. A robot that brakes hard leans forward, just as you do in a bus. The simulator can add that, too.
+
+\figc{guide-4/brake.pdf}{Seen from the side. The black arrow is the weight, the blue one the push forward while the robot brakes. Follow both together down to the floor. The dot must land on the green feet.}
+
+Let the center of mass be at the height $h$, and let the robot brake with $A$. The push forward is to the weight as $A$ is to $g=9.81$. So the dashed line leans forward by $A$ for every $g$ downward. On the way down to the floor it moves forward by $h\cdot A/g$. This must be less than the margin:
+\[h\cdot\frac Ag<\text{margin}\quad\Rightarrow\quad\boxed{A<g\cdot\frac{\text{margin}}{h}.}\]
+Take a flat robot with a margin of 0.35 cells. Its center of mass is half a cell high, so it may brake with $0.35/0.5=0.70\,g$. Now the Saddle lifts both pods onto its rail. Three modules are at the height 0.5 and two at 1.5, so $h=(1.5+3.0)/5=0.9$. It may brake with only $0.35/0.9=0.39\,g$. The feet are the same, but the load is high up. Everybody who has carried a full tray knows this.
 
 \tryit{Open \cmd{Robot Atlas.html} and choose \textbf{Cradle} and the course \textbf{Bypass}. In the \textbf{View} menu, switch on \textbf{Support and center of mass}. Open the panel, choose \textbf{Inspect} and click \textbf{Halfway}. The outline turns red. Then switch on \textbf{Require positive support} under \textbf{Design}. The robot now refuses to fold and takes the longer way. Open \textbf{Support and transfer costs} and set the \textbf{Pad half-width} to 0.45, and it folds again.}
 
@@ -102,7 +202,36 @@ Hold a bottle of water close to your chest. Easy. Now hold it out with a straigh
 
 A pod beside the end of the rail sits 1.41 cells from the hub. While it swings out, it is 2.24 cells away. The simulator knows two arms. The light one holds a torque of 1.8, so it cannot swing the pod out. The heavy one holds 5 and has plenty to spare. But a stronger arm weighs more, and that weight has to be carried, driven and balanced. Engineers go around this circle again and again.
 
+\sub{Where do 1.41 and 2.24 come from?}
+What counts is the distance \emph{across the floor} from the hub to the pod. A pod beside the end of the rail is one cell ahead and one cell to the side, so it is $\sqrt{1^2+1^2}=\sqrt2=1.41$ cells away. On its way out it passes a place two cells ahead and one to the side: $\sqrt{2^2+1^2}=\sqrt5=2.24$. In line with the rail it is 2 cells away. So the worst moment is neither the start nor the end. It lies on the way, as so often in this project.
+
+In real units: a cell of 10 cm and a pod of 2.94~N give $2.94\cdot0.224=0.66$ newton meters. A strong hobby servo motor can hold that.
+
+\sub{The load during a roll}
+How much does a hinge have to hold while a module rolls? The weight is always the same. But its lever changes all the time, because only the \emph{sideways} distance between the hinge and the center counts. If the center is straight above the hinge, the lever is zero.
+
+\figc{guide-4/swing.pdf}{The lever of the weight during one roll on level ground. Above the line the motor has to lift, below it has to hold back.}
+
+The center is at the distance $R$ from the hinge and stands at the angle $\theta$ against the vertical. Its sideways distance is $R\sin\theta$. For the hexagonal prism, $\theta$ runs from 60 degrees on one side to 60 degrees on the other. So the lever begins with $0.727\cdot\sin60^\circ=0.63$ cube edges, falls to zero at the top and grows again on the other side.
+
+\begin{tab}{The longest lever that can happen at all, when the center is at the same height as the hinge. This decides how strong the motor must be.}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrr@{}}\toprule
+ & Triangular & Cube & Hexagonal & Rhombic\\
+ & prism & & prism & dodecahedron\\\midrule
+Longest lever, in cube edges & 0.763 & 0.707 & 0.727 & 0.648\\
+Torque of a module of 10 cm and 1 kg & 0.75 N\,m & 0.69 N\,m & 0.71 N\,m & 0.64 N\,m\\\bottomrule
+\end{tabular*}
+\end{tab}
+
+Look at the chart once more. In the second half the lever changes its side, and the weight pulls the module down by itself. The motor only brakes. Remember this half. It is the source of energy in Section \ref{siphon}.
+
 The same lever limits rolling modules. A cube that hangs on to its neighbor by one edge has its weight half an edge away from the hinge. If it carries two more cubes, the lever grows with every one of them. That is why in all our swarms each moving module travels alone.
+
+\begin{questions}
+\item You push a door close to its hinge and then at its handle, ten times as far out. Where do you need more force, and how much more?
+\item A pod is moved from 2 cells to 3 cells away from the hub. How does the torque change?
+\end{questions}
+\answers{(1) Close to the hinge, ten times as much. The torque is the same, but the lever is only a tenth. (2) It grows by half, from 2 to 3 module weights times cells.}
 
 \topic{Up and down again}
 \sub{Lifting costs weight times height}
@@ -116,12 +245,39 @@ One roll lifts the prism by 0.36 edges and carries it 1.26 edges forward. That i
 
 And then the sad part: every module also sinks by 28 edges. On the way down, gravity pushes and the motor has to brake. An ordinary robot turns this work into heat. The battery pays for every climb and gets nothing back.
 
+\sub{Let us add it up}
+Is the 28 plausible? One roll carries a module 1.26 edges forward, so 86 edges take $86/1.26=68$ rolls. Each lifts it by 0.364, which gives $68\cdot0.364=24.8$ edges. The rest, a good three edges, comes from the climb onto the wall. So seven eighths of the climbing happen on the flat floor!
+
+\begin{tab}{Climbing on level ground. A round is the part of the motion that repeats.}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrr@{}}\toprule
+ & Hexagonal & Cube on & Triangular & Dodecahedron\\
+ & prism & an edge & prism & on a face\\\midrule
+Way in a round & 1.26 & 1.41 & 2.29 & 1.12\\
+Climb in a round & 0.36 & 0.71 & 0.87 & 0.19\\
+Climb for each edge of way & 0.29 & 0.50 & 0.38 & 0.17\\
+Same as a slope of & 16\textdegree & 27\textdegree & 21\textdegree & 9\textdegree\\\bottomrule
+\end{tabular*}
+\end{tab}
+
+\sub{Why does it not just keep rolling?}
+A wheel rolls on by itself. Why does a prism not do the same and use its swing for the next climb? Because it lands. A roll ends when a full face claps onto the next module. In that moment the hinge jumps from one edge to another.
+
+For a turning body, the swing about the new hinge is the old speed times the number
+\[I+\mathbf r_1\cdot\mathbf r_2.\]
+Here $I$ tells how hard the module is to turn about its own center, and $\mathbf r_1$ and $\mathbf r_2$ lead from the two hinges to the center. For a hexagonal prism with the side $s=0.727$ and the mass 1, $I=\tfrac5{12}s^2=0.220$. The two hinges are seen from the center at an angle of 120 degrees, so $\mathbf r_1\cdot\mathbf r_2=s^2\cos120^\circ=-0.265$. The sum is \emph{negative}. The module would rather bounce back than roll on. All its swing is lost with every landing, and we need another idea.
+
 \begin{plate}
 \includegraphics[width=.245\linewidth]{figures/guide-4/open-0.jpg}\hfill\includegraphics[width=.245\linewidth]{figures/guide-4/open-25.jpg}\hfill\includegraphics[width=.245\linewidth]{figures/guide-4/open-50.jpg}\hfill\includegraphics[width=.245\linewidth]{figures/guide-4/open-75.jpg}\par\vspace{3pt}
 \captext{One beat of a swarm on the open floor, in quarters. All travelers rest, rise together, turn over at the top and sink together. The battery is busy in the second picture and idle in the fourth.}
 \end{plate}
 
-\topic{The siphon gait}
+\begin{questions}
+\item The same swarm travels twice as far on the flat floor. About how much does each module climb there?
+\item Which shape in the table would you choose for a long flat way?
+\end{questions}
+\answers{(1) Twice as much, for every edge of way costs the same 0.29. (2) The dodecahedron on a face. It climbs only 0.17 edges for each edge of way.}
+
+\topic{The siphon gait}\label{siphon}
 \sub{Let the falling ones lift the rising ones}
 An electric motor can run backwards. If something turns it, it makes electricity. Electric trains brake that way. So a sinking module could feed its work into a wire, and a rising module could use it. The wire would run through the whole swarm, from latch to latch.
 
@@ -135,26 +291,101 @@ The trick is simple: let every second lane start half a beat later. Now one lane
 
 \figc{guide-4/power.pdf}{Power per module over four beats, in hundredths of a unit per quarter turn. The black line is what the batteries have to deliver.}
 
+\sub{What exactly does the battery pay?}
+At any moment, let $u$ be the power that all climbing modules need, and $d$ the power that all falling ones give. Of this only the part $\eta$ arrives. This Greek letter is called ``eta'' and stands for the quality of the wire. We take $\eta=0.8$. The battery pays what is missing:
+\[\text{battery}=\max(0,\;u-\eta d).\]
+Why the $\max$? If the falling modules give more than anybody needs, the surplus is burnt in a resistor. The battery does not get it back.
+
+\figc{guide-4/taker.pdf}{One roll of a hexagonal prism on level ground, worked out exactly. The gray area is what the battery pays, in lifts by one cube edge for each module and two beats. Left: climbing and falling miss each other. Right: they overlap.}
+
+In two beats a module makes two rolls and climbs $2\cdot0.364=0.727$. In step the battery pays all of it, since the falling comes too late. Half a beat apart, the two curves lie on top of each other. The battery pays only the gap between them, a fifth: $0.2\cdot0.727=0.145$.
+
+\sub{Why half a beat? Waves that cancel}
+The power of a lane goes up and down like a wave. If a second lane starts half a round later, its wave is up when the first one is down. The sum is flat.
+
+This works for any number of lanes: with $k$ lanes, start each one $1/k$ of a round after the last. Car engines do the same with their cylinders. Real power curves are not perfect waves, though. They also contain smaller waves of double and triple speed. Two lanes leave the double ones standing, and three lanes get rid of them, too.
+
+\figc{guide-4/waves.pdf}{Waves of equal height. Two of them half a round apart cancel at every moment, and so do three of them a third apart.}
+
+\figc{siphon/delay.pdf}{The battery work for every delay between the lanes. For hexagonal prisms the best delay of two lanes is half a beat, for cubes one beat, because their round is twice as long.}
+
+Triangular prisms have a round of four beats with a big and a small hop in it. Two lanes cannot smooth this well, and three do better.
+
 \sub{How much it saves}
 The wire is not perfect. We assume that 80\% of the falling work arrives. Then the battery pays 24.6 units per module if all lanes march in step, and 6.0 in the siphon gait. That is a quarter. The crossing takes 0.1\% longer.
 
-Could it be even less? No timing can beat 5.7 units, and this can be proven. Whatever goes up has to be paid for, and at least a fifth of the falling work is lost on the way. The proof is in \file{siphon}. The gait comes very close.
+\figc{guide-4/balancebook.pdf}{The same swarm of 128 hexagonal prisms at the wall, with and without a wire.}
+
+\sub{Could it be even less?}
+No timing can beat 5.7 units, and this can be proven. Let us first try it with a small example. A swarm climbs in six moments by 3, 2, 2, 2, 1 and 0 units. It falls by 0, 1, 2, 2, 2 and 3.
+
+\begin{tab}{The battery in a small example with $\eta=0.8$. ``Had to be paid'' is everything climbed so far, less 0.8 times everything fallen so far.}
+\begin{tabular*}{.9\linewidth}{@{\extracolsep{\fill}}lrrrrrr@{}}\toprule
+Moment & 1 & 2 & 3 & 4 & 5 & 6\\\midrule
+Climbing $u$ & 3 & 2 & 2 & 2 & 1 & 0\\
+Falling $d$ & 0 & 1 & 2 & 2 & 2 & 3\\
+Battery pays $\max(0,u-0.8d)$ & 3.0 & 1.2 & 0.4 & 0.4 & 0 & 0\\\midrule
+Battery so far & 3.0 & 4.2 & 4.6 & 5.0 & 5.0 & 5.0\\
+Had to be paid by now & 3.0 & 4.2 & 4.6 & 5.0 & 4.4 & 2.0\\\bottomrule
+\end{tabular*}
+\end{tab}
+
+\figc{guide-4/limit.pdf}{Left: the example from the table. The battery pays 5.0, which is the highest point of the green line, so nothing better is possible. Right: the same amounts of climbing and falling, but by turns. The battery pays 10.0, and the limit is 4.4.}
+
+Now in general. Let $U$ be all the climbing up to some moment and $D$ all the falling up to the same moment. The climbing modules have received the work $U$. At most $\eta D$ of it can have come from falling ones, even if somebody had stored it cleverly. So by then the battery must have paid at least $U-\eta D$. This is true for \emph{every} moment, and therefore also for the worst one:
+\[\boxed{\text{battery}\;\ge\;\max_{\text{over time}}\,(U-\eta D).}\]
+\hfill$\square$
+
+On a level way everything that goes up comes down again, so in the end $D=U$. Then the limit is at least $U-\eta U=(1-\eta)U$, which is a fifth of the climbing for $\eta=0.8$. So the gait can never save more than a factor of $1/(1-\eta)=5$. In our test it is $24.6/6.0=4.1$.
+
+\sub{Longer swarms gain more}
+The first climb over the wall must always be paid. Everything after that can be shared. So the gait is best for long swarms and good wires.
 
 \figc{guide-4/length.pdf}{Left: the longer the swarm, the more each module climbs on level ground and the more the gait saves. With 256 modules it pays 4.6 times less. Right: a better wire is worth nearly as much as it promises, but only if the lanes take turns.}
+
+\sub{A battery in every module instead?}
+Each module could also keep the work of its own fall in a spring or a small store and use it for its next climb. That helps, but not as well. With a store for 0.3 lifts in every module the battery pays 10.3 units, and with an endless one still 8.2. The reason is the first climb: every module has to pay its own, and at its last fall it has no use for the work. If all share one wire, only the first few climbs have to be paid.
+
+One common store on the wire would do as well as the gait, with 5.8 units, even if all lanes march in step. But it must be built and carried, and it has to swallow the full power in every beat.
+
+\sub{Downhill it runs by itself}
+A real siphon needs no pump if the far end hangs lower. Neither does our swarm. Suppose that the floor behind the wall is lower by $\Delta$. A module that climbs $U$ in total then falls by $U+\Delta$. The falling side feeds everything if $\eta(U+\Delta)\ge U$, that is, if
+\[\Delta\ge U\left(\frac1\eta-1\right).\]
+For 96 prisms at a wall of three edges, $U=22$. This gives $22\cdot0.25=5.5$ edges.
+
+\figc{siphon/landing.pdf}{The deeper the far floor, the less the battery pays. A little always remains, because the first modules have to be lifted over the wall before anybody can fall.}
+
+A garden hose is the same. You have to suck on it once.
 
 \sub{Finding the beat without a leader}
 Who tells the second lane when to start? A clock would do, but clocks drift apart, and a latch may get stuck for a moment. Then the order is gone. There is a better way. If many modules rise at once, the voltage on the wire drops a little, and every module can feel that. The rule for a lane is: \emph{if others climb along with me, I let them go first.} It then slows down by at most 10\%.
 
 Lanes that all start together sort themselves out in about 40 beats. If the clocks of four lanes run wrong by up to 1\%, a fixed plan needs 12.4 units and lanes that listen need 5.9. No lane knows how many others there are, and none sends a message.
 
+\figc{siphon/selftimed.pdf}{Left: four lanes start together and spread out by themselves until they are a quarter of a beat apart. Middle and right: what happens if clocks are wrong or lanes get stuck. The pale lines are lanes with a fixed plan, the dark ones lanes that listen.}
+
+Why does the rule work? Imagine two lanes that rise together. Each sees that the wire is loaded just when its own need grows, so both should slow down. In reality they are never exactly equal, and the one that is slightly behind feels this a little more. It falls back further, until it rises when the other one falls. Then the wire is quiet, nobody has a reason to change anything, and the order lasts. The proof that the restlessness on the wire can never grow is in \guide{5}.
+
+\sub{What the machine must be able to do}
+\figc{siphon/hardware.pdf}{Battery work of the swarm if one property of the machine gets better or worse and all others stay the same.}
+
+The four charts are a wish list for engineers. The first one says: every percent that the wire gains is saved almost in full, but only in the siphon gait. The second one is about warm motors. A motor that holds a load gets warm even if nothing moves, and that energy is gone. The third one says that joints may be off by a tenth of a beat without much harm. The fourth one shows the stores from above.
+
 \sub{When is it worth the wire?}
 Lifting gets expensive quickly when modules grow. Twice the size means eight times the weight and twice the height of every climb, so sixteen times the work. The electronics inside need about the same power in every size.
 
 \figc{guide-4/size.pdf}{Work of 128 hexagonal prisms at the wall if a quarter turn takes one second and the modules are a bit heavier than water. At the circles, lifting and electronics cost the same.}
 
+\textbf{Work it out.} A module of 5 cm with 1200 kilograms per cubic meter has a mass of $1200\cdot0.05^3=0.15$ kilograms. It weighs $0.15\cdot9.81=1.47$~N. One unit lifts it by its own edge: $1.47\cdot0.05=0.074$~J. The crossing in step takes 24.6 units, so $24.6\cdot0.074=1.8$~J. It lasts 555 quarter turns of one second each, so electronics of 0.1 watts take 55~J in the same time.
+
+If the module is ten times as large, everything becomes $10^4$ times as much: 18,000~J against the same 55. This is why ants do not care about stairs and elephants do.
+
 At five centimeters lifting takes 1.8~J per module and electronics of 0.1 watts take 55~J. There the gait is not worth a wire. From about ten centimeters on, lifting begins to matter, and with bigger modules it soon is nearly all that counts.
 
 \tryit{Open \cmd{Crossing.html}. It starts with four lanes in the siphon gait. Open the panel and choose \textbf{Energy}. Drag \textbf{Delay between lanes} to 0. All lanes fall into step, and the gray battery area in the \textbf{Power} chart jumps up and down. Click \textbf{Use the best delay} and it calms down. With \textbf{Self-timed} the lanes find the delay by themselves.}
+
+\sub{How far would it get?}
+A module of 18 cm weighs 7 kilograms. If a tenth of that is battery, the swarm travels about 10 km on one charge in step and 17 km in the siphon gait. With modules of half a meter it is 19 and 75 km. These are estimates with a perfect hinge. They show the direction, not a promise.
 
 \begin{questions}
 \item Why does a single lane gain little if all its modules keep to one beat?
@@ -162,6 +393,36 @@ At five centimeters lifting takes 1.8~J per module and electronics of 0.1 watts 
 \item With a perfect wire, would the swarm need no battery at all?
 \end{questions}
 \answers{(1) All of them rise together and sink together, so there is no partner. The planner can help by holding some modules back for a moment. (2) Sixteen times: eight times the weight, twice the height. (3) Not quite. The first climb has to be paid before anything can sink. In our test 2.1 units are left with a perfect wire.}
+
+\topic{Exercises}
+\begin{enumerate}[itemsep=3pt]
+\item The cargo crawler drives 30 steps with ten cars. Two cars move by 5 cells each, and each makes 3 new contacts and undoes 3. What does it pay?
+\item A robot speeds up with 2 meters per second every second to 0.6 meters per second. How long does that take, and how far does it get? How long does it take for 1 meter if it brakes just as hard?
+\item A car of 0.5 kilograms stands on a slope with $\sin\alpha=0.2$ and $\cos\alpha=0.98$. The grip is 0.3. How strong is the pull back along the slope, and can the floor hold the car at all?
+\item Four modules stand at the places 0, 1, 2 and 6 and weigh 1, 1, 2 and 1. Where is their center of mass?
+\item A robot has feet that reach 0.4 cells to the front. Its center of mass is 0.1 cells in front of the middle and 0.8 cells high. How hard may it brake?
+\item An octagonal prism rolls by 90 degrees, and its corners are 0.65 from its center. How long is the lever at the start, and what is the work for one roll in units of module weight times edge?
+\item A swarm climbs in four moments by 4, 2, 2, 0 and falls by 0, 2, 2, 4. The wire has $\eta=0.5$. What does the battery pay, and is a better timing possible?
+\item \emph{A bit harder.} The pods of a Cradle weigh as much as body modules, $\rho=1$. How far do the feet have to reach so that it stands safely, with a margin of 0.1 cells?
+\item \emph{A bit harder.} A robot with stops needs 0.93~J per cell, and 0.38~J in a long run. It has to go 20 cells. After how many stops on the way is the energy more than half as much again as without any stop? Take 0.55~J for each stop.
+
+\item The wire gets better, from $\eta=0.8$ to $\eta=0.9$. By which factor can a swarm on level ground save at most, before and after?
+\end{enumerate}
+
+\sub{Solutions}
+\begin{enumerate}[itemsep=4pt]
+\item Driving: $30\cdot10\cdot0.12=36$. Way of the cars: $10\cdot0.08=0.8$. Contacts: $6\cdot0.05+6\cdot0.05=0.6$. Together 37.4 EU.
+\item $0.6/2=0.3$ seconds and $0.36/4=0.09$ meters. For one meter, $1-0.18=0.82$ meters are left at full speed, which takes 1.37 seconds. With both ramps it is 1.97 seconds.
+\item The car weighs 4.9~N. The pull is $0.2\cdot4.9=0.98$~N, plus a little rolling resistance. The floor holds $0.3\cdot0.98\cdot4.9=1.44$~N. That is more, so the car can stand and also climb.
+\item $(0+1+4+6)/5=2.2$.
+\item The margin is $0.4-0.1=0.3$ cells. So $A<9.81\cdot0.3/0.8=3.7$ meters per second every second.
+\item The lever is $0.65\cdot\sin45^\circ=0.46$. The lift is $0.65\cdot(1-0.707)=0.19$, and that is also the work, because the weight is 1.
+\item $4+1+1+0=6$. By the limit: after moments 1 to 4, $U-0.5D$ is 4, 5, 6 and 4. The largest value is 6. So nothing better is possible with these moves.
+\item The center lies at $2/(3+2)=0.4$. So the feet must reach $0.4+0.1=0.5$ cells. That is exactly to the edge of the cell, the farthest that is possible without disturbing a neighbor.
+\item Without a stop on the way the robot still stops once, at the goal: $20\cdot0.38+0.55=8.15$~J. Half of that is 4.08~J, and $4.08/0.55=7.4$. So from the eighth stop on.
+
+\item From a factor of $1/0.2=5$ to $1/0.1=10$. A good wire is worth a lot.
+\end{enumerate}
 
 \topic{The formulas in one place}
 \begin{tab}{All examples come from this guide. The weight of a mass is 9.81~N for every kilogram.}
@@ -173,7 +434,13 @@ Acceleration & force that is left over, divided by mass & $6.92/3.6=1.92$ m/s\te
 Energy of motion & half the mass times speed squared & $\tfrac12\cdot3.6\cdot0.4^2=0.29$ J\\
 Work & force times distance & $0.88\cdot0.1=0.09$ J\\
 Lifting & weight times height & $2.94\cdot0.1=0.29$ J for one car and 10 cm\\
+Pull of a slope & weight times $\sin\alpha$ & $35.3\cdot0.0995=3.5$ N\\
+Way to speed up & speed squared, divided by twice the acceleration & $0.16/3.5=0.046$ m\\
 Torque & weight times lever & $2.94\cdot0.224=0.66$ N\,m\\
+Center of mass & sum of weight times place, divided by the whole weight & $2/5=0.4$ cells\\
+Braking & at most $g$ times margin divided by height & $9.81\cdot0.35/0.5=6.9$ m/s\textsuperscript{2}\\
+Lift of one roll & $R-R\cos(\alpha/2)$ & $0.727\cdot0.5=0.36$ edges\\
+Siphon gait & battery pays at least $\max(U-\eta D)$ & 5.7 units, reached 6.0\\
 Margin & distance from the center of mass to the rim & $0.35-0.40=-0.05$ cells\\
 Energy over time & power times seconds & $0.96\cdot10=9.6$ J for twelve cars in 10 s\\\bottomrule
 \end{tabularx}
