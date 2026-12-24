@@ -1,0 +1,499 @@
+\documentclass[11pt]{article}
+\newcommand{\doctype}{UNKNOWN WORLDS}
+\newcommand{\running}{Watch, learn, go}
+\input{layout}
+\input{study}
+\hypersetup{pdftitle={Watch, learn, go: crossing a world that moves, without a map},pdfsubject={How a shape-changing robot learns the rhythms of an unknown world and crosses it without being hit}}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newcommand{\proofend}{\hfill$\square$}
+\begin{document}
+\eyebrow{RESEARCH PAPER \quad / \quad SELF-RECONFIGURING ROBOTICS}
+\bigtitle{Watch, learn, go: crossing a world that moves, without a map}
+\deck{A robot that changes its shape learns the rhythms of hammers, ferries and tides, and never takes a step that it cannot be sure of}
+\vspace{2pt}
+\includegraphics[width=\linewidth]{figures/explorer/hero.jpg}
+\captext{Eight modules on a raft in the middle of a world that nobody gave them a map of. White tiles are proven to be safe, half-white ones are still being watched, and gray ones have never been seen. Behind the robot lie the stamping presses that it has passed. The black line is its present plan, the orange outline its goal, and the violet frame the place where it wants to land and look around.}
+
+\sub{Abstract}
+Planners for robots that change their shape are usually given a map on which nothing moves. Our robot has no map, and nearly everything around it moves. It has eight modules, sees eight tiles far, and has to cross thirteen kinds of worlds, among them hammers, revolving doors, tides, ferries, crumbling floors and crowds.
+
+About machines the robot assumes one thing only: each of them repeats within 24 ticks. For every tile it keeps a list of suspects, the rhythms that fit everything it has seen there. A tile is certain at some moment if all suspects that are left agree about it. We prove that nothing more can be known, and that 46 ticks of watching settle any tile. The robot plans with hope, as if the longest rhythm that fits were true. But it takes a step only if that step is certain and is followed by a certain way to safe ground. We prove that it is then never hit if the assumption holds, and that it misses nothing among machines: as long as the way behind it stays open, it arrives wherever any careful robot can.
+
+In 260 unknown worlds it arrived 247 times and was never hit. No careful robot could have arrived more than 253 times. A robot that trusts its first guess was hit in 133 of these worlds, and one that only reacts to what it sees in 135. If the robot has to keep one shape, it arrives 76 times less. The price is time: the trips take about four times as long as with full knowledge. Four simple laws say how fast a careful robot can be, how long a door has to stay open, how far the robot has to see, and what it can never find out.
+
+\boxnote{In short}{Watch every tile until all rhythms that still fit say the same. Go only if the next step is certain and a certain way to safe ground remains. Be thin for a narrow gap and short for a brief one.}
+
+\captext{Morph Lab \quad / \quad Planning, proofs and simulation \quad / \quad Unreviewed\\
+All pictures of robots are rendered from trips that passed an independent check. No hardware was used.}
+
+\clearpage
+\section{No map, and nothing stands still}
+A robot made of modules can become long and thin for a narrow gap, or short and wide for a small raft. Planners know how to use this if they have a map. In our first paper the robot could also discover walls with its own sensors, but what it had once seen stayed as it was \cite{morph}. A damaged plant, a flooded street or a busy station is different. Nobody has a map of it, and doors swing, machines stamp, water rises and people walk about.
+
+Can a robot cross such a place all by itself, without being hit? It can, if it may count on one thing: machines repeat themselves. It does not have to know how often, or which tiles belong to which machine. It can find that out by watching. This paper shows how, proves what can be known and what cannot, and tests the method on thirteen kinds of worlds that have little in common with walls and bridges.
+
+\begin{plate}
+\shot{.325}{explorer/grow-1.jpg}{30 ticks. It has seen the presses and watches them.}\hfill\shot{.325}{explorer/grow-2.jpg}{64 ticks. It passes between two strokes.}\hfill\shot{.325}{explorer/grow-3.jpg}{120 ticks. It studies the river and its rafts.}
+\par\vspace{6pt}
+\shot{.325}{explorer/grow-4.jpg}{186 ticks. It lets a belt carry it.}\hfill\shot{.325}{explorer/grow-5.jpg}{232 ticks. It waits for the hammer to swing away.}\hfill\shot{.325}{explorer/grow-6.jpg}{264 ticks. It has arrived.}
+\par\vspace{4pt}\captext{One trip at six moments. The map grows as the robot looks around. Gray tiles have never been seen, and white ones are proven to be safe for good.}
+\end{plate}
+
+The idea fits in three words. The robot \emph{watches} until it knows the rhythm of the tiles that it needs. It \emph{learns} by striking out every rhythm that does not fit. And it \emph{goes} only when the way is certain up to the next place where it could stay forever. In between it changes its shape, because a gap that opens only for a moment has to be passed quickly, and a short body is out of a door sooner than a long one.
+
+\sub{What this paper adds}
+\begin{itemize}
+\item A rule that says when a tile is certain, with a proof that no better rule exists, and the exact time for which a tile has to be watched (Section \ref{learn}).
+\item A rule for moving that keeps the robot from ever being hit, with a proof that names all its assumptions (Section \ref{safe}).
+\item A search through place, shape and time at once that also plans where to stand and look. We work out what no careful robot can exceed, and prove that this one gets there as long as the way behind it stays open (Section \ref{search}).
+\item Four laws about speed, doors, sight and blind spots (Section \ref{laws}).
+\item Trips through 260 unknown worlds and more than 4800 further runs that test the method or try to break it (Sections \ref{tests} and \ref{breaks}).
+\end{itemize}
+
+\topic{What is known}
+\sub{Things that move on a known timetable}
+If all motion is known in advance, time is one more dimension of the search. Reif and Sharir showed how hard such problems are \cite{reif}. Sutner and Maass proved that even a square among obstacles that move to and fro periodically leads to a PSPACE-hard question \cite{sutner}. Practical planners search over the intervals in which a place is safe \cite{sipp} or on a road map with a clock \cite{berg}, and others steer by the velocities of the obstacles \cite{velocity}. Networks whose links are slow at some hours and fast at others have been studied for decades \cite{cooke,orda}.
+
+\sub{Unknown ground that stands still}
+D* repairs its plan whenever the map turns out to be different \cite{dstar}, and D* Lite does so with less work \cite{dlite}. Yamauchi's robots explore by driving to the border of what they have not seen \cite{frontier}. FASTER plans boldly into unknown space but always keeps a second plan that stays in known space \cite{faster}. Janson, Hu and Pavone ask what the best possible behavior is if obstacles come into view only on the way, and derive policies that never collide \cite{janson}.
+
+\sub{A way back at every moment}
+A robot among moving things has to avoid more than collisions. It has to stay out of states from which a collision can no longer be avoided \cite{ics}. Planners with little time or little sight therefore make sure that they can always come to rest \cite{petti,passive}. Learning robots that explore safely ask for the same: they visit only what is known to be safe and what they can return from \cite{moldovan,turchetta}. We take this principle over. Our part is a form of it for tiles with rhythms, with a certain way back in space, shape and time.
+
+\sub{Learning when things happen}
+Krajn\'ik and co-workers describe how likely each cell of a map is taken at which time by a sum of a few waves, learned over long periods \cite{fremen}. Other robots learn to predict where people will be in the next seconds \cite{sogm}. These are forecasts with some probability. We want a proof instead. To keep every explanation that fits all examples is Mitchell's version space \cite{mitchell}, and to answer only if all of them agree, and to say ``I don't know'' otherwise, is the KWIK model of Li and co-workers \cite{kwik}. How long two rhythms can agree before they have to be the same was found by Fine and Wilf \cite{finewilf}. We put these three together, tile by tile.
+
+Closest in spirit are walkers in graphs whose links appear periodically at times that the walker does not know. Flocchini, Mans and Santoro prove that such a graph with unnamed stops can be explored only if a bound on the period is known, and count the moves that it takes \cite{flocchini}. Ilcinkas and Wade study how much it helps that the walker may wait \cite{ilcinkas}. We need such a bound as well.
+
+\sub{Robots that change their shape}
+Daudelin and co-workers built a modular robot that looks around with cameras, picks a shape from a library and goes on \cite{daudelin}. Swarms of modules flow over unknown ground with simple local rules \cite{butler,march}. The cleaning robot hTetro reaches narrow corners by changing between the shapes of the game Tetris \cite{htetro,htetroplan}. In all of these the ground stands still.
+
+As far as we can tell, no earlier work combines the three parts: rhythms that are learned with a proof, a certain way back at every moment, and a body that changes its shape to fit a gap in space and in time.
+
+\captext{\textbf{How the literature was selected.} English-language web searches up to 23 December 2026 combined planning among periodic or unknown moving obstacles, safe exploration, learning of periods, time-varying graphs and self-reconfiguring robots. We followed references and checked every entry against its publisher or preprint page. A search like this cannot prove that nobody had the idea before.}
+
+\topic{Worlds that nobody has drawn}\label{worlds}
+\sub{Tiles and ticks}
+The floor is a grid of 46 by 23 square tiles, and time runs in ticks. A tick is the time in which the robot drives one tile. With modules of 25 cm that move at half a meter per second, a tick lasts half a second. During a tick each tile does one of six things. It is \emph{free}, it is \emph{blocked}, or it \emph{carries} whatever stands on it one tile to the east, south, west or north, as a raft or a belt does. If a machine touches a tile at any moment of a tick, the tile counts as blocked for all of it. We write $\sigma(t)$ for what a tile does during tick $t$.
+
+\sub{The robot}
+The robot consists of square modules, each as large as a tile. Together they drive in all four directions without turning. Every module looks around in all directions, as far as eight tiles. Walls and sliding panels block the view, machines do not. What one module sees, all of them know.
+
+Eight modules can take 22 shapes. To change, one module at a time runs along the outside of the body to a new place while the others stand still. The moves, their times and the tiles that they sweep are those of our first paper \cite{morph}. A change takes between one tick and ten, five on average. The robot may hang over a hole if the rest of it stands firm: the center of mass has to stay a quarter of a tile inside the base, and no module may hang more than three links out.
+
+\begin{plate}
+\includegraphics[width=\linewidth]{figures/explorer/shapes.pdf}\par\vspace{2pt}
+\captext{All shapes of eight modules, seen from above, with their length in the direction of travel and their width. The robot starts and ends in the orange one.}
+\end{plate}
+
+\sub{Thirteen worlds}
+Every world has a safe room on the left where the robot starts, and a goal on the right. Between them lie 28 columns of trouble. Table 1 lists the kinds. Eight of them hold machines with rhythms, two have bad ground, and in three somebody moves as they like. Sizes, speeds and places are drawn at random, so every number, or seed, gives another world.
+
+\begin{plate}
+\shot{.325}{explorer/world-hammers.jpg}{Swinging hammers}\hfill\shot{.325}{explorer/world-presses.jpg}{Stamping presses}\hfill\shot{.325}{explorer/world-carousel.jpg}{Revolving doors}
+\par\vspace{5pt}
+\shot{.325}{explorer/world-tide.jpg}{Rising tide}\hfill\shot{.325}{explorer/world-ferries.jpg}{Ferries}\hfill\shot{.325}{explorer/world-lighthouse.jpg}{Lighthouse}
+\par\vspace{5pt}
+\shot{.325}{explorer/world-belts.jpg}{Stop-and-go belts}\hfill\shot{.325}{explorer/world-crumble.jpg}{Crumbling floor}\hfill\shot{.325}{explorer/world-crevasses.jpg}{Crevasses}
+\par\vspace{5pt}
+\shot{.325}{explorer/world-crowd.jpg}{Crowd}\hfill\shot{.325}{explorer/world-maze.jpg}{Shifting walls}\hfill\shot{.325}{explorer/world-keeper.jpg}{Goalkeeper}
+\par\vspace{4pt}\captext{Twelve of the thirteen worlds as they really are. The robot sees none of this at the start. The thirteenth, \emph{All in a row}, puts presses, a river, a belt and a hammer behind each other and is shown on the first pages.}
+\end{plate}
+
+\begin{tab}{Table 1. The thirteen worlds. Rhythms are the shortest and the longest among the 20 worlds of each kind in the tests, in ticks.}
+\begin{tabularx}{\linewidth}{@{}lYl@{}}\toprule
+World & What is in the way & Rhythm\\\midrule
+Hammers & Four or five pendulums that sweep across a corridor & 15--24\\
+Presses & Rows of stamps, each with its own beat, some with a double stroke & 12--22\\
+Revolving doors & Two round rooms with one to three turning arms & 16--24\\
+Tide & Water that floods the floor from its lowest tiles and leaves again. A few rocks stay dry & 18--24\\
+Ferries & Three rivers with rafts that are just big enough for the robot & 14--20\\
+Lighthouse & A turning beam of light that must not touch the robot. Walls cast shadows & 20--24\\
+Belts & Conveyor belts that start, stop and often run back & 7--21\\
+All in a row & A row of presses, a river, a belt and a hammer & 8--24\\\midrule
+Crumbling floor & Plates that drop as soon as the robot has left them & none\\
+Crevasses & Gaps up to four tiles wide that a long enough body can bridge & none\\\midrule
+Crowd & 43 people who walk as they like and make way & none\\
+Shifting walls & Walls with two gaps each, and panels that close one of them, now this one, now the other & irregular\\
+Goalkeeper & A wall with three gaps, and a guard who runs to where the robot is & none\\\bottomrule
+\end{tabularx}
+\end{tab}
+
+\sub{What the robot may count on}
+\begin{enumerate}
+\item \textbf{Machines repeat.} Every tile that machines touch has a rhythm of at most $B$ ticks. We use $B=24$. The robot does not know the rhythm, the kind of machine, or which tiles belong together.
+\item \textbf{Others make way.} People, panels and the goalkeeper move without a rhythm, but they never step on a tile that the robot uses at that moment.
+\item \textbf{Its eyes are right.} A look shows what a tile does during that tick.
+\item \textbf{Its steps are right.} Each step takes the time that was planned for it.
+\item \textbf{It starts on safe ground.} The room at the start never becomes dangerous.
+\end{enumerate}
+The first point cannot be dropped without replacement. Whatever the robot has seen, there is always a world that has looked the same so far and strikes in the very next tick. Without some assumption about what moves, no robot can prove any step to be safe.
+
+\topic{Learning a rhythm}\label{learn}
+\sub{Suspects}
+A tile has the rhythm $p$ if $\sigma(t+p)=\sigma(t)$ at all times. The remainder of $t$ divided by $p$ is the \emph{beat} of tick $t$. So a rhythm of $p$ means that the tile does the same thing whenever the same beat comes round.
+
+At first all rhythms from 1 to $B$ are suspects. Every look tests all of them. Suppose that the tile was free at tick 3 and is blocked at tick 15. Then its rhythm cannot be 12, because both ticks have the same beat there. It cannot be 1, 2, 3, 4 or 6 either. These suspects are struck out for good. If no suspect is left, one of the assumptions was wrong, and the robot starts to learn the tile anew. It keeps no list of looks. For every tile and every suspect it stores which beats it has seen and what happened on them, which takes a few machine words.
+
+\figc{explorer/strike.pdf}{One tile under a press. Left: every look can strike out suspects, and after 31 looks only the rhythm 20 fits. Right: the same looks in rows of 12 and of 20. In rows of 12, five columns hold two different answers (diamonds), so 12 is impossible. In rows of 20 all columns agree.}
+
+\sub{When is a tile certain?}
+Often several suspects remain, but that need not matter. If all of them say that the tile will be free at tick $t$, the robot does not have to know which one is right. We call a tile \emph{certain} at tick $t$ if every suspect that is left has already seen the beat of $t$, and all of them saw the same thing there.
+
+\begin{theorem}[What is certain is true, and nothing more can be known]\label{unanimous}
+If a tile is certain at tick $t$, it will do what the suspects say. If it is not certain, there are two worlds that agree with every look so far, both with rhythms of at most $B$, in which the tile does different things at tick $t$.
+\end{theorem}
+
+\emph{Proof.} The true rhythm is never struck out, because it never needs two answers for one beat. So it is among the suspects that are left, and what it saw on the beat of $t$ happens again at $t$. This gives the first part. If the tile is not certain, there are two cases. Either some suspect has not seen the beat of $t$ yet. Then a world with this rhythm may be free or blocked on that beat, and both fit all looks. Or two suspects saw different things on their beats of $t$. Then a world with the one rhythm and a world with the other fit all looks as well, whatever they do on beats that nobody has seen. \proofend
+
+The robot can therefore stop looking for a cleverer rule. As long as it does not know how tiles are related to each other, this is all that its looks contain.
+
+\sub{How long does it have to watch?}
+Two different rhythms can agree for a while. The question is for how long at most. The answer is a classic.
+
+\begin{lemma}[Fine and Wilf \cite{finewilf}]\label{fw}
+Let $f$ have the rhythm $P$ and $g$ the rhythm $p$, and let $d$ be the greatest common divisor of $P$ and $p$. If $f$ and $g$ agree for $P+p-d$ ticks in a row, they agree forever.
+\end{lemma}
+
+\emph{Proof.} Let them agree at $t=0,\dots,P+p-d-1$. If $t<P-d$, then $t+p$ still belongs to these ticks, so
+\[f(t)=g(t)=g(t+p)=f(t+p) .\]
+Now draw the $P$ beats of $f$ on a circle and link every beat $t$ to the beat $t+p$. The links form $d$ closed chains, one for every remainder that a beat can leave when divided by $d$. We have just seen that $f$ takes the same value at both ends of a link, except perhaps for the links that start at the last $d$ beats. These $d$ beats leave different remainders, so each chain lacks at most one link. A closed chain with one link missing still holds together. So $f$ has a single value along each chain, which means that it has the rhythm $d$. As $d$ divides $p$, both $f$ and $g$ have the rhythm $p$. They agree on at least $p$ ticks in a row, hence everywhere. \proofend
+
+\begin{theorem}[How long to watch]\label{time}
+Let $P\le B$ be the smallest rhythm of a tile. After
+\[m=\max_{p\le B}\,\bigl(P+p-\gcd(P,p)\bigr)\;\le\;P+B-1\]
+ticks of watching without a break, everything about the tile is certain for good. In the worst case no smaller number is enough.
+\end{theorem}
+
+\emph{Proof.} Let the suspect $p$ still be there after $m$ ticks. As $m\ge p$, it has seen all its beats, so it predicts every future tick. Its prediction has the rhythm $p$ and agrees with the tile during all $m$ ticks. By Lemma \ref{fw} it agrees forever. So every suspect that is left is right about every tick. For the second part take the $p$ that gives the maximum. If neither of $p$ and $P$ divides the other, let the two rhythms agree for one tick less. Then a second link is missing in one chain, so the chain falls into two pieces. A tile that is blocked on the beats of one piece and free on all others looks like the rhythm $p$ for $m-1$ ticks, and only the next look tells. If $p$ is a multiple of $P$, it is never struck out and needs $p$ ticks to see its last beat. If $p$ divides $P$, the maximum is $P$, and the odd beat may come last. \proofend
+
+\figc{explorer/watch.pdf}{Ticks of watching until everything about a tile is certain, for every true rhythm and for two bounds $B$. Lines show Theorem \ref{time}. Full dots are timetables that we built with the broken chain from its proof, and they take exactly this long. Open dots are the mean of up to 3000 random timetables.}
+
+A tile that is always free has the rhythm 1 and takes $B$ ticks, here 24. It then counts as \emph{proven}: it will stay free for good. Any other tile takes at most $2B-2=46$ ticks, and 24 to 27 on average. If the view is blocked for one tick, the missed beat has to come round again. Once it has, $P+p$ ticks instead of $P+p-d$ tell two rhythms apart, by a theorem of Berstel and Boasson \cite{berstel}. The robot needs no formula for this, because it counts beats and not ticks.
+
+There is also an easy way to see that nothing is left to learn. \emph{If a tile is certain at each of the next $2B$ ticks, it is certain for good.} Any two suspects $p$ and $p'$ then agree for $2B\ge p+p'$ ticks, and by the lemma they agree forever.
+
+\topic{Never a step into doubt}\label{safe}
+\sub{The rule}
+Knowing what a tile does next is not enough. A robot that enters a corridor of hammers has to get out again. So the robot asks two questions before every step.
+
+\boxnote{The rule}{Take a step only if (1) every tile that it touches is certain to do what the step needs, for as long as the step needs it, and (2) after the step there is a way, made of certain steps, to a place where the robot can stay for good.}
+
+A place where it can stay for good is one where all tiles under the body are proven. The room at the start is such a place, and so is any quiet spot that has been watched for 24 ticks.
+
+\begin{theorem}[Never hit]\label{never}
+Under the assumptions of Section \ref{worlds}, a robot that follows the rule always has a step that the rule allows, and it is never hit.
+\end{theorem}
+
+\emph{Proof.} We show that at every tick there is a certain way from where the robot is to a place where it can stay. At the start it is in such a place. Now let there be a certain way at tick $t$. If the robot is already on proven ground, it may wait, and nothing changes. Otherwise the first step of the way is certain, and the rest of the way is a certain way from where it ends. So the rule allows this step. If the robot chooses another step that the rule allows, there is a certain way after it by definition. In both cases the way remains certain while the robot learns more: a suspect that has been struck out never returns, and a beat that has been seen is not forgotten. So whatever was certain at $t$ is still certain at $t+1$. By Theorem \ref{unanimous} everything that is certain is true. Hence no tile that the robot uses is ever blocked. \proofend
+
+\figc{explorer/retreat.pdf}{A door three tiles deep that opens for 9 ticks out of 24. Each row is one tick. Left: what the robot knows when it sets out, and its body of two by four on the way through. Right: every place where the front of this body may be, so that a certain way to proven ground remains. The white field in the middle of the right panel is the trap: whoever is there has their tail in the closing door.}
+
+In two kinds of worlds we need a word on what counts as proven. A cracked plate carries the robot as long as it stands there, and breaks when the robot leaves. Nothing else moves in that world, so every place that carries the body is a place to stay. Among people the robot relies on proven tiles only, and never on a tile that is certain just for now, because somebody might stand in its way back.
+
+\sub{Hope and doubt}
+The rule tells the robot what it may do, not what it should do. A robot that plans only with what is certain never leaves the first room, because nothing beyond it is certain. So it plans with hope and moves with doubt.
+
+\emph{Hope.} For planning it takes the longest suspect of every tile for the truth and counts beats that nobody has seen as free. Ground that it has not seen yet counts as free from the moment at which the robot could have watched it for $B$ ticks from a safe place on the way. Why the longest? Take a tile that was blocked at the first look and has been free ever since. The shortest rhythm that still fits always puts the next stroke into the very next tick, so it never leaves a gap to plan with. The longest one leaves the most room.
+
+\emph{Doubt.} Before each step it applies the rule. If the plan has open questions, the robot looks for answers. It stays if it can see the tiles in question from where it is. If not, it goes to the nearest place that shows them, on an \emph{errand} that is certain and has a certain way back, too.
+
+\emph{Patience.} How long should it stay at such a place? Our first version left when nothing new had turned up for five ticks. Some of these robots never came to an end. They returned to the same lookout again and again, always on the same beats, and saw the same things each time, like a customer who tries a shop every Sunday and believes that it is closed for good. So the robot now stays until it has learned something. And if 20 plans and errands in a row bring nothing new, it drops its plan and goes where there is still something to learn.
+
+\begin{theorem}[It comes to an end]\label{ends}
+Under the same assumptions, and in a world where nobody moves as they like, the robot arrives or gives up after a finite time.
+\end{theorem}
+
+\emph{Proof.} We speak of news if a tile is seen for the first time, if a suspect sees a new beat, if a suspect is struck out, or if a place turns out not to show a tile that the robot expected to see from there. A tile has $1+2+\dots+B$ beats and $B$ suspects, and there are finitely many tiles and places, so the number of news is finite. As long as the robot watches a tile that is still open, news arrive within $2B$ ticks, by Theorem \ref{time}. Between two news lie at most 20 plans and errands, and then one that is sure to bring some. Each of them takes at most 420 ticks. So the news run out after a finite time. Then the robot either has a plan without open questions, which leads to the goal, or it has none and gives up. \proofend
+
+In our tests we stop a robot after 1500 ticks.
+
+\figc{explorer/loop.pdf}{What the robot does in every tick.}
+
+\sub{Waiting for people}
+How long should the robot wait for somebody who stands in its way? It cannot know how long they will stay. This is the old problem of renting or buying skis. If the robot waits as long as a detour would take, and then takes the detour, it never needs more than twice the time that the best choice would have taken. A random waiting time does better on average. It lowers the factor from 2 to $e/(e-1)\approx1.58$ \cite{karlin}. Our robot draws such a time at every stop. Chance has a second use here: two that keep blocking each other do not do so forever.
+
+\topic{A way through place, shape and time}\label{search}
+\sub{A flood}
+A state of the robot is its place and its shape. We ask which states it can reach, tick by tick, and collect them in sets. Let $F_0$ hold only the present state. Then
+\begin{align*}
+F_{k+1}=\;&\{\text{states one wait, one drive or one ride away from }F_k\}\\
+\cup\;&\{\text{states one change of shape away from }F_{k+1-d}\text{, if that change takes $d$ ticks}\},
+\end{align*}
+where a step counts only if the tiles that it needs are usable at its time. It is like water that spreads through place, shape and time.
+
+\begin{theorem}[Earliest arrival]\label{flood}
+The first $k$ for which $F_k$ contains the goal is the earliest arrival, and following the flood back gives a way that arrives then.
+\end{theorem}
+
+\emph{Proof.} We show that $F_k$ holds exactly the states that can be reached in $k$ ticks. For $k=0$ this is clear. A way of $k+1$ ticks has a last step of some length $d$. Before that step the robot was in a state that it had reached in $k+1-d$ ticks, so this state lies in $F_{k+1-d}$, and the formula adds the end of the way to $F_{k+1}$. Conversely, everything that the formula adds can be reached by one more step. \proofend
+
+This is the method of Dijkstra \cite{dijkstra} and of Lee's wave through a maze \cite{lee}, applied to space and time together. It works because waiting is a step like any other. Nothing has to be assumed about gaps that open and close.
+
+\sub{Thirty-two places at once}
+For eight modules and 420 ticks there are 22 shapes $\times$ 1058 places $\times$ 420 ticks, nearly ten million states. The search handles them in groups of 32. For every shape and tick it keeps a board with one bit per place. Let $A_k$ be the board of tiles that are free at tick $k$. The places where a shape with modules at $m_1,\dots,m_8$ fits are
+\[\mathrm{fit}_k=\bigcap_{i=1}^{8}\bigl(A_k\text{ shifted back by }m_i\bigr),\]
+and driving east is a shift of the whole board by one bit, followed by another cut with $\mathrm{fit}_k$. A single instruction does this for 32 places. A full search takes about a tenth of a second on one core of a common computer.
+
+Many ways arrive equally early. Among them the robot takes one with the fewest changes of shape, and it starts every crossing as early as the timetable allows, so that some time is left if anything goes wrong.
+
+\sub{A flood with eyes}
+While the flood spreads, it also keeps track of what can be seen from the places that it has reached. As soon as it reaches a place where the robot could stay, all unknown tiles in view from there get a date: they will be proven 24 ticks later, if they stay quiet. From that date on the flood may use them. So the plan already contains the time that the robot will spend watching, and it prefers a way on which one place shows many tiles at once. If the plan needs tiles that can be seen only from farther along, the place with that view becomes the next goal.
+
+\sub{The way back}
+The second question of the rule, whether a certain way to a safe place remains, is answered by the same flood, run backwards. Let $R_k$ be the states at tick $k$ with such a way. All states on proven ground belong to every $R_k$. A state also belongs to $R_k$ if a certain step of $d$ ticks leads from it into $R_{k+d}$. One pass from the last tick to the first gives the answer for all places and shapes at once.
+
+\sub{A limit for every careful robot}
+How well could any robot do that obeys the rule? Start with everything that can be seen from the first room at any time. For every tick, mark all states that certain steps lead to and that have a certain way back. Add what can be seen from the marked states, and repeat until nothing new turns up.
+
+\begin{theorem}[What care can reach]\label{limit}
+If no state at the goal is marked at the end of this, no robot that obeys the rule arrives, however clever it is.
+\end{theorem}
+
+\emph{Proof.} We show by induction that such a robot is always in a marked state. At the start it is. Everything that it has seen until some tick was seen from marked states, so it is among the things that we have collected. More looks never make a certain thing uncertain. So the next step of the robot and its way back, which are certain for the robot, are certain for us as well, and the step ends in a marked state. \proofend
+
+We call this the \emph{careful limit}. Our computation asks whether the goal can be reached and is proven in the end. It looks 400 ticks ahead and then goes on from the proven place that is nearest to the goal. In principle it could miss a way that opens only after a longer time, but no careful robot ever arrived where it had said no.
+
+How close does our robot come to this limit? As close as it gets, as long as the way behind it stays open.
+
+\begin{theorem}[Nothing is missed]\label{complete}
+Take a world where nobody moves as they like and where no floor breaks. Suppose that nothing is left to learn there, and that the robot still has a certain way back to the first room. Then it has a certain way to the goal, or no robot that obeys the rule can arrive.
+\end{theorem}
+
+\emph{Proof.} Go through the computation of the careful limit once more, round by round. The robot could return to the first room and look around from there at any time. As nothing is left to learn, it already knows everything that can be seen from there. So the steps that lead to the states of the first round, and their ways back, are certain for the robot as well. It could go to these states and look. Hence it knows everything that can be seen from them, too, and the same holds for the second round, and so on. That time has passed in the meantime does not matter, because after $\mathrm{lcm}(1,2,\dots,B)$ ticks every suspect is back on the same beat. If the goal is marked in the end, the way to it is certain for the robot. If it is not, Theorem \ref{limit} applies. \proofend
+
+Together with Theorem \ref{ends} this says that the robot always finds the right answer in the end, unless the way behind it closes or breaks. Our program looks only 400 ticks ahead, so for the program this is a good reason and not a proof. Section \ref{tests} puts it to the test.
+
+\topic{Four laws}\label{laws}
+The laws in this section hold for every robot that follows the rule, whatever its planner does.
+
+\sub{The law of sight: who sees little goes slowly}
+Take an empty hall where nothing moves at all. The robot cannot know that. It has to watch every tile for $B$ ticks before it may enter it. If it sees $R$ tiles far, a new column comes into view only when the front has moved up. Let $e(c)$ be the tick in which the front enters column $c$. From there it sees column $c+R$ for the first time one tick later, and it needs $B$ looks. So
+\[e(c+R)\;\ge\;e(c)+B+1,\qquad\text{and the mean speed is at most}\quad\frac{R}{B+1}\]
+tiles per tick, and never more than one. For $R=8$ and $B=24$ that is a third of its top speed. To drive at full speed the robot has to see one tile farther than the longest rhythm that it expects.
+
+No planner can beat this law. Ours reaches it exactly in 16 of the 39 halls that we tried, for example with 7 tiles of sight and rhythms up to 8. In the others it loses time, up to a factor of 1.7, because it often stands still while it watches, where a smoother drive would have kept more tiles in view.
+
+\figc{explorer/sight.pdf}{An empty hall. Left: columns that are in view, that are proven, and the front of the robot. It stands still until the next columns are proven. Right: ticks for all 28 columns. The dots are measured, and the lines show the law, with the rest of the way at full speed.}
+
+\sub{The law of the door: thin for narrow, short for brief}
+A door is $d$ tiles deep and $w$ tiles wide, and it stays open for $V$ ticks at a time. A body of length $\ell$ needs one tick for every tile that its front advances, from the first tile of the door until its tail has left the last one. That makes $d+\ell$ ticks. So the body gets through only if
+\[d+\ell\;\le\;V .\]
+A swarm of $n$ modules that has to fit into the width $w$ is at least $n/w$ long. As one body it gets through only if
+\[n\;\le\;w\,(V-d) .\]
+The narrow gap asks for a thin body and the brief one for a short body, and a swarm can be thin and short only if it is small. The gap has an area, width times time, and the swarm has to fit into it.
+
+\figc{explorer/doors.pdf}{Doors in a wall, with rhythm 24. Left: the shortest opening through which a robot gets that knows everything. Right: how far a learning robot has to see if the door is open for 16 ticks. Dots are measured, and lines are the laws $d+\ell$ with the shortest body that fits.}
+
+We let robots of 6, 8 and 12 modules run at 808 such doors with full knowledge. All of them behave as the law says, although the search was free to change the shape on the way.
+
+\sub{The law of the lookout: see where you land}
+The careful robot has to know its landing place before it sets out. A module that drives straight through the door lands exactly $d+\ell$ tiles ahead of where it started.
+
+\begin{theorem}[Seeing is enough]\label{lookout}
+Let a door have a rhythm $P\le B$ and let it open for $V\ge d+\ell$ ticks for a body that fits. If the robot sees $R\ge d+\ell$ tiles far and the ground behind the door is quiet, it gets through at the latest $2P+B-1+d+\ell$ ticks after it has lined up.
+\end{theorem}
+
+\emph{Proof.} Every module sees all tiles straight ahead of it up to the one on which it will land. By Theorem \ref{time} all of them are certain for good after $P+B-1$ ticks. The next opening begins at most $P$ ticks later. Then $d+\ell$ certain steps lead to proven ground, and the rule allows them. \proofend
+
+In our tests this was enough at every door. For doors that are at least three tiles deep it was also necessary: with one tile less the robot never got through. At shallow doors it manages with one or two tiles less. It lands on what it could see and changes its shape right behind the door.
+
+\sub{The law of the flashing lamp: what can never be proven}
+A turning wheel under a flashing lamp can seem to stand still. The robot has the same problem with places that it may enter only now and then. Let a raft be in the middle of the river only on some beats $A$ of its rhythm $p$, and let the far bank be visible only from there.
+
+\begin{theorem}[Blind beats]\label{blind}
+From a place that is open only on the beats $A$ of a rhythm $p$, the beat $b$ of a suspect $s$ can be seen if and only if $b$ and some beat in $A$ leave the same remainder when divided by $\gcd(p,s)$. So a quiet tile that can be seen only from there is never proven, unless $A$ contains all beats.
+\end{theorem}
+
+\emph{Proof.} We need a tick $t$ that is a beat $a\in A$ of the rhythm $p$ and the beat $b$ of the rhythm $s$. By the Chinese remainder theorem there is one exactly if $a$ and $b$ leave the same remainder modulo $\gcd(p,s)$. For the suspect $s=p$ the divisor is $p$ itself, so its beats outside $A$ stay unseen. A quiet tile never contradicts a suspect, so $p$ is never struck out. \proofend
+
+In other words, something might happen on the far bank precisely when the raft is at home, and nobody would ever know. The cure is a second lookout with another rhythm.
+
+\figc{explorer/blind.pdf}{Which beats of the 24 suspects can be seen from a raft that is out in the middle on 6 of its 16 beats (left). The suspects 8, 16 and 24 keep blind beats for good, so the far bank stays in doubt. A second raft with another rhythm shows all of them (right).}
+
+\topic{Does it work?}\label{tests}
+\sub{The tests}
+We developed the planner on worlds with seeds below 30 and tested it on seeds 100 to 119, twenty worlds of each of the thirteen kinds. Five other robots ran through the same worlds.
+\begin{itemize}
+\item \textbf{Learns, one shape.} The same robot, but it has to keep its first shape.
+\item \textbf{Trusts its first guess.} It takes the shortest rhythm that fits for the truth, and quiet ground for safe.
+\item \textbf{Reacts to what it sees.} It treats every tile as if it stayed as it is now, and plans anew at every tick.
+\item \textbf{Avoids whatever ever moved.} It learns nothing about rhythms and uses only tiles that were always free.
+\item \textbf{Knows everything.} It has the timetable of the whole world.
+\end{itemize}
+
+A separate program checked every trip. It moves all machines and modules in continuous time with its own geometry and looks for contact. It works out again what was certain, straight from the list of looks and from the definition, and it searches for the way back with a simple method of its own. It shares only the list of shapes with the planner. For the learning robot alone it went through 17.7 million looks, compared 2.4 million of them with the bare geometry, and searched for the way back 1890 times. The bit tricks of the memory and of the flood were tested against plain programs that follow the definitions word for word.
+
+A robot counts as hit as soon as it uses a tile that is blocked during that tick. This is a little strict. In 241 of the 268 hits of the two careless robots the replay also saw the machine touch the robot. In the other 27 the machine was on the same tile in the same tick, but missed the robot.
+
+\sub{Who arrives}
+The learning robot arrives in 247 of 260 worlds, and nothing ever touches it (Table 2). The careful limit is 253: in six of the lighthouses and in one of the tides no careful robot can arrive at all. So the robot solves 98\% of what can be solved with care, and among machines it misses nothing. It missed six other worlds. In four of them the floor crumbled behind it until it was cut off, and in two the goalkeeper held it up for more than 1500 ticks.
+
+\figc{explorer/outcomes.pdf}{How the trips ended. A fall into a hole did not happen.}
+
+The two careless robots show why the proof matters. The one that trusts its first guess was hit in 133 of the 160 worlds with a rhythm, and the one that reacts in 135. In worlds that stand still, or where others make way, both do very well. There, care only costs time. The robot that avoids everything that ever moved is as safe as the learner but arrives in just 4 of the 160 worlds with a rhythm. Ferries, tides and hammers do not leave a way that is always free.
+
+One thing has to be said about these numbers. The rule about patience came late. A first run of these tests had shown us the robots that never came to an end, so we changed the planner and ran everything again. To be sure that we had not just fitted it to these worlds, we added 260 fresh ones, with seeds 200 to 219, that nobody had ever looked at. The robot arrived in 250 of them and was never hit. The careful limit there is 254, and three of these worlds have no way at all, not even for the robot that knows everything.
+
+\sub{Is it right when it gives up?}
+Theorem \ref{complete} says that the robot is right when it gives up, unless the way behind it is gone. We put this to the test in 320 worlds with a rhythm, 160 of the tests and 160 fresh ones, and stopped nobody. Every trip came to an end by itself. The robot arrived in 308 worlds, always within 1400 ticks, and gave up in 12, after 2869 to 11{,}476 ticks. These 12 are exactly the worlds in which no careful robot can arrive. So its answer was right every time. The next picture shows another world of this kind.
+
+\begin{plate}
+\includegraphics[width=\linewidth]{figures/explorer/lost.jpg}\par\vspace{3pt}
+\captext{A lighthouse that no careful robot can pass. Green tiles are free at this moment and red ones are blocked. On the yellow ones the robot cannot tell. The beam has the rhythm 24, and for the suspect 24 nearly all of them keep beats that nobody can see from a place with a certain way back. The robot looks for a better view. If nobody stops it, it gives up after 5134 ticks.}
+\end{plate}
+
+The exception is real, though. On the crumbling floor the plates fall behind the robot, and there it misses some ways. And in a test with twelve modules it squeezed in between two hammers and found no certain way out, while a careful robot could have arrived.
+
+\begin{plate}
+\shot{.492}{explorer/trapped-hammers.jpg}{Twelve modules between two hammers. No certain step leads out on either side.}\hfill\shot{.492}{explorer/trapped-crumble.jpg}{An island whose plates have all fallen. Even stretched out, the robot does not reach the next one.}
+\par\vspace{4pt}\captext{Two robots that have cut off their own way back. They are safe, and they will stay where they are.}
+\end{plate}
+
+\sub{One trip}
+The chart follows the robot through the world of the first pages. It draws itself out into a single file and puts its front between the presses to look at what lies behind. Then it backs out, slips through at a better place and folds up behind them. At the river it needs longer, because it has to learn the rafts and the far bank. It takes the raft at tick 149 and the belt at tick 181, and it slips past the hammer at tick 237. The robot that knows everything needs 63 ticks and the learner 264, of which it stands still for 110.
+
+\figc{explorer/trip.pdf}{The trip from the first pages. The band shows the columns that the robot covers, so a wide band means a long body. The dashed line is the robot that knows everything.}
+
+\begin{tab}{Table 2. Arrivals out of 20 worlds of each kind, and the mean time of the learning robot and of the one that knows everything. The limit is the number of worlds in which a careful robot can arrive at all.}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrrrrrr@{}}\toprule
+ & Learns & Limit & One & First & Reacts & Avoids & \multicolumn{2}{c}{Mean ticks}\\
+\cmidrule(l){8-9}
+ & & & shape & guess & & & learns & knows\\\midrule
+Hammers & 20 & 20 & 17 & 4 & 0 & 0 & 230 & 54\\
+Presses & 20 & 20 & 10 & 1 & 1 & 0 & 268 & 50\\
+Revolving doors & 20 & 20 & 20 & 1 & 0 & 0 & 490 & 73\\
+Tide & 19 & 19 & 4 & 0 & 0 & 0 & 256 & 84\\
+Ferries & 20 & 20 & 9 & 6 & 0 & 0 & 530 & 69\\
+Lighthouse & 14 & 14 & 2 & 6 & 3 & 4 & 498 & 66\\
+Belts & 20 & 20 & 8 & 9 & 0 & 0 & 277 & 72\\
+All in a row & 20 & 20 & 16 & 0 & 0 & 0 & 313 & 61\\\midrule
+Crumbling floor & 16 & 20 & 16 & 20 & 20 & 16 & 147 & 49\\
+Crevasses & 20 & 20 & 10 & 20 & 20 & 20 & 144 & 56\\
+Crowd & 20 & 20 & 20 & 20 & 20 & 20 & 175 & 77\\
+Shifting walls & 20 & 20 & 20 & 20 & 20 & 20 & 270 & 64\\
+Goalkeeper & 18 & 20 & 19 & 20 & 17 & 18 & 446 & 75\\\midrule
+All & 247 & 253 & 171 & 127 & 101 & 98 & 308 & 65\\\bottomrule
+\end{tabular*}
+\end{tab}
+
+\sub{The price of not knowing}
+Over all trips that end at the goal the learner takes 4.2 times as long in the median as the robot that knows everything. Half of its time it stands still. Crowds and crevasses cost the least, revolving doors and ferries the most, because there the robot has to learn two or three places one after the other. The robot with one shape is slower still at the machines, if it arrives at all. At the presses it takes about 25 times as long as full knowledge. It has to wait until a gap opens that is large enough for its whole body, and that is rare.
+
+\figc{explorer/price.pdf}{Time to the goal compared with the robot that knows everything, in the same world. Dots are medians, and lines run from the best trip to the worst.}
+
+\sub{Where the shape decides}
+Taking away the change of shape costs 76 arrivals. The pictures show four reasons. A long body passes between two presses that never open at the same time. A long body also bridges a crevasse. A raft carries just eight modules in the right order. And the shadow of a wall in front of the lighthouse is as narrow as the wall.
+
+\begin{plate}
+\shot{.492}{explorer/body-long.jpg}{Presses. In a single file the robot puts its front between two of them.}\hfill\shot{.492}{explorer/body-bridge.jpg}{A crevasse. The modules in the middle hang over the gap.}
+\end{plate}
+\begin{plate}
+\shot{.492}{explorer/body-raft.jpg}{A raft for two by four. No other shape fits.}\hfill\shot{.492}{explorer/body-shade.jpg}{The lighthouse. The robot hides in the shadow of a wall while the beam passes.}
+\end{plate}
+
+\topic{What breaks it?}\label{breaks}
+A proof is only as good as its assumptions. So we broke them, one after the other.
+
+\sub{Too little patience}
+The robot trusts a quiet tile after 24 ticks. We made it trust earlier, in ten worlds of each of the eight kinds with a rhythm. After 4 ticks it is hit in 39 of 80 worlds, after 12 in 7, and after 20 in one. It is faster, too. With 20 ticks a trip takes 12\% less time in the median, and with 12 ticks 29\% less. So the last piece of certainty is the most expensive one, and only it turns a good record into a proof.
+
+\figc{explorer/broken.pdf}{Eighty trips for every bar. Left: the robot trusts a quiet tile too early. Right: it expects rhythms that are shorter or longer than those of the machines, which take up to 24 ticks. The bars at 24 are the robot of the other tests.}
+
+\sub{Rhythms that are longer than expected}
+The bound is the one thing that somebody has to tell the robot. We told it wrong ones, in the same 80 worlds. If the bound is too large, the robot only loses time, 13\% with 28 ticks and 25\% with 32. If it is too small, the robot gets into trouble. With 22 ticks it arrives in 56 of the 80 worlds, with 16 in 7 and with 12 nowhere, and it is hit in 3, 11 and 30. More often it gets stuck. A tile does what no suspect allows, the robot starts to learn it anew, and this goes on until its time is up.
+
+Not every world has a rhythm of 24, so a bound of 16 to 22 is still right for some of them. In the 262 trips in which the bound was right for the world at hand, the robot was never hit. All 165 hits happened in worlds that did hold a longer rhythm. So Theorem \ref{never} fails only where its assumption fails.
+
+\sub{A clock that jumps}
+In another 320 trips a machine skipped some beats at a random moment. If one machine did so, the robot was hit in 8 of 160 worlds. If all machines did so at the same time, it was hit in 28. In most cases it notices the jump before it does any harm. A look contradicts the last suspects of a tile, and the robot starts to learn the tile anew. But where it does not look at that moment, it goes on trusting the old rhythm.
+
+\sub{Too little sight}
+We gave the robot eyes for 4 to 16 tiles, in the same 80 worlds. With 4 tiles it arrives in 22 of them, with 6 in 57, with 8 in 76, and from 12 tiles on in all 80. The careful limit is nearly the same: 24, 60, 76 and 80. So what is missing in most of these worlds is better eyes and not a better planner. Better eyes also save time. With 16 tiles a trip takes 56\% less time in the median than with 8.
+
+A single river shows why. The robot boards a raft only if it knows a certain way off it again, so it has to see the far bank first. In 120 trips it could see at least as far as the river is wide, and it got across in 117 of them. In the other three it ran out of time. In 60 trips it could not see that far, and it never got across. The careful limit allows just one of these 60.
+
+\figc{explorer/view.pdf}{Left: how many of the 80 worlds the robot solves if it sees 4 to 16 tiles far. Right: six trips over a river with rafts for every width and every sight. A number in brackets is the careful limit where it is higher.}
+
+\sub{Walls that hide the machine}
+The round rooms of the revolving doors have walls of glass. We made these walls solid, so that the robot can look in only through the doorway. Now it arrives in 4 of 20 worlds instead of 20, and the careful limit is 4 as well. No careful robot could do better. Whoever builds a machine that robots have to pass should let them see what it does and what lies behind it.
+
+\sub{People and a goalkeeper}
+In the crowd the robot always arrives as long as at most a fifth of all tiles are taken. It only takes longer. With 25\% and with 30\% it ran out of time in one of twelve worlds each, because somebody was always in the way. The goalkeeper is harder. It runs to where the robot is, and the robot cannot learn a rhythm because there is none. If the guard needs three ticks or more for a step, the robot is fast enough to reach another gap before it, and gets past it in at least 18 of 20 worlds. At one step per tick nobody gets through, not even the robot that knows the ground but cannot know what the guard will do.
+
+\figc{explorer/others.pdf}{Worlds without a rhythm. Left: time to the goal among people. Right: arrivals at a goalkeeper that needs one to eight ticks for a step.}
+
+\sub{More modules}
+Robots of 4 to 12 modules ran through five worlds of each of six kinds. With 4 and 6 modules all 30 trips end at the goal, with 8 modules 28, with 10 modules 22 and with 12 modules 18. The careful limit is the same except for one world, in which twelve modules locked themselves in between two hammers. In the tides and at the lighthouses the dry places and the shadows are too small for large robots, however well they plan.
+
+More modules also mean more thinking. Eight modules have 22 shapes and twelve have 77. The mean tick takes 6 milliseconds of thinking with 8 modules and 30 with 12. The slowest tick of a trip took at most 0.25 seconds with 8 modules. That is within the half second that a tick lasts. With 12 modules it takes 0.85 seconds in the median, and 23.5 seconds in the worst trip, where one plan after the other failed. This costs time but not safety, because the robot always knows a certain way to a place where it can stay and think.
+
+\figc{explorer/size.pdf}{Thirty trips for each number of modules. Left: how many arrive. Right: time to think per tick on one core. The scale is logarithmic, and the dots are medians over the trips.}
+
+\topic{What it cannot do yet}
+\begin{itemize}
+\item \textbf{It needs a bound.} Somebody has to say how long the slowest rhythm can be. The robot can find out that this was wrong, but only afterwards. A bound that grows with every surprise would be a natural next step. It could promise less, but it would need no promise from anybody else.
+\item \textbf{Its eyes and its clock are perfect.} A single wrong look could strike out the true rhythm, and a motor that runs a little too slowly has no rhythm in whole ticks at all. With real sensors the robot has to count contradictions instead of believing the first one.
+\item \textbf{It can lock itself out.} On the crumbling floor it cut off its own way in 4 of 20 worlds, and a robot of twelve modules once squeezed in between two hammers and found no certain way out again. The rule keeps it safe, but does not keep its options open. It would be wiser to learn everything on this side first and to burn a bridge only then.
+\item \textbf{It is not the fastest.} It goes for one goal after the other and does not look for the tour that shows the most. In the hall this costs up to 70\% more time than the law requires.
+\item \textbf{People and machines do not meet.} Our worlds have either rhythms or somebody who walks about. Somebody who stands in front of a machine hides its beats, and that case is still open.
+\item \textbf{Balance counts only on whole tiles.} The robot checks that it stands firmly before and after every step, but not in between.
+\item \textbf{The floor is flat, and the modules are ideal.} They dock without fail and drive without slip. No robot was built. Swarms that climb over walls still need a map \cite{crossing}. To give them the eyes and the patience of this robot is the next step for this project.
+\end{itemize}
+
+\topic{Repeat it}
+The page \cmd{Explorer.html} shows all worlds and all robots in 3D. It runs without a network connection and lets you look into the memory of every tile. Everything else is repeated from the folder \cmd{projects/navigation}.
+
+\begin{tab}{Table 3. Files and commands behind this paper.}
+\begin{tabularx}{\linewidth}{@{}lY@{}}\toprule
+Worlds, memory & \cmd{src/worlds.js}, \cmd{src/memory.js}\\
+Search, robot & \cmd{src/flood.js}, \cmd{src/explorer.js}\\
+Tests, checker & \cmd{node tests/explorer.js}, \cmd{tests/explorer-audit.js}\\
+Experiments & \cmd{node research/explorer-study.js}\\
+Results & \cmd{results/explorer.csv}, \cmd{explorer-doors.csv}, \cmd{explorer-rhythms.csv}\\
+Charts, pictures & \cmd{python research/explorer-figures.py}, \cmd{explorer-renders.py}\\
+This text & \cmd{python research/build_docs.py explorer}\\\bottomrule
+\end{tabularx}
+\end{tab}
+
+\par\vspace{12pt}
+\begin{thebibliography}{99}\small\setlength{\itemsep}{2.5pt}
+\bibitem{morph} Morph Lab. Environment-aware autonomous navigation and energy-efficient self-reconfiguration of modular robots using graph-based optimization. Companion paper, 2026. \cmd{papers/paper.pdf}
+\bibitem{reif} J. Reif and M. Sharir. Motion planning in the presence of moving obstacles. \emph{Journal of the ACM} 41(4), 764--790, 1994. \doi{10.1145/179812.179911}
+\bibitem{sutner} K. Sutner and W. Maass. Motion planning among time dependent obstacles. \emph{Acta Informatica} 26(1--2), 93--122, 1988. \doi{10.1007/BF02915447}
+\bibitem{sipp} M. Phillips and M. Likhachev. SIPP: safe interval path planning for dynamic environments. \emph{IEEE ICRA}, 5628--5635, 2011. \doi{10.1109/ICRA.2011.5980306}
+\bibitem{berg} J. P. van den Berg and M. H. Overmars. Roadmap-based motion planning in dynamic environments. \emph{IEEE Transactions on Robotics} 21(5), 885--897, 2005. \doi{10.1109/TRO.2005.851378}
+\bibitem{velocity} P. Fiorini and Z. Shiller. Motion planning in dynamic environments using velocity obstacles. \emph{International Journal of Robotics Research} 17(7), 760--772, 1998. \doi{10.1177/027836499801700706}
+\bibitem{cooke} K. L. Cooke and E. Halsey. The shortest route through a network with time-dependent internodal transit times. \emph{Journal of Mathematical Analysis and Applications} 14(3), 493--498, 1966. \doi{10.1016/0022-247X(66)90009-6}
+\bibitem{orda} A. Orda and R. Rom. Shortest-path and minimum-delay algorithms in networks with time-dependent edge-length. \emph{Journal of the ACM} 37(3), 607--625, 1990. \doi{10.1145/79147.214078}
+\bibitem{dstar} A. Stentz. Optimal and efficient path planning for partially-known environments. \emph{IEEE ICRA}, 3310--3317, 1994. \doi{10.1109/ROBOT.1994.351061}
+\bibitem{dlite} S. Koenig and M. Likhachev. Fast replanning for navigation in unknown terrain. \emph{IEEE Transactions on Robotics} 21(3), 354--363, 2005. \doi{10.1109/TRO.2004.838026}
+\bibitem{frontier} B. Yamauchi. A frontier-based approach for autonomous exploration. \emph{IEEE CIRA}, 146--151, 1997. \doi{10.1109/CIRA.1997.613851}
+\bibitem{faster} J. Tordesillas, B. T. Lopez, M. Everett and J. P. How. FASTER: fast and safe trajectory planner for navigation in unknown environments. \emph{IEEE Transactions on Robotics} 38(2), 922--938, 2022. \doi{10.1109/TRO.2021.3100142}
+\bibitem{janson} L. Janson, T. Hu and M. Pavone. Safe motion planning in unknown environments: optimality benchmarks and tractable policies. \emph{Robotics: Science and Systems}, 2018. \doi{10.15607/RSS.2018.XIV.061}
+\bibitem{ics} T. Fraichard and H. Asama. Inevitable collision states -- a step towards safer robots? \emph{Advanced Robotics} 18(10), 1001--1024, 2004. \doi{10.1163/1568553042674662}
+\bibitem{petti} S. Petti and T. Fraichard. Safe motion planning in dynamic environments. \emph{IEEE/RSJ IROS}, 2210--2215, 2005. \doi{10.1109/IROS.2005.1545549}
+\bibitem{passive} S. Bouraine, T. Fraichard and H. Salhi. Provably safe navigation for mobile robots with limited field-of-views in dynamic environments. \emph{Autonomous Robots} 32(3), 267--283, 2012. \doi{10.1007/s10514-011-9258-8}
+\bibitem{moldovan} T. M. Moldovan and P. Abbeel. Safe exploration in Markov decision processes. arXiv:1205.4810, 2012. \doi{10.48550/arXiv.1205.4810}
+\bibitem{turchetta} M. Turchetta, F. Berkenkamp and A. Krause. Safe exploration in finite Markov decision processes with Gaussian processes. arXiv:1606.04753, 2016. \doi{10.48550/arXiv.1606.04753}
+\bibitem{fremen} T. Krajn\'ik, J. P. Fentanes, J. M. Santos and T. Duckett. FreMEn: frequency map enhancement for long-term mobile robot autonomy in changing environments. \emph{IEEE Transactions on Robotics} 33(4), 964--977, 2017. \doi{10.1109/TRO.2017.2665664}
+\bibitem{sogm} H. Thomas, M. Gallet de Saint Aurin, J. Zhang and T. D. Barfoot. Learning spatiotemporal occupancy grid maps for lifelong navigation in dynamic scenes. arXiv:2108.10585, 2021. \doi{10.48550/arXiv.2108.10585}
+\bibitem{mitchell} T. M. Mitchell. Generalization as search. \emph{Artificial Intelligence} 18(2), 203--226, 1982. \doi{10.1016/0004-3702(82)90040-6}
+\bibitem{kwik} L. Li, M. L. Littman, T. J. Walsh and A. L. Strehl. Knows what it knows: a framework for self-aware learning. \emph{Machine Learning} 82(3), 399--443, 2011. \doi{10.1007/s10994-010-5225-4}
+\bibitem{finewilf} N. J. Fine and H. S. Wilf. Uniqueness theorems for periodic functions. \emph{Proceedings of the American Mathematical Society} 16(1), 109--114, 1965. \doi{10.1090/S0002-9939-1965-0174934-9}
+\bibitem{berstel} J. Berstel and L. Boasson. Partial words and a theorem of Fine and Wilf. \emph{Theoretical Computer Science} 218(1), 135--141, 1999. \doi{10.1016/S0304-3975(98)00255-2}
+\bibitem{flocchini} P. Flocchini, B. Mans and N. Santoro. On the exploration of time-varying networks. \emph{Theoretical Computer Science} 469, 53--68, 2013. \doi{10.1016/j.tcs.2012.10.029}
+\bibitem{ilcinkas} D. Ilcinkas and A. M. Wade. On the power of waiting when exploring public transportation systems. \emph{OPODIS}, 451--464, 2011. \doi{10.1007/978-3-642-25873-2_31}
+\bibitem{daudelin} J. Daudelin, G. Jing, T. Tosun, M. Yim, H. Kress-Gazit and M. Campbell. An integrated system for perception-driven autonomy with modular robots. \emph{Science Robotics} 3(23), eaat4983, 2018. \doi{10.1126/scirobotics.aat4983}
+\bibitem{butler} Z. Butler, K. Kotay, D. Rus and K. Tomita. Generic decentralized control for lattice-based self-reconfigurable robots. \emph{International Journal of Robotics Research} 23(9), 919--937, 2004. \doi{10.1177/0278364904044409}
+\bibitem{march} R. Fitch and Z. Butler. Million Module March: scalable locomotion for large self-reconfiguring robots. \emph{International Journal of Robotics Research} 27(3--4), 331--343, 2008. \doi{10.1177/0278364907085097}
+\bibitem{htetro} V. Prabakaran, M. R. Elara, T. Pathmakumar and S. Nansai. hTetro: a Tetris inspired shape shifting floor cleaning robot. \emph{IEEE ICRA}, 6105--6112, 2017. \doi{10.1109/ICRA.2017.7989725}
+\bibitem{htetroplan} A. V. Le, V. Prabakaran, V. Sivanantham and R. E. Mohan. Modified A-star algorithm for efficient coverage path planning in Tetris inspired self-reconfigurable robot with integrated laser sensor. \emph{Sensors} 18(8), 2585, 2018. \doi{10.3390/s18082585}
+\bibitem{karlin} A. R. Karlin, M. S. Manasse, L. A. McGeoch and S. Owicki. Competitive randomized algorithms for nonuniform problems. \emph{Algorithmica} 11(6), 542--571, 1994. \doi{10.1007/BF01189993}
+\bibitem{dijkstra} E. W. Dijkstra. A note on two problems in connexion with graphs. \emph{Numerische Mathematik} 1, 269--271, 1959. \doi{10.1007/BF01386390}
+\bibitem{lee} C. Y. Lee. An algorithm for path connections and its applications. \emph{IRE Transactions on Electronic Computers} EC-10(3), 346--365, 1961. \doi{10.1109/TEC.1961.5219222}
+\bibitem{crossing} Morph Lab. Over, around and through: which shape should a robot swarm have? Companion paper, 2026. \cmd{papers/crossing.pdf}
+\end{thebibliography}
+
+\end{document}

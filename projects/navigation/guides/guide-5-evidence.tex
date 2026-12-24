@@ -5,7 +5,7 @@
 \input{study}
 \hypersetup{pdftitle={How we know: tests, graphs and proofs}}
 \begin{document}
-\eyebrow{STUDY GUIDE 5 OF 5 \quad / \quad EVIDENCE}
+\eyebrow{STUDY GUIDE 5 OF 6 \quad / \quad EVIDENCE}
 \bigtitle{How we know: tests, graphs and proofs}
 \deck{What the results of this project mean, and what they do not}
 
@@ -30,6 +30,50 @@ The rule behind it is simple. A result holds for the world in which it was measu
 
 So read a sentence such as ``the planner solves 278 of 288 missions'' as ``in this model, on these 288 maps''. That is still worth a lot. If an idea fails in a perfect world, nobody has to build it.
 
+\sub{A bridge between model and world}
+How would you find out whether the model is any good? You do not have to build a whole swarm. A good first experiment is small and could prove us wrong. For the siphon gait it needs two modules, one hinge on each, and one wire between them. Let one module sink while the other one rises, and measure the current from the battery. Then let both rise together. The model says that the first way needs far less. If the meter shows no difference, the idea is dead, and you have found it out for the price of two motors.
+
+This is a good habit for every claim: ask which observation would show that it is wrong. If there is none, the claim says nothing.
+
+\begin{questions}
+\item ``Our robot is the most elegant one.'' Which experiment could show that this is wrong?
+\item The model says that a cube on its face cannot swing down to an empty floor. What could you do with two wooden cubes to test it?
+\end{questions}
+\answers{(1) None. It is an opinion, not a result. (2) Tape them together along one edge, hold the upper one still and swing the other one down. Its corner hits the table before it lands flat.}
+
+\topic{Maps made of numbers}
+Drawing 288 maps by hand would take days. It would also be unfair, because we might draw maps that suit our planner without noticing. So a small program throws dice. But the dice of a computer are special: they always fall in the same order.
+
+\sub{Dice that remember}
+Take a number, multiply it by 5, add 3, and keep the rest after division by 16. Then do the same with the result. Let us start with 7:
+\[7\;\to\;38\to\mathbf{6}\;\to\;33\to\mathbf{1}\;\to\;8\;\to\;43\to\mathbf{11}\;\to\;58\to\mathbf{10}\;\to\cdots\]
+The numbers jump about as if they were drawn from a bag. But nothing is left to chance. Whoever starts with 7 gets exactly this row. The start number is the \emph{seed}.
+
+\figc{guide-5/dice.pdf}{Left: the toy generator visits all 16 numbers and then begins again. Middle and right: numbers of the generator in our simulator with seed 1. Each dot takes its place from two numbers in a row.}
+
+The toy knows only 16 numbers, so after 16 steps it repeats itself. The generator in the simulator works in the same way, only with larger numbers:
+\[a\;\to\;1{,}664{,}525\cdot a+1{,}013{,}904{,}223,\qquad\text{rest after division by }2^{32}.\]
+It has more than four billion numbers before it starts again. Dividing $a$ by $2^{32}$ gives a number between 0 and 1. With seed 1, the first three are 0.258, 0.185 and 0.771.
+
+Are these good dice? Two simple checks are in the picture. The dots should fill the square without stripes, and of 1,000 numbers about 100 should fall into each tenth. The boxes hold between 82 and 122. That looks uneven, but real dice are just as uneven. Boxes with exactly 100 each would be suspicious.
+
+\sub{From a number to a map}
+How does a number become a gap? For a gap between the rows 4 and 9 there are six choices. Multiply the number by 6, round down and add 4. The number 0.258 gives $4+1=5$.
+
+For cluttered maps the program goes through all cells and throws the dice for each of them. In the study with five modules, level $a$ from 0 to 5 decides how crowded a map is. A floor cell is blocked with the chance
+\[0.10+0.035\,a,\]
+and the space above it with $0.12+0.025\,a$. So the floor goes from 10\% up to 27.5\%.
+
+\figc{guide-5/clutter.pdf}{Three maps seen from above. Blocks are thrown into the green strip only, so that start and goal stay free. Right: the share that is really blocked, on all 120 maps. Every dot is one map, every bar the mean of 20.}
+
+The dots spread widely. A map with the chance 17\% may have 11\% or 24\% of its cells blocked. The means, however, lie nearly on the dashed line. One throw tells you little, many throws tell you a lot. This will be the most important idea of the whole guide.
+
+\begin{questions}
+\item Go on with the toy generator from 10. Which three numbers come next?
+\item Two friends compare their planners on ``seed 5''. What else do they have to agree on?
+\end{questions}
+\answers{(1) 5, 12, 15. For example, $5\cdot10+3=53$, and 53 leaves 5. (2) On the program that turns the numbers into maps, on the kind of map and on the size of the robot. The seed alone is only the start of the dice.}
+
 \topic{A fair test}
 Suppose two runners race, one uphill and one downhill. The times say nothing about the runners. Tests of planners have the same problem, and four rules keep them fair.
 
@@ -51,7 +95,20 @@ In the middle chart the better planner looks 30\% worse: 448 points against 346.
 
 This is called \emph{survivorship bias}. The cure is to compare costs only on missions that both have solved. On these 152 maps the numbers are 343.2 and 346.0. Mission by mission, planning both together saves 0.63\% on average. In 134 of them both pay exactly the same, in 18 the joint plan is cheaper, and it is never dearer.
 
+\figc{guide-5/pairs.pdf}{The 152 shared missions one by one. Each bar is a mission in which planning ahead saves points. Each small mark on the axis is one in which both pay the same.}
+
+Look how much more this picture says than the mean. ``0.63\% on average'' sounds as if every trip became a tiny bit cheaper. In truth nearly nothing happens in 134 of them, and in the other 18 the saving is 5.3\% on average and up to 12\%. A mean can describe a mission that does not exist.
+
 So the honest answer has two parts. The joint planner reaches far more goals, 278 instead of 152. Where the simple robot arrives too, there is little to save.
+
+\sub{A mean can also hide the reason}
+Why does the waiting robot fail in 126 missions more? Split the count by the kind of map.
+
+\figc{guide-5/kinds.pdf}{The same 288 missions, sorted by kind of map. On three kinds, both planners solve everything. All the difference comes from the other three.}
+
+On half of the kinds the clever planner has no advantage at all. There is always a gap wide enough for the starting shape. On the others the robot \emph{must} rebuild itself, and it must begin before it touches the wall. A robot that waits until it is stuck then often has no room left.
+
+So the sentence ``278 instead of 152'' depends on our choice of maps. With only easy maps it would be 144 to 144, with only hard ones 134 to 8. When you read such a number, always ask: on which maps?
 
 \tryit{Open \cmd{Morph Lab.html} and choose the map \textbf{Offset gates}. Open the menu with the three dots and pick \textbf{Compare planners}. Then close the table, press the arrow next to \textbf{Seed 0} and compare again on the next map. Count on how many of ten maps each planner arrives before you look at the scores.}
 
@@ -65,18 +122,41 @@ So the honest answer has two parts. The joint planner reaches far more goals, 27
 \sub{The middle and the mean}
 How long does the planner think? There are 288 answers, one for every mission. Most are a few thousandths of a second, and some are much longer.
 
+Sort all times and take the one in the middle, as in the next picture. This is the \emph{median}, here 4.3 thousandths of a second. Half of the missions are faster, half are slower. The \emph{middle half} runs from 1.9 to 13.6. It leaves out the fastest quarter and the slowest quarter.
+
 \figc{guide-5/spreadout.pdf}{Every dot is one mission. Up and down has no meaning, it only keeps the dots apart. Both charts show the same numbers.}
 
-Sort all times and take the one in the middle. This is the \emph{median}, here 4.3 thousandths of a second. Half of the missions are faster, half are slower. The \emph{middle half} runs from 1.9 to 13.6. It leaves out the fastest quarter and the slowest quarter.
-
 The \emph{mean} is 64, fifteen times as much. It is not wrong, but it is dragged up by a few hard maps. Only 22 of the 288 missions take longer than a tenth of a second, and the slowest one takes 2.2 seconds. Therefore our papers mostly give the median and the middle half.
+
+\textbf{By hand.} Twelve missions take 2, 3, 3, 4, 5, 6, 8, 9, 12, 20, 40 and 88 milliseconds. They are already sorted. Between the sixth and the seventh lies the median: $(6+8)/2=7$. The lower six are 2, 3, 3, 4, 5, 6, with 3.5 in their middle. The upper six are 8, 9, 12, 20, 40, 88, with 16 in their middle. So half of all missions take between 3.5 and 16. The sum is 200, so the mean is $200/12=16.7$. It lies even above the middle half! Only three of the twelve missions take longer than ``the average''.
 
 \sub{Axes that help and axes that cheat}
 \figc{guide-5/scales.pdf}{Left and middle: the same two numbers. Right: how many times three searches have to look before they find the same way.}
 
 A bar shows an amount by its length, so it has to start at zero. In the middle chart the axis starts at 342. A difference of less than one percent suddenly looks like a factor of three. All bars in this project start at zero.
 
+\sub{Steps that multiply}
 The right chart uses a \emph{logarithmic} scale. Every step to the right multiplies by ten. This is useful when numbers differ by thousands: 90 and 56,489 fit on one chart. But mind the distances. On such a scale the same distance means the same \emph{factor}, not the same difference.
+
+\sub{Three more tricks}
+Nobody has to lie to mislead you. True numbers are enough. All three charts below use real results of this project.
+
+\figc{guide-5/tricks.pdf}{1: lead of the joint planner in percentage points, on cluttered maps. 2: solved missions from the first study. 3: solved maps for each size of the battery, for two robots with five modules.}
+
+\begin{enumerate}
+\item \textbf{Picking.} We tested cluttered maps with 20 seeds. The lead over all of them is 10 points. If we showed you only the five best seeds, it would be 27. With the five worst it would be nothing. You can only trust the number if somebody fixed the seeds \emph{before} looking at the results.
+\item \textbf{Circles.} The upper circles are as \emph{wide} as the numbers say. But your eye sees the area, and it grows with the square. So 278 looks 3.3 times as large as 152, although it is only 1.8 times. Below, the areas are right.
+\item \textbf{Cutting.} Look only at the yellow part, and Switchback is always the better robot. With the whole chart you see that the rigid bar wins as long as the battery is smaller than 28.
+\end{enumerate}
+
+\sub{How to read a picture of time}
+Some charts show a whole trip at once. Here is the hardest one of the project, from the study of unknown worlds.
+
+\figc{explorer/trip.pdf}{One trip through a world with presses, a river, a belt and a hammer. Time runs to the right, and the way runs upward.}
+
+Go through it in three steps. \textbf{First, the axes.} To the right it gets later, upward the robot gets farther. \textbf{Second, the slope.} A steep piece means that the robot is fast. A flat piece means that it stands still. \textbf{Third, the width.} The robot covers several columns at once, so it is a band and not a line. Where the band is wide, the robot is long. In the beginning it stretches to look between the presses. At tick 80 it is past them, then it stands at the river for a long time, because it has to learn how the rafts move.
+
+The dashed line belongs to a robot that knows everything. It is steep nearly all the way. The distance between both, about 200 ticks, is the price of not knowing.
 
 \begin{questions}
 \item Ten missions take 1, 1, 2, 2, 3, 3, 4, 4, 5 and 975 milliseconds. What are the mean and the median?
@@ -84,10 +164,57 @@ The right chart uses a \emph{logarithmic} scale. Every step to the right multipl
 \end{questions}
 \answers{(1) The mean is 100, the median is 3. The median tells you what a normal mission is like. (2) 100, because it is ten times 10 and a tenth of 1,000.}
 
-\topic{All studies at a glance}
-The project asks six big questions. This table and the chart below give the short answers. The papers have the long ones.
+\topic{How much of it is luck?}
+A planner solves 14 of 20 maps. Is it a 70\% planner? Perhaps it can do 60\% and had good maps. Or it can do 80\% and had bad ones. How far can luck go?
 
-\begin{tab}{The six studies. The first two are in one paper. Study guides 1 to 4 explain the ideas behind them.}
+\sub{Playing it through}
+Suppose that a planner really solves 70\% of all possible maps of a kind. We give it 20 maps, again and again, always new ones. The chance of exactly 14 is not large, only 19\%. The left chart shows all chances.
+
+\figc{guide-5/coins.pdf}{Left: chances for each result, if the planner solves 70\% in the long run. Dark: 78\% of all cases. With the pale ones it is more than 97\%. Right: the more maps, the narrower the range of luck.}
+
+Between 12 and 16 is quite normal. Even 10 or 18 happens from time to time. So a result of 14 of 20 fits planners from about 50\% to 90\%. Twenty maps are few!
+
+\sub{The rule with the square root}
+You do not have to play it through each time. There is a short formula. Let the planner solve a share $p$ in the long run. Write 1 for each solved map and 0 for each other.
+
+How far is one result from the mean $p$? With the chance $p$ it is $1-p$ away, and with the chance $1-p$ it is $p$ away. We square these distances and take the mean. This is called the \emph{variance}:
+\[p\,(1-p)^2+(1-p)\,p^2=p\,(1-p)\,\bigl[(1-p)+p\bigr]=p\,(1-p).\]
+If results do not influence each other, their variances simply add up. For the sum of $n$ maps we get $n\,p(1-p)$. The usual distance is the square root of it, $\sqrt{n\,p(1-p)}$. To get a share instead of a count, divide by $n$:
+\[\boxed{\text{usual error}=\sqrt{\frac{p\,(1-p)}n}.}\]
+For $p=0.7$ and $n=20$ this is $\sqrt{0.21/20}=0.10$. About 19 of 20 results lie within \emph{two} usual errors. That means from 50\% to 90\%, just as the chart says.
+
+Now look at the $n$ below the root. To halve the error, you need \emph{four times} as many maps: 80 instead of 20. To halve it again, you need 320.
+
+\sub{Never seen does not mean impossible}
+In 260 worlds the learning robot was never hit. How often could it be hit at most, if we only had this test? Let the true chance be $q$ per world. Then $(1-q)^{260}$ is the chance of 260 good trips. It falls to 5\% at $q=0.0115$. So the test alone only says: probably fewer than 1.2\% of all worlds.
+
+There is a rule of thumb for this. After $n$ good trips without an accident, the true chance is probably below $3/n$. Here that is $3/260=1.2\%$. If you want more, you need a proof. For this robot there is one, at the end of this guide.
+
+\sub{Drawing the same maps again}
+Often no formula fits. In the test with cluttered maps, every seed was used for six missions: two robot sizes and three densities. These six are related. If one seed happens to give nasty maps, all six suffer.
+
+There is a beautiful trick, the \emph{bootstrap}. Put the 20 seeds into a bag. Draw one, write down its result and \emph{put it back}. Do this 20 times, and work out the lead. Some seeds are in it twice, others not at all. Then do all of this 10,000 times.
+
+\figc{guide-5/redraw.pdf}{Left: how many missions more the joint planner solves than the waiting one, for each of the 20 seeds. Right: the lead in 10,000 new drawings. The pale bars at both ends hold the most extreme twentieth.}
+
+The lead is $12/120$, which makes 10 points. In 19 of 20 drawings it lies between 5.0 and 16.7. It never fell to zero. So the lead is real for maps of this kind, but its size is not very certain. The left chart shows why: a single seed, number 16, gives a quarter of it.
+
+\sub{When a thousand runs are not a thousand}
+The study with five modules has 164 maps and 41 sizes of battery. Together that makes 6,724 runs for each robot. May we put $n=6{,}724$ into the formula? No. A robot that solves a map with 20 units of battery also solves it with 21, 22 and so on. These runs say almost the same thing. For questions about maps, $n$ is 164. And if maps are related, too, it is even smaller.
+
+Ask yourself: \emph{what would I have to draw again to get a really new result?} That is what you may count.
+
+\begin{questions}
+\item A planner solves 90 of 100 maps. How large is the usual error, and in which range does the true share probably lie?
+\item Your robot has made 30 trips without an accident. What do you tell your friends?
+\item Why did we put the seed back into the bag after each draw?
+\end{questions}
+\answers{(1) $\sqrt{0.9\cdot0.1/100}=0.03$, so from 84\% to 96\%. (2) That it probably has an accident in fewer than one of ten trips. More is not known yet. (3) Otherwise all 20 seeds would always be in it, and each drawing would give the same number.}
+
+\topic{All studies at a glance}
+The six papers ask seven big questions. This table and the chart below give the short answers. After that we go through the studies one by one: what was done, what came out, and where to be careful.
+
+\begin{tab}{The seven studies. The first two are in one paper. The other guides explain the ideas behind them.}
 \begin{tabularx}{\linewidth}{@{}rYlY@{}}\toprule
  & Question & Runs & Main answer\\\midrule
 1 & Does it pay to plan route and shape together? & 288 maps & Yes, for arriving at all: 278 solved against 152\\
@@ -95,17 +222,79 @@ The project asks six big questions. This table and the chart below give the shor
 3 & Does this work for other kinds of robots? & 5 kinds, 20 maps each & Yes, one planner fits all five, and changing shape helps each of them\\
 4 & Which of four designs with five modules gets farthest? & 164 maps & Switchback with 148, but the order depends on the maps\\
 5 & Which module shape can cross which obstacle? & 1,266 crossings & 1,026 solved. Shapes that dip into the floor cannot climb\\
-6 & Can sinking modules lift the rising ones? & 1,624 table rows & Yes, the battery work falls from 24.6 to 6.0\\\bottomrule
+6 & Can sinking modules lift the rising ones? & 1,624 table rows & Yes, the battery work falls from 24.6 to 6.0\\
+7 & Can a robot cross a moving world that it does not know? & 260 worlds & It arrives in 247 and is never hit\\\bottomrule
 \end{tabularx}
 \end{tab}
 
-\figc{guide-5/glance.pdf}{Charts 1 to 4 count solved maps. Chart 5 covers walls, ledges, windows and stairs. Chart 6 is about 128 hexagonal prisms at a wall. One unit of work lifts a module by one cube edge.}
+The papers are \file{paper} (studies 1 and 2), \file{robot-families} (3), \file{spines} (4), \file{crossing} (5), \file{siphon} (6) and \file{explorer} (7).
 
-The papers are \file{paper} (studies 1 and 2), \file{robot-families} (3), \file{spines} (4), \file{crossing} (5) and \file{siphon} (6).
+\sub{Study 1: route and shape together}
+You know this one by now. Six kinds of maps, twelve seeds and four sizes make 288 missions, and every planner gets the same ones. The joint planner solves all 216 missions with 6, 8 and 12 modules. With 16 modules it solves 62 of 72. In nine of the ten others it found no plan that its battery and its rules allow, and in one there is no way at all. All ten are in the table.
 
-Two details are worth a second look. In chart 2 the robot with sensors solves nearly as many maps as the one that knows everything. That is no miracle. It treats unknown cells as free and plans again when it bumps into something new, so it can always turn around. What suffers is the way. On the 98 maps that it solves with every view, it pays 333 points on average with the full map, 379 if it sees five cells and 444 if it sees only two.
+\figc{guide-5/glance.pdf}{Charts 1 to 4 count solved maps. Chart 5 covers walls, ledges, windows and stairs. Chart 6 is about 128 hexagonal prisms at a wall. One unit of work lifts a module by one cube edge. In chart 7, what is missing to 260 found no way or ran out of time.}
 
-In chart 4 the rigid bar comes last with 134 maps. Yet it has the lowest score on 78 of the 134 maps that all five designs solve, for it never pays for a change of shape. A simple machine is hard to beat where it fits.
+\textbf{Be careful with} the choice of maps. Three of the six kinds were built so that a robot has to rebuild itself.
+
+\sub{Study 2: a robot that sees only its surroundings}
+Here the maps are cluttered with rectangles, thrown by dice. No gap was designed for anybody. That makes the test fairer, and the lead of the joint planner shrinks from 44 to 10 points.
+
+In chart 2 the robot with sensors solves nearly as many maps as the one that knows everything. That is no miracle. It treats unknown cells as free and plans again when it bumps into something new, so it can always turn around. What suffers is the way. On the 98 maps that it solves with every view, it pays 333 points on average with the full map, 379 if it sees five cells and 444 if it sees only two.
+
+\textbf{Be careful with} a single trip. The file \cmd{examples/clutter-106.json} holds a map on which the robot with short sight spends 120 units on detours and is stuck in the end. With the full map the same trip costs 83.
+
+\sub{Study 3: five kinds of robots}
+Hinges, tracks, hexagons, docks and sliding cubes move in quite different ways. Can one planner drive all of them? Each kind got the same 20 maps, once with a shape that is locked and once free to change.
+
+\figc{family-results.pdf}{Left: solved missions of 20, locked (gray) and free (green). Right: one robot on one map. The larger the battery, the better the plan. At 20 units a change of shape becomes possible.}
+
+Every kind gains, from three missions for the hexagons to ten for the tracks. The chart on the right is worth a closer look. More battery never makes a plan worse, for the robot does not have to use it. So such a curve can only fall or stay level. If it ever rose, you would have found a mistake in the program.
+
+\textbf{Be careful with} comparing the kinds with each other. Their energy units have different meanings, and one unit of a track is not one unit of a hinge. Only compare locked with free within one kind.
+
+\sub{Study 4: four designs with five modules}
+Four new robots and a rigid bar meet the same 164 maps. Of these, 120 are cluttered at random and 44 are built by hand.
+
+\figc{spines/clutter.pdf}{Each thin stripe is one cluttered map, and each row is one robot. From left to right the maps become fuller.}
+
+Read the rows first: the bar at the bottom has only two colors, because it cannot change its shape. Then look at the columns. Where a whole column is gray, nobody found a way. On the right the orange stripes take over. In fuller maps the robots need to change their shape more and more often.
+
+In chart 4 of the overview the rigid bar comes last with 134 maps. Yet it has the lowest score on 78 of the 134 maps that all five designs solve, for it never pays for a change of shape. A simple machine is hard to beat where it fits.
+
+\textbf{Be careful with} the order of the four. Between 140 and 148 lie only eight maps, and most of the maps were made by dice. Other maps could easily change the places.
+
+\sub{Study 5: shapes against obstacles}
+This study tries out 1,266 crossings: shapes of modules, ways to stand, kinds of obstacles and their sizes. In 1,026 of them the planner finds a plan.
+
+\figc{crossing/climbing.pdf}{Time and climbing for walls and gaps of growing size, for six ways to stand. All swarms have the same number of modules of equal volume.}
+
+Two things can be read from the slopes. Time grows gently with the height of a wall, by 10 to 20 quarter turns for each edge. And even at zero, where there is no wall at all, the modules climb a lot. They climb over each other on flat ground, as \guide{4} explains.
+
+\textbf{Be careful with} crossings that failed. 240 of them have no plan. Where the shape has a dip, there is a proof that none exists. In the other cases our planner may just not have been clever enough.
+
+\sub{Study 6: sinking modules lift rising ones}
+The same plans are used again, but now the books of energy are kept. Each plan is timed in different ways, and the work of the battery is compared with the least possible one.
+
+The next picture shows why a limit is so useful. The full circles nearly touch the small lines. So there is little left to gain with better timing, and we can stop looking. For triangles there is still a gap. There somebody could find something better.
+
+\figc{siphon/courses.pdf}{Five ways to stand on six courses. Open circle: planned for speed only. Full circle: climbing modules are paired with falling ones. The small line is the limit that no timing can beat.}
+
+\textbf{Be careful with} the units. They are lifts of one module by its own edge, not joules. And the wire is assumed to deliver 80\% of what goes in. We have not measured that.
+
+\sub{Study 7: a world without a map that never stands still}
+Thirteen kinds of worlds with 20 seeds each make 260. Hammers swing, rafts float, floors crumble. Six robots go through all of them. Some learn, some guess, some just react.
+
+\figc{explorer/outcomes.pdf}{Left: worlds in which machines repeat themselves. Right: worlds without such a rhythm. Red trips ended with a hit.}
+
+Compare the two sides. On the right even careless robots arrive, because people make way and nothing else runs into the robot. If we had only shown the right half, learning would look useless. On the left it is the difference between arriving and being crushed.
+
+\textbf{Be careful with} the rule about patience. A first run had shown us robots that waited forever. So we changed the planner and ran everything again. Whoever changes a program after seeing the test may fit it to just these worlds. Therefore we made 260 fresh ones that nobody had ever looked at. The robot arrived in 250 of them and was never hit.
+
+\begin{questions}
+\item In study 3, a curve of the score over the battery goes up at one point. What do you do?
+\item Study 7 was repeated with fresh worlds. Why is it not enough to run the old ones again?
+\end{questions}
+\answers{(1) Look for a mistake in the program, because a larger battery cannot hurt. (2) The old worlds had helped us to improve the planner. It might know them ``by heart''. Only new worlds show whether it has really learned something general.}
 
 \topic{Who checks the checker?}
 A program can be wrong in the same way as the person who wrote it. If the planner says ``this way is free'', we would like a second opinion. There are three.
@@ -117,11 +306,43 @@ The replay gets only the list of moves. It moves the robot step by step and asks
 
 Once the replay said no. In one plan a cube cut into the top of a wall. The planner had not searched high enough. We fixed it, added this case to the tests and ran all studies again. So a check that finds nothing should make you ask whether it \emph{could} find something. For this reason the tests also damage plans on purpose, in nine different ways. The replay has to notice every single one.
 
+The picture below shows them. Think about who notices what. If a move is missing (1), the next one starts from a place where nobody stands. If it comes a beat late (2), two modules meet at the same spot, or the next move has no partner. A wrong angle (3) or hinge (5) lets the module land between the places. Damage 6 and 7 makes solids overlap. Number 8 is only a wrong sum, and one finds it by adding everything up again. Number 9 changes no position at all. Only the times no longer fit.
+
+\figc{guide-5/damage.pdf}{The nine kinds of damage, drawn larger than they are. In the test, the hinge is moved by a twentieth of an edge, and the sum of all climbing is wrong by just one percent.}
+
+The checker of the unknown worlds is tested in the same way, with eight kinds of damage. Among them is a robot that claims to have looked at a tile which it could not see.
+
 \sub{Trying out everything}
-On a tiny map one can simply try all ways. This is slow, but there is nothing clever in it that could go wrong. A second method of this kind solved 120 small missions. It found 57 cheapest ways and 63 missions without any way. The fast planner gave the same answer 120 times.
+On a tiny map one can simply try all ways. This is slow, but there is nothing clever in it that could go wrong. Let us do it once by hand. Every move costs some energy and some points. We look for the way with the fewest points that the battery can pay.
+
+\figc{guide-5/slow.pdf}{Left: four places and five possible moves. Right: the finished table. Each row stands for the energy used so far, each column for a place.}
+
+The table is filled from top to bottom. We begin with 0 points at the start S.
+\begin{enumerate}
+\item \textbf{Row 0.} From S we can go to A for 1 energy and 4 points: write 4 into row 1. Or to B for 2 energy and 2 points: write 2 into row 2.
+\item \textbf{Row 1.} We are at A with 4 points. The move to the goal G costs 1 energy and 5 points: write 9 into row 2. The move to B costs 1 energy and 1 point, which makes 5. But row 2 already has a 2 for B. We keep the smaller number.
+\item \textbf{Row 2.} From B with 2 points we get to G for 2 energy and 1 point: write 3 into row 4.
+\end{enumerate}
+Now read the column of the goal. With a battery of 2 or 3, the best way costs 9 points. With 4 it costs only 3. With 1 there is no way.
+
+A second method of this kind solved 120 small missions. It found 57 cheapest ways and 63 missions without any way. The fast planner gave the same answer 120 times. The other planners of this project were checked in a similar way. For the five kinds of robots, the fast search was compared with a slow one in 4,100 cases. In 1,950 of them there is a way, in 2,150 there is none, and both methods always agreed.
 
 \sub{The same again}
 Whoever repeats a study must get the same table. Our maps come from seeds, and even the ``random'' numbers are made by a fixed rule. The tests keep fingerprints of the main results files. If a single digit changes, the fingerprint no longer fits and the test fails. Only times can differ, because every computer has its own speed.
+
+\textbf{A fingerprint by hand.} Take the digits of a number, multiply the first by 1, the second by 2 and so on, and add them up. Keep the rest after division by 97. For 278152 this gives $2+14+24+4+25+12=81$. If somebody swaps two digits and writes 287152, it gives $2+16+21+4+25+12=80$. The mistake is found.
+
+But one can cheat this toy easily, since many numbers have the same rest. The real method is called SHA-256. It stirs the digits so thoroughly that a tiny change makes everything different:
+
+\begin{tab}{The first 16 of 64 signs of two real fingerprints.}
+\begin{tabular*}{.6\linewidth}{@{\extracolsep{\fill}}ll@{}}\toprule
+Text & Fingerprint begins with\\\midrule
+\cmd{278} & \cmd{ee62de25ccc2b55d}\\
+\cmd{279} & \cmd{efd96aedf377e20a}\\\bottomrule
+\end{tabular*}
+\end{tab}
+
+Nobody knows a way to find two texts with the same fingerprint. So 64 signs are enough to watch over a table with thousands of rows.
 
 \tryit{Open \cmd{Morph Lab.html}, plan any mission and step through it with the arrow keys. Be the replay yourself: does the amber module ever pass through a wall? Is it always next to another module when it stops?}
 
@@ -131,8 +352,8 @@ Whoever repeats a study must get the same table. Our maps come from seeds, and e
 \end{questions}
 \answers{(1) A mistake in the shared part would fool both of them. (2) No. It makes a mistake much less likely. For ``always'' you need a proof, and that is the next topic.}
 
-\topic{Four proofs in plain words}
-A test says: it worked in all cases that we tried. A proof says: it works in all cases, also in those that nobody has tried. Here are the four most important ones. Each needs only one idea.
+\topic{Seven proofs in plain words}
+A test says: it worked in all cases that we tried. A proof says: it works in all cases, also in those that nobody has tried. Here are the seven most important ones. Each needs only one idea. The formulas say the same as the words, only shorter. You can skip them.
 
 \sub{1. A guess that is never too high keeps the best way}
 \guide{3} explains how the planner searches. For every half-finished way it adds the price paid so far and a guess of what is still to come. It always continues with the smallest sum. The guess may be too low, but never too high.
@@ -140,6 +361,10 @@ A test says: it worked in all cases that we tried. A proof says: it works in all
 \figc{guide-5/guess.pdf}{A way through the wide gap would cost 611.2 points. A better way with 586.8 points is only half explored. Its sum so far is 500, because the guess of 200 is below the true rest.}
 
 Suppose the planner stops with a way that costs 611.2, although one with 586.8 exists. Somewhere on that better way there is a point where the planner has not gone on. Its sum is the price paid so far plus a guess that is at most the true rest, so it is at most 586.8. That is less than 611.2. The planner always takes the smallest sum, so it would have continued there first. It cannot have stopped. This is the whole proof.
+
+\textbf{In formulas.} Let $g$ be the price so far and $h$ the guess. The true rest is $h^*$, and $h\le h^*$. Let $C^*$ be the price of the best way. For a place on this way,
+\[g+h\;\le\;g+h^*=C^*\;<\;C,\]
+if the planner had found only a worse way with the price $C$. It would have taken the smaller sum $g+h$ first. So $C$ cannot be larger than $C^*$.
 
 \sub{2. Some candidates may be thrown away}
 \begin{plate}
@@ -152,12 +377,20 @@ D has more points than A and B, and it has used more energy than B. Whatever D c
 \captext{Six ways to the same place and shape. Lower and farther left is better. The green area holds everything that A, B or C beats in both respects.}
 \end{plate}
 
+\textbf{In formulas.} Let way B have the score $J_B$ and the energy $E_B$, and way D have $J_D\ge J_B$ and $E_D\ge E_B$. Append the same rest to both, with the score $j$ and the energy $e$. Then
+\[J_B+j\le J_D+j\qquad\text{and}\qquad E_B+e\le E_D+e\le\text{battery}.\]
+So whatever D can still pay, B can pay as well, and it is never worse at the goal. It matters that B and D stand at the same place \emph{and} in the same shape. Otherwise they could not use the same rest.
+
 \sub{3. Who dips cannot climb}
 How does a swarm get down from a wall? The first module that lands finds an empty floor. Nobody stands there yet who could hold it. Its holder must hang above, and it has to swing in from above.
 
 \figc{guide-5/dip.pdf}{The first landing on an empty floor, seen from the side. The solid turns around the hinge. The black line is the path of its farthest corner.}
 
 A cube on its face turns half a circle around the lower edge of its holder. The holder's edge is one cube edge above the floor. But the far corner of the turning cube is $\sqrt2\approx1.41$ edges away from the hinge. On its way it passes right below the hinge, at a depth of 1.41. The floor is only 1 deep. So the corner would have to go 0.41 into the floor. This number is the \emph{dip}.
+
+\textbf{In formulas.} Let the solid be $h$ high, and let it reach $w$ to the side of the hinge. When its far corner passes below the hinge, it is as deep as its distance from the hinge. With Pythagoras,
+\[\text{dip}=\sqrt{h^2+w^2}-h.\]
+For the cube, $h=w=1$ gives $\sqrt2-1=0.41$. A column that is twice as high and just as wide has $\sqrt5-2=0.24$. The dip gets smaller, but it never becomes zero as long as $w$ is not zero.
 
 Notice what the proof does not mention: the size of the swarm, the speed, the planner. None of them can help. And since every move can also run backward, a swarm that cannot land on an empty floor cannot leave it either. The same cube on its edge has no dip and climbs well.
 
@@ -174,12 +407,44 @@ Pick any moment. All climbing so far has been paid for. The sinking modules can 
 
 For 128 hexagonal prisms at a wall this limit is 5.7 units per module. The siphon gait needs 6.0. So we know that at most 0.3 are still to be gained with this plan. Without the proof we would never know whether to go on looking. \guide{4} explains the gait itself.
 
+\sub{5. The slow method forgets nothing}
+We trust the slow method because it tries everything. But does it really? Its table keeps only one number for each place and each energy. Perhaps the best way was overwritten.
+
+Let us check it row by row. In row 0 there is only the start, and that is right. Now suppose that all rows above row $e$ are right. Take the best way that reaches a place with exactly the energy $e$. Its last move costs some energy, so before this move the way was in a row \emph{above}. There the table holds the best number for this place, by our assumption. The method has tried every move from there, also this one. So the number in row $e$ is right as well.
+
+Row 0 makes row 1 right, both make row 2 right, and so on. This way of proving is called \emph{induction}. Notice where it would break: if a move cost no energy at all, it would stay in the same row, and the order of filling would matter. In our little missions every move costs something.
+
+\sub{6. Lanes that listen always calm down}
+In the siphon gait each lane slows down a little if others climb together with it. \guide{4} shows that the lanes then spread out evenly. Could they also get into a rhythm that gets worse and worse?
+
+Let $V$ measure how restless the wire is. If the load is perfectly even, $V$ is zero. If all lanes pull at the same moment, it is large. Now let $V_i$ tell how fast $V$ would grow if lane $i$ alone moved forward in time. This is what each lane can feel on the wire. Two facts are enough.
+
+\textbf{First,} if \emph{all} lanes move forward together, nothing changes on the wire except that everything happens earlier. So $V_1+V_2+\cdots=0$.
+
+\textbf{Second,} our rule says that a lane runs at full speed 1, but slows down by $\varepsilon\,V_i$ if its $V_i$ is positive. Here $\varepsilon$ is a small number. Each lane changes $V$ by $V_i$ times its speed. Together,
+\[\text{change of }V=\underbrace{V_1+V_2+\cdots}_{0}\;-\;\varepsilon\,\bigl(\text{sum of }V_i^2\text{ for all lanes with }V_i>0\bigr)\;\le\;0.\]
+A square is never negative. So the restlessness can only fall or stay as it is.
+
+\textbf{By hand.} Three lanes feel 0.3, 0.1 and $-0.4$. The sum is zero, as it should be. With $\varepsilon=0.2$ their speeds are 0.94, 0.98 and 1. So $V$ changes by $0.3\cdot0.94+0.1\cdot0.98-0.4\cdot1=-0.02$. The formula says $-0.2\cdot(0.09+0.01)=-0.02$. It fits.
+
+\figc{guide-5/calm.pdf}{Four lanes with perfect waves that set out almost together, worked out with the rule. Each line on the right is one lane. They split into two pairs, half a round apart, and the wire is quiet.}
+
+The picture also shows what the proof does \emph{not} say. The lanes need not end up a quarter apart. Two pairs are just as quiet for perfect waves, and then nobody has a reason to change anything. Real power curves are less smooth, and there four lanes do spread out to quarters.
+
+\sub{7. Never hit}
+The robot of study 7 walks through machines that it does not know. Yet it is never hit. The rule behind it: \emph{take a step only if it is certainly free, and if you certainly know a way from there to a place that stays free forever.}
+
+The proof is a row of dominoes. At the start the robot stands on a tile that is always free. Suppose that at some moment it knows a certain way to such a resting place. Then it has two choices. Either it finds a new step that also fulfills the rule, and afterwards it knows a certain way again. Or it finds none. Then it follows the way that it already knows, and that one is free for certain. In both cases it is not hit, and it still knows a way at the next moment. So this is true at every moment.
+
+``Certainly'' is the important word. A tile counts as certain only if every rhythm that still fits agrees that it is free. The true rhythm is always among them, because it never contradicts what the robot saw. That is why certain things are also true. All this holds only if every machine repeats itself within 24 ticks. \guide{6} explains the rule and what happens if this promise is broken.
+
 \begin{questions}
 \item A guess of zero for every place is never too high. Is it a good guess?
 \item Way G has 130 points and has used 33 energy units. Way B has 120 points and 31 units. Both end at the same place in the same shape. May the planner forget one of them?
 \item Would a softer floor with a groove 0.2 edges deep help a cube on its face?
+\item Two lanes feel 0.2 and $-0.2$. By how much does the restlessness change, with $\varepsilon=0.5$?
 \end{questions}
-\answers{(1) It is safe, but the planner then looks almost everywhere: 56,489 times instead of 90 in our example. (2) Yes, G. It is worse in both respects. (3) No. The corner needs 0.41 edges.}
+\answers{(1) It is safe, but the planner then looks almost everywhere: 56,489 times instead of 90 in our example. (2) Yes, G. It is worse in both respects. (3) No. The corner needs 0.41 edges. (4) By $-0.5\cdot0.04=-0.02$. Only the lane with the positive number counts.}
 
 \topic{What is not shown}
 Good research says clearly where it ends. These are the limits of this project:
@@ -194,14 +459,15 @@ Good research says clearly where it ends. These are the limits of this project:
 \end{itemize}
 
 \sub{Questions that are still open}
-Would you like to go on? Any of these could become a project of its own:
+Would you like to go on? Any of these could become a project of its own. Each comes with a first step that takes an afternoon.
 
 \begin{enumerate}
-\item Build two modules and measure the energy of a drive and of a transfer. Put the numbers into the page and see which results change.
-\item Which map makes the joint planner look at the most candidates? Draw it with the map editor.
-\item Find a module shape without a dip that rolls more smoothly than the hexagonal prism.
-\item How should a robot explore if unknown cells were not simply taken for free?
-\item What happens to the siphon gait when some modules are heavier than others?
+\item \textbf{Real prices.} Build two modules and measure the energy of a drive and of a transfer. \emph{First step:} let a toy car with a known battery drive back and forth, once with stops and once without. Is the ratio close to the one in \guide{4}?
+\item \textbf{Nasty maps.} Which map makes the joint planner look at the most candidates? \emph{First step:} draw a map with the editor, note the number of looks, change one wall, and keep the change if the number has grown.
+\item \textbf{Smoother modules.} Find a module shape without a dip that rolls more smoothly than the hexagonal prism. \emph{First step:} cut an octagon out of cardboard, roll it along a ruler and measure how far its center goes up and down.
+\item \textbf{Mixed swarms.} What happens to the siphon gait when some modules are heavier than others? \emph{First step:} take the table with six moments in \guide{4}, double one module and find the best order by hand.
+\item \textbf{Breaking promises.} What should a robot do if a machine changes its rhythm now and then? \emph{First step:} read the section about broken rules in \guide{6} and think about what the robot could notice before it is too late.
+\item \textbf{Fairer dice.} Our maps come from us. \emph{First step:} measure the doors, steps and corridors of your home or school and build them with the map editor.
 \end{enumerate}
 
 \topic{Do it yourself}
@@ -211,13 +477,55 @@ You need Node.js and Python. Run the commands in the folder \cmd{projects/naviga
 \begin{tabularx}{\linewidth}{@{}lY@{}}\toprule
 Command & What it does\\\midrule
 \cmd{npm test} & Checks the pages, the planners, all replays and the fingerprints of the results\\
-\cmd{npm run test:browser} & Operates the three pages in a real browser, as a visitor would\\
+\cmd{npm run test:browser} & Operates the four pages in a real browser, as a visitor would\\
 \cmd{npm run replicate} & Computes the tables of the older studies again and compares them\\
 \cmd{npm run crossings} & Plans, replays and measures every crossing of the two swarm studies\\
 \cmd{python research/analyze.py} & Draws the charts of the first paper from the tables\\
 \cmd{python research/build_docs.py guide} & Makes a PDF from its text source\\\bottomrule
 \end{tabularx}
 \end{tab}
+
+\sub{A small study of your own}
+Now you can do a whole study, from the question to the answer. It takes ten minutes.
+
+\textbf{1. Ask a question that can have a clear answer.} For example: do robots rebuild themselves more often if a short way counts more?
+
+\textbf{2. Say in advance what you expect, and why.} The narrow gaps are the short ways, and only a rebuilt robot fits. So we expect: yes. For the magnetic train perhaps not, because its latches are so expensive.
+
+\textbf{3. Fix everything else.} The map is \emph{Three routes} with twelve cars and the seeds 1 to 12. We look at three robots. We count how many arrive and how many of these rebuild themselves.
+
+\textbf{4. Let it run.} Save these lines as \cmd{study.js} in the folder \cmd{projects/navigation}:
+
+\begin{plate}\small
+\begin{verbatim}
+const L = require('./src/engine.js');
+for (const profile of ['rover', 'cargo', 'latch']) {
+  let arrived = 0, rebuilt = 0;
+  for (let seed = 1; seed <= 12; seed++) {
+    const map = L.scenario('fork', seed, 12);
+    const run = L.simulate(map, { ...L.defaults, profile });
+    if (run.ok) arrived++;
+    if (run.ok && run.metrics.transfers > 0) rebuilt++;
+  }
+  console.log(profile, arrived, rebuilt);
+}
+\end{verbatim}
+\end{plate}
+
+Start it with \cmd{node study.js}. Then change the end of the line with \cmd{L.simulate}: write \cmd{profile, weights: [5, 4, 2, 1]} instead of \cmd{profile} alone, and start it again. The first weight belongs to the distance. It was 1 and is now 5.
+
+\begin{tab}{What you should get. All robots arrive on all twelve maps.}
+\begin{tabular*}{.8\linewidth}{@{\extracolsep{\fill}}lrr@{}}\toprule
+Robots that rebuild themselves, of 12 & Distance counts 1 & Distance counts 5\\\midrule
+Rover & 0 & 4\\
+Cargo crawler & 4 & 6\\
+Magnetic train (\cmd{latch}) & 0 & 0\\\bottomrule
+\end{tabular*}
+\end{tab}
+
+\textbf{5. Say what it means, and what not.} The expectation was right on these maps. But twelve maps are few. For the crawler, 4 against 6 could be a matter of the seeds. Though all robots met the same maps, so we may look at them one by one. Did any robot \emph{stop} rebuilding when the weight went up? That would be a real surprise.
+
+\textbf{6. Write it down.} One page is enough: question, expectation, method, table, doubts. Add the file, so that others can repeat it. A paper is not much more than that, only longer.
 
 \begin{tab}{Where to find things.}
 \begin{tabularx}{\linewidth}{@{}lY@{}}\toprule
@@ -235,5 +543,43 @@ Place & What is in it\\\midrule
 
 \tryit{Open \cmd{results/missions.csv} in a spreadsheet. Keep the lines with \cmd{static} in the first column. Count how many have a 1 in the column \cmd{ok}, once for \cmd{joint} and once for \cmd{reactive}. You should get 278 and 152. Now you have checked the most important number of the first paper yourself.}
 
-This was the last guide. If you have read all five, you know every idea in this project and how far you can trust it. The \href{guide.pdf}{start guide} lists the papers and the words that they use.
+\topic{Exercises}
+\begin{enumerate}[itemsep=3pt]
+\item Start the toy generator of Section 2 at 4 and write down the next four numbers. Why can it never give more than 16 different ones?
+\item Eight missions take 4, 7, 1, 90, 3, 6, 5 and 4 seconds. Find the median, the middle half and the mean.
+\item Planner A solves 30 of 40 maps, planner B solves 36. Both succeed on 28 maps. On how many maps does only one of them succeed, and on how many none?
+\item A planner solves 45 of 50 maps. How large is the usual error? In which range does the true share probably lie?
+\item How many maps do you need so that the usual error is at most 2 percentage points, for $p=0.5$?
+\item A robot crosses ten worlds without a hit, and the maker says that it is safe. Suppose that it is really hit in one of ten worlds. How likely are ten good trips all the same?
+\item Work out the toy fingerprint of 351. Then find another number with three digits that has the same one.
+\item In the picture with the four places, the move from B to G now costs only 1 energy. Which entries of the table change? What is the best way with a battery of 3?
+\item A flat brick is 1 high and reaches 2 to the side of its hinge. How large is its dip?
+\item A newspaper writes: ``New robot is 30\% better!'' Write down four questions that you would ask.
+\end{enumerate}
+
+\sub{Solutions}
+\begin{enumerate}[itemsep=4pt]
+\item 7, 6, 1, 8. After each number the next one is fixed. There are only 16 possible rests. As soon as one comes up a second time, everything repeats itself.
+\item Sorted: 1, 3, 4, 4, 5, 6, 7, 90. The median is 4.5. The middle of the lower four is 3.5, and that of the upper four is 6.5. The mean is $120/8=15$.
+\item Only A: $30-28=2$. Only B: $36-28=8$. So together 10. At least one of them solves $28+2+8=38$, and 2 maps remain unsolved.
+\item $\sqrt{0.9\cdot0.1/50}=0.042$. Two usual errors are 8.5 points, so from about 81\% to 98\%.
+\item $\sqrt{0.25/n}\le0.02$ means $n\ge0.25/0.0004=625$. Now you know why polls ask so many people.
+\item $0.9^{10}=0.35$. In more than a third of all cases such a robot would look perfectly safe.
+\item $3+10+3=16$. The same comes out for 270, because $2+14+0=16$. There are many more.
+\item From B, which has 2 points in row 2, the goal is now reached in row 3 with 3 points. Row 4 becomes empty for G. With a battery of 3 the best way is S, B, G with 3 points instead of 9.
+\item $\sqrt{1^2+2^2}-1=1.24$. More than its own height! Flat things are bad at climbing in this way.
+\item For example: Better than which robot? Better in what, and who decided that before the test? On how many cases, and who chose them? What happened in the cases where it failed?
+\end{enumerate}
+
+\topic{In short}
+\begin{itemize}
+\item A result holds for the world in which it was measured. Ask which one it was.
+\item Compare costs only where both arrived, and count failures always.
+\item Look at the axes first, then at the data. Prefer the median if a few cases are extreme.
+\item Four times as many maps make the luck half as large.
+\item Let a second program check the first one, and test the checker by damaging things.
+\item A test says ``so far''. A proof says ``always'', as long as its assumptions hold.
+\end{itemize}
+
+So far the robot had a map, or at least a world that hardly ever changes. \guide{6} takes both away. If you have read all six, you know every idea in this project and how far you can trust it. The \href{guide.pdf}{start guide} lists the papers and the words that they use.
 \end{document}

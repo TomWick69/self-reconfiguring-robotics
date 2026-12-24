@@ -11,8 +11,10 @@
 | [spines](../papers/spines.pdf) | `spine-analysis.py`, `spine-plates.py` |
 | [crossing](../papers/crossing.pdf) | `crossing-figures.py`, `crossing-renders.py` |
 | [siphon](../papers/siphon.pdf) | `siphon-figures.py`, `siphon-renders.py` |
+| [explorer](../papers/explorer.pdf) | `explorer-figures.py`, `explorer-renders.py` |
 | [guide](../guides/guide.pdf) | `guide-figures.py` |
 | [guide-1-modules](../guides/guide-1-modules.pdf) to [guide-5-evidence](../guides/guide-5-evidence.pdf) | `guide-1-figures.py` to `guide-5-figures.py`, the third with `guide-3-looks.js` |
+| [guide-6-unknown](../guides/guide-6-unknown.pdf) | `guide-6-figures.py` |
 
 `figstyle.py` holds the common look of the charts and `plates.py` takes the 3D pictures.
 
@@ -46,6 +48,29 @@ Two studies use the simulator of the [Crossing page](../Crossing.html). Both pla
 | `landing` | Depth of the far floor |
 
 Work is in units that lift one module by one cube edge, time is in quarter turns, and all values are per module. `bound` is the least battery work that any timing of the same plan can reach. The self-timed runs use repeatable random numbers.
+
+## Worlds without a map
+
+`node research/explorer-study.js` sends the robot of the [Explorer page](../Explorer.html) and five others through worlds that they do not know. The paper is [Watch, learn, go](../papers/explorer.pdf). Every trip is replayed by [a separate program](../tests/explorer-audit.js). It moves all solids in continuous time and looks for contact, works out again what was certain from the list of looks, and searches for the way back with a method of its own. The planner was developed on worlds with seeds below 30, and the study uses seeds from 100 on. One rule was added after a first run of the study, so everything ran again, and `fresh` uses worlds that nobody had looked at before.
+
+The study writes [explorer.csv](../results/explorer.csv), and the last two parts have tables of their own, [explorer-doors.csv](../results/explorer-doors.csv) and [explorer-rhythms.csv](../results/explorer-rhythms.csv). It uses all processor cores and takes about two hours on four of them. Add the names of parts to repeat only those, such as `node research/explorer-study.js worlds hall`.
+
+| Part | What it varies |
+| --- | --- |
+| `worlds` | Six robots and the limit of every careful robot in 13 kinds of worlds, 20 of each |
+| `fresh` | 260 more worlds with new seeds, for the robot that learns, the one that knows everything and the limit |
+| `patient` | No time limit in 320 worlds with a rhythm: does every trip end, and is the answer right? |
+| `hall` | Sight and longest rhythm in an empty hall, for the greatest speed |
+| `sight`, `river` | How far the robot sees, in all worlds with a rhythm and at rivers of 4 to 12 tiles |
+| `trust`, `bound` | How long it watches quiet ground, and a wrong bound for the rhythms |
+| `slip` | One machine or all of them skip some beats while the robot is on its way |
+| `glass` | Revolving doors with walls of glass or of solid metal |
+| `crowd`, `keeper` | Number of people, and how fast the guard runs |
+| `size` | 4 to 12 modules, with the careful limit and the time to think |
+| `doors` | Width, depth and opening time of a single door, modules and sight |
+| `rhythms` | Ticks of watching until everything about a tile is certain, for every rhythm |
+
+Times are in ticks. In one tick the robot drives one tile. In `explorer.csv` the column `why` says how a trip ended, `waits` counts the ticks without a move, `looks` the looks that the replay went through, `ms` is the mean time to think per tick and `slowest` the longest one, both in milliseconds.
 
 ## Paired comparisons
 

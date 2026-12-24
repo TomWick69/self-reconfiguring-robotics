@@ -4,11 +4,12 @@
 \input{layout}
 \input{study}
 \hypersetup{pdftitle={Modules and the bodies they build}}
+\newcommand{\lic}{\href{https://creativecommons.org/licenses/by/4.0/}{CC BY 4.0}}
 % A picture on the left and its explanation beside it.
 \newcommand{\beside}[3]{\begin{plate}\begin{minipage}[t]{#1\linewidth}\vspace{0pt}\includegraphics[width=\linewidth]{figures/guide-1/#2.jpg}\end{minipage}\hfill\begin{minipage}[t]{\dimexpr.97\linewidth-#1\linewidth}\vspace{0pt}\setlength{\parskip}{5.3pt}#3\end{minipage}\end{plate}}
 \newcommand{\solid}[2]{\begin{minipage}[b]{.17\linewidth}\centering\includegraphics[height=23mm]{figures/guide-1/#1.jpg}\par\vspace{3pt}\captext{#2}\end{minipage}}
 \begin{document}
-\eyebrow{STUDY GUIDE 1 OF 5 \quad / \quad MODULES}
+\eyebrow{STUDY GUIDE 1 OF 6 \quad / \quad MODULES}
 \bigtitle{Modules and the bodies they build}
 \deck{Why robots are built from equal parts, and which shapes work}
 
@@ -26,6 +27,58 @@ Equal parts have three advantages:
 \end{itemize}
 The price is that every module has to carry motors, latches and a battery of its own, and that somebody has to work out who moves when. This project is about the second problem. This guide starts with the question that comes before all others: what should one module look like?
 
+\sub{What is inside a module}
+Before we look at shapes, let us open a module. It is a small robot of its own.
+
+\figc{guide-1/inside.pdf}{A module cut open. This is a drawing of the idea and not a building plan. Every part takes space and weight, and every module has to carry all of them.}
+
+Each part answers a question that the whole robot has to solve.
+\begin{itemize}
+\item \textbf{Latches} decide who holds on to whom. They have to be strong while they are closed and must open without getting stuck. They are often the most difficult part of a real modular robot.
+\item \textbf{Motors} come in two kinds. Some robots drive on wheels. Others have none, and their modules roll or slide over each other. Some can do both.
+\item \textbf{The battery} is small. If modules can pass electricity on through their latches, a full one can help an empty one. \guide{4} makes a lot of this.
+\item \textbf{The computer} knows its place in the body and talks to its neighbors. In our simulators one planner thinks for all. In a real swarm the modules could share the work.
+\end{itemize}
+
+Now you see why equal parts have a price. A robot with one body needs one battery and a few motors. A robot of twelve modules needs twelve batteries, and most of the time most of its motors rest.
+
+\sub{Robots that really exist}
+Nothing in this project was built from metal, but others have built such robots for more than thirty years. Here are three of them. Each has found its own answer to the question how a body can change.
+
+\begin{plate}
+\begin{minipage}[t]{.40\linewidth}\vspace{0pt}\includegraphics[width=\linewidth]{figures/platforms/htetro.jpg}\par\vspace{2pt}{\raggedright\captext{hTetro in a narrow space. Hayat, Karthikeyan, Vega-Heredia and Elara, 2019, Fig.~2a, \lic. One photograph of the figure, scaled.}}\end{minipage}\hfill
+\begin{minipage}[t]{.56\linewidth}\vspace{0pt}\setlength{\parskip}{5.3pt}\textbf{hTetro} cleans floors. It consists of four square blocks that are joined by hinges. The blocks never let go of each other. They swing around their hinges, and the robot becomes an L, a square or a long bar, whatever fits best between the furniture. The hinged squares in Section~\ref{five} follow the same idea.\end{minipage}
+\end{plate}
+\begin{plate}
+\begin{minipage}[t]{.56\linewidth}\vspace{0pt}\includegraphics[width=\linewidth]{figures/platforms/omnipitent.jpg}\par\vspace{2pt}{\raggedright\captext{Omni-Pi-tent. Peck, Timmis and Tyrrell, 2022, Fig.~1, \lic. Original figure, scaled.}}\end{minipage}\hfill
+\begin{minipage}[t]{.40\linewidth}\vspace{0pt}\setlength{\parskip}{5.3pt}\textbf{Omni-Pi-tent} goes the other way. Each module can drive off on its own and dock again elsewhere. If one breaks, the others leave it behind and call for a new one, even while they are moving.\end{minipage}
+\end{plate}
+\begin{plate}
+\begin{minipage}[t]{.52\linewidth}\vspace{0pt}\includegraphics[width=\linewidth]{figures/platforms/parts.pdf}\par\vspace{2pt}{\raggedright\captext{PARTS builds a bridge. Left: simulation. Right: experiment. Gerbl, Pieber, Ulrich and Gerstmayr, 2024, Fig.~15, \lic. Original panels, scaled.}}\end{minipage}\hfill
+\begin{minipage}[t]{.44\linewidth}\vspace{0pt}\setlength{\parskip}{5.3pt}\textbf{PARTS} is made of triangles. They do not move to another place. Instead, their edges grow and shrink. Many small changes add up until the whole body bends over a gap.\end{minipage}
+\end{plate}
+
+There are many more. The table lists some shapes and how the modules of such robots move.
+
+\begin{tab}{Shapes of real robots and of detailed designs. The sources are in \file{crossing}.}
+\begin{tabularx}{\linewidth}{@{}>{\hsize=.7\hsize}Y>{\hsize=1\hsize}Y>{\hsize=1.3\hsize}Y@{}}\toprule
+Shape & Examples & How a module moves\\\midrule
+Triangle & Mori3 & Its edges change their length, and neighbors fold along them\\
+Cube that slides & EM-Cube & Glides along the face of a neighbor\\
+Cube that rolls & 3D M-Blocks & A wheel inside brakes suddenly and throws the cube over an edge\\
+Hexagon & Fracta, hTrihex & Turns on a neighbor by magnets, or folds at hinges\\
+Rhombic dodecahedron & Proteo & Rolls over its neighbors, studied in simulation\\
+Ball & ATRON, FreeBOT & One half turns against the other, or it drives over another ball\\
+Bar & Truss Links & Stretches, shrinks and joins others at the ends\\\bottomrule
+\end{tabularx}
+\end{tab}
+
+\begin{questions}
+\item A robot of twelve modules needs eleven working modules for a task. How many may break before it has to give up, if any module can replace any other?
+\item Why is it hard to build a latch that is both strong and easy to open?
+\end{questions}
+\answers{(1) One. That sounds little, but a robot with one body often stops as soon as any part of it breaks. (2) A strong latch presses its parts together, and this pressure also holds them when the latch should open. If the load of other modules pulls at the same time, it has to open against that load.}
+
 \topic{Tiles that leave no holes}
 Modules that lie on a floor are like tiles. If they are to join in many ways, they should fit together without holes. Look at a point where corners meet. The angles around a point always add up to 360\textdegree. So the corners of the tiles that meet there have to add up to exactly 360\textdegree{} as well.
 
@@ -36,6 +89,34 @@ A triangle with equal sides has corners of 60\textdegree, and six of them make 3
 \figc{guide-1/neighbors.pdf}{Two modules can only join well where a full side touches a full side. A triangle has three such neighbors, a square four and a hexagon six.}
 
 More sides mean more neighbors, and more neighbors mean a firmer hold. But more sides also mean more latches to build. The square is a good compromise and easy to count with. The simulator page uses it, and \guide{3} explains how such a robot finds its way.
+
+\sub{Where do these angles come from?}
+We used 60\textdegree, 90\textdegree, 108\textdegree{} and 120\textdegree{} without asking where they come from. Let us work them out. All we need to know is that the three corners of a triangle add up to 180\textdegree.
+
+\figc{guide-1/corners.pdf}{From one corner (the dot) we cut each tile into triangles. A tile with $n$ sides always gives $n-2$ of them.}
+
+Why $n-2$? The dot can be joined to every other corner. Two of these lines are sides of the tile and cut nothing. That leaves $n-3$ cuts, and $n-3$ cuts make $n-2$ pieces. All corners of the triangles together are exactly the corners of the tile. So these add up to $(n-2)\cdot180$\textdegree. In a regular tile all $n$ corners are equal, and each one has
+\[\text{corner}=\frac{(n-2)\cdot180^\circ}{n}.\]
+Try it with the pentagon: $3\cdot180/5=108$. That is the number we used.
+
+\sub{Why there are only three}
+Now we can prove that no other regular tile fits, without trying them one by one. Let $k$ tiles with $n$ sides meet at a point. Their corners have to fill the circle:
+\[k\cdot\frac{(n-2)\cdot180}{n}=360.\]
+Divide both sides by 180 and multiply by $n$:
+\[k\,(n-2)=2n.\]
+We would like to have a product on one side and a plain number on the other. Subtract $2(n-2)$ on both sides. On the left this gives $(k-2)(n-2)$, and on the right $2n-2n+4=4$:
+\[\boxed{(k-2)\,(n-2)=4.}\]
+Both brackets are whole numbers. There are only three ways to write 4 as a product: $4\cdot1$, $2\cdot2$ and $1\cdot4$. So the only solutions are
+\begin{itemize}
+\item $n=3$ and $k=6$: six triangles,
+\item $n=4$ and $k=4$: four squares,
+\item $n=6$ and $k=3$: three hexagons.
+\end{itemize}
+This is a typical piece of mathematics. We started with angles and ended with the number 4, and then there was nothing left to try.
+
+\figc{guide-1/pairs.pdf}{Left: all points on the green curve would close the circle. It passes through only three points with whole numbers. Right: with two kinds of tiles more is possible. Two octagons and a square meet at the black dot, because $135+135+90=360$.}
+
+If the tiles may be of different kinds, there are more patterns. For robots this is not attractive. Two kinds of modules cannot replace each other, and then the best thing about equal parts is lost.
 
 \begin{questions}
 \item A regular octagon has corners of 135\textdegree. Why do octagons alone not fill a floor?
@@ -55,13 +136,59 @@ A robot that climbs needs modules that also fit on top of each other. They have 
 Neighbors at a full face & 5 & 6 & 8 & 12 & 14\\
 All neighbors & 38 & 26 & 20 & 18 & 14\\
 Edge length & 1.32 & 1.00 & 0.73 & 0.69 & 0.45\\
-Surface & 6.76 & 6.00 & 5.92 & 5.35 & 5.32\\\bottomrule
+Surface & 6.75 & 6.00 & 5.92 & 5.35 & 5.31\\\bottomrule
 \end{tabular*}
 \end{tab}
 
 Read the table from left to right. The solids get rounder, so they need less surface for the same volume. They also gain faces, and with them places to hold on. At the same time the neighbors that touch only in passing disappear. The truncated octahedron at the end touches every neighbor with a full face.
 
+\sub{How to make different shapes equally big}
+The edge lengths in the table look odd: 1.32, 0.73, 0.69. They follow from the rule that every solid has the volume 1. Take the hexagonal prism. Its base is a hexagon with the side $s$, which consists of six triangles with equal sides. One such triangle has the height $\tfrac{\sqrt3}{2}s$ and the area
+\[\tfrac12\cdot s\cdot\tfrac{\sqrt3}{2}s=\tfrac{\sqrt3}{4}s^2.\]
+Our prisms are as tall as their base edge is long. So the volume is
+\[V=6\cdot\tfrac{\sqrt3}{4}s^2\cdot s=\tfrac{3\sqrt3}{2}\,s^3\approx2.598\,s^3.\]
+It has to be 1, so $s^3=1/2.598=0.385$, and the third root gives $s=0.727$.
+
+The surface follows at once. There are two hexagons and six squares:
+\[2\cdot6\cdot\tfrac{\sqrt3}{4}s^2+6s^2=(3\sqrt3+6)\,s^2=11.196\cdot0.529=5.92.\]
+All other solids work in the same way. Only the formula for the volume changes.
+
+\begin{tab}{From the formula to the size. $s$ is the edge of the solid.}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lllrr@{}}\toprule
+Solid & Volume & Surface & $s$ for volume 1 & Surface\\\midrule
+Triangular prism & $\frac{\sqrt3}{4}\,s^3$ & $\left(\frac{\sqrt3}{2}+3\right)s^2$ & 1.322 & 6.75\\[2pt]
+Cube & $s^3$ & $6\,s^2$ & 1.000 & 6.00\\[2pt]
+Hexagonal prism & $\frac{3\sqrt3}{2}\,s^3$ & $(3\sqrt3+6)\,s^2$ & 0.727 & 5.92\\[2pt]
+Rhombic dodecahedron & $\frac{16\sqrt3}{9}\,s^3$ & $8\sqrt2\,s^2$ & 0.687 & 5.35\\[2pt]
+Truncated octahedron & $8\sqrt2\,s^3$ & $(6+12\sqrt3)\,s^2$ & 0.445 & 5.31\\\bottomrule
+\end{tabular*}
+\end{tab}
+
+A ball of volume 1 would need a surface of 4.84. No solid can do with less. The truncated octahedron comes closest, but balls leave holes and it does not.
+
+\sub{How to count neighbors}
+A cube has 26 neighbors. You could count them on a magic cube, but there is a method that works for every prism. Look at one layer first, and then add the layer above and the one below.
+
+\figc{guide-1/layers.pdf}{The orange module and all modules that touch it. In the layer above, the module right on top shares a full face, and its own neighbors touch less.}
+
+Take the cube. In its own layer four neighbors share a face and four an edge. In the layer above there is one with a full face, four with an edge and four with a corner. The layer below looks the same. Together:
+\[\underbrace{4+2\cdot1}_{6\text{ faces}}+\underbrace{4+2\cdot4}_{12\text{ edges}}+\underbrace{2\cdot4}_{8\text{ corners}}=26.\]
+For the hexagonal prism the same count gives $6+2\cdot1=8$ faces and $2\cdot6=12$ edges, 20 in all. For the triangular prism it gives $3+2=5$ faces, $9+2\cdot3=15$ edges and $2\cdot9=18$ corners, which makes 38. These are the numbers of the table.
+
+Why do we care about neighbors that touch only at a corner? Because they are in the way. A module that rolls past them needs space, and it cannot hold on to them. A good module has many faces and few of these useless contacts.
+
 So is the roundest solid the best module? No. These modules move by rolling over an edge onto the next neighbor. After the roll, the module has to fit into the pattern again. For the truncated octahedron that never works: after every possible turn it sits askew. It holds best and cannot move at all. The other four can roll.
+
+\sub{Who can roll, and why}
+Look along an edge at which several solids meet. They fill the room around it completely, so their angles add up to 360\textdegree{} again.
+
+\figc{guide-1/around.pdf}{The room around one edge, seen along the edge. The orange solid can roll around the dot. Where all angles are equal, it can take the place of its neighbors.}
+
+Four cubes meet at an edge. If one of them turns by 90\textdegree{} around that edge, it lands exactly where its neighbor was, and it fits. Around the long edge of a hexagonal prism there are three solids, so one step is 120\textdegree. For the rhombic dodecahedron it is 120\textdegree{} as well.
+
+At an edge of the truncated octahedron three solids meet too, but their angles differ: 109.5\textdegree, 125.3\textdegree{} and 125.3\textdegree. A module that turns by such an angle does land with a face on a neighbor. But around this edge the solid looks the same only after half a turn, that is, 180\textdegree. After any smaller turn its other faces point in wrong directions. It is as if you put a jigsaw piece in twisted.
+
+This gives a simple test for new shapes. \emph{A solid can walk by rolling only if the turn around an edge maps the solid onto a place of the pattern, with all its faces.} Fourteen beautiful faces do not help if this fails.
 
 \sub{The same solid can stand in different ways}
 A cube can lie on a face, as we are used to. It can also balance on an edge, held by its neighbors. We call this the \emph{stance} of a module. The swarm keeps its stance during the whole trip, because all modules lie in one common pattern.
@@ -69,6 +196,12 @@ A cube can lie on a face, as we are used to. It can also balance on an edge, hel
 \begin{plate}\solid{solid-cube}{Cube on a face}\hfill\solid{stance-cube-edge}{Cube on an edge}\hfill\solid{solid-hexagon}{Prism on a side}\hfill\solid{stance-hexagon-edge}{Prism on an edge}\hfill\solid{stance-hexagon-upright}{Prism, upright}\end{plate}
 
 The stance matters as much as the shape. A cube on its face cannot climb a wall by rolling, because one of its corners would dip into the floor. The same cube on an edge climbs well. In total the project compares 23 stances of the five solids. \guide{2} shows them in motion.
+
+Here are all 23. The word \emph{turned} means that the pattern has been rotated on the floor, so that the swarm travels in another direction.
+
+\figc{guide-1/stances.pdf}{All stances that we have tested. The dots say what a swarm of 48 modules can do in this stance. In eleven stances it gets over a wall.}
+
+Notice how little the shape alone tells you. The cube appears with three different colors. Notice also that six stances stay on their level. All of these stand flat on a big face, which looks so safe. \guide{2} shows the reason, and it is a single length. Of the five stances that cannot walk at all, one belongs to the truncated octahedron. In the four others the modules can turn, but we found no row that keeps going.
 
 \tryit{Open \cmd{Crossing.html}. The first two menus under the title choose the shape and its stance. Take \textbf{Cube} and switch between \textbf{On a face} and \textbf{On an edge}. In the first case the page tells you why no plan exists. In the second case press play.}
 
@@ -81,17 +214,71 @@ The stance matters as much as the shape. A cube on its face cannot climb a wall 
 \topic{How many bodies can you build?}
 Let us count. Take four square modules and lay them in rows. Every row starts at the same left edge, and no row is longer than the one above. There are five ways: 4, then 3+1, 2+2, 2+1+1 and 1+1+1+1. The simulator page knows a robot's body as such a list of rows. For more modules the list grows quickly: 6 modules have 11 bodies, 8 have 22, 12 have 77 and 16 have 231.
 
+\sub{A rule that counts for you}
+Nobody wants to write down 77 bodies by hand. There is a rule that finds the number from smaller ones. Write $p(n,k)$ for the number of bodies with $n$ modules in which no row is longer than $k$. Now sort these bodies into two piles.
+\begin{itemize}
+\item In the first pile the longest row is \emph{shorter} than $k$. By definition there are $p(n,k-1)$ of them.
+\item In the second pile the longest row has \emph{exactly} $k$ modules. Take this row away. What is left is a body of $n-k$ modules in which no row is longer than $k$, and every such body turns up exactly once. So there are $p(n-k,k)$ of them.
+\end{itemize}
+Every body lies in exactly one pile. Therefore
+\[\boxed{p(n,k)=p(n,k-1)+p(n-k,k).}\]
+
+\figc{guide-1/split.pdf}{The seven bodies of six modules with no row longer than 3. On the right, take away the dark row. What remains are the three bodies of three modules.}
+
+With this rule you can fill a table from top to bottom. The first column is always 1, because rows of length 1 allow only one body, the tower. If $k$ is larger than $n$, nothing new appears, and the number to the left is repeated.
+
+\begin{tab}{The number of bodies $p(n,k)$. An example: $p(8,4)=p(8,3)+p(4,4)=10+5=15$. The last number in each row counts all bodies of $n$ modules.}
+\begin{tabular*}{.9\linewidth}{@{\extracolsep{\fill}}lrrrrrrrr@{}}\toprule
+$n$ & $k=1$ & 2 & 3 & 4 & 5 & 6 & 7 & 8\\\midrule
+1 & 1 &&&&&&&\\
+2 & 1 & 2 &&&&&&\\
+3 & 1 & 2 & 3 &&&&&\\
+4 & 1 & 3 & 4 & \textbf{5} &&&&\\
+5 & 1 & 3 & 5 & 6 & 7 &&&\\
+6 & 1 & 4 & 7 & 9 & 10 & 11 &&\\
+7 & 1 & 4 & 8 & 11 & 13 & 14 & 15 &\\
+8 & 1 & 5 & \textbf{10} & \textbf{15} & 18 & 20 & 21 & 22\\\bottomrule
+\end{tabular*}
+\end{tab}
+
+Four more rows lead to the 77 bodies of twelve modules. Mathematicians call such lists of rows \emph{partitions} and have studied them for almost three hundred years.
+
 \figc{guide-1/bodies.pdf}{All 22 bodies of eight modules made of rows. Orange modules are weak spots: if one of them fails, the body falls into two parts. The three green bodies have no weak spot.}
 
 \sub{Weak spots}
 A line of eight cars has a problem. If one of the six cars in the middle breaks, the robot falls apart. We call such a module a \emph{weak spot}. A block has none, because every module has a second neighbor to hold on to. Of the 22 bodies above, 19 have at least one weak spot. For twelve modules it is 70 of 77. That is why the planner counts every step in such a body as a small risk.
 
+How does a program find weak spots? It does what you would do. It takes one module out, starts at any other and visits all modules that it can reach from neighbor to neighbor. If it does not reach all of them, the missing module was a weak spot. Then it puts the module back and tries the next one.
+
+For our bodies made of rows you can see it even faster.
+
+\boxnote{The rule}{A body made of rows has no weak spot exactly if its two longest rows are equally long and its two longest columns are equally high.}
+
+\figc{guide-1/firm.pdf}{Left: a firm body. Middle: the first row is longer than the second. Right: the first column is longer than the second. Orange modules are weak spots, and the dot marks the module that would be lost.}
+
+\textbf{Why does the rule work?} Suppose first that row 1 is longer than row 2. Then the last module of row 1 has nobody below it. It hangs on its left neighbor alone, and this neighbor is a weak spot. The same happens with the columns. So both must be equal, or there is a weak spot.
+
+Now suppose that both are equal. Then every module is part of a square of $2\times2$ modules. For a module in the middle, take the ones to the left of it and above it. For a module in the first row, take the row below, which is just as long. For the first column, take the second one. Inside a square nobody is alone: if one of the four breaks, the other three still hang together. And two squares side by side or one above the other share \emph{two} modules. One loss cannot separate them. So the whole body holds. \hfill$\square$
+
+We also let the computer try all bodies from 3 to 16 modules. The rule was right for every one. Firm bodies are rare: 2 of 11 with six modules, 3 of 22 with eight, 7 of 77 with twelve and 14 of 231 with sixteen.
+
 \sub{If every body is allowed}
 Rows that start at one edge are only a small part of what is possible. Suppose that modules may join in any way, as long as the body hangs together along full sides. Turned bodies count separately, because the robot has to work differently to get into them. Then eight modules already have 2,725 bodies, more than a hundred times as many as before.
+
+\figc{guide-1/tetro.pdf}{All 19 connected bodies of four modules. Orange: the five that are made of rows from one edge. Many of the gray ones are the same shape turned or mirrored.}
+
+To count them, a program lets bodies grow. It starts with one module and adds a second one at every free side, then a third one, and so on. Each time it throws away doubles. This gives the numbers 1, 2, 6, 19, 63, 216, 760 and 2,725. No formula like the one above is known for them. They have to be counted, and soon each step makes the list more than three times as long.
 
 \figc{guide-1/growth.pdf}{The number of bodies grows faster and faster. Left: bodies made of rows, as used by most of the studies. Right: all connected bodies. Note the different scales.}
 
 This is the main difficulty of self-reconfiguration. With every added module the number of bodies multiplies, and a planner has to find its way through all of them. It helps to allow only useful bodies. The rows are such a choice: they include the block, the thin line and all steps in between.
+
+\sub{A map of all bodies}
+A list of bodies is not enough. The robot has to get from one to the other. So let us draw a map: every body is a town, and two towns are joined by a road if a single module on the move turns one into the other.
+
+\figc{guide-1/map.pdf}{All eleven bodies of six modules, with a road wherever one move is enough. The orange way leads from two rows of three to a single line in three moves.}
+
+Such a map is the key to the whole project. A robot that wants to change its shape looks for a way on this map, just as a driver looks for a way between towns. The roads have lengths, too, since a module that has to travel around the whole body needs more energy than one that moves by two cells. \guide{3} explains how to find the cheapest way. For twelve modules the map has 77 towns and 253 roads.
 
 \tryit{Open \cmd{Morph Lab.html} and click the button with the two sliders at the top right. The small picture shows how many shapes the robot has. Change \textbf{Modules} from 12 to 6, and 77 shapes become 11. Now open \textbf{Faults and constraints} further down and set \textbf{Motion model} to \textbf{Connected shapes}. The number jumps to 216. With eight modules it is 2,725, and the search becomes noticeably slow.}
 
@@ -101,7 +288,7 @@ This is the main difficulty of self-reconfiguration. With every added module the
 \end{questions}
 \answers{(1) Seven: 5, 4+1, 3+2, 3+1+1, 2+2+1, 2+1+1+1 and 1+1+1+1+1. (2) No. Take out any one of them, and the other five still hang together.}
 
-\topic{Five ways to change shape}
+\topic{Five ways to change shape}\label{five}
 So far one module after another walked around the body. Real robots do it in many ways. The Atlas page contains five kinds, each with its own rules. All five have the same task: pass through a gap that is too narrow for their normal shape. The pictures show each robot in the middle of its change. Amber marks the space that has to be free.
 
 \beside{.40}{hinge}{\textbf{Four hinged squares.} Two squares form the center, and two wings are joined to it by hinges. A wing swings through 180\textdegree{} around its corner. Block and bar are its two extremes. The hinges never open, so the robot cannot lose a part. But a swinging wing sweeps a wide area. Seven cells have to be free for a single swing.}
@@ -123,6 +310,39 @@ Sliding cubes in 3D & 3 & 6 & 13 & 19\\\bottomrule
 
 A \emph{pose} is a shape together with the direction it faces. The tracked robot has two shapes and four directions, which makes eight. The hexagonal one has three shapes and six directions, which makes eighteen. The table does not say which robot is best, for the robots drive on different maps and pay different prices. It shows something else: every one of them reaches more goals when it may change its shape.
 
+\sub{How much room does a change need?}
+Why does a swinging wing need exactly seven cells? Look at the corner that is farthest from the hinge. The hinge is at one corner of the square, the far corner is opposite. By the theorem of Pythagoras their distance is
+\[\sqrt{1^2+1^2}=\sqrt2\approx1.41.\]
+While the wing swings, this corner runs along a circle with the radius 1.41. Every cell that the circle or the wing touches has to be free.
+
+\figc{guide-1/swing.pdf}{Orange modules stand still, the dark amber one is about to move, and light amber cells are reserved. Left: the far corner of the wing runs along the dashed circle.}
+
+You can count the cells in the picture. The circle reaches into the squares beside and behind the wing, but it does not touch the outermost corner cell, whose nearest point is also $\sqrt2$ away from the hinge. The planner keeps the place of the wing itself in the list as well, which makes seven.
+
+The tracked robot swings two wings at once, one on each side, so it needs $2\cdot7=14$ cells. The hexagonal robot is treated more generously. Its pod moves out a little before it orbits, and to be safe the planner keeps free everything within two steps of the middle. That is the middle itself, a ring of six and a ring of twelve: $1+6+12=19$ cells. The sliding cube needs only the one cell outside the edge that it goes around.
+
+\sub{Maps of poses}
+These robots have maps, too. They are much smaller than those of the row robots, because a mechanism allows only a few poses.
+
+\figc{guide-1/poses.pdf}{The poses of the five robots and the moves between them. Orange is the shape at the start, and green is the straight one that fits through a gap. The cube robot goes around a ring of six places. In the maps of the tracks and the hexagons, going around the ring means turning on the spot.}
+
+Look at the hinges. The map is a square. From the block (orange) the left wing can open first or the right one, and both ways lead to the bar (green). The cubes have a ring of six places, so there are always two ways around. Only one of them may be free.
+
+\begin{tab}{What a change costs in the Atlas. The energy units are made up, but they are the same for all robots. Driving by one cell costs 1 unit at walking pace.}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrr@{}}\toprule
+Change & Energy & Time & Cells to keep free\\\midrule
+Swing one wing & 2 & 4 & 7\\
+Fold both side pods & 4 & 8 & 14\\
+Turn the tracked robot by a quarter & 2 & 2 & 25\\
+Move a hexagonal pod by one step & 2 & 3 & 19\\
+Slide a cube along a face & 1 & 2 & only the goal\\
+Move a cube around an edge & 2 & 3 & one more\\
+Dock the pod again after $\ell$ steps & $\ell+2$ & $\ell+2$ & its way\\\bottomrule
+\end{tabular*}
+\end{tab}
+
+Turning on the spot costs little energy, but it needs the most room of all: a square of $5\times5$ cells. This is why a tracked robot can get stuck in a place where the others still have many options.
+
 \tryit{Open \cmd{Robot Atlas.html}. Choose \textbf{Four hinged squares} in the menu under the title and play the plan. Then click the button with the two sliders and switch on \textbf{Lock internal shape}. Now there is no way through the slot.}
 
 \topic{Five modules, four designs}
@@ -141,12 +361,33 @@ What is the best body for exactly five modules? The project designed four robots
 \end{itemize}
 A stiff bar of five modules serves as the yardstick. It cannot change at all.
 
+\sub{How many poses?}
+A pod has five possible places on its side of the spine. Each design uses two or three of them.
+
+\figc{guide-1/sockets.pdf}{Left: where the right pod could go. The violet place is on top of the spine. Right: all poses of the four designs. Orange is the shape at the start, and every line is a move in both directions.}
+
+If each of the two pods has $n$ places and moves on its own, there are $n\cdot n=n^2$ poses. Compass has three places per pod, so it has nine poses. In its map one pod moves from left to right and the other one from top to bottom.
+
+The number of moves can be counted, too. Let one pod have $a$ moves between its places, each direction counted on its own. For every pose of the other pod it can make all of them. That makes $n\cdot a$, and twice as many for both pods, so $2na$ in total. In Compass a pod can go from the middle to the side of the tip and on to the end, and back. So $a=4$, and there are $2\cdot3\cdot4=24$ moves. In Switchback every place can be reached from every other one, so $a=6$, and there are 36. More places and more moves mean more freedom. They also mean more latches that can fail.
+
 \sub{Which one gets through?}
 All five robots faced the same 164 missions with narrow slots, corners, low roofs and scattered blocks. Each had an energy allowance of 40.
 
 \figc{guide-1/designs.pdf}{Solved missions. The dark part is what each robot can do with a locked shape. The light part comes only from changing shape.}
 
 Switchback solves the most missions, 148 of 164. The plain bar solves 134, and that is the surprise: a thin line passes through most gaps by itself. On the 134 missions that all five solve, the bar is also the cheapest. Its mean score is 82, against 102 for Cradle and 125 for Compass. The designs pay for their extra moves. They are worth it where a bar gets stuck, such as in bends and beside pockets.
+
+\figc{guide-1/where.pdf}{Solved missions on each kind of map, with changes of shape allowed. Two more maps, one empty and one closed, are not shown.}
+
+The table shows where the designs differ. On a \emph{short landing} between two slots only the two robots that can put a pod on top get through, because they are short enough to shift sideways there. In a \emph{bend under a roof} it is the other way around: a pod on top hits the roof, and the flat fork and the cross do best. On maps with scattered blocks all five are nearly equal. If you tested only on those, you would think that the design does not matter.
+
+\sub{With a small battery, simple wins}
+\figc{guide-1/battery.pdf}{How many missions each robot solves with a battery of a given size. Every change of shape costs energy that is then missing for driving.}
+
+With 40 units Switchback is in front. With 16 units the plain bar solves 110 missions and Switchback only 28. The lines cross at about 28 units. So the question ``Which robot is best?'' has no answer as long as nobody says how large the battery is.
+
+\sub{What if something gets stuck?}
+A guide can jam. In a further test the left pod could not move at all from the start. Compass then solves 89 missions instead of 141, Saddle 92 instead of 144 and Switchback 90 instead of 148. Cradle falls from 140 to 83, which is exactly what it can do with a locked shape: its two arms share one motor, so both are stuck. The bar has no moving part and still solves 134.
 
 This is a typical result of the whole project. The ability to change shape does not make every trip cheaper. It opens ways that are closed to a stiff robot.
 
@@ -174,11 +415,50 @@ hold still & Truncated octahedra & They have fourteen firm neighbors and cannot 
 
 Builders therefore start with the job and not with the shape. Shape, stance and way of moving belong together, and a small change can matter a lot. The cube shows it best: tilted onto an edge, the same module that was stuck in front of every wall becomes the fastest climber.
 
+\sub{Six questions for your own module}
+Would you like to invent a module? Go through these questions first. Each of them can bring down a design that looks good on paper.
+\begin{enumerate}
+\item \textbf{Does it fill the space?} Add up the angles around a point and around an edge.
+\item \textbf{Does it fit again after a move?} Turn it around an edge and check all faces, not just one.
+\item \textbf{How much room does a move need?} Draw the path of the farthest corner. Start and end are not enough.
+\item \textbf{Does it hold on all the time?} Ask at every moment who carries the moving module, and whether the rest stays in one piece.
+\item \textbf{What does it stand on?} A body can hang together and still have nothing below it.
+\item \textbf{What happens if one part fails?} Count the weak spots, and count the parts that depend on a single motor.
+\end{enumerate}
+
+\topic{Exercises}
+These are a little harder than the questions so far. The solutions follow, but try first.
+\begin{enumerate}[itemsep=3pt]
+\item How large is a corner of a regular tile with ten sides? Two of them meet at a point. Is there a regular tile that fills the rest?
+\item A module is a box with a square base. It is twice as tall as it is wide, and its volume is 1. How long is the edge of the base, and how large is the surface?
+\item Use the rule for $p(n,k)$ to find the number of bodies with nine modules and no row longer than 3.
+\item Find all bodies of ten modules that have no weak spot.
+\item A new robot has a spine and two pods. Each pod has four places and can go from each of them to every other one. How many poses and how many moves are there?
+\item A wing swings around a hinge at its corner. How far must a wall be from the hinge so that the wing never touches it? What if the wing were a rectangle of $1\times2$ cells with the hinge at its corner?
+\item Cubes are stacked like bricks: every layer is shifted by half a cube to the right. How many neighbors does a cube have above it that touch a part of its top face? Why is this bad for a robot?
+\item You have to choose one of the five designs without knowing the map. What else should you ask, and which answer would make you take the plain bar?
+\end{enumerate}
+
+\sub{Solutions}
+\begin{enumerate}[itemsep=4pt]
+\item $8\cdot180/10=144$\textdegree. Two corners make 288\textdegree{} and leave 72\textdegree. The corners of regular tiles are 60\textdegree, 90\textdegree, 108\textdegree{} and larger. None has 72\textdegree, so no regular tile fits.
+\item With the edge $a$ the volume is $a\cdot a\cdot2a=2a^3=1$. So $a^3=0.5$ and $a=0.794$. The surface is two squares and four sides: $2a^2+4\cdot2a^2=10a^2=6.30$. That is more than the 6 of a cube.
+\item $p(9,3)=p(9,2)+p(6,3)$. With rows of at most 2 there can be 0, 1, 2, 3 or 4 rows of two, so $p(9,2)=5$. The table gives $p(6,3)=7$. The answer is 12.
+\item The first two rows must be equal and the last row must have at least two modules. This leaves $5+5$, $4+4+2$, $3+3+2+2$ and $2+2+2+2+2$. The body $3+3+3+1$ fails, because its last row has only one module.
+\item $4^2=16$ poses. One pod has $4\cdot3=12$ moves, so there are $2\cdot4\cdot12=96$ moves in total.
+\item The far corner of a square wing is $\sqrt2=1.41$ away. A wall beyond that distance is safe. For the rectangle it is $\sqrt{1^2+2^2}=\sqrt5=2.24$.
+\item Two, and each of them covers one half. Nobody covers the full face any more. Latches in the middle of the faces would miss each other, so the layers could not hold on. Our patterns are therefore not shifted, although brick walls are.
+\item Ask how large the battery is, whether there are low roofs or short landings, and what happens if a part jams. With a small battery, straight ways or no chance of a repair, the bar is the best choice.
+\end{enumerate}
+
 \topic{Words to remember}
 \begin{tabularx}{\linewidth}{@{}lY@{}}
 \textbf{Module} & One of the equal machines that form the robot.\\
 \textbf{Body, shape} & The way in which the modules are joined at the moment.\\
 \textbf{Stance} & The way up in which all modules of a swarm lie: on a face, an edge or a corner.\\
+\textbf{Latch} & The part with which a module holds on to a neighbor.\\
+\textbf{Reserved cells} & All places that a move touches on its way. They must be free.\\
+\textbf{Map of bodies} & All shapes of a robot, joined wherever one move leads from one to the other.\\
 \textbf{Weak spot} & A module without which the body would fall into two parts.\\
 \textbf{Pose} & A shape together with the direction it faces.\\
 \textbf{Spine, pod} & The stiff middle of a five-module design, and one of the two modules that move along it.\\

@@ -4,13 +4,13 @@ Some robots are built from many equal modules. They can take themselves apart an
 
 By **Ritvik Srivastava** ([@TomWick69](https://github.com/TomWick69))
 
-**[Open the website](https://tomwick69.github.io/self-reconfiguring-robotics/)** · **[Read the start guide](projects/navigation/guides/guide.pdf)** (5 pages)
+**[Open the website](https://tomwick69.github.io/self-reconfiguring-robotics/)** · **[Read the start guide](projects/navigation/guides/guide.pdf)** (6 pages)
 
 [![Ninety-six hexagonal modules in four lanes climb over a wall](projects/navigation/pictures/crossing.png)](https://tomwick69.github.io/self-reconfiguring-robotics/navigation/crossing.html)
 
 **Contents:** [Simulators](#simulators) · [Study guides](#study-guides) · [Research papers](#research-papers) · [How it works](#how-it-works) · [Folders](#folders) · [Run it yourself](#run-it-yourself) · [Add a project](#add-a-project) · [Limits](#limits)
 
-The first project is **navigation**: finding a way past walls, gaps and stairs, and changing shape when it helps. More topics will follow.
+The first project is **navigation**: finding a way past walls, gaps, stairs and moving machines, with a map or without one, and changing shape when it helps. More topics will follow.
 
 ## Simulators
 
@@ -21,21 +21,23 @@ They run in the browser, with nothing to install. You need a current Chrome or E
 | **[Morph Lab](https://tomwick69.github.io/self-reconfiguring-robotics/navigation/lab.html)** | One robot of 4 to 24 square modules plans its route and its shape changes together. | Press Play on *Three routes*. Then set the distance weight to 1 and to 25, and watch the robot choose another gap. |
 | **[Robot Atlas](https://tomwick69.github.io/self-reconfiguring-robotics/navigation/atlas.html)** | Nine other mechanisms solve the same kind of task: hinged squares, tracks, hexagons, docking pods, sliding cubes and four designs with five modules. | Choose *Sliding cubes in 3D*, then *Raised crossing*. |
 | **[Crossing](https://tomwick69.github.io/self-reconfiguring-robotics/navigation/crossing.html)** | Swarms of up to 192 triangles, cubes, hexagons or dodecahedra climb over walls, go around them, slip through windows and bridge gaps. | Pick a course in the title, then change the shape and its stance. |
+| **[Explorer](https://tomwick69.github.io/self-reconfiguring-robotics/navigation/explorer.html)** | One robot crosses worlds that it has never seen and that never stand still: hammers, presses, ferries, tides, crowds. The map appears while it looks around. | Press Play. Then choose *Trusts its first guess* below the title and watch it get hit. |
 
-Drag to look around, scroll to zoom, and press Space to play or pause. In Morph Lab and the Atlas you can also draw your own walls, move the goal and save missions. To work offline, download the three `.html` files in [`projects/navigation`](projects/navigation/) and keep them side by side.
+Drag to look around, scroll to zoom, and press Space to play or pause. In Morph Lab and the Atlas you can also draw your own walls, move the goal and save missions. To work offline, download the four `.html` files in [`projects/navigation`](projects/navigation/) and keep them side by side.
 
 ## Study guides
 
-No earlier knowledge needed. Each guide has pictures, worked examples, things to try in the simulators, and questions with answers.
+No earlier knowledge needed. Each guide has pictures, graphs, formulas worked out step by step, things to try in the simulators, and exercises with answers. Guides 1 to 6 have 20 to 25 pages each.
 
 | Guide | What it explains |
 | --- | --- |
 | [Start here](projects/navigation/guides/guide.pdf) | The idea, a tour of the simulators and a word list |
-| [1. Modules and the bodies they build](projects/navigation/guides/guide-1-modules.pdf) | Which shapes fit together, and which robots they make |
+| [1. Modules and the bodies they build](projects/navigation/guides/guide-1-modules.pdf) | Which shapes fit together and why, and which robots they make |
 | [2. How modules move](projects/navigation/guides/guide-2-motion.pdf) | Driving, rebuilding, rolling, and getting over, around and through things |
 | [3. How the robot finds its way](projects/navigation/guides/guide-3-planning.pdf) | Scores, search, battery, sensors and surprises |
-| [4. Forces, balance and energy](projects/navigation/guides/guide-4-energy.pdf) | Grip, torque, tipping over, and swarms that lift themselves |
-| [5. How we know](projects/navigation/guides/guide-5-evidence.pdf) | How to read the graphs, tests and proofs |
+| [4. Forces, balance and energy](projects/navigation/guides/guide-4-energy.pdf) | Grip, slopes, torque, tipping over, and swarms that lift themselves |
+| [5. How we know](projects/navigation/guides/guide-5-evidence.pdf) | How to read graphs, how much of a result is luck, all studies one by one, and seven proofs |
+| [6. A world that it has never seen](projects/navigation/guides/guide-6-unknown.pdf) | Finding a way without a map, among things that move, with every formula worked out step by step |
 
 ## Research papers
 
@@ -46,13 +48,15 @@ No earlier knowledge needed. Each guide has pictures, worked examples, things to
 | [Five modules, four ways through a gap](projects/navigation/papers/spines.pdf) | With equal batteries, four new designs solved 140 to 148 of 164 maps. A rigid bar solved 134. |
 | [Over, around and through](projects/navigation/papers/crossing.pdf) | The way a module stands decides which obstacles its swarm can cross. Cubes on an edge cross walls, windows and stairs fastest. |
 | [The siphon gait](projects/navigation/papers/siphon.pdf) | Sinking modules can power the rising ones. For 128 modules at a wall, the battery work fell from 24.6 to 6.0 units per module. |
+| [Watch, learn, go](projects/navigation/papers/explorer.pdf) | Without a map, the robot crossed 247 of 260 moving worlds and was never hit. A robot that trusts its first guess was hit in 133 of them. |
 
 ## How it works
 
 1. **Every option is a step in a graph.** The robot can drive one cell, or move one module along its outside to a new place. A state is a position together with a shape.
 2. **The search looks for the cheapest plan.** An A\* search adds up distance, energy, time and risk, and never exceeds the battery. A lower bound that knows the width of the gaps lets it skip most states without losing the best plan.
 3. **Swarms move in lanes.** On the Crossing page, the last module lets go, rolls over the others and locks on in front, again and again.
-4. **A second program checks the result.** It replays each plan and looks for collisions, broken connections and wrong sums.
+4. **Without a map it watches first.** On the Explorer page the robot strikes out every rhythm that does not fit what it has seen of a tile. It goes only if the way is certain up to the next safe place.
+5. **A second program checks the result.** It replays each plan and looks for collisions, broken connections and wrong sums.
 
 ## Folders
 

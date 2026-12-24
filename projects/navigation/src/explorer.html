@@ -1,0 +1,51 @@
+<!--SLOT CHOICE-->
+<select id="mind" class="fit" aria-label="Robot"></select><button id="regen" title="Another world of this kind (N)"><span id="seed">World 5</span><i data-icon="arrow"></i></button>
+<!--SLOT DETAIL-->
+<div id="thought" hidden><b id="reason"></b><p id="reasonMore"></p></div>
+<!--SLOT KEYS-->
+<span><i class="hidden"></i>Unknown</span><span><i class="quiet"></i>Being watched</span><span><i class="proven"></i>Proven safe</span><span id="moveKeys"><span><i class="unsure"></i>Rhythm open</span><span><i class="free"></i>Free now</span><span><i class="blocked"></i>Blocked now</span></span>
+<!--SLOT TABS-->
+<button role="tab" data-scroll="config" aria-selected="true">Setup</button><button role="tab" data-scroll="recall" aria-selected="false">Memory</button>
+<!--SLOT TOGGLES-->
+<label class="switch">Plan and open questions<input type="checkbox" id="route" checked></label>
+<label class="switch">Show the hidden world<input type="checkbox" id="truth"></label>
+<!--SLOT ACTIONS-->
+<button id="compare" data-act><i data-icon="chart"></i>Compare robots</button>
+<hr>
+<!--SLOT PANEL-->
+<div class="pane" id="config" role="tabpanel">
+  <section><h2>World</h2>
+    <p id="about" class="small"></p>
+    <div id="sizes"></div>
+  </section>
+  <section><h2>Robot</h2>
+    <p id="mindHelp" class="small"></p>
+    <label class="slide">Modules<output id="countValue"></output><input type="range" id="count" min="4" max="12"></label>
+    <label class="slide">Sight<output id="sightValue"></output><input type="range" id="sight" min="3" max="16"></label>
+    <label class="switch">Changes its shape<input type="checkbox" id="flexible" checked></label>
+  </section>
+  <section><h2>What it takes for granted</h2>
+    <label class="slide">Longest rhythm in this world<output id="boundValue"></output><input type="range" id="bound" min="4" max="32"></label>
+    <label class="slide">Trusts quiet ground after<output id="watchValue"></output><input type="range" id="watch" min="1" max="32"></label>
+    <p id="risk" class="small"></p>
+  </section>
+</div>
+<div class="pane" id="recall" role="tabpanel" hidden>
+  <p id="recallHint" class="small">Select a tile to see what the robot remembers about it.</p>
+  <div id="cellInfo">
+    <section><div class="head"><h2 id="cellName"></h2><span id="cellAge"></span></div>
+      <p id="verdict" class="small"></p>
+    </section>
+    <section id="sawPart"><div class="head"><h2>What it saw</h2><span id="foldName"></span></div>
+      <svg id="folded" role="img" aria-label="Everything the robot saw of this tile, in rows of one round each"></svg>
+      <p id="foldHelp" class="small"></p>
+    </section>
+    <section id="fitPart"><div class="head"><h2>Rhythms that still fit</h2><span id="leftCount"></span></div>
+      <div id="suspects"></div>
+    </section>
+    <section id="nextPart"><h2>What it expects next</h2>
+      <svg id="forecast" role="img" aria-label="What the robot expects in the coming ticks"></svg>
+      <div class="keys"><span><i class="free"></i>Free</span><span><i class="blocked"></i>Blocked</span><span><i class="carries"></i>Carries</span><span><i class="open"></i>Not sure</span></div>
+    </section>
+  </div>
+</div>

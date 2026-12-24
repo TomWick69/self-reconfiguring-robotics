@@ -1,7 +1,7 @@
 {
   "title": "Navigation",
   "order": 1,
-  "summary": "Robots made of equal modules find their way past walls, gaps and stairs, and change their shape when it helps.",
+  "summary": "Robots made of equal modules find their way past walls, gaps, stairs and moving machines, and change their shape when it helps.",
   "cover": "research/figures/siphon/hero.jpg",
   "coverText": "A swarm of hexagonal modules climbs over a wall",
   "simulators": [
@@ -25,6 +25,13 @@
       "title": "Crossing",
       "text": "Swarms climb over walls, go around them, slip through windows and bridge gaps.",
       "picture": "research/figures/crossing/hero.jpg"
+    },
+    {
+      "file": "Explorer.html",
+      "address": "explorer.html",
+      "title": "Explorer",
+      "text": "A robot without a map learns how hammers, ferries, tides and crowds move, and slips through.",
+      "picture": "research/figures/explorer/hero.jpg"
     }
   ],
   "guides": [
@@ -33,14 +40,16 @@
     { "file": "guides/guide-2-motion.pdf", "title": "2. How modules move", "text": "Driving, rebuilding, rolling, and getting over, around and through things." },
     { "file": "guides/guide-3-planning.pdf", "title": "3. How the robot finds its way", "text": "From a map full of walls to a list of moves." },
     { "file": "guides/guide-4-energy.pdf", "title": "4. Forces, balance and energy", "text": "What it costs to move, why robots tip over, and how a swarm can lift itself." },
-    { "file": "guides/guide-5-evidence.pdf", "title": "5. How we know", "text": "What the results mean, and what they do not." }
+    { "file": "guides/guide-5-evidence.pdf", "title": "5. How we know", "text": "What the results mean, and what they do not." },
+    { "file": "guides/guide-6-unknown.pdf", "title": "6. A world that it has never seen", "text": "Finding a way without a map, the rhythm of machines, and why the robot is never hit." }
   ],
   "papers": [
     { "file": "papers/paper.pdf", "title": "Environment-aware autonomous navigation and energy-efficient self-reconfiguration", "text": "Where to drive, and when to rebuild: one search that decides both." },
     { "file": "papers/robot-families.pdf", "title": "Which self-reconfiguring robots can use the same planner?", "text": "Five kinds of moving parts, one search for the cheapest way." },
     { "file": "papers/spines.pdf", "title": "Five modules, four ways through a gap", "text": "How the place of a module changes clearance, battery use and the risk of tipping." },
     { "file": "papers/crossing.pdf", "title": "Over, around and through: which shape should a robot swarm have?", "text": "Five solids cross walls, gaps, windows and stairs." },
-    { "file": "papers/siphon.pdf", "title": "The siphon gait: a robot swarm that lifts itself with its own descent", "text": "Sinking modules power the rising ones, without any energy store." }
+    { "file": "papers/siphon.pdf", "title": "The siphon gait: a robot swarm that lifts itself with its own descent", "text": "Sinking modules power the rising ones, without any energy store." },
+    { "file": "papers/explorer.pdf", "title": "Watch, learn, go: crossing a world that moves, without a map", "text": "A robot learns the rhythms of an unknown world and never takes a step that it cannot be sure of." }
   ],
   "moved": {
     "Morph Lab.html": "lab.html",

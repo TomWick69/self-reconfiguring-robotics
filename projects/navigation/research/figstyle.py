@@ -1,5 +1,5 @@
 """One look for the charts and picture strips of all papers and guides."""
-import csv,statistics
+import csv,json,statistics,subprocess
 from collections import defaultdict
 from pathlib import Path
 import matplotlib
@@ -46,6 +46,9 @@ def save(fig,path):
     fig.savefig(path.with_suffix('.pdf'),metadata={'CreationDate':None},dpi=300)
     plt.close(fig)
     print(path.with_suffix('.pdf').relative_to(ROOT),flush=True)
+def ask(script):
+    """What a line of JavaScript prints as JSON, run in the project folder. For numbers that only the simulator knows."""
+    return json.loads(subprocess.run(['node','-e',script],cwd=ROOT,capture_output=True,text=True,check=True).stdout)
 def table(name,**only):
     """Rows of a results file as dictionaries, with numbers where they can be read as such."""
     def value(x):

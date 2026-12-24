@@ -24,10 +24,10 @@ That sounds simple, and it raises three hard questions:
 \end{itemize}
 This project answers them with simulators, experiments and proofs. Nothing was built from metal. Everything happens in the computer, and the guides say clearly what that means for the results.
 
-\boxnote{How to use these guides}{Read this file first and play with the three pages. Then pick the guide whose question interests you most. Every guide stands on its own, uses easy words and has boxes marked \emph{Try it} and questions with answers. You need no more than school mathematics.}
+\boxnote{How to use these guides}{Read this file first and play with the four pages. Then pick the guide whose question interests you most. Every guide stands on its own, uses easy words and has boxes marked \emph{Try it} and questions with answers. You need no more than school mathematics.}
 
-\topic{Three pages to play with}
-The project has three web pages. They run on your own computer and need no internet. Just open the files in a browser.
+\topic{Four pages to play with}
+The project has four web pages. They run on your own computer and need no internet. Just open the files in a browser.
 
 \begin{plate}
 \includegraphics[width=\linewidth]{figures/guide/tour.jpg}\par\vspace{3pt}
@@ -35,7 +35,7 @@ The project has three web pages. They run on your own computer and need no inter
 \end{plate}
 
 \sub{Simulator}
-Here a robot made of small cars drives across a flat floor and changes its shape on the way. You choose the map, the number of cars and what matters to you: distance, energy, time or risk. The orange line shows the plan. Drag with the mouse to turn the view, and scroll to zoom. The same controls work on all three pages.
+Here a robot made of small cars drives across a flat floor and changes its shape on the way. You choose the map, the number of cars and what matters to you: distance, energy, time or risk. The orange line shows the plan. Drag with the mouse to turn the view, and scroll to zoom. The same controls work on all pages.
 
 \begin{plate}
 \shot{.492}{guide/atlas.jpg}{\textbf{Atlas} (\cmd{Robot Atlas.html}). Nine robots with different joints on the same maps. This one is called Switchback.}\hfill\shot{.492}{guide/crossing.jpg}{\textbf{Crossing} (\cmd{Crossing.html}). A swarm in 3D. Orange modules are climbing, blue ones are coming down.}
@@ -47,42 +47,53 @@ Modules can be joined by hinges, rails, turning arms or magnets. The Atlas has n
 \sub{Crossing}
 Here a whole swarm crosses a step, a wall, a window, a gap or stairs. You choose the shape of the modules and how they stand on the floor. The page also shows how much battery work the swarm needs, and how the \emph{siphon gait} saves most of it.
 
+\begin{plate}
+\begin{minipage}[c]{.492\linewidth}\includegraphics[width=\linewidth]{figures/guide/explorer.jpg}\par\vspace{2pt}{\raggedright\captext{\textbf{Explorer} (\cmd{Explorer.html}). Gray tiles are unknown, white ones are proven to be safe.}}\end{minipage}\hfill
+\begin{minipage}[c]{.465\linewidth}
+\sub{Explorer}
+On the other pages the robot has a map, or walls that stand still. Here it has neither. Hammers swing, rafts float, people walk about, and the robot has never been there before. It watches until it knows the rhythm of what it sees, and then it slips through. You can look into its memory, or let a careless robot run through the same world and see what happens.
+\end{minipage}
+\end{plate}
+
 \topic{Your first ten minutes}
 \tryit{\textbf{Watch a robot rebuild itself.} Open \cmd{Morph Lab.html} and press the round play button. The block of twelve cars drives to the wall. After action 18 it stops in front of the medium gap. Now single cars travel around the outside, four in all, and after action 22 the robot has two rows of six. Behind the wall it turns back into a block. The last action is number 57.}
 \tryit{\textbf{Change its mind.} Open \emph{Setup and details} (number 6) and scroll to \emph{Cost weights}. Set \emph{Distance} to 1. The robot now takes the wide gap and does not rebuild itself at all. Set it to 25, and it lines up all twelve cars for the narrow gap.}
 \tryit{\textbf{Build your own wall.} Click the pencil (number 7) and draw. The robot plans again after every change. Try to block all gaps, and it tells you that there is no way.}
 \tryit{\textbf{See a swarm climb.} Open \cmd{Crossing.html} and press play. Then open the tab \emph{Energy} on the right and switch \emph{Siphon gait} off and on again. Watch how the battery work changes.}
+\tryit{\textbf{Walk into the unknown.} Open \cmd{Explorer.html} and press play. Then choose \emph{Trusts its first guess} below the title. This robot sets out sooner, and it is hit after 12 ticks.}
 
 \topic{Where to read on}
-Five papers describe the research. They are written for people who know the field, with formulas and proofs. The five study guides explain the same things in easy words, sorted by topic.
+Six papers describe the research. They are written for people who know the field, with formulas and proofs. The six study guides explain the same things in easy words, sorted by topic.
 
-\figc{guide/reading.pdf}{Which guide explains which paper. The last one looks at all of them.}
+\figc{guide/reading.pdf}{Which guide explains which paper. Guide 5 looks at all of them together.}
 
-\begin{tab}{The guides and the question that each of them answers.}
-\begin{tabularx}{\linewidth}{@{}lY@{}}\toprule
-File & Question\\\midrule
-\file{guide-1-modules} & Which shapes can modules have, how do they hold together, and which bodies can they build?\\
-\file{guide-2-motion} & How do modules drive, swing, slide and roll, and how does a swarm get over, around and through obstacles?\\
-\file{guide-3-planning} & How does the program find the best way, and what does it do when the battery is small or the map is wrong?\\
-\file{guide-4-energy} & Which forces act, when does a robot tip over, and how can sinking modules lift the rising ones?\\
-\file{guide-5-evidence} & How were the results tested, how do you read the graphs, and what is proven?\\\bottomrule
+\begin{tab}{The guides and the question that each of them answers. All have derivations step by step and exercises with answers.}
+\begin{tabularx}{\linewidth}{@{}lYr@{}}\toprule
+File & Question & Pages\\\midrule
+\file{guide-1-modules} & Which shapes can modules have, how do they hold together, and which bodies can they build? & 23\\
+\file{guide-2-motion} & How do modules drive, swing, slide and roll, and how does a swarm get over, around and through obstacles? & 23\\
+\file{guide-3-planning} & How does the program find the best way, and what does it do when the battery is small or the map is wrong? & 20\\
+\file{guide-4-energy} & Which forces act, when does a robot tip over, and how can sinking modules lift the rising ones? & 21\\
+\file{guide-5-evidence} & How were the results tested, how much of them is luck, how do you read the graphs, and what is proven? & 25\\
+\file{guide-6-unknown} & How does a robot get through a world that it has never seen and that never stands still? & 20\\\bottomrule
 \end{tabularx}
 \end{tab}
 
-\begin{tab}{The five papers and what each of them found.}
+\begin{tab}{The six papers and what each of them found.}
 \begin{tabularx}{\linewidth}{@{}lYY@{}}\toprule
 Paper & Question & Answer in short\\\midrule
 \file{paper} & Does it help to plan the route and the shape together? & Yes, to arrive at all: 278 of 288 missions, against 152 for a robot that rebuilds itself only when it is stuck.\\
 \file{robot-families} & How do five kinds of joints compare? & None is best everywhere. Each needs its own room for a change of shape.\\
 \file{spines} & What can five modules do with better joints? & Four new designs solve 140 to 148 of 164 maps, a rigid bar solves 134.\\
 \file{crossing} & Which module shape should a swarm have? & Cubes on an edge are the fastest. Hexagonal prisms on an edge have the surest footing.\\
-\file{siphon} & Can falling modules lift others? & Yes. A swarm that takes turns needs about a quarter of the battery work.\\\bottomrule
+\file{siphon} & Can falling modules lift others? & Yes. A swarm that takes turns needs about a quarter of the battery work.\\
+\file{explorer} & Can a robot cross a moving world without a map and without being hit? & Yes, if every machine repeats itself. It crossed 247 of 260 worlds and was never hit.\\\bottomrule
 \end{tabularx}
 \end{tab}
 
 \sub{Three ways through the material}
 \textbf{If you have half an hour:} this file, then the first sections of \guide{3} and the section on the siphon gait in \guide{4}.\\
-\textbf{If you want to understand it all:} guides 1 to 5 in this order. Each one builds a little on those before.\\
+\textbf{If you want to understand it all:} guides 1 to 6 in this order. Each one builds a little on those before.\\
 \textbf{If you want to check or extend the work:} \guide{5} first, then the paper that you are interested in. Every paper names the files with its data.
 
 \topic{Words}
@@ -116,11 +127,18 @@ Stance & How a module lies on the floor: on a face, on an edge or upright.\\
 \end{tabularx}\endgroup\end{plate}\vspace{-11pt}
 \begin{plate}\begingroup\small
 \begin{tabularx}{\linewidth}{@{}>{\sffamily\bfseries}p{27mm}Y@{}}
-Beat & The common clock of a swarm. Rolling modules start and stop on it.\\
+Beat & The common clock of a swarm. Rolling modules start and stop on it. In guide 6 it is the place of a tick within a rhythm.\\
 Lane & One file of modules. A wide swarm has several lanes side by side.\\
 Dip & How far a corner sinks below the floor when a module steps up. With a dip, a stance cannot change level.\\
 Siphon gait & Lanes take turns, so that sinking modules lift the rising ones.\\
 Replay & A second program runs a finished plan again and looks for mistakes.\\
+\end{tabularx}\endgroup\end{plate}\vspace{-11pt}
+\begin{plate}\begingroup\small
+\begin{tabularx}{\linewidth}{@{}>{\sffamily\bfseries}p{27mm}Y@{}}
+Tick & The time in which the robot on the Explorer page drives one tile.\\
+Rhythm & The number of ticks after which a machine does the same again.\\
+Suspect & A rhythm that still fits everything that the robot has seen of a tile.\\
+Proven & Certain to be free for good. The robot can rest there.\\
 \end{tabularx}\endgroup\end{plate}
 
 \topic{Signs in the formulas}

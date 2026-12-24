@@ -45,6 +45,17 @@ const pages = [
     BACK: 'back',
     STEP: 'timeline',
   },
+  {
+    KIND: 'explorer',
+    TITLE: 'Explorer',
+    file: 'Explorer.html',
+    entry: 'explorer-app.js',
+    kernel: 'explorer-kernel.mjs',
+    CANVAS:
+      'Interactive 3D board that shows what the robot knows. Drag to orbit, scroll to zoom. Select a tile to see its memory.',
+    BACK: 'back',
+    STEP: 'timeline',
+  },
 ].filter((page) => fs.existsSync(__dirname + '/src/' + page.entry));
 
 function bundle(entry, kernel = false) {
@@ -54,7 +65,7 @@ function bundle(entry, kernel = false) {
         // Resolve the one kernel import against the already executed script.
         stdin: {
           contents: read(entry).replace(
-            /import (\{[^}]+\}) from ['"]\.\/(?:lab-kernel\.mjs|planning\.js|crossing-kernel\.mjs)['"];/,
+            /import (\{[^}]+\}) from ['"]\.\/(?:lab-kernel\.mjs|planning\.js|crossing-kernel\.mjs|explorer-kernel\.mjs)['"];/,
             'const $1 = MorphKernel;',
           ),
           resolveDir: __dirname + '/src',

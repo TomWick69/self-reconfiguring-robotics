@@ -16,17 +16,19 @@ interface Elements {
     | 'advanceStroke' | 'axes' | 'back' | 'bench' | 'cancel' | 'change' | 'close' | 'closePanel'
     | 'compare' | 'curve' | 'defaultWeights' | 'dismiss' | 'editMap' | 'expand' | 'export' | 'fit'
     | 'focus' | 'gallery' | 'guide' | 'jump' | 'load' | 'mapPhoto' | 'midpoint' | 'minus' | 'next'
-    | 'nominal' | 'panelToggle' | 'play' | 'plus' | 'prev' | 'projection' | 'race' | 'redo'
+    | 'nominal' | 'panelToggle' | 'play' | 'plus' | 'prev' | 'projection' | 'race' | 'redo' | 'regen'
     | 'reset' | 'restore' | 'retry' | 'save' | 'saveModel' | 'saveMotion' | 'savePhoto' | 'solve'
     | 'remedy' | 'stopComparison' | 'studio' | 'swapBody' | 'theme' | 'track' | 'tune' | 'undo';
   input:
-    | 'battery' | 'budget' | 'count' | 'delay' | 'dynamic' | 'envelope' | 'failure' | 'file' | 'ids'
+    | 'battery' | 'bound' | 'budget' | 'count' | 'delay' | 'dynamic' | 'envelope' | 'failure' | 'file'
+    | 'flexible' | 'ids'
     | 'jam' | 'lanes' | 'lighting' | 'limit' | 'locked' | 'n' | 'panning' | 'phase' | 'photoLabels'
     | 'plumb' | 'pricey' | 'route' | 'separate' | 'share' | 'shutter' | 'siphon' | 'skidLoads'
-    | 'stable' | 'step' | 'stroke' | 'timeline' | 'tinted' | 'truth' | 'vectors' | 'xray' | 'yaw';
+    | 'sight' | 'stable' | 'step' | 'stroke' | 'timeline' | 'tinted' | 'truth' | 'vectors' | 'watch'
+    | 'xray' | 'yaw';
   select:
     | 'acceleration' | 'anchors' | 'anglePick' | 'clock' | 'friction' | 'group' | 'initial'
-    | 'layer' | 'library' | 'massRatio' | 'model' | 'pad' | 'physics' | 'policy' | 'posePick'
+    | 'layer' | 'library' | 'massRatio' | 'mind' | 'model' | 'pad' | 'physics' | 'policy' | 'posePick'
     | 'profile' | 'rating' | 'scenario' | 'seed' | 'sensing' | 'solid' | 'speed' | 'stance' | 'subset'
     | 'traces' | 'variant' | 'view' | 'vision';
   canvas: 'detail' | 'grid' | 'modelView' | 'speedPlot';
@@ -34,8 +36,8 @@ interface Elements {
   dialog: 'modal';
   img: 'plate';
   output:
-    | 'cap' | 'countValue' | 'delayValue' | 'lanesValue' | 'margin' | 'sensor' | 'shareValue'
-    | 'strokePercent';
+    | 'boundValue' | 'cap' | 'countValue' | 'delayValue' | 'lanesValue' | 'margin' | 'sensor'
+    | 'shareValue' | 'sightValue' | 'strokePercent' | 'watchValue';
   tbody: 'cases' | 'ranking' | 'rows';
 }
 type Control<K extends string> = string extends K

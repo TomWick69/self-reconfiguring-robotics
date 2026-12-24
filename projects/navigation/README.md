@@ -7,10 +7,11 @@ Offline 3D simulators and research papers about robots that change their shape. 
 | **[Morph Lab](Morph%20Lab.html)** | One robot of 4 to 24 square modules plans its route and its shape changes together. |
 | **[Robot Atlas](Robot%20Atlas.html)** | Nine other mechanisms solve the same kind of task, from hinged squares to sliding cubes. |
 | **[Crossing](Crossing.html)** | Swarms of triangles, cubes, hexagons or dodecahedra climb over walls, go around them, slip through windows and bridge gaps. |
+| **[Explorer](Explorer.html)** | A robot without a map learns how hammers, ferries, tides and crowds move, and finds its way between them. |
 
 ![Ninety-six hexagonal prisms in four lanes climb over a wall on the Crossing page](pictures/crossing.png)
 
-Each page works offline with its own embedded simulator assets. Keep the three files side by side so that the links in the header work. All pages run their planners in workers, and Cancel interrupts a search. If the browser blocks local workers the same code runs synchronously, and controls can pause until the search finishes. In Morph Lab and the Atlas, editing the mission restarts the episode. Export the mission before switching pages to keep your changes.
+Each page works offline with its own embedded simulator assets. Keep the four files side by side so that the links in the header work. All pages run their planners in workers, and Cancel interrupts a search. If the browser blocks local workers the same code runs synchronously, and controls can pause until the search finishes. In Morph Lab and the Atlas, editing the mission restarts the episode. Export the mission before switching pages to keep your changes.
 
 The [experiment notes](research/README.md) cover the expanded motion library, paired follow-up data, research solvers and optional MuJoCo test. The browser controls and research commands have different scopes.
 
@@ -52,6 +53,40 @@ python research/siphon-renders.py
 python research/build_docs.py siphon
 ```
 
+## Worlds without a map
+
+On the [Explorer](Explorer.html) page a robot crosses a world that it has never seen and in which nearly everything moves. It watches every tile until all rhythms that still fit say the same. It takes a step only if the step is certain and a certain way back to safe ground remains. Gray tiles are unknown, a white square grows on a tile while the robot watches it, and white tiles are proven safe. Press Space to play.
+
+![Eight modules cross a river on a raft. Gray tiles have never been seen, white ones are proven safe](research/figures/explorer/hero.jpg)
+
+| Where | What you can do |
+| --- | --- |
+| **Title** | Pick one of thirteen worlds: hammers, presses, revolving doors, a tide, ferries, a lighthouse, belts, a crumbling floor, crevasses, a crowd, shifting walls, a goalkeeper, or several of them in a row. |
+| **Below the title** | Replace the learning robot by one that trusts its first guess, only reacts, avoids whatever ever moved, or knows everything. The arrow beside the number of the world draws another one of the same kind. |
+| **Setup** | Change the size of the world, the number of modules, how far they see, and what the robot takes for granted: the longest rhythm and how long quiet ground has to be watched. |
+| **Memory** | Select a tile to see what the robot saw there, which rhythms still fit and what it expects next. |
+| **View** | Show the plan, the open questions and the hidden world. |
+| **More → Compare robots** | Send all robots through the same world. |
+
+A link can open a certain trip, such as `Explorer.html?world=ferries&seed=100&t=150`. Other keys are `mind` (`learn`, `guess`, `react`, `avoid` or `know`), `modules`, `sight`, `bound`, `watch` and `shape=fixed`.
+
+**[Watch, learn, go: crossing a world that moves, without a map](papers/explorer.pdf)** describes the method. It proves why the robot is never hit as long as every machine repeats itself within a known bound, and why it finds a way through machines wherever any careful robot can, as long as the way behind it stays open. It arrived in 247 of 260 worlds without a single hit. No careful robot could arrive in more than 253. The paper also derives how long a tile has to be watched, how fast a robot can go for how far it sees, and which doors a swarm can pass. [Study guide 6](guides/guide-6-unknown.pdf) explains the same from zero. This is an unreviewed simulation study without hardware.
+
+| Topic | Files |
+| --- | --- |
+| Texts | [Paper](papers/explorer.tex) and [guide](guides/guide-6-unknown.tex) in LaTeX, [figures of the paper](research/figures/explorer/) and [of the guide](research/figures/guide-6/) |
+| Data | [Every trip](results/explorer.csv), [doors](results/explorer-doors.csv), [watching times](results/explorer-rhythms.csv) |
+| Code | [Worlds](src/worlds.js), [memory](src/memory.js), [shapes](src/body.js), [search](src/flood.js), [robot](src/explorer.js), [independent replay](tests/explorer-audit.js) |
+
+```sh
+node tests/explorer.js
+node research/explorer-study.js
+python research/explorer-figures.py
+python research/explorer-renders.py
+python research/guide-6-figures.py
+python research/build_docs.py explorer guide-6-unknown
+```
+
 ## Try the smart obstacles
 
 In Morph Lab or the Atlas, choose a robot below the title. Then pick **Tidal bridges**, **Relay locks** or **Freight loop** from the title menu, or **Bridges**, **Locks** or **Belts** in **Setup**. Each course has six seeds. Select a crossing below the description to jump to it, or press Space to watch the full route. **Lock body** runs the same mission without internal changes. The Atlas still allows steering and supported climbs. [See both routes on Freight loop](pictures/smart-obstacles.png).
@@ -73,9 +108,9 @@ The standalone pages are ready to open offline. To develop locally, install Node
 | Command | Purpose |
 | --- | --- |
 | `npm ci` | Install the locked development dependencies. |
-| `npm run build` | Bundle the ES modules and worker source into the three standalone pages. |
-| `npm test` | Check that the pages match their sources, exercise the planners, replay crossings, verify GLBs, confirm result hashes, audit the CLI, type-check JavaScript and lint. |
-| `npm run test:browser` | Run eight Chrome suites including smart obstacles, crossings, WebGL, allocation, input, worker fallback and download checks using temporary directories. |
+| `npm run build` | Bundle the ES modules and worker source into the four standalone pages. |
+| `npm test` | Check that the pages match their sources, exercise the planners, replay crossings and trips without a map, verify GLBs, confirm result hashes, audit the CLI, type-check JavaScript and lint. |
+| `npm run test:browser` | Run nine Chrome suites including smart obstacles, crossings, unknown worlds, WebGL, allocation, input, worker fallback and download checks using temporary directories. |
 | `npm run verify-hashes` | Check source and data hashes in all three study manifests. |
 | `npm run replicate` | Recompute all five raw tables in a temporary directory and refresh the manifests after comparisons pass. |
 | `npm run experiments` | Compare concurrent transfers, module energy limits, exploration, incremental search, graph searches and socket designs. |
@@ -153,10 +188,11 @@ The earlier cube model used a freely translated carrier. The corrected version d
 
 The cube generator now starts and ends on the floor, alternates raised and floor-level slots and grows clutter upward from the ground. Old preset exports are regenerated with the corrected rules. Legacy custom walls are retained, with anchor heights recomputed from terrain. A custom mission may become infeasible. Compare results only within the same map and model version. Run `node tests/families.js` for the cliff, clearance, budget and return-to-floor checks, and `python tests/grounded_browser.py` for the animation and theme checks.
 
-Run `node build.js` to rebuild the three standalone files. Each page executes one kernel shared with its Blob workers. The viewer shares one WebGL renderer and lighting environment across the map, preview and portraits. The renderer is gzip-packed in each page. The first gallery visit renders one portrait per frame, then the same theme reuses the images. `node build.js --check` verifies them. The hosted copy comes from `npm run site` in the main folder. The [renderer and font](src/vendor/) are bundled locally under their included licenses. Opening a built page requires no installation. To check the browser interactions, run `python tests/browser.py`, `python tests/atlas_browser.py`, `python tests/crossing_browser.py` and `python tests/scene.py` with Playwright and Chrome installed.
+Run `node build.js` to rebuild the four standalone files. Each page executes one kernel shared with its Blob workers. The viewer shares one WebGL renderer and lighting environment across the map, preview and portraits. The renderer is gzip-packed in each page. The first gallery visit renders one portrait per frame, then the same theme reuses the images. `node build.js --check` verifies them. The hosted copy comes from `npm run site` in the main folder. The [renderer and font](src/vendor/) are bundled locally under their included licenses. Opening a built page requires no installation. To check the browser interactions, run `python tests/browser.py`, `python tests/atlas_browser.py`, `python tests/crossing_browser.py`, `python tests/explorer_browser.py` and `python tests/scene.py` with Playwright and Chrome installed.
 
 ## Research materials
 
+- [Worlds without a map](papers/explorer.pdf), with [its sources](#worlds-without-a-map)
 - [Shapes and obstacles](papers/crossing.pdf) and [the siphon gait](papers/siphon.pdf), with [their sources](#swarms-that-cross-obstacles)
 - [Route and shape in one search](papers/paper.pdf) and [editable LaTeX](papers/paper.tex)
 - [Five kinds of robots](papers/robot-families.pdf) and [four designs from five modules](papers/spines.pdf)
@@ -166,16 +202,17 @@ Run `node build.js` to rebuild the three standalone files. Each page executes on
 
 ## Study guides
 
-Six short guides explain the whole project in easy language, with pictures, graphs, worked examples, things to try in the simulator and questions with answers. Start with the first one.
+Seven guides explain the whole project in easy language, with pictures, graphs, derivations step by step, things to try in the simulator and exercises with answers. Guides 1 to 6 have 20 to 25 pages each. Start with the first one.
 
 | Guide | What it explains |
 | --- | --- |
-| [Start here](guides/guide.pdf) | What the project is about, a tour of the three pages, what to read next and a word list |
-| [1. Modules and the bodies they build](guides/guide-1-modules.pdf) | Shapes that fit together, counting bodies, weak spots and the robots of the Atlas |
-| [2. How modules move](guides/guide-2-motion.pdf) | Driving, rebuilding, lifting and rolling over, around and through obstacles |
-| [3. How the robot finds its way](guides/guide-3-planning.pdf) | Scores, search, battery, sensors, surprises and obstacles with rules |
-| [4. Forces, balance and energy](guides/guide-4-energy.pdf) | Grip, speed, support, torque, lifting work and the siphon gait |
-| [5. How we know](guides/guide-5-evidence.pdf) | Fair tests, reading graphs, all studies at a glance, proofs in plain words and open questions |
+| [Start here](guides/guide.pdf) | What the project is about, a tour of the four pages, what to read next and a word list |
+| [1. Modules and the bodies they build](guides/guide-1-modules.pdf) | Which shapes fit together and why, the inside of a module, counting bodies by hand, weak spots and the robots of the Atlas |
+| [2. How modules move](guides/guide-2-motion.pdf) | Driving, rebuilding, the math of a roll, why some shapes cannot climb, and ways over, around and through obstacles |
+| [3. How the robot finds its way](guides/guide-3-planning.pdf) | A full search by hand, the lower bound sign by sign, battery, sensors, surprises and obstacles with rules |
+| [4. Forces, balance and energy](guides/guide-4-energy.pdf) | Grip, slopes, speeding up and braking, balance, torque, lifting work, and the siphon gait with its proof |
+| [5. How we know](guides/guide-5-evidence.pdf) | Maps from random numbers, fair tests, luck, reading graphs, all seven studies one by one, seven proofs and a small study of your own |
+| [6. A world that it has never seen](guides/guide-6-unknown.pdf) | Path finding from zero, the rhythm of machines, why the robot is never hit, and four laws with their derivations |
 
 Their sources lie next to them in [guides](guides/), and each has a script `research/guide*-figures.py` that draws its pictures.
 
@@ -300,7 +337,7 @@ The CLI audits each run. A stopped run reports the cost spent so far. The standa
 
 ## Rebuild and reproduce
 
-The checked-in raw measurements are sufficient to rebuild the figures without rerunning any searches. Python 3.14, NumPy 2.4.2, Matplotlib 3.10.8 and MiKTeX pdfLaTeX were used here. Install the Python dependencies with `python -m pip install -r requirements.txt` in your preferred environment. The TeX sources share `research/layout.tex` and, except for the two newest papers, `research/study.tex`. Their pictures lie in `research/figures/`. The scripts in `research/` whose names end in `-renders.py`, `-figures.py` or `-plates.py` take them from the built pages with Playwright. Common TeX packages include TeX Gyre, amsmath, amssymb, booktabs, tabularx, xcolor, enumitem, microtype, fancyhdr, titlesec and hyperref.
+The checked-in raw measurements are sufficient to rebuild the figures without rerunning any searches. Python 3.14, NumPy 2.4.2, Matplotlib 3.10.8 and MiKTeX pdfLaTeX were used here. Install the Python dependencies with `python -m pip install -r requirements.txt` in your preferred environment. The TeX sources share `research/layout.tex` and, except for the two swarm papers, `research/study.tex`. Their pictures lie in `research/figures/`. The scripts in `research/` whose names end in `-renders.py`, `-figures.py` or `-plates.py` take them from the built pages with Playwright. Common TeX packages include TeX Gyre, amsmath, amssymb, booktabs, tabularx, xcolor, enumitem, microtype, fancyhdr, titlesec and hyperref.
 
 ```sh
 node build.js
