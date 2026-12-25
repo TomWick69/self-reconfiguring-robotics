@@ -19,6 +19,7 @@ const checks = process.argv.includes('--browser')
       ...thirds.map((part) => [node, 'tests/shapes.js', 'recognition', part]),
       ...planner.map((group) => [node, 'tests/shaping.js', group]),
       [node, 'tests/audit-cases.js'],
+      [node, 'tests/small-auditor.js'],
       [node, require.resolve('typescript/bin/tsc'), '--noEmit', '--checkJs'],
       [node, join(dirname(require.resolve('eslint/package.json')), 'bin/eslint.js'), '.'],
       ...shapes.map((group) => [node, 'tests/shapes.js', group]),

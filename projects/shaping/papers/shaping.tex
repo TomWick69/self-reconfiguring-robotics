@@ -34,7 +34,7 @@ All pictures of robots are rendered from plans that passed the audit. No hardwar
 \section{A swarm that becomes what you say}
 A boy puts on a headband and thinks of a tower. Thousands of finger-long robots flow together and are a tower. The scene comes from the film \emph{Big Hero 6}, and it is a good picture of what robotics calls \emph{programmable matter}: a material that takes the shape one asks for \cite{goldstein2005programmable}.
 
-This paper builds the part of it that a computer can settle: which robot has to go where, on which way and when. The robots are cubes on a grid. A cube can \emph{slide} along two neighbors that lie side by side, and it can \emph{wrap} around the edge of one. It cannot fly, nobody carries it, and two cubes never use the same cell. At every moment the cubes that rest hang together in one piece. Within these rules the swarm should become a chair, a dog, the letters HI or whatever somebody scribbles on the screen, starting from the shape that it has at the moment.
+This paper builds the part of it that a computer can settle: which robot has to go where, on which way and when. The robots are cubes on a grid. A cube can \emph{slide} along two neighbors that lie side by side, and it can \emph{wrap} around the edge of one. It cannot fly or jump, and two cubes never use the same cell. At every moment the cubes that rest hang together in one piece. Within these rules the swarm should become a chair, a dog, the letters HI or whatever somebody scribbles on the screen, starting from the shape that it has at the moment.
 
 \begin{plate}
 \shot{.19}{chain-0a.jpg}{A cube.}\hfill\shot{.19}{chain-1a.jpg}{\emph{``Chair.''}}\hfill\shot{.19}{chain-2a.jpg}{\emph{``Heart.''}}\hfill\shot{.19}{chain-3a.jpg}{\emph{``Dog.''}}\hfill\shot{.19}{chain-4a.jpg}{\emph{``Rocket.''}}
@@ -379,7 +379,7 @@ Code & What is wrong & Code & What is wrong\\\midrule
 An auditor that accepts everything would be worthless, so most of its own tests are plans that are wrong on purpose.
 \begin{itemize}
 \item \textbf{Everything small.} All \val{audit-single} single moves that up to three modules can try were judged. \val{audit-single-legal} of them are legal, and a slow second checker with a different design agrees on every one.
-\item \textbf{Broken plans.} Random legal plans were damaged in \val{audit-changed} ways: a tick changed, a corner cell shifted, a move left out or doubled. Again both checkers always agree. In longer runs we compared more than four million such plans.
+\item \textbf{Broken plans.} Random legal plans were damaged in \val{audit-changed} ways: a tick changed, a corner cell shifted, a move left out or doubled. Again both checkers always agree. In longer runs we compared more than four million such plans. A third auditor, forty lines of Python that come with the \toguide{study guide}, agrees on 12{,}000 more of them in every test run.
 \item \textbf{Close calls.} \val{audit-standing} robots stand or fall by as little as $10^{-9}$ cells, \val{audit-malformed} plans are malformed, and \val{audit-fixtures} hand-made plans break one rule each or only just do not.
 \end{itemize}
 Then we turned the question around: \emph{if there were a mistake in the auditor, would these tests notice it?} A small program makes the mistakes itself. It changes the auditor in one place at a time: it turns a $<$ into a $\le$, counts one too many, swaps two names, leaves out a statement. Each of the \val{mutants} damaged auditors has to face the tests.
@@ -551,6 +551,7 @@ Rules & \cmd{RULES.md}\\
 Lattice, planners, timetable & \cmd{src/cubes.js}, \cmd{src/planner.js}, \cmd{src/timetable.js}\\
 From a wish to cells & \cmd{src/shapes.js}, \cmd{src/pictures.js}, \cmd{src/meshes.js}, \cmd{src/identify.js}\\
 Auditor and its tests & \cmd{tests/audit.js}, \cmd{tests/audit-cases.js}, \cmd{research/mutants.js}\\
+A short auditor to read and try & \cmd{guides/small_auditor.py}\\
 All tests & \cmd{npm test}, \cmd{npm run test:browser}\\
 Every experiment, about \val{minutes} minutes & \cmd{npm run study}\\
 Results & \cmd{results/*.csv}, \cmd{results/shaping.json}\\

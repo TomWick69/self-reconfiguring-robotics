@@ -1,0 +1,97 @@
+# Shape formation: Shaper
+
+A swarm of equal cubes becomes whatever you ask for, in the spirit of the microbots in *Big Hero 6*. You type a word, draw, sculpt, or load a picture or a 3D model. The page works out the cells, plans a legal move for every single cube, and shows the change in 3D. A second program that shares no code with the planner replays each plan before it counts as passed.
+
+**[Open Shaper](https://tomwick69.github.io/self-reconfiguring-robotics/shaping/shaper.html)**, or download [`Shaper.html`](Shaper.html) and open it with a double click. It is one file, works offline and sends nothing anywhere. New here? The [study guide](guides/guide-shaping.pdf) (36 pages) explains everything in easy language. The [paper](papers/shaping.pdf) (37 pages) has the proofs, all measurements and the related work.
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="research/figures/page-dark.jpg">
+  <img src="research/figures/page-light.jpg" alt="The simulator in the middle of a change: a chair of 128 cubes becomes a hand">
+</picture>
+
+## Ways to ask
+
+| Way | What happens |
+| --- | --- |
+| **Type** | 126 shapes have a name, and about 760 words lead to them, also with typing mistakes. "Cube, then heart, then dog" is a chain. Unknown words are built as letters. |
+| **Pick** | Click into the field to see pictures of all shapes. |
+| **Draw** | An outline is enough. The page fills it, says what it looks like, and gives it depth or turns it around its middle line. |
+| **Picture** | PNG, JPG, SVG and others, also a photo of a drawing. |
+| **Two outlines** | One from the front and one from the side. The swarm takes the largest body that fits both. |
+| **3D file** | `.obj` or `.stl`, up to 80 MB, solid or hollow. Meshes with small holes work too. |
+| **Sculpt** | Add and erase cubes directly in the 3D view, layer by layer if you like. |
+
+Every shape gets exactly the chosen number of modules, 16 to 512, and is in one piece. Bridges, removed specks and widened lines are listed under **Numbers**. Nothing is changed silently.
+
+A new wish can come at any time. The swarm starts from the cells where it is at that moment. With `+` a shape joins the end of the chain. The menu with the three dots compares the planners and saves pictures, 3D models (GLB, also with motion) and the whole session.
+
+Keys: `/` field, `Space` play, arrows step, `D` draw, `S` sculpt, `A` add to the chain, `C` colors, `F` hide the controls, `0` fit the view. A link can open a certain change, such as `Shaper.html?from=cube&shape=heart&n=128&mode=overlap`. The other parameters are `text`, `hollow=1`, `support=1`, `colors`, `t` and `play=0`.
+
+## Four planners
+
+A module can only **slide** along two resting neighbors (1 tick) or **wrap** around the edge of one resting neighbor (2 ticks). In every tick all resting modules hang together in one piece and carry all others. The floor carries nobody. [`RULES.md`](RULES.md) has the exact rules and the plan format.
+
+| In the page | In the code | Idea |
+| --- | --- | --- |
+| Nearest first | `greedy` | Always sends the nearest free module. The baseline. It gets stuck when it walls itself in, and says so. |
+| Over a line | `canonical` | Unrolls the swarm into a line and plays the plan of the target backwards. Long, but it always works. |
+| One by one | `overlap` | Keeps what is in place, pairs modules and cells with prices, never closes a door too early, and plans from both ends. |
+| All at once | `parallel` | The same, with a timetable of all cells and ticks, so that many modules move at the same time. |
+
+**What is proved:** for two or more modules, `canonical`, `overlap` and `parallel` find a plan for every pair of connected shapes of the same size, with or without a floor. This holds for exactly these two moves. **What is not proved:** with **Floor and balance** switched on there is no such promise, and no plan is claimed to be the shortest.
+
+## Results
+
+19 shapes, 54 pairs, 692 plans, all accepted by the auditor. Medians over the solved pairs.
+
+| Class | Modules | Nearest first | One by one | All at once | Over a line |
+| --- | ---: | --- | --- | --- | --- |
+| Easy | 32 | 6 of 8, 52 steps | 8 of 8, 59 steps | 8 of 8, 61 steps, **12 ticks** | 8 of 8, 1,241 steps |
+| | 64 | 5 of 8, 96 | 8 of 8, 156 | 8 of 8, 161, **15** | 8 of 8, 4,920 |
+| | 128 | 3 of 8, 131 | 8 of 8, 327 | 8 of 8, 360, **28** | 8 of 8, 19,039 |
+| Everyday | 32 | 20 of 27, 98 | 27 of 27, 90 | 27 of 27, 96, **16** | 27 of 27, 1,308 |
+| | 64 | 13 of 27, 303 | 27 of 27, 276 | 27 of 27, 290, **28** | 27 of 27, 5,074 |
+| | 128 | 9 of 27, 743 | 27 of 27, 531 | 27 of 27, 603, **43** | 27 of 27, 19,671 |
+| Adversarial | 32 | 10 of 19, 133 | 19 of 19, 60 | 19 of 19, 72, **16** | 19 of 19, 1,311 |
+| | 64 | 8 of 19, 446 | 19 of 19, 244 | 19 of 19, 279, **44** | 19 of 19, 5,073 |
+| | 128 | 5 of 19, 1,530 | 19 of 19, 1,055 | 19 of 19, 1,229, **71** | 19 of 19, 19,715 |
+
+If one module moves after the other, a plan takes as many ticks as steps. With 128 modules, moving all at once is 12 times faster in the middle, and with 512 modules 33 times. Such a plan is ready after 1 to 12 seconds. The adversarial class has a hollow cube, a hollow sphere, a helix, an hourglass, two combs that reach into each other, and a thin bridge.
+
+`parallel` and `overlap` also solved every pair they got with 256 and 512 modules, 3,600 random pairs, and two *locked* robots in which every module that can get out holds others. One of them is in [`examples/locked-robot.json`](examples/locked-robot.json). Choose **Import** to watch it open.
+
+## Commands
+
+Run `npm ci` in the main folder first. Then, in this folder:
+
+| Command | What it does |
+| --- | --- |
+| `npm run build` | Builds `Shaper.html` |
+| `npm test` | Planners, shapes, auditor, types, style and checksums, in about two minutes. Set `PYTHON=python3` if there is no command `python` |
+| `npm run test:browser` | The page in Chrome. Needs `pip install playwright` |
+| `npm run study` | Repeats every experiment, in about 40 minutes, and writes `results/` |
+| `node research/mutants.js` | Plants 973 mistakes into the auditor and counts who gets caught |
+| `python research/locked.py 7 7 6 --floor` | Searches for locked robots |
+| `python guides/small_auditor.py session.json` | An auditor in forty lines of Python, for sessions saved with **Export** |
+| `python research/figures.py`, `drawings.py`, `renders.py`, `screens.py` | Draws the charts, drawings, 3D pictures and screenshots. Needs `pip install matplotlib pillow playwright` |
+| `python research/tables.py`, then `build_docs.py` | Writes the tables and sets the paper and the guide. Needs pdfLaTeX |
+
+`results/shaping.json` has the SHA-256 of every table and of every source file behind it. The tests compare them, so a change in `src/` asks for a new study.
+
+## Files
+
+| Place | What is in it |
+| --- | --- |
+| [`src/cubes.js`](src/cubes.js), [`src/planner.js`](src/planner.js), [`src/timetable.js`](src/timetable.js) | The lattice, the four planners, the timetable and the balance |
+| [`src/shapes.js`](src/shapes.js), `presets.js`, `drawings.js`, `letters.js`, `pictures.js`, `meshes.js`, `outline.js` | From a wish to exactly *n* cells |
+| [`src/identify.js`](src/identify.js) | What a word, a drawing or a model looks like |
+| `src/shaper-app.js`, `stage.js`, `sketch.js`, `sculptor.js`, … | The page |
+| [`tests/audit.js`](tests/audit.js) | The auditor, written from `RULES.md` alone |
+| [`research/`](research/) | Studies, chart scripts and pictures |
+| [`results/`](results/) | One table per experiment |
+
+## Limits
+
+Everything here is geometry and time. There are no forces, no friction, no motors and no batteries, and magnets hold perfectly. The balance rule asks only whether the robot tips over, not whether it breaks. Cubes fill their cells completely, and one computer plans for all. With 512 cubes a bicycle is still a rough sketch, and the page knows a list of words, not a language. The paper has not been peer reviewed.
+
+Three.js (MIT) and the font Inter (SIL Open Font License) are [part of the page](src/vendor/README.md).

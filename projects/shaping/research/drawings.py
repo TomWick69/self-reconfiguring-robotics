@@ -5,6 +5,7 @@ python research/drawings.py moves edge    only these
 """
 import sys
 
+import numpy as np
 from matplotlib.patches import Rectangle
 
 from figstyle import *
@@ -319,7 +320,187 @@ def lockedfree():
     save(fig, 'locked-free')
 
 
-groups = {f.__name__: f for f in (moves, edge, parity, free, line, rooms, timetable, locked, lockedfree)}
+# Only for the guide
+
+
+def dashed(ax, c, color=INK, face='none', zorder=3):
+    """An empty cell that matters."""
+    ax.add_patch(FancyBboxPatch((c[0] - .44, c[1] - .44), .88, .88, boxstyle='round,pad=0,rounding_size=.1',
+                                facecolor=face, edgecolor=color, lw=.85, ls=(0, (2, 1.6)), zorder=zorder))
+
+
+def walk():
+    """The ticks of a walk over a small robot, seen from the side."""
+    fig, ax = canvas(WIDE * .62, 1.72)
+    body = [(x, 0) for x in range(5)] + [(3, 1), (3, 2), (4, 1), (4, 2)]
+    way = [((0, 1), 0), ((1, 1), 1), ((2, 1), 2), ((2, 2), 3), ((3, 3), 5), ((4, 3), 6), ((5, 2), 8), ((5, 1), 9), ((5, 0), 10)]
+    squares(ax, body)
+    for (c, t) in way:
+        squares(ax, [c], color=MOVING if t == 0 else shade(MOVING, .62))
+        words(ax, c[0], c[1] - .03, str(t), fontsize=8.5, weight='bold' if t in (0, 10) else None)
+    for c in ((2, 3), (5, 3)):
+        dashed(ax, c, color=MOVING)
+        words(ax, c[0], c[1] - .02, 'corner\ncell', fontsize=5.6, color=MUTED, linespacing=1.05)
+    ax.plot([-1.1, 6.6], [-.5, -.5], color=FAINT, lw=1.2, zorder=1)
+    ax.set_xlim(-1.4, 6.9)
+    ax.set_ylim(-.62, 3.6)
+    save(fig, 'walk')
+
+
+def cuts():
+    """Number the modules on a walk, ask how far back each part can reach, and three links between two blocks."""
+    robot = [(0, 2), (1, 2), (2, 2), (0, 1), (2, 1), (0, 0), (1, 0), (2, 0), (3, 0), (4, 0)]
+    order, low, up = {}, {}, {}
+
+    def visit(c, before):
+        order[c] = low[c] = len(order) + 1
+        up[c] = before
+        for a, b in ((1, 0), (0, -1), (-1, 0), (0, 1)):
+            d = (c[0] + a, c[1] + b)
+            if d == before or d not in robot:
+                continue
+            if d in order:
+                low[c] = min(low[c], order[d])
+            else:
+                visit(d, c)
+                low[c] = min(low[c], low[d])
+    visit((0, 2), None)
+    holds = {up[c] for c in robot if up[c] and up[up[c]] and low[c] >= order[up[c]]}
+    fig, ax = canvas(WIDE, 1.72)
+    for x0, title, value in ((0, '1. Walk through and count', order), (6.6, '2. How far back can it reach?', low)):
+        squares(ax, [(x0 + a, b) for a, b in robot], color=lambda c: SECOND if (c[0] - x0, c[1]) in holds else REST)
+        for c in robot:
+            if up[c]:
+                (a, b), (d, e) = c, up[c]
+                ax.plot([x0 + a, x0 + d], [b, e], color='white', lw=1.1, alpha=.55, zorder=3)
+        for (a, b) in robot:
+            ax.add_patch(plt.Circle((x0 + a, b), .27, color=SECOND if (a, b) in holds else REST, zorder=4))
+            words(ax, x0 + a, b - .03, str(value[a, b]), color='white', weight='bold', fontsize=8.5)
+        words(ax, x0 - .5, 2.8, title, ha='left', va='bottom', weight='bold', fontsize=8)
+    ax.plot([.0, .0], [1.32, 1.68], color=MOVING, lw=2.2, zorder=6)
+    x0, small = 13.2, .6
+    links = [(x, y) for y in (0, 2, 4) for x in range(1, 6)]
+    place = lambda c: (x0 - .2 + small * c[0], -.2 + small * c[1])
+    squares(ax, [place((x, y)) for x in (0, 6) for y in range(5)] + [place(c) for c in links if c[0] != 3], size=.92 * small)
+    squares(ax, [place(c) for c in links if c[0] == 3], color=MOVING, size=.92 * small)
+    words(ax, x0 - .5, 2.8, 'Any two of them, but not all three', ha='left', va='bottom', weight='bold', fontsize=8)
+    ax.set_xlim(-.75, 18.1)
+    ax.set_ylim(-.65, 3.5)
+    save(fig, 'cuts')
+
+
+def sums():
+    """How a table of sums tells the content of any rectangle with four look-ups."""
+    rows = ['01100110', '11111111', '11111111', '01111110', '00111100', '00011000']
+    image = np.array([[int(x) for x in r] for r in rows[::-1]])
+    h, w = image.shape
+    table_ = np.pad(image.cumsum(0).cumsum(1), ((1, 0), (1, 0)))
+    x0, x1, y0, y1 = 4, 8, 1, 4
+    fig, ax = canvas(WIDE, 2.2)
+    for x in range(w):
+        for y in range(h):
+            ax.add_patch(Rectangle((x, y), 1, 1, facecolor=REST if image[y, x] else WHITE, edgecolor=GRID, lw=.6, zorder=2))
+    ax.add_patch(Rectangle((x0, y0), x1 - x0, y1 - y0, facecolor='none', edgecolor=MOVING, lw=2.2, zorder=5))
+    words(ax, 0, h + .55, 'How many dark squares are in the frame?', ha='left', va='bottom', weight='bold', fontsize=8)
+    at = 12.2
+    for x in range(w + 1):
+        ax.plot([at + x] * 2, [0, h], color=GRID, lw=.6, zorder=1)
+    for y in range(h + 1):
+        ax.plot([at, at + w], [y] * 2, color=GRID, lw=.6, zorder=1)
+    marks = {(x1, y1): HUES['overlap'], (x0, y0): HUES['overlap'], (x0, y1): BAD, (x1, y0): BAD}
+    for x in range(w + 1):
+        for y in range(h + 1):
+            mark = marks.get((x, y))
+            ax.add_patch(plt.Circle((at + x, y), .36 if mark else .3, facecolor=mark or WHITE, edgecolor='none', zorder=3))
+            words(ax, at + x, y - .03, str(table_[y, x]), fontsize=7.2, color='white' if mark else INK, weight='bold' if mark else None)
+    words(ax, at, h + .55, 'Dark squares to the lower left of every corner', ha='left', va='bottom', weight='bold', fontsize=8)
+    a, b, c, d = (int(table_[y, x]) for x, y in ((x1, y1), (x0, y1), (x1, y0), (x0, y0)))
+    total = int(image[y0:y1, x0:x1].sum())
+    assert a - b - c + d == total
+    words(ax, 10.1, 3, f'{a} − {b} − {c} + {d}\n= {total}', fontsize=9, linespacing=1.5)
+    ax.set_xlim(-.3, 20.8)
+    ax.set_ylim(-.55, 7.55)
+    save(fig, 'sums')
+
+
+def rays():
+    """Inside or outside? Count how often a ray crosses the outline."""
+    outline = [(0, 0), (8, 0), (8.4, 4), (6.9, 4.3), (6.5, 1.6), (5, 1.5), (5.3, 4.4), (3, 4.1), (3.1, 1.4), (1.6, 1.5), (1.3, 4.2), (-.3, 3.9)]
+    fig, ax = canvas(WIDE * .62, 1.75)
+    ax.add_patch(Polygon(outline, closed=True, facecolor=shade(REST, .78), edgecolor=REST, lw=1.3, zorder=2, joinstyle='round'))
+    for x, y in ((.5, 3.3), (2.25, 2.45), (2.0, .72), (-1.2, 1.9)):
+        hits = []
+        for (ax_, ay), (bx, by) in zip(outline, outline[1:] + outline[:1]):
+            if (ay > y) != (by > y):
+                hit = ax_ + (y - ay) * (bx - ax_) / (by - ay)
+                if hit > x:
+                    hits.append(hit)
+        inside = len(hits) % 2
+        color = HUES['overlap'] if inside else MOVING
+        arrow(ax, (x, y), (9.35, y), color=color, lw=1, head=6, zorder=4)
+        ax.plot(x, y, marker='o', ms=6.5, color=color, mec='white', mew=1, zorder=6)
+        for hit in hits:
+            ax.plot(hit, y, marker='o', ms=3.4, color=color, mec='white', mew=.6, zorder=6)
+        words(ax, 9.55, y - .02, f"{len(hits)}, {'inside' if inside else 'outside'}", ha='left', fontsize=8)
+    ax.set_xlim(-1.7, 11.6)
+    ax.set_ylim(-.35, 4.85)
+    save(fig, 'rays')
+
+
+def pairs():
+    """Three modules and three open cells: the cheapest pairs, and what comes out if the nearest goes first."""
+    fig, ax = canvas(WIDE, 1.95)
+    squares(ax, [(x, 0) for x in range(13)])
+    here, there = {'A': 1, 'B': 4, 'C': 6}, {'X': 3, 'Y': 9, 'Z': 11}
+    for name, x in here.items():
+        squares(ax, [(x, 1)], color=MOVING)
+        words(ax, x, .97, name, weight='bold', fontsize=8.5)
+    for name, x in there.items():
+        dashed(ax, (x, 1), color=HOME)
+        words(ax, x, .97, name, fontsize=8.5)
+
+    def bow(a, b, y, high, color, up):
+        t = np.linspace(0, np.pi, 40)
+        x = a + (b - a) * (1 - np.cos(t)) / 2
+        ax.plot(x, y + up * high * np.sin(t), color=color, lw=1.6, zorder=4)
+        arrow(ax, (x[-3], y + up * high * np.sin(t[-3])), (x[-1], y), color=color, lw=1.6, head=7)
+        words(ax, (a + b) / 2, y + up * (high + .33), str(abs(b - a)), fontsize=8, color=INK)
+    best, near = [('A', 'X'), ('B', 'Y'), ('C', 'Z')], [('B', 'X'), ('C', 'Y'), ('A', 'Z')]
+    cost = lambda list_: sum(abs(here[a] - there[b]) for a, b in list_)
+    for (a, b), high in zip(best, (.55, 1.25, 1.0)):
+        bow(here[a], there[b], 1.55, high, HUES['overlap'], 1)
+    for (a, b), high in zip(near, (.45, .62, 1.35)):
+        bow(here[a], there[b], -.55, high, HUES['greedy'], -1)
+    words(ax, 13.1, 2.35, f'cheapest pairs\n{cost(best)} steps', ha='left', fontsize=8, linespacing=1.4)
+    words(ax, 13.1, -1.35, f'nearest first\n{cost(near)} steps', ha='left', fontsize=8, linespacing=1.4)
+    ax.set_xlim(-.7, 16.1)
+    ax.set_ylim(-2.45, 3.6)
+    save(fig, 'pairs')
+
+
+def mast():
+    """A mast with an arm. It stands as long as its center of mass lies above its foot."""
+    fig, ax = canvas(WIDE, 2.1)
+    for x0, h, k in ((0, 5, 2), (10.6, 4, 2), (21.2, 10, 3)):
+        cells = [(x0, z) for z in range(h)] + [(x0 + i + 1, h - 1) for i in range(k)]
+        squares(ax, cells, color=REST)
+        center = sum(c[0] for c in cells) / len(cells) - x0
+        stands = k * k < h
+        assert stands == (center < .5 - 1e-9)
+        ax.plot([x0 - 1.4, x0 + 4.6], [-.5, -.5], color=FAINT, lw=1, zorder=1)
+        ax.plot([x0 - .5, x0 + .5], [-.56, -.56], color=HUES['overlap'], lw=3.4, solid_capstyle='butt', zorder=6)
+        height = sum(c[1] for c in cells) / len(cells)
+        ax.plot([x0 + center] * 2, [-.5, height], color=BAD if not stands else INK, lw=1, ls=(0, (3, 2)), zorder=7)
+        ax.plot(x0 + center, height, marker='o', ms=6.5, color='white', mec=BAD if not stands else INK, mew=1.6, zorder=8)
+        words(ax, x0 + 1.15, 1.75, f"mast {h}, arm {k}", ha='left', weight='bold', fontsize=8)
+        words(ax, x0 + 1.15, 1.0, f"{k}² = {k * k} " + ('<' if stands else '=' if k * k == h else '>') + f" {h}", ha='left', fontsize=8)
+        words(ax, x0 + 1.15, .25, 'stands' if stands else 'falls', ha='left', fontsize=8, color=INK)
+    ax.set_xlim(-1.8, 27.2)
+    ax.set_ylim(-.85, 9.7)
+    save(fig, 'mast')
+
+
+groups = {f.__name__: f for f in (moves, edge, parity, free, line, rooms, timetable, locked, lockedfree, walk, cuts, sums, rays, pairs, mast)}
 if __name__ == '__main__':
     for name in sys.argv[1:] or groups:
         groups[name]()

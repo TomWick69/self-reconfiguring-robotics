@@ -54,6 +54,21 @@ def hero(s):
     keep(row, 'hero', (row.width // 2, row.height // 2))
 
 
+def opening(s):
+    """The first picture of the guide: from a cube to a dinosaur."""
+    found = s.change('cube', 'dinosaur', n=256)
+    print(found['ticks'])
+    images = [s.plate(part, width=1060, height=1000, yaw=-.45, tilt=.26, span=26, center=[0, 0, 10.6]) for part in (0, .2, .42, .62, .84, 1)]
+    row = strip(images, 760)
+    keep(row, 'opening', (row.width // 2, row.height // 2))
+
+
+def cover(s):
+    """The picture for the website: a dinosaur that still needs its head."""
+    s.change('cube', 'dinosaur', n=256)
+    keep(s.plate(.6, **s.fit(3200, 1800, -.45, .26, 1.08)), 'cover', (1600, 900))
+
+
 def chain(s):
     """Four changes in a row, seen when a shape is done and on the way to the next one."""
     stages = s.chain('cube', 'chair', 'heart', 'dog', 'rocket', n=128)
@@ -88,18 +103,7 @@ def balance(s):
         found = s.change('cube', 'bridge', n=64, support=support)
         print(name, found['ok'], found['ticks'])
         cells = s.do('run.stages[0].plan.target')
-        for tick in (8, 12, 16, 20, 24, 28):
-            shoot(s, f'balance-{name}-{tick}', tick=tick, cells=cells, pad=1.25, pace=1)
-
-
-def locked(s):
-    """The two locked bodies, seen from two sides."""
-    bodies = json.loads((ROOT / 'tests/fixtures/locked.json').read_text())
-    for name, body in bodies.items():
-        cells = body['cells']
-        s.change({'type': 'voxels', 'cells': cells, 'name': 'Locked'}, 'cube', n=len(cells))
-        for side, yaw in (('front', -.5), ('back', 2.64)):
-            shoot(s, f'locked-{name}-{side}', part=0, cells=s.do('run.stages[0].plan.start'), yaw=yaw, tilt=.42, ghost=False)
+        shoot(s, f'balance-{name}-24', tick=24, cells=cells, pad=1.25, pace=1)
 
 
 def drawing(s):
@@ -144,7 +148,7 @@ def atlas(s):
     keep(sheet, 'atlas')
 
 
-groups = {f.__name__: f for f in (hero, chain, modes, line, balance, locked, drawing, colors, sizes, gallery, atlas)}
+groups = {f.__name__: f for f in (hero, opening, cover, chain, modes, line, balance, drawing, colors, sizes, gallery, atlas)}
 if __name__ == '__main__':
     with Stage() as stage:
         for name in sys.argv[1:] or groups:

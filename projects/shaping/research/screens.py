@@ -107,7 +107,7 @@ def sculpt(s):
 
 def words(s):
     s.page.fill('#wish', 'a big hart and then a moon')
-    s.page.wait_for_timeout(1500)
+    s.page.wait_for_timeout(9000)
     keep(s.shot(), 'words', 1500)
     s.page.keyboard.press('Escape')
     s.page.fill('#wish', '')
@@ -123,17 +123,18 @@ def gallery(s):
     s.page.keyboard.press('Escape')
 
 
-def panel(s):
-    """The panel with the settings and the one with all numbers of a plan."""
+def numbers(s):
+    """All numbers of a plan, as long as the panel gets."""
     middle(s, 'cube', 'heart', n=128, stage=0, part=.5)
-    for tab in ('config', 'facts'):
-        s.do("tab => { openPanel(true); openTab(tab); }", tab)
-        s.page.wait_for_timeout(900)
-        keep(s.shot(), 'panel-' + tab, 2000)
+    s.page.set_viewport_size({'width': 1366, 'height': 1290})
+    s.do("() => { openPanel(true); openTab('facts'); }")
+    s.page.wait_for_timeout(1500)
+    keep(s.shot(clip=s.page.locator('#panel').bounding_box()), 'numbers', 900)
     s.do('openPanel(false)')
+    s.page.set_viewport_size({'width': 1366, 'height': 850})
 
 
-light = {f.__name__: f for f in (main, draw, outlines, file, sculpt, words, gallery, panel)}
+light = {f.__name__: f for f in (main, draw, outlines, file, sculpt, words, gallery, numbers)}
 
 
 def dark(s):

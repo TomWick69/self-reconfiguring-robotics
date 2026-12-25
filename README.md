@@ -1,6 +1,6 @@
 # Self-reconfiguring robotics
 
-Some robots are built from many equal modules. They can take themselves apart and put themselves together in a new shape, for example to fit through a gap or to climb over a wall. This project explores how such robots can plan their own way, with 3D simulators, research papers and study guides in easy language.
+Some robots are built from many equal modules. They can take themselves apart and put themselves together in a new shape, for example to fit through a gap or to climb over a wall. This project explores how such robots can plan their own way and take any shape that you ask for, with 3D simulators, research papers and study guides in easy language.
 
 By **Ritvik Srivastava** ([@TomWick69](https://github.com/TomWick69))
 
@@ -10,7 +10,12 @@ By **Ritvik Srivastava** ([@TomWick69](https://github.com/TomWick69))
 
 **Contents:** [Simulators](#simulators) · [Study guides](#study-guides) · [Research papers](#research-papers) · [How it works](#how-it-works) · [Folders](#folders) · [Run it yourself](#run-it-yourself) · [Add a project](#add-a-project) · [Limits](#limits)
 
-The first project is **navigation**: finding a way past walls, gaps, stairs and moving machines, with a map or without one, and changing shape when it helps. More topics will follow.
+There are two projects, and more topics will follow.
+
+- **Navigation:** finding a way past walls, gaps, stairs and moving machines, with a map or without one, and changing shape when it helps.
+- **Shape formation:** a swarm of cubes becomes whatever you type, draw, sculpt or load.
+
+[![256 cubes turn from a cube into a dinosaur](projects/shaping/research/figures/opening.jpg)](https://tomwick69.github.io/self-reconfiguring-robotics/shaping/shaper.html)
 
 ## Simulators
 
@@ -22,8 +27,9 @@ They run in the browser, with nothing to install. You need a current Chrome or E
 | **[Robot Atlas](https://tomwick69.github.io/self-reconfiguring-robotics/navigation/atlas.html)** | Nine other mechanisms solve the same kind of task: hinged squares, tracks, hexagons, docking pods, sliding cubes and four designs with five modules. | Choose *Sliding cubes in 3D*, then *Raised crossing*. |
 | **[Crossing](https://tomwick69.github.io/self-reconfiguring-robotics/navigation/crossing.html)** | Swarms of up to 192 triangles, cubes, hexagons or dodecahedra climb over walls, go around them, slip through windows and bridge gaps. | Pick a course in the title, then change the shape and its stance. |
 | **[Explorer](https://tomwick69.github.io/self-reconfiguring-robotics/navigation/explorer.html)** | One robot crosses worlds that it has never seen and that never stand still: hammers, presses, ferries, tides, crowds. The map appears while it looks around. | Press Play. Then choose *Trusts its first guess* below the title and watch it get hit. |
+| **[Shaper](https://tomwick69.github.io/self-reconfiguring-robotics/shaping/shaper.html)** | Up to 512 cubes climb over each other and become what you ask for: 126 shapes by name, your own drawing, a picture, a 3D file or a sculpture. | Type *dinosaur* and press Enter. Then draw something with the pencil. |
 
-Drag to look around, scroll to zoom, and press Space to play or pause. In Morph Lab and the Atlas you can also draw your own walls, move the goal and save missions. To work offline, download the four `.html` files in [`projects/navigation`](projects/navigation/) and keep them side by side.
+Drag to look around, scroll to zoom, and press Space to play or pause. In Morph Lab and the Atlas you can also draw your own walls, move the goal and save missions. To work offline, download the four `.html` files in [`projects/navigation`](projects/navigation/) and keep them side by side. [`Shaper.html`](projects/shaping/Shaper.html) works alone.
 
 ## Study guides
 
@@ -38,6 +44,7 @@ No earlier knowledge needed. Each guide has pictures, graphs, formulas worked ou
 | [4. Forces, balance and energy](projects/navigation/guides/guide-4-energy.pdf) | Grip, slopes, torque, tipping over, and swarms that lift themselves |
 | [5. How we know](projects/navigation/guides/guide-5-evidence.pdf) | How to read graphs, how much of a result is luck, all studies one by one, and seven proofs |
 | [6. A world that it has never seen](projects/navigation/guides/guide-6-unknown.pdf) | Finding a way without a map, among things that move, with every formula worked out step by step |
+| [How a heap of cubes becomes whatever you say](projects/shaping/guides/guide-shaping.pdf) (36 pages) | From a word or a drawing to a plan for every single cube, and how to check it with a program of your own |
 
 ## Research papers
 
@@ -49,6 +56,7 @@ No earlier knowledge needed. Each guide has pictures, graphs, formulas worked ou
 | [Over, around and through](projects/navigation/papers/crossing.pdf) | The way a module stands decides which obstacles its swarm can cross. Cubes on an edge cross walls, windows and stairs fastest. |
 | [The siphon gait](projects/navigation/papers/siphon.pdf) | Sinking modules can power the rising ones. For 128 modules at a wall, the battery work fell from 24.6 to 6.0 units per module. |
 | [Watch, learn, go](projects/navigation/papers/explorer.pdf) | Without a map, the robot crossed 247 of 260 moving worlds and was never hit. A robot that trusts its first guess was hit in 133 of them. |
+| [Say it, draw it, become it](projects/shaping/papers/shaping.pdf) | Cubes that slide and wrap can reach every shape of the same size, also on a floor that carries nobody. With 512 cubes, moving many at once is 33 times faster than one by one. |
 
 ## How it works
 
@@ -56,7 +64,8 @@ No earlier knowledge needed. Each guide has pictures, graphs, formulas worked ou
 2. **The search looks for the cheapest plan.** An A\* search adds up distance, energy, time and risk, and never exceeds the battery. A lower bound that knows the width of the gaps lets it skip most states without losing the best plan.
 3. **Swarms move in lanes.** On the Crossing page, the last module lets go, rolls over the others and locks on in front, again and again.
 4. **Without a map it watches first.** On the Explorer page the robot strikes out every rhythm that does not fit what it has seen of a tile. It goes only if the way is certain up to the next safe place.
-5. **A second program checks the result.** It replays each plan and looks for collisions, broken connections and wrong sums.
+5. **To build a shape, many cubes go at once.** On the Shaper page a timetable knows who needs which cell in which tick. The cubes that rest always hang together and carry the others.
+6. **A second program checks the result.** It replays each plan and looks for collisions, broken connections and wrong sums.
 
 ## Folders
 
@@ -72,10 +81,11 @@ projects/
     examples/    missions to load into Morph Lab
     models/      3D files of four robot designs
     pictures/    screenshots
+  shaping/       the same folders, for shape formation
 site/            builds the website from all projects
 ```
 
-The [navigation manual](projects/navigation/README.md) has the details: all controls and settings, the smart obstacles, file formats, and how to repeat every study.
+The [navigation manual](projects/navigation/README.md) has the details: all controls and settings, the smart obstacles, file formats, and how to repeat every study. The [shaping manual](projects/shaping/README.md) does the same for the Shaper page.
 
 ## Run it yourself
 
@@ -100,7 +110,7 @@ Every push to `main` is tested and then [published](.github/workflows/site.yml).
    ```json
    {
      "title": "Manipulation",
-     "order": 2,
+     "order": 3,
      "summary": "One sentence about the project.",
      "papers": [{ "file": "papers/first.pdf", "title": "First paper", "text": "What it found." }]
    }

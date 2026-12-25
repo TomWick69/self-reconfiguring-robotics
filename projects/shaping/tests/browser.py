@@ -367,6 +367,13 @@ with sync_playwright() as pw, tempfile.TemporaryDirectory() as folder:
         saved = save(p, '#save')
         data = json.loads(saved.read_text())
         assert data['format'] == 'shaper-session' and len(data['changes']) == 1
+
+        def small_auditor(path):
+            # The program from the study guide reads these files too.
+            program = [sys.executable, '-B', str(root / 'guides/small_auditor.py'), str(path)]
+            return subprocess.run(program, capture_output=True, text=True, check=True).stdout.strip()
+
+        assert small_auditor(saved) == 'All fine.'
         before = p.evaluate('JSON.stringify(run.stages[0].plan)')
         ask(p, 'heart')
 
@@ -388,10 +395,18 @@ with sync_playwright() as pw, tempfile.TemporaryDirectory() as folder:
         moves = foreign['changes'][0]['plan']['moves']
         moves[len(moves) // 2]['to'][0] += 1
         assert 'auditor refuses' in load(bad, json.dumps(foreign))
+        assert small_auditor(bad).startswith('Refused in tick ')
         assert target(p) == 'Heart'
         assert load(saved) == ''
         settle(p)
         assert p.evaluate('JSON.stringify(run.stages[0].plan)') == before and p.inner_text('#auditNow') == 'PASS'
+        example = root / 'examples/locked-robot.json'
+        assert small_auditor(example) == 'All fine.'
+        p.set_input_files('#file', example)
+        p.wait_for_function(READY + " && run.stages[0].from.name === 'Locked robot'")
+        assert p.inner_text('#auditNow') == 'PASS' and p.inner_text('#size') == '45 modules'
+        assert load(saved) == ''
+        p.wait_for_function(READY + " && run.stages[0].from.name !== 'Locked robot'")
 
         # Pictures and 3D models.
         p.evaluate('seek(run.ticks / 2)')

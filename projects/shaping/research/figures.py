@@ -28,7 +28,11 @@ def least():
     return {(r['start'], r['target'], r['n']): r for r in table('limits')}
 
 
-def steps():
+# The paper calls the planners by their names in the code, the guide by those in the simulator.
+SPOKEN = {'greedy': 'Nearest first', 'overlap': 'One by one', 'parallel': 'All at once', 'canonical': 'Over a line'}
+
+
+def steps(titles=MODES, file='steps'):
     """How many times more steps than any plan needs, for all pairs with 128 modules."""
     limit, rows = least(), table('shaping', n=128)
     fig, axes = plt.subplots(1, 3, figsize=(WIDE, 1.95), sharex=True)
@@ -42,14 +46,14 @@ def steps():
             values = [r['moduleSteps'] / limit[r['start'], r['target'], 128]['leastSteps'] for r in found if r['ok']]
             ax.plot(values, k + jitter.uniform(-.2, .2, len(values)), ls='', marker='o', ms=3.4, color=HUES[mode], mec='white', mew=.4, alpha=.85)
             ax.plot([median(values)] * 2, [k - .36, k + .36], color=INK, lw=1.6, zorder=5)
-        ax.set_yticks(range(4), [MODES[m] for m in order] if ax is axes[0] else [])
+        ax.set_yticks(range(4), [titles[m] for m in order] if ax is axes[0] else [])
         ax.set_ylim(3.6, -.6)
         ax.grid(axis='x')
         ax.grid(axis='y', visible=False)
         ax.set_title(title)
         scale(ax.xaxis, [1, 3, 10, 30, 100])
     axes[1].set_xlabel('Steps, as a multiple of what no plan can beat')
-    save(fig, 'steps')
+    save(fig, file)
 
 
 def ticks():
@@ -89,11 +93,11 @@ def ticks():
     save(fig, 'ticks')
 
 
-def growth():
+def growth(titles=MODES, file='growth'):
     """How time to plan and time to change grow with the number of modules, from the cube to all shapes."""
     rows = [r for r in table('shaping', start='cube') if r['ok'] and r['n'] < 512]
     fig, axes = plt.subplots(2, 3, figsize=(WIDE, 3.5), sharex=True, sharey='row')
-    fig.subplots_adjust(left=.075, right=.9, top=.92, bottom=.115, wspace=.1, hspace=.32)
+    fig.subplots_adjust(left=.075, right=.9 if titles is MODES else .885, top=.92, bottom=.115, wspace=.1, hspace=.32)
     for row, (key, title) in zip(axes, (('planMs', 'time to plan, in ms'), ('ticks', 'ticks of the change'))):
         for ax, (name, label) in zip(row, CLASSES.items()):
             ax.set_xscale('log')
@@ -103,7 +107,7 @@ def growth():
                 points = [(n, median(v)) for n in (32, 64, 128, 256)
                           if (v := [r[key] for r in rows if r['mode'] == mode and r['n'] == n and level(r) == name])]
                 dots(ax, points, HUES[mode], ms=4.6, zorder=3 if mode != 'greedy' else 2)
-                ends.append((MODES[mode], points[-1]))
+                ends.append((titles[mode], points[-1]))
             scale(ax.xaxis, [32, 64, 128, 256])
             ax.set_xlim(28, 300)
             if ax is row[2]:
@@ -114,7 +118,13 @@ def growth():
             ax.set_title(f'{label}: {title}' if ax is row[0] else label, fontsize=8)
         scale(row[0].yaxis, [1, 10, 100, 1000, 10000])
     axes[1][1].set_xlabel('Modules')
-    save(fig, 'growth')
+    save(fig, file)
+
+
+def spoken():
+    """The two charts of the guide with the names from the simulator."""
+    steps(SPOKEN, 'steps-spoken')
+    growth(SPOKEN, 'growth-spoken')
 
 
 def waves():
@@ -372,7 +382,30 @@ def balance():
     save(fig, 'balance')
 
 
-groups = {f.__name__: f for f in (steps, ticks, growth, waves, ablation, likeness, gantt, drawing, sketches, balance)}
+def lanes():
+    """As if the modules ran in rows, one tick apart: how many rows would explain the length of a change? For the guide."""
+    rows = table('shaping', start='cube', n=128, mode='parallel')
+    found = {}
+    for r in rows:
+        moved = r['n'] - r['overlapKept']
+        found[r['target']] = moved / (r['ticks'] - r['moduleSteps'] / moved + 1)
+    order = sorted(found, key=found.get)
+    fig, ax = plt.subplots(figsize=(WIDE, 3.05))
+    fig.subplots_adjust(left=.17, right=.96, top=.925, bottom=.12)
+    ax.barh(range(len(order)), [found[k] for k in order], height=.62, color=HUES['parallel'], lw=0)
+    for i, k in enumerate(order):
+        ax.text(found[k] + .06, i, f'{found[k]:.1f}', va='center', fontsize=7.5)
+    ax.set_yticks(range(len(order)), [names()[k] for k in order])
+    ax.tick_params(axis='y', length=0)
+    ax.set_xlim(0, 5.6)
+    ax.grid(False, axis='y')
+    ax.set_xlabel('Lanes')
+    ax.set_title('Cube to every shape, 128 modules')
+    print({k: round(v, 2) for k, v in found.items()}, 'median', statistics.median(found.values()))
+    save(fig, 'lanes')
+
+
+groups = {f.__name__: f for f in (steps, ticks, growth, spoken, waves, ablation, likeness, gantt, drawing, sketches, balance, lanes)}
 if __name__ == '__main__':
     for name in sys.argv[1:] or groups:
         groups[name]()
