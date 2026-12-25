@@ -1,0 +1,367 @@
+/* The world. It moves the modules, lets them feel and read, and refuses everything that a real cube
+ * could not do. It never tells a module anything that this module could not feel or read by itself. */
+'use strict';
+const { DIR, STEP, pack } = require('./places'),
+  program = require('./module');
+const { EMPTY, REST, PASS, WALL } = program;
+
+/** @typedef {{ id: number, m: any, cell: number[], key: number, path: number[][] | null, eyes: any,
+ *   from: Int32Array, slots: number[], hold: number[] }} Unit */
+
+const at = (cell) => pack(cell[0], cell[1], cell[2]);
+
+class World {
+  /**
+   * @param {{ talk?: number, loss?: number, seed?: number, record?: boolean, tape?: boolean,
+   *   mind?: any }} [options]
+   * talk: rounds of messages before the moves are agreed. loss: share of readings that fail. record: keep a
+   * diary of all that happens. tape: also keep everything that the modules feel, read and write. mind: the
+   * program that runs in every module.
+   */
+  constructor({
+    talk = 24,
+    loss = 0,
+    seed = 1,
+    record = false,
+    tape = false,
+    mind = program,
+  } = {}) {
+    this.talk = talk;
+    this.loss = loss;
+    this.seed = seed;
+    this.record = record;
+    this.mind = mind;
+    this.time = 0;
+    /** @type {Unit[]} */
+    this.units = [];
+    /** @type {Map<number, Unit>} */
+    this.cells = new Map();
+    /** @type {any[]} */
+    this.boards = [];
+    this.next = 0;
+    this.version = 0;
+    this.noise = Math.imul(seed + 7, 0x9e3779b1) >>> 0 || 1;
+    /** @type {any[]} */
+    this.log = [];
+    /** @type {any[] | null} */
+    this.tape = tape ? [] : null;
+    this.count = { steps: 0, slides: 0, wraps: 0, peak: 0, reads: 0, alarms: 0 };
+  }
+  random() {
+    this.noise ^= this.noise << 13;
+    this.noise ^= this.noise >>> 17;
+    this.noise ^= this.noise << 5;
+    return (this.noise >>> 0) / 2 ** 32;
+  }
+  note(what, more) {
+    if (this.record) this.log.push({ t: this.time, what, ...more });
+  }
+
+  /* From outside */
+
+  /** Put new modules into the world. They know nothing, and nobody knows them. */
+  add(cells) {
+    const booked = new Set(this.units.flatMap((u) => (u.path ?? []).map(at))),
+      keys = cells.map(at);
+    if (
+      new Set(keys).size < keys.length ||
+      keys.some((key) => this.cells.has(key) || booked.has(key))
+    )
+      throw Error('There is no room for the new modules.');
+    if (cells.some((cell) => cell[2] < 0)) throw Error('A module cannot be below the floor.');
+    const ids = cells.map((cell, i) => {
+      const id = this.next++,
+        eyes = {
+          face: new Uint8Array(6),
+          /** Was the contact at this face interrupted since the last tick? */
+          swap: new Uint8Array(6),
+          look: new Uint8Array(36),
+          touch: new Array(6).fill(null),
+          across: new Array(36).fill(null),
+        },
+        unit = {
+          id,
+          m: this.mind.born(id, this.seed),
+          cell: [...cell],
+          key: keys[i],
+          path: null,
+          eyes,
+          from: new Int32Array(42).fill(-1),
+          slots: [],
+          hold: [],
+        };
+      this.units.push(unit);
+      this.cells.set(unit.key, unit);
+      return id;
+    });
+    this.note('add', { ids, cells: cells.map((cell) => [...cell]) });
+    this.settle();
+    return ids;
+  }
+  /** Tell a wish to one module, which passes it on. The goal is a place on the floor. */
+  wish(shape, id = this.units[0].id, goal = null) {
+    const { m, cell } = this.units.find((u) => u.id === id);
+    m.wish = {
+      version: ++this.version,
+      shape,
+      goal: goal && [m.x + goal[0] - cell[0], m.y + goal[1] - cell[1]],
+    };
+    this.note('wish', { id, ...m.wish });
+    return this.version;
+  }
+  /** Modules break off. Whoever is on the move and loses its support is lost, too. */
+  remove(ids) {
+    const gone = new Set(ids);
+    if (!gone.size) return [];
+    for (const u of this.units) if (u.path && u.hold.some((id) => gone.has(id))) gone.add(u.id);
+    for (const u of this.units) if (gone.has(u.id)) this.cells.delete(u.key);
+    this.units = this.units.filter((u) => !gone.has(u.id));
+    this.note('remove', { ids: [...gone] });
+    return [...gone, ...this.settle()];
+  }
+  /** Take some modules and move them, for example to cut a robot in two or to bring two together. */
+  push(ids, [x, y, z]) {
+    const own = new Set(ids);
+    // Whoever is on the move goes along with its carriers. If they are torn apart, it is lost.
+    const torn = this.units.filter((u) => u.path && own.has(u.hold[0]) !== own.has(u.hold[1])),
+      lost = torn.length ? this.remove(torn.map((u) => u.id)) : [];
+    const part = this.units.filter((u) => own.has(u.path ? u.hold[0] : u.id));
+    if (!this.fits(part, [x, y, z])) throw Error('There is no room to move these modules.');
+    this.shift(part, [x, y, z], 'push');
+    return [...lost, ...this.settle()];
+  }
+  /** Is there room for these modules if they move by that much? */
+  fits(part, [x, y, z]) {
+    const own = new Set(part),
+      step = x * STEP[0] + y * STEP[2] + z * STEP[4];
+    return part.every((u) => {
+      const other = this.cells.get(u.key + step);
+      return u.cell[2] + z >= 0 && (!other || own.has(other));
+    });
+  }
+  /** @param {Unit[]} part @param {number[]} by @param {string} what */
+  shift(part, by, what) {
+    const move = (cell) => cell.map((v, k) => v + by[k]);
+    for (const u of part) this.cells.delete(u.key);
+    for (const u of part) {
+      u.cell = move(u.cell);
+      u.key = at(u.cell);
+      if (u.path) u.path = u.path.map(move);
+      this.cells.set(u.key, u);
+    }
+    this.note(what, { ids: part.map((u) => u.id), by });
+  }
+  /** After every blow: what hangs in the air falls down, and whoever is on the move and blocked breaks off. */
+  settle() {
+    // The lowest piece first, so nobody falls through somebody else.
+    const [loose] = this.parts()
+      .map((part) => ({
+        part,
+        height: Math.min(...part.map((u) => (u.path ? Infinity : u.cell[2]))),
+      }))
+      .filter(({ height }) => height > 0)
+      .sort((a, b) => a.height - b.height);
+    if (loose) {
+      const { part, height } = loose,
+        own = new Set(part),
+        below = (u, k) => this.cells.get(u.key + k * STEP[5]),
+        meets = (k) =>
+          part.some((u) => !u.path && below(u, k) && !own.has(below(u, k)) && !below(u, k).path);
+      let by = 1;
+      while (by < height && !meets(by + 1)) by++;
+      // It crushes whoever is just moving below it, and its own modules on the move if they are in between.
+      const crushed = new Set();
+      for (const u of part)
+        for (let k = 1; k <= by; k++) {
+          const other = below(u, k);
+          if (u.path && (u.cell[2] < k || (other && !own.has(other)))) crushed.add(u.id);
+          else if (other?.path && !own.has(other)) crushed.add(other.id);
+        }
+      if (crushed.size) return this.remove(crushed);
+      this.shift(part, [0, 0, -by], 'fall');
+      return this.settle();
+    }
+    const booked = new Set(),
+      lost = [];
+    for (const u of this.units) {
+      if (!u.path) continue;
+      const keys = u.path.map(at);
+      if (keys.some((key, i) => u.path[i][2] < 0 || this.cells.has(key) || booked.has(key)))
+        lost.push(u.id);
+      else for (const key of keys) booked.add(key);
+    }
+    return lost.length ? this.remove(lost) : [];
+  }
+  /** The connected pieces. Somebody on the move belongs to whoever holds it. @returns {Unit[][]} */
+  parts() {
+    const seen = new Set(),
+      home = new Map(),
+      list = [];
+    for (const start of this.units) {
+      if (start.path || seen.has(start)) continue;
+      const part = [start];
+      seen.add(start);
+      for (const u of part) {
+        home.set(u.id, part);
+        for (const step of STEP) {
+          const other = this.cells.get(u.key + step);
+          if (other && !other.path && !seen.has(other)) {
+            seen.add(other);
+            part.push(other);
+          }
+        }
+      }
+      list.push(part);
+    }
+    for (const u of this.units) if (u.path) home.get(u.hold[0]).push(u);
+    return list;
+  }
+
+  /* Time */
+
+  tick() {
+    const { time, loss, talk, mind } = this,
+      list = this.units.filter((u) => !u.path);
+    this.feel(list);
+    const film = this.tape && { t: time, felt: list.map(sense), rounds: [] };
+    for (const u of list) {
+      const { name } = u.m;
+      mind.wake(u.m, u.eyes, time);
+      if (u.m.name === name) continue;
+      this.count.alarms++;
+      this.note('alarm', { id: u.id });
+    }
+    for (let r = 0; r < talk + mind.SHAKE; r++) {
+      const read = [];
+      for (const { id, eyes, from, slots } of list)
+        for (const k of slots) {
+          if (loss && this.random() < loss) continue;
+          const board = this.boards[from[k]];
+          if (!board) continue;
+          this.count.reads++;
+          if (k < 6) eyes.touch[k] = board;
+          else eyes.across[k - 6] = board;
+          if (film) read.push([id, k, from[k]]);
+        }
+      const boards = [];
+      for (const u of list) boards[u.id] = mind.think(u.m, u.eyes, r, talk, time);
+      this.boards = boards;
+      if (film) film.rounds.push({ read, boards: [...boards] });
+    }
+    if (film) this.tape.push(film);
+    for (const u of list) if (u.m.off) this.go(u);
+    const movers = this.units.filter((u) => u.path);
+    this.count.peak = Math.max(this.count.peak, movers.length);
+    for (const u of movers) this.cells.delete(u.key);
+    for (const u of movers) {
+      u.cell = u.path.shift();
+      u.key = at(u.cell);
+      if (this.cells.has(u.key)) throw Error(`Two modules in cell ${u.cell} at ${time}`);
+      this.cells.set(u.key, u);
+      if (!u.path.length) this.arrive(u);
+    }
+    this.time++;
+  }
+  /** What does every face feel, and who can be seen across an empty cell? @param {Unit[]} list */
+  feel(list) {
+    for (const u of list) {
+      const { eyes, from, key, cell } = u;
+      u.slots = [];
+      const link = (k, other) => {
+        const id = other ? other.id : -1,
+          swap = from[k] !== id;
+        if (k < 6) eyes.swap[k] = swap ? 1 : 0;
+        if (swap) {
+          from[k] = id;
+          if (k < 6) eyes.touch[k] = null;
+          else eyes.across[k - 6] = null;
+        }
+        if (id >= 0) u.slots.push(k);
+      };
+      for (let f = 0; f < 6; f++) {
+        const other = this.cells.get(key + STEP[f]);
+        eyes.face[f] = other ? (other.path ? PASS : REST) : f === 5 && !cell[2] ? WALL : EMPTY;
+        link(f, eyes.face[f] === REST ? other : null);
+        for (let g = 0; g < 6; g++) {
+          const seen =
+            eyes.face[f] === EMPTY && g !== (f ^ 1) && this.cells.get(key + STEP[f] + STEP[g]);
+          eyes.look[f * 6 + g] = seen ? (seen.path ? PASS : REST) : EMPTY;
+          link(6 + f * 6 + g, seen && !seen.path ? seen : null);
+        }
+      }
+    }
+  }
+  /** Start a move, but only if it is possible. @param {Unit} u */
+  go(u) {
+    const { d, e, turn } = u.m.want,
+      next = (...list) => list.reduce((cell, k) => cell.map((x, i) => x + DIR[k][i]), u.cell),
+      rests = (cell) => {
+        const other = this.cells.get(at(cell));
+        return other && !other.path && !other.m.off ? other : null;
+      },
+      a = rests(next(d)),
+      b = turn ? a : rests(next(d, e)),
+      path = turn ? [next(e), next(d, e)] : [next(e)],
+      stop = (why) => {
+        throw Error(`Module ${u.id} at ${this.time}: ${why}`);
+      };
+    if (!a || !b) stop('nobody carries it');
+    for (const cell of path) {
+      if (this.cells.has(at(cell)) || cell[2] < 0) stop('the way is blocked');
+      if (this.units.some((o) => o !== u && o.path?.some((c) => at(c) === at(cell))))
+        stop('somebody else wants the same cell');
+    }
+    this.note('move', {
+      id: u.id,
+      from: u.cell,
+      to: path[path.length - 1],
+      via: turn ? path[0] : null,
+    });
+    u.path = path;
+    u.hold = [b.id, a.id];
+    this.count.steps += path.length;
+    this.count[turn ? 'wraps' : 'slides']++;
+  }
+  /** @param {Unit} u */
+  arrive(u) {
+    const [holder] = u.hold;
+    u.path = null;
+    u.hold = [];
+    this.mind.land(u.m, u.eyes);
+    // What it wrote and read in the old place does not count here.
+    this.boards[u.id] = null;
+    u.from.fill(-1);
+    u.from[u.m.up] = holder;
+    u.eyes.touch.fill(null);
+    u.eyes.across.fill(null);
+  }
+
+  /* For whoever watches */
+
+  /** A piece is done if everybody rests in the right place. @param {Unit[]} part */
+  done(part) {
+    const { plan } = part[0].m;
+    return (
+      plan !== null &&
+      !plan.on &&
+      plan.n === part.length &&
+      part.every((u) => !u.path && u.m.go && u.m.set && u.m.plan.n === plan.n)
+    );
+  }
+  /** Write down that these pieces claim to be done, for the auditor. */
+  claim() {
+    const list = this.parts().filter((part) => this.done(part));
+    for (const part of list)
+      this.note('done', { ids: part.map((u) => u.id), shape: part[0].m.plan.shape });
+    return list.length;
+  }
+}
+/** What a module feels, for the tape. */
+const sense = ({ id, eyes: { face, swap, look } }) => ({
+  id,
+  face: [...face],
+  swap: [...swap],
+  look: [...look],
+});
+
+module.exports = { World };

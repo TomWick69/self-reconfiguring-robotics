@@ -1,0 +1,626 @@
+list,wish,understood,shape
+quickdraw,aircraft carrier,part,Plane
+quickdraw,airplane,whole,Plane
+quickdraw,alarm clock,whole,Alarm clock
+quickdraw,ambulance,whole,Ambulance
+quickdraw,angel,whole,Angel
+quickdraw,animal migration,part,Dog
+quickdraw,ant,whole,Ant
+quickdraw,anvil,whole,Anvil
+quickdraw,apple,whole,Apple
+quickdraw,arm,whole,Strong arm
+quickdraw,asparagus,whole,Asparagus
+quickdraw,axe,whole,Axe
+quickdraw,backpack,whole,Backpack
+quickdraw,banana,whole,Banana
+quickdraw,bandage,whole,Bandage
+quickdraw,barn,whole,Barn
+quickdraw,baseball,whole,Sphere
+quickdraw,baseball bat,whole,Cricket bat
+quickdraw,basket,whole,Basket
+quickdraw,basketball,whole,Sphere
+quickdraw,bat,whole,Bat
+quickdraw,bathtub,whole,Bathtub
+quickdraw,beach,whole,Island
+quickdraw,bear,whole,Bear
+quickdraw,beard,whole,Beard
+quickdraw,bed,whole,Bed
+quickdraw,bee,whole,Bee
+quickdraw,belt,whole,Belt
+quickdraw,bench,whole,Bench
+quickdraw,bicycle,whole,Bicycle
+quickdraw,binoculars,whole,Binoculars
+quickdraw,bird,whole,Bird
+quickdraw,birthday cake,whole,Cake
+quickdraw,blackberry,whole,Blueberries
+quickdraw,blueberry,whole,Blueberries
+quickdraw,book,whole,Book
+quickdraw,boomerang,whole,Boomerang
+quickdraw,bottlecap,letters,"""BOTTLECAP"""
+quickdraw,bowtie,whole,Bow
+quickdraw,bracelet,whole,Ring
+quickdraw,brain,whole,Brain
+quickdraw,bread,whole,Bread
+quickdraw,bridge,whole,Bridge
+quickdraw,broccoli,whole,Broccoli
+quickdraw,broom,whole,Broom
+quickdraw,bucket,whole,Bucket
+quickdraw,bulldozer,whole,Digger
+quickdraw,bus,whole,Bus
+quickdraw,bush,whole,Bush
+quickdraw,butterfly,whole,Butterfly
+quickdraw,cactus,whole,Cactus
+quickdraw,cake,whole,Cake
+quickdraw,calculator,whole,Calculator
+quickdraw,calendar,whole,Calendar
+quickdraw,camel,whole,Camel
+quickdraw,camera,whole,Camera
+quickdraw,camouflage,letters,"""CAMOUFLAGE"""
+quickdraw,campfire,whole,Flame
+quickdraw,candle,whole,Candle
+quickdraw,cannon,whole,Cannon
+quickdraw,canoe,whole,Canoe
+quickdraw,car,whole,Car
+quickdraw,carrot,whole,Carrot
+quickdraw,castle,whole,Castle
+quickdraw,cat,whole,Cat
+quickdraw,ceiling fan,whole,Fan
+quickdraw,cello,whole,Violin
+quickdraw,cell phone,whole,Phone
+quickdraw,chair,whole,Chair
+quickdraw,chandelier,whole,Chandelier
+quickdraw,church,whole,Church
+quickdraw,circle,whole,Circle
+quickdraw,clarinet,whole,Flute
+quickdraw,clock,whole,Clock
+quickdraw,cloud,whole,Cloud
+quickdraw,coffee cup,whole,Mug
+quickdraw,compass,whole,Compass
+quickdraw,computer,whole,Computer
+quickdraw,cookie,whole,Cookie
+quickdraw,cooler,whole,Fridge
+quickdraw,couch,whole,Sofa
+quickdraw,cow,whole,Cow
+quickdraw,crab,whole,Crab
+quickdraw,crayon,whole,Pencil
+quickdraw,crocodile,whole,Crocodile
+quickdraw,crown,whole,Crown
+quickdraw,cruise ship,whole,Ship
+quickdraw,cup,whole,Mug
+quickdraw,diamond,whole,Diamond
+quickdraw,dishwasher,whole,Washing machine
+quickdraw,diving board,part,Slab
+quickdraw,dog,whole,Dog
+quickdraw,dolphin,whole,Dolphin
+quickdraw,donut,whole,Torus
+quickdraw,door,whole,Door
+quickdraw,dragon,whole,Dragon
+quickdraw,dresser,whole,Chest of drawers
+quickdraw,drill,whole,Drill
+quickdraw,drums,whole,Drum
+quickdraw,duck,whole,Duck
+quickdraw,dumbbell,whole,Dumbbell
+quickdraw,ear,whole,Ear
+quickdraw,elbow,whole,Strong arm
+quickdraw,elephant,whole,Elephant
+quickdraw,envelope,whole,Envelope
+quickdraw,eraser,whole,Cuboid
+quickdraw,eye,whole,Eye
+quickdraw,eyeglasses,whole,Glasses
+quickdraw,face,whole,Smiley
+quickdraw,fan,whole,Fan
+quickdraw,feather,whole,Feather
+quickdraw,fence,whole,Fence
+quickdraw,finger,whole,Pointing finger
+quickdraw,fire hydrant,whole,Fire hydrant
+quickdraw,fireplace,whole,Fireplace
+quickdraw,firetruck,whole,Fire engine
+quickdraw,fish,whole,Fish
+quickdraw,flamingo,whole,Flamingo
+quickdraw,flashlight,whole,Flashlight
+quickdraw,flip flops,whole,Shoe
+quickdraw,floor lamp,part,Lamp
+quickdraw,flower,whole,Flower
+quickdraw,flying saucer,whole,Flying saucer
+quickdraw,foot,whole,Foot
+quickdraw,fork,whole,Fork
+quickdraw,frog,whole,Frog
+quickdraw,frying pan,whole,Frying pan
+quickdraw,garden,letters,"""GARDEN"""
+quickdraw,garden hose,close,House
+quickdraw,giraffe,whole,Giraffe
+quickdraw,goatee,whole,Beard
+quickdraw,golf club,part,Club
+quickdraw,grapes,whole,Grapes
+quickdraw,grass,whole,Grass
+quickdraw,guitar,whole,Guitar
+quickdraw,hamburger,whole,Burger
+quickdraw,hammer,whole,Hammer
+quickdraw,hand,whole,Hand
+quickdraw,harp,whole,Harp
+quickdraw,hat,whole,Hat
+quickdraw,headphones,whole,Headphones
+quickdraw,hedgehog,whole,Hedgehog
+quickdraw,helicopter,whole,Helicopter
+quickdraw,helmet,whole,Helmet
+quickdraw,hexagon,whole,Hexagon
+quickdraw,hockey puck,part,Hockey stick
+quickdraw,hockey stick,whole,Hockey stick
+quickdraw,horse,whole,Horse
+quickdraw,hospital,whole,Office building
+quickdraw,hot air balloon,whole,Hot-air balloon
+quickdraw,hot dog,whole,Hot dog
+quickdraw,hot tub,part,Bathtub
+quickdraw,hourglass,whole,Hourglass
+quickdraw,house,whole,House
+quickdraw,house plant,whole,Potted plant
+quickdraw,hurricane,whole,Spiral
+quickdraw,ice cream,whole,Ice cream
+quickdraw,jacket,whole,Coat
+quickdraw,jail,whole,Jail
+quickdraw,kangaroo,whole,Kangaroo
+quickdraw,key,whole,Key
+quickdraw,keyboard,whole,Keyboard
+quickdraw,knee,whole,Leg
+quickdraw,knife,whole,Knife
+quickdraw,ladder,whole,Ladder
+quickdraw,lantern,whole,Lantern
+quickdraw,laptop,whole,Laptop
+quickdraw,leaf,whole,Maple leaf
+quickdraw,leg,whole,Leg
+quickdraw,light bulb,whole,Light bulb
+quickdraw,lighter,whole,Lighter
+quickdraw,lighthouse,whole,Lighthouse
+quickdraw,lightning,whole,Lightning bolt
+quickdraw,line,whole,Minus
+quickdraw,lion,whole,Lion
+quickdraw,lipstick,whole,Lipstick
+quickdraw,lobster,whole,Lobster
+quickdraw,lollipop,whole,Lollipop
+quickdraw,mailbox,whole,Mailbox
+quickdraw,map,whole,Map
+quickdraw,marker,whole,Pencil
+quickdraw,matches,whole,Match
+quickdraw,megaphone,whole,Megaphone
+quickdraw,mermaid,whole,Mermaid
+quickdraw,microphone,whole,Microphone
+quickdraw,microwave,whole,Microwave
+quickdraw,monkey,whole,Monkey
+quickdraw,moon,whole,Moon
+quickdraw,mosquito,whole,Fly
+quickdraw,motorbike,whole,Motorcycle
+quickdraw,mountain,whole,Mountain
+quickdraw,mouse,whole,Mouse
+quickdraw,moustache,whole,Moustache
+quickdraw,mouth,whole,Mouth
+quickdraw,mug,whole,Mug
+quickdraw,mushroom,whole,Mushroom
+quickdraw,nail,whole,Nail
+quickdraw,necklace,whole,Necklace
+quickdraw,nose,whole,Nose
+quickdraw,ocean,whole,Wave
+quickdraw,octagon,whole,Octagon
+quickdraw,octopus,whole,Octopus
+quickdraw,onion,whole,Onion
+quickdraw,oven,whole,Oven
+quickdraw,owl,whole,Owl
+quickdraw,paintbrush,whole,Paintbrush
+quickdraw,paint can,whole,Bucket
+quickdraw,palm tree,whole,Palm tree
+quickdraw,panda,whole,Panda
+quickdraw,pants,whole,Trousers
+quickdraw,paper clip,whole,Paper clip
+quickdraw,parachute,whole,Parachute
+quickdraw,parrot,whole,Parrot
+quickdraw,passport,whole,Book
+quickdraw,peanut,whole,Peanut
+quickdraw,pear,whole,Pear
+quickdraw,peas,whole,Pea pod
+quickdraw,pencil,whole,Pencil
+quickdraw,penguin,whole,Penguin
+quickdraw,piano,whole,Grand piano
+quickdraw,pickup truck,whole,Pickup
+quickdraw,picture frame,whole,Frame
+quickdraw,pig,whole,Pig
+quickdraw,pillow,whole,Pillow
+quickdraw,pineapple,whole,Pineapple
+quickdraw,pizza,whole,Pizza slice
+quickdraw,pliers,whole,Pliers
+quickdraw,police car,whole,Police car
+quickdraw,pond,letters,"""POND"""
+quickdraw,pool,letters,"""POOL"""
+quickdraw,popsicle,whole,Popsicle
+quickdraw,postcard,whole,Envelope
+quickdraw,potato,whole,Potato
+quickdraw,power outlet,whole,Plug
+quickdraw,purse,whole,Handbag
+quickdraw,rabbit,whole,Rabbit
+quickdraw,raccoon,whole,Raccoon
+quickdraw,radio,whole,Radio
+quickdraw,rain,whole,Rain cloud
+quickdraw,rainbow,whole,Rainbow
+quickdraw,rake,whole,Rake
+quickdraw,remote control,whole,Remote control
+quickdraw,rhinoceros,whole,Rhino
+quickdraw,rifle,whole,Water pistol
+quickdraw,river,whole,Wave
+quickdraw,roller coaster,whole,Roller coaster
+quickdraw,rollerskates,whole,Roller skate
+quickdraw,sailboat,whole,Sailboat
+quickdraw,sandwich,whole,Sandwich
+quickdraw,saw,whole,Saw
+quickdraw,saxophone,whole,Saxophone
+quickdraw,school bus,whole,Bus
+quickdraw,scissors,whole,Scissors
+quickdraw,scorpion,whole,Scorpion
+quickdraw,screwdriver,whole,Screwdriver
+quickdraw,sea turtle,part,Turtle
+quickdraw,see saw,whole,Seesaw
+quickdraw,shark,whole,Shark
+quickdraw,sheep,whole,Sheep
+quickdraw,shoe,whole,Shoe
+quickdraw,shorts,whole,Shorts
+quickdraw,shovel,whole,Shovel
+quickdraw,sink,whole,Sink
+quickdraw,skateboard,whole,Skateboard
+quickdraw,skull,whole,Skull
+quickdraw,skyscraper,whole,Tower
+quickdraw,sleeping bag,part,Backpack
+quickdraw,smiley face,part,Smiley
+quickdraw,snail,whole,Snail
+quickdraw,snake,whole,Snake
+quickdraw,snorkel,whole,Snorkel
+quickdraw,snowflake,whole,Snowflake
+quickdraw,snowman,whole,Snowman
+quickdraw,soccer ball,whole,Sphere
+quickdraw,sock,whole,Sock
+quickdraw,speedboat,whole,Motorboat
+quickdraw,spider,whole,Spider
+quickdraw,spoon,whole,Spoon
+quickdraw,spreadsheet,letters,"""SPREADSHEET"""
+quickdraw,square,whole,Square
+quickdraw,squiggle,whole,Spiral
+quickdraw,squirrel,whole,Squirrel
+quickdraw,stairs,whole,Staircase
+quickdraw,star,whole,Star
+quickdraw,steak,whole,Meat
+quickdraw,stereo,whole,Radio
+quickdraw,stethoscope,whole,Stethoscope
+quickdraw,stitches,close,Minus
+quickdraw,stop sign,whole,Octagon
+quickdraw,stove,whole,Oven
+quickdraw,strawberry,whole,Strawberry
+quickdraw,streetlight,whole,Street light
+quickdraw,string bean,whole,Pea pod
+quickdraw,submarine,whole,Submarine
+quickdraw,suitcase,whole,Suitcase
+quickdraw,sun,whole,Sun
+quickdraw,swan,whole,Swan
+quickdraw,sweater,whole,Sweater
+quickdraw,swing set,whole,Swing
+quickdraw,sword,whole,Sword
+quickdraw,syringe,whole,Syringe
+quickdraw,table,whole,Table
+quickdraw,teapot,whole,Teapot
+quickdraw,teddy-bear,whole,Teddy bear
+quickdraw,telephone,whole,Telephone
+quickdraw,television,whole,Television
+quickdraw,tennis racquet,close,Tennis racket
+quickdraw,tent,whole,Tent
+quickdraw,The Eiffel Tower,whole,Tower
+quickdraw,The Great Wall of China,part,Wall
+quickdraw,The Mona Lisa,whole,Frame
+quickdraw,tiger,whole,Tiger
+quickdraw,toaster,whole,Toaster
+quickdraw,toe,whole,Foot
+quickdraw,toilet,whole,Toilet
+quickdraw,tooth,whole,Tooth
+quickdraw,toothbrush,whole,Toothbrush
+quickdraw,toothpaste,whole,Toothpaste
+quickdraw,tornado,whole,Tornado
+quickdraw,tractor,whole,Tractor
+quickdraw,traffic light,whole,Traffic light
+quickdraw,train,whole,Train
+quickdraw,tree,whole,Tree
+quickdraw,triangle,whole,Triangle
+quickdraw,trombone,whole,Trumpet
+quickdraw,truck,whole,Truck
+quickdraw,trumpet,whole,Trumpet
+quickdraw,t-shirt,whole,T-shirt
+quickdraw,umbrella,whole,Umbrella
+quickdraw,underwear,whole,Underpants
+quickdraw,van,whole,Van
+quickdraw,vase,whole,Vase
+quickdraw,violin,whole,Violin
+quickdraw,washing machine,whole,Washing machine
+quickdraw,watermelon,whole,Watermelon
+quickdraw,waterslide,whole,Slide
+quickdraw,whale,whole,Whale
+quickdraw,wheel,whole,Wheel
+quickdraw,windmill,whole,Windmill
+quickdraw,wine bottle,whole,Bottle
+quickdraw,wine glass,whole,Goblet
+quickdraw,wristwatch,whole,Watch
+quickdraw,yoga,whole,Yoga
+quickdraw,zebra,whole,Zebra
+quickdraw,zigzag,whole,Zigzag
+ogden,angle,close,Set square
+ogden,ant,whole,Ant
+ogden,apple,whole,Apple
+ogden,arch,whole,Arch
+ogden,arm,whole,Strong arm
+ogden,army,close,Helmet
+ogden,baby,whole,Baby
+ogden,bag,whole,Backpack
+ogden,ball,whole,Sphere
+ogden,band,whole,Ring
+ogden,basin,whole,Sink
+ogden,basket,whole,Basket
+ogden,bath,whole,Bathtub
+ogden,bed,whole,Bed
+ogden,bee,whole,Bee
+ogden,bell,whole,Bell
+ogden,berry,whole,Cherries
+ogden,bird,whole,Bird
+ogden,blade,whole,Sword
+ogden,board,whole,Slab
+ogden,boat,whole,Boat
+ogden,bone,whole,Bone
+ogden,book,whole,Book
+ogden,boot,whole,Boot
+ogden,bottle,whole,Bottle
+ogden,box,whole,Cube
+ogden,boy,whole,Person
+ogden,brain,whole,Brain
+ogden,brake,letters,"""BRAKE"""
+ogden,branch,whole,Branch
+ogden,brick,whole,Cube
+ogden,bridge,whole,Bridge
+ogden,brush,whole,Paintbrush
+ogden,bucket,whole,Bucket
+ogden,bulb,whole,Light bulb
+ogden,button,whole,Button
+ogden,cake,whole,Cake
+ogden,camera,whole,Camera
+ogden,card,letters,"""CARD"""
+ogden,cart,whole,Wheelbarrow
+ogden,carriage,whole,Stroller
+ogden,cat,whole,Cat
+ogden,chain,whole,Chain
+ogden,cheese,whole,Cheese
+ogden,chest,whole,Treasure chest
+ogden,chin,close,Chain
+ogden,church,whole,Church
+ogden,circle,whole,Circle
+ogden,clock,whole,Clock
+ogden,cloud,whole,Cloud
+ogden,coat,whole,Coat
+ogden,collar,close,T-shirt
+ogden,comb,whole,Comb
+ogden,cord,whole,Plug
+ogden,cow,whole,Cow
+ogden,cup,whole,Mug
+ogden,curtain,whole,Curtain
+ogden,cushion,whole,Pillow
+ogden,dog,whole,Dog
+ogden,door,whole,Door
+ogden,drain,letters,"""DRAIN"""
+ogden,drawer,whole,Chest of drawers
+ogden,dress,whole,Dress
+ogden,drop,whole,Drop
+ogden,ear,whole,Ear
+ogden,egg,whole,Egg
+ogden,engine,whole,Train
+ogden,eye,whole,Eye
+ogden,face,whole,Smiley
+ogden,farm,whole,Barn
+ogden,feather,whole,Feather
+ogden,finger,whole,Pointing finger
+ogden,fish,whole,Fish
+ogden,flag,whole,Flag
+ogden,floor,whole,Slab
+ogden,fly,whole,Fly
+ogden,foot,whole,Foot
+ogden,fork,whole,Fork
+ogden,fowl,close,Goose
+ogden,frame,whole,Frame
+ogden,garden,letters,"""GARDEN"""
+ogden,girl,whole,Person
+ogden,glove,whole,Glove
+ogden,goat,whole,Goat
+ogden,gun,whole,Water pistol
+ogden,hair,letters,"""HAIR"""
+ogden,hammer,whole,Hammer
+ogden,hand,whole,Hand
+ogden,hat,whole,Hat
+ogden,head,whole,Head
+ogden,heart,whole,Heart
+ogden,hook,whole,Hook
+ogden,horn,whole,Horn
+ogden,horse,whole,Horse
+ogden,hospital,whole,Office building
+ogden,house,whole,House
+ogden,island,whole,Island
+ogden,jewel,whole,Diamond
+ogden,kettle,whole,Teapot
+ogden,key,whole,Key
+ogden,knee,whole,Leg
+ogden,knife,whole,Knife
+ogden,knot,letters,"""KNOT"""
+ogden,leaf,whole,Maple leaf
+ogden,leg,whole,Leg
+ogden,library,whole,Bookshelf
+ogden,line,whole,Minus
+ogden,lip,whole,Lips
+ogden,lock,whole,Padlock
+ogden,map,whole,Map
+ogden,match,whole,Match
+ogden,monkey,whole,Monkey
+ogden,moon,whole,Moon
+ogden,mouth,whole,Mouth
+ogden,muscle,whole,Strong arm
+ogden,nail,whole,Nail
+ogden,neck,close,Scarf
+ogden,needle,whole,Syringe
+ogden,nerve,letters,"""NERVE"""
+ogden,net,whole,Waffle
+ogden,nose,whole,Nose
+ogden,nut,whole,Chestnut
+ogden,office,whole,Office building
+ogden,orange,whole,Orange
+ogden,oven,whole,Oven
+ogden,parcel,whole,Gift
+ogden,pen,whole,Pen
+ogden,pencil,whole,Pencil
+ogden,picture,whole,Frame
+ogden,pig,whole,Pig
+ogden,pin,whole,Pushpin
+ogden,pipe,whole,Tube
+ogden,plane,whole,Plane
+ogden,plate,whole,Slab
+ogden,plough,letters,"""PLOUGH"""
+ogden,pocket,letters,"""POCKET"""
+ogden,pot,whole,Cooking pot
+ogden,potato,whole,Potato
+ogden,prison,whole,Jail
+ogden,pump,close,Gas pump
+ogden,rail,whole,Railway track
+ogden,rat,whole,Rat
+ogden,receipt,whole,Scroll
+ogden,ring,whole,Ring
+ogden,rod,whole,Minus
+ogden,roof,whole,House
+ogden,root,close,Robot
+ogden,sail,whole,Boat
+ogden,school,whole,School
+ogden,scissors,whole,Scissors
+ogden,screw,whole,Bolt and nut
+ogden,seed,letters,"""SEED"""
+ogden,sheep,whole,Sheep
+ogden,shelf,whole,Bookshelf
+ogden,ship,whole,Ship
+ogden,shirt,whole,T-shirt
+ogden,shoe,whole,Shoe
+ogden,skin,letters,"""SKIN"""
+ogden,skirt,whole,Dress
+ogden,snake,whole,Snake
+ogden,sock,whole,Sock
+ogden,spade,whole,Spade
+ogden,sponge,whole,Menger sponge
+ogden,spoon,whole,Spoon
+ogden,spring,whole,Helix
+ogden,square,whole,Square
+ogden,stamp,whole,Stamp
+ogden,star,whole,Star
+ogden,station,close,Gas pump
+ogden,stem,letters,"""STEM"""
+ogden,stick,whole,Minus
+ogden,stocking,whole,Sock
+ogden,stomach,whole,Stomach
+ogden,store,whole,Shop
+ogden,street,whole,Road
+ogden,sun,whole,Sun
+ogden,table,whole,Table
+ogden,tail,letters,"""TAIL"""
+ogden,thread,close,Spool
+ogden,throat,letters,"""THROAT"""
+ogden,thumb,whole,Thumbs up
+ogden,ticket,whole,Ticket
+ogden,toe,whole,Foot
+ogden,tongue,whole,Tongue
+ogden,tooth,whole,Tooth
+ogden,town,whole,City
+ogden,train,whole,Train
+ogden,tray,whole,Slab
+ogden,tree,whole,Tree
+ogden,trousers,whole,Trousers
+ogden,umbrella,whole,Umbrella
+ogden,wall,whole,Wall
+ogden,watch,whole,Watch
+ogden,wheel,whole,Wheel
+ogden,whip,letters,"""WHIP"""
+ogden,whistle,whole,Whistle
+ogden,window,whole,Window
+ogden,wing,whole,Wing
+ogden,wire,whole,Plug
+ogden,worm,whole,Worm
+coco,person,whole,Person
+coco,bicycle,whole,Bicycle
+coco,car,whole,Car
+coco,motorcycle,whole,Motorcycle
+coco,airplane,whole,Plane
+coco,bus,whole,Bus
+coco,train,whole,Train
+coco,truck,whole,Truck
+coco,boat,whole,Boat
+coco,traffic light,whole,Traffic light
+coco,fire hydrant,whole,Fire hydrant
+coco,stop sign,whole,Octagon
+coco,parking meter,close,Comet
+coco,bench,whole,Bench
+coco,bird,whole,Bird
+coco,cat,whole,Cat
+coco,dog,whole,Dog
+coco,horse,whole,Horse
+coco,sheep,whole,Sheep
+coco,cow,whole,Cow
+coco,elephant,whole,Elephant
+coco,bear,whole,Bear
+coco,zebra,whole,Zebra
+coco,giraffe,whole,Giraffe
+coco,backpack,whole,Backpack
+coco,umbrella,whole,Umbrella
+coco,handbag,whole,Handbag
+coco,tie,whole,Tie
+coco,suitcase,whole,Suitcase
+coco,frisbee,letters,"""FRISBEE"""
+coco,skis,whole,Skier
+coco,snowboard,whole,Snowboarder
+coco,sports ball,part,Sphere
+coco,kite,whole,Kite
+coco,baseball bat,whole,Cricket bat
+coco,baseball glove,part,Glove
+coco,skateboard,whole,Skateboard
+coco,surfboard,whole,Surfer
+coco,tennis racket,whole,Tennis racket
+coco,bottle,whole,Bottle
+coco,wine glass,whole,Goblet
+coco,cup,whole,Mug
+coco,fork,whole,Fork
+coco,knife,whole,Knife
+coco,spoon,whole,Spoon
+coco,bowl,whole,Bowl
+coco,banana,whole,Banana
+coco,apple,whole,Apple
+coco,sandwich,whole,Sandwich
+coco,orange,whole,Orange
+coco,broccoli,whole,Broccoli
+coco,carrot,whole,Carrot
+coco,hot dog,whole,Hot dog
+coco,pizza,whole,Pizza slice
+coco,donut,whole,Torus
+coco,cake,whole,Cake
+coco,chair,whole,Chair
+coco,couch,whole,Sofa
+coco,potted plant,whole,Potted plant
+coco,bed,whole,Bed
+coco,dining table,whole,Table
+coco,toilet,whole,Toilet
+coco,tv,whole,Television
+coco,laptop,whole,Laptop
+coco,mouse,whole,Mouse
+coco,remote,whole,Remote control
+coco,keyboard,whole,Keyboard
+coco,cell phone,whole,Phone
+coco,microwave,whole,Microwave
+coco,oven,whole,Oven
+coco,toaster,whole,Toaster
+coco,sink,whole,Sink
+coco,refrigerator,whole,Fridge
+coco,book,whole,Book
+coco,clock,whole,Clock
+coco,vase,whole,Vase
+coco,scissors,whole,Scissors
+coco,teddy bear,whole,Teddy bear
+coco,hair drier,close,Washing machine
+coco,toothbrush,whole,Toothbrush

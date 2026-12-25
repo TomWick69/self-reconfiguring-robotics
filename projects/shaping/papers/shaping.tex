@@ -1,0 +1,681 @@
+\documentclass[11pt]{article}
+\newcommand{\doctype}{SHAPE FORMATION}
+\newcommand{\running}{Say it, draw it, become it}
+\input{layout}
+\input{study}
+\input{tables}
+\hypersetup{pdftitle={Say it, draw it, become it: verified shape formation with sliding cubes},pdfsubject={How a swarm of cubes turns into any shape that somebody names, draws or uploads, with proofs and an independent audit}}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newcommand{\proofend}{\hfill$\square$}
+\newcommand{\step}[1]{\par\textbf{#1}\ }
+\begin{document}
+\eyebrow{RESEARCH PAPER \quad / \quad SELF-RECONFIGURING ROBOTICS}
+\bigtitle{Say it, draw it, become it: verified shape formation with sliding cubes}
+\deck{A swarm of cubes turns into any shape that somebody names, draws or uploads. Every step is planned exactly, and a second program checks it}
+\vspace{2pt}
+\includegraphics[width=\linewidth]{figures/hero.jpg}
+\captext{256 modules turn from a cube into a hand. It takes 47 ticks. Orange modules are on the move, and the thin outline is the target. All six pictures are moments of one plan, which an independent program has replayed and accepted.}
+
+\sub{Abstract}
+In the film \emph{Big Hero 6} thousands of small robots become whatever their owner thinks of. We ask how close one can get with cubes that know only two moves: they slide along two neighbors, or they wrap around the edge of one. A person types a word, draws, uploads a picture or a 3D model, or sculpts. The program turns the wish into exactly $n$ cells, between 16 and 512, and names every cell that it had to add, remove or bridge. Then it plans a path for every single module, so that no two ever meet and those at rest always hold together.
+
+That such cubes can turn any shape into any other is known for free space. We prove that it also holds on a floor that carries nobody and that nobody may pass below. We confirm the key step by trying all 9.6 million bodies of up to ten modules on the floor. We also give two bodies in which no module that one can see may leave without breaking the robot: one of 63 modules in free space and one of 45 on a floor.
+
+Four planners are compared on \val{plans} plans with up to 512 modules and on \val{random-pairs} pairs of random bodies. The simple one, which always sends the nearest module, solves only \val{greedy-solved} of \val{greedy-asked} benchmark pairs, mostly because it closes doors too early. The other three solve every pair, and we prove that they always do as long as the robot need not keep its balance. The best one lets many modules move at once and enters their trips in a timetable. With 128 modules this makes a change \val{gain-128} times faster in the middle, and with 512 modules \val{gain-512} times. An auditor that shares no code with the planners replays every plan. To test the auditor itself, we planted \val{mutants} mistakes into it, and its tests found \val{mutants-share}\,\% of them. The others turned out to be harmless. The simulator is a single web page.
+
+\boxnote{In short}{Keep what already fits. Send the others along the surface of those that rest. Never close a door behind which something is still missing. And let a second program check it all.}
+
+\captext{Morph Lab \quad / \quad Planning, proofs and simulation \quad / \quad Unreviewed\\
+All pictures of robots are rendered from plans that passed the audit. No hardware was used.}
+
+\clearpage
+\section{A swarm that becomes what you say}
+A boy puts on a headband and thinks of a tower. Thousands of finger-long robots flow together and are a tower. The scene comes from the film \emph{Big Hero 6}, and it is a good picture of what robotics calls \emph{programmable matter}: a material that takes the shape one asks for \cite{goldstein2005programmable}.
+
+This paper builds the part of it that a computer can settle: which robot has to go where, on which way and when. The robots are cubes on a grid. A cube can \emph{slide} along two neighbors that lie side by side, and it can \emph{wrap} around the edge of one. It cannot fly or jump, and two cubes never use the same cell. At every moment the cubes that rest hang together in one piece. Within these rules the swarm should become a chair, a dog, the letters HI or whatever somebody scribbles on the screen, starting from the shape that it has at the moment.
+
+\begin{plate}
+\shot{.19}{chain-0a.jpg}{A cube.}\hfill\shot{.19}{chain-1a.jpg}{\emph{``Chair.''}}\hfill\shot{.19}{chain-2a.jpg}{\emph{``Heart.''}}\hfill\shot{.19}{chain-3a.jpg}{\emph{``Dog.''}}\hfill\shot{.19}{chain-4a.jpg}{\emph{``Rocket.''}}
+\par\vspace{5pt}
+\hspace*{.095\linewidth}\shot{.19}{chain-0b.jpg}{}\hfill\shot{.19}{chain-1b.jpg}{}\hfill\shot{.19}{chain-2b.jpg}{}\hfill\shot{.19}{chain-3b.jpg}{}\hspace*{.095\linewidth}
+\par\vspace{1pt}\captext{Four wishes in a row, with 128 modules. Each change begins with the cells that the last one has left. The lower row shows the middle of each change.}
+\end{plate}
+
+Three things make this harder than it looks.
+\begin{itemize}
+\item \textbf{Others may hang on a module.} Whoever leaves must not cut the robot in two. There are bodies in which this forbids every module that one can see to go (Section \ref{locked}).
+\item \textbf{Doors close.} A module that takes its place for good can wall in an empty cell that somebody still has to reach, or a module that still has to get out.
+\item \textbf{Many are more than two.} If several modules leave at once, each of them alone may do no harm, and neither may any two, and yet the robot falls apart when all of them go \cite{abrams2004state}.
+\end{itemize}
+
+\sub{What this paper adds}
+\begin{itemize}
+\item The whole way from a wish to a checked plan: words, drawings, pictures, two outlines, 3D files and sculptures become exactly $n$ connected cells, with every repair reported (Section \ref{wish}), and then moves for every module. It runs in a web page without a network.
+\item A proof that the two moves suffice on a floor that carries nobody, checked by exhaustion for small bodies, and explicit locked bodies (Section \ref{theory}).
+\item A planner that keeps what fits, never closes a door too early and enters all trips in a timetable, so that many modules move at once. It is complete as well (Section \ref{planners}).
+\item An auditor that was written from the rules alone and shares no code with the planner, and a test that plants mistakes into this auditor to see whether they are noticed (Section \ref{auditor}).
+\item Measurements on 54 pairs of shapes with up to 512 modules, 3,600 random pairs, tiny robots with known best plans, and tests that switch off single ideas (Section \ref{tests}).
+\end{itemize}
+
+\sub{What it does not claim}
+Several facts that we use are not ours. It was known that sliding cubes can reach every shape in free space, that a number of moves on the order of $n^2$ is enough, that locked shapes exist, and that many modules may move at once if the others form a connected backbone \cite{abel2024universal,miltzow2020hiding,akitaya2025squares}. Our own bound for the worst case, on the order of $n^3$ steps, is weaker than the known one. Section \ref{theory} says line by line what is taken over and what is added.
+
+\topic{What is known}
+\sub{Which shapes can be reached}
+The model of sliding cubes goes back to Fitch, Butler and Rus \cite{fitch2003reconfiguration}. Dumitrescu and Pach proved that sliding squares in the plane can take every connected shape, over a straight chain in the middle \cite{dumitrescu2006pushing}, and similar results hold for other rules in the plane \cite{michail2019transformation}. Abel and Kominers carried this over to cubes in three and more dimensions \cite{abel2011universal}. With Akitaya, Korman and Stock they later closed gaps in the proof and brought the number of moves down to the order of $n^2$, which is the best possible \cite{abel2024universal}. Their proof has three parts that we use as well: a module can walk over the whole surface, a module on which others hang can be freed from within, and the target is reached by playing its own dissolution backwards. Other algorithms stay close to the box around the shape or need fewer moves for compact ones \cite{kostitsyna2024optimal,akitaya2025input}.
+
+Miltzow and co-workers showed shapes in which no cube on the outside can move \cite{miltzow2020hiding}, so a planner that only peels off the outside is not complete. To find a plan with the fewest moves is hard already for squares \cite{akitaya2022compacting}, and so it stays if many cubes move at once or if only few of them move at all \cite{akitaya2026parallel,nollenburg2026parameterized}.
+
+The kind of move matters a lot. For modules that pivot around an edge instead of sliding, it is already hard to decide whether one shape can become another at all \cite{akitaya2021characterizing,akitaya2023pivoting3d}, though planners work well if certain narrow patterns are excluded \cite{sung2015reconfiguration}. Cubes that shrink and grow are easier to plan for in blocks of eight \cite{rus2001crystalline,vassilvitskii2002complete,aloupis2009linear}, and so are cubes that can only slide \cite{kawano2015complete}. We stay with single cubes and the two moves of the original model.
+
+The algorithms for sliding cubes may use the space below the shape, and some of them do so on purpose \cite{kostitsyna2024optimal,akitaya2025input}. We found no proof for robots that stand on a floor. This is the gap that Section \ref{theory} closes.
+
+\sub{Many at once}
+If several modules move in the same step, those that rest have to stay connected. This rule was made precise for squares \cite{akitaya2025squares} and used for cubes, where it is hard even to tell whether a single step is enough, and where a universal parallel algorithm exists \cite{akitaya2026parallel}. One can also take a plan for one module at a time and make it as parallel as possible \cite{backstrom1998computational}. For modular robots, Abrams and Ghrist showed how to do this if moves depend only on their surroundings \cite{abrams2004state}. Connectivity is not of this kind, as they point out themselves.
+
+Traffic planners for many robots book cells in space and time \cite{erdmann1987multiple,silver2005cooperative}, and there is a rich theory of it \cite{stern2019multi}. Pivoting cubes have been planned in this way, too \cite{dokuyucu2025development}. Some versions keep the group connected \cite{queffelec2020conflict,fekete2023connected,suzuki2025polynomial}, but their robots need nobody at rest to hold on to. Ours do. We combine the bookings with a check of the backbone in every tick.
+
+\sub{Shapes in practice}
+St\o y let modules grow a shape that comes from a CAD model, over a porous scaffold \cite{stoy2006cellular,stoy2007directed}. Large swarms have been planned as a flow of modules \cite{lengiewicz2019efficient}, as a flow of holes \cite{derosa2006scalable}, or by millions of modules that crawl on \cite{fitch2008million}. The group around the Catoms, small round modules, builds large shapes with scaffolds and coatings and with an order of assembly that never blocks a place \cite{piranda2018designing,tucci2018distributed,thalamy2021engineering}, and it has a simulator for such swarms \cite{thalamy2022visiblesim}. A thousand Kilobots formed flat shapes \cite{rubenstein2014programmable}, and termite-like robots build houses from blocks after a plan \cite{werfel2014designing}. Shapes were also made by letting go of everything that does not belong to them \cite{gilpin2008miche}. Surveys cover the field \cite{yim2007modular,seo2019modular,thalamy2019survey}.
+
+\sub{Real cubes}
+EM-Cubes slide on each other with electromagnets, though only in a plane as far as we know \cite{an2008emcube}. M-Blocks throw themselves around an edge with a flywheel \cite{romanishin2013mblocks,romanishin2015mblocks3d}, and ElectroVoxels do it with electromagnets \cite{nisser2022electrovoxel}. Telecubes push and pull each other \cite{suh2002telecubes}. Cubes with real motors and grippers often need more free space than our rules demand \cite{brunner2024realistic}. Whether a structure tips over or breaks has been computed for other lattice robots \cite{holobut2017distributed,piranda2021distributed}.
+
+\sub{Checking}
+A program that delivers a proof together with its answer, so that a simple second program can check it, is called certifying \cite{mcconnell2011certifying}. In planning, separate validators for plans are common \cite{howey2004val}. Our plan is such a proof, and the auditor is the second program.
+
+\captext{\textbf{How the literature was selected.} English-language web searches up to 24 December 2026 combined sliding cubes, modular self-reconfiguration, programmable matter, connected path finding and voxel models. We followed references and checked entries against Crossref or arXiv. Several papers could be read only as an abstract, and we cite those only for their main result. A search like this cannot prove that nobody had an idea before.}
+
+\topic{The robot and its rules}\label{rules}
+\sub{Cells and ticks}
+Space is a grid of cubic cells with whole coordinates $(x,y,z)$, and $z$ points up. A module fills one cell. Two modules are joined if their cells share a \emph{face}. Edges and corners do not hold. A set of cells is \emph{connected} if one can walk through it over shared faces. Time runs in whole \emph{ticks}. In every tick each module either moves or rests. Those that rest are the \emph{backbone} of the tick.
+
+\sub{Two moves}
+\begin{itemize}
+\item \textbf{Slide} (1 tick). A module goes from $u$ to the neighboring cell $v=u+a$. On at least one side $b$, both $u+b$ and $v+b$ hold modules that rest. So the module always has a full face on something that does not move.
+\item \textbf{Wrap} (2 ticks). A module goes around the edge of one resting module, the \emph{pivot} in $u+a$, to $v=u+a+b$. The corner cell $u+b$ and the new cell $v$ are free. In the first tick the module goes to the corner cell, in the second to $v$.
+\end{itemize}
+In an inner corner no move is needed at all. A module there touches both walls and can go on along either.
+
+\begin{plate}
+\includegraphics[width=\linewidth]{figures/moves.pdf}\par\vspace{2pt}
+\captext{All that a module can do. The moving module is orange, and dashed cells have to be free. The floor lies below the lowest layer.}
+\end{plate}
+
+\sub{Room}
+A module that rests books its cell. A slide books both of its cells for its tick, and a wrap all three of its cells for both ticks. No cell may be booked twice in a tick. This is stricter than avoiding a crash: nobody may enter a cell in the same tick in which somebody else leaves it. A real module that is a little late then hits nobody.
+
+\sub{Backbone, floor and balance}
+In every tick the backbone is connected and not empty. Only modules that rest can carry a move. A module on the move carries nobody.
+
+There may be a \emph{floor}. Then no module ever enters a cell with $z<0$. The floor carries no move either, because there is nothing on it to hold on to. So a module that stands alone beside the robot can climb up, but it cannot drive away.
+
+If \emph{balance} is switched on, the robot also has to stand by itself. In every tick we take all resting modules with $z=0$, the feet, and the smallest convex area that covers their squares on the floor. Seen from above, the center of mass of all modules has to lie inside, at least $10^{-9}$ cells from the edge, at the beginning and at the end of the tick. In between it moves on a straight line, and the area is convex, so the whole tick is safe.
+
+\sub{The task}
+Given are two connected sets of $n$ cells, the start and the target. Modules are identical, so any of them may end in any target cell. A \emph{plan} is a list of moves with a whole tick for each. We count the \emph{steps}, 1 for a slide and 2 for a wrap, and the \emph{ticks} until the last module has arrived.
+
+\topic{From a wish to a target}\label{wish}
+\sub{Six ways to ask}
+\begin{itemize}
+\item \textbf{Words and emoji.} The program knows \val{named} shapes by name. About \val{words} words and \val{emoji} emoji lead to them. ``Please make me a hollow sphere'' works as well as ``ball''. Filler words are skipped, and plurals and small spelling mistakes are forgiven. Several shapes in a sentence, or several emoji in a row, become a chain. If nobody knows the word, the swarm builds its letters.
+\item \textbf{A drawing}, filled or only as an outline. It becomes a flat shape of any thickness, or it is turned around its middle line like a vase on a potter's wheel.
+\item \textbf{A picture} from a file. What is transparent is the background. In other pictures the brightness decides, split where the two groups of pixels differ most.
+\item \textbf{Two outlines}, from the front and from the side. The shape is everything that fits into both, the visual hull of the two views \cite{laurentini1994visual}.
+\item \textbf{A 3D file} in the formats OBJ or STL.
+\item \textbf{A sculpture}, set cell by cell in the 3D view.
+\end{itemize}
+
+\begin{plate}
+\includegraphics[width=.8\linewidth]{figures/drawing.pdf}\hfill\includegraphics[width=.185\linewidth]{figures/drawing-built.jpg}\par\vspace{3pt}
+\captext{From a scribble to a dog of 128 modules, three layers deep. The program closes the outline and looks for a good place of the grid. All cells that are at least half full are filled. Then one foot hung loose, so a module was added to join it (green). For the exact number two others had to go, one behind the other (orange).}
+\end{plate}
+
+\sub{One format}
+The \val{shapes} shapes that this study works with are our own. Fifty of them are recipes: formulas for a solid with a few lengths, such as the seat, the legs and the back of a chair. The other 76 are flat pictures made of a few spots, corners and strokes. For the names, \val{drawn-too} more shapes of these two kinds were added, and the outlines of \val{pictures} emoji pictures from a free library \cite{fluentemoji}. Some of the words come from the emoji notes of the Unicode project \cite{cldr}. Everything that is not a recipe becomes a \emph{volume} of roughly 120{,}000 small voxels, or a single layer of them if it is flat.
+
+A 3D file is a heap of triangles, and many files have holes or triangles that face the wrong way. We send lines through all voxels along each of the three axes and count where they enter and leave the body. A voxel is inside if at least two of the three directions say so. This follows Nooruddin and Turk \cite{nooruddin2003simplification}. Before that, overlapping parts are turned so that they add up. Sheets that are thinner than a voxel are found with the test for triangles and boxes \cite{akenine2001fast}. There are sturdier ways to tell the inside of a broken model \cite{jacobson2013robust}, but for shapes that end up as a few hundred cubes the votes are good enough. If most of the surface is open, there is no inside, and the program builds a skin and says so.
+
+\sub{Where to put the grid}
+A small shift of the grid changes a lot. A table loses its legs if each of them falls between two columns of cells, and a face loses its symmetry. So the program tries a few hundred sizes and positions, best those whose cell borders fall on many faces of the shape. A table of sums tells for any box how much of the volume it holds, with eight look-ups. All cells that are at least half full are filled. Each draft gets a price for what is lost, for cells that are not quite cubic, and for single cells that stick out. Parts that are thinner than a module are widened to one module first, and the report says so.
+
+A recipe tells for every size which lengths it would like to have. The program tries the whole numbers around them, and every length that is off has a price.
+
+\sub{Exactly \emph{n} cells}
+Hardly any draft has exactly $n$ cells. Suppose that a few are missing. Which new ones show the least? A cell is cheap if it was nearly full anyway or if it makes a limb longer. It is expensive if it is a single bump or spoils a mirror symmetry. Cells that mirror each other are added together, and so are whole columns of a flat picture. The last twenty cells are found by a search that keeps the three best ways to every number. Taking cells away works in the same way and never takes one that holds others. This is done for the ten to twelve best drafts, and the lowest total price wins.
+
+\sub{In one piece}
+The dot of an ``i'' floats in the air, but a robot has to hang together. Separate pieces are joined by the cheapest bridge, which prefers cells that belong to the shape in part. Specks are left out if the bridge to them would be longer than they are. If a shape is wanted hollow, only those cells stay that share a face or an edge with the outside. Faces alone would not do, because the skin of a staircase would fall apart.
+
+\sub{What the person is told}
+Nothing is changed in silence. The page lists every repair in words and shows it in color. It also reports how much the final cells $A$ and the wanted cells $B$ have in common,
+\[\text{IoU}=\frac{|A\cap B|}{|A\cup B|},\qquad \text{Dice}=\frac{2|A\cap B|}{|A|+|B|},\]
+the number of changed cells, whether there are closed rooms inside, and how many modules hold others. A second number, the \emph{likeness}, is the same overlap measured against the ideal shape on a grid that is several times finer. It tells how much was lost because modules are coarse.
+
+\begin{plate}
+\shot{.158}{size-hand-16.jpg}{\textbf{16}: \val{likeness-hand-16}\,\%}\hfill\shot{.158}{size-hand-32.jpg}{\textbf{32}: \val{likeness-hand-32}\,\%}\hfill\shot{.158}{size-hand-64.jpg}{\textbf{64}: \val{likeness-hand-64}\,\%}\hfill\shot{.158}{size-hand-128.jpg}{\textbf{128}: \val{likeness-hand-128}\,\%}\hfill\shot{.158}{size-hand-256.jpg}{\textbf{256}: \val{likeness-hand-256}\,\%}\hfill\shot{.158}{size-hand-512.jpg}{\textbf{512}: \val{likeness-hand-512}\,\%}
+\par\vspace{4pt}
+\shot{.158}{size-chair-16.jpg}{\textbf{16}: \val{likeness-chair-16}\,\%}\hfill\shot{.158}{size-chair-32.jpg}{\textbf{32}: \val{likeness-chair-32}\,\%}\hfill\shot{.158}{size-chair-64.jpg}{\textbf{64}: \val{likeness-chair-64}\,\%}\hfill\shot{.158}{size-chair-128.jpg}{\textbf{128}: \val{likeness-chair-128}\,\%}\hfill\shot{.158}{size-chair-256.jpg}{\textbf{256}: \val{likeness-chair-256}\,\%}\hfill\shot{.158}{size-chair-512.jpg}{\textbf{512}: \val{likeness-chair-512}\,\%}
+\par\vspace{7pt}\captext{Two wishes with 16 to 512 modules. The bold number counts the modules, and the other one is the likeness, the overlap with the ideal shape.}
+\end{plate}
+
+\figc{likeness.pdf}{How well 126 shapes can be told with more and more modules. The line is the median. Half of all shapes lie in the darker band, and eight of ten in the lighter one. Dashed lines are single shapes.}
+
+\sub{What does this look like?}\label{recognize}
+A drawing is built as it is. But the program also says what it sees in it, and offers its own clean version. This works without a network and without training. All drawings and all known looks are brought to the same square of $32\times32$ points, and the real proportion is kept as a number. They are blurred twice, once a little and once more, and compared by their overlap. For the fourteen best the drawing is then shifted, stretched and slanted a little until it fits best. A drawing made of lines is read in up to three ways: as the lines themselves, as all that they enclose, and with the inner lines as holes. Sculptures and 3D files are compared in the same spirit, as blocks of $14^3$ points in all 24 positions that a cube can have. Search engines for 3D models use cleverer measures \cite{osada2002shape}. Ours only has to tell 126 shapes apart.
+
+\topic{Can every shape be reached?}\label{theory}
+\sub{Words}
+The \emph{world} is the set of all cells, or of those with $z\ge0$ if there is a floor. A \emph{body} is a finite, nonempty, connected set of cells in the world. Cells outside the body are \emph{free}. A \emph{region} is a connected part of the free cells that cannot be made larger. One region is infinite, the \emph{outside}. All others are closed rooms. A module \emph{faces} a region if one of its six neighbors belongs to it. A module $m$ of a body $C$ is \emph{loose} if the rest $C\setminus\{m\}$ is connected and not empty.
+
+A \emph{trip} is a walk of one loose module by slides and wraps while all others rest. During a trip the backbone is $C\setminus\{m\}$, which is connected, and only the traveler books cells besides those that rest. So trips one after another always make a legal plan.
+
+\begin{lemma}[Backwards]\label{back}
+Play a legal plan backwards: swap the two ends of every move, keep its corner cell, and let a move that began in tick $t$ and took $d$ ticks begin in tick $N-t-d$, where $N$ is the length of the plan. The result is a legal plan from the target to the start.
+\end{lemma}
+\emph{Proof.} A slide needs the same two carriers in both directions. A wrap from $u$ to $v=u+a+b$ around the pivot $u+a$ over the corner $u+b$ becomes a wrap from $v$ to $u=v+a'+b'$ with $a'=-b$ and $b'=-a$. Its pivot is $v+a'=u+a$ and its corner cell $v+b'=u+b$, so both are the same as before. Every tick has the same bookings, the same backbone and the same feet, and the two moments at its ends swap places.\proofend
+
+\sub{A loose module gets everywhere}
+\begin{theorem}\label{walk}
+Let $R$ be a body, let $W$ be a region of $R$, and let $u$ and $v$ be cells of $W$ that each share a face with $R$. Then a module in $u$ can reach $v$ by slides and wraps that are carried by $R$ alone, and on its way it never leaves $W$.
+\end{theorem}
+\emph{Proof.} Let $F$ be the set of all faces between a cell of $W$ and a cell of $R$. It is finite. Take an edge $e$ of such a face around which all four cells belong to the world. At least one of the four is in $R$, and at least one in $W$. If one goes around $e$, the cells of $W$ form one or two arcs. A cell right before or behind an arc shares a face with a cell of $W$. If it were free, it would belong to $W$ too. So it is in $R$, and the two faces at the ends of the arc belong to $F$. We call them \emph{partners}. Each face of $F$ at $e$ is the end of exactly one arc, so it has exactly one partner there.
+
+\figc{edge.pdf}{Everything that can lie around an edge, seen along the edge. Modules are gray, and faces between them and the region are green. A module goes from one face of a pair to the other with at most one move.}
+
+How does a module get from the free cell at one face to the free cell at its partner? If the arc has one cell, it is there already. If it has two cells $c$ and $c'$, the other two are in $R$, one beside $c$ and one beside $c'$, and it slides. If it has three cells $c$, $w$ and $c'$, the fourth is in $R$ and touches $c$ and $c'$. Then it wraps around that one over the corner cell $w$. All these cells are in $W$.
+
+Now start with one face of $u$ and collect all faces that can be reached by going from partner to partner. Call this set $K$. With every face it contains all its partners. We show $K=F$. This proves the theorem, because $v$ has a face in $F$.
+
+Color the cells of the world. From a cell $c$ send a ray in the direction $x$, which is horizontal, so that the ray stays in the world. The color $\chi(c)$ is 0 or 1 depending on whether it crosses an even or an odd number of faces of $K$. \emph{Two neighbors $c$ and $c'$ have different colors exactly if the face between them is in $K$.} If $c'=c+x$, this is the definition. Otherwise let $c'=c+y$, where $y$ is a step at a right angle to $x$. The two rays run side by side. Let $g_k$ be the face between $c+kx$ and $c'+kx$, and let $h_k$ and $h'_k$ be the faces that the two rays cross next. These four cells, $c+kx$, $c+(k+1)x$, $c'+(k+1)x$ and $c'+kx$, meet in one edge, and all of them belong to the world. At this edge the faces of $K$ come in pairs of partners. So among $h_k$, $h'_k$, $g_k$ and $g_{k+1}$ an even number belongs to $K$. Add this up for all $k\ge0$. Every $g_k$ with $k\ge1$ is counted twice, and far away there are no faces of $K$. What is left is that $\chi(c)+\chi(c')$ plus 1 if $g_0\in K$ is even. This is the claim.
+
+\figc{parity.pdf}{The argument in a section. Left: the marked faces separate the region $W$ from the body $R$ wherever one crosses them. Right: from each cell a ray goes to the right and counts the marked faces that it crosses. The count is odd exactly on the side of the body. If only some of these faces were marked, two neighbors on the same side would get different colors somewhere.}
+
+No face between two cells of $R$ is in $F$, and $R$ is connected. So all of $R$ has one color. For the same reason all of $W$ has one color. $K$ has at least one face, and it lies between a cell of $W$ and a cell of $R$, so the two colors differ. But then every face of $F$ separates two colors, and it belongs to $K$.\proofend
+
+\begin{corollary}\label{trip}
+Let $m$ be loose in a body $C$, let it face the region $V$ of $C$, and let $v$ be a cell of $V$ that shares a face with a module other than $m$. Then there is a trip of $m$ to $v$.
+\end{corollary}
+\emph{Proof.} Take $R=C\setminus\{m\}$. The cell of $m$ and the region $V$ lie in the same region of $R$, and both cells share a face with $R$.\proofend
+
+For free space the theorem is known. Abel and co-workers prove it with the same parity argument \cite{abel2024universal}, and the graph of faces is an old tool for tracing surfaces in 3D scans \cite{artzy1981theory}. What we add is small but decides about the floor: the ray is horizontal, so it never leaves the half space, and edges in the plane of the floor, with only two cells beside them, are never used.
+
+\sub{Freeing a module from within}
+Sometimes every module that faces the outside holds others. Then one has to help from inside. The following lemma says that this always works, and it does so for every region and with a part $Q$ of the body that must not be touched.
+
+\begin{lemma}\label{release}
+Let $Q$ be a connected, nonempty part of a body $C$ with $Q\ne C$, and let $W$ be a region of $C$. Let $A$ be a nonempty set of modules outside $Q$ that face $W$, with this property: if $m\in A$ and a module $d$ outside $Q$ faces $W$ and loses its link to $Q$ when $m$ is taken away, then $d\in A$. Then after at most $|C\setminus Q|-1$ trips some module of $A$ is loose and still faces $W$. Only modules outside $Q$ that do not face $W$ travel. They end outside of $W$ and do not face it then either, and $W$ stays exactly as it was.
+\end{lemma}
+\emph{Proof.} For a module $m$ outside $Q$ let $D(m)$ be the set of all modules that lose their link to $Q$ when $m$ is taken away. So $m$ is loose exactly if $D(m)$ is empty. We use induction over the number of modules outside $Q$. If some module of $A$ is loose, there is nothing to do, and this covers the case of a single module. Otherwise choose $m\in A$ with the smallest set $D=D(m)$. Let $K$ be the rest, $C\setminus(D\cup\{m\})$. It is connected and contains $Q$.
+
+\step{1. No module of $D$ faces $W$.} Suppose that $d\in D$ does. Then $d\in A$. Take $d$ away. All of $K\cup\{m\}$ still hangs together, because $m$ touches $K$. So only modules of $D$ can lose their link, and $d$ is not one of them. Hence $D(d)$ is smaller than $D(m)$, against the choice of $m$.
+
+\step{2. $m$ has exactly one neighbor $d$ in $D$ and one neighboring cell in $W$, and they lie opposite to each other.} $D$ hangs on the rest through $m$ only, so there is a neighbor $d=m-a$ in $D$. Let $m+f$ be a neighboring cell in $W$. Then $f\ne-a$. Suppose that $f$ is at a right angle to $a$. The cell $g=m-a+f$ touches both $d$ and $m+f$, and it belongs to the world, because it is as high as one of them. If $g$ is free, it belongs to $W$, and $d$ faces $W$. If a module is in $g$, it touches $d$, so it is in $D$, and it faces $W$. Both contradict step 1. So $f=a$. This holds for every choice of $d$ and $f$, so there is only one of each.
+
+\step{3. There is an empty cell $e$ that would link $D$ to the rest.} Since $m$ touches $K$, it has a neighbor $k=m+b$ in $K$, and by step 2 the direction $b$ is at a right angle to $a$. Let $e=m-a+b$. This cell touches both $d$ and $k$ and belongs to the world, again because it is as high as one of them. It is free, because a module there would link $d$ to $k$ without $m$. It is not in $W$, because $d$ does not face $W$. Let $E$ be the region in which it lies.
+
+\step{4. A module of $D$ can be freed for it.} Use the lemma for the same body, with $K\cup\{m\}$ in the place of $Q$, with the region $E$, and with all modules of $D$ that face $E$. There is at least one, namely $d$, and fewer modules are outside of the new $Q$, because $m$ now belongs to it. So after at most $|D|-1$ trips some module $y$ of $D$ is loose and faces $E$. What do these trips do to $W$? Each of them starts from a module of $D$, which does not face $W$, so $W$ does not grow. Each ends in a cell like $e$ that touches another module of $D$, so this cell is not in $W$, and $W$ does not shrink. As the cell was free and not in $W$, none of its neighbors is in $W$, so the traveler does not face $W$ in its new place. Hence step 1 stays true, and $W$ stays as it was.
+
+\step{5. The module $y$ goes to $e$, and $m$ is loose.} By Corollary \ref{trip}, $y$ can go there, since $e$ touches $k$. Now take $m$ away and look at a connected piece $P$ of what is left of $D$ without $y$. The body without $y$ was connected, so $P$ touches $K$ or $m$. In the first case it keeps its link. In the second case it touches $m$ in a cell $m+c$. If $c=-a$, this cell also touches $e$, where $y$ is, and $y$ touches $k$. The cell $m+a$ is free, and $m+b$ holds $k$, so $c$ can be neither $a$ nor $b$. In all other cases look at the cell $m+a+c$. It touches $m+a$, which is in $W$, and it belongs to the world, because it is as high as $m+a$ or as $m+c$. If it were free, it would be in $W$, and $P$ would face $W$. So it holds a module that faces $W$, which cannot be in $D$. It is in $K$, and $P$ touches it.
+
+So $m$ is loose. It has not moved and still faces $W$. There were at most $(|D|-1)+1\le|C\setminus Q|-1$ trips.\proofend
+
+\figc{free.pdf}{The lemma in a section through a hollow body. The module $m$ holds two others, $d$ and $y$. When $y$ has walked over to the cell $e$, it links $d$ to the wall, and $m$ is free.}
+
+The idea of this recursion is again due to Abel and co-workers. With a cleverer choice of $m$ they bound the work so well that a whole plan needs only on the order of $n^2$ moves \cite{abel2024universal}. We keep the simpler choice, because modules have to be freed so rarely (Section \ref{tests}). Our lemma differs in that it works above a floor, for every region, and leaves a chosen part $Q$ alone. Section \ref{planners} needs this.
+
+\sub{Over a line}
+\begin{theorem}\label{complete}
+Let $S$ and $T$ be bodies of $n\ge2$ cells, with a floor or without one. Then there is a legal plan that turns $S$ into $T$, one module at a time.
+\end{theorem}
+\emph{Proof.} Choose a direction $s$, but not downwards if there is a floor, and call $h(c)=c\cdot s$ the height of a cell. Let $p$ be a highest cell of $S$ and $q$ a highest cell of $T$. If $p$ and $q$ lie on a common line in the direction $s$, let $H$ be the larger one of their heights, otherwise two more than that. The \emph{way} of $S$ starts with $c_0=p$ and goes straight to the height $H$. The way of $T$ starts with $q$, goes straight to the height $H$ and there sideways, first along one axis and then along the other, until it meets the way of $S$. From there both go straight on for $n-1$ more cells. These last $n$ cells are the \emph{line}. It is enough to turn $S$ into the line. $T$ can be turned into the same line in the same manner, and Lemma \ref{back} plays that backwards.
+
+\figc{line.pdf}{The two ways and the line that they share. Modules of the start go one after another to the cells 1, 2, 3 and so on, until only the line is left. The same is planned for the target and then played backwards.}
+
+\step{Unrolling.} Suppose that the first $k$ cells of the way are filled, and call them $Q_k$. The other $n-k$ modules, $B_k$, have not left the start yet. At the beginning $Q_1=\{p\}$. We keep the body connected and no module of $B_k$ higher than $p$.
+
+(a) \emph{Every free cell $x$ higher than $p$ belongs to the outside.} At this height there are only cells of the way. Go straight on from $x$ in the direction $s$. Nothing is in the way unless $x$ lies below the piece that goes sideways, or below the line behind it. Then $x$ is lower than $H$, and in the layer of all cells with the height of $x$ only one cell belongs to the way. A plane of cells without one of them is connected, and so is a half plane. So one can first go sideways in this layer until nothing is above, and then straight on.
+
+(b) \emph{The next cell $c_k$ is free and belongs to the outside}, because it is higher than $p$ and lies ahead of everything that is filled.
+
+(c) \emph{Some module of $B_k$ faces the outside.} If one can go on forever in the direction $-s$, a lowest module of $B_k$ has only free cells below it. Otherwise $s$ points up and there is a floor. Then take the modules of $B_k$ that lie furthest in the directions $+x$ and $-x$. The cells of $Q_k$ are at least as high as $p$, so of all of them only $p$ itself can lie in front of one of the two, and not in front of both.
+
+By (c) and Lemma \ref{release}, with $Q=Q_k$ and with the outside as $W$, some module of $B_k$ becomes loose and faces the outside. The trips of the lemma end outside of $W$, so by (a) none of them ends higher than $p$. By (b) and Corollary \ref{trip} the loose module can go to $c_k$, which touches $c_{k-1}$. So everything holds for $k+1$ as well.
+
+\step{Following.} Now the body is a piece of the way. As long as it is not the line, its last module goes around to the front. The others form a path of cells, which is connected and not empty, since $n\ge2$. The free cells around such a path are connected too: every layer of constant height contains one cell of it, or nothing, or a piece in the form of an L, which does not cut the layer in two. So Theorem \ref{walk} applies.\proofend
+
+A single module cannot move, because nobody could carry it. This is the only exception.
+
+\sub{How many steps}
+A trip enters a cell at most once, and only cells beside the body or at its corners, so it has on the order of $n$ steps. Without Lemma \ref{release} there are about $2n$ trips and on the order of $n^2$ steps. If the lemma is needed all the time, there can be on the order of $n^2$ trips and $n^3$ steps. The known algorithm guarantees $n^2$ \cite{abel2024universal}, and to turn a line into a cube no planner needs less than that order.
+
+\sub{Locked bodies}\label{locked}
+Is Lemma \ref{release} needed at all? Yes. Take a chain of modules that touch only their neighbors in the chain. Only the two ends of a chain are loose. If both ends lie in closed rooms, and if the walls of these rooms are made of the chain itself, then no module that faces the outside is loose. We let a constraint solver look for such chains. In a box of $7\times7\times6$ cells it found one of 63 modules in free space, and one of 45 modules that uses the floor as a part of its walls.
+
+\begin{plate}
+\includegraphics[width=\linewidth]{figures/locked.pdf}\par\vspace{2pt}
+\captext{A locked body of 45 modules on a floor. It is one long chain, colored and numbered from one end to the other. Right: its three layers from the bottom to the top. Modules touch only if their numbers follow each other. Hatched cells are closed rooms. Both ends, 1 and 45, lie on the floor and face only closed rooms. Every module that one can see from outside holds others.}
+\end{plate}
+
+That such bodies exist is known \cite{miltzow2020hiding}. We do not know of a published smallest one, and we do not claim that ours are the smallest. In half an hour the solver could not rule out shorter chains, and a locked body does not have to be a chain. But they are small enough to serve as a test: whoever peels off only the outside fails here, and Section \ref{tests} shows it.
+
+\sub{A check by trying everything}
+Proofs can have gaps. Theorem \ref{walk} makes a claim about all bodies, so we let the computer list all bodies up to a certain size, with the moves of the real program, and count the places beside a body that a module cannot reach although they belong to the same region. The numbers of bodies agree with the known numbers of fixed polycubes. Table 1 shows the result: nothing was missed. Only bodies with nine or more modules can close off a room together with the floor, and these cases are included.
+
+\begin{tab}{Table 1. All bodies with up to ten modules, on a floor, one cell above it, and in free space. For every loose module of the outer world and every place beside the body we asked whether the walk exists.}
+\TabWalks
+\end{tab}
+
+
+\topic{Four planners}\label{planners}
+All four planners get the same input and give out the same kind of plan. They differ in how far they look ahead.
+
+\begin{plate}
+\shot{.242}{mode-greedy.jpg}{Nearest first}\hfill\shot{.242}{mode-overlap.jpg}{One by one}\hfill\shot{.242}{mode-parallel.jpg}{All at once}\hfill\shot{.242}{mode-canonical.jpg}{Over a line}
+\par\vspace{7pt}\captext{The same change after 30 ticks, from a cube to a heart with 128 modules. In the end the four plans take \val{heart-128-greedy-ticks}, \val{heart-128-overlap-ticks}, \val{heart-128-parallel-ticks} and \val{heart-128-canonical-ticks} ticks.}
+\end{plate}
+
+\sub{Nearest first (\cmd{greedy})}
+This is the baseline that everybody would write first. Modules that are already in a target cell stay there. Of all other loose modules on the outside, the one with the shortest way to an open cell goes there. This is repeated until the target is full or nobody can go. Then the planner says how many cells are still open and why.
+
+\sub{Over a line (\cmd{canonical})}
+This planner does what the proof of Theorem \ref{complete} says. It tries all directions and all pairs of outermost cells $p$ and $q$ and takes those that lie closest together. Which modules hold others is found with one depth-first search per trip \cite{tarjan1972depth,hopcroft1973algorithm}. With balance switched on, the line lies on the floor. The plans are long, because every module goes all the way to the line and back. But it always works.
+
+\sub{One by one (\cmd{overlap})}
+This planner keeps what fits. Four ideas make it work.
+
+\textbf{What may stay.} Modules that stay are walls for all others. They divide the world into \emph{rooms}: connected parts in which every cell is either free or holds a module that may still move. Nobody can leave a room. So the planner obeys a simple rule: \emph{every room needs as many modules as it has target cells.} If all modules that are in place can stay by this rule, they do. If not, they are locked in one after the other from the bottom up, and those that would break the rule may move.
+
+\figc{rooms.pdf}{The room rule, seen from above. The dashed cell in the upper wall is a door. It may be closed only if there are as many modules as open cells behind it.}
+
+\textbf{Doors.} When a module fills its cell for good, a room can fall into two parts. Then the cell was a door. It may be closed only if no part ends up with fewer modules than target cells. All parts together have one module more than target cells, namely the one that closes the door. So exactly one part has one too many, and the module has to come from there.
+
+\textbf{Who goes where.} The planner looks at all modules that are in the wrong place, at all open cells, and at the distances between them, where modules that stay count as walls. It finds the cheapest way to pair them all \cite{kuhn1955hungarian,jonker1987shortest}. This gives more than pairs. It gives a price $a_i$ for every module and a price $b_j$ for every cell such that
+\[a_i+b_j\le d_{ij}\quad\text{for all pairs, and}\quad a_i+b_j=d_{ij}\quad\text{for the best pairs.}\]
+Now let a module $i$ go to a cell $j$ in $s$ steps. We call $s-a_i-b_j$ the \emph{loss} of the trip. If every module in the wrong place makes one trip, the prices add up to the same sum however they are paired, namely the cost of the cheapest pairing. So
+\[\text{steps of the plan}=\text{cheapest pairing}+\text{sum of all losses}.\]
+The planner cannot simply use the best pairs, because at any moment only a few modules can leave and only a few cells touch the body. But it can always send the pair with the smallest loss. A module with a long way ahead is then as welcome as one close by, as long as its way is no detour. Pairs are tried in the order of the loss that is certain from the distances, at most 64 in every round, and the search stops when no other pair can win.
+
+\textbf{When nobody can go.} It can happen that no loose module reaches any cell that may be filled. Then the planner goes back to a \emph{core}, a connected group of modules in their final cells, and lets it grow one cell after the other. The following lemma says when this works.
+
+\begin{lemma}\label{core}
+Let $C$ be the body and $T$ the target, both with $n$ cells, and let $Q$ be a connected, nonempty set of cells that belong to both. Suppose that every room, that is every connected part of the world without $Q$, has as many modules as target cells. Let $q$ be a free cell of $T$ that touches $Q$, and suppose that no part of its room without $q$ has fewer modules than target cells. Then after at most $|C\setminus Q|-1$ trips a loose module can go to $q$, and the condition holds for $Q\cup\{q\}$ again.
+\end{lemma}
+\emph{Proof.} Let $Z$ be the room of $q$. It has as many modules as target cells, and $q$ is a target cell without a module. So the parts of $Z\setminus\{q\}$ together have one module more than target cells. As none has fewer, exactly one part $Z_1$ has one more, and all others are even.
+
+Let $V$ be the region of $C$ that contains $q$. \emph{Some module in $Z_1$ faces $V$.} For $Z$ is connected, so $Z_1$ contains a neighbor of $q$. Walk from there inside $Z_1$ to a module, of which there is at least one. The cells before the first module on the way are free and hang together with $q$, so this module faces $V$.
+
+Let $A$ be the set of all modules in $Z_1$ that face $V$. \emph{It has the property that Lemma \ref{release} asks for.} Take away some $m\in A$ and let $d$ be a module that loses its link to $Q$. Before, it was linked to $m$ by modules outside of $Q$. None of them is in $q$, which is free, so $d$ is in the same part $Z_1$ as $m$.
+
+So Lemma \ref{release} frees a module of $A$. Its helpers start in $Z_1$ and end in cells that touch a module of $Z_1$. These cells do not belong to $V$, so none of them is $q$, and all of them are in $Z_1$. Hence no part gains or loses a module. By Corollary \ref{trip} the loose module can go to $q$, which touches $Q$. After that $Z_1$ is even too.\proofend
+
+At the beginning the core is a single cell that the body and the target share. The world without one cell is still connected, so there is one room, and the condition holds. The core then takes in all neighbors that are in place and break nothing, and grows from there. If the two shapes share no cell, or if every open cell beside the core would lock somebody in or out, the planner goes over the line from wherever it is.
+
+\begin{corollary}\label{both}
+For $n\ge2$ and without the balance rule, \cmd{overlap} and \cmd{parallel} turn every shape into every other one, with a floor or without.
+\end{corollary}
+\emph{Proof.} Every round fills one more target cell for good or leads to the line, and the line always works by Theorem \ref{complete}. That trips may overlap in time changes nothing, as the next part shows.\proofend
+
+\sub{All at once (\cmd{parallel})}
+This is the planner that looks like the film. It decides just as before who goes where. But a trip need not wait for the one before. All trips are entered into a \emph{timetable}. It knows for every tick which modules rest, which cells are booked, and which resting modules carry somebody.
+
+\figc{timetable.pdf}{Three trips that overlap in time. A new trip may begin as soon as the others can do without the module, and it may end as soon as nobody passes through its new cell any more.}
+
+A new trip is placed as follows. A module may leave its old cell from the first tick on from which the others can do without it: it carries nobody any more, and the rest stays connected in every later tick. It may arrive in its new cell from the first tick on from which nobody else needs this cell and a neighbor is there to stay. In between it has to find a way through space \emph{and} time. The search runs backwards from the arrival, so the module stays at home as long as it can. On its way it may pause beside a resting module and let others pass. The price of a trip is 4 for every tick until the arrival and 1 for every tick on the way. The prices $a_i$ and $b_j$ count five times here, because 5 for every step is what a trip costs that starts at once and goes straight. So a trip that arrives late has a large loss, and the planner again takes the one with the smallest.
+
+There is always a place in the timetable: if nothing else fits, the trip starts when all others have ended, and then it is an ordinary trip. So a plan of many trips at once never takes longer than the same trips one after another.
+
+\begin{lemma}\label{table}
+Suppose that in every tick (a) no cell is booked twice, (b) every move is carried by modules that rest during all its ticks, (c) every module that pauses on its way touches a module that is at home or has arrived, and (d) the modules that are at home or have arrived form a connected set, which is not empty. Then the plan is legal.
+\end{lemma}
+\emph{Proof.} The rules on room and support are (a) and (b). The backbone of a tick consists of the modules in (d), which hang together, and of those that pause, each of which touches one of the former by (c).\proofend
+
+The timetable checks (a), (b) and (c) for every cell of a new trip. Rule (d) stays true because a module leaves only from ticks in which the others hang together without it, and because it arrives beside a neighbor that is there to stay. Since trips are added one at a time, a group of modules can never leave together and tear the robot apart, although each of them alone could go.
+
+With balance switched on, a new trip is also checked against the support area of every tick from its start to the end of the timetable. If the robot would tip over, the trip is tried again behind that tick.
+
+\sub{From both ends}
+By Lemma \ref{back} a plan from the target to the start, played backwards, is as good as any other. So \cmd{overlap} and \cmd{parallel} always plan both ways and keep the shorter plan. A shape can be easy to take apart and hard to build.
+
+\begin{plate}
+\begingroup\setlength{\fboxsep}{9pt}\noindent\colorbox{wash}{\parbox{\dimexpr\linewidth-2\fboxsep}{\small
+\textcolor{teal}{\sffamily\bfseries The planner in short}\par\vspace{3pt}
+\begin{enumerate}[leftmargin=1.8em,itemsep=0pt,topsep=0pt,parsep=1.5pt]
+\item Shift the target to where most of the start can stay.
+\item Do steps 3 to 9 twice, from the start to the target and from the target to the start.
+\item Keep all modules that are in place, except those that break the room rule.
+\item Find the prices from the cheapest pairing.
+\item As long as cells are open, list all pairs of a loose module and an open cell beside the modules that stay. Drop those that would close a door on somebody.
+\item Go through the 64 pairs with the smallest certain loss. Look for the best walk, or for the best place in the timetable.
+\item Send the winner. Its new cell is kept from now on.
+\item If there is no pair, let a core grow by Lemma \ref{core} and free modules where it is needed.
+\item If this has no cell to go on with, go over the line by Theorem \ref{complete}.
+\item Return the shorter of the two plans.
+\end{enumerate}}}\par\endgroup
+\end{plate}
+
+\figc{gantt.pdf}{What every module does during one change. Each row is a module, in the order in which they start. The \val{heart-128-parallel-overlapKept} modules at the bottom never move.}
+
+\topic{A second program checks everything}\label{auditor}
+A planner is a long program, and long programs have mistakes. So no plan counts before a second program has accepted it. This \emph{auditor} was written from the written rules alone. It shares no code with the planner, not even the list of the six directions. From a plan it takes the start, the target, the options and the bare moves. All other numbers in the plan are only compared with its own.
+
+First it follows every module by itself: its moves must join up without a gap, each has to be a slide or a wrap, and a wrap has to name its corner cell. Then it goes through the ticks and puts all modules together. It checks that no cell is booked twice, that resting modules carry every move, and that the backbone is connected without any help from those that move. If the robot has to stand by itself, it computes the support area and the center of mass. All positions are counted in half cells and multiplied by $n$, so these numbers are whole and the question on which side of an edge the center lies has an exact answer. Table 2 lists what it can find.
+
+\begin{tab}{Table 2. The eleven kinds of errors that the auditor tells apart. It stops at the first one and names the tick and the module.}
+\begin{tabularx}{\linewidth}{@{}lY@{\hspace{16pt}}lY@{}}\toprule
+Code & What is wrong & Code & What is wrong\\\midrule
+\cmd{input} & The plan is malformed & \cmd{backbone} & Those at rest fall apart, or nobody rests\\
+\cmd{time} & A move begins before the last one has ended & \cmd{floor} & A module is below the floor\\
+\cmd{teleport} & A module starts where it is not, or jumps & \cmd{balance} & The robot tips over\\
+\cmd{clearance} & A cell of a move is taken, or no corner is named & \cmd{target} & The target is not filled\\
+\cmd{collision} & Two moving modules need the same cell & \cmd{metrics} & A claimed number is wrong\\
+\cmd{support} & Nobody at rest carries a move & &\\\bottomrule
+\end{tabularx}
+\end{tab}
+
+\sub{Who checks the checker?}
+An auditor that accepts everything would be worthless, so most of its own tests are plans that are wrong on purpose.
+\begin{itemize}
+\item \textbf{Everything small.} All \val{audit-single} single moves that up to three modules can try were judged. \val{audit-single-legal} of them are legal, and a slow second checker with a different design agrees on every one.
+\item \textbf{Broken plans.} Random legal plans were damaged in \val{audit-changed} ways: a tick changed, a corner cell shifted, a move left out or doubled. Again both checkers always agree. In longer runs we compared more than four million such plans. A third auditor, forty lines of Python that come with the \toguide{study guide}, agrees on 12{,}000 more of them in every test run.
+\item \textbf{Close calls.} \val{audit-standing} robots stand or fall by as little as $10^{-9}$ cells, \val{audit-malformed} plans are malformed, and \val{audit-fixtures} hand-made plans break one rule each or only just do not.
+\end{itemize}
+Then we turned the question around: \emph{if there were a mistake in the auditor, would these tests notice it?} A small program makes the mistakes itself. It changes the auditor in one place at a time: it turns a $<$ into a $\le$, counts one too many, swaps two names, leaves out a statement. Each of the \val{mutants} damaged auditors has to face the tests.
+
+\begin{tab}{Table 3. Mistakes planted into the auditor. In all columns but the last the tests stop with an error, so the mistake would have been found.}
+\TabMutants
+\end{tab}
+The tests notice \val{mutants-found} of them, \val{mutants-share}\,\%. We looked at the other \val{mutants-missed} one by one, and we found none that accepts a wrong plan or rejects a right one.
+\begin{itemize}
+\item 15 change nothing at all. If the list of the six directions is read with the opposite sign, it is still the list of the six directions.
+\item 12 only change the wording of a message, or a distance that is printed for a robot that falls anyway.
+\item 7 switch off a shortcut, so the auditor checks more often than it has to.
+\item 5 leave out a check that a later line repeats.
+\item 4 sit in a safety net that nothing can reach as long as the lines before it are right.
+\item 1 would matter only for a margin of exactly $10^{-9}$ cells.
+\end{itemize}
+
+\topic{The simulator}\label{page}
+Everything runs in a single web page, \cmd{Shaper.html}. It needs no server and no network, and a double click opens it. The planner works in the background, so that the picture stays smooth and a long search can be canceled.
+
+\begin{plate}
+\includegraphics[width=\linewidth]{figures/page-light.jpg}\par\vspace{2pt}
+\captext{The simulator in the middle of a change. At the top one says what the swarm should become. The timeline at the bottom covers the whole chain, and one can go to any tick. To its right stand the numbers of the plan and the verdict of the auditor.}
+\end{plate}
+
+One can type a wish, pick from the pictures of all shapes, draw, load a file or build a shape cell by cell in the 3D view. New wishes can come at any time. The swarm then starts from the cells where it is at that moment, or the wish joins the end of the chain. The modules in motion glow and leave short trails. Other colors show which modules never move or which ones still wait. Pictures, the 3D model of the shape and the whole session can be saved.
+
+\begin{plate}
+\shot{.492}{page-draw.jpg}{A drawing. The program shows at once what 128 modules make of it, and it says what it recognizes.}\hfill\shot{.492}{page-file.jpg}{A 3D file. The report below the picture names every change that was needed.}
+\end{plate}
+\begin{plate}
+\shot{.492}{page-outlines.jpg}{Two outlines, from the front and from the side.}\hfill\shot{.492}{page-sculpt.jpg}{Sculpting, cell by cell. The outline shows where the next module goes.}
+\end{plate}
+
+The page runs the auditor too. Every plan is replayed before it is shown as passed, and if a planner gives up, the page says why.
+
+\topic{Experiments}\label{tests}
+\sub{Set-up}
+The benchmark has nineteen shapes in three classes. \emph{Easy} are the cube, the sphere, the slab and the cylinder. \emph{Everyday} are the arch, the bridge, the chair, the mug, the heart, the hand, the staircase, the dome and the torus. \emph{Adversarial} are the hollow cube, the hollow sphere, the helix, the hourglass, two combs that reach into each other, and a thin bridge. There are \val{balance-pairs} pairs: from the cube to each of the others, back again, and from each shape to the next one in the list. A pair belongs to the class of its harder shape.
+
+\begin{plate}
+\shot{.135}{shape-cube.jpg}{Cube}\hfill\shot{.135}{shape-sphere.jpg}{Sphere}\hfill\shot{.135}{shape-slab.jpg}{Slab}\hfill\shot{.135}{shape-cylinder.jpg}{Cylinder}\hfill\shot{.135}{shape-arch.jpg}{Arch}\hfill\shot{.135}{shape-bridge.jpg}{Bridge}\hfill\shot{.135}{shape-chair.jpg}{Chair}\par\vspace{3pt}\shot{.135}{shape-mug.jpg}{Mug}\hfill\shot{.135}{shape-heart.jpg}{Heart}\hfill\shot{.135}{shape-hand.jpg}{Hand}\hfill\shot{.135}{shape-staircase.jpg}{Staircase}\hfill\shot{.135}{shape-dome.jpg}{Dome}\hfill\shot{.135}{shape-torus.jpg}{Torus}\hfill\shot{.135}{shape-hollow-cube.jpg}{Hollow cube}\par\vspace{3pt}\shot{.135}{shape-hollow-sphere.jpg}{Hollow sphere}\hfill\shot{.135}{shape-helix.jpg}{Helix}\hfill\shot{.135}{shape-hourglass.jpg}{Hourglass}\hfill\shot{.135}{shape-combs.jpg}{Two combs}\hfill\shot{.135}{shape-thin-bridge.jpg}{Thin bridge}\hspace*{.29\linewidth}
+\par\vspace{7pt}\captext{The nineteen shapes of the benchmark with 128 modules each.}
+\end{plate}
+
+All four planners got all pairs with 32, 64 and 128 modules. The two smart ones also got 256 modules for the way from the cube to every shape, and 512 modules for four of these. Every plan was computed once to warm up and then at least three more times, one after another on one core (\val{cpu}, Node \val{node}). We report the median time. All \val{plans} plans were replayed by the auditor, and it accepted all of them.
+
+\sub{Who arrives?}
+\begin{tab}{Table 4. Solved pairs and the median of the steps and ticks over the solved ones. For all planners but \cmd{parallel}, ticks and steps are the same. ``Most'' is the largest number of modules that move in the same tick, again as a median.}
+\TabClasses
+\end{tab}
+
+\cmd{overlap}, \cmd{parallel} and \cmd{canonical} solve every pair. This had to be so by Theorem \ref{complete} and Corollary \ref{both}. The baseline solves \val{greedy-solved} of \val{greedy-asked}. It gets stuck even on easy pairs, and more often the larger the robot is: of the everyday pairs it solves \val{greedy-everyday-32} with 32 modules, but only \val{greedy-everyday-128} with 128. In \val{stuck-cells} of its \val{stuck} failures it has walled in the cells that are still open, and in \val{stuck-modules} others it has walled in the modules that should go there. Only in two cases do all modules that are left hold others. So one should be careful with the numbers in its columns. They cover only the pairs that it could solve.
+
+\sub{How long are the plans?}
+No plan can have fewer steps than the cheapest pairing of all modules with all target cells, counted along the grid as if nobody were in the way. Such bounds are well known for modular robots \cite{pamecha1997useful}. No plan can have fewer ticks than the longest way in the pairing whose longest way is shortest. Both bounds ignore every rule on support, so nobody knows how close one can get.
+
+The plans of \cmd{overlap} have \val{overlap-easy-over} times as many steps as the bound for easy pairs, \val{overlap-everyday-over} times for everyday ones and \val{overlap-adversarial-over} times for adversarial ones (medians, 128 modules). The line costs \val{canonical-easy-over}, \val{canonical-everyday-over} and \val{canonical-adversarial-over} times as many.
+
+\figc{steps.pdf}{Steps of all \val{balance-pairs} pairs with 128 modules, divided by the lower bound. Each dot is a pair, and the lines mark the medians. The baseline is shown only where it arrives.}
+
+\figc{ticks.pdf}{From the cube to every other shape, with 128 modules. In the middle, moving many at once makes the change \val{gain-cube} times faster.}
+
+When many modules move at once, they need \val{more-128}\,\% more steps than one by one, because some of them make way for others. In return the change is over \val{gain-128} times sooner. The gain grows with the swarm: it is \val{gain-32} with 32 modules, \val{gain-256} with 256 and \val{gain-512} with 512 (medians). Up to \val{peak-512} modules were on their way in the same tick.
+
+Why not faster? At the start and at the end only a few modules can move, because only a few are loose, or only a few cells may be filled yet. The next picture shows this. The hollow sphere has a door that has to be the last cell to close, and in the thin bridge everybody has to pass over a single row.
+
+\figc{waves.pdf}{Modules on the move (top) and modules in their final cells (bottom), for four changes that start from the cube.}
+
+\sub{How long does the planning take?}
+\figc{growth.pdf}{Medians over all pairs that start from the cube, by class. Both axes are logarithmic. The baseline is shown for the pairs that it solves, which are the easier ones.}
+
+With 128 modules a plan for many at once takes \val{parallel-everyday-128-ms}~ms for an everyday pair in the middle, and \val{parallel-longest-128}~s in the worst case. With 512 modules it takes between \val{parallel-shortest-512} and \val{parallel-longest-512} seconds. Between 32 and 256 modules the time grows with the size to the power of \val{power-parallel}, again in the middle. Much of it goes into the comparison of 64 pairs in every round.
+
+\sub{Random bodies}
+Shapes with names are tidy. So we also made \val{random-pairs} pairs of random bodies with 4 to 90 modules, in six kinds, half of them with a floor and half without (Table 5). The three complete planners solve them all, and the auditor accepts all plans.
+
+\begin{tab}{Table 5. Random pairs. The last two columns count how often \cmd{overlap} had to go back to a growing core, and how often it had to go over the line.}
+\TabRandom
+\end{tab}
+
+The table shows how rarely the emergency plans are needed. If the two bodies share a cell, the usual way or the growing core is enough in every single case. The line was needed only if start and target do not touch at all, and then there is no core to grow from. In none of these plans did a module have to be freed from within by Lemma \ref{release}.
+
+\sub{Locked bodies}
+So is that lemma of any use? For the two bodies of Section \ref{locked} it is. The baseline cannot make a single move to get out of them, and it does not find into them either. \cmd{overlap} and \cmd{parallel} get out without the lemma as well, because they plan from the other end too: they build the locked body from a plain block and play the film backwards. \cmd{canonical} has to unroll the body itself, and it frees one module from within.
+
+\begin{tab}{Table 6. From the two locked bodies to a block and back.}
+\TabLocked
+\end{tab}
+
+\sub{Tiny robots}
+For four to six modules one can find the best plan by trying everything. We did so for 60 random pairs of each size on a floor.
+
+\begin{tab}{Table 7. Compared with the best plans there are. For three pairs with six modules the search for the fewest ticks was too large.}
+\TabExact
+\end{tab}
+
+\cmd{overlap} mostly finds a plan with the fewest steps, and \cmd{parallel} is often a tick or two slower than possible. We expect the gap to be larger for large robots, but we cannot measure it. To find the best plan is hard in general \cite{akitaya2026parallel}.
+
+\sub{What is each idea worth?}
+We switched off one idea at a time and planned all pairs again.
+
+\figc{ablation.pdf}{The same pairs with one idea less, for 128 modules. Each dot is a pair. To the right of the line the plan has become longer.}
+
+\begin{tab}{Table 8. How much longer the plans become without one idea: the geometric mean over all \val{balance-pairs} pairs, for 32, 64 and 128 modules.}
+\TabAblation
+\end{tab}
+
+To compare many pairs matters most, above all if many modules move at once: whoever takes the first pair that fits needs \val{1-candidate-parallel-128} times as many ticks. Prices and planning from both ends help on average, but not always. For \val{lucky} of the \val{balance-pairs} pairs one of the simpler variants happens to find a shorter parallel plan. Trying all variants and keeping the best would save \val{lucky-gain}\,\% of the ticks and cost several times the time, so the page does not do it.
+
+\sub{On its own feet}
+With the balance rule switched on, the robot must not tip over in any tick (Table 9, 64 modules).
+
+\begin{tab}{Table 9. The \val{balance-pairs} pairs with and without the balance rule. ``As fast as without'' counts the pairs for which the rule costs not a single tick, and ``would fall'' the plans that would tip over on their way.}
+\TabBalance
+\end{tab}
+
+Without the rule, \val{balance-parallel-falls} of the \val{balance-pairs} parallel plans would fall over at some moment, most of them on the way to or from a bridge, an arch or a chair. With the rule the planner still solves \val{balance-parallel} pairs, and \val{balance-parallel-same} of them take not a single tick longer. Twice it has to go over the line, which is slow. One pair stays open, from the \val{balance-lost}. Both shapes stand well by themselves, but the planner finds no safe way between them. We do not know whether there is one. The plain way over a line fails more often, because its line has to lie on the floor and the last modules of the start must be able to stand while everybody leaves.
+
+\begin{plate}
+\begin{minipage}[t]{.285\linewidth}\vspace{0pt}\includegraphics[width=\linewidth]{figures/balance-falls-24.jpg}\end{minipage}\hfill
+\begin{minipage}[t]{.285\linewidth}\vspace{0pt}\includegraphics[width=\linewidth]{figures/balance-stands-24.jpg}\end{minipage}\hfill
+\begin{minipage}[t]{.41\linewidth}\vspace{0pt}\includegraphics[width=\linewidth]{figures/balance.pdf}\end{minipage}\par\vspace{3pt}
+\captext{From a cube to a bridge with 64 modules, both times in tick 24. Left: without the rule only one pier stands yet, and the robot would fall over it. Middle: with the rule a large part of the cube stays as a counterweight until the second pier has reached the floor. Right: how far the center of mass stays inside the support area.}
+\end{plate}
+
+\sub{Shapes from few cubes}
+The likeness in Section \ref{wish} was measured for our \val{shapes} own shapes in six sizes. In the middle it rises from \val{likeness-16}\,\% with 16 modules over \val{likeness-64}\,\% with 64 to \val{likeness-512}\,\% with 512. Thin and slanted things such as a bicycle stay hard. The exact count costs little: with 64 modules and more, at least half of all shapes needed no change at all.
+
+\sub{Which words does it know?}
+A long list of names is easy to praise and hard to judge. So we typed three public lists into the program, word for word: the \val{asked-quickdraw} things that people drew for the game Quick, Draw! \cite{ha2018neural}, the \val{asked-ogden} things that Basic English calls picturable \cite{ogden1930basic}, and the \val{asked-coco} kinds of objects that computers look for in the COCO photos \cite{lin2014microsoft}. The first two lists also helped us to find gaps, so they only tell how full our own list is. The third was read for the first time when everything else was done.
+
+\begin{tab}{Table 10. What the program makes of the words of three public lists. ``Dog house'' would be known in part if only the house were known. A vague guess is a word with other letters or a loose meaning.}
+\TabWishes
+\end{tab}
+
+Of the unseen list it knows \val{known-coco} of \val{asked-coco} words as a whole and \val{part-coco} more in part. A guess can be wrong. For ``parking meter'' it offers a comet, because the letters are close. That is why the page shows what it understood while one still types.
+
+\sub{What is this drawing?}
+To test the recognition without asking hundreds of people, a program draws the shapes the way a hurried person would: turned a little, stretched, with wavy lines, an uneven pen and a few specks.
+
+The program names filled drawings well, outlines less well and rough ones worst. It is too eager with scribbles: it saw something in \val{seen-something} of \val{seen-nothing}. This does little harm, because the drawing itself is always built, and the name is only an offer. These drawings come from our own program. We did not test with real people, and real drawings may be harder.
+
+\figc{sketches.pdf}{Some of the test drawings and what the program takes them for. Green frames mark right answers.}
+
+\begin{tab}{Table 11. Ten inputs of each kind for each of \val{seen-shapes} shapes, and \val{seen-nothing} scribbles that show nothing.}
+\TabRecognition
+\end{tab}
+
+\topic{Limits}\label{limits}
+\begin{itemize}
+\item \textbf{No hardware.} Everything here is geometry and time. There are no forces, no friction, no motors, no batteries and no broken parts. Magnets that hold perfectly and let go at once do not exist.
+\item \textbf{No strength.} The balance rule only asks whether the robot tips over. A long arm of cubes could break off, or bend so far that nothing fits any more. Real modules would need limits for this \cite{holobut2017distributed,piranda2021distributed}.
+\item \textbf{Tight cells.} A cube that slides fills its cells completely. Real ones need gaps, rounded edges or more room \cite{brunner2024realistic}.
+\item \textbf{One brain.} One computer knows everything and plans for all. Modules that decide for themselves, with messages to their neighbors, are a different problem.
+\item \textbf{Balance is not complete.} With the balance rule our proof does not hold, and the planner can give up although a plan exists.
+\item \textbf{Not the best plans.} We prove that a plan is found, not that it is short. The bounds in the experiments may be far from what is possible.
+\item \textbf{Coarse shapes.} With 512 cubes a bicycle is a sketch of a bicycle. The film has thousands of robots the size of a finger.
+\item \textbf{A list, not a language.} The program does not understand what people say. It knows \val{named} shapes and a list of words for them. It can build everything else only as a drawing, a file or letters, and it recognizes only our \val{shapes} own shapes when somebody draws them.
+\end{itemize}
+
+\topic{Conclusion}
+Cubes that can only slide and wrap are enough for the trick from the film, at least as far as geometry goes. From any shape a swarm can reach any other one of the same size, also on a floor that carries nobody. The way to do it well is short to tell: keep what fits, send the others along the surface of those that rest, close no door too early, and let many move at once as long as the rest holds together. With this, \val{chair-128-parallel-overlapKept} modules stay and \val{chair-128-parallel-ticks} ticks are enough to turn a cube of 128 modules into a chair.
+
+What we would trust least in such a program is the program itself. So the plan is not the last word. A second program that knows only the rules replays every move, and its own tests have been tested as well. For machines that move by themselves this habit seems more important to us than any single number in this paper.
+
+The next steps are clear. Forces would come first: which bodies hold their own weight, and which moves can a motor make? Then modules that plan for themselves. And in the end somebody has to build them.
+
+
+\clearpage
+\appendix
+\topic{How to repeat everything}
+The project is in the folder \cmd{projects/shaping}. It needs Node 22 or newer. The pictures and this text also need Python with matplotlib and Playwright, and pdfLaTeX.
+
+\begin{tab}{Table 12. Files and commands behind this paper. The file \cmd{results/shaping.json} holds the checksum of every table and of every source file that made them, and the tests compare them.}
+\begin{tabularx}{\linewidth}{@{}lY@{}}\toprule
+Rules & \cmd{RULES.md}\\
+Lattice, planners, timetable & \cmd{src/cubes.js}, \cmd{src/planner.js}, \cmd{src/timetable.js}\\
+From a wish to cells & \cmd{src/shapes.js}, \cmd{src/pictures.js}, \cmd{src/meshes.js}, \cmd{src/identify.js}\\
+Shapes that have a name & \cmd{src/presets.js}, \cmd{src/drawings.js}, \cmd{src/library.js}, \cmd{src/things.js}\\
+Outlines of the emoji pictures & \cmd{python research/library.py}\\
+Auditor and its tests & \cmd{tests/audit.js}, \cmd{tests/audit-cases.js}, \cmd{research/mutants.js}\\
+A short auditor to read and try & \cmd{guides/small_auditor.py}\\
+All tests & \cmd{npm test}, \cmd{npm run test:browser}\\
+Every experiment, about \val{minutes} minutes & \cmd{npm run study}\\
+Results & \cmd{results/*.csv}, \cmd{results/shaping.json}\\
+Search for locked bodies & \cmd{python research/locked.py 7 7 6 -}\cmd{-floor}\\
+Charts, drawings, 3D pictures & \cmd{research/figures.py}, \cmd{drawings.py}, \cmd{renders.py}, \cmd{screens.py}\\
+Tables and numbers in the text & \cmd{python research/tables.py}\\
+This text & \cmd{python research/build_docs.py shaping}\\\bottomrule
+\end{tabularx}
+\end{tab}
+
+\topic{The locked body in free space}
+\begin{plate}
+\includegraphics[width=\linewidth]{figures/locked-free.pdf}\par\vspace{2pt}
+\captext{The 63 modules of the locked body for a world without a floor, layer by layer from the bottom to the top. Neighboring numbers are joined, and no other modules touch. Hatched cells belong to the closed room, in which both ends lie.}
+\end{plate}
+
+\clearpage
+\topic{All pairs with 128 modules}
+\begin{tab}{Table 13. From the cube to every shape and back. ``Kept'' modules never move in \cmd{overlap}. ``Least'' is the lower bound that no plan can beat. For the baseline, ``stuck'' means that it gave up. ``Lift'' counts the steps that lead up.}
+\footnotesize\TabShapes
+\end{tab}
+
+\begin{tab}{Table 14. From every shape to the next one in the list, with the same columns.}
+\footnotesize\TabTour
+\end{tab}
+
+\begin{tab}{Table 15. Time to plan in milliseconds, as medians over the pairs of each class. The baseline and the line were run up to 128 modules.}
+\TabTimes
+\end{tab}
+
+\clearpage
+\topic{All shapes that have a name}
+\TabAtlas
+\vspace{2pt}
+\captext{Our \val{shapes} own shapes, with 128 modules each. They are used in all tests, and every drawing is compared with them.}
+
+\clearpage
+\begin{plate}
+\includegraphics[width=\linewidth]{figures/wall.jpg}\par\vspace{2pt}
+\captext{The \val{further} further shapes that a word or an emoji leads to, with 96 modules each. Can you find the DNA, the igloo, the cannon and the snake around its staff?}
+\end{plate}
+
+\clearpage
+\begin{thebibliography}{99}\small\setlength{\itemsep}{2.5pt}
+\bibitem{goldstein2005programmable} S. C. Goldstein, J. D. Campbell and T. C. Mowry. Programmable matter. \emph{Computer} 38(6), 99--101, 2005. \doi{10.1109/MC.2005.198}
+\bibitem{abrams2004state} A. Abrams and R. Ghrist. State Complexes for Metamorphic Robots. \emph{The International Journal of Robotics Research} 23(7--8), 811--826, 2004. \doi{10.1177/0278364904045468} \href{https://arxiv.org/abs/cs/0307004}{arXiv:cs/0307004}
+\bibitem{abel2024universal} Z. Abel, H. A. Akitaya, S. D. Kominers, M. Korman and F. Stock. A Universal In-Place Reconfiguration Algorithm for Sliding Cube-Shaped Robots in a Quadratic Number of Moves. \emph{40th International Symposium on Computational Geometry (SoCG 2024)}, LIPIcs 293, 1:1--1:14. \doi{10.4230/LIPIcs.SoCG.2024.1} \href{https://arxiv.org/abs/0802.3414v4}{arXiv:0802.3414v4}
+\bibitem{miltzow2020hiding} T. Miltzow, I. Parada, W. Sonke, B. Speckmann and J. Wulms. Hiding Sliding Cubes: Why Reconfiguring Modular Robots Is Not Easy (Media Exposition). \emph{36th International Symposium on Computational Geometry (SoCG 2020)}, LIPIcs 164, 78:1--78:5. \doi{10.4230/LIPIcs.SoCG.2020.78}
+\bibitem{akitaya2025squares} H. A. Akitaya, S. P. Fekete, P. Kramer, S. Molaei, C. Rieck, F. Stock and T. Wallner. Sliding Squares in Parallel. \emph{33rd Annual European Symposium on Algorithms (ESA 2025)}, LIPIcs 351, 28:1--28:17. \doi{10.4230/LIPIcs.ESA.2025.28} \href{https://arxiv.org/abs/2412.05523}{arXiv:2412.05523}
+\bibitem{fitch2003reconfiguration} R. Fitch, Z. Butler and D. Rus. Reconfiguration planning for heterogeneous self-reconfiguring robots. \emph{Proceedings of the IEEE/RSJ International Conference on Intelligent Robots and Systems (IROS)} 3, 2460--2467, 2003. \doi{10.1109/IROS.2003.1249239}
+\bibitem{dumitrescu2006pushing} A. Dumitrescu and J. Pach. Pushing Squares Around. \emph{Graphs and Combinatorics} 22(1), 37--50, 2006. \doi{10.1007/s00373-005-0640-1}
+\bibitem{michail2019transformation} O. Michail, G. Skretas and P. G. Spirakis. On the transformation capability of feasible mechanisms for programmable matter. \emph{Journal of Computer and System Sciences} 102, 18--39, 2019. \doi{10.1016/j.jcss.2018.12.001} \href{https://arxiv.org/abs/1703.04381}{arXiv:1703.04381}
+\bibitem{abel2011universal} Z. Abel and S. D. Kominers. Universal Reconfiguration of (Hyper-)cubic Robots. 2011. \href{https://arxiv.org/abs/0802.3414v3}{arXiv:0802.3414v3}
+\bibitem{kostitsyna2024optimal} I. Kostitsyna, T. Ophelders, I. Parada, T. Peters, W. Sonke and B. Speckmann. Optimal In-Place Compaction of Sliding Cubes. \emph{19th Scandinavian Symposium and Workshops on Algorithm Theory (SWAT 2024)}, LIPIcs 294, 31:1--31:14. \doi{10.4230/LIPIcs.SWAT.2024.31} \href{https://arxiv.org/abs/2312.15096}{arXiv:2312.15096}
+\bibitem{akitaya2025input} H. Akitaya, M. Korman and F. Stock. Input-Sensitive Reconfiguration of Sliding Cubes. \emph{Proceedings of the 37th Canadian Conference on Computational Geometry (CCCG 2025)}, 216--222. \href{https://arxiv.org/abs/2507.04170}{arXiv:2507.04170}
+\bibitem{akitaya2022compacting} H. A. Akitaya, E. D. Demaine, M. Korman, I. Kostitsyna, I. Parada, W. Sonke, B. Speckmann, R. Uehara and J. Wulms. Compacting Squares: Input-Sensitive In-Place Reconfiguration of Sliding Squares. \emph{18th Scandinavian Symposium and Workshops on Algorithm Theory (SWAT 2022)}, LIPIcs 227, 4:1--4:19. \doi{10.4230/LIPIcs.SWAT.2022.4} \href{https://arxiv.org/abs/2105.07997}{arXiv:2105.07997}
+\bibitem{akitaya2026parallel} H. A. Akitaya, J. Dorfer, P. Kramer, C. Rieck, G. Shahrouzi and F. Stock. Sliding Cubes in Parallel. \emph{34th Annual European Symposium on Algorithms (ESA 2026)}, LIPIcs 388, 26:1--26:18. \doi{10.4230/LIPIcs.ESA.2026.26} \href{https://arxiv.org/abs/2603.08537}{arXiv:2603.08537}
+\bibitem{nollenburg2026parameterized} M. N{\"o}llenburg, I. Parada, M. Sorge and J. Wulms. Parameterized Complexity of Connected Robot Reconfiguration. 2026. \href{https://arxiv.org/abs/2612.26684}{arXiv:2612.26684}
+\bibitem{akitaya2021characterizing} H. A. Akitaya, E. D. Demaine, A. Gonczi, D. H. Hendrickson, A. Hesterberg, M. Korman, O. Korten, J. Lynch, I. Parada and V. Sacrist{\'a}n. Characterizing Universal Reconfigurability of Modular Pivoting Robots. \emph{37th International Symposium on Computational Geometry (SoCG 2021)}, LIPIcs 189, 10:1--10:20. \doi{10.4230/LIPIcs.SoCG.2021.10} \href{https://arxiv.org/abs/2012.07556}{arXiv:2012.07556}
+\bibitem{akitaya2023pivoting3d} H. A. Akitaya and F. Stock. Reconfiguration of 3D Pivoting Modular Robots. 2023. \href{https://arxiv.org/abs/2304.09990}{arXiv:2304.09990}
+\bibitem{sung2015reconfiguration} C. Sung, J. Bern, J. Romanishin and D. Rus. Reconfiguration planning for pivoting cube modular robots. \emph{2015 IEEE International Conference on Robotics and Automation (ICRA)}, 1933--1940. \doi{10.1109/ICRA.2015.7139451}
+\bibitem{rus2001crystalline} D. Rus and M. Vona. Crystalline Robots: Self-Reconfiguration with Compressible Unit Modules. \emph{Autonomous Robots} 10(1), 107--124, 2001. \doi{10.1023/A:1026504804984}
+\bibitem{vassilvitskii2002complete} S. Vassilvitskii, M. Yim and J. Suh. A complete, local and parallel reconfiguration algorithm for cube style modular robots. \emph{Proceedings of the IEEE International Conference on Robotics and Automation (ICRA)} 1, 117--122, 2002. \doi{10.1109/ROBOT.2002.1013348}
+\bibitem{aloupis2009linear} G. Aloupis, S. Collette, M. Damian, E. D. Demaine, R. Flatland, S. Langerman, J. O'Rourke, S. Ramaswami, V. Sacrist{\'a}n and S. Wuhrer. Linear reconfiguration of cube-style modular robots. \emph{Computational Geometry} 42(6--7), 652--663, 2009. \doi{10.1016/j.comgeo.2008.11.003}
+\bibitem{kawano2015complete} H. Kawano. Complete reconfiguration algorithm for sliding cube-shaped modular robots with only sliding motion primitive. \emph{2015 IEEE/RSJ International Conference on Intelligent Robots and Systems (IROS)}, 3276--3283. \doi{10.1109/IROS.2015.7353832}
+\bibitem{backstrom1998computational} C. B{\"a}ckstr{\"o}m. Computational Aspects of Reordering Plans. \emph{Journal of Artificial Intelligence Research} 9, 99--137, 1998. \doi{10.1613/jair.477}
+\bibitem{erdmann1987multiple} M. Erdmann and T. Lozano-P{\'e}rez. On multiple moving objects. \emph{Algorithmica} 2(1--4), 477--521, 1987. \doi{10.1007/BF01840371}
+\bibitem{silver2005cooperative} D. Silver. Cooperative Pathfinding. \emph{Proceedings of the First AAAI Conference on Artificial Intelligence and Interactive Digital Entertainment (AIIDE)} 1(1), 117--122, 2005. \doi{10.1609/aiide.v1i1.18726}
+\bibitem{stern2019multi} R. Stern, N. Sturtevant, A. Felner, S. Koenig, H. Ma, T. Walker, J. Li, D. Atzmon, L. Cohen, T. K. Kumar, R. Bart{\'a}k and E. Boyarski. Multi-Agent Pathfinding: Definitions, Variants, and Benchmarks. \emph{Proceedings of the Twelfth International Symposium on Combinatorial Search (SoCS 2019)} 10(1), 151--158. \doi{10.1609/socs.v10i1.18510}
+\bibitem{dokuyucu2025development} H. {\.I}. I. Dokuyucu and N. G{\"u}rsel {\"O}zmen. Development of a new path-planning algorithm for lattice based self-reconfigurable modular robots with pivoting cube shaped modules. \emph{Robotics and Autonomous Systems} 188, 104955, 2025. \doi{10.1016/j.robot.2025.104955}
+\bibitem{queffelec2020conflict} A. Queffelec, O. Sankur and F. Schwarzentruber. Conflict-Based Search for Connected Multi-Agent Path Finding. 2020. \href{https://arxiv.org/abs/2006.03280}{arXiv:2006.03280}
+\bibitem{fekete2023connected} S. P. Fekete, P. Keldenich, R. Kosfeld, C. Rieck and C. Scheffer. Connected coordinated motion planning with bounded stretch. \emph{Autonomous Agents and Multi-Agent Systems} 37(2), 43, 2023. \doi{10.1007/s10458-023-09626-5} \href{https://arxiv.org/abs/2109.12381}{arXiv:2109.12381}
+\bibitem{suzuki2025polynomial} T. Suzuki and K. Okumura. Polynomial-time Configuration Generator for Connected Unlabeled Multi-Agent Pathfinding. 2025. \href{https://arxiv.org/abs/2510.19567}{arXiv:2510.19567}
+\bibitem{stoy2006cellular} K. St{\o}y. Using cellular automata and gradients to control self-reconfiguration. \emph{Robotics and Autonomous Systems} 54(2), 135--141, 2006. \doi{10.1016/j.robot.2005.09.017}
+\bibitem{stoy2007directed} K. St{\o}y and R. Nagpal. Self-Reconfiguration Using Directed Growth. \emph{Distributed Autonomous Robotic Systems 6}, 3--12, 2007. \doi{10.1007/978-4-431-35873-2_1}
+\bibitem{lengiewicz2019efficient} J. Lengiewicz and P. Ho{\l}obut. Efficient collective shape shifting and locomotion of massively-modular robotic structures. \emph{Autonomous Robots} 43(1), 97--122, 2019. \doi{10.1007/s10514-018-9709-6}
+\bibitem{derosa2006scalable} M. De Rosa, S. Goldstein, P. Lee, J. Campbell and P. Pillai. Scalable shape sculpting via hole motion: motion planning in lattice-constrained modular robots. \emph{Proceedings of the IEEE International Conference on Robotics and Automation (ICRA)}, 1462--1468, 2006. \doi{10.1109/ROBOT.2006.1641915}
+\bibitem{fitch2008million} R. Fitch and Z. Butler. Million Module March: Scalable Locomotion for Large Self-Reconfiguring Robots. \emph{The International Journal of Robotics Research} 27(3--4), 331--343, 2008. \doi{10.1177/0278364907085097}
+\bibitem{piranda2018designing} B. Piranda and J. Bourgeois. Designing a quasi-spherical module for a huge modular robot to create programmable matter. \emph{Autonomous Robots} 42(8), 1619--1633, 2018. \doi{10.1007/s10514-018-9710-0}
+\bibitem{tucci2018distributed} T. Tucci, B. Piranda and J. Bourgeois. A Distributed Self-Assembly Planning Algorithm for Modular Robots. \emph{Proceedings of the 17th International Conference on Autonomous Agents and MultiAgent Systems (AAMAS 2018)}, 550--558. \doi{10.65109/BWEI6192}
+\bibitem{thalamy2021engineering} P. Thalamy, B. Piranda and J. Bourgeois. Engineering efficient and massively parallel 3D self-reconfiguration using sandboxing, scaffolding and coating. \emph{Robotics and Autonomous Systems} 146, 103875, 2021. \doi{10.1016/j.robot.2021.103875}
+\bibitem{thalamy2022visiblesim} P. Thalamy, B. Piranda, A. Naz and J. Bourgeois. VisibleSim: A behavioral simulation framework for lattice modular robots. \emph{Robotics and Autonomous Systems} 147, 103913, 2022. \doi{10.1016/j.robot.2021.103913}
+\bibitem{fluentemoji} Microsoft. Fluent Emoji. A free collection of emoji pictures, MIT license. \href{https://github.com/microsoft/fluentui-emoji}{github.com/microsoft/fluentui-emoji}
+\bibitem{cldr} Unicode Consortium. Common Locale Data Repository, English emoji annotations. Unicode license. \href{https://cldr.unicode.org}{cldr.unicode.org}
+\bibitem{ha2018neural} D. Ha and D. Eck. A Neural Representation of Sketch Drawings. \emph{International Conference on Learning Representations (ICLR)}, 2018. \href{https://arxiv.org/abs/1704.03477}{arXiv:1704.03477}. The names are from \href{https://github.com/googlecreativelab/quickdraw-dataset}{github.com/googlecreativelab/quickdraw-dataset}
+\bibitem{ogden1930basic} C. K. Ogden. \emph{Basic English: A General Introduction with Rules and Grammar}. Kegan Paul, Trench, Trubner \& Co., London, 1930
+\bibitem{lin2014microsoft} T.-Y. Lin, M. Maire, S. Belongie, J. Hays, P. Perona, D. Ramanan, P. Doll\'ar and C. L. Zitnick. Microsoft COCO: Common Objects in Context. \emph{Computer Vision -- ECCV 2014}, LNCS 8693, 740--755, 2014. \doi{10.1007/978-3-319-10602-1_48} \href{https://arxiv.org/abs/1405.0312}{arXiv:1405.0312}
+\bibitem{rubenstein2014programmable} M. Rubenstein, A. Cornejo and R. Nagpal. Programmable self-assembly in a thousand-robot swarm. \emph{Science} 345(6198), 795--799, 2014. \doi{10.1126/science.1254295}
+\bibitem{werfel2014designing} J. Werfel, K. Petersen and R. Nagpal. Designing Collective Behavior in a Termite-Inspired Robot Construction Team. \emph{Science} 343(6172), 754--758, 2014. \doi{10.1126/science.1245842}
+\bibitem{gilpin2008miche} K. Gilpin, K. Kotay, D. Rus and I. Vasilescu. Miche: Modular Shape Formation by Self-Disassembly. \emph{The International Journal of Robotics Research} 27(3--4), 345--372, 2008. \doi{10.1177/0278364907085557}
+\bibitem{yim2007modular} M. Yim, W.-M. Shen, B. Salemi, D. Rus, M. Moll, H. Lipson, E. Klavins and G. S. Chirikjian. Modular Self-Reconfigurable Robot Systems [Grand Challenges of Robotics]. \emph{IEEE Robotics \& Automation Magazine} 14(1), 43--52, 2007. \doi{10.1109/MRA.2007.339623}
+\bibitem{seo2019modular} J. Seo, J. Paik and M. Yim. Modular Reconfigurable Robotics. \emph{Annual Review of Control, Robotics, and Autonomous Systems} 2(1), 63--88, 2019. \doi{10.1146/annurev-control-053018-023834}
+\bibitem{thalamy2019survey} P. Thalamy, B. Piranda and J. Bourgeois. A survey of autonomous self-reconfiguration methods for robot-based programmable matter. \emph{Robotics and Autonomous Systems} 120, 103242, 2019. \doi{10.1016/j.robot.2019.07.012}
+\bibitem{an2008emcube} B. K. An. EM-Cube: Cube-Shaped, Self-Reconfigurable Robots Sliding on Structure Surfaces. \emph{2008 IEEE International Conference on Robotics and Automation}, 3149--3155. \doi{10.1109/ROBOT.2008.4543690}
+\bibitem{romanishin2013mblocks} J. W. Romanishin, K. Gilpin and D. Rus. M-blocks: Momentum-driven, magnetic modular robots. \emph{2013 IEEE/RSJ International Conference on Intelligent Robots and Systems}, 4288--4295. \doi{10.1109/IROS.2013.6696971}
+\bibitem{romanishin2015mblocks3d} J. W. Romanishin, K. Gilpin, S. Claici and D. Rus. 3D M-Blocks: Self-reconfiguring robots capable of locomotion via pivoting in three dimensions. \emph{2015 IEEE International Conference on Robotics and Automation (ICRA)}, 1925--1932. \doi{10.1109/ICRA.2015.7139450}
+\bibitem{nisser2022electrovoxel} M. Nisser, L. Cheng, Y. Makaram, R. Suzuki and S. Mueller. ElectroVoxel: Electromagnetically Actuated Pivoting for Scalable Modular Self-Reconfigurable Robots. 2022. \href{https://arxiv.org/abs/2207.05732}{arXiv:2207.05732}
+\bibitem{suh2002telecubes} J. W. Suh, S. B. Homans and M. Yim. Telecubes: mechanical design of a module for self-reconfigurable robotics. \emph{Proceedings of the IEEE International Conference on Robotics and Automation (ICRA)} 4, 4095--4101, 2002. \doi{10.1109/ROBOT.2002.1014385}
+\bibitem{brunner2024realistic} MIT--NASA Space Robots Team, J. Brunner, K. C. Cheung, E. D. Demaine, J. Diomidova, C. Gregg, D. H. Hendrickson and I. Kostitsyna. Reconfiguration Algorithms for Cubic Modular Robots with Realistic Movement Constraints. \emph{19th Scandinavian Symposium and Workshops on Algorithm Theory (SWAT 2024)}, LIPIcs 294, 34:1--34:18. \href{https://arxiv.org/abs/2405.15724}{arXiv:2405.15724}
+\bibitem{holobut2017distributed} P. Ho{\l}obut and J. Lengiewicz. Distributed computation of forces in modular-robotic ensembles as part of reconfiguration planning. \emph{2017 IEEE International Conference on Robotics and Automation (ICRA)}, 2103--2109. \doi{10.1109/ICRA.2017.7989242}
+\bibitem{piranda2021distributed} B. Piranda, P. Chodkiewicz, P. Ho{\l}obut, S. P. A. Bordas, J. Bourgeois and J. Lengiewicz. Distributed Prediction of Unsafe Reconfiguration Scenarios of Modular Robotic Programmable Matter. \emph{IEEE Transactions on Robotics} 37(6), 2226--2233, 2021. \doi{10.1109/TRO.2021.3074085} \href{https://arxiv.org/abs/2006.11071}{arXiv:2006.11071}
+\bibitem{mcconnell2011certifying} R. M. McConnell, K. Mehlhorn, S. N{\"a}her and P. Schweitzer. Certifying algorithms. \emph{Computer Science Review} 5(2), 119--161, 2011. \doi{10.1016/j.cosrev.2010.09.009}
+\bibitem{howey2004val} R. Howey, D. Long and M. Fox. VAL: automatic plan validation, continuous effects and mixed initiative planning using PDDL. \emph{16th IEEE International Conference on Tools with Artificial Intelligence (ICTAI 2004)}, 294--301. \doi{10.1109/ICTAI.2004.120}
+\bibitem{laurentini1994visual} A. Laurentini. The visual hull concept for silhouette-based image understanding. \emph{IEEE Transactions on Pattern Analysis and Machine Intelligence} 16(2), 150--162, 1994. \doi{10.1109/34.273735}
+\bibitem{nooruddin2003simplification} F. S. Nooruddin and G. Turk. Simplification and repair of polygonal models using volumetric techniques. \emph{IEEE Transactions on Visualization and Computer Graphics} 9(2), 191--205, 2003. \doi{10.1109/TVCG.2003.1196006}
+\bibitem{akenine2001fast} T. Akenine-M{\"o}ller. Fast 3D Triangle-Box Overlap Testing. \emph{Journal of Graphics Tools} 6(1), 29--33, 2001. \doi{10.1080/10867651.2001.10487535}
+\bibitem{jacobson2013robust} A. Jacobson, L. Kavan and O. Sorkine-Hornung. Robust inside-outside segmentation using generalized winding numbers. \emph{ACM Transactions on Graphics} 32(4), 1--12, 2013. \doi{10.1145/2461912.2461916}
+\bibitem{osada2002shape} R. Osada, T. Funkhouser, B. Chazelle and D. Dobkin. Shape distributions. \emph{ACM Transactions on Graphics} 21(4), 807--832, 2002. \doi{10.1145/571647.571648}
+\bibitem{artzy1981theory} E. Artzy, G. Frieder and G. T. Herman. The theory, design, implementation and evaluation of a three-dimensional surface detection algorithm. \emph{Computer Graphics and Image Processing} 15(1), 1--24, 1981. \doi{10.1016/0146-664X(81)90103-9}
+\bibitem{tarjan1972depth} R. Tarjan. Depth-First Search and Linear Graph Algorithms. \emph{SIAM Journal on Computing} 1(2), 146--160, 1972. \doi{10.1137/0201010}
+\bibitem{hopcroft1973algorithm} J. Hopcroft and R. Tarjan. Algorithm 447: efficient algorithms for graph manipulation. \emph{Communications of the ACM} 16(6), 372--378, 1973. \doi{10.1145/362248.362272}
+\bibitem{kuhn1955hungarian} H. W. Kuhn. The Hungarian method for the assignment problem. \emph{Naval Research Logistics Quarterly} 2(1--2), 83--97, 1955. \doi{10.1002/nav.3800020109}
+\bibitem{jonker1987shortest} R. Jonker and A. Volgenant. A shortest augmenting path algorithm for dense and sparse linear assignment problems. \emph{Computing} 38(4), 325--340, 1987. \doi{10.1007/BF02278710}
+\bibitem{pamecha1997useful} A. Pamecha, I. Ebert-Uphoff and G. S. Chirikjian. Useful metrics for modular robot motion planning. \emph{IEEE Transactions on Robotics and Automation} 13(4), 531--545, 1997. \doi{10.1109/70.611311}
+\end{thebibliography}
+\end{document}

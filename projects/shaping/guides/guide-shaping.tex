@@ -1,0 +1,882 @@
+\documentclass[11pt]{article}
+\newcommand{\doctype}{STUDY GUIDE}
+\newcommand{\running}{How cubes become what you say}
+\input{layout}
+\input{study}
+\input{tables}
+\usepackage{listings}
+\lstset{language=Python,basicstyle=\ttfamily\fontsize{8.3}{10.3}\selectfont\color{ink},commentstyle=\color{muted},stringstyle=\color{rust},keywordstyle=\color{teal},showstringspaces=false,columns=fullflexible,keepspaces=true,upquote=true,backgroundcolor=\color{wash},frame=single,framerule=0pt,framesep=7pt,xleftmargin=7pt,xrightmargin=7pt,aboveskip=2pt,belowskip=2pt}
+\hypersetup{pdftitle={How a heap of cubes becomes whatever you say},pdfsubject={Study guide on shape formation: from a word or a drawing to a checked plan for every single cube}}
+\begin{document}
+\eyebrow{STUDY GUIDE \quad / \quad SHAPE FORMATION}
+\bigtitle{How a heap of cubes becomes whatever you say}
+\deck{From a word or a drawing to a plan for every single cube, and why you may believe it}
+
+\begin{plate}
+\includegraphics[width=\linewidth]{figures/opening.jpg}\par\vspace{3pt}
+\captext{Somebody has typed ``dinosaur''. 256 cubes need 98 ticks for it. The orange ones are on their way, and the thin outline shows where they still have to go.}
+\end{plate}
+
+\section{A heap of cubes with a wish}
+Imagine a box of small cubes on your desk, all the same. You say ``chair''. The cubes begin to crawl over each other, and a minute or two later a chair stands there. You say ``dog'', and the chair melts and becomes a dog. This is the trick of the small robots in the film \emph{Big Hero 6}.
+
+Nobody has such cubes on the desk yet. But a large part of the trick has nothing to do with motors. It is about order. Which cube goes where? On which way? When? Who has to wait, and who must not leave? All this can be settled on paper and in a computer, exactly and for every single cube. That is what you will learn here.
+
+There are three questions, and this guide follows them.
+\begin{enumerate}
+\item \textbf{What do you mean?} You give a word, a scribble or a file. The cubes need an exact list of cells. Sections \ref{wish} and \ref{see} are about this.
+\item \textbf{Who goes where, and when?} This is the long part, from Section \ref{cube} to Section \ref{feet}.
+\item \textbf{Why should you believe it?} A program can be wrong. Sections \ref{audit} and \ref{works} show how one finds out.
+\end{enumerate}
+School arithmetic is enough. Whatever is proved here is proved in small steps. If you want every detail, read \topaper{the paper} afterwards.
+
+\sub{The rules of the game}
+\begin{itemize}
+\item Space is a grid of \emph{cells}, like a box full of sugar cubes. A robot consists of many \emph{modules}, and each of them fills one cell.
+\item Two modules hold each other if they share a whole \emph{face}. An edge or a corner is not enough.
+\item Time runs in \emph{ticks}. In every tick a module either rests or moves.
+\item There are only two ways to move. They come in Section \ref{cube}. Whoever moves clings to modules that rest.
+\item All modules that rest in a tick hang together in one piece. We call this piece the \emph{backbone}.
+\item Nobody jumps, nobody vanishes, and two modules never use the same cell.
+\end{itemize}
+
+\tryit{Open \cmd{Shaper.html} with a double click. Type \emph{dinosaur} and press Enter. When it is done, type \emph{chair}. The swarm starts from the cells where it is, not from the beginning.}
+
+\topic{A tour of the simulator}\label{tour}
+The simulator is a single file. It needs no internet and sends nothing anywhere. In the middle you see the swarm. Turn it with the mouse, and zoom with the wheel.
+
+\begin{plate}
+\includegraphics[width=\linewidth]{figures/page-light.jpg}\par\vspace{2pt}
+\captext{In the middle of a chain of shapes. The chair is becoming a hand, and a dog comes next.}
+\end{plate}
+
+\sub{Six ways to ask}
+At the top is the field \emph{What should they become?}
+\begin{itemize}
+\item \textbf{Type it.} The robots know \val{named} shapes by name, from \emph{accordion} to \emph{zombie}, and about \val{words} words lead to them. ``Please make me a hollow sphere'' works, and so does ``ball''. Several shapes, such as ``cube, then heart, then dog'', become a chain. If nobody knows a word, the swarm builds its letters.
+\item \textbf{Or send an emoji.} About \val{emoji} of them have a meaning. A row of emoji is a chain, like a tiny film.
+\item \textbf{Pick it.} Click into the field, and pictures of all shapes open below it.
+\item \textbf{Draw it.} The pencil opens a sheet. An outline is enough. You see at once what the cubes will make of it, and what they take it for.
+\item \textbf{Give a picture or a 3D file.} A drawing on paper, photographed, is fine. So is a model in the formats OBJ and STL.
+\item \textbf{Draw two outlines}, one from the front and one from the side.
+\item \textbf{Sculpt it}, cube by cube.
+\end{itemize}
+
+\begin{plate}
+\shot{.492}{page-words.jpg}{Type. ``A big hart and then a moon'': the robots forgive a typing mistake.}\hfill\shot{.492}{page-gallery.jpg}{Pick. All shapes that have a name.}
+\end{plate}
+\begin{plate}
+\shot{.492}{page-draw.jpg}{Draw. ``Looks like a heart, 93\,\%''. You can keep your drawing or take the clean heart.}\hfill\shot{.492}{page-file.jpg}{Give a 3D file. The report names every change that was needed.}
+\end{plate}
+\begin{plate}
+\shot{.492}{page-sculpt.jpg}{Sculpt. The outline shows where the next cube goes.}\hfill\shot{.492}{page-dark.jpg}{And at night. The page follows the setting of your computer.}
+\end{plate}
+
+\begin{plate}
+\begin{minipage}[t]{.3\linewidth}\vspace{0pt}\setlength{\fboxsep}{0pt}\setlength{\fboxrule}{.4pt}\fcolorbox{rulegray}{white}{\includegraphics[width=\dimexpr\linewidth-.8pt]{figures/page-numbers.jpg}}\end{minipage}\hfill
+\begin{minipage}[t]{.66\linewidth}\vspace{0pt}\setlength{\parskip}{5pt}
+{\sffamily\bfseries\large\color{teal}The film, and what it costs}
+
+At the bottom is the film. You can play it, step through it and drag it to any tick. To its right are the numbers that matter most. All of them are in the panel at the right, under \emph{Numbers}.\vspace{2pt}
+
+{\small\sffamily
+\begin{tabularx}{\linewidth}{@{}lY@{}}\toprule
+Audit & PASS if a second program has checked every move\\
+Module steps & How many cells all modules pass together. This is the work\\
+Ticks & How long the film is. This is the time\\
+Most moving & How many modules are on their way in the busiest tick\\
+Kept in place & How many modules never move, because both shapes need their cell\\
+Latch changes & How many magnets open or close\\
+Lift & How many cells all modules climb together\\
+Likeness & How close the shape comes to a smooth, ideal one\\
+Repaired & How many cells had to be added, removed or bridged\\
+Closed rooms & Empty places inside that nobody can reach any more\\
+Weak spots & Modules on which others hang\\\bottomrule
+\end{tabularx}}\vspace{6pt}
+
+{\sffamily\bfseries\large\color{teal}Keys}\vspace{2pt}
+
+{\small\sffamily
+\begin{tabularx}{\linewidth}{@{}lYlY@{}}\toprule
+\cmd{/} & Go to the field & \cmd{0} & Fit the view\\
+Space & Play or pause & \cmd{+} \cmd{-} & Zoom\\
+Arrows & One tick on or back & \cmd{C} & Other colors\\
+\cmd{D} & Draw & \cmd{F} & Hide the controls\\
+\cmd{S} & Sculpt & \cmd{A} & Add the shape to the chain\\\bottomrule
+\end{tabularx}}\vspace{6pt}
+
+{\sffamily\bfseries\large\color{teal}Colors}
+
+The menu with the eye has three ways to color the swarm.\par\vspace{2pt}
+\shot{.32}{colors-motion.jpg}{\textbf{Motion.} Who moves is orange and leaves a trail.}\hfill\shot{.32}{colors-kept.jpg}{\textbf{Kept and moved.} The green ones never move at all.}\hfill\shot{.32}{colors-waiting.jpg}{\textbf{Waiting.} The violet ones still have to go.}
+\end{minipage}
+\end{plate}
+
+\tryit{Click a module. A line shows its whole way. Then open the settings at the upper right and change the number of modules. Everything is planned again from the start.}
+
+\topic{What one cube can do}\label{cube}
+A module is not a spider. It has no legs, only faces that hold on to other faces. So it can do just two things.
+
+\figc{moves.pdf}{All that a module can do. The moving module is orange, and dashed cells have to be free.}
+
+\textbf{A slide} takes one tick. The module glides to the next cell. For this it needs two resting neighbors side by side, one beside its old cell and one beside its new cell. ``Beside'' can be any direction: below it, above it or at a wall. So at every moment of the slide a full face lies on something that does not move.
+
+\textbf{A wrap} takes two ticks. The module goes around the edge of one resting neighbor. On its way it sweeps through the corner cell, so this cell has to be free, and the new one too.
+
+These two are enough to walk over any surface. In an inner corner the module need not do anything special. It touches both walls already and goes on along the other one.
+
+\begin{plate}
+\begin{minipage}[c]{.6\linewidth}\includegraphics[width=\linewidth]{figures/walk.pdf}\end{minipage}\hfill
+\begin{minipage}[c]{.37\linewidth}\captext{A walk over a small robot, seen from the side. The numbers tell in which tick the module gets there. There are six slides and two wraps, so it takes $6\cdot1+2\cdot2=10$ ticks.}\end{minipage}
+\end{plate}
+
+\sub{A first formula: once around a row}
+Let $k$ modules lie in a row. How long does a module take from one end around to the other? It wraps up onto the row, slides over it and wraps down again. On top of the row are $k$ cells, so there are $k-1$ slides between them. That makes
+\[2+(k-1)+2=k+3\quad\text{ticks.}\]
+For five modules this is 8. The three extra ticks are the price of the two corners.
+
+\sub{Why the floor is no help}
+Under the robot is a floor. No module may go below it. But the floor does not carry anybody either. It is smooth, and there is no magnet in it. So a module that stands alone beside the robot can climb up on it, but it cannot drive away.
+
+This is stricter than it sounds. Two modules side by side can travel all the same: the left one climbs over the right one and comes down on the other side. That takes $2+2=4$ ticks for one cell, and then it is the other one's turn.
+
+\sub{Nobody follows on somebody's heels}
+Every module \emph{books} the cells that it needs. Who rests books one cell. A slide books both of its cells for one tick, and a wrap all three of its cells for two ticks. No cell may be booked twice in the same tick.
+
+So you may not enter a cell in the very tick in which somebody else leaves it. On paper this would work. But a real module may be a little late, and then the two would crash. With the rule there is always at least one free cell between two modules that run one behind the other.
+
+\begin{questions}
+\item How many ticks does a module need around a row of twelve?
+\item A module sits on the middle one of three modules in a row on the floor. Which moves does it have? Do not forget that space has three directions.
+\item Why does a wrap take two ticks and not one?
+\end{questions}
+\answers{1. $12+3=15$. 2. Four: a slide to the left, a slide to the right, and a wrap down on each side of the row. 3. It passes through the corner cell, so it covers the distance of two cells. If it counted as one tick, a module could be faster around corners than on a straight wall.}
+
+\topic{Never fall apart}\label{whole}
+Now a module wants to leave. May it? Only if the others still hang together without it. We call such a module \emph{loose}. A module that others hang on is a \emph{weak spot}. If it left, the robot would fall into pieces.
+
+\sub{There are always two loose modules}
+Can it happen that nobody may leave? Not if you count the modules inside, too.
+
+Take any module and call it Anna. Every other module has a distance from Anna: the number of steps from module to module. Now take one that is as far away as possible, and call it Ben. Ben is loose. For take any third module. Its shortest way to Anna runs over modules that are closer and closer to Anna. Ben is on none of these ways, because nobody is farther away than Ben. So all others keep their link to Anna when Ben leaves.
+
+Now start again from Ben. The module that is farthest from Ben is loose for the same reason. So a robot of at least two modules always has at least two loose ones.
+
+There is a catch. The loose ones may be shut in somewhere inside. Section \ref{traps} shows a robot in which this happens.
+
+\sub{How the computer finds the weak spots}
+The simple way is to take out one module, look whether the rest hangs together, put it back, and go on to the next one. For 512 modules one has to look 512 times at 512 modules with 6 faces each. That makes one and a half million looks, and it has to be done after every trip.
+
+There is a much better way. It needs a single walk through the robot.
+
+\figc{cuts.pdf}{Left: a small robot with its modules numbered along a walk. The orange mark shows that the modules 10 and 1 touch, although the walk did not go this way. Middle: the smallest number that each part can reach. Weak spots are violet. Right: three links between two halves.}
+
+\textbf{Step 1.} Walk through the robot from module to module, and go back only when there is nothing new. Number the modules in the order in which you meet them.
+
+\textbf{Step 2.} Go through the numbers from behind. Write on each module how far back it can reach: the smallest number among itself, its neighbors and everything that was found from there. The step on which you came does not count. In the picture module 10 touches module 1. So 10 can reach back to 1, and so can 9 and 8, because the walk went from them to 10. Module 7 touches nobody but 6, so its own number is all it has.
+
+\textbf{Step 3.} Now look at every module and at the modules that were found from it. If one of them cannot reach back \emph{before} it, that part hangs on it alone. Module 7 reaches back only to 7, and it was found from 6. So 6 is a weak spot. The part behind 6 reaches back only to 6, and it was found from 5. So 5 is a weak spot. Module 8 was also found from 5, but it reaches back to 1. It does not need 5.
+
+The module on which the walk began is a special case. It is a weak spot only if the walk had to start from it twice.
+
+For 512 modules this takes $512\cdot6$ looks, about three thousand instead of one and a half million. The method is more than fifty years old. A much faster one cannot exist, because every module has to be looked at at least once.
+
+\sub{Many are more than two}
+Suppose that several modules want to leave at the same time. Is it enough to ask each of them? No. The right part of the picture shows two halves that are joined by three links. Each of the orange modules may go. Even any two of them may go. But if all three go, the robot falls apart.
+
+So one has to look at everybody who moves in the same tick \emph{together}. The rest, the backbone, must be one piece. And modules on the move do not count as a bridge, since they cannot hold anybody.
+
+\begin{questions}
+\item Which modules are loose in a straight row of five? Which ones in a square of two by two?
+\item A chair with 128 modules has 24 weak spots. Where are they?
+\item How many looks do the slow and the fast method need for 100 modules?
+\end{questions}
+\answers{1. In the row only the two ends. In the square all four, because three modules of a square still hang together. 2. At its four legs. A leg is a column of six modules. The lowest one may go, because nobody hangs on it. The five above it may not, and neither may the module of the seat on which the leg hangs. That makes $4\cdot(5+1)=24$. 3. $100\cdot100\cdot6=60{,}000$ and $100\cdot6=600$.}
+
+\topic{From a wish to cells}\label{wish}
+You think of a dog. The cubes need a list of exactly 128 cells, all in one piece. Between the two lies more work than you may expect.
+
+\sub{A word: recipes and pictures}
+Fifty of the named shapes are \emph{recipes}. A chair is a seat, a back and four legs, each with a length, a width and a height. The recipe says how these belong together for any number of modules. The program tries whole numbers around the ideal ones until the sum fits. Many other shapes, such as the dinosaur, are small pictures that get some depth.
+
+\begin{plate}
+\shot{.158}{size-hand-16.jpg}{\textbf{16}: \val{likeness-hand-16}\,\%}\hfill\shot{.158}{size-hand-32.jpg}{\textbf{32}: \val{likeness-hand-32}\,\%}\hfill\shot{.158}{size-hand-64.jpg}{\textbf{64}: \val{likeness-hand-64}\,\%}\hfill\shot{.158}{size-hand-128.jpg}{\textbf{128}: \val{likeness-hand-128}\,\%}\hfill\shot{.158}{size-hand-256.jpg}{\textbf{256}: \val{likeness-hand-256}\,\%}\hfill\shot{.158}{size-hand-512.jpg}{\textbf{512}: \val{likeness-hand-512}\,\%}
+\par\vspace{7pt}\captext{The same word with 16 to 512 modules. The second number is the likeness, the overlap with an ideal hand.}
+\end{plate}
+
+\sub{A drawing}
+\begin{plate}
+\includegraphics[width=.8\linewidth]{figures/drawing.pdf}\hfill\includegraphics[width=.185\linewidth]{figures/drawing-built.jpg}\par\vspace{3pt}
+\captext{What happens to a scribble. Green is a cell that was added, and orange is where one had to go.}
+\end{plate}
+
+If you draw only an outline, the program fills it. For this it lets water flow in from the edge of the sheet. Whatever stays dry was enclosed. Small gaps in the line are closed first, for nobody draws perfectly.
+
+A flat picture then gets a depth. Or it is turned around its middle line, like a lump of clay on a potter's wheel. From half a vase becomes a whole one.
+
+\sub{A photo: which pixels belong to it?}
+In a photo of a drawing no pixel is really white, and none is really black. Where is the border? Each pixel has a brightness. A \emph{threshold} splits them into a dark and a bright group. A good threshold makes two groups that are each as uniform as possible.
+
+Let $w_0$ and $w_1$ be the shares of the two groups, so $w_0+w_1=1$, and let $m_0$ and $m_1$ be their average brightness. The spread of all pixels has two parts: the spread \emph{inside} the groups, and the spread \emph{between} them. The sum of both does not depend on the threshold. So if you want the first one to be small, you can just as well make the second one large. And this one is easy to compute. If $m=w_0m_0+w_1m_1$ is the average of all, then
+\[m_0-m=w_1(m_0-m_1)\quad\text{and}\quad m_1-m=w_0(m_1-m_0),\]
+and the spread between the groups is
+\[w_0(m_0-m)^2+w_1(m_1-m)^2=w_0w_1^2(m_0-m_1)^2+w_1w_0^2(m_0-m_1)^2=w_0\,w_1\,(m_0-m_1)^2 .\]
+The program tries every threshold and takes the one with the largest $w_0w_1(m_0-m_1)^2$.
+
+\emph{An example.} Six pixels have the brightness 1, 2, 3, 8, 9 and 10. Split them after the 3. Then both shares are $\frac12$, the averages are 2 and 9, and the value is $\frac12\cdot\frac12\cdot7^2=12.25$. Split them after the 2, and you get $\frac13\cdot\frac23\cdot6^2=8$. After the 8 it is 8 again. So the gap in the middle wins, just as your eye would say.
+
+\sub{Two outlines}
+Draw a shape from the front and from the side. Which body belongs to it? There are many. The program takes the \emph{largest} one. It keeps every cell that lies inside both outlines. From a circle and a square you get a lying cylinder, and from a house and a rectangle a house with a long roof.
+
+This is easy to understand and easy to overestimate. From two circles you do not get a ball. You get everything that lies in two crossing tubes, and that is $4/\pi$ times as much as the ball, 27\,\% more. And whatever cannot be seen from outside, such as the hollow of a cup, stays unknown.
+
+\sub{A 3D file: inside or outside?}
+A 3D file knows only triangles. It describes a skin. But which cells are \emph{inside}? Send a ray from the cell in some direction and count how often it crosses the skin. Whenever it crosses, it changes sides. Far away it is outside. So if the number is odd, it began inside, and if it is even, outside.
+
+\begin{plate}
+\begin{minipage}[c]{.6\linewidth}\includegraphics[width=\linewidth]{figures/rays.pdf}\end{minipage}\hfill
+\begin{minipage}[c]{.37\linewidth}\captext{Four points and their rays. Odd numbers are inside. Remember this trick. In Section \ref{everywhere} it proves that a module can get everywhere.}\end{minipage}
+\end{plate}
+
+Real files often have holes, and a ray that slips through a hole counts wrongly. So the program sends rays in three directions and lets them vote. A cell is inside if at least two of the three say so.
+
+\sub{Where to lay the grid}
+Now there is an ideal shape, and there is a grid. Which cells should be filled? Suppose that a cell is covered to 70\,\%. If it is filled, 30\,\% are too much. If it stays empty, 70\,\% are lost. So fill a cell if at least half of it is covered. Then in every single cell the smaller mistake is made, and all in all the least is wrong.
+
+But \emph{where} the grid lies matters too. A table loses its legs if each leg lies between two columns of cells and covers both of them to less than a half. So the program tries a few hundred positions and sizes and compares the results. For that it has to know very quickly how much of the shape lies in a given box. Here is a pretty trick.
+
+\figc{sums.pdf}{On the left you would have to count the squares in the frame. On the right it takes four look-ups. Green numbers are added, and red ones are taken away.}
+
+First make a table. At every corner of the grid write how many dark squares lie to the lower left of it. To learn how many are in a frame, start with the number at its upper right corner. That counts too much: everything to the left of the frame and everything below it. Take away the numbers at the upper left and at the lower right corner. Now the part to the lower left of the frame was taken away twice, so add it once. In the picture this gives $20-10-2+1=9$.
+
+The table is made once, and from then on every frame costs four look-ups, however large it is. In space it is the same with the eight corners of a box.
+
+\sub{Exactly 128}
+Hardly any draft has exactly the right number of cells. Suppose that three are missing. Any three will do, but which ones show the least? The program gives every possible change a price. A cell is cheap if it was nearly half full anyway, or if it makes a leg a little longer. It is expensive if it sits there as a bump all alone, or if it makes a face crooked. Cells that mirror each other are taken in pairs, so that a face keeps two equal ears.
+
+\sub{In one piece, and perhaps hollow}
+The dot of an ``i'' floats in the air. A robot cannot do that. So loose pieces are joined by the cheapest bridge. If a speck is so small that the bridge would be larger than the speck, it is left out. All this is written in the report below the picture.
+
+If you want a hollow shape, only the skin stays. It has to be a little thicker than you might think. In a staircase the modules of the skin would touch only at their edges, and an edge does not hold. So every cell stays that shares a face \emph{or an edge} with the outside.
+
+\sub{How good is it?}
+Compare the finished cells $A$ with the wanted cells $B$. The most honest number is the overlap divided by everything together:
+\[\text{IoU}=\frac{|A\cap B|}{|A\cup B|}.\]
+Take 64 finished cells, 70 wanted ones, and 60 in common. Together these are $64+70-60=74$ different cells, so the IoU is $60/74=0.81$.
+
+Often another number is used, $\text{Dice}=\frac{2|A\cap B|}{|A|+|B|}$. Here it is $120/134=0.90$. It always looks nicer, but it says the same. For $|A|+|B|=|A\cup B|+|A\cap B|$, and if you divide everything by $|A\cup B|$ you find
+\[\text{Dice}=\frac{2\,\text{IoU}}{1+\text{IoU}}.\]
+So whenever somebody boasts with a Dice number, compute the IoU from it.
+
+\figc{likeness.pdf}{How well \val{shapes} shapes can be told, from 16 to 512 modules. Half of them lie in the darker band, and eight of ten in the lighter one. A chair is easy. A helix stays hard, because it is thin and round.}
+
+\tryit{Choose the bicycle and move the number of modules from 16 up to 512. When do you recognize it for the first time? Then draw a bicycle yourself. Look at what the report says about thin lines.}
+
+\begin{questions}
+\item Six pixels have the brightness 10, 20, 30, 200, 210 and 220. Which split wins, and with which value?
+\item A shape has 100 modules, the ideal has 90 cells, and 85 are the same. What are IoU and Dice?
+\item From a point a ray crosses the skin of a model four times. Then somebody finds out that the model has a hole just where the ray went out for the last time. Is the point inside or outside?
+\item A frame in the table of sums reaches from the lower left corner of the picture up to some corner. How many look-ups does it need?
+\end{questions}
+\answers{1. The split between 30 and 200, with $\frac14\cdot190^2=9025$. 2. $85/105=0.81$ and $170/190=0.89$. 3. Without the hole there would have been five crossings, so it is inside. This is why three rays vote. 4. One. The other three numbers are zero.}
+
+\topic{What is this scribble?}\label{see}
+When you draw something, the program tells you what it takes it for. It has never been trained, and it asks nobody on the internet. It simply lays your drawing over all pictures that it knows.
+
+\begin{enumerate}
+\item \textbf{Same size.} Your drawing and every known picture are fitted into a square of $32\times32$ points. How wide and how high it was is remembered separately. Otherwise a snake would look like a pear.
+\item \textbf{A little blur.} Two drawings of a dog never match line for line. So both are blurred, as if you squinted. Then a line that lies a bit next to another one still counts in part.
+\item \textbf{Overlap.} Now it is the same question as before: how much do they have in common, and how much is there in all?
+\item \textbf{Try harder with the best.} The fourteen best pictures are shifted, stretched and slanted a little, until they fit as well as they can. The best one of these is the answer.
+\end{enumerate}
+A drawing of lines is read in several ways: as lines, as everything that they enclose, and with the inner lines as holes. The reading that fits best counts.
+
+How often is it right? To find out, a small program scribbled \val{seen-filled-count} filled drawings, slanted, shaky and with specks. The first answer was right for \val{seen-filled-first}\,\% of them, and for \val{seen-filled-three}\,\% the right one was among the first three. With bare outlines it is \val{seen-outline-first}\,\%, and with very rough ones \val{seen-rough-first}\,\%.
+
+There is also a number of which the program cannot be proud. Of \val{seen-nothing} scribbles that show nothing at all, it took \val{seen-something} for something. So it is too eager, just as people see faces in clouds. That is why your drawing is always built as you have drawn it. The name is only an offer.
+
+\figc{sketches.pdf}{What the program sees in some test drawings. A green frame means that the answer is right. In the last row nothing is drawn at all, and ``no idea'' is right.}
+
+\tryit{Draw a cat and watch the line below the preview while you draw. When does the program get it? Then give it a mean riddle: draw a duck that could also be a rabbit.}
+
+\topic{A loose module gets everywhere}\label{everywhere}
+A module is loose and sits somewhere on the robot. On the other side a cell is still open. Can it get there? You might fear that it gets stuck in some corner. It never does, as long as its cell and the open one belong to the same empty space. Here is why. The proof is worth the trouble, because everything else rests on it.
+
+\sub{From face to face}
+Look at the empty space in which our module sits, for example the outside. The robot has a skin toward it. This skin consists of faces, each between a module and a free cell. Every face has four edges. What happens at an edge? Four cells meet there.
+
+\figc{edge.pdf}{All that can be around an edge. Modules are gray, and the faces of the skin are green.}
+
+At every edge the skin goes on in exactly one way: the face has one \emph{partner}. And a module that sits in the free cell in front of a face gets to the free cell in front of the partner with at most one move. If the free cell is alone in the corner, it is the same cell, and nothing has to be done. If two free cells lie side by side, it slides. If three are free, it wraps. There are no other cases. So the two moves are just the ones that one needs.
+
+\sub{Have we seen the whole skin?}
+Now let the module walk from partner to partner until there is nothing new, and paint every face that it has seen orange. Is a face left over somewhere? Suppose so. We need an argument that this cannot be.
+
+Remember the rays that tell inside from outside. Send a ray to the right from every cell and count how many \emph{orange} faces it crosses. Write ``odd'' or ``even'' into the cell.
+
+\figc{parity.pdf}{Left: the orange faces that the walk has seen. Right: how many of them a ray to the right crosses.}
+
+\emph{Take two cells one above the other.} Their rays run side by side, with a strip between them. Follow the orange line inside this strip. It cannot just stop, because every orange face goes on with an orange partner at its edge. So whatever comes into the strip has to leave it again: through the upper ray, through the lower ray, or at the beginning of the strip, right between our two cells. Every piece of the line has two ends. So the crossings with the two rays together are an even number, unless an orange face lies between our two cells. Then they are odd. We learn:
+\begin{center}
+\emph{Two neighboring cells differ exactly if an orange face lies between them.}
+\end{center}
+Now the rest is easy. Between two modules there is never a face of the skin, so no orange one either. The robot hangs together, so all its modules have the \emph{same} word, say ``odd''. Between two free cells there is no face either. So all cells of the empty space have the same word too. At least one orange face lies between a module and a free cell, so the two words are different.
+
+And now take \emph{any} face of this skin. On one side it has ``odd'', on the other side ``even''. So it has to be orange. There is no face left over.
+
+\sub{And the floor?}
+The rays run horizontally. So they never go through the floor, and nothing changes. We did not even need the edges that lie on the floor. This sounds like a trifle. But the proofs that we found in the literature are about robots in free space, where a module may also pass below. Ours cannot do that.
+
+\vspace{5pt}\boxnote{What it is good for}{From now on we may say: a loose module gets to every open cell of the same empty space that touches a resting module. Whoever plans need not ask \emph{whether} there is a way, only how long it is.}
+
+\sub{Trust, but check}
+A proof can have a mistake that nobody sees. So the computer has tried it out. It listed \emph{all} robots of up to ten modules on a floor, \val{walk-bodies} of them, put a module at every place, and let it walk. All in all these were \val{walk-millions} million places. Not a single one was missed.
+
+\begin{questions}
+\item Why does the proof need that the robot hangs together?
+\item A robot has a closed room inside. The module starts outside. Which faces are not orange at the end? Does this contradict the proof?
+\item In the picture a cell of the notch at the top has the number 2. Which two faces does its ray cross?
+\end{questions}
+\answers{1. Otherwise there could be two islands with different words. The module would see only the skin of one. 2. Those of the closed room. There is no contradiction, because the room is another empty space, and the proof is about one empty space at a time. 3. The left and the right side of the part that stands up behind the notch.}
+
+\topic{Who goes where?}\label{who}
+A cube of 128 modules shall become a chair. All modules are the same, so any of them may take any place. Ten modules and ten places can already be paired in $10\cdot9\cdot8\cdots1=3{,}628{,}800$ ways. From the cube to the heart 89 modules have to go, and the number of ways has 137 digits. Nobody can try them all. How do you find a good one?
+
+\sub{First: move the target to a good place}
+Nobody said where the chair has to stand. The program shifts it until as many modules as possible are in the right place already. Those stay.
+
+\sub{Pairs}
+Now some modules are in the wrong place, and just as many cells are open. Who goes where? Let us look at three modules in a row that have to go to three open cells.
+
+\figc{pairs.pdf}{Three modules, A, B and C, and three open cells, X, Y and Z. Numbers are steps.}
+
+``The nearest goes first'' sounds clever. B is only one step away from X, so B goes there. C goes to Y, and that is not far either. But now poor A has to go the whole way to Z. Together these are 14 steps. If A goes to X instead, everybody has a medium way, and there are only 12. Whoever takes the best piece first leaves the rest to the others.
+
+\sub{The cheapest pairs, by swapping}
+There is a method that always finds the cheapest pairs and never tries them all. It is called the Hungarian method. The modules come one after another, and whoever comes late may ask the others to move over.
+\begin{itemize}
+\item \textbf{A comes} and takes the nearest cell. That is X, for 2 steps.
+\item \textbf{B comes.} Its nearest cell is X too, but A sits there. Either B is content with Y and pays 5. Or it takes X for 1, and A has to go to Y, which costs $8-2=6$ more. That makes 7. So B takes Y.
+\item \textbf{C comes.} Z is free and costs 5. Y costs only 3, but then B has to move to Z for 2 more, which makes 5 as well. And if C takes X, A and B both have to move over, and that costs $3+6+2=11$. So the cheapest way costs 5.
+\end{itemize}
+Together these are $2+5+5=12$ steps. The method looks for the cheapest \emph{chain of moving over} each time. One can prove that the pairs are the cheapest ones after every single step.
+
+It also gives us something for free that is worth more than the pairs themselves, namely \emph{prices}.
+
+\sub{Prices}
+Think of a removal firm. Every module gets a price $a$ for leaving, and every open cell a price $b$ for being filled. Two things should be true:
+\begin{itemize}
+\item For no pair do the two prices add up to more than the way really costs: $a+b\le d$.
+\item For the cheapest pairs they fit exactly: $a+b=d$.
+\end{itemize}
+In our example these prices do it: $a_A=2$, $a_B=0$, $a_C=-2$, and $b_X=0$, $b_Y=5$, $b_Z=7$. Check a few of them. A to X: $2+0=2$, which is the way exactly. B to X: $0+0=0$, but the way costs 1.
+
+What the way costs \emph{more} than the prices is called the \emph{loss} of this pair.
+\begin{center}\small\sffamily
+\begin{tabular}{@{}l@{\hspace{30pt}}ccc@{\hspace{40pt}}l@{\hspace{30pt}}ccc@{}}\toprule
+Way $d$ & X & Y & Z & Loss $d-a-b$ & X & Y & Z\\\midrule
+A & 2 & 8 & 10 & A & 0 & 1 & 1\\
+B & 1 & 5 & 7 & B & 1 & 0 & 0\\
+C & 3 & 3 & 5 & C & 5 & 0 & 0\\\bottomrule
+\end{tabular}
+\end{center}
+And now comes the point. Every module goes once, and every cell is filled once. So whatever the pairs are, all six prices are paid exactly once, and they add up to $2+0-2+0+5+7=12$. Therefore
+\[\text{all steps together}=12+\text{all losses together}.\]
+Try it with ``the nearest goes first'': B to X loses 1, C to Y loses 0 and A to Z loses 1. That is $12+1+0+1=14$. It is right.
+
+\sub{Always take the smallest loss}
+Why all this effort? Why not simply take the three cheapest pairs? Because at any moment only a few modules are free to go, and only a few cells can be filled, namely those that touch the robot. The planner has to take what is possible. So it asks: \emph{which of the possible trips has the smallest loss?}
+
+This is a much better question than ``Who is nearest?'' A module with a long way ahead may start at once if it has to go far anyway. Its long way is no loss.
+
+\sub{The way in real life}
+On paper B can walk to Y as if nobody were there. In real life C may stand in the way, and B has to climb over it. Here is the smallest example. Four modules lie in a row and shall become a square, at the left end of the row.
+
+\begin{center}\small\sffamily
+\begin{tabular}{@{}lll@{}}\toprule
+ & Nearest cell first & Far cell first\\\midrule
+Module 4 & goes to the near cell, 3 steps & goes to the far cell, 4 steps\\
+Module 3 & climbs over module 4, 5 steps & goes to the near cell, 2 steps\\
+Together & 8 steps & 6 steps\\\bottomrule
+\end{tabular}
+\end{center}
+So the planner does not trust the distances alone. For the best 64 pairs it looks for the real way, with all modules where they are now. Then it takes the trip with the smallest real loss.
+
+\sub{How good can it get?}
+The cheapest pairs tell you something else. Compute them once more, but now with the straight distances on the grid, as if nobody were in the way. Then no plan in the world can need fewer steps than these pairs, for in the end every cell has somebody, and nobody gets there on less than the straight way. This makes it possible to judge a plan without knowing the best one. With 128 modules our plans need, in the middle, \val{overlap-easy-over} to \val{overlap-everyday-over} times as many steps as this limit. The best plan lies somewhere in between.
+
+\begin{questions}
+\item Compute the steps for A to Y, B to X and C to Z, once with the ways and once with the losses.
+\item Add 3 to all prices of the modules and take 3 away from all prices of the cells. Are they still good prices?
+\item In the small square the modules 1 and 2 stay. The program could also shift the square to the middle of the row, so that 2 and 3 stay. How many steps does it need then, and how many ticks if two may go at once?
+\end{questions}
+\answers{1. $8+1+5=14$, and $12+1+1+0=14$. 2. Yes. Every sum of a module and a cell stays the same. 3. Module 1 wraps up onto 2 and module 4 onto 3. That is 4 steps, and only 2 ticks, because the two do not disturb each other.}
+
+\topic{Doors, rooms and other traps}\label{traps}
+The planner that always sends the nearest module gets stuck in \val{stuck} of \val{greedy-asked} tasks. In \val{stuck-cells} of these it has walled in the cells that were still open. How does that happen, and how can you avoid it?
+
+\sub{Do not close the door}
+Modules that have reached their place stay there for good. For all others they are walls from then on. Walls make rooms. And a room can have a door: a cell that is still open and will be filled some time.
+
+\figc{rooms.pdf}{A room with a door, seen from above. Orange modules are waiting outside. Left, three cells inside are still open, so the door must not be closed yet. Right, everything inside is done.}
+
+The rule is simple. \emph{In every room there have to be as many modules as cells that need one.} A door may be closed only if this is true afterwards on both sides.
+
+Count along in the left picture. Inside, three cells need a module and nobody is there. If somebody closes the door now, three cells stay empty for ever. So the others go first, and the door is the last one. You can see this in the simulator with the hollow cube. One of its sides stays open until the end. In the very last tick ten modules step out of it from inside, and they \emph{are} the missing wall.
+
+Something else follows from the rule. When a door closes, the room splits. All parts together have one module more than they need, namely the one that closes the door. If no part has too few, then exactly one part has one too many. So it is also clear \emph{from which side} the module has to come.
+
+\sub{If nobody can go at all}
+Sometimes all possible trips are forbidden or impossible. Then the planner lets go of its pride. It takes a small group of modules that are in the right place and touch each other, the \emph{core}. All others may move again, even those that were in place already. Then the core grows by one cell at a time, always by the rule of the doors. One can prove that this gets stuck only if every cell that comes next is a door that must not be closed yet. For this rare case there is a last way out, and it comes in Section \ref{line}.
+
+\sub{A robot in which nobody may leave}
+Can it be that every module that you can see from outside is a weak spot? It took a special program to find such robots. This is one of them.
+
+\figc{locked.pdf}{A locked robot of 45 modules on a floor. It is one long chain. On the right are its three layers. The numbers run along the chain, and the hatched cells are closed rooms.}
+
+The robot is a long chain of 45 modules that is wound up so cleverly that it touches itself nowhere. In a chain only the two ends are loose. But both ends, 1 and 45, are in closed rooms. The walls of these rooms are the chain itself, and the floor. So everybody who could leave cannot get out, and everybody who could get out may not leave.
+
+Is that the end? No. One can help from inside.
+
+\figc{free.pdf}{A module $m$ has to leave, but two others hang on it. The last of them walks to the cell $e$ and makes a new link. Now $m$ is free.}
+
+The outer module $m$ holds two others, $d$ and $y$. If somebody goes to the empty cell $e$, it links $d$ to the wall, and then $m$ is no longer needed. The one who goes there is $y$, the last one of the chain. If $y$ itself could not leave, one would have to free it first, by the same trick with even fewer modules. At some point only one is left, and it is loose. So the trick always works. This was known for robots in free space, and we have shown that it works on a floor as well.
+
+\tryit{The locked robot is in the folder \cmd{examples}. Choose \textbf{Import} in the menu with the three dots and open \cmd{locked-robot.json}. The film shows how it opens and becomes a cube in 25 ticks. Now switch to \textbf{Nearest first} in the settings. This planner cannot make a single move.}
+
+\begin{questions}
+\item Behind a door there are four open cells and five modules, and nobody is in place yet. May a module from outside close the door?
+\item Why can a straight chain never be locked?
+\item A row shall become a solid cube. The finished cube has no room inside. Can a door be closed too early all the same?
+\end{questions}
+\answers{1. No. Then five modules would be shut in with four places. One of the five has to close the door itself, from inside. 2. Its ends lie on the outside, and they are loose. 3. Yes. While the cube grows, somebody can fill the cells around one that is still open. Then this one is a room, and nobody gets there any more.}
+
+\topic{The long way that always works}\label{line}
+So far everything was about good plans. But is there always one at all? Yes, and the proof is itself a plan. It is long and boring, and it never fails. The program calls it \emph{Over a line}.
+
+\begin{plate}
+\shot{.492}{line-0.jpg}{1. A cube of 24 modules dissolves. One after another they go to the end of a line.}\hfill\shot{.492}{line-1.jpg}{2. Hardly anything is left of the cube.}\par\vspace{4pt}\shot{.492}{line-2.jpg}{3. The line is complete, and the first one is already on its way back.}\hfill\shot{.492}{line-3.jpg}{4. The chair grows, and the line becomes shorter.}
+\end{plate}
+
+\textbf{First half.} Take a cell of the robot that lies farthest in some direction. Beyond it there is nothing at all, so a line can grow there as long as you like. Now a loose module from outside goes to the end of the line, then the next one, and so on. If no outer module is loose, one is freed from inside, as you saw in the last section. In the end the whole robot is a line.
+
+\textbf{Second half.} How does a line become a chair? That looks much harder, because one would have to think of doors again. But there is a trick, and it is the prettiest one in this guide: \emph{plan it the other way around.} Turn the chair into the line, for you know how to do that. Then play the film backwards.
+
+\sub{May one play a film backwards?}
+Only if every move is allowed backwards, too. Look at the rules. A slide has two resting modules beside it, one at the old cell and one at the new one. Backwards these are the same two. A wrap goes around one module through the corner cell. Backwards it goes around the same module through the same corner. In each tick the same modules rest, so the backbone is the same as well. So every legal film is legal backwards.
+
+With a floor it stays true, because nobody was below it in the film. A ball that falls to the ground could not do that. But our modules do not fall. They are always held.
+
+The two better planners use this trick as well. They plan every change twice, once from the start and once from the target, and keep the shorter film. Sometimes a shape is hard to build but easy to take apart.
+
+\sub{How long is the long way?}
+Let the robot have $n$ modules. The first one has a short way to the line. The second one has to go one cell farther, the third one two cells, and the last one about $n$. So the first half takes about
+\[1+2+3+\dots+n=\frac{n(n+1)}2\]
+steps, plus the ways over the robot itself. The second half takes as many. Together these are about $n^2$. If you double the number of modules, the way becomes four times as long.
+
+\begin{center}\small\sffamily
+\begin{tabular}{@{}rrrr@{}}\toprule
+Modules $n$ & $n^2$ & Cube to heart & Divided by $n^2$\\\midrule
+32 & 1{,}024 & 1{,}266 & 1.24\\
+64 & 4{,}096 & 4{,}920 & 1.20\\
+128 & 16{,}384 & 19{,}671 & 1.20\\
+256 & 65{,}536 & 76{,}927 & 1.17\\\bottomrule
+\end{tabular}
+\end{center}
+The simple formula is not bad at all. The missing fifth is the way over the robot.
+
+A clever plan is much shorter. Its modules have to go only as far as the robot is wide. If you double the edge of a cube, it has eight times as many modules, and each of them has to go twice as far. That makes sixteen times as many steps for eight times as many modules, and this means that the steps grow like $n^{4/3}$. For 128 modules $n^{4/3}$ is about 650, and $n^2$ is 16{,}384. In our table of everyday shapes the clever plans need \val{overlap-everyday-128-steps} steps, and the way over the line needs \val{canonical-everyday-128-steps}.
+
+\tryit{Open the settings, choose the planner \textbf{Over a line} and take 32 modules. Watch the turning point, where only the line is left. Then choose \textbf{Compare planners} in the menu with the three dots.}
+
+\begin{questions}
+\item How many steps does the way over a line take for 512 modules, roughly?
+\item A single module on a floor cannot move at all. Which step of the plan fails?
+\item Why must the line not lie just anywhere, but at a cell that is farthest in some direction?
+\end{questions}
+\answers{1. About $1.2\cdot512^2\approx315{,}000$. 2. Already the first one: there is nobody who could carry it. For two modules everything works. 3. So that the line never meets the robot, and so that its end is never shut in.}
+
+\topic{All at once}\label{parallel}
+Until now one module went after the other. In the film everybody flows at the same time. How many can move at once without crashing, and without tearing the robot apart?
+
+\begin{plate}
+\shot{.242}{mode-greedy.jpg}{Nearest first}\hfill\shot{.242}{mode-overlap.jpg}{One by one}\hfill\shot{.242}{mode-parallel.jpg}{All at once}\hfill\shot{.242}{mode-canonical.jpg}{Over a line}
+\par\vspace{7pt}\captext{Four planners, the same task, each after 30 ticks: from a cube to a heart with 128 modules. One of them is nearly done.}
+\end{plate}
+
+\sub{The smallest example}
+Four modules lie in a row and shall become a square in the middle. Module 1 wraps up onto module 2, and module 4 wraps up onto module 3. One after the other this takes 4 ticks. At once it takes 2. May they?
+
+\begin{center}\small\sffamily
+\begin{tabular}{@{}lll@{}}\toprule
+Module & What it does in the ticks 0 and 1 & Cells that it books\\\midrule
+1 & wraps up onto module 2 & its old cell, the corner above it, its new cell\\
+2 & rests and carries module 1 & its cell\\
+3 & rests and carries module 4 & its cell\\
+4 & wraps up onto module 3 & its old cell, the corner above it, its new cell\\\bottomrule
+\end{tabular}
+\end{center}
+No cell is booked twice. Those that move are each held by one that rests. And the two that rest touch each other, so the backbone is one piece. All rules are kept.
+
+\sub{A timetable}
+With 128 modules nobody can check this by looking. So the planner keeps a \emph{timetable}, like a railway. It knows for every cell and every tick who has booked it. It knows for every module when it rests, when it moves and whom it carries. Trips are entered one after the other. A new trip has to fit in with everything that is there already.
+
+\figc{timetable.pdf}{Three modules run in the same direction over a wall. The picture shows place from left to right and time from bottom to top. C has to wait for one tick. Then it always stays one cell behind B.}
+
+For a new trip there are three questions.
+\begin{enumerate}
+\item \textbf{When may it leave?} As soon as nobody needs it any more: it carries nobody, and from then on the backbone holds without it in every tick.
+\item \textbf{When may it arrive?} As soon as nobody passes through its new cell any more, and as soon as it has a neighbor there who stays.
+\item \textbf{How does it get there in between?} It has to find a way through space and time. On the way it may pause beside a resting module and let others pass.
+\end{enumerate}
+If a trip fits nowhere in between, there is always one place left: at the very end, when all others have arrived. So a plan with a timetable never takes longer than one after the other.
+
+The planner searches this way backwards, from the arrival to the start. This has a nice effect. A module does not hang about on the way. It stays at home as long as it can, and there it still holds others.
+
+\sub{How much faster is it?}
+Let $m$ modules have to go, each of them $L$ steps. One after the other this takes $m\cdot L$ ticks. If they run in a line, each one tick behind the one before, the first arrives after $L$ ticks, and then one arrives in every tick. That makes $L+m-1$. With $w$ lanes side by side there are only $m/w$ modules in each, so
+\[T\approx L+\frac mw-1 .\]
+Now turn this around. From a plan you know $m$, $L$ and $T$, so you can compute how many lanes it must have had:
+\[w\approx\frac{m}{T-L+1}.\]
+For the heart 89 modules have to go, with $835/89=9.4$ steps each, and it takes 46 ticks. So $w=89/(46-9.4+1)=2.4$ lanes.
+
+\figc{lanes.pdf}{As if the modules ran in lanes, one tick apart: how many lanes would explain the length of each change?}
+
+The picture tells a lot about shapes. For a dome the modules can go down on all sides at the same time, so there are five lanes. A chair is built through its narrow back and its thin legs, and everybody has to queue there. In the helix it is even less than one lane. There is only a single thin way, and its end can hold only one at a time.
+
+\sub{A day in the life of 128 modules}
+\figc{gantt.pdf}{The change from the cube to the heart. Every row is a module, in the order in which they start. The \val{heart-128-parallel-overlapKept} modules at the bottom never move.}
+
+\figc{waves.pdf}{Above, how many are on their way in every tick. Below, how many have arrived.}
+
+At the beginning only a few can go, because only the outer ones are loose. At the end only a few cells are left. How many are outer ones at all? A solid cube with an edge of $s$ modules has $s^3$ of them, and $(s-2)^3$ lie inside. So on the outside are
+\[s^3-(s-2)^3=6s^2-12s+8 .\]
+For $s=5$ these are 98 of 125, and for $s=8$ only 296 of 512. The crowd is in the middle. In the hollow sphere it comes late: for ten ticks only two modules are on their way there.
+
+\begin{questions}
+\item 60 modules have to go 8 steps each. How long does it take one after the other, in one lane, and in three lanes?
+\item From the cube to the dome 73 modules go 277 steps in 17 ticks. Compute the number of lanes.
+\item Why can the number of lanes never be larger than the number of modules that move at the same time?
+\end{questions}
+\answers{1. 480, then $8+60-1=67$, then $8+20-1=27$ ticks. 2. $L=277/73=3.8$, so $w=73/(17-3.8+1)=5.1$. 3. In every tick each lane has at most one module that has just started, and all of them are on their way together.}
+
+\topic{Standing on its own feet}\label{feet}
+So far the robot could not fall apart. But it could still fall over. While a bridge grows, for a moment there is only one pier, with a heavy beam that sticks out. If you like, the planner takes care of this as well. The switch is called \emph{Floor and balance}.
+
+\sub{The center of mass}
+A body stands as long as its center of mass lies above its foot. For equal cubes the center of mass is easy to find: it is the average of all centers. The foot is the smallest area without dents that covers all cubes on the floor. For a table with four legs it is the whole rectangle between them.
+
+\sub{A mast with an arm}
+Take a mast of $h$ modules, one on top of the other. At its top an arm of $k$ modules sticks out to the side. How long may the arm be?
+
+\figc{mast.pdf}{The ring is the center of mass, and the green bar is the foot. The middle one lies exactly above the edge, and that is too far.}
+
+Count sideways from the middle of the mast. The $h$ modules of the mast are at 0, and those of the arm at $1,2,\dots,k$. The average is
+\[\frac{1+2+\dots+k}{h+k}=\frac{k(k+1)}{2(h+k)} .\]
+The foot reaches from $-\frac12$ to $\frac12$. So the robot stands if
+\[\frac{k(k+1)}{2(h+k)}<\frac12\quad\Longleftrightarrow\quad k^2+k<h+k\quad\Longleftrightarrow\quad k^2<h .\]
+What a simple rule: \emph{an arm of $k$ modules needs a mast of more than $k^2$ modules.} If the arm becomes twice as long, the mast has to become four times as high. That is why cranes have a counterweight.
+
+How far the center of mass is inside the foot is called the \emph{margin}. Here it is
+\[\frac12-\frac{k(k+1)}{2(h+k)}=\frac{h-k^2}{2(h+k)} .\]
+For $h=5$ and $k=2$ this is $1/14$ of a cell. That is little, but it is enough.
+
+\sub{In every tick, and in between}
+While a module moves, the center of mass moves too. And the feet change, since a module on the move carries nothing. So the planner checks every tick, at its beginning and at its end. In between, the center of mass moves on a straight line. The foot has no dents. So if both ends of the line lie inside, everything between them does, too.
+
+\begin{plate}
+\begin{minipage}[t]{.285\linewidth}\vspace{0pt}\includegraphics[width=\linewidth]{figures/balance-falls-24.jpg}\end{minipage}\hfill
+\begin{minipage}[t]{.285\linewidth}\vspace{0pt}\includegraphics[width=\linewidth]{figures/balance-stands-24.jpg}\end{minipage}\hfill
+\begin{minipage}[t]{.41\linewidth}\vspace{0pt}\includegraphics[width=\linewidth]{figures/balance.pdf}\end{minipage}\par\vspace{3pt}
+\captext{A cube becomes a bridge, both times in tick 24. Left without the rule: the beam hangs in the air, and the robot would fall. Middle with the rule: a part of the cube stays behind as a counterweight. Right: the margin in every tick.}
+\end{plate}
+
+Without the rule \val{balance-parallel-falls} of \val{balance-pairs} changes would fall over on the way. With it the planner finds a safe way for \val{balance-parallel} of them, and \val{balance-parallel-same} times this costs not a single tick. For one it finds none, from the \val{balance-lost}. We do not know whether there is one. Here the promise that it always works is gone, because a line can fall over.
+
+\tryit{Sculpt a mast of 13 modules with an arm of 3. Switch on \textbf{Floor and balance}. The swarm builds it. Now sculpt a mast of 12 with an arm of 4, and the program tells you why it will not. Do you see it from $k^2$ and $h$?}
+
+\begin{questions}
+\item How long can the arm be at most if you have 128 modules in all?
+\item A mast has an arm of three modules on both sides. When does it stand?
+\item A square table has five by five modules and stands on four thin legs. Now the lowest module of one leg walks away. Does the table fall?
+\end{questions}
+\answers{1. Ten. The mast then has 118 modules, and $10^2<118$. For eleven the mast would have 117, but $11^2=121$. 2. Always. The two arms balance each other. 3. No, but it is close. From now on the foot is a triangle, and the middle of the table lies near its long side. Since the legs are a whole module thick, this side runs 0.7 cells beside it.}
+
+\topic{A second program checks everything}\label{audit}
+The planner is a program of about 1{,}500 lines. Programs of that length hardly ever come without mistakes. So no plan counts before a second program has accepted it. We call this program the \emph{auditor}. It was written from the rules alone, and it shares no line of code with the planner. Why so strict? Whoever copies the homework of a friend copies the mistakes too.
+
+\sub{Hard to find, easy to check}
+Think of a Sudoku. It may take you half an hour to solve it. But to check a solution takes only a minute. You look at every row, every column and every box, and that is all.
+
+It is the same here. The planner compares thousands of ways. The auditor only has to watch the film once. For the heart it looks at 128 modules in 46 ticks, with six neighbors each. That makes about 35{,}000 looks, and it takes five thousandths of a second.
+
+\sub{What it looks at}
+\begin{enumerate}
+\item \textbf{Every module by itself.} Does each of its moves begin where the last one ended, and not before that? Is every move a slide or a wrap?
+\item \textbf{Every tick with everybody.} Who rests, and who moves? Does anybody need a cell that somebody else has? Do those that rest hang together? Is every move carried by one that rests? If you asked for balance, does the robot stand?
+\item \textbf{The end.} Is every cell of the target filled?
+\item \textbf{The numbers.} The plan says how many steps and ticks it has. The auditor counts them itself.
+\end{enumerate}
+At the first mistake it stops and says what is wrong, in which tick and with which module.
+
+\begin{tab}{Four ways to cheat, and what happens.}
+\begin{tabularx}{\linewidth}{@{}YY@{}}\toprule
+A plan in which\dots & The auditor\dots\\\midrule
+a module jumps two cells at once & calls it a \emph{teleport}: ``This is neither a slide nor a wrap.''\\
+two neighbors swap their places in one tick & reports a \emph{collision}, because both need both cells\\
+all modules slide to the right at the same time & misses the \emph{backbone}: ``No module rests in tick 0, so nothing carries them.''\\
+fewer steps are claimed than there are & finds that the \emph{metrics} are wrong\\\bottomrule
+\end{tabularx}
+\end{tab}
+
+\sub{Without rounding}
+Computers round. In most programming languages $0.1+0.2$ is not quite $0.3$. If the center of mass lies exactly above the edge of the foot, such a tiny error could decide whether a robot stands. So the auditor uses whole numbers only. Take the mast of four modules with an arm of two. The center of mass is at $\frac{1+2}6$, and the edge is at $\frac12$. Is $\frac36<\frac12$? Multiply both sides by 12, and the question is whether $6<6$. It is not, and there is no doubt about it. So the robot falls.
+
+\sub{Write your own auditor}
+You need not trust ours. The one below has about forty lines of Python, and you can read all of it. Four small parts are enough.
+\begin{itemize}
+\item \cmd{around} gives the six neighbors of a cell.
+\item \cmd{whole} asks whether some cells are one piece. It starts at the first one, goes to all neighbors and strikes them off a list. If the list is empty in the end, everybody was met.
+\item \cmd{carried} asks whether somebody at rest carries a move. For a slide it looks for two resting modules side by side. For a wrap it needs the pivot. Look at the four cells around an edge. They form a square, and the two diagonals of a square have the same middle. So
+\[\text{from}+\text{to}=\text{corner}+\text{pivot},\qquad\text{and therefore}\qquad\text{pivot}=\text{from}+\text{to}-\text{corner}.\]
+\item \cmd{check} plays the film. In each tick it sorts the modules into those that move and those that rest, writes down all booked cells and asks its questions.
+\end{itemize}
+
+\begin{plate}\lstinputlisting[linerange={12-61}]{small_auditor.py}\end{plate}
+
+\tryit{The program is in the folder \cmd{guides}. Make a plan in the simulator and choose \textbf{Export} in the menu with the three dots. Then type \cmd{python small_auditor.py shaper-heart.json}, with the name of your file. It should say ``All fine.'' Now open the file with a text editor, change a single number somewhere in the moves, and try again.}
+
+Among the tests of this project is one in which the small auditor and the big one judge the same 12{,}000 plans. Two thirds of these are damaged in some place. The two have never disagreed.
+
+\sub{Who checks the checker?}
+But what if the auditor itself has a mistake and lets something pass? How would anybody notice? We turned the question around. A program puts mistakes \emph{into} the auditor on purpose, one at a time. Once a $<$ becomes a $\le$, once a 1 becomes a 2, once a line is missing. Each of these damaged auditors has to pass all tests. If a test fails, the mistake would have been found. If none fails, our tests are blind in this place.
+
+Of \val{mutants} planted mistakes the tests found \val{mutants-found}. That is \val{mutants-share}\,\%. We looked at the other \val{mutants-missed} one by one. Many of them change nothing: if somebody reads the list of the six directions with the opposite sign, it is still the list of the six directions. We found none that lets a wrong plan pass or refuses a right one.
+
+\sub{What a test tells you, and what a proof}
+In Section \ref{works} the planners solve \val{random-pairs} random tasks, all of them. How sure can you be that they solve the next one? Suppose that they failed in one of a thousand cases. Then the chance that \val{random-pairs} tasks all go well would be
+\[0.999^{3600}=0.027,\]
+less than three percent. So they are very likely better than that. Let us do it in general. If a share $p$ of all tasks goes wrong, then $N$ random ones all go well with the chance $(1-p)^N$. For which $p$ is this just five percent? Take the logarithm on both sides, and use that $\ln(1-p)\approx-p$ if $p$ is small:
+\[(1-p)^N=0.05\quad\Longrightarrow\quad -pN\approx\ln0.05\approx-3\quad\Longrightarrow\quad p\approx\frac3N .\]
+This is the \emph{rule of three}: if $N$ random tests go well, then most likely fewer than 3 in $N$ cases go wrong. For 3{,}600 tests this is one in 1{,}200.
+
+A test never says ``never''. A proof does. Then why test at all? Because the proof talks about the rules, and not about typing mistakes in the program. And tests know nothing of cases that nobody has tried. You need both.
+
+\begin{questions}
+\item In a plan module 5 slides from A to B in tick 3, and from B to C in tick 3 as well. What is wrong?
+\item A module wraps from $(0,0,0)$ through $(0,0,1)$ to $(1,0,1)$. Where is the pivot?
+\item Why is it not enough to compare the last picture with the target?
+\item A friend has tried a program 600 times, and nothing went wrong. What can you say about it?
+\end{questions}
+\answers{1. The second slide begins before the first one is over. 2. At $(0,0,0)+(1,0,1)-(0,0,1)=(1,0,0)$. 3. A plan could take the robot apart, or teleport, and still end with the right picture. 4. Most likely it fails in fewer than $3/600$ of such cases, which is half a percent.}
+
+\topic{Does it work?}\label{works}
+\sub{A contest}
+Four planners get the same tasks. There are nineteen shapes in three classes. The \emph{easy} ones are lumps. The \emph{everyday} ones have legs, handles and fingers. The \emph{adversarial} ones were chosen to be mean: closed rooms, thin necks, a helix, two combs that reach into each other.
+
+\begin{plate}
+\shot{.135}{shape-cube.jpg}{Cube}\hfill\shot{.135}{shape-sphere.jpg}{Sphere}\hfill\shot{.135}{shape-slab.jpg}{Slab}\hfill\shot{.135}{shape-cylinder.jpg}{Cylinder}\hfill\shot{.135}{shape-arch.jpg}{Arch}\hfill\shot{.135}{shape-bridge.jpg}{Bridge}\hfill\shot{.135}{shape-chair.jpg}{Chair}\par\vspace{3pt}\shot{.135}{shape-mug.jpg}{Mug}\hfill\shot{.135}{shape-heart.jpg}{Heart}\hfill\shot{.135}{shape-hand.jpg}{Hand}\hfill\shot{.135}{shape-staircase.jpg}{Staircase}\hfill\shot{.135}{shape-dome.jpg}{Dome}\hfill\shot{.135}{shape-torus.jpg}{Torus}\hfill\shot{.135}{shape-hollow-cube.jpg}{Hollow cube}\par\vspace{3pt}\shot{.135}{shape-hollow-sphere.jpg}{Hollow sphere}\hfill\shot{.135}{shape-helix.jpg}{Helix}\hfill\shot{.135}{shape-hourglass.jpg}{Hourglass}\hfill\shot{.135}{shape-combs.jpg}{Two combs}\hfill\shot{.135}{shape-thin-bridge.jpg}{Thin bridge}\hspace*{.29\linewidth}
+\par\vspace{7pt}\captext{The nineteen shapes of the contest. The first four are easy, the next nine are everyday things, and the last six are the mean ones.}
+\end{plate}
+
+Each planner goes from the cube to every other shape, back again, and from each shape to the next one. These are \val{balance-pairs} tasks, with 32, 64 and 128 modules. The two better planners also got some of these tasks with 256 and 512. The auditor replayed all \val{plans} plans and accepted every one.
+
+\begin{tab}{The contest with 128 modules. Steps and ticks are medians over the everyday tasks that a planner has solved.}
+\begin{tabularx}{\linewidth}{@{}Ycccrr@{}}\toprule
+ & \multicolumn{3}{c}{Solved tasks} & \multicolumn{2}{c@{}}{Everyday}\\\cmidrule(lr){2-4}\cmidrule(l){5-6}
+Planner & Easy & Everyday & Adversarial & Steps & Ticks\\\midrule
+Nearest first & \val{greedy-easy-128} & \val{greedy-everyday-128} & \val{greedy-adversarial-128} & \val{greedy-everyday-128-steps} & \val{greedy-everyday-128-ticks}\\
+One by one & \val{overlap-easy-128} & \val{overlap-everyday-128} & \val{overlap-adversarial-128} & \val{overlap-everyday-128-steps} & \val{overlap-everyday-128-ticks}\\
+All at once & \val{parallel-easy-128} & \val{parallel-everyday-128} & \val{parallel-adversarial-128} & \val{parallel-everyday-128-steps} & \val{parallel-everyday-128-ticks}\\
+Over a line & \val{canonical-easy-128} & \val{canonical-everyday-128} & \val{canonical-adversarial-128} & \val{canonical-everyday-128-steps} & \val{canonical-everyday-128-ticks}\\\bottomrule
+\end{tabularx}
+\end{tab}
+
+The \emph{median} is the number in the middle. Half of the plans are shorter, and half are longer. One terribly long plan cannot spoil it, as it would spoil an average.
+
+The table has a clear message. ``Nearest first'' fails in half of all tasks, and the larger the robot is, the more often. The other three always get there, as they must. ``One by one'' needs the fewest steps. ``All at once'' needs a few more, because now and then somebody has to make way, but it is much faster.
+
+\sub{How far from the best?}
+Section \ref{who} had a limit that no plan can beat: the cheapest pairs, as if nobody were in the way. Each dot in this picture is a task. A dot at 1 would be a perfect plan.
+
+\figc{steps-spoken.pdf}{Steps divided by the least that could be possible, for 128 modules. The short lines are medians. Note the axis: from 1 to 10 is as far as from 10 to 100.}
+
+\sub{Faster with more modules}
+\figc{ticks.pdf}{From the cube to every other shape with 128 modules. The left end of each line is ``all at once'', the right end is ``one by one''.}
+
+In the middle ``all at once'' is about \val{gain-128} times faster than ``one by one'' with 128 modules. And the larger the swarm, the more it pays.
+\begin{center}\small\sffamily
+\begin{tabular}{@{}lrrrrr@{}}\toprule
+Modules & 32 & 64 & 128 & 256 & 512\\\midrule
+Times faster & \val{gain-32} & \val{gain-64} & \val{gain-128} & \val{gain-256} & \val{gain-512}\\\bottomrule
+\end{tabular}
+\end{center}
+Can you see why? Take eight times as many modules. The robot is then twice as wide, twice as deep and twice as high. Eight times as many modules have to go, and each has to go twice as far. That is 16 times the work. One by one it takes 16 times as long.
+
+But moving needs room, and there is room only on the outside. The outside becomes four times as large, so four times as many modules can be on their way at once. If 16 times the work is done by four times as many, it takes four times as long. So ``all at once'' becomes four times slower and ``one by one'' 16 times slower, and the gain is \emph{four} times as large.
+
+Does that fit? From 32 to 256 modules, which is eight times as many, the gain grows from \val{gain-32} to \val{gain-256}. That is 3.8 times. For such a rough argument this is very good. In general the work grows like $n^{4/3}$, and the time like $n^{2/3}$ if all go at once.
+
+\sub{How long does it think?}
+\figc{growth-spoken.pdf}{Above: how long the planning takes, in thousandths of a second. Below: how long the film is. Upward, each line means ten times as much, and sideways each mark means twice as many modules.}
+
+A chart like this is easy to read once you know the trick. Whatever grows like $n^k$ forms a straight line, and the larger $k$ is, the steeper the line. For ``all at once'' $k$ is about \val{power-parallel}. So twice as many modules need $2^{2.6}\approx6$ times as long. With 128 modules an everyday task takes about a quarter of a second, and with 512 modules between \val{parallel-shortest-512} and \val{parallel-longest-512} seconds.
+
+\sub{What is each idea worth?}
+You have met four ideas: compare many pairs, use prices, plan from both ends, and let many go at once. How do you find out what an idea is worth? Take it out and look at how much worse things get.
+
+\figc{ablation.pdf}{All tasks with 128 modules, each time with one idea less. To the right of the line the plan has become longer.}
+
+To take the first pair that fits is the worst choice. Then the film takes \val{1-candidate-parallel-128} times as long. Without prices it is \val{no-prices-parallel-128} times, and if you plan in one direction only, \val{one-way-parallel-128} times. But look at the dots to the left of the line. For \val{lucky} of the \val{balance-pairs} tasks one of the simpler ways finds a shorter film, by luck. No rule is always right here.
+
+One more thing about such averages. Suppose that one plan becomes twice as long and another one half as long. The usual average of 2 and $\frac12$ is 1.25, and that sounds as if things had become worse. But they balance each other. For factors you have to multiply and take the root: $\sqrt{2\cdot\frac12}=1$. This is the \emph{geometric mean}, and the numbers above are such means.
+
+\sub{Tiny robots and strange ones}
+For robots of four to six modules a computer can really try everything. Then the best plan is known. With four modules ``one by one'' found a plan with the fewest steps in \val{exact-4-steps} of 60 tasks, and ``all at once'' one with the fewest ticks in \val{exact-4-ticks}. With six modules it was \val{exact-6-steps} of 60 and \val{exact-6-ticks} of \val{exact-6-timed}. So the plans are good, but not perfect.
+
+Shapes with names are tidy. So there were also \val{random-pairs} pairs of random robots: lumps, threads, bodies with holes. All of them were solved. \val{random-line} times the two shapes did not even touch, and then the long way over a line was the way out. In all other cases it was not needed once. And the locked robot from Section \ref{traps}? \val{locked-floor-out-parallel-ticks} ticks, and it was a plain block again.
+
+\begin{questions}
+\item Five plans take 10, 12, 13, 15 and 100 ticks. What are the average and the median? Which one tells you more?
+\item The planning takes 8.2 seconds for 512 modules. How long would it take for 1{,}024, if it goes on like this?
+\item A new idea makes one film three times as long and another one a third as long. What does the geometric mean say?
+\end{questions}
+\answers{1. The average is 30, though four of the five plans are far shorter. The median is 13. 2. About $6\cdot8.2\approx50$ seconds. 3. It is 1, so there is no gain and no loss.}
+
+\topic{What it cannot do}\label{limits}
+\begin{itemize}
+\item \textbf{Nobody has built it.} Everything here happens in the computer. There are no motors, no batteries, no dust and no broken modules.
+\item \textbf{Cubes fit too well here.} When a cube slides, it fills its cells completely. Real ones need a little air, or rounded edges.
+\item \textbf{One brain knows everything.} The film has one too, by the way. But a real swarm would be safer if the modules could decide for themselves and talk only to their neighbors.
+\item \textbf{It knows its list and nothing else.} If you type ``something to sit on'', it does not think of a chair. The list is long, with \val{named} shapes: from \val{asked-coco} everyday objects that a program for photos has to know, it knew \val{known-coco} at once. But it is a list, and behind the words there is no understanding. Everything else you have to draw, sculpt or load.
+\item \textbf{Few cubes make rough shapes.} With 512 cubes a bicycle is a sketch of a bicycle.
+\item \textbf{With balance there is no promise.} Then the planner may give up although there is a way.
+\item \textbf{The plans are good, but not the best.} To find the best one is hard for every program in the world, as others have proved.
+\end{itemize}
+
+\sub{How strong would it have to be?}
+Our cubes never let go of each other. Real magnets do, if the load is too heavy. Let us estimate this. These are rough numbers for a feeling, and not measurements.
+
+A flat magnet holds about 10 newtons for each square centimeter. Suppose that a tenth of every face is magnet. Let the cubes have an edge of $a$ meters, and let them be as heavy as water. Then one joint holds
+\[F=0.1\cdot100{,}000\cdot a^2=10{,}000\,a^2\ \text{newtons},\]
+and one cube weighs $G=1000\cdot9.8\cdot a^3\approx10{,}000\,a^3$ newtons.
+
+\textbf{A chain that hangs down.} The uppermost joint carries all $k$ cubes. It holds if $kG\le F$, so
+\[k\le\frac{F}{G}=\frac1a .\]
+Cubes of 5\,cm can form a chain of 20, and cubes of 5\,mm one of 200. In both cases the chain is \emph{one meter} long. The smaller the cubes, the more of them can hang on one another. This is the same reason why an ant can carry far more than its own weight, and an elephant cannot.
+
+\textbf{An arm that sticks out.} This is harder, because the weight works like a lever. The center of the arm is $\frac{ka}2$ away from the wall. If it tips, it turns around the lower edge of the joint, and the magnets pull $\frac a2$ above this edge in the middle. So the arm holds at best if
+\[kG\cdot\frac{ka}2\le F\cdot\frac a2,\qquad\text{that is}\qquad k^2\le\frac FG=\frac1a .\]
+Of the cubes with 5\,cm only four can stick out, and of those with 5\,mm fourteen. There is the square again that you know from the mast. It is the reason why bridges have thick beams and arches.
+
+Our simulator does not check this. If somebody builds such a swarm, this rule has to come first.
+
+\begin{plate}
+\begin{minipage}[c]{.2\linewidth}\includegraphics[width=\linewidth]{figures/shape-bridge.jpg}\end{minipage}\hfill\begin{minipage}[c]{.77\linewidth}Would this bridge hold? Its beam is several cubes thick, and that helps. A beam of $b$ layers has $b$ joints at the wall, and the upper ones have a longer lever. At best it may be $\sqrt b$ times as long as a thin one. If you want it twice as long, make it four times as thick.\end{minipage}
+\end{plate}
+
+\sub{And real cubes?}
+They exist, as small groups in a lab. M-Blocks from MIT have a flywheel inside. When it stops all of a sudden, the cube flips over an edge. ElectroVoxels do this with electromagnets. EM-Cubes slide past each other, though only in a plane as far as we know. The \topaper{paper} has the sources.
+
+\topic{Do it yourself}\label{yourself}
+\sub{Tasks}
+From easy to hard. The answers are below.
+\begin{enumerate}
+\item Choose 128 modules, go from the cube to the dome and compare the planners. Which one gets stuck, and what does it say?
+\item Plan by hand. Three modules lie in a row, and the target is a corner: two next to each other and one on top of the left one. How many ticks do you need at least?
+\item Write down the plan from the row to the square backwards, move by move. Is it legal?
+\item Six modules form a ring, 2 by 3 and lying flat. A seventh one sits on top of one of them. Which modules are loose?
+\item A room has two open cells inside and one open door. Four modules are waiting outside. In which order do they go, and how many are left over?
+\item Two modules and two open cells. The ways are 3 and 5 for the first one, 4 and 7 for the second one. What do the cheapest pairs cost, and what does ``the nearest goes first'' cost? Find good prices.
+\item Sculpt a shape that ``nearest first'' cannot build from the cube. Hint: think of doors.
+\item \emph{For programmers.} The small auditor does not know the floor. Add the rule that no module may use a cell with $z<0$. One line is enough.
+\item \emph{For programmers.} Add the balance rule for robots whose foot is a rectangle.
+\item \emph{For thinkers.} In our world the floor carries nobody. Suppose that it did, so that a module could slide over it all alone. What could such a swarm do that ours cannot?
+\end{enumerate}
+{\footnotesize\sffamily\color{muted}\textbf{Answers}
+\begin{enumerate}[itemsep=1pt,topsep=1pt,parsep=0pt]
+\item ``Nearest first''. ``Stuck: 19 cells are still open, but no module outside the target can leave: each one holds others or is shut in.''
+\item Two, if you choose the place well. Keep the middle module and the right one, and let the left one wrap up onto the middle one. If you keep the left one and the middle one, it takes three.
+\item Module 1 wraps from $(2,0,1)$ through $(1,0,1)$ to $(1,0,0)$, and module 4 from $(3,0,1)$ through $(4,0,1)$ to $(4,0,0)$. It is legal, with the same pivots.
+\item All but the one that carries the seventh. In a ring everybody may go, because the rest is still a chain.
+\item Two go in, and the third one closes the door. One is left over.
+\item First to its far cell and second to its near one: $5+4=9$. The nearest first: $3+7=10$. Good prices are 3 and 4 for the modules and 0 and 2 for the cells.
+\item A hollow cube of 4 by 4 by 4 without any opening is enough. It has 56 modules, and 8 cells stay open. If you leave a hole in one side, the planner finds its way.
+\item After the line that sets \cmd{booked}: \cmd{assert min(cell[2] for cell in booked) >= 0}.
+\item Take all resting cells with $z=0$. The foot reaches from their smallest $x$ minus $\frac12$ to their largest $x$ plus $\frac12$, and the same for $y$. The average of all cells has to lie inside. Do this at the beginning and at the end of each tick.
+\item It could send modules away over open ground, split into two robots, and join again. You can think of such a floor as a huge slab of modules that never move.
+\end{enumerate}}
+
+\sub{For the command line}
+\begin{tab}{Commands for the folder \cmd{projects/shaping}. The simulator needs none of them.}
+\begin{tabularx}{\linewidth}{@{}lY@{}}\toprule
+Command & What it does\\\midrule
+\cmd{npm test} & All tests of the planners, the shapes and the auditor\\
+\cmd{npm run study} & The whole contest again, in about \val{minutes} minutes\\
+\cmd{node research/mutants.js} & Plants mistakes into the auditor and looks who notices\\
+\cmd{python research/locked.py 7 7 6 -}\cmd{-floor} & Looks for locked robots\\
+\cmd{python guides/small_auditor.py} & The small auditor of this guide\\\bottomrule
+\end{tabularx}
+\end{tab}
+
+\begin{tab}{Where to find what in the code.}
+\begin{tabularx}{\linewidth}{@{}lY@{\hspace{14pt}}l@{}}\toprule
+File & What is in it & Section\\\midrule
+\cmd{RULES.md} & The rules, word for word & 1\\
+\cmd{src/cubes.js} & Cells, slides, wraps, weak spots & \ref{cube}, \ref{whole}\\
+\cmd{src/shapes.js} & From a wish to exactly $n$ cells & \ref{wish}\\
+\cmd{src/presets.js}, \cmd{src/drawings.js} & All shapes that have a name & \ref{wish}\\
+\cmd{src/pictures.js}, \cmd{src/meshes.js} & Reading pictures and 3D files & \ref{wish}\\
+\cmd{src/identify.js} & What a drawing looks like & \ref{see}\\
+\cmd{src/planner.js} & The four planners, pairs, prices and doors & \ref{who} to \ref{parallel}\\
+\cmd{src/timetable.js} & The timetable and the balance & \ref{parallel}, \ref{feet}\\
+\cmd{tests/audit.js} & The auditor & \ref{audit}\\\bottomrule
+\end{tabularx}
+\end{tab}
+
+\sub{Words}
+\begin{plate}\begingroup\small
+\begin{tabularx}{\linewidth}{@{}>{\sffamily\bfseries}p{27mm}Y@{}}
+Module & One cube of the robot. It fills one cell.\\
+Tick & The smallest piece of time. A slide takes one, a wrap two.\\
+Backbone & All modules that rest in a tick. They have to be one piece.\\
+Pivot & The resting module around which another one wraps.\\
+Loose & A module without which the others still hang together.\\
+Weak spot & A module on which others hang. The opposite of loose.\\
+Booked & A cell that a module needs in a tick. Nobody else may use it.\\
+Threshold & The brightness that separates the drawing from the paper.\\
+Likeness & How much of a shape and its ideal are the same: overlap divided by everything together.\\
+Loss & What a way costs more than its two prices.\\
+Door & An open cell that will close a room when it is filled.\\
+Core & A small part of the target that is in place and grows when nothing else works.\\
+Lane & A line of modules that walk one behind the other.\\
+Foot & The smallest area without dents that covers all modules on the floor.\\
+Margin & How far the center of mass is inside the foot.\\
+Auditor & The second program. It replays every plan and believes nothing.\\
+\end{tabularx}\endgroup\end{plate}
+
+\sub{All formulas on one page}
+\begin{plate}\begingroup\small
+\begin{tabularx}{\linewidth}{@{}p{50mm}Y@{}}\toprule
+$k+3$ & Ticks for the way around a row of $k$ modules\\
+$6n$ & Looks to find all weak spots of $n$ modules\\
+$w_0w_1(m_0-m_1)^2$ & How well a threshold splits a picture. $w$ are the shares of the two groups, $m$ their averages\\
+$|A\cap B|/|A\cup B|$ & Likeness, also called IoU\\
+$\text{Dice}=2\,\text{IoU}/(1+\text{IoU})$ & The other number for the same thing\\
+sum in a frame $=D-B-C+A$ & Four look-ups in the table of sums. $D$ is upper right, $B$ upper left, $C$ lower right, $A$ lower left\\
+steps $=$ all prices $+$ all losses & What a set of pairs costs\\
+$1+2+\dots+n=\frac{n(n+1)}2$ & Steps to a line. There and back this is about $n^2$\\
+$n^{4/3}$ & How the steps of a good plan grow\\
+$T\approx L+m/w-1$ & Ticks for $m$ modules with $L$ steps each in $w$ lanes\\
+$n^{2/3}$ & How the ticks grow if all go at once, and also how many times faster this is\\
+$6s^2-12s+8$ & Modules on the outside of a cube with the edge $s$\\
+$k^2<h$ & A mast of $h$ modules stands with an arm of $k$\\
+$(h-k^2)/(2(h+k))$ & Its margin\\
+pivot $=$ from $+$ to $-$ corner & The module around which a wrap goes\\
+$3/N$ & If $N$ random tests go well, most likely fewer cases than this share go wrong\\
+$k\le1/a$ and $k^2\le1/a$ & Rough limits for a hanging chain and for an arm of cubes with the edge $a$, in meters\\\bottomrule
+\end{tabularx}\endgroup\end{plate}
+
+\sub{Where to read on}
+All proofs in full, all measurements and the work of others are in \topaper{the paper}. If you want to know how such robots find their way through a world with walls, gaps and moving machines, go on with the \href{../../navigation/guides/guide.pdf}{guides of the project navigation}.
+\end{document}

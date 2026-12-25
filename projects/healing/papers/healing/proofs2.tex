@@ -1,0 +1,85 @@
+\sub{The number in the plan}
+Before anybody moves, the head has to know how many modules there are. The next theorem says that nobody works with a wrong number for long, even if messages get lost.
+
+\begin{theorem}[The count]\label{th:count}
+Let the head of the name $X$ give the start signal, and let $n$ be the number in its plan.
+
+(a) If since the birth of $X$ nothing has come from outside and no module has landed from a shaking phase, then all modules of the robot have the name $X$, all of them hang on the head, and the robot has exactly $n$ modules.
+
+(b) In every other case in which somebody was not counted, some module raises an alarm or takes a higher name as soon as it has read the boards around it. The higher name spreads over the whole robot, so the wrong plan is thrown away.
+\end{theorem}
+\emph{Proof.} Only names with a key can lead to a start signal, and the head compares the count under $X$ with the number in the plan. If they differ, it raises an alarm. So $n$ is the count under $X$, and we have to look at this count only.
+
+\step{1. The pointers stand still.} A module that takes the name $X$ hangs on the neighbor from which it has the name. Before the start signal it changes this pointer only together with its name. It can take the name only from somebody who has not started, and it does not move before it has started itself. So the pointers of all modules with the name $X$ form a tree with the head as its root, and this tree does not change.
+
+\step{2. Who is ready.} A module calls itself ready only if nobody is on the way to it, if it has read the board of every resting module that it touches, if all of these show the name $X$, and if those of them that hang on it are ready too. If a reading fails, it waits. Let $A$ be the set of all modules whose numbers have gone into the sum of the head. Everybody has one pointer only, so nobody is counted twice.
+
+\step{3. Nobody is left out.} Assume (a) and suppose that somebody is not in $A$. The modules of $A$ hang together, because their pointers do not change. The resting modules of a robot hang together by the definition of a piece, and a traveler in the middle of a wrap keeps its pivot from being ready until it has landed. So there are two modules $p\in A$ and $q\notin A$ that touch. If $q$ was there when $p$ became ready, it had the name $X$ at that time. If $q$ has landed later, it takes the name $X$ only from its holder, by a rule that exists for this purpose. In both cases follow the pointers from $q$ to the head. The head is in $A$. So on the way there is a module $c\notin A$ that hangs on a module $r\in A$. When $r$ became ready, $c$ rested beside it with the name $X$ and with its pointer on $r$, or it was still expected by $r$, and $r$ would have waited. So $r$ has counted $c$, which is a contradiction.
+
+After its count no module of $A$ changes its name. The first one to do so would need a neighbor with a higher name, but all neighbors are in $A$, or an alarm, but nothing has come from outside. This proves (a).
+
+\step{4. The safety net.} Now let $p\in A$ and $q\notin A$ touch when the signal is given, for whatever reason. If $q$ has a higher name, $p$ takes it or raises an alarm. If $q$ has a lower name and reads that $p$ has started, it raises an alarm with a higher name than $X$. If $q$ has the name $X$, follow its pointers as in step 3. There is a module $c\notin A$ that hangs on some $r\in A$. The board of $r$ shows on which faces it has counted. When $c$ reads the start signal there and does not find itself, it raises an alarm.\proofend
+
+Case (b) is real. After a shaking phase, a module that has just landed may take the new name from any neighbor, also from one that has counted already. It then finds out at the start signal. Some modules may have moved by that time. This does no harm, because Theorems \ref{th:crash} and \ref{th:apart} do not use the number $n$ at all.
+
+\sub{Every body can become every other one while one module stays}
+The head never moves. Is every shape still within reach? We use four facts from the shaping paper of this repository. They hold for slides and wraps above a floor, and a \emph{trip} is a walk of one loose module while all others rest. Lemma 1: a plan played backwards is a plan. Corollary 3: a loose module that faces a region gets to every cell of this region that touches another module. Lemma 4: a module can always be freed without touching a given connected part $Q$. Lemma 6 puts them together: if the cells of $Q$ are filled for good, and if every part of the world without $Q$ has as many modules as places, then after some trips a loose module can go to a free place $q$ beside $Q$, as long as filling $q$ locks nobody in or out.
+
+\begin{lemma}[One module stays]\label{lem:core}
+Let $C$ and $T$ be bodies of $n\ge2$ modules above a floor that share a cell $h$ on the floor. Then trips, one after another, turn $C$ into $T$, and the module in $h$ never moves. At most $n^2$ trips are needed.
+\end{lemma}
+\emph{Proof.} Let $L$ be the line of the cells $h,\,h+x,\,\dots,\,h+(n-1)x$ on the floor. It is enough to turn every body that contains $h$ into $L$ without moving the module in $h$. For then we turn $C$ into $L$, and we play the plan from $T$ to $L$ backwards.
+
+Let $Q_k$ be the first $k$ cells of $L$. At the beginning $Q_1=\{h\}$ is filled. Suppose that $Q_k$ is filled and $k<n$, and let $q=h+kx$ be the next cell. If a module is there already, go on with $Q_{k+1}$. Otherwise use Lemma 6 with $Q=Q_k$ and with the target $L$. We check what it asks for.
+
+\emph{The world without a straight piece $Q$ on the floor is connected.} Every layer above the floor is a whole plane. Every free cell of the floor has its free upper neighbor in the first of these layers. So all free cells hang together.
+
+Hence the world without $Q_k$ is one single part. It has $n-k$ modules and $n-k$ places. The world without $Q_{k+1}$ is one part too, with $n-k$ modules, because $q$ is free, and with $n-k-1$ places. So nobody is locked in or out. Lemma 6 needs at most $n-k-1$ trips until a loose module can go to $q$, and this is one more trip. None of them touches $Q_k$, so the module in $h$ stays. After $n-1$ rounds the line is complete, with at most $1+2+\dots+(n-1)<n^2/2$ trips. The way back takes no more.\proofend
+
+\sub{Never stuck for good}
+The usual rules can end in a dead end, for example if every module that could help is locked in. Then the head begins to doubt after $8n$ ticks. A die decides whether the robot counts again or shakes. We call the robot \emph{finished} if every place of the shape is filled and the head knows it. Then nobody has a reason to leave any more, and it stays like this until something comes from outside.
+
+\begin{theorem}[Never stuck]\label{th:stuck}
+Let a robot of $n<1024$ modules stand alone on the floor and know a wish without a goal. Let nothing come from outside any more, let every reading fail with the same probability below one, and let all dice be ideal and independent. Then the robot is finished after a finite time with probability one.
+\end{theorem}
+\emph{Proof.} A single module is finished after its count. Let $n\ge2$. We show that there are a time $N$ and a probability $p>0$, which depend only on $n$, the wish and the loss, such that from every state the robot is finished within $N$ ticks with probability at least $p$. Then it is still not finished after $kN$ ticks with probability at most $(1-p)^k$, and this goes to zero.
+
+We may ask for anything that has a positive probability and needs a bounded number of dice. So let no message get lost during the $N$ ticks.
+
+\step{1. The count ends.} The highest name wins everywhere within $n$ rounds of talking. If a robot that has started touches a lower name, there is one more alarm with a new highest name, and this one has not started. Nobody with the new name moves, and whoever is still on the way lands within two ticks. Then the echo comes back within a bounded number of rounds. There are three counts, and after the last one the start signal goes to everybody. A plan with a wrong number leads to one more alarm by Theorem \ref{th:count}.
+
+\step{2. The shaking begins.} If the robot is not finished after $8n$ ticks, the head doubts, and with probability $1/2$ a shaking phase follows. Its head is a module on the floor. Call its cell $h$. In every tick the head ends the phase with probability $1/n$. So for every number $M$ the phase lasts at least $M$ ticks with probability at least $(1-1/n)^M>0$.
+
+\step{3. Every single move can happen.} Let $m$ be a loose module, not the head, and let some slide or wrap be possible for it, with carriers that rest. In a shaking phase every module holds the heartbeat back for a random time of less than $2n$ rounds. With positive probability $m$ takes the longest time, and all others pass the beat on at once. The robot without $m$ is connected, so the next beat reaches all others on ways of at most $n-1$ cells that avoid $m$. There are 24 rounds of talking and 12 of shaking hands in a tick, so this takes at most $1.5\,(n-1)$ rounds of the clock, and $m$ is still silent. Whoever hung on $m$ now hangs on somebody else. Then with probability at least $1/8$ the module $m$ asks for a move, with probability at least $1/24$ for just this one, and with probability at least $(7/8)^{n-1}$ nobody else asks for anything. A request without rivals is granted: carriers promise in the second round of the handshake, the guard gives the cell in the third, the goodbye comes in the fifth or, for a wrap, in the sixth, and the module goes one round later. The handshake has 12 rounds. So the move takes place.
+
+\step{4. The shape comes about by chance.} Let $T$ be the wished shape, put down so that one of its feet stands in $h$. By Lemma \ref{lem:core} there is a sequence of trips from the present body to $T$ in which the module in $h$ never moves. There are only finitely many bodies of $n$ modules around $h$, so the length of these sequences is bounded. By step 3 all these moves happen one after another with positive probability, and nothing else happens in between.
+
+\step{5. The robot notices.} Then the head ends the phase and chooses the usual count, both with positive probability. In the vote, the place in which $T$ stands gets the votes of all $n$ modules, and no other place can get as many. (Votes and feet share one number, and this works below 1,024 modules.) It is on the list, because the list holds all places up to two cells around the middle of the robot, and every drawing is centered on its own middle. So the plan is $T$ itself. Everybody is at home, the number $n$ comes up the tree, and the robot is finished.\proofend
+
+If several pieces stand close together, one can be in the way of the other. If they touch, they become one robot, and this can happen only finitely often. If they do not touch, but one blocks the only way of the other, the proof above does not apply. We say this openly: for several pieces side by side we have an argument and many tests, but no full proof.
+
+\sub{The way to the goal}
+\begin{theorem}[The goal]\label{th:goal}
+Let a robot of $n$ modules, $2\le n<1024$, stand alone on the floor and know a wish with a goal. In every life in which the head doubts only finitely often and in which the vote finds no foot on its list only finitely often, the robot stands complete and exactly on its goal in the end.
+\end{theorem}
+\emph{Proof.} Look at the time after the last doubt and after the last vote without a foot. Let $D$ be the number of cells between the place of the plan and the goal, counted along the way. For a carpet the goal is the place where the foot of the shape shall stand.
+
+\step{1. $D$ never grows.} The next plan begins where the last one was meant to end, and all places on the list lie on the way from there to the goal.
+
+\step{2. Every plan leads to a next one.} A plan that is not the last one goes on as soon as three quarters of the movers have arrived. If this took longer than $8n$ ticks, the head would doubt once more.
+
+\step{3. After a complete form there is a step.} The robot takes a step of at least one cell if a module on the floor stands in the shape that has been moved on by one cell. Otherwise it stays, and the plan is to complete the form in the direction of the next step. When this form is complete, a step is possible. A carpet has rows along the way, and as $n\ge2$, one row has at least two cells. Moved on by one cell, it still covers one of them, and all cells of a carpet are feet. A shape walks as it is only if the program has checked beforehand that a part of it with a foot stays covered. So with every second plan at the latest $D$ becomes smaller by at least one.
+
+\step{4. The end.} So after finitely many plans $D=0$. A robot that walks in its own shape has the goal as its place now. A carpet lies around the cell in which a foot of the shape shall stand, and its middle cell is always filled. We checked this for all carpets with 2 to 600 modules. When it is complete, a module is in this cell, so the vote for the last place on the list, the shape on its goal, is not zero, and it is chosen. In both cases the plan says that there is no further step, and the robot stays until the shape is complete. As the head does not doubt any more, this happens, and the shape stands exactly on the goal.\proofend
+
+A module alone knows that it cannot move, and it does not try.
+
+\sub{What we do not prove}
+\begin{itemize}
+\item \emph{No bound on the time.} Theorem \ref{th:stuck} says that the end comes, but not when. The probability $p$ in its proof is tiny, and the expected time of the shaking can be huge. What really happens is a question for the study in Section \ref{sec:results}.
+\item \emph{No proof that doubts are rare on the way.} A shaking phase can throw a walking robot back by some cells. We cannot exclude that this happens again and again, so Theorem \ref{th:goal} takes it as a condition.
+\item \emph{Real dice.} The program uses pseudo-random numbers. They are good enough for the tests, but a theorem about ideal dice is not a theorem about them.
+\item \emph{One clock.} All modules talk in common rounds. The proofs count rounds and do not hold without a common clock.
+\item \emph{Perfect feeling.} Messages may get lost, but a face never errs about what is in front of it. Names are unique, and all modules agree on what is up and what is $x$.
+\item \emph{No forces.} A step that the proofs allow may be too heavy for a real motor or a real magnet.
+\end{itemize}

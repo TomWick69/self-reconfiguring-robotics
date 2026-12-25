@@ -1,0 +1,24 @@
+% Shared by the paper and the guide. Load it after layout.tex.
+\linespread{1.07}
+\widowpenalty=10000 \clubpenalty=10000 \displaywidowpenalty=10000
+\newcommand{\sub}[1]{\subsection*{#1}}
+% Sections run on. A heading moves to the next page only if little room is left below it.
+\makeatletter\@secpenalty=0
+\newcommand{\room}[1]{\par\penalty0\begingroup\dimen@=\pagegoal\advance\dimen@-\pagetotal\ifdim\dimen@<#1\clearpage\fi\endgroup}
+\makeatother
+\newcommand{\topic}[1]{\room{.2\textheight}\vspace{17pt}\section{#1}}
+% Pictures and tables stay together with their captions. Paths start in the folder figures.
+\newenvironment{plate}{\par\vspace{5pt}\noindent\begin{minipage}{\linewidth}}{\end{minipage}\par\vspace{5pt}}
+\newcommand{\figc}[2]{\begin{plate}\includegraphics[width=\linewidth]{figures/#1}\par\vspace{3pt}\captext{#2}\end{plate}}
+\newcommand{\shot}[3]{\begin{minipage}[t]{#1\linewidth}\includegraphics[width=\linewidth]{figures/#2}\par\vspace{2pt}{\raggedright\captext{#3}}\end{minipage}}
+\newenvironment{tab}[1]{\def\tabcaption{#1}\begin{plate}\begingroup\small\sffamily\centering}{\par\endgroup\vspace{5pt}\captext{\tabcaption}\end{plate}}
+\newcolumntype{Y}{>{\raggedright\arraybackslash}X}
+% Something to do in the simulator, and questions with their answers.
+\definecolor{sand}{HTML}{FBF1E6}
+\newcommand{\tryit}[1]{\par\vspace{4pt}\begingroup\setlength{\fboxsep}{9pt}\noindent\colorbox{sand}{\parbox{\dimexpr\linewidth-2\fboxsep}{\small\textcolor{rust}{\sffamily\bfseries Try it}\quad #1}}\par\endgroup\vspace{4pt}}
+\newenvironment{questions}{\room{.12\textheight}\vspace{4pt}{\sffamily\bfseries\large\color{teal}Check yourself}\par\begin{enumerate}[itemsep=1pt]}{\end{enumerate}}
+\newcommand{\answers}[1]{{\footnotesize\sffamily\color{muted}\textbf{Answers.} #1\par}}
+% Links between the paper, in the folder papers, and the guide, in the folder guides.
+\hypersetup{filecolor=teal}
+\newcommand{\toguide}[1]{\href{../guides/guide-shaping.pdf}{#1}}
+\newcommand{\topaper}[1]{\href{../papers/shaping.pdf}{#1}}

@@ -1,0 +1,198 @@
+# The rules of the swarm
+
+This page has two parts. **Part A** says what the world allows: the moves, what a module can feel and read, and what may happen from outside. **Part B** says in words how every module thinks. The program of a module is [`src/module.js`](src/module.js), the world is [`src/world.js`](src/world.js). The auditor ([`tests/audit.js`](tests/audit.js)) was written from part A alone and shares no code with them.
+
+# Part A: the world
+
+## 1. Modules, cells and pieces
+
+- Space is the cubic lattice. A cell is three whole numbers `[x, y, z]`, and `z` points up. The floor is below the cells with `z = 0`.
+- A module is a cube that fills one cell. It has an identity, a whole number that is never given to another module, not even after it is gone.
+- Two modules **touch** if their cells share a face.
+- A **piece** is a set of resting modules that hang together over shared faces, with nobody missing. A module on the move belongs to the piece that carries it.
+- There can be any number of pieces. A piece is a robot of its own.
+
+## 2. Time
+
+Time runs in **ticks**. *Tick `t`* is the time from moment `t` to moment `t + 1`. In every tick the modules first talk and then move:
+
+1. Every module feels its six faces.
+2. All modules talk for `talk + 12` **rounds**. In one round every module reads what its neighbors have written in the round before, thinks, and writes its own **board** anew.
+3. Those that have agreed on a move start it, all at once.
+
+Whatever comes from outside happens exactly between two ticks.
+
+## 3. The two moves
+
+They are the same as in the [shaping project](../shaping/RULES.md). Below, `d` and `e` are unit steps along two different axes.
+
+**Slide** (1 tick), from `u` to `v = u + e`. The cell `v` is empty. The cells `u + d` and `v + d` hold modules of the same piece that rest in this tick.
+
+**Wrap** (2 ticks), from `u` to `v = u + e + d`. The **pivot** `u + d` holds a module that rests in both ticks. The corner cell `w = u + e` and the new cell `v` are empty. In the first tick the module goes from `u` to `w`, in the second one from `w` to `v`.
+
+- A module that moves books `u` and `v`, for a wrap also `w` and all of them for both ticks. A module that rests books its cell. No cell may be booked twice in the same tick. There is one exception: if a blow from outside brings somebody else into the cell `u` in the middle of a wrap, that does no harm any more. But nobody may start a move into it.
+- Nobody goes below the floor, and the floor carries nobody.
+- In every tick the resting modules of a piece hang together, and at least one of them stands on the floor.
+
+So a piece never falls apart by itself. It can only be broken from outside.
+
+## 4. What a module feels
+
+Feeling never fails. At the beginning of every tick each resting module knows:
+
+- **At each face:** nothing, a module that rests, a module that moves, or the floor.
+- **Was the contact interrupted?** If the module at a face is another one than a tick ago, the face knows it, because the contact was broken in between.
+- **Behind each empty cell:** a face that looks into an empty cell also sees which of the other five sides of this cell are taken, by a module that rests or by one that moves.
+
+A module on the move feels nothing, reads nothing and writes nothing until it has arrived.
+
+## 5. What a module reads
+
+- It can read the boards of the resting modules that touch it, and of those that look into the same empty cell.
+- What it reads is what the other one has written in the round before.
+- Every single reading can fail, with the probability `loss`, independent of all others. Then the module keeps what it has read last, and it can see from the time stamp how old that is. Boards never change on the way.
+- If a module disappears from a face or from the other side of an empty cell, its board is forgotten.
+
+Nobody can read anything else. No module knows where it is in the world, how many modules there are, or what happens three cells away, unless its neighbors tell it.
+
+## 6. What comes from outside
+
+| Event | Meaning |
+| --- | --- |
+| `add` | New modules are put into free cells. They know nothing. |
+| `wish` | One module is told a shape, and maybe a goal: a place on the floor for the middle of the shape. |
+| `remove` | Modules break off and are gone. |
+| `push` | Some modules are taken and moved together by whole cells, without turning. |
+
+After each of these events the world puts things in order. No module can foresee this:
+
+- **Falling.** A piece of which no resting module stands on the floor falls straight down until it meets the floor or a resting module of another piece. Pieces fall one after another, the lowest first. They do not tip over.
+- **Breaking off.** A module on the move is lost if one of its carriers is gone or torn away from it, if its way is blocked now, or if a piece falls on it.
+
+## 7. When a piece is done
+
+A piece of `n` modules that knows a wish is **done** if nobody moves and its cells are exactly the cells that the [shape maker](../shaping/src/shapes.js) gives for this shape and `n` modules, up to a shift along the floor. Fewer than 16 modules, more than 512, or a number that the shape maker refuses for this shape make a plain block instead: `s` modules long and wide, where `s` is the smallest whole number with `s³ ≥ n`, filled row by row and layer by layer from below.
+
+## 8. The diary
+
+The world can write a diary of all that happens. It is a list of entries in the order of time. `t` is the moment of an outside event, or the tick of a move.
+
+| Entry | Fields |
+| --- | --- |
+| `add` | `ids`, `cells` |
+| `wish` | `id`, `version`, `shape`, `goal` |
+| `remove` | `ids`, together with those that have lost their carriers or their way |
+| `push`, `fall` | `ids`, `by`: how far, as `[x, y, z]` |
+| `move` | `id`, `from`, `to`, `via`: the corner cell of a wrap, or `null` for a slide |
+| `alarm` | `id` of a module that has noticed at the beginning of tick `t` that something is missing |
+| `done` | `ids` and `shape` of a piece that is done at moment `t` |
+
+## 9. What the auditor checks
+
+It replays the diary with its own copy of the world and believes nothing. It stops with one of these codes:
+
+| Code | What is wrong |
+| --- | --- |
+| `input` | An entry is malformed, out of order, or names a module that does not exist |
+| `room` | Modules are put, pushed or dropped into cells that are taken or below the floor |
+| `teleport` | A module is not where its move says, still moves, or makes neither a slide nor a wrap |
+| `clearance` | The new cell or the corner cell is taken |
+| `collision` | Two modules book the same cell in the same tick |
+| `carrier` | No resting modules carry the move |
+| `apart` | The resting modules of a piece do not hang together |
+| `floor` | A cell below the floor, or a piece without a module on the floor |
+| `fall` | A piece falls although it stands on the floor, falls too far or not far enough, or hangs in the air |
+| `shape` | A piece claims to be done, but its cells are not the shape |
+
+With the full **tape** it also looks into the modules (section 4 and 5):
+
+| Code | What is wrong |
+| --- | --- |
+| `sense` | A module has felt something that was not there |
+| `reach` | A module has read a board that it cannot reach, or one that nobody has written |
+| `mind` | A module put alone into a box, with nothing but what it has felt and read, writes something else |
+
+The last check is the most important one. If a copy of a module in an empty room, fed only with the tape, writes the same boards round by round, then nobody has whispered to it.
+
+# Part B: how a module thinks
+
+All modules run the same program, start with nothing, and every one has a die of its own. No module is special. If one of them has a special task for a while, such as being the head, then only because all others have agreed on it, and any other one can take over.
+
+## 10. Who are we? Names and trees
+
+- Each module has a **name** that it shares with its robot. A name is a number with three parts: the *term*, how well its owner suits as a head, and the identity of its owner. Names are compared part by part.
+- A module that reads a higher name on a neighbor takes it over and **hangs on** this neighbor: that is its **holder**. So the highest name floods the whole piece, and the holders form a tree with the owner of the name at the root.
+- While names spread, nobody who has the new name moves.
+- **Travelers** (section 16) take a new name only from their holder, because all others may have counted already.
+- Coordinates come along with the name: whoever takes a name also takes the coordinates of its holder, one step further, and its idea of where the goal is. If it knows a newer wish itself, it keeps that one and shifts the goal accordingly.
+
+## 11. Alarm
+
+A module raises the **alarm** if
+
+- its holder is gone, or the contact to it was interrupted,
+- somebody who hung on it is gone without a goodbye, or cannot be felt where it wanted to go,
+- somebody it has promised to catch does not arrive,
+- a robot with a higher name touches it that is complete already, or
+- the start signal says that it was not counted.
+
+Then it invents a new name: the highest term it knows plus one, and its own identity. That name floods the piece, and everything starts again with counting.
+
+## 12. Counting
+
+- Whoever has a new name waits until all modules that touch it have the same name, until all those that hang on it have reported, and until nobody is on the way to it any more. Then it reports to its holder: how many we are, the sum of all `x` and of all `y`, and the lowest cell.
+- When the reports have reached the root, it knows how many modules the piece has, exactly.
+- Now it asks a second question: *where shall the shape stand?* It sends out the shape, the number `n` and the middle of the piece. Every module makes the drawing for `n` modules by itself and says for 25 places around the middle whether it would be part of the shape there. The place with the most votes wins, as long as one of the voters stands on the floor. If there is no such place, the shape is put with its foot on the lowest module.
+
+## 13. The head
+
+- The root invents another new name, one term higher, and sends it out together with the plan.
+- Whoever stands on the floor, is in the shape already and is closer to the middle than the owner of the name it has just read puts itself forward with a better name. Better names win against others, so in the end the best module is at the root. It is the **head**.
+- Everybody counts once more. If the number is still the one in the plan, the head gives the **start signal**. It runs down the tree, and whoever gets it may move. If the number is different, there is an alarm.
+- The head never moves. As it stands on the floor, the robot never loses touch with it.
+
+## 14. The heartbeat
+
+- The head beats once per tick. Everybody passes the beat on and hangs on the first neighbor on whom it reads a new beat. So the tree is made anew all the time, and it bends around those who are in a hurry to leave: modules that stay pass the beat on at once, modules that want to leave wait a few rounds, longer and longer as long as others hang on them. So the others find somebody else to hang on.
+- Each module also reports to its holder how many modules on its branch are in their final place. The head knows from this how far the work is.
+
+## 15. The order of the places
+
+- From the drawing and the place of the head, everybody works out the same list: which place is filled first, second, and so on. It comes from taking the finished shape apart in the mind: again and again remove the place that is furthest from the head, among those that one can see from outside and that hold no others. The list is this order backwards.
+- A module is **at home** if it is in a place of the shape and touches a module that is at home in an earlier place. The head has the first place and is always at home.
+- An empty place is **open** if all its neighbors that come earlier in the list are taken by modules at home. Only open places may be filled. So nobody builds itself in, and nobody builds a wall in front of a place that is still empty.
+
+## 16. Which way?
+
+- Every open place **smells**. Each module writes for each of its faces how many steps it is from the empty cell before it to the nearest open place: one more than its neighbor says for the same side, or two more than it says itself around its own edge. If several modules look into the same cell, the smallest number counts. Farther than `3n` steps means that there is no way.
+- Whoever is not in the shape, and nobody hangs on it, goes where the smell gets stronger. After its first move it is a **traveler**: nobody may hang on it or climb over it. It sits down when it is at home, or if it has not moved for 5 ticks.
+- If somebody blocks the short way, a traveler waits up to 4 ticks before it takes a longer one.
+
+## 17. When it does not go on
+
+- **Cry.** A module in the wrong place that has had no way at all for 6 ticks cries. The cry gets weaker with every module that passes it on. Whoever hears it for more than 3 ticks per module in between leaves its place and goes to an open one, even if it was at home. That opens a door.
+- **Gap.** If a place beside a module stays open for more than 6 ticks although it comes before its own, the module moves into it.
+- **Drop.** Sometimes a module cannot leave because others hang on it who can hang on nobody else. After 24 ticks it asks them to leave, too.
+- **Shaking.** If the shape is not finished after `8n` ticks, the head no longer believes in the plan. By a throw of the die it either only has everybody counted again, or it calls for shaking: then all modules make random moves for a while, before a new plan is made. A die also decides how long that lasts. This is hardly ever necessary, but it guarantees that no robot is stuck for good.
+
+## 18. The agreement on a move
+
+A tick ends with 12 rounds in which nobody changes its holder. In the first of them everybody who wants to move writes down where to. Then, round after round:
+
+1. **Carriers.** A module that is asked to carry somebody promises to rest: for one tick, or for two if it is a pivot. If it wants to move itself, the more urgent wish counts. Who has waited longer is more urgent.
+2. **Guards.** For each empty cell exactly one module decides who may enter it: of all modules that rest around the cell, the one on the first side in the order `+x, -x, +y, -y, +z, -z`. They can all feel who that is, so they always agree. It gives the cell to the most urgent request, only once per tick. If somebody who moves is beside the cell, nobody gets it.
+3. **The far cell of a wrap** cannot be seen by the one who wants to go there. So the pivot passes the request on to its guard, and the answer back.
+4. If a module has all promises and cells, if it has read fresh boards of all modules that touch it, if all of them have the same name, if nobody hangs on it, and if none of its former holders still counts on it, it says that it is ready.
+5. **Goodbye.** Its holder writes down that it lets the module go, and where to. Only when the module has read this, it goes.
+
+If any of these messages is lost, the module simply stays where it is and tries again in the next tick.
+
+## 19. Walking
+
+If the wish has a goal, the votes are not about places around the middle but about places on the way to the goal, cell by cell. The robot takes the longest step for which a third of its modules can stay where they are. When three quarters of the modules that had to move are in place, the head has everybody counted again for the next step. If nobody could stay for any step, the shape is completed where the robot is, and then there is one.
+
+Not every shape walks well. It does if at least a third of its cells, some of them on the floor, stay in the shape when it moves on along `x` or along `y`, by one cell and by up to a third of the side `s` of the plain block (section 7). A robot with any other shape, and every robot that has more than 20 cells to go, walks as a flat **carpet**: one module thick, about as long as wide, with its rows along the way. The modules at the back climb over it to the front. It goes to the place where the foot of the shape shall stand, and becomes the shape there. The head decides this once, at the beginning of the way.
+
+A module alone cannot move at all. It stays where it is and is done.
+
+Nobody can feel being carried. If a part of a robot is taken to another place, its idea of where the goal is moves along.

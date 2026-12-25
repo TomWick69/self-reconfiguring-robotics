@@ -1,0 +1,1621 @@
+start,target,n,mode,variant,ok,moduleSteps,ticks
+cube,sphere,32,overlap,full,true,50,50
+cube,sphere,32,overlap,one way,true,50,50
+cube,sphere,32,overlap,no prices,true,50,50
+cube,sphere,32,overlap,1 candidate,true,54,54
+cube,sphere,32,overlap,8 candidates,true,50,50
+cube,sphere,32,parallel,full,true,50,8
+cube,sphere,32,parallel,one way,true,50,8
+cube,sphere,32,parallel,no prices,true,54,9
+cube,sphere,32,parallel,1 candidate,true,56,12
+cube,sphere,32,parallel,8 candidates,true,50,8
+cube,slab,32,overlap,full,true,68,68
+cube,slab,32,overlap,one way,true,68,68
+cube,slab,32,overlap,no prices,true,68,68
+cube,slab,32,overlap,1 candidate,true,70,70
+cube,slab,32,overlap,8 candidates,true,68,68
+cube,slab,32,parallel,full,true,72,16
+cube,slab,32,parallel,one way,true,72,16
+cube,slab,32,parallel,no prices,true,70,16
+cube,slab,32,parallel,1 candidate,true,78,18
+cube,slab,32,parallel,8 candidates,true,74,15
+cube,cylinder,32,overlap,full,true,30,30
+cube,cylinder,32,overlap,one way,true,30,30
+cube,cylinder,32,overlap,no prices,true,34,34
+cube,cylinder,32,overlap,1 candidate,true,32,32
+cube,cylinder,32,overlap,8 candidates,true,30,30
+cube,cylinder,32,parallel,full,true,30,6
+cube,cylinder,32,parallel,one way,true,30,6
+cube,cylinder,32,parallel,no prices,true,38,8
+cube,cylinder,32,parallel,1 candidate,true,38,9
+cube,cylinder,32,parallel,8 candidates,true,30,6
+cube,arch,32,overlap,full,true,206,206
+cube,arch,32,overlap,one way,true,206,206
+cube,arch,32,overlap,no prices,true,216,216
+cube,arch,32,overlap,1 candidate,true,218,218
+cube,arch,32,overlap,8 candidates,true,212,212
+cube,arch,32,parallel,full,true,224,40
+cube,arch,32,parallel,one way,true,224,40
+cube,arch,32,parallel,no prices,true,230,38
+cube,arch,32,parallel,1 candidate,true,228,56
+cube,arch,32,parallel,8 candidates,true,222,45
+cube,bridge,32,overlap,full,true,130,130
+cube,bridge,32,overlap,one way,true,130,130
+cube,bridge,32,overlap,no prices,true,126,126
+cube,bridge,32,overlap,1 candidate,true,124,124
+cube,bridge,32,overlap,8 candidates,true,130,130
+cube,bridge,32,parallel,full,true,140,22
+cube,bridge,32,parallel,one way,true,140,22
+cube,bridge,32,parallel,no prices,true,126,22
+cube,bridge,32,parallel,1 candidate,true,132,30
+cube,bridge,32,parallel,8 candidates,true,136,27
+cube,chair,32,overlap,full,true,96,96
+cube,chair,32,overlap,one way,true,102,102
+cube,chair,32,overlap,no prices,true,108,108
+cube,chair,32,overlap,1 candidate,true,104,104
+cube,chair,32,overlap,8 candidates,true,96,96
+cube,chair,32,parallel,full,true,98,17
+cube,chair,32,parallel,one way,true,98,17
+cube,chair,32,parallel,no prices,true,110,20
+cube,chair,32,parallel,1 candidate,true,140,24
+cube,chair,32,parallel,8 candidates,true,102,19
+cube,mug,32,overlap,full,true,42,42
+cube,mug,32,overlap,one way,true,42,42
+cube,mug,32,overlap,no prices,true,44,44
+cube,mug,32,overlap,1 candidate,true,48,48
+cube,mug,32,overlap,8 candidates,true,42,42
+cube,mug,32,parallel,full,true,44,10
+cube,mug,32,parallel,one way,true,46,11
+cube,mug,32,parallel,no prices,true,46,10
+cube,mug,32,parallel,1 candidate,true,50,21
+cube,mug,32,parallel,8 candidates,true,48,11
+cube,heart,32,overlap,full,true,82,82
+cube,heart,32,overlap,one way,true,88,88
+cube,heart,32,overlap,no prices,true,78,78
+cube,heart,32,overlap,1 candidate,true,86,86
+cube,heart,32,overlap,8 candidates,true,82,82
+cube,heart,32,parallel,full,true,82,11
+cube,heart,32,parallel,one way,true,82,11
+cube,heart,32,parallel,no prices,true,82,12
+cube,heart,32,parallel,1 candidate,true,90,19
+cube,heart,32,parallel,8 candidates,true,92,11
+cube,hand,32,overlap,full,true,100,100
+cube,hand,32,overlap,one way,true,100,100
+cube,hand,32,overlap,no prices,true,106,106
+cube,hand,32,overlap,1 candidate,true,106,106
+cube,hand,32,overlap,8 candidates,true,100,100
+cube,hand,32,parallel,full,true,100,16
+cube,hand,32,parallel,one way,true,100,16
+cube,hand,32,parallel,no prices,true,100,17
+cube,hand,32,parallel,1 candidate,true,114,23
+cube,hand,32,parallel,8 candidates,true,106,15
+cube,staircase,32,overlap,full,true,37,37
+cube,staircase,32,overlap,one way,true,37,37
+cube,staircase,32,overlap,no prices,true,37,37
+cube,staircase,32,overlap,1 candidate,true,41,41
+cube,staircase,32,overlap,8 candidates,true,37,37
+cube,staircase,32,parallel,full,true,39,9
+cube,staircase,32,parallel,one way,true,39,9
+cube,staircase,32,parallel,no prices,true,39,10
+cube,staircase,32,parallel,1 candidate,true,45,13
+cube,staircase,32,parallel,8 candidates,true,39,9
+cube,dome,32,overlap,full,true,35,35
+cube,dome,32,overlap,one way,true,35,35
+cube,dome,32,overlap,no prices,true,35,35
+cube,dome,32,overlap,1 candidate,true,41,41
+cube,dome,32,overlap,8 candidates,true,35,35
+cube,dome,32,parallel,full,true,37,11
+cube,dome,32,parallel,one way,true,37,11
+cube,dome,32,parallel,no prices,true,35,9
+cube,dome,32,parallel,1 candidate,true,43,13
+cube,dome,32,parallel,8 candidates,true,39,11
+cube,torus,32,overlap,full,true,49,49
+cube,torus,32,overlap,one way,true,49,49
+cube,torus,32,overlap,no prices,true,51,51
+cube,torus,32,overlap,1 candidate,true,53,53
+cube,torus,32,overlap,8 candidates,true,49,49
+cube,torus,32,parallel,full,true,55,13
+cube,torus,32,parallel,one way,true,55,13
+cube,torus,32,parallel,no prices,true,51,13
+cube,torus,32,parallel,1 candidate,true,53,15
+cube,torus,32,parallel,8 candidates,true,59,12
+cube,hollow-cube,32,overlap,full,true,11,11
+cube,hollow-cube,32,overlap,one way,true,11,11
+cube,hollow-cube,32,overlap,no prices,true,11,11
+cube,hollow-cube,32,overlap,1 candidate,true,11,11
+cube,hollow-cube,32,overlap,8 candidates,true,11,11
+cube,hollow-cube,32,parallel,full,true,11,7
+cube,hollow-cube,32,parallel,one way,true,11,7
+cube,hollow-cube,32,parallel,no prices,true,11,7
+cube,hollow-cube,32,parallel,1 candidate,true,11,7
+cube,hollow-cube,32,parallel,8 candidates,true,11,7
+cube,hollow-sphere,32,overlap,full,true,21,21
+cube,hollow-sphere,32,overlap,one way,true,21,21
+cube,hollow-sphere,32,overlap,no prices,true,21,21
+cube,hollow-sphere,32,overlap,1 candidate,true,21,21
+cube,hollow-sphere,32,overlap,8 candidates,true,21,21
+cube,hollow-sphere,32,parallel,full,true,21,8
+cube,hollow-sphere,32,parallel,one way,true,21,8
+cube,hollow-sphere,32,parallel,no prices,true,21,8
+cube,hollow-sphere,32,parallel,1 candidate,true,21,8
+cube,hollow-sphere,32,parallel,8 candidates,true,21,8
+cube,helix,32,overlap,full,true,56,56
+cube,helix,32,overlap,one way,true,58,58
+cube,helix,32,overlap,no prices,true,58,58
+cube,helix,32,overlap,1 candidate,true,60,60
+cube,helix,32,overlap,8 candidates,true,56,56
+cube,helix,32,parallel,full,true,62,16
+cube,helix,32,parallel,one way,true,62,16
+cube,helix,32,parallel,no prices,true,58,12
+cube,helix,32,parallel,1 candidate,true,74,19
+cube,helix,32,parallel,8 candidates,true,62,16
+cube,hourglass,32,overlap,full,true,88,88
+cube,hourglass,32,overlap,one way,true,102,102
+cube,hourglass,32,overlap,no prices,true,98,98
+cube,hourglass,32,overlap,1 candidate,true,92,92
+cube,hourglass,32,overlap,8 candidates,true,88,88
+cube,hourglass,32,parallel,full,true,92,22
+cube,hourglass,32,parallel,one way,true,112,24
+cube,hourglass,32,parallel,no prices,true,110,21
+cube,hourglass,32,parallel,1 candidate,true,98,25
+cube,hourglass,32,parallel,8 candidates,true,88,20
+cube,combs,32,overlap,full,true,135,135
+cube,combs,32,overlap,one way,true,135,135
+cube,combs,32,overlap,no prices,true,135,135
+cube,combs,32,overlap,1 candidate,true,137,137
+cube,combs,32,overlap,8 candidates,true,135,135
+cube,combs,32,parallel,full,true,153,26
+cube,combs,32,parallel,one way,true,153,26
+cube,combs,32,parallel,no prices,true,137,30
+cube,combs,32,parallel,1 candidate,true,145,44
+cube,combs,32,parallel,8 candidates,true,153,32
+cube,thin-bridge,32,overlap,full,true,190,190
+cube,thin-bridge,32,overlap,one way,true,202,202
+cube,thin-bridge,32,overlap,no prices,true,200,200
+cube,thin-bridge,32,overlap,1 candidate,true,192,192
+cube,thin-bridge,32,overlap,8 candidates,true,190,190
+cube,thin-bridge,32,parallel,full,true,218,40
+cube,thin-bridge,32,parallel,one way,true,218,40
+cube,thin-bridge,32,parallel,no prices,true,206,34
+cube,thin-bridge,32,parallel,1 candidate,true,196,44
+cube,thin-bridge,32,parallel,8 candidates,true,194,38
+sphere,cube,32,overlap,full,true,50,50
+sphere,cube,32,overlap,one way,true,52,52
+sphere,cube,32,overlap,no prices,true,50,50
+sphere,cube,32,overlap,1 candidate,true,54,54
+sphere,cube,32,overlap,8 candidates,true,50,50
+sphere,cube,32,parallel,full,true,50,8
+sphere,cube,32,parallel,one way,true,58,12
+sphere,cube,32,parallel,no prices,true,54,9
+sphere,cube,32,parallel,1 candidate,true,56,12
+sphere,cube,32,parallel,8 candidates,true,50,8
+slab,cube,32,overlap,full,true,68,68
+slab,cube,32,overlap,one way,true,70,70
+slab,cube,32,overlap,no prices,true,68,68
+slab,cube,32,overlap,1 candidate,true,70,70
+slab,cube,32,overlap,8 candidates,true,68,68
+slab,cube,32,parallel,full,true,72,16
+slab,cube,32,parallel,one way,true,74,18
+slab,cube,32,parallel,no prices,true,70,16
+slab,cube,32,parallel,1 candidate,true,78,18
+slab,cube,32,parallel,8 candidates,true,74,15
+cylinder,cube,32,overlap,full,true,30,30
+cylinder,cube,32,overlap,one way,true,30,30
+cylinder,cube,32,overlap,no prices,true,34,34
+cylinder,cube,32,overlap,1 candidate,true,32,32
+cylinder,cube,32,overlap,8 candidates,true,30,30
+cylinder,cube,32,parallel,full,true,30,6
+cylinder,cube,32,parallel,one way,true,32,10
+cylinder,cube,32,parallel,no prices,true,38,8
+cylinder,cube,32,parallel,1 candidate,true,38,9
+cylinder,cube,32,parallel,8 candidates,true,30,6
+arch,cube,32,overlap,full,true,206,206
+arch,cube,32,overlap,one way,true,218,218
+arch,cube,32,overlap,no prices,true,216,216
+arch,cube,32,overlap,1 candidate,true,218,218
+arch,cube,32,overlap,8 candidates,true,212,212
+arch,cube,32,parallel,full,true,224,40
+arch,cube,32,parallel,one way,true,232,65
+arch,cube,32,parallel,no prices,true,230,38
+arch,cube,32,parallel,1 candidate,true,228,56
+arch,cube,32,parallel,8 candidates,true,222,45
+bridge,cube,32,overlap,full,true,130,130
+bridge,cube,32,overlap,one way,true,130,130
+bridge,cube,32,overlap,no prices,true,126,126
+bridge,cube,32,overlap,1 candidate,true,124,124
+bridge,cube,32,overlap,8 candidates,true,130,130
+bridge,cube,32,parallel,full,true,140,22
+bridge,cube,32,parallel,one way,true,138,30
+bridge,cube,32,parallel,no prices,true,126,22
+bridge,cube,32,parallel,1 candidate,true,132,30
+bridge,cube,32,parallel,8 candidates,true,136,27
+chair,cube,32,overlap,full,true,96,96
+chair,cube,32,overlap,one way,true,96,96
+chair,cube,32,overlap,no prices,true,108,108
+chair,cube,32,overlap,1 candidate,true,104,104
+chair,cube,32,overlap,8 candidates,true,96,96
+chair,cube,32,parallel,full,true,96,17
+chair,cube,32,parallel,one way,true,96,17
+chair,cube,32,parallel,no prices,true,110,20
+chair,cube,32,parallel,1 candidate,true,140,24
+chair,cube,32,parallel,8 candidates,true,102,19
+mug,cube,32,overlap,full,true,42,42
+mug,cube,32,overlap,one way,true,42,42
+mug,cube,32,overlap,no prices,true,44,44
+mug,cube,32,overlap,1 candidate,true,48,48
+mug,cube,32,overlap,8 candidates,true,42,42
+mug,cube,32,parallel,full,true,44,10
+mug,cube,32,parallel,one way,true,44,10
+mug,cube,32,parallel,no prices,true,46,10
+mug,cube,32,parallel,1 candidate,true,50,21
+mug,cube,32,parallel,8 candidates,true,44,11
+heart,cube,32,overlap,full,true,82,82
+heart,cube,32,overlap,one way,true,82,82
+heart,cube,32,overlap,no prices,true,78,78
+heart,cube,32,overlap,1 candidate,true,86,86
+heart,cube,32,overlap,8 candidates,true,82,82
+heart,cube,32,parallel,full,true,82,11
+heart,cube,32,parallel,one way,true,88,19
+heart,cube,32,parallel,no prices,true,82,12
+heart,cube,32,parallel,1 candidate,true,90,19
+heart,cube,32,parallel,8 candidates,true,92,11
+hand,cube,32,overlap,full,true,100,100
+hand,cube,32,overlap,one way,true,102,102
+hand,cube,32,overlap,no prices,true,106,106
+hand,cube,32,overlap,1 candidate,true,106,106
+hand,cube,32,overlap,8 candidates,true,100,100
+hand,cube,32,parallel,full,true,100,16
+hand,cube,32,parallel,one way,true,106,19
+hand,cube,32,parallel,no prices,true,100,17
+hand,cube,32,parallel,1 candidate,true,114,23
+hand,cube,32,parallel,8 candidates,true,106,15
+staircase,cube,32,overlap,full,true,37,37
+staircase,cube,32,overlap,one way,true,39,39
+staircase,cube,32,overlap,no prices,true,37,37
+staircase,cube,32,overlap,1 candidate,true,41,41
+staircase,cube,32,overlap,8 candidates,true,37,37
+staircase,cube,32,parallel,full,true,39,9
+staircase,cube,32,parallel,one way,true,41,13
+staircase,cube,32,parallel,no prices,true,39,10
+staircase,cube,32,parallel,1 candidate,true,45,13
+staircase,cube,32,parallel,8 candidates,true,39,9
+dome,cube,32,overlap,full,true,35,35
+dome,cube,32,overlap,one way,true,39,39
+dome,cube,32,overlap,no prices,true,35,35
+dome,cube,32,overlap,1 candidate,true,41,41
+dome,cube,32,overlap,8 candidates,true,35,35
+dome,cube,32,parallel,full,true,43,11
+dome,cube,32,parallel,one way,true,43,11
+dome,cube,32,parallel,no prices,true,35,9
+dome,cube,32,parallel,1 candidate,true,43,13
+dome,cube,32,parallel,8 candidates,true,43,11
+torus,cube,32,overlap,full,true,49,49
+torus,cube,32,overlap,one way,true,49,49
+torus,cube,32,overlap,no prices,true,51,51
+torus,cube,32,overlap,1 candidate,true,53,53
+torus,cube,32,overlap,8 candidates,true,49,49
+torus,cube,32,parallel,full,true,55,13
+torus,cube,32,parallel,one way,true,61,14
+torus,cube,32,parallel,no prices,true,51,13
+torus,cube,32,parallel,1 candidate,true,53,15
+torus,cube,32,parallel,8 candidates,true,59,12
+hollow-cube,cube,32,overlap,full,true,11,11
+hollow-cube,cube,32,overlap,one way,true,11,11
+hollow-cube,cube,32,overlap,no prices,true,11,11
+hollow-cube,cube,32,overlap,1 candidate,true,11,11
+hollow-cube,cube,32,overlap,8 candidates,true,11,11
+hollow-cube,cube,32,parallel,full,true,11,7
+hollow-cube,cube,32,parallel,one way,true,11,7
+hollow-cube,cube,32,parallel,no prices,true,11,7
+hollow-cube,cube,32,parallel,1 candidate,true,11,7
+hollow-cube,cube,32,parallel,8 candidates,true,11,7
+hollow-sphere,cube,32,overlap,full,true,21,21
+hollow-sphere,cube,32,overlap,one way,true,25,25
+hollow-sphere,cube,32,overlap,no prices,true,21,21
+hollow-sphere,cube,32,overlap,1 candidate,true,21,21
+hollow-sphere,cube,32,overlap,8 candidates,true,21,21
+hollow-sphere,cube,32,parallel,full,true,21,8
+hollow-sphere,cube,32,parallel,one way,true,25,12
+hollow-sphere,cube,32,parallel,no prices,true,21,8
+hollow-sphere,cube,32,parallel,1 candidate,true,21,8
+hollow-sphere,cube,32,parallel,8 candidates,true,21,8
+helix,cube,32,overlap,full,true,56,56
+helix,cube,32,overlap,one way,true,56,56
+helix,cube,32,overlap,no prices,true,58,58
+helix,cube,32,overlap,1 candidate,true,60,60
+helix,cube,32,overlap,8 candidates,true,56,56
+helix,cube,32,parallel,full,true,62,16
+helix,cube,32,parallel,one way,true,56,18
+helix,cube,32,parallel,no prices,true,58,12
+helix,cube,32,parallel,1 candidate,true,62,19
+helix,cube,32,parallel,8 candidates,true,62,16
+hourglass,cube,32,overlap,full,true,88,88
+hourglass,cube,32,overlap,one way,true,88,88
+hourglass,cube,32,overlap,no prices,true,98,98
+hourglass,cube,32,overlap,1 candidate,true,92,92
+hourglass,cube,32,overlap,8 candidates,true,88,88
+hourglass,cube,32,parallel,full,true,92,22
+hourglass,cube,32,parallel,one way,true,92,22
+hourglass,cube,32,parallel,no prices,true,110,21
+hourglass,cube,32,parallel,1 candidate,true,98,25
+hourglass,cube,32,parallel,8 candidates,true,88,20
+combs,cube,32,overlap,full,true,135,135
+combs,cube,32,overlap,one way,true,135,135
+combs,cube,32,overlap,no prices,true,135,135
+combs,cube,32,overlap,1 candidate,true,137,137
+combs,cube,32,overlap,8 candidates,true,135,135
+combs,cube,32,parallel,full,true,153,26
+combs,cube,32,parallel,one way,true,141,54
+combs,cube,32,parallel,no prices,true,137,30
+combs,cube,32,parallel,1 candidate,true,145,44
+combs,cube,32,parallel,8 candidates,true,153,32
+thin-bridge,cube,32,overlap,full,true,190,190
+thin-bridge,cube,32,overlap,one way,true,190,190
+thin-bridge,cube,32,overlap,no prices,true,200,200
+thin-bridge,cube,32,overlap,1 candidate,true,192,192
+thin-bridge,cube,32,overlap,8 candidates,true,190,190
+thin-bridge,cube,32,parallel,full,true,194,40
+thin-bridge,cube,32,parallel,one way,true,194,40
+thin-bridge,cube,32,parallel,no prices,true,206,34
+thin-bridge,cube,32,parallel,1 candidate,true,196,44
+thin-bridge,cube,32,parallel,8 candidates,true,194,38
+sphere,slab,32,overlap,full,true,94,94
+sphere,slab,32,overlap,one way,true,94,94
+sphere,slab,32,overlap,no prices,true,98,98
+sphere,slab,32,overlap,1 candidate,true,100,100
+sphere,slab,32,overlap,8 candidates,true,96,96
+sphere,slab,32,parallel,full,true,98,15
+sphere,slab,32,parallel,one way,true,98,15
+sphere,slab,32,parallel,no prices,true,100,20
+sphere,slab,32,parallel,1 candidate,true,102,28
+sphere,slab,32,parallel,8 candidates,true,98,16
+slab,cylinder,32,overlap,full,true,100,100
+slab,cylinder,32,overlap,one way,true,100,100
+slab,cylinder,32,overlap,no prices,true,102,102
+slab,cylinder,32,overlap,1 candidate,true,100,100
+slab,cylinder,32,overlap,8 candidates,true,100,100
+slab,cylinder,32,parallel,full,true,104,20
+slab,cylinder,32,parallel,one way,true,104,20
+slab,cylinder,32,parallel,no prices,true,106,21
+slab,cylinder,32,parallel,1 candidate,true,106,33
+slab,cylinder,32,parallel,8 candidates,true,108,20
+cylinder,arch,32,overlap,full,true,170,170
+cylinder,arch,32,overlap,one way,true,172,172
+cylinder,arch,32,overlap,no prices,true,184,184
+cylinder,arch,32,overlap,1 candidate,true,180,180
+cylinder,arch,32,overlap,8 candidates,true,170,170
+cylinder,arch,32,parallel,full,true,194,39
+cylinder,arch,32,parallel,one way,true,194,39
+cylinder,arch,32,parallel,no prices,true,194,39
+cylinder,arch,32,parallel,1 candidate,true,210,49
+cylinder,arch,32,parallel,8 candidates,true,192,40
+arch,bridge,32,overlap,full,true,90,90
+arch,bridge,32,overlap,one way,true,112,112
+arch,bridge,32,overlap,no prices,true,104,104
+arch,bridge,32,overlap,1 candidate,true,108,108
+arch,bridge,32,overlap,8 candidates,true,90,90
+arch,bridge,32,parallel,full,true,98,26
+arch,bridge,32,parallel,one way,true,118,53
+arch,bridge,32,parallel,no prices,true,114,28
+arch,bridge,32,parallel,1 candidate,true,112,32
+arch,bridge,32,parallel,8 candidates,true,98,26
+bridge,chair,32,overlap,full,true,152,152
+bridge,chair,32,overlap,one way,true,152,152
+bridge,chair,32,overlap,no prices,true,150,150
+bridge,chair,32,overlap,1 candidate,true,160,160
+bridge,chair,32,overlap,8 candidates,true,150,150
+bridge,chair,32,parallel,full,true,168,24
+bridge,chair,32,parallel,one way,true,168,24
+bridge,chair,32,parallel,no prices,true,160,28
+bridge,chair,32,parallel,1 candidate,true,172,32
+bridge,chair,32,parallel,8 candidates,true,168,27
+chair,mug,32,overlap,full,true,104,104
+chair,mug,32,overlap,one way,true,104,104
+chair,mug,32,overlap,no prices,true,118,118
+chair,mug,32,overlap,1 candidate,true,112,112
+chair,mug,32,overlap,8 candidates,true,106,106
+chair,mug,32,parallel,full,true,104,22
+chair,mug,32,parallel,one way,true,104,22
+chair,mug,32,parallel,no prices,true,116,25
+chair,mug,32,parallel,1 candidate,true,128,30
+chair,mug,32,parallel,8 candidates,true,104,22
+mug,heart,32,overlap,full,true,96,96
+mug,heart,32,overlap,one way,true,104,104
+mug,heart,32,overlap,no prices,true,102,102
+mug,heart,32,overlap,1 candidate,true,100,100
+mug,heart,32,overlap,8 candidates,true,96,96
+mug,heart,32,parallel,full,true,98,16
+mug,heart,32,parallel,one way,true,128,23
+mug,heart,32,parallel,no prices,true,104,18
+mug,heart,32,parallel,1 candidate,true,130,25
+mug,heart,32,parallel,8 candidates,true,100,17
+heart,hand,32,overlap,full,true,96,96
+heart,hand,32,overlap,one way,true,104,104
+heart,hand,32,overlap,no prices,true,88,88
+heart,hand,32,overlap,1 candidate,true,102,102
+heart,hand,32,overlap,8 candidates,true,96,96
+heart,hand,32,parallel,full,true,96,16
+heart,hand,32,parallel,one way,true,110,21
+heart,hand,32,parallel,no prices,true,90,18
+heart,hand,32,parallel,1 candidate,true,106,21
+heart,hand,32,parallel,8 candidates,true,96,16
+hand,staircase,32,overlap,full,true,83,83
+hand,staircase,32,overlap,one way,true,83,83
+hand,staircase,32,overlap,no prices,true,81,81
+hand,staircase,32,overlap,1 candidate,true,93,93
+hand,staircase,32,overlap,8 candidates,true,83,83
+hand,staircase,32,parallel,full,true,89,15
+hand,staircase,32,parallel,one way,true,93,17
+hand,staircase,32,parallel,no prices,true,85,15
+hand,staircase,32,parallel,1 candidate,true,103,19
+hand,staircase,32,parallel,8 candidates,true,95,14
+staircase,dome,32,overlap,full,true,34,34
+staircase,dome,32,overlap,one way,true,36,36
+staircase,dome,32,overlap,no prices,true,34,34
+staircase,dome,32,overlap,1 candidate,true,36,36
+staircase,dome,32,overlap,8 candidates,true,34,34
+staircase,dome,32,parallel,full,true,36,8
+staircase,dome,32,parallel,one way,true,36,8
+staircase,dome,32,parallel,no prices,true,36,8
+staircase,dome,32,parallel,1 candidate,true,36,11
+staircase,dome,32,parallel,8 candidates,true,36,8
+dome,torus,32,overlap,full,true,24,24
+dome,torus,32,overlap,one way,true,24,24
+dome,torus,32,overlap,no prices,true,26,26
+dome,torus,32,overlap,1 candidate,true,26,26
+dome,torus,32,overlap,8 candidates,true,24,24
+dome,torus,32,parallel,full,true,24,9
+dome,torus,32,parallel,one way,true,24,9
+dome,torus,32,parallel,no prices,true,26,7
+dome,torus,32,parallel,1 candidate,true,26,11
+dome,torus,32,parallel,8 candidates,true,24,9
+torus,hollow-cube,32,overlap,full,true,52,52
+torus,hollow-cube,32,overlap,one way,true,52,52
+torus,hollow-cube,32,overlap,no prices,true,54,54
+torus,hollow-cube,32,overlap,1 candidate,true,52,52
+torus,hollow-cube,32,overlap,8 candidates,true,54,54
+torus,hollow-cube,32,parallel,full,true,54,11
+torus,hollow-cube,32,parallel,one way,true,54,11
+torus,hollow-cube,32,parallel,no prices,true,60,13
+torus,hollow-cube,32,parallel,1 candidate,true,52,12
+torus,hollow-cube,32,parallel,8 candidates,true,52,11
+hollow-cube,hollow-sphere,32,overlap,full,true,14,14
+hollow-cube,hollow-sphere,32,overlap,one way,true,14,14
+hollow-cube,hollow-sphere,32,overlap,no prices,true,14,14
+hollow-cube,hollow-sphere,32,overlap,1 candidate,true,14,14
+hollow-cube,hollow-sphere,32,overlap,8 candidates,true,14,14
+hollow-cube,hollow-sphere,32,parallel,full,true,14,7
+hollow-cube,hollow-sphere,32,parallel,one way,true,14,7
+hollow-cube,hollow-sphere,32,parallel,no prices,true,14,7
+hollow-cube,hollow-sphere,32,parallel,1 candidate,true,14,7
+hollow-cube,hollow-sphere,32,parallel,8 candidates,true,14,7
+hollow-sphere,helix,32,overlap,full,true,57,57
+hollow-sphere,helix,32,overlap,one way,true,57,57
+hollow-sphere,helix,32,overlap,no prices,true,53,53
+hollow-sphere,helix,32,overlap,1 candidate,true,59,59
+hollow-sphere,helix,32,overlap,8 candidates,true,57,57
+hollow-sphere,helix,32,parallel,full,true,57,14
+hollow-sphere,helix,32,parallel,one way,true,57,14
+hollow-sphere,helix,32,parallel,no prices,true,59,14
+hollow-sphere,helix,32,parallel,1 candidate,true,69,21
+hollow-sphere,helix,32,parallel,8 candidates,true,57,14
+helix,hourglass,32,overlap,full,true,60,60
+helix,hourglass,32,overlap,one way,true,60,60
+helix,hourglass,32,overlap,no prices,true,60,60
+helix,hourglass,32,overlap,1 candidate,true,78,78
+helix,hourglass,32,overlap,8 candidates,true,60,60
+helix,hourglass,32,parallel,full,true,72,15
+helix,hourglass,32,parallel,one way,true,72,15
+helix,hourglass,32,parallel,no prices,true,62,13
+helix,hourglass,32,parallel,1 candidate,true,86,18
+helix,hourglass,32,parallel,8 candidates,true,72,15
+hourglass,combs,32,overlap,full,true,123,123
+hourglass,combs,32,overlap,one way,true,123,123
+hourglass,combs,32,overlap,no prices,true,131,131
+hourglass,combs,32,overlap,1 candidate,true,131,131
+hourglass,combs,32,overlap,8 candidates,true,123,123
+hourglass,combs,32,parallel,full,true,133,20
+hourglass,combs,32,parallel,one way,true,133,20
+hourglass,combs,32,parallel,no prices,true,139,24
+hourglass,combs,32,parallel,1 candidate,true,135,29
+hourglass,combs,32,parallel,8 candidates,true,135,25
+combs,thin-bridge,32,overlap,full,true,135,135
+combs,thin-bridge,32,overlap,one way,true,225,225
+combs,thin-bridge,32,overlap,no prices,true,147,147
+combs,thin-bridge,32,overlap,1 candidate,true,161,161
+combs,thin-bridge,32,overlap,8 candidates,true,137,137
+combs,thin-bridge,32,parallel,full,true,143,34
+combs,thin-bridge,32,parallel,one way,true,179,50
+combs,thin-bridge,32,parallel,no prices,true,151,41
+combs,thin-bridge,32,parallel,1 candidate,true,169,47
+combs,thin-bridge,32,parallel,8 candidates,true,133,38
+thin-bridge,sphere,32,overlap,full,true,198,198
+thin-bridge,sphere,32,overlap,one way,true,198,198
+thin-bridge,sphere,32,overlap,no prices,true,206,206
+thin-bridge,sphere,32,overlap,1 candidate,true,196,196
+thin-bridge,sphere,32,overlap,8 candidates,true,198,198
+thin-bridge,sphere,32,parallel,full,true,224,36
+thin-bridge,sphere,32,parallel,one way,true,200,44
+thin-bridge,sphere,32,parallel,no prices,true,212,35
+thin-bridge,sphere,32,parallel,1 candidate,true,202,43
+thin-bridge,sphere,32,parallel,8 candidates,true,232,37
+cube,sphere,64,overlap,full,true,70,70
+cube,sphere,64,overlap,one way,true,70,70
+cube,sphere,64,overlap,no prices,true,70,70
+cube,sphere,64,overlap,1 candidate,true,70,70
+cube,sphere,64,overlap,8 candidates,true,70,70
+cube,sphere,64,parallel,full,true,70,11
+cube,sphere,64,parallel,one way,true,82,12
+cube,sphere,64,parallel,no prices,true,82,11
+cube,sphere,64,parallel,1 candidate,true,70,11
+cube,sphere,64,parallel,8 candidates,true,70,11
+cube,slab,64,overlap,full,true,242,242
+cube,slab,64,overlap,one way,true,272,272
+cube,slab,64,overlap,no prices,true,266,266
+cube,slab,64,overlap,1 candidate,true,246,246
+cube,slab,64,overlap,8 candidates,true,238,238
+cube,slab,64,parallel,full,true,242,19
+cube,slab,64,parallel,one way,true,288,55
+cube,slab,64,parallel,no prices,true,274,38
+cube,slab,64,parallel,1 candidate,true,258,39
+cube,slab,64,parallel,8 candidates,true,240,22
+cube,cylinder,64,overlap,full,true,70,70
+cube,cylinder,64,overlap,one way,true,70,70
+cube,cylinder,64,overlap,no prices,true,76,76
+cube,cylinder,64,overlap,1 candidate,true,70,70
+cube,cylinder,64,overlap,8 candidates,true,70,70
+cube,cylinder,64,parallel,full,true,80,11
+cube,cylinder,64,parallel,one way,true,80,11
+cube,cylinder,64,parallel,no prices,true,84,10
+cube,cylinder,64,parallel,1 candidate,true,94,15
+cube,cylinder,64,parallel,8 candidates,true,80,11
+cube,arch,64,overlap,full,true,346,346
+cube,arch,64,overlap,one way,true,346,346
+cube,arch,64,overlap,no prices,true,454,454
+cube,arch,64,overlap,1 candidate,true,400,400
+cube,arch,64,overlap,8 candidates,true,350,350
+cube,arch,64,parallel,full,true,448,63
+cube,arch,64,parallel,one way,true,448,63
+cube,arch,64,parallel,no prices,true,428,70
+cube,arch,64,parallel,1 candidate,true,438,81
+cube,arch,64,parallel,8 candidates,true,456,69
+cube,bridge,64,overlap,full,true,332,332
+cube,bridge,64,overlap,one way,true,332,332
+cube,bridge,64,overlap,no prices,true,328,328
+cube,bridge,64,overlap,1 candidate,true,304,304
+cube,bridge,64,overlap,8 candidates,true,334,334
+cube,bridge,64,parallel,full,true,352,41
+cube,bridge,64,parallel,one way,true,352,41
+cube,bridge,64,parallel,no prices,true,332,38
+cube,bridge,64,parallel,1 candidate,true,416,59
+cube,bridge,64,parallel,8 candidates,true,384,52
+cube,chair,64,overlap,full,true,343,343
+cube,chair,64,overlap,one way,true,343,343
+cube,chair,64,overlap,no prices,true,389,389
+cube,chair,64,overlap,1 candidate,true,419,419
+cube,chair,64,overlap,8 candidates,true,359,359
+cube,chair,64,parallel,full,true,355,28
+cube,chair,64,parallel,one way,true,355,28
+cube,chair,64,parallel,no prices,true,369,53
+cube,chair,64,parallel,1 candidate,true,465,66
+cube,chair,64,parallel,8 candidates,true,395,34
+cube,mug,64,overlap,full,true,92,92
+cube,mug,64,overlap,one way,true,92,92
+cube,mug,64,overlap,no prices,true,114,114
+cube,mug,64,overlap,1 candidate,true,112,112
+cube,mug,64,overlap,8 candidates,true,92,92
+cube,mug,64,parallel,full,true,108,12
+cube,mug,64,parallel,one way,true,108,12
+cube,mug,64,parallel,no prices,true,116,25
+cube,mug,64,parallel,1 candidate,true,116,28
+cube,mug,64,parallel,8 candidates,true,102,18
+cube,heart,64,overlap,full,true,222,222
+cube,heart,64,overlap,one way,true,222,222
+cube,heart,64,overlap,no prices,true,220,220
+cube,heart,64,overlap,1 candidate,true,240,240
+cube,heart,64,overlap,8 candidates,true,232,232
+cube,heart,64,parallel,full,true,268,23
+cube,heart,64,parallel,one way,true,268,23
+cube,heart,64,parallel,no prices,true,226,21
+cube,heart,64,parallel,1 candidate,true,254,31
+cube,heart,64,parallel,8 candidates,true,232,28
+cube,hand,64,overlap,full,true,291,291
+cube,hand,64,overlap,one way,true,291,291
+cube,hand,64,overlap,no prices,true,299,299
+cube,hand,64,overlap,1 candidate,true,313,313
+cube,hand,64,overlap,8 candidates,true,289,289
+cube,hand,64,parallel,full,true,305,28
+cube,hand,64,parallel,one way,true,305,28
+cube,hand,64,parallel,no prices,true,303,39
+cube,hand,64,parallel,1 candidate,true,341,42
+cube,hand,64,parallel,8 candidates,true,311,32
+cube,staircase,64,overlap,full,true,34,34
+cube,staircase,64,overlap,one way,true,34,34
+cube,staircase,64,overlap,no prices,true,34,34
+cube,staircase,64,overlap,1 candidate,true,34,34
+cube,staircase,64,overlap,8 candidates,true,34,34
+cube,staircase,64,parallel,full,true,34,7
+cube,staircase,64,parallel,one way,true,38,8
+cube,staircase,64,parallel,no prices,true,34,7
+cube,staircase,64,parallel,1 candidate,true,34,7
+cube,staircase,64,parallel,8 candidates,true,34,7
+cube,dome,64,overlap,full,true,137,137
+cube,dome,64,overlap,one way,true,163,163
+cube,dome,64,overlap,no prices,true,151,151
+cube,dome,64,overlap,1 candidate,true,147,147
+cube,dome,64,overlap,8 candidates,true,137,137
+cube,dome,64,parallel,full,true,173,19
+cube,dome,64,parallel,one way,true,163,32
+cube,dome,64,parallel,no prices,true,149,23
+cube,dome,64,parallel,1 candidate,true,147,29
+cube,dome,64,parallel,8 candidates,true,165,20
+cube,torus,64,overlap,full,true,272,272
+cube,torus,64,overlap,one way,true,296,296
+cube,torus,64,overlap,no prices,true,316,316
+cube,torus,64,overlap,1 candidate,true,298,298
+cube,torus,64,overlap,8 candidates,true,284,284
+cube,torus,64,parallel,full,true,282,27
+cube,torus,64,parallel,one way,true,312,42
+cube,torus,64,parallel,no prices,true,318,45
+cube,torus,64,parallel,1 candidate,true,354,63
+cube,torus,64,parallel,8 candidates,true,304,42
+cube,hollow-cube,64,overlap,full,true,16,16
+cube,hollow-cube,64,overlap,one way,true,16,16
+cube,hollow-cube,64,overlap,no prices,true,16,16
+cube,hollow-cube,64,overlap,1 candidate,true,16,16
+cube,hollow-cube,64,overlap,8 candidates,true,16,16
+cube,hollow-cube,64,parallel,full,true,16,11
+cube,hollow-cube,64,parallel,one way,true,16,11
+cube,hollow-cube,64,parallel,no prices,true,18,11
+cube,hollow-cube,64,parallel,1 candidate,true,16,11
+cube,hollow-cube,64,parallel,8 candidates,true,16,11
+cube,hollow-sphere,64,overlap,full,true,86,86
+cube,hollow-sphere,64,overlap,one way,true,100,100
+cube,hollow-sphere,64,overlap,no prices,true,98,98
+cube,hollow-sphere,64,overlap,1 candidate,true,98,98
+cube,hollow-sphere,64,overlap,8 candidates,true,86,86
+cube,hollow-sphere,64,parallel,full,true,114,20
+cube,hollow-sphere,64,parallel,one way,true,108,23
+cube,hollow-sphere,64,parallel,no prices,true,96,14
+cube,hollow-sphere,64,parallel,1 candidate,true,98,17
+cube,hollow-sphere,64,parallel,8 candidates,true,94,15
+cube,helix,64,overlap,full,true,223,223
+cube,helix,64,overlap,one way,true,247,247
+cube,helix,64,overlap,no prices,true,241,241
+cube,helix,64,overlap,1 candidate,true,295,295
+cube,helix,64,overlap,8 candidates,true,249,249
+cube,helix,64,parallel,full,true,259,51
+cube,helix,64,parallel,one way,true,259,51
+cube,helix,64,parallel,no prices,true,237,44
+cube,helix,64,parallel,1 candidate,true,323,75
+cube,helix,64,parallel,8 candidates,true,257,45
+cube,hourglass,64,overlap,full,true,244,244
+cube,hourglass,64,overlap,one way,true,272,272
+cube,hourglass,64,overlap,no prices,true,294,294
+cube,hourglass,64,overlap,1 candidate,true,254,254
+cube,hourglass,64,overlap,8 candidates,true,244,244
+cube,hourglass,64,parallel,full,true,318,37
+cube,hourglass,64,parallel,one way,true,318,37
+cube,hourglass,64,parallel,no prices,true,312,46
+cube,hourglass,64,parallel,1 candidate,true,342,50
+cube,hourglass,64,parallel,8 candidates,true,318,37
+cube,combs,64,overlap,full,true,529,529
+cube,combs,64,overlap,one way,true,549,549
+cube,combs,64,overlap,no prices,true,573,573
+cube,combs,64,overlap,1 candidate,true,543,543
+cube,combs,64,overlap,8 candidates,true,523,523
+cube,combs,64,parallel,full,true,603,48
+cube,combs,64,parallel,one way,true,603,48
+cube,combs,64,parallel,no prices,true,577,58
+cube,combs,64,parallel,1 candidate,true,559,61
+cube,combs,64,parallel,8 candidates,true,565,65
+cube,thin-bridge,64,overlap,full,true,574,574
+cube,thin-bridge,64,overlap,one way,true,580,580
+cube,thin-bridge,64,overlap,no prices,true,620,620
+cube,thin-bridge,64,overlap,1 candidate,true,578,578
+cube,thin-bridge,64,overlap,8 candidates,true,578,578
+cube,thin-bridge,64,parallel,full,true,628,72
+cube,thin-bridge,64,parallel,one way,true,628,72
+cube,thin-bridge,64,parallel,no prices,true,690,65
+cube,thin-bridge,64,parallel,1 candidate,true,638,84
+cube,thin-bridge,64,parallel,8 candidates,true,630,75
+sphere,cube,64,overlap,full,true,70,70
+sphere,cube,64,overlap,one way,true,70,70
+sphere,cube,64,overlap,no prices,true,70,70
+sphere,cube,64,overlap,1 candidate,true,70,70
+sphere,cube,64,overlap,8 candidates,true,70,70
+sphere,cube,64,parallel,full,true,70,11
+sphere,cube,64,parallel,one way,true,70,11
+sphere,cube,64,parallel,no prices,true,90,11
+sphere,cube,64,parallel,1 candidate,true,70,11
+sphere,cube,64,parallel,8 candidates,true,70,11
+slab,cube,64,overlap,full,true,242,242
+slab,cube,64,overlap,one way,true,242,242
+slab,cube,64,overlap,no prices,true,266,266
+slab,cube,64,overlap,1 candidate,true,246,246
+slab,cube,64,overlap,8 candidates,true,238,238
+slab,cube,64,parallel,full,true,242,19
+slab,cube,64,parallel,one way,true,242,19
+slab,cube,64,parallel,no prices,true,274,38
+slab,cube,64,parallel,1 candidate,true,258,39
+slab,cube,64,parallel,8 candidates,true,240,22
+cylinder,cube,64,overlap,full,true,70,70
+cylinder,cube,64,overlap,one way,true,72,72
+cylinder,cube,64,overlap,no prices,true,76,76
+cylinder,cube,64,overlap,1 candidate,true,70,70
+cylinder,cube,64,overlap,8 candidates,true,70,70
+cylinder,cube,64,parallel,full,true,80,11
+cylinder,cube,64,parallel,one way,true,72,15
+cylinder,cube,64,parallel,no prices,true,84,10
+cylinder,cube,64,parallel,1 candidate,true,94,15
+cylinder,cube,64,parallel,8 candidates,true,68,11
+arch,cube,64,overlap,full,true,346,346
+arch,cube,64,overlap,one way,true,412,412
+arch,cube,64,overlap,no prices,true,454,454
+arch,cube,64,overlap,1 candidate,true,400,400
+arch,cube,64,overlap,8 candidates,true,350,350
+arch,cube,64,parallel,full,true,448,63
+arch,cube,64,parallel,one way,true,456,92
+arch,cube,64,parallel,no prices,true,428,70
+arch,cube,64,parallel,1 candidate,true,438,81
+arch,cube,64,parallel,8 candidates,true,456,69
+bridge,cube,64,overlap,full,true,332,332
+bridge,cube,64,overlap,one way,true,332,332
+bridge,cube,64,overlap,no prices,true,328,328
+bridge,cube,64,overlap,1 candidate,true,304,304
+bridge,cube,64,overlap,8 candidates,true,334,334
+bridge,cube,64,parallel,full,true,352,41
+bridge,cube,64,parallel,one way,true,356,55
+bridge,cube,64,parallel,no prices,true,332,38
+bridge,cube,64,parallel,1 candidate,true,416,59
+bridge,cube,64,parallel,8 candidates,true,384,52
+chair,cube,64,overlap,full,true,343,343
+chair,cube,64,overlap,one way,true,345,345
+chair,cube,64,overlap,no prices,true,389,389
+chair,cube,64,overlap,1 candidate,true,419,419
+chair,cube,64,overlap,8 candidates,true,359,359
+chair,cube,64,parallel,full,true,355,28
+chair,cube,64,parallel,one way,true,389,39
+chair,cube,64,parallel,no prices,true,369,53
+chair,cube,64,parallel,1 candidate,true,465,66
+chair,cube,64,parallel,8 candidates,true,395,34
+mug,cube,64,overlap,full,true,92,92
+mug,cube,64,overlap,one way,true,108,108
+mug,cube,64,overlap,no prices,true,114,114
+mug,cube,64,overlap,1 candidate,true,112,112
+mug,cube,64,overlap,8 candidates,true,92,92
+mug,cube,64,parallel,full,true,108,12
+mug,cube,64,parallel,one way,true,120,17
+mug,cube,64,parallel,no prices,true,116,25
+mug,cube,64,parallel,1 candidate,true,116,28
+mug,cube,64,parallel,8 candidates,true,102,18
+heart,cube,64,overlap,full,true,222,222
+heart,cube,64,overlap,one way,true,236,236
+heart,cube,64,overlap,no prices,true,220,220
+heart,cube,64,overlap,1 candidate,true,240,240
+heart,cube,64,overlap,8 candidates,true,232,232
+heart,cube,64,parallel,full,true,268,23
+heart,cube,64,parallel,one way,true,236,25
+heart,cube,64,parallel,no prices,true,226,21
+heart,cube,64,parallel,1 candidate,true,254,31
+heart,cube,64,parallel,8 candidates,true,232,28
+hand,cube,64,overlap,full,true,291,291
+hand,cube,64,overlap,one way,true,315,315
+hand,cube,64,overlap,no prices,true,299,299
+hand,cube,64,overlap,1 candidate,true,313,313
+hand,cube,64,overlap,8 candidates,true,289,289
+hand,cube,64,parallel,full,true,305,28
+hand,cube,64,parallel,one way,true,309,37
+hand,cube,64,parallel,no prices,true,303,39
+hand,cube,64,parallel,1 candidate,true,341,42
+hand,cube,64,parallel,8 candidates,true,311,32
+staircase,cube,64,overlap,full,true,34,34
+staircase,cube,64,overlap,one way,true,34,34
+staircase,cube,64,overlap,no prices,true,34,34
+staircase,cube,64,overlap,1 candidate,true,34,34
+staircase,cube,64,overlap,8 candidates,true,34,34
+staircase,cube,64,parallel,full,true,34,7
+staircase,cube,64,parallel,one way,true,34,7
+staircase,cube,64,parallel,no prices,true,34,7
+staircase,cube,64,parallel,1 candidate,true,34,7
+staircase,cube,64,parallel,8 candidates,true,34,7
+dome,cube,64,overlap,full,true,137,137
+dome,cube,64,overlap,one way,true,137,137
+dome,cube,64,overlap,no prices,true,151,151
+dome,cube,64,overlap,1 candidate,true,147,147
+dome,cube,64,overlap,8 candidates,true,137,137
+dome,cube,64,parallel,full,true,173,19
+dome,cube,64,parallel,one way,true,173,19
+dome,cube,64,parallel,no prices,true,149,23
+dome,cube,64,parallel,1 candidate,true,147,29
+dome,cube,64,parallel,8 candidates,true,165,20
+torus,cube,64,overlap,full,true,276,276
+torus,cube,64,overlap,one way,true,308,308
+torus,cube,64,overlap,no prices,true,316,316
+torus,cube,64,overlap,1 candidate,true,282,282
+torus,cube,64,overlap,8 candidates,true,260,260
+torus,cube,64,parallel,full,true,290,28
+torus,cube,64,parallel,one way,true,290,28
+torus,cube,64,parallel,no prices,true,318,45
+torus,cube,64,parallel,1 candidate,true,316,58
+torus,cube,64,parallel,8 candidates,true,332,45
+hollow-cube,cube,64,overlap,full,true,16,16
+hollow-cube,cube,64,overlap,one way,true,16,16
+hollow-cube,cube,64,overlap,no prices,true,16,16
+hollow-cube,cube,64,overlap,1 candidate,true,16,16
+hollow-cube,cube,64,overlap,8 candidates,true,16,16
+hollow-cube,cube,64,parallel,full,true,16,11
+hollow-cube,cube,64,parallel,one way,true,20,12
+hollow-cube,cube,64,parallel,no prices,true,18,11
+hollow-cube,cube,64,parallel,1 candidate,true,16,11
+hollow-cube,cube,64,parallel,8 candidates,true,16,11
+hollow-sphere,cube,64,overlap,full,true,86,86
+hollow-sphere,cube,64,overlap,one way,true,86,86
+hollow-sphere,cube,64,overlap,no prices,true,98,98
+hollow-sphere,cube,64,overlap,1 candidate,true,98,98
+hollow-sphere,cube,64,overlap,8 candidates,true,86,86
+hollow-sphere,cube,64,parallel,full,true,114,20
+hollow-sphere,cube,64,parallel,one way,true,114,20
+hollow-sphere,cube,64,parallel,no prices,true,96,14
+hollow-sphere,cube,64,parallel,1 candidate,true,98,17
+hollow-sphere,cube,64,parallel,8 candidates,true,94,15
+helix,cube,64,overlap,full,true,223,223
+helix,cube,64,overlap,one way,true,223,223
+helix,cube,64,overlap,no prices,true,241,241
+helix,cube,64,overlap,1 candidate,true,295,295
+helix,cube,64,overlap,8 candidates,true,249,249
+helix,cube,64,parallel,full,true,259,51
+helix,cube,64,parallel,one way,true,245,74
+helix,cube,64,parallel,no prices,true,237,44
+helix,cube,64,parallel,1 candidate,true,323,75
+helix,cube,64,parallel,8 candidates,true,257,45
+hourglass,cube,64,overlap,full,true,244,244
+hourglass,cube,64,overlap,one way,true,244,244
+hourglass,cube,64,overlap,no prices,true,294,294
+hourglass,cube,64,overlap,1 candidate,true,254,254
+hourglass,cube,64,overlap,8 candidates,true,244,244
+hourglass,cube,64,parallel,full,true,318,37
+hourglass,cube,64,parallel,one way,true,274,42
+hourglass,cube,64,parallel,no prices,true,312,46
+hourglass,cube,64,parallel,1 candidate,true,258,50
+hourglass,cube,64,parallel,8 candidates,true,318,37
+combs,cube,64,overlap,full,true,529,529
+combs,cube,64,overlap,one way,true,529,529
+combs,cube,64,overlap,no prices,true,573,573
+combs,cube,64,overlap,1 candidate,true,543,543
+combs,cube,64,overlap,8 candidates,true,523,523
+combs,cube,64,parallel,full,true,603,48
+combs,cube,64,parallel,one way,true,577,61
+combs,cube,64,parallel,no prices,true,577,58
+combs,cube,64,parallel,1 candidate,true,559,61
+combs,cube,64,parallel,8 candidates,true,565,65
+thin-bridge,cube,64,overlap,full,true,574,574
+thin-bridge,cube,64,overlap,one way,true,574,574
+thin-bridge,cube,64,overlap,no prices,true,620,620
+thin-bridge,cube,64,overlap,1 candidate,true,578,578
+thin-bridge,cube,64,overlap,8 candidates,true,578,578
+thin-bridge,cube,64,parallel,full,true,628,72
+thin-bridge,cube,64,parallel,one way,true,586,94
+thin-bridge,cube,64,parallel,no prices,true,690,65
+thin-bridge,cube,64,parallel,1 candidate,true,638,84
+thin-bridge,cube,64,parallel,8 candidates,true,630,75
+sphere,slab,64,overlap,full,true,288,288
+sphere,slab,64,overlap,one way,true,338,338
+sphere,slab,64,overlap,no prices,true,304,304
+sphere,slab,64,overlap,1 candidate,true,286,286
+sphere,slab,64,overlap,8 candidates,true,288,288
+sphere,slab,64,parallel,full,true,294,28
+sphere,slab,64,parallel,one way,true,328,31
+sphere,slab,64,parallel,no prices,true,310,51
+sphere,slab,64,parallel,1 candidate,true,306,53
+sphere,slab,64,parallel,8 candidates,true,286,24
+slab,cylinder,64,overlap,full,true,322,322
+slab,cylinder,64,overlap,one way,true,322,322
+slab,cylinder,64,overlap,no prices,true,338,338
+slab,cylinder,64,overlap,1 candidate,true,308,308
+slab,cylinder,64,overlap,8 candidates,true,312,312
+slab,cylinder,64,parallel,full,true,340,36
+slab,cylinder,64,parallel,one way,true,340,36
+slab,cylinder,64,parallel,no prices,true,342,51
+slab,cylinder,64,parallel,1 candidate,true,316,44
+slab,cylinder,64,parallel,8 candidates,true,312,33
+cylinder,arch,64,overlap,full,true,422,422
+cylinder,arch,64,overlap,one way,true,422,422
+cylinder,arch,64,overlap,no prices,true,428,428
+cylinder,arch,64,overlap,1 candidate,true,456,456
+cylinder,arch,64,overlap,8 candidates,true,444,444
+cylinder,arch,64,parallel,full,true,456,48
+cylinder,arch,64,parallel,one way,true,456,48
+cylinder,arch,64,parallel,no prices,true,432,37
+cylinder,arch,64,parallel,1 candidate,true,502,66
+cylinder,arch,64,parallel,8 candidates,true,460,59
+arch,bridge,64,overlap,full,true,238,238
+arch,bridge,64,overlap,one way,true,316,316
+arch,bridge,64,overlap,no prices,true,246,246
+arch,bridge,64,overlap,1 candidate,true,276,276
+arch,bridge,64,overlap,8 candidates,true,236,236
+arch,bridge,64,parallel,full,true,274,34
+arch,bridge,64,parallel,one way,true,322,65
+arch,bridge,64,parallel,no prices,true,248,38
+arch,bridge,64,parallel,1 candidate,true,286,54
+arch,bridge,64,parallel,8 candidates,true,264,39
+bridge,chair,64,overlap,full,true,419,419
+bridge,chair,64,overlap,one way,true,419,419
+bridge,chair,64,overlap,no prices,true,405,405
+bridge,chair,64,overlap,1 candidate,true,535,535
+bridge,chair,64,overlap,8 candidates,true,437,437
+bridge,chair,64,parallel,full,true,429,36
+bridge,chair,64,parallel,one way,true,479,40
+bridge,chair,64,parallel,no prices,true,421,39
+bridge,chair,64,parallel,1 candidate,true,559,78
+bridge,chair,64,parallel,8 candidates,true,461,45
+chair,mug,64,overlap,full,true,399,399
+chair,mug,64,overlap,one way,true,421,421
+chair,mug,64,overlap,no prices,true,401,401
+chair,mug,64,overlap,1 candidate,true,439,439
+chair,mug,64,overlap,8 candidates,true,391,391
+chair,mug,64,parallel,full,true,419,44
+chair,mug,64,parallel,one way,true,433,52
+chair,mug,64,parallel,no prices,true,413,48
+chair,mug,64,parallel,1 candidate,true,555,97
+chair,mug,64,parallel,8 candidates,true,435,47
+mug,heart,64,overlap,full,true,298,298
+mug,heart,64,overlap,one way,true,330,330
+mug,heart,64,overlap,no prices,true,330,330
+mug,heart,64,overlap,1 candidate,true,314,314
+mug,heart,64,overlap,8 candidates,true,298,298
+mug,heart,64,parallel,full,true,348,41
+mug,heart,64,parallel,one way,true,354,54
+mug,heart,64,parallel,no prices,true,316,50
+mug,heart,64,parallel,1 candidate,true,356,57
+mug,heart,64,parallel,8 candidates,true,354,50
+heart,hand,64,overlap,full,true,151,151
+heart,hand,64,overlap,one way,true,151,151
+heart,hand,64,overlap,no prices,true,139,139
+heart,hand,64,overlap,1 candidate,true,153,153
+heart,hand,64,overlap,8 candidates,true,151,151
+heart,hand,64,parallel,full,true,163,20
+heart,hand,64,parallel,one way,true,163,20
+heart,hand,64,parallel,no prices,true,145,17
+heart,hand,64,parallel,1 candidate,true,165,22
+heart,hand,64,parallel,8 candidates,true,165,22
+hand,staircase,64,overlap,full,true,295,295
+hand,staircase,64,overlap,one way,true,329,329
+hand,staircase,64,overlap,no prices,true,303,303
+hand,staircase,64,overlap,1 candidate,true,327,327
+hand,staircase,64,overlap,8 candidates,true,295,295
+hand,staircase,64,parallel,full,true,307,30
+hand,staircase,64,parallel,one way,true,321,38
+hand,staircase,64,parallel,no prices,true,295,33
+hand,staircase,64,parallel,1 candidate,true,343,47
+hand,staircase,64,parallel,8 candidates,true,313,31
+staircase,dome,64,overlap,full,true,123,123
+staircase,dome,64,overlap,one way,true,131,131
+staircase,dome,64,overlap,no prices,true,129,129
+staircase,dome,64,overlap,1 candidate,true,139,139
+staircase,dome,64,overlap,8 candidates,true,123,123
+staircase,dome,64,parallel,full,true,141,19
+staircase,dome,64,parallel,one way,true,123,23
+staircase,dome,64,parallel,no prices,true,133,21
+staircase,dome,64,parallel,1 candidate,true,141,35
+staircase,dome,64,parallel,8 candidates,true,143,21
+dome,torus,64,overlap,full,true,103,103
+dome,torus,64,overlap,one way,true,113,113
+dome,torus,64,overlap,no prices,true,137,137
+dome,torus,64,overlap,1 candidate,true,131,131
+dome,torus,64,overlap,8 candidates,true,103,103
+dome,torus,64,parallel,full,true,113,17
+dome,torus,64,parallel,one way,true,115,25
+dome,torus,64,parallel,no prices,true,133,21
+dome,torus,64,parallel,1 candidate,true,141,26
+dome,torus,64,parallel,8 candidates,true,117,19
+torus,hollow-cube,64,overlap,full,true,294,294
+torus,hollow-cube,64,overlap,one way,true,310,310
+torus,hollow-cube,64,overlap,no prices,true,334,334
+torus,hollow-cube,64,overlap,1 candidate,true,286,286
+torus,hollow-cube,64,overlap,8 candidates,true,312,312
+torus,hollow-cube,64,parallel,full,true,308,30
+torus,hollow-cube,64,parallel,one way,true,308,30
+torus,hollow-cube,64,parallel,no prices,true,338,53
+torus,hollow-cube,64,parallel,1 candidate,true,314,57
+torus,hollow-cube,64,parallel,8 candidates,true,332,42
+hollow-cube,hollow-sphere,64,overlap,full,true,86,86
+hollow-cube,hollow-sphere,64,overlap,one way,true,104,104
+hollow-cube,hollow-sphere,64,overlap,no prices,true,92,92
+hollow-cube,hollow-sphere,64,overlap,1 candidate,true,88,88
+hollow-cube,hollow-sphere,64,overlap,8 candidates,true,86,86
+hollow-cube,hollow-sphere,64,parallel,full,true,92,12
+hollow-cube,hollow-sphere,64,parallel,one way,true,100,23
+hollow-cube,hollow-sphere,64,parallel,no prices,true,104,14
+hollow-cube,hollow-sphere,64,parallel,1 candidate,true,92,15
+hollow-cube,hollow-sphere,64,parallel,8 candidates,true,98,20
+hollow-sphere,helix,64,overlap,full,true,195,195
+hollow-sphere,helix,64,overlap,one way,true,195,195
+hollow-sphere,helix,64,overlap,no prices,true,211,211
+hollow-sphere,helix,64,overlap,1 candidate,true,221,221
+hollow-sphere,helix,64,overlap,8 candidates,true,195,195
+hollow-sphere,helix,64,parallel,full,true,213,44
+hollow-sphere,helix,64,parallel,one way,true,213,44
+hollow-sphere,helix,64,parallel,no prices,true,227,37
+hollow-sphere,helix,64,parallel,1 candidate,true,239,48
+hollow-sphere,helix,64,parallel,8 candidates,true,211,43
+helix,hourglass,64,overlap,full,true,269,269
+helix,hourglass,64,overlap,one way,true,269,269
+helix,hourglass,64,overlap,no prices,true,313,313
+helix,hourglass,64,overlap,1 candidate,true,277,277
+helix,hourglass,64,overlap,8 candidates,true,237,237
+helix,hourglass,64,parallel,full,true,275,70
+helix,hourglass,64,parallel,one way,true,275,70
+helix,hourglass,64,parallel,no prices,true,325,89
+helix,hourglass,64,parallel,1 candidate,true,291,79
+helix,hourglass,64,parallel,8 candidates,true,269,77
+hourglass,combs,64,overlap,full,true,559,559
+hourglass,combs,64,overlap,one way,true,559,559
+hourglass,combs,64,overlap,no prices,true,577,577
+hourglass,combs,64,overlap,1 candidate,true,605,605
+hourglass,combs,64,overlap,8 candidates,true,575,575
+hourglass,combs,64,parallel,full,true,605,51
+hourglass,combs,64,parallel,one way,true,605,51
+hourglass,combs,64,parallel,no prices,true,593,59
+hourglass,combs,64,parallel,1 candidate,true,623,80
+hourglass,combs,64,parallel,8 candidates,true,619,63
+combs,thin-bridge,64,overlap,full,true,243,243
+combs,thin-bridge,64,overlap,one way,true,373,373
+combs,thin-bridge,64,overlap,no prices,true,239,239
+combs,thin-bridge,64,overlap,1 candidate,true,377,377
+combs,thin-bridge,64,overlap,8 candidates,true,287,287
+combs,thin-bridge,64,parallel,full,true,279,39
+combs,thin-bridge,64,parallel,one way,true,299,72
+combs,thin-bridge,64,parallel,no prices,true,237,33
+combs,thin-bridge,64,parallel,1 candidate,true,385,74
+combs,thin-bridge,64,parallel,8 candidates,true,279,33
+thin-bridge,sphere,64,overlap,full,true,608,608
+thin-bridge,sphere,64,overlap,one way,true,608,608
+thin-bridge,sphere,64,overlap,no prices,true,634,634
+thin-bridge,sphere,64,overlap,1 candidate,true,616,616
+thin-bridge,sphere,64,overlap,8 candidates,true,612,612
+thin-bridge,sphere,64,parallel,full,true,626,66
+thin-bridge,sphere,64,parallel,one way,true,626,66
+thin-bridge,sphere,64,parallel,no prices,true,646,62
+thin-bridge,sphere,64,parallel,1 candidate,true,698,78
+thin-bridge,sphere,64,parallel,8 candidates,true,684,71
+cube,sphere,128,overlap,full,true,159,159
+cube,sphere,128,overlap,one way,true,159,159
+cube,sphere,128,overlap,no prices,true,173,173
+cube,sphere,128,overlap,1 candidate,true,173,173
+cube,sphere,128,overlap,8 candidates,true,159,159
+cube,sphere,128,parallel,full,true,187,21
+cube,sphere,128,parallel,one way,true,171,22
+cube,sphere,128,parallel,no prices,true,185,18
+cube,sphere,128,parallel,1 candidate,true,187,28
+cube,sphere,128,parallel,8 candidates,true,175,19
+cube,slab,128,overlap,full,true,495,495
+cube,slab,128,overlap,one way,true,561,561
+cube,slab,128,overlap,no prices,true,621,621
+cube,slab,128,overlap,1 candidate,true,575,575
+cube,slab,128,overlap,8 candidates,true,527,527
+cube,slab,128,parallel,full,true,533,39
+cube,slab,128,parallel,one way,true,533,39
+cube,slab,128,parallel,no prices,true,649,60
+cube,slab,128,parallel,1 candidate,true,619,51
+cube,slab,128,parallel,8 candidates,true,591,42
+cube,cylinder,128,overlap,full,true,103,103
+cube,cylinder,128,overlap,one way,true,109,109
+cube,cylinder,128,overlap,no prices,true,119,119
+cube,cylinder,128,overlap,1 candidate,true,115,115
+cube,cylinder,128,overlap,8 candidates,true,103,103
+cube,cylinder,128,parallel,full,true,129,19
+cube,cylinder,128,parallel,one way,true,129,19
+cube,cylinder,128,parallel,no prices,true,127,12
+cube,cylinder,128,parallel,1 candidate,true,115,21
+cube,cylinder,128,parallel,8 candidates,true,133,19
+cube,arch,128,overlap,full,true,1172,1172
+cube,arch,128,overlap,one way,true,1172,1172
+cube,arch,128,overlap,no prices,true,1190,1190
+cube,arch,128,overlap,1 candidate,true,1188,1188
+cube,arch,128,overlap,8 candidates,true,1220,1220
+cube,arch,128,parallel,full,true,1402,94
+cube,arch,128,parallel,one way,true,1402,94
+cube,arch,128,parallel,no prices,true,1282,66
+cube,arch,128,parallel,1 candidate,true,1270,121
+cube,arch,128,parallel,8 candidates,true,1258,102
+cube,bridge,128,overlap,full,true,675,675
+cube,bridge,128,overlap,one way,true,675,675
+cube,bridge,128,overlap,no prices,true,671,671
+cube,bridge,128,overlap,1 candidate,true,687,687
+cube,bridge,128,overlap,8 candidates,true,673,673
+cube,bridge,128,parallel,full,true,789,62
+cube,bridge,128,parallel,one way,true,789,62
+cube,bridge,128,parallel,no prices,true,707,52
+cube,bridge,128,parallel,1 candidate,true,719,78
+cube,bridge,128,parallel,8 candidates,true,867,72
+cube,chair,128,overlap,full,true,1515,1515
+cube,chair,128,overlap,one way,true,1515,1515
+cube,chair,128,overlap,no prices,true,1505,1505
+cube,chair,128,overlap,1 candidate,true,1527,1527
+cube,chair,128,overlap,8 candidates,true,1617,1617
+cube,chair,128,parallel,full,true,1743,116
+cube,chair,128,parallel,one way,true,1743,116
+cube,chair,128,parallel,no prices,true,1617,119
+cube,chair,128,parallel,1 candidate,true,1929,149
+cube,chair,128,parallel,8 candidates,true,1845,140
+cube,mug,128,overlap,full,true,249,249
+cube,mug,128,overlap,one way,true,249,249
+cube,mug,128,overlap,no prices,true,345,345
+cube,mug,128,overlap,1 candidate,true,307,307
+cube,mug,128,overlap,8 candidates,true,251,251
+cube,mug,128,parallel,full,true,313,26
+cube,mug,128,parallel,one way,true,313,26
+cube,mug,128,parallel,no prices,true,313,26
+cube,mug,128,parallel,1 candidate,true,517,51
+cube,mug,128,parallel,8 candidates,true,279,24
+cube,heart,128,overlap,full,true,727,727
+cube,heart,128,overlap,one way,true,727,727
+cube,heart,128,overlap,no prices,true,747,747
+cube,heart,128,overlap,1 candidate,true,795,795
+cube,heart,128,overlap,8 candidates,true,735,735
+cube,heart,128,parallel,full,true,835,46
+cube,heart,128,parallel,one way,true,835,46
+cube,heart,128,parallel,no prices,true,773,59
+cube,heart,128,parallel,1 candidate,true,827,68
+cube,heart,128,parallel,8 candidates,true,829,46
+cube,hand,128,overlap,full,true,481,481
+cube,hand,128,overlap,one way,true,481,481
+cube,hand,128,overlap,no prices,true,483,483
+cube,hand,128,overlap,1 candidate,true,497,497
+cube,hand,128,overlap,8 candidates,true,479,479
+cube,hand,128,parallel,full,true,507,32
+cube,hand,128,parallel,one way,true,507,32
+cube,hand,128,parallel,no prices,true,485,50
+cube,hand,128,parallel,1 candidate,true,533,51
+cube,hand,128,parallel,8 candidates,true,535,36
+cube,staircase,128,overlap,full,true,191,191
+cube,staircase,128,overlap,one way,true,191,191
+cube,staircase,128,overlap,no prices,true,231,231
+cube,staircase,128,overlap,1 candidate,true,191,191
+cube,staircase,128,overlap,8 candidates,true,191,191
+cube,staircase,128,parallel,full,true,225,23
+cube,staircase,128,parallel,one way,true,215,27
+cube,staircase,128,parallel,no prices,true,227,28
+cube,staircase,128,parallel,1 candidate,true,211,39
+cube,staircase,128,parallel,8 candidates,true,235,24
+cube,dome,128,overlap,full,true,279,279
+cube,dome,128,overlap,one way,true,279,279
+cube,dome,128,overlap,no prices,true,461,461
+cube,dome,128,overlap,1 candidate,true,445,445
+cube,dome,128,overlap,8 candidates,true,283,283
+cube,dome,128,parallel,full,true,277,17
+cube,dome,128,parallel,one way,true,277,17
+cube,dome,128,parallel,no prices,true,323,41
+cube,dome,128,parallel,1 candidate,true,475,90
+cube,dome,128,parallel,8 candidates,true,355,53
+cube,torus,128,overlap,full,true,387,387
+cube,torus,128,overlap,one way,true,387,387
+cube,torus,128,overlap,no prices,true,505,505
+cube,torus,128,overlap,1 candidate,true,457,457
+cube,torus,128,overlap,8 candidates,true,389,389
+cube,torus,128,parallel,full,true,489,40
+cube,torus,128,parallel,one way,true,439,47
+cube,torus,128,parallel,no prices,true,519,49
+cube,torus,128,parallel,1 candidate,true,513,48
+cube,torus,128,parallel,8 candidates,true,503,40
+cube,hollow-cube,128,overlap,full,true,211,211
+cube,hollow-cube,128,overlap,one way,true,223,223
+cube,hollow-cube,128,overlap,no prices,true,315,315
+cube,hollow-cube,128,overlap,1 candidate,true,223,223
+cube,hollow-cube,128,overlap,8 candidates,true,209,209
+cube,hollow-cube,128,parallel,full,true,237,22
+cube,hollow-cube,128,parallel,one way,true,211,36
+cube,hollow-cube,128,parallel,no prices,true,287,67
+cube,hollow-cube,128,parallel,1 candidate,true,253,53
+cube,hollow-cube,128,parallel,8 candidates,true,239,29
+cube,hollow-sphere,128,overlap,full,true,247,247
+cube,hollow-sphere,128,overlap,one way,true,295,295
+cube,hollow-sphere,128,overlap,no prices,true,285,285
+cube,hollow-sphere,128,overlap,1 candidate,true,281,281
+cube,hollow-sphere,128,overlap,8 candidates,true,247,247
+cube,hollow-sphere,128,parallel,full,true,295,27
+cube,hollow-sphere,128,parallel,one way,true,281,33
+cube,hollow-sphere,128,parallel,no prices,true,293,38
+cube,hollow-sphere,128,parallel,1 candidate,true,301,34
+cube,hollow-sphere,128,parallel,8 candidates,true,287,30
+cube,helix,128,overlap,full,true,3080,3080
+cube,helix,128,overlap,one way,true,3080,3080
+cube,helix,128,overlap,no prices,true,3130,3130
+cube,helix,128,overlap,1 candidate,true,3100,3100
+cube,helix,128,overlap,8 candidates,true,3078,3078
+cube,helix,128,parallel,full,true,3408,273
+cube,helix,128,parallel,one way,true,3408,273
+cube,helix,128,parallel,no prices,true,3218,237
+cube,helix,128,parallel,1 candidate,true,3498,347
+cube,helix,128,parallel,8 candidates,true,3324,290
+cube,hourglass,128,overlap,full,true,749,749
+cube,hourglass,128,overlap,one way,true,749,749
+cube,hourglass,128,overlap,no prices,true,821,821
+cube,hourglass,128,overlap,1 candidate,true,803,803
+cube,hourglass,128,overlap,8 candidates,true,767,767
+cube,hourglass,128,parallel,full,true,831,67
+cube,hourglass,128,parallel,one way,true,831,67
+cube,hourglass,128,parallel,no prices,true,841,73
+cube,hourglass,128,parallel,1 candidate,true,871,74
+cube,hourglass,128,parallel,8 candidates,true,845,71
+cube,combs,128,overlap,full,true,1055,1055
+cube,combs,128,overlap,one way,true,1055,1055
+cube,combs,128,overlap,no prices,true,1065,1065
+cube,combs,128,overlap,1 candidate,true,1107,1107
+cube,combs,128,overlap,8 candidates,true,1059,1059
+cube,combs,128,parallel,full,true,1229,71
+cube,combs,128,parallel,one way,true,1229,71
+cube,combs,128,parallel,no prices,true,1101,71
+cube,combs,128,parallel,1 candidate,true,1197,91
+cube,combs,128,parallel,8 candidates,true,1211,86
+cube,thin-bridge,128,overlap,full,true,1671,1671
+cube,thin-bridge,128,overlap,one way,true,1671,1671
+cube,thin-bridge,128,overlap,no prices,true,1721,1721
+cube,thin-bridge,128,overlap,1 candidate,true,1637,1637
+cube,thin-bridge,128,overlap,8 candidates,true,1663,1663
+cube,thin-bridge,128,parallel,full,true,1871,128
+cube,thin-bridge,128,parallel,one way,true,1871,128
+cube,thin-bridge,128,parallel,no prices,true,1835,104
+cube,thin-bridge,128,parallel,1 candidate,true,1911,148
+cube,thin-bridge,128,parallel,8 candidates,true,1777,142
+sphere,cube,128,overlap,full,true,159,159
+sphere,cube,128,overlap,one way,true,173,173
+sphere,cube,128,overlap,no prices,true,173,173
+sphere,cube,128,overlap,1 candidate,true,173,173
+sphere,cube,128,overlap,8 candidates,true,159,159
+sphere,cube,128,parallel,full,true,187,21
+sphere,cube,128,parallel,one way,true,187,21
+sphere,cube,128,parallel,no prices,true,185,18
+sphere,cube,128,parallel,1 candidate,true,187,28
+sphere,cube,128,parallel,8 candidates,true,175,19
+slab,cube,128,overlap,full,true,495,495
+slab,cube,128,overlap,one way,true,495,495
+slab,cube,128,overlap,no prices,true,621,621
+slab,cube,128,overlap,1 candidate,true,575,575
+slab,cube,128,overlap,8 candidates,true,527,527
+slab,cube,128,parallel,full,true,533,39
+slab,cube,128,parallel,one way,true,553,42
+slab,cube,128,parallel,no prices,true,649,60
+slab,cube,128,parallel,1 candidate,true,619,51
+slab,cube,128,parallel,8 candidates,true,591,42
+cylinder,cube,128,overlap,full,true,103,103
+cylinder,cube,128,overlap,one way,true,103,103
+cylinder,cube,128,overlap,no prices,true,119,119
+cylinder,cube,128,overlap,1 candidate,true,115,115
+cylinder,cube,128,overlap,8 candidates,true,103,103
+cylinder,cube,128,parallel,full,true,129,19
+cylinder,cube,128,parallel,one way,true,109,21
+cylinder,cube,128,parallel,no prices,true,127,12
+cylinder,cube,128,parallel,1 candidate,true,115,21
+cylinder,cube,128,parallel,8 candidates,true,133,19
+arch,cube,128,overlap,full,true,1172,1172
+arch,cube,128,overlap,one way,true,1320,1320
+arch,cube,128,overlap,no prices,true,1190,1190
+arch,cube,128,overlap,1 candidate,true,1188,1188
+arch,cube,128,overlap,8 candidates,true,1220,1220
+arch,cube,128,parallel,full,true,1402,94
+arch,cube,128,parallel,one way,true,1232,107
+arch,cube,128,parallel,no prices,true,1282,66
+arch,cube,128,parallel,1 candidate,true,1270,121
+arch,cube,128,parallel,8 candidates,true,1258,102
+bridge,cube,128,overlap,full,true,675,675
+bridge,cube,128,overlap,one way,true,721,721
+bridge,cube,128,overlap,no prices,true,671,671
+bridge,cube,128,overlap,1 candidate,true,687,687
+bridge,cube,128,overlap,8 candidates,true,673,673
+bridge,cube,128,parallel,full,true,789,62
+bridge,cube,128,parallel,one way,true,727,78
+bridge,cube,128,parallel,no prices,true,707,52
+bridge,cube,128,parallel,1 candidate,true,719,78
+bridge,cube,128,parallel,8 candidates,true,757,72
+chair,cube,128,overlap,full,true,1515,1515
+chair,cube,128,overlap,one way,true,1789,1789
+chair,cube,128,overlap,no prices,true,1505,1505
+chair,cube,128,overlap,1 candidate,true,1527,1527
+chair,cube,128,overlap,8 candidates,true,1617,1617
+chair,cube,128,parallel,full,true,1743,116
+chair,cube,128,parallel,one way,true,1675,119
+chair,cube,128,parallel,no prices,true,1617,119
+chair,cube,128,parallel,1 candidate,true,1929,149
+chair,cube,128,parallel,8 candidates,true,1845,140
+mug,cube,128,overlap,full,true,249,249
+mug,cube,128,overlap,one way,true,407,407
+mug,cube,128,overlap,no prices,true,345,345
+mug,cube,128,overlap,1 candidate,true,307,307
+mug,cube,128,overlap,8 candidates,true,251,251
+mug,cube,128,parallel,full,true,313,26
+mug,cube,128,parallel,one way,true,445,46
+mug,cube,128,parallel,no prices,true,313,26
+mug,cube,128,parallel,1 candidate,true,517,51
+mug,cube,128,parallel,8 candidates,true,279,24
+heart,cube,128,overlap,full,true,727,727
+heart,cube,128,overlap,one way,true,757,757
+heart,cube,128,overlap,no prices,true,747,747
+heart,cube,128,overlap,1 candidate,true,795,795
+heart,cube,128,overlap,8 candidates,true,735,735
+heart,cube,128,parallel,full,true,763,46
+heart,cube,128,parallel,one way,true,763,46
+heart,cube,128,parallel,no prices,true,773,59
+heart,cube,128,parallel,1 candidate,true,827,68
+heart,cube,128,parallel,8 candidates,true,829,46
+hand,cube,128,overlap,full,true,481,481
+hand,cube,128,overlap,one way,true,497,497
+hand,cube,128,overlap,no prices,true,483,483
+hand,cube,128,overlap,1 candidate,true,497,497
+hand,cube,128,overlap,8 candidates,true,479,479
+hand,cube,128,parallel,full,true,507,32
+hand,cube,128,parallel,one way,true,527,40
+hand,cube,128,parallel,no prices,true,485,50
+hand,cube,128,parallel,1 candidate,true,533,51
+hand,cube,128,parallel,8 candidates,true,535,36
+staircase,cube,128,overlap,full,true,191,191
+staircase,cube,128,overlap,one way,true,227,227
+staircase,cube,128,overlap,no prices,true,231,231
+staircase,cube,128,overlap,1 candidate,true,191,191
+staircase,cube,128,overlap,8 candidates,true,191,191
+staircase,cube,128,parallel,full,true,225,23
+staircase,cube,128,parallel,one way,true,225,23
+staircase,cube,128,parallel,no prices,true,227,28
+staircase,cube,128,parallel,1 candidate,true,251,39
+staircase,cube,128,parallel,8 candidates,true,235,24
+dome,cube,128,overlap,full,true,279,279
+dome,cube,128,overlap,one way,true,379,379
+dome,cube,128,overlap,no prices,true,461,461
+dome,cube,128,overlap,1 candidate,true,445,445
+dome,cube,128,overlap,8 candidates,true,283,283
+dome,cube,128,parallel,full,true,277,17
+dome,cube,128,parallel,one way,true,513,78
+dome,cube,128,parallel,no prices,true,323,41
+dome,cube,128,parallel,1 candidate,true,475,90
+dome,cube,128,parallel,8 candidates,true,355,53
+torus,cube,128,overlap,full,true,387,387
+torus,cube,128,overlap,one way,true,415,415
+torus,cube,128,overlap,no prices,true,505,505
+torus,cube,128,overlap,1 candidate,true,457,457
+torus,cube,128,overlap,8 candidates,true,389,389
+torus,cube,128,parallel,full,true,489,40
+torus,cube,128,parallel,one way,true,489,40
+torus,cube,128,parallel,no prices,true,519,49
+torus,cube,128,parallel,1 candidate,true,513,48
+torus,cube,128,parallel,8 candidates,true,503,40
+hollow-cube,cube,128,overlap,full,true,211,211
+hollow-cube,cube,128,overlap,one way,true,211,211
+hollow-cube,cube,128,overlap,no prices,true,315,315
+hollow-cube,cube,128,overlap,1 candidate,true,223,223
+hollow-cube,cube,128,overlap,8 candidates,true,209,209
+hollow-cube,cube,128,parallel,full,true,237,22
+hollow-cube,cube,128,parallel,one way,true,237,22
+hollow-cube,cube,128,parallel,no prices,true,287,67
+hollow-cube,cube,128,parallel,1 candidate,true,253,53
+hollow-cube,cube,128,parallel,8 candidates,true,239,29
+hollow-sphere,cube,128,overlap,full,true,247,247
+hollow-sphere,cube,128,overlap,one way,true,247,247
+hollow-sphere,cube,128,overlap,no prices,true,285,285
+hollow-sphere,cube,128,overlap,1 candidate,true,281,281
+hollow-sphere,cube,128,overlap,8 candidates,true,247,247
+hollow-sphere,cube,128,parallel,full,true,295,27
+hollow-sphere,cube,128,parallel,one way,true,295,27
+hollow-sphere,cube,128,parallel,no prices,true,293,38
+hollow-sphere,cube,128,parallel,1 candidate,true,301,34
+hollow-sphere,cube,128,parallel,8 candidates,true,315,30
+helix,cube,128,overlap,full,true,3080,3080
+helix,cube,128,overlap,one way,true,3080,3080
+helix,cube,128,overlap,no prices,true,3130,3130
+helix,cube,128,overlap,1 candidate,true,3100,3100
+helix,cube,128,overlap,8 candidates,true,3078,3078
+helix,cube,128,parallel,full,true,3408,273
+helix,cube,128,parallel,one way,true,3122,336
+helix,cube,128,parallel,no prices,true,3218,237
+helix,cube,128,parallel,1 candidate,true,3498,347
+helix,cube,128,parallel,8 candidates,true,3324,290
+hourglass,cube,128,overlap,full,true,749,749
+hourglass,cube,128,overlap,one way,true,789,789
+hourglass,cube,128,overlap,no prices,true,821,821
+hourglass,cube,128,overlap,1 candidate,true,803,803
+hourglass,cube,128,overlap,8 candidates,true,767,767
+hourglass,cube,128,parallel,full,true,831,67
+hourglass,cube,128,parallel,one way,true,769,87
+hourglass,cube,128,parallel,no prices,true,841,73
+hourglass,cube,128,parallel,1 candidate,true,871,74
+hourglass,cube,128,parallel,8 candidates,true,845,71
+combs,cube,128,overlap,full,true,1055,1055
+combs,cube,128,overlap,one way,true,1131,1131
+combs,cube,128,overlap,no prices,true,1065,1065
+combs,cube,128,overlap,1 candidate,true,1107,1107
+combs,cube,128,overlap,8 candidates,true,1059,1059
+combs,cube,128,parallel,full,true,1229,71
+combs,cube,128,parallel,one way,true,1245,77
+combs,cube,128,parallel,no prices,true,1101,71
+combs,cube,128,parallel,1 candidate,true,1197,91
+combs,cube,128,parallel,8 candidates,true,1201,86
+thin-bridge,cube,128,overlap,full,true,1671,1671
+thin-bridge,cube,128,overlap,one way,true,1703,1703
+thin-bridge,cube,128,overlap,no prices,true,1721,1721
+thin-bridge,cube,128,overlap,1 candidate,true,1637,1637
+thin-bridge,cube,128,overlap,8 candidates,true,1663,1663
+thin-bridge,cube,128,parallel,full,true,1871,128
+thin-bridge,cube,128,parallel,one way,true,1865,162
+thin-bridge,cube,128,parallel,no prices,true,1835,104
+thin-bridge,cube,128,parallel,1 candidate,true,1911,148
+thin-bridge,cube,128,parallel,8 candidates,true,1777,142
+sphere,slab,128,overlap,full,true,604,604
+sphere,slab,128,overlap,one way,true,616,616
+sphere,slab,128,overlap,no prices,true,794,794
+sphere,slab,128,overlap,1 candidate,true,748,748
+sphere,slab,128,overlap,8 candidates,true,596,596
+sphere,slab,128,parallel,full,true,608,39
+sphere,slab,128,parallel,one way,true,608,39
+sphere,slab,128,parallel,no prices,true,850,70
+sphere,slab,128,parallel,1 candidate,true,836,81
+sphere,slab,128,parallel,8 candidates,true,702,44
+slab,cylinder,128,overlap,full,true,574,574
+slab,cylinder,128,overlap,one way,true,574,574
+slab,cylinder,128,overlap,no prices,true,762,762
+slab,cylinder,128,overlap,1 candidate,true,678,678
+slab,cylinder,128,overlap,8 candidates,true,584,584
+slab,cylinder,128,parallel,full,true,618,34
+slab,cylinder,128,parallel,one way,true,618,34
+slab,cylinder,128,parallel,no prices,true,784,62
+slab,cylinder,128,parallel,1 candidate,true,708,69
+slab,cylinder,128,parallel,8 candidates,true,660,37
+cylinder,arch,128,overlap,full,true,891,891
+cylinder,arch,128,overlap,one way,true,891,891
+cylinder,arch,128,overlap,no prices,true,1077,1077
+cylinder,arch,128,overlap,1 candidate,true,991,991
+cylinder,arch,128,overlap,8 candidates,true,1005,1005
+cylinder,arch,128,parallel,full,true,1067,87
+cylinder,arch,128,parallel,one way,true,1067,87
+cylinder,arch,128,parallel,no prices,true,1117,87
+cylinder,arch,128,parallel,1 candidate,true,1115,108
+cylinder,arch,128,parallel,8 candidates,true,1199,101
+arch,bridge,128,overlap,full,true,531,531
+arch,bridge,128,overlap,one way,true,683,683
+arch,bridge,128,overlap,no prices,true,565,565
+arch,bridge,128,overlap,1 candidate,true,649,649
+arch,bridge,128,overlap,8 candidates,true,567,567
+arch,bridge,128,parallel,full,true,603,39
+arch,bridge,128,parallel,one way,true,625,67
+arch,bridge,128,parallel,no prices,true,565,52
+arch,bridge,128,parallel,1 candidate,true,685,66
+arch,bridge,128,parallel,8 candidates,true,627,42
+bridge,chair,128,overlap,full,true,1262,1262
+bridge,chair,128,overlap,one way,true,1262,1262
+bridge,chair,128,overlap,no prices,true,1334,1334
+bridge,chair,128,overlap,1 candidate,true,1422,1422
+bridge,chair,128,overlap,8 candidates,true,1282,1282
+bridge,chair,128,parallel,full,true,1520,99
+bridge,chair,128,parallel,one way,true,1520,99
+bridge,chair,128,parallel,no prices,true,1490,101
+bridge,chair,128,parallel,1 candidate,true,1570,148
+bridge,chair,128,parallel,8 candidates,true,1594,119
+chair,mug,128,overlap,full,true,1302,1302
+chair,mug,128,overlap,one way,true,2094,2094
+chair,mug,128,overlap,no prices,true,1434,1434
+chair,mug,128,overlap,1 candidate,true,1378,1378
+chair,mug,128,overlap,8 candidates,true,1328,1328
+chair,mug,128,parallel,full,true,1476,100
+chair,mug,128,parallel,one way,true,1738,158
+chair,mug,128,parallel,no prices,true,1764,143
+chair,mug,128,parallel,1 candidate,true,1496,134
+chair,mug,128,parallel,8 candidates,true,1512,112
+mug,heart,128,overlap,full,true,936,936
+mug,heart,128,overlap,one way,true,936,936
+mug,heart,128,overlap,no prices,true,1058,1058
+mug,heart,128,overlap,1 candidate,true,934,934
+mug,heart,128,overlap,8 candidates,true,918,918
+mug,heart,128,parallel,full,true,1018,64
+mug,heart,128,parallel,one way,true,1018,64
+mug,heart,128,parallel,no prices,true,1220,87
+mug,heart,128,parallel,1 candidate,true,966,88
+mug,heart,128,parallel,8 candidates,true,1030,65
+heart,hand,128,overlap,full,true,300,300
+heart,hand,128,overlap,one way,true,300,300
+heart,hand,128,overlap,no prices,true,300,300
+heart,hand,128,overlap,1 candidate,true,310,310
+heart,hand,128,overlap,8 candidates,true,300,300
+heart,hand,128,parallel,full,true,320,24
+heart,hand,128,parallel,one way,true,314,38
+heart,hand,128,parallel,no prices,true,350,34
+heart,hand,128,parallel,1 candidate,true,312,22
+heart,hand,128,parallel,8 candidates,true,314,20
+hand,staircase,128,overlap,full,true,552,552
+hand,staircase,128,overlap,one way,true,574,574
+hand,staircase,128,overlap,no prices,true,598,598
+hand,staircase,128,overlap,1 candidate,true,602,602
+hand,staircase,128,overlap,8 candidates,true,558,558
+hand,staircase,128,parallel,full,true,646,36
+hand,staircase,128,parallel,one way,true,604,39
+hand,staircase,128,parallel,no prices,true,590,50
+hand,staircase,128,parallel,1 candidate,true,646,59
+hand,staircase,128,parallel,8 candidates,true,628,42
+staircase,dome,128,overlap,full,true,344,344
+staircase,dome,128,overlap,one way,true,394,394
+staircase,dome,128,overlap,no prices,true,462,462
+staircase,dome,128,overlap,1 candidate,true,346,346
+staircase,dome,128,overlap,8 candidates,true,342,342
+staircase,dome,128,parallel,full,true,424,52
+staircase,dome,128,parallel,one way,true,450,63
+staircase,dome,128,parallel,no prices,true,414,50
+staircase,dome,128,parallel,1 candidate,true,382,56
+staircase,dome,128,parallel,8 candidates,true,406,46
+dome,torus,128,overlap,full,true,288,288
+dome,torus,128,overlap,one way,true,288,288
+dome,torus,128,overlap,no prices,true,362,362
+dome,torus,128,overlap,1 candidate,true,386,386
+dome,torus,128,overlap,8 candidates,true,300,300
+dome,torus,128,parallel,full,true,292,43
+dome,torus,128,parallel,one way,true,292,43
+dome,torus,128,parallel,no prices,true,372,51
+dome,torus,128,parallel,1 candidate,true,424,59
+dome,torus,128,parallel,8 candidates,true,300,28
+torus,hollow-cube,128,overlap,full,true,350,350
+torus,hollow-cube,128,overlap,one way,true,350,350
+torus,hollow-cube,128,overlap,no prices,true,344,344
+torus,hollow-cube,128,overlap,1 candidate,true,416,416
+torus,hollow-cube,128,overlap,8 candidates,true,352,352
+torus,hollow-cube,128,parallel,full,true,412,28
+torus,hollow-cube,128,parallel,one way,true,412,28
+torus,hollow-cube,128,parallel,no prices,true,362,32
+torus,hollow-cube,128,parallel,1 candidate,true,446,34
+torus,hollow-cube,128,parallel,8 candidates,true,424,29
+hollow-cube,hollow-sphere,128,overlap,full,true,222,222
+hollow-cube,hollow-sphere,128,overlap,one way,true,238,238
+hollow-cube,hollow-sphere,128,overlap,no prices,true,270,270
+hollow-cube,hollow-sphere,128,overlap,1 candidate,true,260,260
+hollow-cube,hollow-sphere,128,overlap,8 candidates,true,216,216
+hollow-cube,hollow-sphere,128,parallel,full,true,276,21
+hollow-cube,hollow-sphere,128,parallel,one way,true,276,21
+hollow-cube,hollow-sphere,128,parallel,no prices,true,490,50
+hollow-cube,hollow-sphere,128,parallel,1 candidate,true,320,46
+hollow-cube,hollow-sphere,128,parallel,8 candidates,true,274,26
+hollow-sphere,helix,128,overlap,full,true,1893,1893
+hollow-sphere,helix,128,overlap,one way,true,1893,1893
+hollow-sphere,helix,128,overlap,no prices,true,2385,2385
+hollow-sphere,helix,128,overlap,1 candidate,true,2371,2371
+hollow-sphere,helix,128,overlap,8 candidates,true,2155,2155
+hollow-sphere,helix,128,parallel,full,true,2439,192
+hollow-sphere,helix,128,parallel,one way,true,2439,192
+hollow-sphere,helix,128,parallel,no prices,true,2541,192
+hollow-sphere,helix,128,parallel,1 candidate,true,2517,288
+hollow-sphere,helix,128,parallel,8 candidates,true,2279,205
+helix,hourglass,128,overlap,full,true,1877,1877
+helix,hourglass,128,overlap,one way,true,1877,1877
+helix,hourglass,128,overlap,no prices,true,1449,1449
+helix,hourglass,128,overlap,1 candidate,true,2723,2723
+helix,hourglass,128,overlap,8 candidates,true,1451,1451
+helix,hourglass,128,parallel,full,true,2671,329
+helix,hourglass,128,parallel,one way,true,2671,329
+helix,hourglass,128,parallel,no prices,true,2709,316
+helix,hourglass,128,parallel,1 candidate,true,2757,388
+helix,hourglass,128,parallel,8 candidates,true,1603,168
+hourglass,combs,128,overlap,full,true,1300,1300
+hourglass,combs,128,overlap,one way,true,1300,1300
+hourglass,combs,128,overlap,no prices,true,1462,1462
+hourglass,combs,128,overlap,1 candidate,true,1382,1382
+hourglass,combs,128,overlap,8 candidates,true,1354,1354
+hourglass,combs,128,parallel,full,true,1486,85
+hourglass,combs,128,parallel,one way,true,1498,114
+hourglass,combs,128,parallel,no prices,true,1434,111
+hourglass,combs,128,parallel,1 candidate,true,1490,123
+hourglass,combs,128,parallel,8 candidates,true,1492,111
+combs,thin-bridge,128,overlap,full,true,1310,1310
+combs,thin-bridge,128,overlap,one way,true,1310,1310
+combs,thin-bridge,128,overlap,no prices,true,1236,1236
+combs,thin-bridge,128,overlap,1 candidate,true,1418,1418
+combs,thin-bridge,128,overlap,8 candidates,true,1178,1178
+combs,thin-bridge,128,parallel,full,true,1960,127
+combs,thin-bridge,128,parallel,one way,true,1470,132
+combs,thin-bridge,128,parallel,no prices,true,1582,141
+combs,thin-bridge,128,parallel,1 candidate,true,1478,145
+combs,thin-bridge,128,parallel,8 candidates,true,2140,132
+thin-bridge,sphere,128,overlap,full,true,1630,1630
+thin-bridge,sphere,128,overlap,one way,true,1642,1642
+thin-bridge,sphere,128,overlap,no prices,true,1698,1698
+thin-bridge,sphere,128,overlap,1 candidate,true,1648,1648
+thin-bridge,sphere,128,overlap,8 candidates,true,1606,1606
+thin-bridge,sphere,128,parallel,full,true,1740,120
+thin-bridge,sphere,128,parallel,one way,true,1756,132
+thin-bridge,sphere,128,parallel,no prices,true,1750,104
+thin-bridge,sphere,128,parallel,1 candidate,true,1756,120
+thin-bridge,sphere,128,parallel,8 candidates,true,1718,115

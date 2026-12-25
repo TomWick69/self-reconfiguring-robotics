@@ -1,0 +1,93 @@
+<!--SLOT HEADING-->
+<div class="row from">From<select id="origin" class="fit" aria-label="Start shape"></select><button id="reset" class="icon small" title="Start over with the usual settings" aria-label="Start over with the usual settings"><i data-icon="reset"></i></button></div>
+<div class="row"><select id="target" class="fit" aria-label="Target shape"></select><button id="plusChain" class="icon small" title="Add this shape to the chain (A)" aria-label="Add this shape to the chain"><i data-icon="plus"></i></button></div>
+<div class="row state"><span id="status" role="status">Planning</span><span id="size"></span><span id="placed"></span></div>
+<div id="trouble" hidden><p id="reason"></p><div class="row" id="remedies"></div></div>
+<!--SLOT STACK-->
+<form id="ask" role="search" autocomplete="off">
+  <input id="wish" type="text" placeholder="What should they become?" aria-label="What should they become?" role="combobox" aria-expanded="false" aria-controls="ideas" aria-autocomplete="list" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="60" enterkeyhint="go">
+  <button id="go" type="submit" title="Build it (Enter)" aria-label="Build it" hidden><i data-icon="arrow"></i></button>
+  <span class="ways" role="group" aria-label="Other ways to enter a shape">
+    <button type="button" data-way="draw" title="Draw it (D)" aria-label="Draw it"><i data-icon="edit"></i></button>
+    <button type="button" data-way="picture" title="Use a picture" aria-label="Use a picture"><i data-icon="image"></i></button>
+    <button type="button" data-way="outlines" title="Draw it from two sides" aria-label="Draw it from two sides"><i data-icon="sides"></i></button>
+    <button type="button" data-way="file" title="Open a 3D file" aria-label="Open a 3D file"><i data-icon="solid"></i></button>
+    <button type="button" data-way="sculpt" title="Sculpt it (S)" aria-label="Sculpt it"><i data-icon="sculpt"></i></button>
+  </span>
+  <button type="button" id="ways" popovertarget="waysMenu" title="Draw, upload or sculpt a shape" aria-label="Draw, upload or sculpt a shape"><i data-icon="edit"></i></button>
+  <div id="ideas" role="listbox" aria-label="Shapes" hidden></div>
+</form>
+<div id="waysMenu" class="menu" popover aria-label="Ways to enter a shape">
+  <button data-act data-way="draw"><i data-icon="edit"></i>Draw it</button>
+  <button data-act data-way="picture"><i data-icon="image"></i>Use a picture</button>
+  <button data-act data-way="outlines"><i data-icon="sides"></i>Draw it from two sides</button>
+  <button data-act data-way="file"><i data-icon="solid"></i>Open a 3D file</button>
+  <button data-act data-way="sculpt"><i data-icon="sculpt"></i>Sculpt it</button>
+</div>
+<div id="answer" role="status" hidden></div>
+<div id="workbench" role="group" aria-label="Sculpting" hidden>
+  <div class="tools">
+    <div class="segments" role="group" aria-label="Tool"><button data-hand="add" title="Add modules (A)">Add</button><button data-hand="erase" title="Take modules away (E)">Erase</button></div>
+    <label class="level"><input type="range" id="layer" min="0" max="24" value="0" aria-label="Layer"><output id="layerValue">All layers</output></label>
+    <button id="mirror" class="quiet" aria-pressed="false" title="Work on both sides at once (M)">Mirror</button>
+    <span class="pair"><button id="undo" class="icon small" title="Undo (Ctrl+Z)" aria-label="Undo"><i data-icon="undo"></i></button><button id="redo" class="icon small" title="Redo (Ctrl+Y)" aria-label="Redo"><i data-icon="redo"></i></button></span>
+    <button id="clear" class="quiet">Clear</button>
+    <span class="pair end"><button id="leave" title="Back without building it (Esc)">Cancel</button><button id="done" class="primary">Done</button></span>
+  </div>
+  <p class="small"><span id="sculptHelp"></span> <button id="adopt" class="link">Or start with the present shape: <span id="adoptName"></span></button><b id="sculpted"></b></p>
+  <span id="spoken" class="unseen" role="status"></span>
+</div>
+<!--SLOT TABS-->
+<button role="tab" data-scroll="config" aria-selected="true">Setup</button><button role="tab" data-scroll="queue" aria-selected="false">Chain</button><button role="tab" data-scroll="facts" aria-selected="false">Numbers</button>
+<!--SLOT TOGGLES-->
+<label>Colors<select id="colors"><option value="motion">Motion</option><option value="kept">Kept and moved</option><option value="waiting">Waiting</option></select></label>
+<label class="switch">Outline of the target<input type="checkbox" id="ghost" checked></label>
+<label class="switch">Trails<input type="checkbox" id="trails" checked></label>
+<label class="switch">Module numbers<input type="checkbox" id="numbered"></label>
+<label class="switch">Turn slowly<input type="checkbox" id="spin"></label>
+<!--SLOT ACTIONS-->
+<button id="compare" data-act><i data-icon="chart"></i>Compare planners</button>
+<hr>
+<button id="load" data-act><i data-icon="import"></i>Import</button><input id="file" type="file" accept=".json,application/json" hidden>
+<button id="save" data-act><i data-icon="export"></i>Export</button>
+<hr>
+<button id="photo" data-act><i data-icon="image"></i>Save picture</button>
+<button id="saveModel" data-act><i data-icon="solid"></i>Save 3D model</button>
+<button id="saveMotion" data-act><i data-icon="film"></i>Save 3D model with motion</button>
+<!--SLOT PANEL-->
+<div class="pane" id="config" role="tabpanel">
+  <section><h2>Shapes</h2>
+    <label>Start<select id="startPick"></select></label>
+    <label>Target<select id="targetPick"></select></label>
+    <div class="segments" id="filling" role="group" aria-label="Filling"><button data-hollow="0">Solid</button><button data-hollow="1">Hollow</button></div>
+    <p id="fillingHelp" class="small"></p>
+  </section>
+  <section><h2>Swarm</h2>
+    <label class="slide">Modules<output id="countValue"></output><input type="range" id="count" min="16" max="512" step="8"></label>
+  </section>
+  <section><h2>Planner</h2>
+    <div id="modes" role="group" aria-label="Planner"></div>
+  </section>
+  <section><h2>Ground</h2>
+    <label class="switch">Floor and balance<input type="checkbox" id="support"></label>
+    <p id="supportHelp" class="small"></p>
+  </section>
+</div>
+<div class="pane" id="queue" role="tabpanel" hidden>
+  <section><h2>Chain of shapes</h2>
+    <p class="small">The swarm takes one shape after the other. Every change starts exactly where the last one ended.</p>
+    <ol id="chain"></ol>
+    <p id="chainHint" class="small">There is nothing here yet. Choose a shape and add it.</p>
+    <div class="tools"><button id="addChain">Add this shape</button><button id="playChain" class="primary">Play chain</button></div>
+  </section>
+</div>
+<div class="pane" id="facts" role="tabpanel" hidden>
+  <section id="verdictBox"><div class="head"><h2>Audit</h2><span id="audit"></span></div>
+    <p id="verdict" class="small"></p>
+  </section>
+  <section id="activityBox"><div class="head"><h2>Moving modules</h2><span id="moment"></span></div>
+    <svg id="activity" viewBox="0 0 280 92" role="img"></svg>
+  </section>
+  <section id="changeBox"><h2>The change</h2><dl id="changeFacts"></dl></section>
+  <section><h2>The shape</h2><dl id="shapeFacts"></dl><ul id="notes"></ul></section>
+</div>

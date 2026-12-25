@@ -1,0 +1,122 @@
+\topic{Write your own small swarm}\label{g:own}
+Reading about a swarm is good. Writing one is better. In this chapter you build a swarm in plain Python, without any library. It has 158 lines, and it does four things of the real one: it chooses a head, it counts itself exactly, it notices a cut, and it smells its way to an open place. You find the complete program next to this guide, in \cmd{guides/small_swarm.py}. Start it with \cmd{python3 small_swarm.py}. It takes about five seconds.
+
+\sub{The world is flat}
+Our small swarm lives on a sheet of squared paper. A module is one square. It touches at most four others: right, left, above and below. Nobody moves. That keeps the program short, and the interesting part, the talking, stays the same.
+
+First we need a module. Look at what it remembers.
+\begin{plate}\lstinputlisting[firstline=11,lastline=25]{small_swarm.py}\end{plate}
+Seven small things, that is all. There is no list of the other modules and no map. A module does not even know its own place on the paper. The \emph{name} has two parts, a term and a number. Python compares such pairs from left to right: first the term, and only if the terms are equal, the number. We need that soon.
+
+At the start every module believes that it is the head itself. It writes its own number as the name and has no holder.
+
+\sub{The board}
+A module cannot look into the memory of another one. It can only read what the other one writes on its board.
+\begin{plate}\lstinputlisting[firstline=27,lastline=30]{small_swarm.py}\end{plate}
+The world makes sure that this rule is kept. In every round all boards are written first. Then everybody thinks, and sees only the boards of its neighbors.
+\begin{plate}\lstinputlisting[firstline=65,lastline=76]{small_swarm.py}\end{plate}
+Why first all boards and then all thoughts? Because in a real swarm everybody works at the same time. If module after module read fresh news, a message could run through the whole body in a single round, just because of the order in the list. That would be cheating.
+
+\sub{Step 1: the highest name wins}
+Now the heart of the program. It is only a few lines long.
+\begin{plate}\lstinputlisting[firstline=38,lastline=42]{small_swarm.py}\end{plate}
+Each module looks for the highest name around it. If that name is higher than its own, it takes it over. The neighbor that showed the name becomes its \emph{holder}. The holder is one step closer to the head, so the module is one step further away.
+
+All holders together form a tree. The head is the root. Here is the tree of a block with 32 modules. Each number says how many steps it is to the head.
+\begin{plate}\begin{lstlisting}[language={}]
+Steps to the head (0 is the head):
+   10   9   8   7   6   5   4   3
+    9   8   7   6   5   4   3   2
+    8   7   6   5   4   3   2   1
+    7   6   5   4   3   2   1   0
+\end{lstlisting}\end{plate}
+The head sits in the lower right corner. It did not win because of its place. It just had the highest number.
+
+\sub{Step 2: count with an echo}
+How many are we? Nobody can see everybody. But everybody can add up its own branch.
+\begin{plate}\lstinputlisting[firstline=43,lastline=49]{small_swarm.py}\end{plate}
+A module that nobody names as its holder is a leaf. Its branch has one module, itself. A module with children waits until all of them have written their sum. Then it adds one for itself. The sums run to the head like an echo.
+
+The word \cmd{agreed} is important. A module only adds when all neighbors carry the same name. If one of them still has another name, it may become a child in the next round. Whoever counts too early counts too few.
+\begin{plate}\begin{lstlisting}[language={}]
+Modules in my branch (the echo):
+    1   2   3   4   5   6   7   8
+    1   2   3   4   5   6   7  16
+    1   2   3   4   5   6   7  24
+    1   2   3   4   5   6   7  32
+\end{lstlisting}\end{plate}
+You can see the branches. Every row collects its modules from left to right. The last column collects the rows from top to bottom. The head reads 32, writes it as the total, and the total runs back down the tree.
+
+\sub{Do it once by hand}
+Take four modules in a row with the numbers 5, 9, 2 and 7. Follow them for six rounds with a pencil. This is what you should get:
+\begin{tab}{Four modules in a row. A dash means that nothing new happened.}
+\begin{tabular}{@{}lllll@{}}
+\toprule
+Round & Module 5 & Module 9 & Module 2 & Module 7\\
+\midrule
+1 & takes 9, sum 1 & -- & takes 9 & --\\
+2 & -- & waits for 2 & waits for 7 & takes 9, sum 1\\
+3 & -- & waits for 2 & sum 2 & --\\
+4 & -- & sum 4, total 4 & -- & --\\
+5 & total 4 & -- & total 4 & --\\
+6 & -- & -- & -- & total 4\\
+\bottomrule
+\end{tabular}
+\end{tab}
+Module 7 needs two rounds to hear of the 9, because module 2 sits in between. News travels one module per round. So a body of $n$ modules needs at most about $n$ rounds for the name, $n$ for the echo and $n$ for the total.
+
+\sub{Step 3: cut it}
+Now we are mean and take out a whole column. Four modules are gone, and the left part has lost the head. How does it notice? The first line sorts the neighbors by number. The two lines under the word \emph{Alarm} do the rest.
+\begin{plate}\lstinputlisting[firstline=34,lastline=37]{small_swarm.py}\end{plate}
+Whoever misses its holder gives the alarm. It proposes itself as the head, in a term that is one higher.
+\begin{plate}\begin{lstlisting}[language={}]
+One round after the cut (! gave the alarm):
+    o   o   !   .   o   o   o   o
+    o   o   !   .   o   o   o   o
+    o   o   !   .   o   o   o   o
+    o   o   !   .   o   o   o   o
+\end{lstlisting}\end{plate}
+Why a higher term? The left part is still full of the old name, and the old name was the highest number of all. Without the term it would win for ever, although its owner is gone. It would be a ghost. With the term, a new name with term 2 beats every old name with term 1, whatever the numbers are.
+
+The four alarms carry the same term, so the highest number among them wins. The rest is step 1 and step 2 again.
+\begin{plate}\begin{lstlisting}[language={}]
+What everybody believes to be the size of the robot:
+   12  12  12   .  16  16  16  16
+   12  12  12   .  16  16  16  16
+   12  12  12   .  16  16  16  16
+   12  12  12   .  16  16  16  16
+\end{lstlisting}\end{plate}
+Two robots now, and each one knows its size. The right part kept its head. It never gave an alarm, it only counted again.
+
+\sub{Step 4: smell the open place}
+The last rule is short. An open place is a cell where a module is still missing. The module beside it smells 0. Everybody else smells one more than its best neighbor.
+\begin{plate}\lstinputlisting[firstline=50,lastline=54]{small_swarm.py}\end{plate}
+\begin{plate}\begin{lstlisting}[language={}]
+Smell: steps to the nearest open place:
+    3   4   5   .   3   2   1   0
+    2   3   4   .   4   3   2   1
+    1   2   3   .   5   4   3   2
+    0   1   2   .   6   5   4   3
+\end{lstlisting}\end{plate}
+Follow falling numbers and you arrive at the open place, from wherever you start. Nobody needs a map for that.
+
+\sub{Trust is good, a test is better}
+The pictures look right. But one block proves little. So the program tests itself with 300 random bodies. It lets them count, takes out up to half of the modules, and lets the pieces count again. After each part it compares what the modules believe with the truth.
+\begin{plate}\lstinputlisting[firstline=109,lastline=115]{small_swarm.py}\end{plate}
+\cmd{world.pieces()} looks at the grid from outside and finds the connected pieces. The modules never call it. This is the same idea as the auditor of the big project: the checker knows the truth, the swarm does not.
+\begin{plate}\begin{lstlisting}[language={}]
+300 random bodies counted, cut and counted again.
+All checks passed.
+\end{lstlisting}\end{plate}
+\tryit{Break the program on purpose. Replace \cmd{self.restart(self.name[0] + 1)} with \cmd{self.restart(self.name[0])} and start it again. The ghost of the old head comes back, and the test stops with an error. A test that never fails when you break something is not worth much.}
+
+\sub{What the big swarm does in addition}
+Our small swarm is honest, but it has an easy life. Its boards always arrive and nobody moves. The real one works in space, with 24 rounds of talking and 12 rounds for handshakes in every tick. Messages may get lost. Modules leave their holder on purpose, because they walk to another place. Then a missing neighbor is not always a reason for an alarm. That is why the real rules are longer: they have to tell a planned goodbye from a loss.
+
+\sub{Three exercises to extend it}
+\begin{questions}
+\item \textbf{Lost messages.} Let every single reading fail with a chance of 1\,\%. In \cmd{round}, keep a board only if \cmd{random.random() >= 0.01}. What happens to the terms? How can you repair it?
+\item \textbf{Two robots meet.} Build two bodies far apart, let both count, then move one so that they touch. Which rule do you have to add?
+\item \textbf{A heartbeat.} Give the head a counter that grows by one in every round. All others copy the counter of their holder. How far is a module behind the head? What is it good for?
+\end{questions}
+\answers{1. A module that cannot read its holder believes that the holder is gone and gives a false alarm. We tried it with the block of 32 modules, 20 times for 200 rounds. With 1\,\% loss the term had climbed to about 30, and all modules knew the right size in only 0 or 1 of the 200 rounds (both numbers are medians of the 20 runs). Repair: keep the last board that you read from each neighbor, and give the alarm only after many missed readings in a row. The big swarm has something better. It feels with its faces whether somebody is there, and feeling needs no message. 2. None. The modules at the seam see a higher name and take it over, and it spreads through the other robot. We joined 200 random pairs, and all of them counted correctly afterwards, without a single alarm. Only the numbers must be different in both robots. 3. Exactly as many beats as it has steps to the head, because the news needs one round per step. A counter that stands still tells you that the way to the head is broken somewhere, even if your own holder is still there. It also shows who is closer to the head, so that nobody chooses a holder that hangs on itself.}

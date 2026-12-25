@@ -1,0 +1,53 @@
+import shapes from './shapes.js';
+import recognition from './identify.js';
+import planner from './planner.js';
+import auditor from '../tests/audit.js';
+
+export const { presets, library, makeShape, maskFromImage, parseMesh } = shapes;
+export const { identifyText, identifyMask, identifyCells } = recognition;
+export const { modes, settle, align } = planner;
+
+/** The verdict of the independent auditor, in a form that can travel between threads. */
+function inspect(plan) {
+  try {
+    return { ok: true, error: null, report: auditor.audit(plan, { partial: !plan.ok }) };
+  } catch (error) {
+    const { message, code = null, tick = null, id = null } = error;
+    return { ok: false, error: { message, code, tick, id }, report: null };
+  }
+}
+
+/** What a shape looks like to the robots. Names and presets are known already. */
+function recognize(spec, cells) {
+  if (spec.type === 'mask') return identifyMask(spec.mask);
+  return ['hull', 'mesh', 'voxels'].includes(spec.type) ? identifyCells(cells) : null;
+}
+
+/**
+ * Everything that takes a while. It runs in a worker, or on the page if workers are blocked.
+ * @param {any} job
+ * @param {(done: number, label: string) => void} report
+ */
+export function compute(job, report) {
+  switch (job.task) {
+    case 'text':
+      return identifyText(job.text);
+    case 'shape': {
+      report(0, 'Building the shape');
+      const shape = makeShape(job.spec, job.n, job.options);
+      return { shape, identity: recognize(job.spec, shape.cells) };
+    }
+    case 'plan': {
+      const { start, options = {} } = job,
+        floor = options.floor ?? true,
+        target = job.align ? align(start, job.target, { floor }) : job.target,
+        plan = planner.plan({ start, target, options }, report);
+      report(plan.moves.length, 'Checking every move');
+      return { plan, audit: inspect(plan) };
+    }
+    case 'audit':
+      return inspect(job.plan);
+    default:
+      throw Error('Unknown task: ' + job.task);
+  }
+}

@@ -1,0 +1,388 @@
+/* What the page of the living swarm needs beside the shared style sheet. The scene reads its colors here. */
+:root {
+  --rest: #5c5e63;
+  --pale: #b9bdc4;
+  --head: #ee7fac;
+  --move: #f2a600;
+  --leave: #6a4ce2;
+  --help: #00b894;
+  --count: #84b9f3;
+  --told: #257de0;
+  --shake: #ec4647;
+  --s1: #257de0;
+  --s2: #f47230;
+  --s3: #00b894;
+  --s4: #f2a600;
+  --s5: #ee7fac;
+  --s6: #008a17;
+  --s7: #6a4ce2;
+  --s8: #ec4647;
+  --near: #1757ac;
+  --far: #cce3fd;
+  --close: #b8430c;
+  --wide: #fbdccb;
+  --marked: #7a5bd0;
+  --erase: #e2213c;
+  --edge: #2b2f36;
+  --floor: #f4f5f7;
+  --grid: #d9dce2;
+  --pole: #8d929b;
+  --flag: #ff5a1f;
+}
+[data-theme="dark"] {
+  --rest: #64666c;
+  --pale: #8b9099;
+  --head: #e24d8b;
+  --move: #d28e05;
+  --leave: #9887ef;
+  --help: #00a888;
+  --count: #2b62a6;
+  --told: #338ced;
+  --shake: #eb6263;
+  --s1: #338ced;
+  --s2: #e76624;
+  --s3: #00a888;
+  --s4: #d28e05;
+  --s5: #e24d8b;
+  --s6: #0aac23;
+  --s7: #9887ef;
+  --s8: #eb6263;
+  --near: #9dc8f7;
+  --far: #123a70;
+  --close: #ffb58c;
+  --wide: #5b2a13;
+  --marked: #a48bf0;
+  --erase: #ff4d66;
+  --edge: #e9ecf2;
+  --floor: #232529;
+  --grid: #373a41;
+  --pole: #a7acb5;
+  --flag: #ff6a33;
+}
+.state {
+  gap: 0 14px;
+}
+#dock {
+  grid-area: main;
+  align-self: center;
+  justify-self: start;
+  z-index: 1;
+  display: grid;
+  gap: 2px;
+  width: 62px;
+  margin: 70px 0 0 16px;
+  padding: 5px;
+  border-radius: 16px;
+  background: var(--paper);
+  box-shadow: var(--shadow);
+}
+#dock button {
+  display: grid;
+  justify-items: center;
+  gap: 1px;
+  height: auto;
+  padding: 7px 0 5px;
+  border-radius: 11px;
+  background: none;
+  color: var(--sub);
+  font-size: 11px;
+  font-weight: 500;
+  line-height: 1.3;
+}
+#dock button:hover {
+  background: var(--fill);
+  color: var(--ink);
+}
+#dock button[aria-pressed="true"] {
+  background: var(--ink);
+  color: var(--paper);
+}
+#dock svg {
+  width: 20px;
+  height: 20px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+#amount {
+  justify-items: center;
+  gap: 0;
+  margin-top: 3px;
+  padding: 5px 5px 2px;
+  border-top: 1px solid var(--line);
+  color: var(--sub);
+  font-size: 11px;
+  text-align: center;
+}
+/* Its room stays, so the buttons do not move. */
+#amount[hidden] {
+  display: grid !important;
+  visibility: hidden;
+}
+#amount input {
+  width: 100%;
+}
+#knife {
+  grid-area: 1/1/-1/-1;
+  z-index: 1;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+#knife line {
+  stroke: var(--erase);
+  stroke-width: 2.5;
+  stroke-linecap: round;
+  stroke-dasharray: 1 7;
+}
+#grid.smash,
+#grid.feed,
+#grid.flag {
+  cursor: pointer;
+}
+#grid[data-touched]:focus-visible {
+  outline: none;
+}
+#grid.cut {
+  cursor: crosshair;
+}
+#grid.carry {
+  cursor: move;
+}
+#lens {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex: none;
+  color: var(--sub);
+  font-size: 12px;
+  pointer-events: auto;
+}
+#lens select {
+  font-size: 12px;
+}
+.corner .keys {
+  margin-left: 6px;
+}
+.keys .ramp {
+  width: 64px;
+  height: 8px;
+  border-radius: 4px;
+}
+.keys b {
+  font-weight: 600;
+}
+#lapse {
+  height: 26px;
+  font-weight: 500;
+}
+#lapse[aria-pressed="false"] {
+  background: none;
+  text-decoration: none;
+}
+#lapse[aria-pressed="true"] {
+  background: var(--ink);
+  color: var(--paper);
+}
+
+/* The story, the latest chapter first */
+#story {
+  display: grid;
+  gap: 20px;
+  list-style: none;
+}
+#story h3 {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  margin: 0;
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.4;
+}
+#story h3 button {
+  flex: none;
+  margin-left: auto;
+  color: var(--sub);
+  font-size: 11.5px;
+  font-weight: 400;
+  font-variant-numeric: tabular-nums;
+}
+#story ul {
+  display: grid;
+  gap: 5px;
+  margin: 6px 0 0;
+  padding: 0 0 0 13px;
+  border-left: 1.5px solid var(--line);
+  list-style: none;
+  color: var(--sub);
+  font-size: 12.5px;
+  line-height: 1.45;
+}
+#story li li {
+  position: relative;
+}
+#story li li::before {
+  content: "";
+  position: absolute;
+  top: 7px;
+  left: -16.5px;
+  width: 5.5px;
+  height: 5.5px;
+  border-radius: 50%;
+  background: var(--faint);
+}
+#story li li.good {
+  color: var(--ink);
+}
+#story li li.good::before {
+  background: var(--help);
+}
+#story li li.later {
+  opacity: 0.35;
+}
+
+/* One module */
+#somebody {
+  display: grid;
+  gap: 22px;
+}
+#nobody[hidden] + #somebody {
+  margin-top: 0;
+}
+#does {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-weight: 600;
+}
+#does::before {
+  content: "";
+  width: 10px;
+  height: 10px;
+  border-radius: 3px;
+  background: var(--dot, var(--rest));
+}
+#net {
+  width: 100%;
+  max-width: 236px;
+  height: auto;
+  margin: 2px auto;
+}
+#net rect {
+  fill: var(--fill);
+}
+#net text {
+  text-anchor: middle;
+  fill: var(--sub);
+  font-size: 8px;
+}
+#net .what {
+  fill: var(--ink);
+  font-size: 11px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+#net .empty .what,
+#net .floor .what {
+  fill: var(--sub);
+  font-weight: 400;
+  font-size: 9px;
+}
+#net .rests {
+  cursor: pointer;
+}
+#net .rests rect {
+  fill: var(--track);
+}
+#net .passes rect {
+  fill: var(--move);
+  fill-opacity: 0.35;
+}
+#net .holds rect {
+  stroke: var(--near);
+  stroke-width: 2;
+}
+#net .floor rect {
+  fill: none;
+  stroke: var(--line);
+  stroke-width: 1.5;
+}
+#net g:focus-visible {
+  outline: none;
+}
+#net g:focus-visible rect {
+  stroke: var(--accent);
+  stroke-width: 2;
+}
+#knows dd,
+#sums dd {
+  font-weight: 500;
+}
+#activity .total {
+  stroke: var(--faint);
+  stroke-width: 1.25;
+}
+#activity .blow {
+  stroke: var(--erase);
+  stroke-width: 1.25;
+  stroke-dasharray: 2 2.5;
+}
+#activity .dot {
+  fill: var(--chart);
+}
+.sketch [data-for="shell"] {
+  display: none;
+}
+
+@media (max-width: 1180px) {
+  .corner {
+    flex-wrap: wrap;
+  }
+  .corner .keys {
+    flex-basis: 100%;
+    margin: 0 0 0 62px;
+  }
+}
+@media (max-height: 680px) {
+  #dock {
+    margin-top: 96px;
+  }
+  #dock button {
+    padding: 4px 0 3px;
+  }
+}
+@media (max-width: 720px) {
+  #dock {
+    align-self: end;
+    justify-self: stretch;
+    display: flex;
+    width: auto;
+    margin: 0 10px 8px;
+    overflow-x: auto;
+  }
+  #dock button {
+    flex: 1 0 44px;
+  }
+  #amount {
+    display: grid;
+    flex: 0 0 64px;
+    margin: 0;
+    padding: 2px 6px 0;
+    border: 0;
+    border-left: 1px solid var(--line);
+  }
+  .corner,
+  .zoom {
+    margin-bottom: 74px;
+  }
+  .corner .keys {
+    flex-basis: auto;
+    margin: 0;
+  }
+  #axes {
+    display: none;
+  }
+}

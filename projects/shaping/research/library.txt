@@ -1,0 +1,446 @@
+# Which pictures of Microsoft's Fluent Emoji the page knows, and what they are called there.
+# library.py reads this file and writes src/vendor/silhouettes.js.
+#
+#   name in the emoji library = name on the page | more words, separated by commas
+#
+# "= name" may be left out. Further emoji for the same shape stand in square brackets. Marks in front:
+#   *  turn the outline around its middle line, so that an egg becomes a round body and not a flat one
+#   !  only the largest piece, a racket without its ball
+#   +  without holes, for nets and grids
+
+# Animals
+ant
+bat
+beaver
+beetle | scarab
+bird | robin, sparrow, songbird, tweety, pigeon, canary, hummingbird, woodpecker, seagull, gull, colibri, kingfisher
+bison
+blackbird = Raven | crow, blackbird, magpie
+blowfish = Pufferfish | puffer fish, blowfish
+bug = Caterpillar | silkworm
+camel | dromedary [two-hump-camel]
+cherry-blossom | sakura, blossom tree
+chipmunk = Squirrel | chipmunk
+cow | cattle, milk cow, calf [cow-face]
+cricket = Grasshopper | cricket insect, locust
+crocodile | alligator, croc
+deer | stag, reindeer, buck, bambi, rudolph
+dodo
+dolphin | porpoise
+donkey | mule
+dragon | chinese dragon [dragon-face]
+ewe = Sheep | lamb
+feather | quill, plume
+flamingo
+fly | housefly, mosquito, gnat, midge
+four-leaf-clover = Four-leaf clover | lucky clover, four leaf clover
+fox
+goat
+goose
+gorilla | ape, king kong
+hamster | guinea pig, gerbil
+baby-chick = Chick | baby chick [front-facing-baby-chick]
+hedgehog | porcupine, echidna, sonic
+hibiscus
+hippopotamus = Hippo | hippopotamus
+honeybee = Bee | honeybee, honey bee, bumblebee, wasp, hornet
+jellyfish | medusa
+kangaroo | wallaby
+koala | koala bear
+lady-beetle = Ladybug | ladybird, lady beetle
+leopard | cheetah, jaguar, panther, puma, lynx
+lizard | gecko, salamander, chameleon, iguana, newt
+llama | alpaca
+mammoth | mastodon
+maple-leaf | leaf, autumn leaf, canada [fallen-leaf]
+microbe = Germ | bacteria, virus, coronavirus, corona virus, amoeba
+monkey | chimp, chimpanzee, baboon, orangutan, orang utan [monkey-face]
+moose | elk
+mouse [mouse-face]
+otter | sea otter
+ox | bull
+palm-tree | coconut tree
+parrot | macaw, cockatoo, budgie, parakeet
+peacock
+phoenix-bird = Phoenix | firebird
+poodle
+potted-plant | plant, houseplant, pot plant, plant pot, flower pot
+ram | ibex
+rat
+rhinoceros = Rhino | rhinoceros, triceratops
+rooster | chicken, hen, cock [chicken]
+rose
+sauropod = Long-necked dinosaur | brontosaurus, brachiosaurus, diplodocus, long neck dinosaur, apatosaurus
+scorpion
+seal | sea lion, walrus
+seedling | sprout, sapling, shoot
+shamrock = Clover | shamrock, ireland, irish
+shark | megalodon, jaws
+skunk
+sloth
+spiral-shell = Sea shell | seashell, conch, snail shell
+squid | calamari, cuttlefish
+sunflower
+swan
+tiger | tigress [tiger-face]
+tulip
+turkey
+unicorn
+water-buffalo = Buffalo | water buffalo
+wing | angel wing
+wolf | werewolf
+worm | earthworm
+zebra
+
+# Food
+amphora | greek vase, ancient vase
+avocado
+baguette-bread = Baguette | french bread
+beer-mug = Beer | beer mug, pint, ale, lager
+bell-pepper = Pepper | bell pepper, paprika, capsicum
+beverage-box = Juice box | juice, milk carton, juice carton
+blueberries | blueberry, berries, blackberry, blackberries, raspberry, raspberries, currants
+bottle-with-popping-cork = Champagne | champagne bottle, sparkling wine, prosecco
+bread | loaf, loaf of bread, toast
+broccoli | cauliflower
+bubble-tea | boba, boba tea
+candy | sweets, bonbon, toffee
+canned-food = Tin can | can, soup can, soda can
+cheese-wedge = Cheese | cheddar, swiss cheese
+*chestnut | hazelnut, nut
+chocolate-bar = Chocolate | chocolate bar
+cocktail-glass = Cocktail | martini, martini glass, margarita
+cookie | biscuit, oreo
+cooking = Frying pan | pan, skillet, fried egg, cooking pan
+crab
+croissant
+cucumber | pickle, gherkin, zucchini, courgette
+cup-with-straw = Soft drink | soda, cola, coke, milkshake, smoothie, lemonade
+cupcake | muffin
+custard = Pudding | flan, creme caramel, jelly, jello
+dango = Skewer | kebab, shish kebab, kabob
+dumpling | gyoza, pierogi, momo, empanada, samosa
+ear-of-corn = Corn | corn cob, maize, sweetcorn
+*egg | easter egg, chicken egg, dragon egg
+eggplant | aubergine, brinjal
+*garlic
+*glass-of-milk = Glass | glass of water, water glass, glass of milk, tumbler
+grapes | grape, bunch of grapes
+hamburger = Burger | hamburger, cheeseburger, big mac
+honey-pot | honey, honey jar
+hot-dog | sausage, bratwurst
+hot-pepper = Chili | hot pepper, chilli, chile, jalapeno
+*jar | jam jar, marmalade, cookie jar
+kitchen-knife = Knife | kitchen knife, chef knife, butcher knife
+leafy-green = Lettuce | salad, cabbage, kale, spinach
+lemon | lime, citrus
+lobster | crayfish
+lollipop | lolly, candy apple
+mango
+meat-on-bone = Meat | ham, steak, roast
+melon | honeydew
+*onion | shallot
+oyster | clam, mussel
+pea-pod | peas, pea, edamame, soybean, string bean, green bean, green beans
+peach | apricot, nectarine, plum
+peanuts = Peanut
+pineapple | ananas
+popcorn
+pot-of-food = Cooking pot | pot, stew, casserole, saucepan
+potato | sweet potato
+poultry-leg = Chicken leg | drumstick, chicken wing, chicken drumstick
+pretzel
+rice-ball | onigiri, sushi, maki, rice
+*salt = Salt shaker | pepper shaker, salt
+shallow-pan-of-food = Wok | paella
+shortcake = Piece of cake | cheesecake, slice of cake, cake slice
+shrimp | prawn
+steaming-bowl = Noodles | ramen, noodle soup, pho, udon, soup, bowl of soup, spaghetti, pasta, macaroni
+strawberry | raspberry
+taco | burrito, tortilla
+tangerine = Orange | tangerine, mandarin, clementine, orange fruit
+tomato | ketchup
+tropical-drink | cocktail with straw, pina colada
+watermelon
+
+# Games, parties and sports
+sports-medal = Medal | gold medal, silver medal, bronze medal, olympic medal [1st-place-medal, 2nd-place-medal, 3rd-place-medal]
+american-football | rugby ball, rugby, nfl, super bowl [rugby-football]
+artist-palette = Palette | paint palette, color palette, art
+bowling | bowling ball, bowling pin, bowling pins, skittles
+boxing-glove | boxing, boxer
+christmas-tree | xmas tree, christmas
+club-suit = Club | clubs
+!cricket-game = Cricket bat | baseball bat, cricket
+*crystal-ball | snow globe, fortune teller
+curling-stone | curling
+diamond-suit = Rhombus | diamond suit, diamonds, lozenge, diamond shape [large-blue-diamond, large-orange-diamond]
+diving-mask = Snorkel | diving mask, scuba, diving
+flag-in-hole = Golf hole | golf, golf flag, golf course
+!ice-hockey = Hockey stick | ice hockey, hockey, puck
+ice-skate | ice skating, skate, skates
+jack-o-lantern = Pumpkin | jack o lantern, halloween pumpkin
+joystick | arcade
+kite
+!magic-wand | wand, wizard wand
+*nesting-dolls = Nesting doll | matryoshka, babushka, russian doll, doll
+performing-arts = Theater masks | theatre, theater, drama, comedy
+piata = Piñata | pinata
+ping-pong = Table tennis bat | ping pong, table tennis, ping pong paddle
+reminder-ribbon = Ribbon | awareness ribbon
+ribbon = Bow | ribbon bow, hair bow, gift bow, bow tie, bowtie
+running-shirt = Tank top | jersey, singlet, basketball jersey
+sled | sledge, sleigh, toboggan, bobsled
+slot-machine | casino, jackpot
+spade-suit = Spade | spades, ace of spades
+teddy-bear | teddy, stuffed animal, plush, plushie, stuffed bear, toy, toys, stuffed toy
+!+tennis = Tennis racket | tennis, racket, racquet, badminton [badminton]
+thread = Spool | spool of thread, bobbin, reel
+ticket | coupon, concert ticket [admission-tickets]
+trophy | award, championship, world cup, winners cup
+video-game = Game controller | gamepad, controller, xbox, playstation, nintendo, game pad
+wrapped-gift = Gift | present, gift box, christmas present, birthday present, parcel, package
+yo-yo = Yo-yo | yoyo
+
+# Things
+abacus
+backpack | rucksack, school bag, schoolbag, bag
+banjo
+basket | shopping basket, picnic basket
+bathtub | bath, tub, bath tub
+battery | power bank
+billed-cap = Cap | baseball cap
+boomerang
+bow-and-arrow | archery, archer, bow and arrows
+briefcase | business bag
+briefs = Underpants | briefs, underwear, boxers
+broom | broomstick, witch broom, mop, sweep
+bucket | pail, paint can, paint bucket
+link = Chain | chain link, chains, chain links [chains]
+clamp | vise, c clamp
+clapper-board = Clapperboard | film, movie, hollywood, director, cinema, movies, movie theater
+clipboard | checklist
+coat | jacket, trench coat, raincoat
+coffin
+crossed-swords | swords, sword fight, duel
+crutch | crutches
+dagger
+desktop-computer = Computer | desktop computer, pc, imac, monitor, desktop
+drum | snare drum, drums, drum kit
+electric-plug = Plug | power plug, electric plug, socket, power outlet, outlet, cord, wire, cable, power cable
+file-folder = Folder | file folder, directory [open-file-folder]
+fire-extinguisher
+flashlight | pocket lamp, pocket light
+floppy-disk | floppy, diskette, save icon
+folding-hand-fan = Hand fan | folding fan
+fountain-pen
+gem-stone = Diamond | gem, gemstone, jewel, ruby, emerald, sapphire, brilliant
+gloves = Glove | mitten, mittens
+goggles | ski goggles, vr headset, virtual reality
+graduation-cap | mortarboard, graduation, graduate, university, academic cap
+hammer-and-wrench = Tools | toolkit, repair, tool kit
+handbag | purse, bag for women
+headphone = Headphones | headset, earphones
+headstone = Gravestone | tombstone, grave, rip, tomb
+high-heeled-shoe = High heel | high heels, stiletto, pumps
+hiking-boot = Boot | boots, work boot
+hook | fish hook, fishing hook
+jeans = Trousers | pants, jeans, leggings
+lipstick | make up, makeup
+locked = Padlock | lock [locked-with-key, locked-with-pen]
+long-drum | djembe, bongo, conga, tabla
+lotion-bottle = Soap dispenser | lotion, shampoo, hand soap, sanitizer
+magnet | horseshoe magnet
+megaphone | bullhorn, loudspeaker, speaker [loudspeaker]
+microphone | mic, karaoke
+microscope
+military-helmet = Helmet | army helmet, soldier, soldier helmet
+moai | easter island, stone head, easter island head
+telephone | landline, old phone, phone call
+telephone-receiver | handset, receiver
+money-bag | money, loot, bag of money, sack
+nut-and-bolt = Bolt and nut | nut and bolt, screw, bolts
+one-piece-swimsuit = Swimsuit | bathing suit, swimwear
+paintbrush | brush, paint brush
+paperclip = Paper clip | paperclip
+pen | ballpoint, ballpoint pen, biro
+pick = Pickaxe | mining, pick
+pill | capsule, medicine, drug
+placard = Sign | protest sign, signboard
+plunger
+postal-horn = Horn | post horn, french horn, tuba
+closed-mailbox-with-raised-flag = Mailbox | letterbox, letter box, post box [open-mailbox-with-raised-flag, closed-mailbox-with-lowered-flag, postbox]
+printer
+pushpin | thumbtack, drawing pin, tack, pin
+radio | boombox, stereo, boom box, music player
+razor | shaver
+red-paper-lantern = Lantern | paper lantern, chinese lantern
+rescue-workers-helmet = Hard hat | safety helmet, construction helmet, builder
+ring = Diamond ring | engagement ring, jewelry, jewellery
+roll-of-paper = Toilet paper | toilet roll, roll of paper, paper roll
+running-shoe = Sneaker | sneakers, trainers, running shoe, sports shoe
+safety-pin
+satellite-antenna = Satellite dish | radar, dish antenna, antenna
+saxophone | sax
+scarf | towel, shawl, blanket
+screwdriver
+scroll | parchment, papyrus, receipt, document, bill, contract
++shopping-cart | shopping trolley, supermarket cart
+shorts | swimming trunks, swim trunks
+shower | shower head
+socks = Sock | socks, stocking, christmas stocking
+stethoscope | doctor
+studio-microphone | podcast, old microphone
+syringe | injection, vaccine, vaccination, needle
+t-shirt = T-shirt | shirt, tee shirt, tshirt, polo shirt [womans-clothes]
+telescope | astronomy, observatory
+television | tv, telly, tv set, television set
+test-tube | chemistry, vial
+toilet | loo, wc, restroom, bathroom
+toolbox | tool box, tool case
+toothbrush
+triangular-ruler = Set square | geometry, triangle ruler
+trumpet | bugle, trombone, tuba, bugle
+video-camera | camcorder
+violin | fiddle, cello, viola
+wastebasket = Trash can | trash, bin, garbage, garbage can, rubbish bin, dustbin, waste bin
+water-pistol | gun, pistol, toy gun, squirt gun, revolver, handgun, rifle, blaster
+womans-hat = Sun hat | straw hat, cowboy hat
+womans-boot = High boot | cowboy boot
+
+# Travel and places
+mountain-cableway = Cable car | gondola, ski lift, ropeway, aerial tramway [aerial-tramway, suspension-railway]
+alarm-clock | alarm
+ambulance
+auto-rickshaw = Rickshaw | tuk tuk, tuktuk, auto rickshaw
+bellhop-bell = Desk bell | service bell, reception bell
+canoe | kayak, paddle boat, rowing boat
+carousel-horse | carousel, merry go round, rocking horse
+church | chapel, cathedral [wedding]
+circus-tent | circus
+cloud-with-lightning = Thunderstorm | thundercloud, storm
+cloud-with-rain = Rain cloud | rainy, shower rain, rain, raining, shower of rain
+comet | meteor, meteorite, asteroid, shooting star
+compass
+construction = Barrier | roadblock, road block, barricade
+cyclone = Spiral | hurricane, swirl, vortex, whirlpool, black hole, galaxy, squiggle
+delivery-truck = Van | minivan, delivery truck
+desert-island = Island | tropical island, desert island, beach
+factory | power plant, plant factory, industry
+fire = Flame | fire, campfire, bonfire
+fire-engine | fire truck, firetruck, fire brigade
+fountain
+fuel-pump = Gas pump | petrol pump, gas station, petrol station, fuel, gasoline
+hindu-temple | mandir, pagoda temple
+hut | mud hut, shed, barn
+japanese-castle = Pagoda | japanese castle, chinese temple, dojo
+kick-scooter = Scooter | kick scooter, push scooter
+locomotive = Steam engine | steam locomotive, locomotive
+luggage = Suitcase | luggage, baggage, trolley case
+manual-wheelchair = Wheelchair | [motorized-wheelchair]
+mosque | taj mahal, minarets
+motor-scooter | vespa, moped
+motorcycle | motorbike, harley
+oil-drum = Oil drum | oil barrel, oil
+parachute | paratrooper, skydiver
+pickup-truck = Pickup | pickup truck, pick up truck
+playground-slide = Slide | playground, playground slide, water slide, waterslide
+police-car | cop car
+racing-car | race car, formula 1, formula one, f1 car, f1
+rainbow
+ring-buoy = Lifebuoy | life ring, life buoy, life belt, life saver
+rock | stone, boulder, pebble
+roller-skate | roller skates, inline skates
+sailboat | sailing boat, yacht, sailing ship
+satellite | space station, iss, sputnik
+school
+seat | car seat, train seat
+shinto-shrine = Torii | shrine, japanese gate, shinto shrine
+skateboard | longboard
+small-airplane = Propeller plane | small plane, fighter plane, fighter jet
+sport-utility-vehicle = Jeep | suv, off road car, land rover, four wheel drive
+statue-of-liberty = Statue of Liberty | liberty statue, liberty, new york
+stopwatch
+taxi | cab, taxicab
+tent | camping, camp, tipi, teepee
+thermometer | fever, temperature
+tokyo-tower = Tokyo Tower | transmission tower, power pylon
+tornado | twister, whirlwind
+tractor | farm, farmer
+tram | streetcar, light rail [tram-car, station]
+volcano | eruption, lava
+water-wave = Wave | ocean wave, tsunami, big wave, surf, ocean, sea, river, water
+watch | wristwatch, wrist watch, rolex, smartwatch
+wheel | cart wheel, wagon wheel, spoked wheel, car wheel
+wood = Log | wood, tree trunk, firewood, tree stump
+
+# Signs, faces and feelings
+alien-monster = Space invader | space invaders, monster, alien monster, pixel monster, creeper
+bomb | explosive, dynamite
+broken-heart | heartbreak
+cat-face | hello kitty, kitty face [grinning-cat]
+check-mark | checkmark, tick, correct, done, check [check-mark-button, check-box-with-check]
+collision = Explosion | bang, boom, crash, explode, collision, fireworks, firework, firecracker, big bang
+copyright | copyright sign
+cross-mark = X mark | wrong, false, cross out [cross-mark-button, multiply]
+fleur-de-lis = Fleur-de-lis | lily, fleur de lis
+heavy-dollar-sign = Dollar sign | dollar, dollars, cash
+heart-with-arrow | cupid, cupids arrow
+kiss-mark = Lips | kiss, kiss mark, lip
+medical-symbol = Snake staff | medical symbol, caduceus, pharmacy
+pile-of-poo = Poo | poop, shit, pile of poo, turd
+recycling-symbol = Recycling sign | recycle, recycling
+skull-and-crossbones | pirate, jolly roger, poison, toxic, danger
+speech-balloon = Speech bubble | speech balloon, comic bubble, chat, message
+trident-emblem = Trident | neptune, poseidon, aquaman
+
+# People and parts of the body
+person-biking = Cyclist | biker, cycling, person on a bike [person-mountain-biking]
+person-bouncing-ball = Basketball player | dribbling, basketball game
+person-cartwheeling = Cartwheel | gymnast, gymnastics, acrobat
+person-climbing = Climber | rock climbing, climbing, mountaineer
+man-dancing = Dancer | dancing, disco, dance, dancing man, dancing woman [woman-dancing]
+person-fairy = Fairy | tinker bell, pixie
+person-golfing = Golfer | golf player
+person-in-lotus-position = Yoga | meditation, meditating, buddha, lotus position
+person-in-manual-wheelchair = Person in a wheelchair | wheelchair user, man in a wheelchair, woman in a wheelchair [person-in-motorized-wheelchair]
+person-kneeling = Kneeling person | kneeling, kneel
+person-lifting-weights = Weightlifter | weight lifting, weightlifting, bodybuilder
+person-mage = Wizard | gandalf, magician, witch, mage, dumbledore, merlin
+person-merpeople = Mermaid | merman, ariel
+person-playing-handball = Handball player | handball, throwing
+person-rowing-boat = Rower | rowing, paddling
+person-running = Runner | running, jogging, jogger, running man, sprinter, athlete
+person-surfing = Surfer | surfing, surfboard
+person-swimming = Swimmer | swimming
+person-walking = Walker | walking, walking man, pedestrian, hiker
+person-fencing = Fencer | fencing, zorro
+person-with-crown = King | prince, queen, princess, monarch, emperor [prince, princess]
+horse-racing = Rider | horse rider, jockey, knight, horse riding
+skier | skiing, ski, skis
+snowboarder | snowboard, snowboarding
+detective | spy, sherlock holmes, secret agent
+astronaut | cosmonaut, spaceman, space man
+ninja | samurai
+bust-in-silhouette = Bust | head and shoulders, user, profile
+speaking-head = Head | talking head, talking, speaking, side face
+brain | mind
+ear | ears, hearing
+nose | smell
+mouth | biting lip [biting-lip]
+tongue
+lungs | lung, breathing
+foot | feet, bare foot, toe, toes, footprint, footprints
+leg | knee, legs
+flexed-biceps = Strong arm | muscle, muscles, biceps, arm, strength, bicep, elbow
+raised-fist = Fist | punch, clenched fist [oncoming-fist, left-facing-fist, right-facing-fist]
+victory-hand = Victory sign | peace sign, peace, two fingers, victory
+ok-hand = OK hand | ok sign, perfect hand
+sign-of-the-horns = Rock sign | rock and roll, rock on, metal hand, heavy metal [love-you-gesture]
+call-me-hand = Call-me hand | shaka, hang loose
+crossed-fingers | fingers crossed, good luck
+index-pointing-up = Pointing finger | finger, index finger, pointing hand [backhand-index-pointing-up]
+thumbs-down | thumb down, dislike, bad
+vulcan-salute | spock, star trek, live long and prosper
+folded-hands = Praying hands | praying, pray, prayer, namaste
+heart-hands | hand heart, love hands

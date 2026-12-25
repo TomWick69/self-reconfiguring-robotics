@@ -1,0 +1,53 @@
+\eyebrow{RESEARCH PAPER \quad / \quad SELF-RECONFIGURING ROBOTICS}
+\bigtitle{No brain, one robot: a swarm of cubes that forms shapes, heals, splits, merges and walks without a center}
+\deck{Every cube runs the same small program and reads only what its neighbors write. Together they take a shape, notice that they are hurt, and become whole again}
+\vspace{2pt}
+\includegraphics[width=\linewidth]{figures/hero.jpg}
+\captext{One life of a robot without a brain, from left to right. A heap of cubes turns into a heart. A blow takes away a part of it. Nobody tells the others what has happened. They notice it, count themselves, agree on a smaller heart and build it.}
+
+\sub{Abstract}
+A robot made of many small modules is often planned by one computer that sees all of them. If this computer fails, or if a part of the robot breaks off, the plan is worth nothing. We ask what is left if nobody sees the whole. Our modules are cubes on a grid that slide along each other and wrap around edges. All of them run the same program. A module feels which of the cells around it are filled, and it reads the short boards of those that are close to it. No module has a map, knows how many there are, or can call somebody far away.
+
+From this the swarm does five things. It agrees on a leader, counts itself exactly, chooses a place for the wanted shape and builds it with many modules on the move at once. It notices a loss in the very next tick and builds the same shape again, in a smaller size. Two parts of a cut robot become two robots, and two robots that touch become one. The swarm walks, over longer ways as a flat carpet. We prove that no two modules ever meet, that a whole robot never falls apart by its own moves, and that there is never a false alarm, whatever messages get lost. We prove that a wrong count is always found out when building starts, and that a robot which is left alone is finished with probability one.
+
+An auditor that shares no code with the program replays every life. In 1,080 cases of damage to robots of 32 to 512 modules, every robot noticed the damage in one tick and became whole again. A robot of 64 modules that loses half of them in one hole needs 30 ticks in the middle, and a planner that sees everything needs 19. To change its shape with 128 modules, the swarm needs 1.4 times as many ticks as that planner in the middle of 54 pairs. It still finishes all 54 test cases if 70\,\% of all messages get lost, and none of them within the time limit at 90\,\%. If we switch off any one of 13 safety rules, our checks find lives that go wrong. With all of them on, they find none. The simulator is a single web page.
+
+\boxnote{In short}{Whoever carries others keeps still. Whoever wants to move asks first, and only one answer counts. Everyone listens for the heartbeat of a leader, and whoever loses the one that it hangs on calls out. Then the swarm counts itself and starts again.}
+
+\captext{Morph Lab \quad / \quad Algorithm, proofs and simulation \quad / \quad Unreviewed\\
+All pictures of robots are rendered from lives that passed the audit. No hardware was used.}
+
+\clearpage
+\topic{A robot that nobody steers}\label{sec:intro}
+Cut a small water animal called hydra in two, and each half becomes a whole hydra again, only smaller. No part of it holds a plan of the whole animal and gives orders. The cells next to each other exchange signals, and a small region near the mouth tells the rest where the top is \cite{bode2009hydra}. Robots are usually built the other way around. One computer knows everything and decides everything, and the rest obeys.
+
+For a robot of many equal modules this is a pity. The great promise of such robots is that they can change their shape, mend themselves and go on when parts of them fail \cite{yim2007grand}. A single brain breaks this promise in three ways. It is one part whose loss is the loss of all. It has to learn about damage before it can answer it. And if the robot is cut in two, one of the parts has no brain at all.
+
+In our first paper on this kind of robot a planner that sees every module turned a swarm of sliding cubes into any shape that somebody names or draws, and an independent auditor checked each step \cite{shaping2026}. This paper takes the planner away. What remains are the cubes, the same two moves and the same strict auditor. Each cube now has to decide for itself, from what it feels and from what those around it write.
+
+\sub{Why this is hard}
+\begin{itemize}
+\item \textbf{Nobody knows who holds the robot together.} A module that leaves may cut the robot in two. Whether it does depends on modules far away that it cannot see.
+\item \textbf{Two that cannot see each other may want the same cell.} They ask at the same moment, and some of the answers get lost.
+\item \textbf{Old news looks like new news.} After a blow, boards far from the wound still tell of a leader that is gone. If the others believe them, the robot follows a ghost.
+\item \textbf{The shape depends on the number.} To build a heart from what is left, every module has to know how many are left. A count that is wrong by one leaves a hole, or a module without a place.
+\item \textbf{Everyone can wait for everyone.} Rules that are careful enough to be safe can easily stop a swarm forever.
+\end{itemize}
+
+\sub{What is new, and what is not}
+The parts of our program have famous parents. To choose the module with the highest name as the leader is an old idea \cite{chang1979extrema}. So is counting by an echo that runs out from the leader and back \cite{chang1982echo,segall1983protocols}, and so is a smell that gets weaker with the distance and leads others to a goal \cite{stoy2006cellular,beal2008gradients}. Swarms that repair a shape have been built and simulated for more than twenty years \cite{tomita1999assembly,murata2001repairing,stoy2004repair}. We do not claim any of this as ours. New, as far as we know, is the way in which the parts fit together, and that its main promises are proven and its program is checked:
+\begin{itemize}
+\item One program for sliding cubes in three dimensions that forms a shape on a floor, heals it, lets parts go on as robots of their own, joins robots that touch, and walks. Sections \ref{sec:world} and \ref{sec:mind} give all of its rules.
+\item Proofs that hold for every pattern of lost messages: no crash, no whole robot that falls apart by its own moves, no false alarm. And proofs that a wrong count is found out when building starts, that a robot which is left alone is never stuck for good, and, under a condition that we state, that a walking robot reaches its goal exactly (Section \ref{sec:proofs}).
+\item An auditor that was written from the rules of the world alone, a test in which every module sits in its own closed box and gets nothing but what it has felt and read, and a test in which we switch off each rule to see what it is good for (Section \ref{sec:audit}).
+\item A study with 9,068 rows of measurements in 15 tables: 54 pairs of shapes, all 777 shapes of the library, random and locked bodies, five kinds of damage, lost messages, walking, meeting, and a swarm in which modules die and are replaced all the time (Section \ref{sec:results}).
+\item A web page in which anybody can smash, cut, feed and steer such a swarm, look into the head of a single module and watch the messages spread (Section \ref{sec:page}).
+\end{itemize}
+
+\sub{What it does not claim}
+The swarm lives in a clean world. All modules talk in step, they agree on where up and north are, every one has a number of its own, and they always feel correctly whether a cell next to them is filled. Only messages get lost. A broken module drops out and does not stay in the way. There are no forces, no friction and no motors, and nothing was tried on hardware. Section \ref{sec:limits} lists all of this again, together with cases in which the swarm is slower than it would have to be.
+
+The robot has a leader, which we call its \emph{head}. It is no brain. The head is a module like all others, it knows no more than they do, and it decides nothing about their moves. It gives the beat and the start signal, and it is the point from which places are measured. If it breaks, another module takes over, and every module can do so.
+
+\sub{How to read this paper}
+Section \ref{sec:related} says what others have done. If you only want to know how it works, read Sections \ref{sec:world} and \ref{sec:mind} and look at the pictures in Section \ref{sec:results}. If you want to know why it is safe, Section \ref{sec:proofs} has the proofs, step by step. The study guide that belongs to this paper explains everything from the beginning, for readers who are still at school, and it builds a small swarm of its own.

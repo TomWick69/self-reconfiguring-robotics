@@ -1,0 +1,22 @@
+{
+  "title": "Shape formation",
+  "order": 2,
+  "summary": "A swarm of cubes becomes whatever you type, draw, sculpt or load. Every move is planned exactly, and a second program checks it.",
+  "cover": "research/figures/cover.jpg",
+  "coverText": "Cubes climb over each other and become a dinosaur",
+  "simulators": [
+    {
+      "file": "Shaper.html",
+      "address": "shaper.html",
+      "title": "Shaper",
+      "text": "Name, draw or sculpt a shape, or load a picture or a 3D file. Up to 512 cubes climb over each other and become it.",
+      "picture": "research/figures/cover.jpg"
+    }
+  ],
+  "guides": [
+    { "file": "guides/guide-shaping.pdf", "title": "How a heap of cubes becomes whatever you say", "text": "From a word or a drawing to a plan for every single cube, and why you may believe it." }
+  ],
+  "papers": [
+    { "file": "papers/shaping.pdf", "title": "Say it, draw it, become it: verified shape formation with sliding cubes", "text": "Four planners, a proof that every shape can be reached, and an auditor that replays every move." }
+  ]
+}

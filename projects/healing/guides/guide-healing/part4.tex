@@ -1,0 +1,258 @@
+% Part 4: the smell of an open place, and the handshake before every move.
+\topic{Which way? The smell of an open place}\label{g:smell}
+
+Imagine a dark house in which somebody is baking bread. You cannot see the kitchen, but you find it anyway. In every room you sniff at the doors and take the one where the smell is stronger. You need no map, and you need nobody who knows the way.
+
+The modules find their places in the same way. A module that is not in the shape yet sits somewhere on the body. It cannot see where a place is free. But the modules under it can tell it how far it is, because they have passed that number on from one to the next.
+
+\sub{A number for every face}
+
+A place of the shape is \emph{open} if it is empty and everything that has to be there before it is already there (Section~\ref{g:order}). Only open places smell. Each module now writes a number on its board for each of its six faces. The number answers one question: \emph{how many steps is it from the empty cell before this face to the nearest open place?} There are three rules.
+
+\begin{enumerate}[itemsep=2pt]
+\item If the empty cell is an open place itself, the number is 0.
+\item If I have a neighbor beside me, a module can slide from the cell before my face to the cell before the same face of my neighbor. So my number is \textbf{one more} than the number that my neighbor has for the same side.
+\item If I have no neighbor there, a module can go around my edge to one of my other faces. That is a wrap and takes two ticks. So my number is \textbf{two more} than my own number for that other face.
+\end{enumerate}
+
+If several of these ways are possible, the smallest number wins. And sometimes two modules look into the same empty cell, for example in an inner corner. Then the smaller one of their two numbers counts for both.
+
+A small number means a strong smell. Nobody plans a way, and nobody knows a whole way. Each module only looks at its neighbors' boards and adds one or two.
+
+\figc{smell}{The smell around a small body. Each number says how many steps it is from this cell to the open place. A module that follows falling numbers takes the shortest way.}
+
+\sub{Worked example: a row of three}
+
+Three modules $A$, $B$, $C$ lie in a row on the floor. The open place is on the floor at the right end, beside $C$. We look at the row from the side.
+
+\begin{tab}{The smell around the row $A$, $B$, $C$ with an open place to the right of $C$.}
+\begin{tabularx}{\linewidth}{@{}llcY@{}}\toprule
+Who writes it & For which cell & Number & Why\\\midrule
+$C$ & to the right of $C$ & 0 & this is the open place\\
+$C$ & above $C$ & 2 & once around the edge of $C$: $0+2$\\
+$B$ & above $B$ & 3 & one slide to the cell above $C$: $2+1$\\
+$A$ & above $A$ & 4 & one slide to the cell above $B$: $3+1$\\
+$A$ & to the left of $A$ & 6 & once around the edge of $A$: $4+2$\\\bottomrule
+\end{tabularx}
+\end{tab}
+
+A module that sits on top of $A$ reads: here it is 4, and above $B$ it is 3. So it slides to the right, and again, and then goes around the edge into the open place. That makes $1+1+2=4$ ticks, just as the number 4 has promised.
+
+How long does it take until $A$ knows its number? About one round per module: $C$ knows it first, a round later $B$ can read it, and another round later $A$. A tick has 36 rounds, so the smell runs through a small robot in much less than one tick.
+
+\sub{Worked example: an inner corner}
+
+Now $D$ stands on top of $A$, and the open place is above $D$. Look at the cell that is above $B$ and at the same time to the right of $D$. Two modules look into it.
+
+\begin{itemize}[itemsep=2pt]
+\item $D$ says: from here it goes around my upper edge to the open place. That is $0+2=2$.
+\item $B$ has no better idea of its own. It knows only the way that $C$ tells it, and $C$ knows its number only from $B$.
+\end{itemize}
+
+The smaller number wins, so for $B$ this cell also gets a 2. From there it goes on: above $C$ it is $2+1=3$, and to the right of $C$ it is $3+2=5$. So the smell gets from $D$ down to the row at the bottom, although $B$ and $D$ do not touch each other. They only look into the same cell.
+
+\tryit{Draw a row of five modules on squared paper, seen from the side, with an open place on top of the module at the left end. Write the number into every empty cell that touches the row. Then check: above the five modules you should have 0, 1, 2, 3, 4 from left to right. The cell to the left of the row gets $0+2=2$, and the cell to the right of it gets $4+2=6$.}
+
+\sub{Who follows the smell}
+
+Not everybody runs. A module sets out only if it is not in a place of the shape, or if it has a good reason to leave its place (Section~\ref{g:stuck}). And nobody may hang on it. Then it looks at all moves that it could make now. Each one has a price: 1 for a slide or 2 for a wrap, plus the smell of the cell where the move ends. It takes the cheapest one. If two are equally cheap, a throw of the die decides.
+
+After its first move the module is a \textbf{traveler}. A traveler is like somebody who walks through a train: nobody leans on a person who will be gone in a moment.
+
+\begin{itemize}[itemsep=2pt]
+\item Nobody may hang on a traveler, so it never carries anybody.
+\item Nobody may climb over it.
+\item It does not block the smell. The modules under it write their numbers as if the cell were empty.
+\end{itemize}
+
+It stops being a traveler as soon as it is at home. There is a second way: if it has not moved for 5 ticks, it \textbf{sits down}. Then it is an ordinary module again. It still wants to go on, but the others may climb over it now. Without this rule a traveler in a narrow passage would block all others behind it for ever.
+
+\sub{Waiting is often faster}
+
+Think of a queue at a door. If the person before you stops for a moment, you do not run around the whole house to the back door. You wait. A traveler does the same. If the short way is blocked by somebody, it waits up to \textbf{4 ticks}. Only then does it take a longer way.
+
+How does it know that a way is longer? It compares two numbers: the smell of the cell in which it sits, and the price of the best move that is possible now. On a shortest way the two are the same. In the row above, the module on top of $A$ sits in a cell with the number 4. The slide to the right costs $3+1=4$, so it is right. If another traveler sits on $B$, only the way around the left edge of $A$ is left (seen from the side). It costs $6+2=8$, and 8 is more than 4. So it waits.
+
+\sub{When a smell is old}
+
+What happens when somebody has filled the open place? Its smell must go away. But the neighbors have written their numbers down, and now they copy from each other. $A$ says: ``$B$ has 3, so I have 4.'' In the next round $B$ says: ``$A$ has 4, so I have 5.'' The numbers climb and climb, but the way does not exist any more.
+
+That is why there is a limit. A number that is greater than $3n$ means: \textbf{there is no way}. Here $n$ is the number of modules. For 64 modules the limit is $3\cdot64=192$. If no open place is left, the smallest number grows by at least one in every two rounds. (Two rounds, because the look across a cell brings a number that is one round older.) A tick has 36 rounds, so an old smell has disappeared after at most $2\cdot192:36\approx10.7$ ticks, if no messages are lost. Mostly there is another open place somewhere, and then the numbers are right again much sooner.
+
+\begin{plate}\centering\shot{.72}{view-smell}{The page can show the smell. Set \textbf{Show} to \emph{The way to open places} and watch how it changes each time a place is filled.}\end{plate}
+
+A module that is in a wrong place and has had no way for more than a few ticks does not give up. It starts to cry, and somebody opens a door for it. You will read about that in Section~\ref{g:stuck}.
+
+\begin{questions}
+\item Seven modules lie in a row on the floor. The open place is at the right end. What is the smell above the module at the left end, and what is it to the left of the row?
+\item A traveler sits in a cell with the smell 9. It can slide to a cell with the smell 10, or make a wrap to a cell with the smell 7. What does it do?
+\item Why does a traveler not change the smell of the cells under it?
+\item A robot has 128 modules. From which number on does the smell mean ``no way''? How many ticks can an old smell live at most if no messages are lost?
+\item Why is it good that a module sits down after 5 ticks, although it still wants to go on?
+\end{questions}
+\answers{1. Above the last module on the right it is 2, then one more for each of the six others: $2+6=8$. To the left of the row it is $8+2=10$. 2. The slide costs $10+1=11$, the wrap $7+2=9$. It takes the wrap, and because 9 is not more than the smell of its own cell, it need not wait. 3. Because it will be gone soon. If it counted as a wall, all numbers behind it would change at every step and be wrong again at once. 4. From 385 on, because $3\cdot128=384$. $2\cdot384:36\approx21.3$ ticks. 5. As a traveler it would be an obstacle that nobody may climb over. When it sits, the others can use it as a bridge.}
+
+\topic{The handshake: nobody moves without a yes}\label{g:hand}
+
+Now many modules know where they want to go, all at the same time. If each of them simply went, there would be trouble soon. Here are four ways in which it could go wrong.
+
+\begin{enumerate}[itemsep=2pt]
+\item \textbf{Two want the same cell.} One comes from the left and one from the right. Both see an empty cell, and both go. They crash in the middle.
+\item \textbf{The carrier leaves.} A module slides along two others. If one of them starts in the same moment, the module holds on to nothing.
+\item \textbf{Somebody hangs on it.} If a module goes away on which others hang, a part of the robot falls off.
+\item \textbf{Paths cross.} During a wrap a module passes a corner cell. Whoever wants to go into a cell beside this corner at the same time bumps into it.
+\end{enumerate}
+
+So the last 12 rounds of every tick are kept for an agreement. In these rounds nobody changes the module on which it hangs. The first 24 rounds are for everything else that the modules have to tell each other. Only after the 12 rounds of the handshake do all moves start at once.
+
+\boxnote{The most important rule}{Silence means no. A module goes only if it has \emph{read} every single yes that it needs. A lost message can take away a yes, but it can never make one.}
+
+\sub{The wish and its urgency}
+
+In the first of the 12 rounds everybody who wants to move writes a wish on its board: along whom, in which direction, a slide or a wrap, and how urgent it is. The urgency is one number:
+\[\text{urgency}=64\cdot(\text{ticks waited})+(\text{a throw of the die from 0 to 63}).\]
+Whoever has waited one tick longer always wins, because the die gives less than 64. The die only decides between those who have waited equally long. If even that is a draw, the module with the smaller number of its own wins. So there is always exactly one winner.
+
+\emph{Example.} $M$ has waited for 3 ticks and throws a 10: $64\cdot3+10=202$. $K$ has waited for 2 ticks and throws a 60: $64\cdot2+60=188$. $M$ is more urgent, although its throw was worse.
+
+Why is this fair? Every tick of waiting adds 64. So nobody can be passed over for ever by those who come later.
+
+\sub{The promise of the carriers}
+
+For a slide a module needs two carriers: the one along which it starts and the one along which it arrives. For a wrap it needs only one, the pivot, but for two ticks. Whoever reads that it is needed as a carrier thinks about three questions.
+
+\begin{itemize}[itemsep=2pt]
+\item Am I a traveler, or am I already allowed to go? Then I promise nothing.
+\item Does the other one belong to a different robot, that is, does it have another name on its board? Then I promise nothing.
+\item Do I want to move myself? Then the more urgent wish counts. If mine is more urgent, I promise nothing. If the other one is more urgent, I give up my own wish for this tick.
+\end{itemize}
+
+If nothing speaks against it, the carrier writes: ``I promise to rest, for you.'' It rests for one tick, or for two if it is a pivot. It can promise that to several modules at once, because resting for two is not harder than resting for one. It also notes down who is going to arrive at which of its faces, and when. In the next tick it feels whether that has happened (Section~\ref{g:heal}).
+
+\sub{The guard of an empty cell}
+
+Two modules on opposite sides of an empty cell do not touch each other. Who decides which of them may enter? The cell itself cannot, because it is empty. So it gets a \textbf{guard}. The guard is one of the modules that rest around the cell. A cell has six sides, and they have a fixed order:
+\[+x,\quad -x,\quad +y,\quad -y,\quad +z,\quad -z.\]
+Whoever rests on the first side in this order is the guard. Here $+z$ is above the cell and $-z$ is below it.
+
+\begin{tab}{Who guards the cell? The sides are named as seen from the empty cell.}
+\begin{tabularx}{\linewidth}{@{}YlY@{}}\toprule
+Around the cell there are\dots & Guard & Why\\\midrule
+a module at $-x$ and one at $-z$ & the one at $-x$ & $-x$ comes before $-z$\\
+a module above and one below & the one above & $+z$ comes before $-z$\\
+modules at $+x$, $+y$ and $-z$ & the one at $+x$ & $+x$ is the very first side\\
+the floor below and a module at $-y$ & the one at $-y$ & the floor is no module\\
+a resting module at $+x$ and one that is moving at $-y$ & nobody & nobody gets a cell beside which somebody is moving\\\bottomrule
+\end{tabularx}
+\end{tab}
+
+The best thing about this rule is that nobody has to talk about it. A face that looks into an empty cell also \emph{feels} which of the other sides are taken. Feeling never fails. So all modules around the cell always agree on who the guard is, even if not one message gets through. If they had to vote for a guard, a lost message could lead to two guards, and two guards could give the same cell to two modules.
+
+The guard gives the cell to the most urgent wish that it knows. It does so \textbf{only once per tick}. If a more urgent wish comes later, that is bad luck: what is given is given. The guard starts giving only in the third round of the handshake, so that all wishes have had time to arrive.
+
+A module can also be the guard of the cell into which it wants to go itself. That is allowed. It still has to give the cell to somebody else if that one is more urgent.
+
+\sub{The far cell of a wrap}
+
+For a wrap a module needs two empty cells: the corner cell beside it, and the far cell behind the corner. It can look into the corner cell. But it cannot see the far cell, because the cell is not in front of any of its faces. So it cannot ask the guard there.
+
+The \textbf{pivot} helps. It touches the module, and one of its own faces looks into the far cell. So it passes the wish on: ``Somebody wants to go into this cell, with this urgency.'' The guard of the far cell reads this and gives the cell. The pivot reads the answer and writes on its own board: ``I have got the far cell for you.'' It is like asking a friend at the window to call down into the yard.
+
+\sub{Ready, and goodbye}
+
+Now the module checks its list. It is \textbf{sure} only if all of this is true at the same time:
+
+\begin{itemize}[itemsep=2pt]
+\item All carriers have promised to rest.
+\item All cells that it needs have been given to it.
+\item It has read a fresh board, one from this handshake, of \emph{every} module that touches it, and all of them have the same name as it has.
+\item Nobody hangs on it, and nobody who touches it still believes that it hangs there, except its holder.
+\end{itemize}
+
+Then it writes ``I am sure''. One thing is still missing. The module on which it hangs, its \textbf{holder}, would be frightened if it simply disappeared, and would sound the alarm. So the holder has to say \textbf{goodbye}. It writes down that it lets the module go, and in which direction. Only when the module has read this does it go.
+
+\figc{handshake}{The handshake for one move. The wish goes out, the promises and the cells come back, then ``sure'' and ``goodbye''. Only at the end of the tick does the module start.}
+
+\sub{A complete slide, round by round}
+
+$M$ hangs on $D$ and wants to slide along $D$ to its neighbor $N$. The guard $G$ of the empty cell is somebody else, and no message gets lost. Remember that everybody always reads what was written \emph{in the round before}.
+
+\begin{tab}{A slide needs six rounds. The other six are a reserve.}
+\begin{tabularx}{\linewidth}{@{}cYY@{}}\toprule
+Round & What is read & What is written\\\midrule
+1 & & $M$: ``I want to slide along $D$ to $N$, urgency 202.''\\
+2 & $D$, $N$ and $G$ read the wish. & $D$ and $N$: ``I promise to rest for one tick.''\\
+3 & $M$ reads both promises. & $G$: ``The cell goes to $M$.''\\
+4 & $M$ reads that the cell is its own. & $M$: ``I am sure.''\\
+5 & $D$ reads this. $D$ is also the holder. & $D$: ``Goodbye, off to the right.''\\
+6 & $M$ reads the goodbye. & $M$ will go.\\
+7--12 & & Nothing new. This time is a reserve for lost messages.\\\bottomrule
+\end{tabularx}
+\end{tab}
+
+If $M$ is the guard of the cell itself, it is one round faster. It does not have to read its own gift from another board, so it is already sure in round 3.
+
+\sub{A complete wrap, round by round}
+
+Now $M$ wants to go around an edge of the pivot $P$. $P$ is also its holder. $G$ guards the corner cell, and $H$ guards the far cell.
+
+\begin{tab}{A wrap needs seven rounds, because the pivot has to ask for the far cell.}
+\begin{tabularx}{\linewidth}{@{}cYY@{}}\toprule
+Round & What is read & What is written\\\midrule
+1 & & $M$: ``I want to go around the edge of $P$, urgency 202.''\\
+2 & $P$ and $G$ read the wish. & $P$: ``I promise to rest for two ticks.'' And for $H$: ``$M$ wants the far cell, urgency 202.''\\
+3 & $H$ reads the request of $P$. $M$ reads the promise. & $G$: ``The corner cell goes to $M$.'' $H$: ``The far cell goes to $M$.''\\
+4 & $M$ reads the gift of $G$. $P$ reads the gift of $H$. & $P$: ``I have got the far cell for $M$.''\\
+5 & $M$ reads this. Now it has everything. & $M$: ``I am sure.''\\
+6 & $P$ reads this. & $P$: ``Goodbye, in that direction.''\\
+7 & $M$ reads the goodbye. & $M$ will go, for two ticks.\\
+8--12 & & Reserve.\\\bottomrule
+\end{tabularx}
+\end{tab}
+
+And the second tick of the wrap? Then $M$ is in the corner cell. The old cell and the far cell are both beside the corner. Whoever looks into one of them feels that somebody is moving there. So no guard gives these cells to anybody, without a single message about it.
+
+\sub{What if a message gets lost?}
+
+Every reading can fail. So let us go through the list and lose each message once, for the whole tick.
+
+\begin{tab}{One message is lost in all rounds of a tick. What happens?}
+\begin{tabularx}{\linewidth}{@{}YY@{}}\toprule
+What nobody has read & What happens\\\midrule
+the wish of $M$ & A carrier or a guard knows of nothing, so it promises or gives nothing. $M$ stays.\\
+the promise of a carrier & $M$ is not sure and stays. The carrier has rested for nothing.\\
+the gift of a guard & $M$ stays. The cell remains empty for this tick, because it is given only once.\\
+the request that the pivot passes on, or its answer & $M$ knows nothing of a far cell and stays.\\
+the board of any other module that touches $M$ & $M$ cannot rule out that this one hangs on it. It stays.\\
+``I am sure'' & The holder says no goodbye. $M$ stays.\\
+``goodbye'' & $M$ stays. In the next tick the holder feels that $M$ is still there. Nothing has happened.\\\bottomrule
+\end{tabularx}
+\end{tab}
+
+In every line it says ``stays''. That is no accident. Every message in the handshake is a permission. If one is missing, nobody moves, and whoever does not move cannot crash. In the next tick $M$ tries again, and it is more urgent then, because it has waited longer.
+
+A lost message is also not lost for long. Everybody writes the same thing on its board again in every round of the handshake. Whoever could not read it in round 2 reads it in round 3. That is what the reserve is for.
+
+\sub{How much loss can the handshake bear?}
+
+In a slide where $M$ guards the cell itself, four readings have to work one after the other: the wish, the promise, ``sure'' and ``goodbye''. There are 11 rounds in which something can be read. If every second reading fails, the chance to get at least 4 successes in 11 tries is
+\[1-\frac{1+11+55+165}{2^{11}}=1-\frac{232}{2048}\approx89\,\%.\]
+In a wrap there are six readings one after the other. The chance for at least 6 successes in 11 tries is exactly one half. So with 50\,\% loss a wrap often needs a second try, but it works.
+
+With 90\,\% loss the same calculation gives only about 1.9\,\% for the slide and 0.03\,\% for the wrap. In truth it is a little worse still, because some rounds need two readings at once. Now you understand why the swarm gets very slow when nine of ten readings fail (Section~\ref{g:noise}). Slow, but never wrong.
+
+\tryit{Play the handshake with four friends. One is $M$, two are the carriers, one is the guard, one is the holder. In each round everybody writes on a card, and only then all look at the cards of the others. Before you look at a card, toss a coin: with tails you may not look in this round. Play 12 rounds. Did $M$ get its goodbye? Did it ever start without a carrier?}
+
+\sub{Is the rule really needed?}
+
+You can test that. We switched off one rule after the other and let 60 robots live with each version. With all rules nothing bad happened in 60 lives. Without the promise of the carriers 46 of 60 lives went wrong, without the guard 31, without the goodbye 22. So these rules are not politeness. They keep the robot together. Section~\ref{g:proof} shows why they are also \emph{enough}.
+
+\begin{questions}
+\item $K$ has waited for 5 ticks and throws a 0. $L$ has waited for 4 ticks and throws a 63. Who gets the cell?
+\item Around an empty cell there are resting modules at $-y$, $+z$ and $-z$. Who is the guard? Who is it if a module at $+x$ is moving at this moment?
+\item Why does a pivot have to rest for two ticks, but a carrier of a slide only for one?
+\item Two modules $M$ and $K$ both want to go into the same cell. The guard has read the wish of $K$ but not the wish of $M$, which is more urgent. What happens?
+\item A module has all promises and all cells. But for the whole handshake it could not read the board of a neighbor that it does not need for the move. Why does it have to stay?
+\item Could a robot do without the goodbye if no message were ever lost?
+\end{questions}
+\answers{1. $K$: $64\cdot5+0=320$ is more than $64\cdot4+63=319$. 2. The one at $-y$. If somebody is moving at $+x$, nobody gives the cell. 3. A wrap takes two ticks, and the module holds on to the pivot all the time. A slide is finished after one tick. 4. The guard gives the cell to $K$. $M$ is not sure and stays. That is unfair for once, but safe, and in the next tick $M$ is even more urgent. 5. The neighbor could hang on it. If the module left, the neighbor would lose its hold, and perhaps a part of the robot with it. 6. No. The goodbye is not only there for lost messages. Without it the holder could not tell a module that leaves as agreed from one that was torn off, and would sound the alarm.}

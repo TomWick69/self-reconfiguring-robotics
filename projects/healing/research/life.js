@@ -1,0 +1,246 @@
+/* Lives of robots for the tests and the study: build them, hurt them, wait for them, and check everything. */
+'use strict';
+const { makeShape } = require('../../shaping/src/shapes'),
+  planner = require('../../shaping/src/planner'),
+  { World } = require('../src/world'),
+  { audit } = require('../tests/audit');
+
+/** The shapes and the pairs are the same as in the study of the shaping project. */
+const classes = {
+    easy: ['cube', 'sphere', 'slab', 'cylinder'],
+    everyday: ['arch', 'bridge', 'chair', 'mug', 'heart', 'hand', 'staircase', 'dome', 'torus'],
+    adversarial: ['hollow-cube', 'hollow-sphere', 'helix', 'hourglass', 'combs', 'thin-bridge'],
+  },
+  shapes = Object.values(classes).flat(),
+  others = shapes.slice(1),
+  /** From the cube to every shape, back again, and from every shape to the next one. */
+  pairs = [
+    ...others.map((id) => ['cube', id]),
+    ...others.map((id) => [id, 'cube']),
+    ...others.map((id, i) => [id, others[(i + 1) % others.length]]),
+  ];
+/** A pair is as hard as the harder one of its two shapes. */
+const level = (...ids) =>
+  Object.keys(classes)
+    .toReversed()
+    .find((name) => ids.some((id) => classes[name].includes(id)));
+
+const preset = (id) => ({ type: 'preset', id });
+/** The cells of a shape, or null if the shape maker refuses this number of modules. */
+function shapeOf(shape, n) {
+  try {
+    return makeShape(shape, n, { ground: true }).cells;
+  } catch {
+    return null;
+  }
+}
+/** A world with one robot that stands in one shape and wants to have another one. */
+function build(from, to, n, options = {}) {
+  const world = new World({ record: true, ...options });
+  world.add(/** @type {number[][]} */ (Array.isArray(from) ? from : shapeOf(preset(from), n)));
+  if (to) world.wish(typeof to === 'string' ? preset(to) : to);
+  return world;
+}
+
+const whole = (world) => world.parts().every((part) => world.done(part));
+/** Let time pass until something is true. Returns the number of ticks. */
+function until(world, test, limit = 4000) {
+  const begin = world.time;
+  while (!test(world)) {
+    if (world.time - begin >= limit) {
+      const parts = world
+        .parts()
+        .map((part) => part.length + (world.done(part) ? '' : ' unfinished'));
+      throw Error(`Not finished after ${limit} ticks. Pieces: ${parts.join(', ')}`);
+    }
+    world.tick();
+  }
+  return world.time - begin;
+}
+const wait = (world, ticks) => {
+  while (ticks-- > 0) world.tick();
+};
+/** One entry of a list, by the die of the world. */
+const pick = (world, list) => list[Math.floor(world.random() * list.length)];
+const range = (list) => [Math.min(...list), Math.max(...list)];
+
+/** Ways to hurt a robot. Each one names the modules that are lost. */
+const blows = {
+  /** A hole: everything around one module. */
+  hole(world, share) {
+    const { cell } = pick(world, world.units),
+      far = (u) => Math.hypot(...u.cell.map((x, k) => x - cell[k]));
+    return world.units
+      .toSorted((a, b) => far(a) - far(b))
+      .slice(0, Math.round(share * world.units.length));
+  },
+  /** Single modules here and there. */
+  scattered: (world, share) => world.units.filter(() => world.random() < share),
+  /** One layer across the middle. */
+  slice(world) {
+    const [low, high] = range(world.units.map((u) => u.cell[0])),
+      middle = Math.round((low + high) / 2);
+    return world.units.filter((u) => u.cell[0] === middle);
+  },
+  /** One floor of the building. What is above it falls down. */
+  layer(world) {
+    const [low, high] = range(world.units.map((u) => u.cell[2])),
+      middle = Math.round((low + high) / 2);
+    return world.units.filter((u) => u.cell[2] === middle);
+  },
+  /** Only the head. */
+  head: (world) => world.units.filter((u) => u.m.go && u.m.plan && u.m.rank === 1),
+};
+function hurt(world, kind, share = 0) {
+  const lost = blows[kind](world, share).map((u) => u.id);
+  return world.remove(lost);
+}
+/** Cut a robot in two without losing anybody, and pull the halves apart. */
+function split(world, by = 2) {
+  const [low, high] = range(world.units.map((u) => u.cell[0])),
+    middle = Math.ceil((low + high) / 2);
+  return world.push(
+    world.units.filter((u) => u.cell[0] >= middle).map((u) => u.id),
+    [by, 0, 0],
+  );
+}
+
+/**
+ * Put a program under stress and say what goes wrong, or null. Every fourth robot lives in a storm: hardly
+ * any reading arrives and there is hardly any time to talk. It need not get finished, but it must not break.
+ * @param {any} mind
+ * @param {number} seed
+ */
+function trouble(mind, seed) {
+  const storm = seed % 4 === 3,
+    [from, to] = [seed * 5, seed * 7 + 3].map((k) => shapes[k % shapes.length]),
+    talk = storm ? 2 : 24,
+    loss = storm ? 0.8 : (seed % 4) * 0.2;
+  try {
+    const world = build(from, to, 40 + (seed % 3) * 12, { seed, loss, talk, mind });
+    for (const blow of ['layer', 'split', 'scattered', 'hole']) {
+      wait(world, storm ? 80 : 14);
+      if (blow === 'layer' && world.count.alarms) return 'false alarm';
+      if (!world.units.length) break;
+      const ready = world.units.every((u) => u.path || u.m.go),
+        before = world.count.alarms,
+        lost = blow === 'split' ? split(world) : hurt(world, blow, 0.12);
+      if (!world.units.length) break;
+      wait(world, 3);
+      if (ready && !storm && lost.length && world.count.alarms === before) return 'unnoticed';
+    }
+    // A robot that believes in a wrong number of modules needs the doubt of its head to get finished.
+    if (storm) wait(world, 100);
+    else until(world, whole, 7 * 64);
+    check(world);
+    return null;
+  } catch (error) {
+    if (error.code) return error.code;
+    // An impossible move, or a changed program that no longer knows what to do
+    if (error instanceof TypeError || /carr|block|same cell|Two modules/.test(error.message))
+      return 'crash';
+    if (/Not finished/.test(error.message)) return 'unfinished';
+    throw error;
+  }
+}
+
+/** Let a robot get finished and write down how it went. If it takes too long, it did not work. */
+function finish(world, limit) {
+  let counted = null,
+    shaken = false,
+    solved = true;
+  const begin = world.time;
+  try {
+    until(
+      world,
+      () => {
+        if (counted === null && world.units.every((u) => u.path || u.m.go))
+          counted = world.time - begin;
+        shaken ||= world.units.some((u) => u.m.go && u.m.plan.wild);
+        return whole(world);
+      },
+      limit,
+    );
+  } catch (error) {
+    if (!/Not finished/.test(error.message)) throw error;
+    solved = false;
+  }
+  return { solved, counted, ticks: world.time - begin, shaken };
+}
+/**
+ * One robot from shape to shape, with all numbers: ticks until everybody was counted and until the end, moves,
+ * how many moved at once at most, alarms, and how many boards a module reads in one tick.
+ */
+function run(from, to, n, options, limit = 40 * n) {
+  const world = build(from, to, n, options),
+    result = finish(world, limit),
+    { slides, wraps, steps, most } = check(world);
+  return {
+    ...result,
+    steps,
+    slides,
+    wraps,
+    most,
+    alarms: world.count.alarms,
+    reads: world.count.reads / n / world.time,
+  };
+}
+/** What would a planner that sees everything do for the same pieces? All of them work at the same time. */
+function brain(world) {
+  let ticks = 0,
+    steps = 0;
+  for (const part of world.parts()) {
+    const start = part.map((u) => u.cell),
+      cells = shapeOf(part[0].m.wish.shape, part.length);
+    if (!cells) continue;
+    const { ok, metrics } = planner.plan({
+      start,
+      target: planner.align(start, cells),
+      options: { mode: 'parallel' },
+    });
+    if (!ok) throw Error('The planner has no plan.');
+    ticks = Math.max(ticks, metrics.ticks);
+    steps += metrics.moduleSteps;
+  }
+  return { ticks, steps };
+}
+/** The middle of some modules, rounded to a cell. */
+const middle = (units) =>
+  [0, 1].map((k) => Math.round(units.reduce((sum, u) => sum + u.cell[k], 0) / units.length) + 0);
+/** Put a body on the floor. */
+const ground = (cells) => {
+  const low = Math.min(...cells.map((cell) => cell[2]));
+  return cells.map(([x, y, z]) => [x, y, z - low]);
+};
+
+/** Let the auditor replay everything. Pieces that are done have to be the shape. */
+function check(world) {
+  const claims = world.claim();
+  return { ...audit({ log: world.log, ticks: world.time }, shapeOf), claims };
+}
+const median = (list) => list.toSorted((a, b) => a - b)[list.length >> 1];
+
+module.exports = {
+  classes,
+  shapes,
+  pairs,
+  level,
+  preset,
+  shapeOf,
+  build,
+  whole,
+  until,
+  wait,
+  pick,
+  blows,
+  hurt,
+  split,
+  check,
+  trouble,
+  finish,
+  run,
+  brain,
+  middle,
+  ground,
+  median,
+};
