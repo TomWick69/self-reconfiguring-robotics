@@ -5,7 +5,7 @@ module.exports = [
     files: ['**/*.js', '**/*.mjs'],
     languageOptions: {
       globals: Object.fromEntries(
-        'Kit SwarmKernel Image'.split(' ').map((name) => [name, 'readonly']),
+        'Kit SwarmKernel Image KeyboardEvent'.split(' ').map((name) => [name, 'readonly']),
       ),
     },
   },

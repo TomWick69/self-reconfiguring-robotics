@@ -70,6 +70,8 @@ const PAINTS = ROLES.map((name) => PAINT[name]),
     ]),
   ];
 
+/** How much brighter a number is than its module */
+const NUMBER = 7;
 /** Cells have z up. The scene has y up. @param {number[]} cell */
 const place = (cell) => V(cell[0], cell[2] + 0.5, -cell[1]);
 const key = (x, y, z) => x + 2048 + 4096 * (y + 2048 + 4096 * (z + 8)),
@@ -565,6 +567,8 @@ export function createScene({ tool, moved }) {
           }
         : undefined,
     );
+    // Light and shadow need a place, also when nobody is left.
+    if (b.isEmpty()) b.set(V(-2, 0, -2), V(2, 1, 2));
     swarm.count = count;
     for (const a of [swarm.instanceMatrix, swarm.instanceColor, state]) a.needsUpdate = true;
     swarm.boundingSphere = null;
@@ -783,7 +787,6 @@ export function createScene({ tool, moved }) {
       const [x, y] = answer.flag;
       all.expandByPoint(V(x - 1, 0, -y - 1)).expandByPoint(V(x + 1, 3, -y + 1));
     }
-    if (all.isEmpty()) all.set(V(-3, 0, -3), V(3, 4, 3));
     return all;
   }
   /** The camera follows slowly, so that it stays calm. */
@@ -835,7 +838,7 @@ export function createScene({ tool, moved }) {
   function recolor() {
     look = isDark() ? looks.dark : looks.light;
     for (const name of COLORS) colors[name].set(tone(name));
-    body.uniforms.mark.value = look.mark;
+    body.uniforms.mark.value = numbered ? NUMBER : look.mark;
     body.uniforms.power.value = look.power;
     air.uniforms.spill.value = look.spill;
     halos.uniforms.strength.value = look.halo;
@@ -875,13 +878,7 @@ export function createScene({ tool, moved }) {
     ghost(answer);
     threads(answer, talk);
     arrows(answer, talk);
-    cursor.set(
-      list?.length
-        ? surface(list).lines
-        : selected >= 0 && find(answer.frame, selected) >= 0
-          ? []
-          : [],
-    );
+    cursor.set(list?.length ? surface(list).lines : []);
     gift.visible = !!list?.length;
     if (list?.length) {
       gift.geometry.dispose();
@@ -1003,6 +1000,7 @@ export function createScene({ tool, moved }) {
         body.uniforms.serials.value = serials.texture;
       }
       body.uniforms.numbered.value = Number(on);
+      body.uniforms.mark.value = on ? NUMBER : look.mark;
       if (seen) show(seen);
     },
     photo() {

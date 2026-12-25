@@ -130,6 +130,8 @@ function receive(answer) {
   const still = answer.robots.every(({ state }) => state === 'whole' || state === 'loose');
   quiet = still ? quiet + 1 : 0;
   if (!answer.audit.ok) notice('The auditor has found a mistake. ' + answer.audit.fault.message);
+  else if (!answer.frame.n && answer.events.length)
+    notice('Nobody is left. Choose Feed and click on the floor to begin anew.', 8);
 }
 async function tick() {
   const mine = life;
@@ -168,6 +170,7 @@ async function startOver(ahead = 0) {
     film.clear();
     scene.clear();
     chapters = [];
+    wishes = [{ t: 0, key: o.wish.key }];
     now = rush = 0;
     receive(answer);
     film.act(answer);
@@ -201,14 +204,20 @@ async function act(job) {
       now = film.end;
       draw(0);
     }
-    if (calm()) await finish();
-    else {
+    if (calm()) {
+      await finish();
+      if (!playing) setTimeout(() => mine === life && goOn(), 2500);
+    } else {
       if (!playing) setPlay(true);
       wake();
     }
   } catch (error) {
     if (mine === life) notice(error.message, 4);
   }
+}
+/** The next wish of "a heart, then a star" */
+function goOn() {
+  if (queue.length) become(queue.shift(), true);
 }
 const set = (job) => {
   quiet = 0;
@@ -254,7 +263,8 @@ function clock(time) {
     if (!held || rush > now) now = Math.min(rush > now ? rush : end, now + seconds * pace);
     if (!held && !asleep() && end - now < 1 + 0.12 * speed && !link.busy) tick();
     busy = now < end || !asleep();
-    if (queue.length && quiet > 5 && now >= end) become(queue.shift(), true);
+    // The film is always a moment ahead of the picture.
+    if (quiet > 7 && end - now < 3) goOn();
   }
   // While time stands still, the pieces of a blow go on flying.
   if (now >= end - 1e-6 || !live) busy = film.drift(now, seconds * BEAT) || busy;
@@ -315,6 +325,7 @@ $('lapse').onclick = () => {
 /* Words around the scene */
 function draw(seconds = 0) {
   if (!film.shot(now)?.answer) return;
+  titled();
   const answer = scene.show({ film, now, ...shown }, seconds),
     talk = film.talk(now),
     stamp = [answer.time, talk?.at, film.end, scene.selected, chapters.length].join();
@@ -642,7 +653,9 @@ function remember(wish) {
   own.unshift(wish);
   own.length = Math.min(own.length, 16);
 }
-let offered = '';
+let offered = '',
+  /** Which wish came when? @type {{ t: number, key: string }[]} */
+  wishes = [];
 function head() {
   const extra = [...own, o.wish].filter(
       (w, i, list) =>
@@ -666,7 +679,14 @@ function head() {
       ),
     );
   }
-  $('target').value = o.wish.key;
+  $('target').value = '';
+  titled();
+}
+/** The title is the wish that counts at the moment that is shown. */
+function titled() {
+  const { key } = wishes.findLast(({ t }) => t <= now + 1e-6) ?? wishes[0];
+  if ($('target').value === key) return;
+  $('target').value = key;
   trim();
 }
 /** Tell the swarm a new wish. @param {Wish} wish */
@@ -674,8 +694,9 @@ function become(wish, later = false) {
   if (!later) queue = [];
   remember(wish);
   o.wish = wish;
-  head();
   act({ do: 'become', shape: wish.spec, title: wish.name });
+  wishes.push({ t: now, key: wish.key });
+  head();
 }
 $('target').onchange = () => {
   const key = $('target').value;
@@ -892,8 +913,9 @@ connect({ refresh: () => scene.refresh(), recolor: () => scene.recolor() });
 function fromLink() {
   const query = new URLSearchParams(location.search),
     number = (key, least, most, step = 1) => {
-      const x = query.has(key) ? Number(query.get(key)) : NaN;
-      return x >= least && x <= most && Number.isInteger(x / step) ? x : null;
+      const x = query.has(key) ? Number(query.get(key)) : NaN,
+        steps = Math.round(x / step);
+      return x >= least && x <= most && Math.abs(x - steps * step) < 1e-9 ? x : null;
     },
     from = query.get('from'),
     wish = query.get('wish')?.trim().slice(0, 40),
@@ -904,7 +926,7 @@ function fromLink() {
   }
   if (from !== null && shapes.has(from)) o.start = from;
   o.n = number('n', LEAST, MOST) ?? o.n;
-  o.loss = number('loss', 0, 0.8, 0.05 / 5) ?? o.loss;
+  o.loss = number('loss', 0, 0.8, 0.01) ?? o.loss;
   o.talk = number('talk', 4, 64, 4) ?? o.talk;
   o.seed = number('seed', 1, 1e6) ?? o.seed;
   o.storm = query.get('storm') === '1';

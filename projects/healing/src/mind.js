@@ -95,6 +95,8 @@ export function createMind({ choose, format }) {
         e.preventDefault();
         go();
       }
+      // The keys of the page only listen to HTML elements.
+      else document.body.dispatchEvent(new KeyboardEvent('keydown', e));
     };
   }
   /** Everything about a module at a moment, or null if it is not there any more. */
