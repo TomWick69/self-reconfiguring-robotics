@@ -1,0 +1,291 @@
+'use strict';
+/* The swarm at work. Every group lets many robots live, and the auditor replays each life from its diary.
+ * `node tests/lives.js group [part/parts]` */
+const assert = require('node:assert/strict'),
+  { presets, library } = require('../../shaping/src/shapes'),
+  { pairs } = require('../../shaping/research/study'),
+  { dice, kinds } = require('../../shaping/research/bodies'),
+  locked = require('../../shaping/tests/fixtures/locked.json'),
+  life = require('../research/life'),
+  { pack } = require('../src/places');
+const { build, whole, until, wait, pick, hurt, split, check, median, preset, shapes } = life;
+
+const [group = '', share = '0/1'] = process.argv.slice(2),
+  [part, parts] = share.split('/').map(Number),
+  say = (text) => console.log('  ' + text);
+/** Only every so many-th entry belongs to this part. */
+const mine = (list) => list.filter((_, i) => i % parts === part);
+const shift = (cells) => {
+  const low = Math.min(...cells.map((cell) => cell[2]));
+  return cells.map(([x, y, z]) => [x, y, z - low]);
+};
+/** Nobody raises an alarm if nothing has happened. */
+const calm = (world) => assert.equal(world.count.alarms, 0, 'false alarm');
+const middle = (units) =>
+  [0, 1].map((k) => Math.round(units.reduce((sum, u) => sum + u.cell[k], 0) / units.length) + 0);
+
+const groups = {
+  /** From one shape to the other, with and without lost messages. */
+  pairs() {
+    for (const [n, loss, seeds] of [
+      [32, 0, 2],
+      [64, 0, 1],
+      [64, 0.3, 1],
+      [48, 0.6, 1],
+    ]) {
+      const ticks = [];
+      for (const [from, to] of mine(pairs))
+        for (let seed = 1; seed <= seeds; seed++) {
+          const world = build(from, to, n, { seed, loss });
+          ticks.push(until(world, whole));
+          calm(world);
+          const { done, pieces } = check(world);
+          assert.deepEqual([done, pieces], [1, 1]);
+        }
+      say(
+        `${ticks.length} robots of ${n} modules, ${loss * 100} % of all readings fail: median ${median(ticks)} ticks, longest ${Math.max(...ticks)}`,
+      );
+    }
+  },
+  /** Every size from 1 to 40 modules, from random bodies. */
+  small() {
+    const names = ['cube', 'chair', 'arch', 'heart', 'sphere'],
+      kind = ['loose', 'thin', 'strand', 'dense'];
+    let count = 0;
+    for (let n = 1; n <= 40; n++)
+      for (let seed = 1; seed <= 8; seed++) {
+        const body = kinds[kind[seed % 4]](dice(seed * 100 + n), n),
+          world = build(shift(body), names[seed % 5], n, { seed, loss: seed % 3 ? 0 : 0.4 });
+        until(world, whole);
+        calm(world);
+        check(world);
+        count++;
+      }
+    say(`${count} random bodies of 1 to 40 modules, all finished`);
+  },
+  /** Bodies in which every module that one can see holds others. */
+  locked() {
+    for (const [name, { cells }] of Object.entries(locked))
+      for (const to of ['cube', 'chair', 'heart', 'arch']) {
+        const world = build(shift(cells), to, cells.length, { seed: 3 }),
+          ticks = until(world, whole);
+        calm(world);
+        check(world);
+        say(`${name}: ${cells.length} modules become "${to}" in ${ticks} ticks`);
+      }
+  },
+  /** All shapes that the shape maker knows. */
+  library() {
+    const ids = [...presets, ...library].map(({ id }) => id),
+      ticks = [];
+    for (const [i, id] of mine([...ids.entries()].filter(([i]) => i % 4 === 0))) {
+      const world = build(ids[(i * 311 + 77) % ids.length], id, 40 + (i % 41), { seed: i });
+      ticks.push(until(world, whole));
+      calm(world);
+      check(world);
+    }
+    say(
+      `${ticks.length} shapes of the library, each one from another shape: median ${median(ticks)} ticks`,
+    );
+  },
+  /** Robots are hurt when they are finished. All pieces become whole again. */
+  healing() {
+    for (const [kind, amount] of /** @type {[string, number][]} */ ([
+      ['hole', 0.3],
+      ['scattered', 0.2],
+      ['scattered', 0.5],
+      ['slice', 0],
+      ['head', 0],
+    ])) {
+      const ticks = [],
+        pieces = [];
+      for (const [i, id] of mine([...shapes.entries()])) {
+        const world = build(id, id, 64, { seed: 20 + i, loss: i % 2 ? 0.2 : 0 });
+        until(world, whole);
+        check(world);
+        const lost = hurt(world, kind, amount);
+        if (!world.units.length) continue;
+        if (lost.length) {
+          wait(world, 2);
+          assert(world.count.alarms > 0, 'nobody has noticed the damage');
+        }
+        ticks.push(2 + until(world, whole));
+        const { claims, pieces: count } = check(world);
+        assert.equal(claims, count);
+        pieces.push(count);
+      }
+      say(
+        `${kind} ${amount || ''}: whole again after ${median(ticks)} ticks (median), up to ${Math.max(...pieces)} pieces`,
+      );
+    }
+  },
+  /** Blow after blow, also while they still work. */
+  war() {
+    let falls = 0,
+      moves = 0,
+      count = 0;
+    for (const [i, id] of mine(
+      [...Array(4)].flatMap((_, k) =>
+        shapes.map((name, j) => /** @type {const} */ ([k * 100 + j, name])),
+      ),
+    )) {
+      const world = build(id, pick({ random: dice(i) }, shapes), i % 2 ? 48 : 90, {
+        seed: i,
+        loss: (i % 4) / 6,
+      });
+      wait(world, 2);
+      for (let k = 0; k < 6 && world.units.length; k++) {
+        wait(world, Math.floor(world.random() * 25));
+        if (k === 3) split(world);
+        else hurt(world, k % 2 ? 'scattered' : 'hole', 0.05 + 0.2 * world.random());
+      }
+      until(world, whole);
+      const report = check(world);
+      falls += report.falls;
+      moves += report.moves;
+      count++;
+    }
+    say(`${count} robots survive six blows each: ${moves} moves and ${falls} falls audited`);
+  },
+  /** New modules are put on a robot that is still at work. */
+  feeding() {
+    const sides = [
+      [1, 0, 0],
+      [0, 1, 0],
+      [-1, 0, 0],
+      [0, -1, 0],
+      [0, 0, 1],
+    ];
+    for (const [i, id] of mine([...shapes.entries()])) {
+      const world = build(id, id, 60, { seed: i, loss: i % 3 ? 0 : 0.3 });
+      wait(world, Math.floor(world.random() * 40));
+      for (let k = 0; k < 20; ) {
+        const { cell } = pick(
+            world,
+            world.units.filter((u) => !u.path),
+          ),
+          by = pick(world, sides),
+          next = cell.map((x, j) => x + by[j]);
+        try {
+          world.add([next]);
+          k++;
+        } catch {}
+        if (world.random() < 0.3) world.tick();
+      }
+      until(world, whole);
+      const { modules, pieces } = check(world);
+      assert.deepEqual([modules, pieces], [80, 1]);
+    }
+    say('robots of 60 modules take in 20 more, one by one, and become larger');
+  },
+  /** Somebody changes the wish again and again. */
+  wishes() {
+    for (const [i, id] of mine([...shapes.entries()])) {
+      const world = build(id, null, 64, { seed: i, loss: i % 3 ? 0 : 0.3 });
+      let last = id;
+      for (let k = 0; k < 4; k++) {
+        last = pick(world, shapes);
+        world.wish(
+          preset(last),
+          pick(
+            world,
+            world.units.filter((u) => !u.path),
+          ).id,
+        );
+        wait(world, Math.floor(world.random() * 30));
+      }
+      until(world, whole);
+      assert.equal(world.units[0].m.plan.shape.id, last);
+      check(world);
+    }
+    say('the last wish counts, no matter to whom it was told');
+  },
+  /** To a goal on the floor. */
+  walking() {
+    const ticks = [];
+    for (const [i, id] of mine([...shapes.entries()])) {
+      const world = build(id, id, 48, { seed: i, loss: i % 3 ? 0 : 0.3 });
+      until(world, whole);
+      const from = middle(world.units),
+        goal = [from[0] + 11 - i, from[1] + 9];
+      world.wish(preset(id), 5, goal);
+      ticks.push(
+        until(
+          world,
+          () =>
+            world.time > 5 &&
+            world.units.every((u) => u.m.go && u.m.plan.version === 2) &&
+            whole(world),
+        ),
+      );
+      assert.deepEqual(middle(world.units), goal);
+      check(world);
+    }
+    say(`all shapes reach their goal exactly, after ${median(ticks)} ticks (median)`);
+  },
+  /** A robot is cut in two. Both halves become whole, meet again and are one. */
+  meeting() {
+    for (const [i, id] of mine([...shapes.entries()])) {
+      const world = build(id, id, 72, { seed: i, loss: i % 3 ? 0 : 0.3 });
+      until(world, whole);
+      split(world, 14);
+      until(world, whole);
+      assert(check(world).pieces > 1);
+      const goal = middle(world.units);
+      for (const [first] of world.parts()) world.wish(preset(id), first.id, goal);
+      until(world, () => world.parts().length === 1 && whole(world));
+      assert.equal(world.units.length, check(world).modules);
+    }
+    say('two halves become two robots, meet and become one again');
+  },
+  /** Large robots. */
+  large() {
+    for (const [n, from, to] of mine([
+      [256, 'cube', 'hand'],
+      [512, 'chair', 'dome'],
+      [400, 'thin-bridge', 'sphere'],
+      [512, 'cube', 'heart'],
+    ])) {
+      const world = build(String(from), String(to), Number(n)),
+        ticks = until(world, whole);
+      calm(world);
+      const { steps, most } = check(world);
+      say(
+        `${n} modules, ${from} to ${to}: ${ticks} ticks, ${steps} steps, up to ${most} modules at once`,
+      );
+    }
+  },
+  /** Two loose heaps that nobody has told a wish do nothing. The world refuses what is impossible. */
+  quiet() {
+    const world = build(
+      [
+        [0, 0, 0],
+        [1, 0, 0],
+        [4, 0, 0],
+      ],
+      null,
+      3,
+    );
+    wait(world, 20);
+    assert.equal(check(world).moves, 0);
+    assert.throws(() => world.add([[0, 0, 0]]), /no room/);
+    assert.throws(() => world.add([[9, 0, -1]]), /below the floor/);
+    assert.throws(() => world.push([0], [1, 0, 0]), /no room/);
+    // A single module in the air falls down.
+    world.add([[8, 8, 5]]);
+    assert.deepEqual(world.units.at(-1)?.cell, [8, 8, 0]);
+    assert.equal(world.cells.get(pack(8, 8, 0)), world.units.at(-1));
+    // If the shape maker refuses a shape, the robot becomes a plain block.
+    const odd = build('cube', { type: 'preset', id: 'no such shape' }, 20);
+    until(odd, whole);
+    assert.equal(check(odd).claims, 1);
+    assert.equal(life.shapeOf({ type: 'preset', id: 'no such shape' }, 20), null);
+    say('loose modules wait for a wish, falling and refusals are right');
+  },
+};
+
+if (require.main === module) {
+  if (!groups[group]) throw Error('Unknown group. Known: ' + Object.keys(groups).join(' '));
+  groups[group]();
+}
+module.exports = { groups };

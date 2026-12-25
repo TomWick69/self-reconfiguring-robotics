@@ -1,0 +1,779 @@
+/* The mind of one module. Every module runs this same program and decides for itself.
+ *
+ * It knows what its six faces feel, what it can read on the boards of the modules around it, and what it
+ * has noted down itself. Nobody in the robot knows more than that, and nobody gives orders.
+ * RULES.md explains every step in words. */
+'use strict';
+const { DIR, drawing, pack } = require('./places');
+
+/** What a face can feel: nothing, a module that rests, a module that moves, the floor. */
+const EMPTY = 0,
+  REST = 1,
+  PASS = 2,
+  WALL = 3;
+const FACES = [0, 1, 2, 3, 4, 5],
+  SIDE = FACES.map((d) => FACES.filter((e) => e >> 1 !== d >> 1)),
+  /** Farther than any way. */
+  FAR = 30000,
+  /** The "face" on which the head hangs: nowhere. */
+  HEAD = 6,
+  /** Rounds at the end of a tick in which nobody changes sides, and the next moves are agreed. */
+  SHAKE = 12,
+  /** A name is one number: first the term, then how well its owner suits as a head, then who it is. */
+  TERM = 2 ** 22,
+  KEY = 2 ** 12,
+  term = (name) => Math.floor(name / TERM),
+  key = (name) => Math.floor(name / KEY) % 1024;
+
+const NONE = [-1, -1, -1, -1, -1, -1],
+  NOWHERE = [FAR, FAR, FAR, FAR, FAR, FAR];
+
+/** How patient a module is, in ticks if nothing else is said. */
+const habits = {
+  /** Rounds for which a module that wants to leave holds the heartbeat back at first. */
+  late: 4,
+  /** A traveler waits that long for the short way, and sits down after so many ticks. */
+  wait: 4,
+  rest: 5,
+  /** A module without any way cries after this time. */
+  lost: 6,
+  /** Whoever hears a cry waits so long per module in between before it helps. */
+  reach: 3,
+  /** A gap beside a module that should have been filled before is closed after this time. */
+  gap: 6,
+  /** A module on which others hang asks them to go after this time. */
+  stuck: 24,
+  /** Whoever walks makes the next step as soon as only this part of the work is left. */
+  stride: 0.25,
+  /** So many ticks per module after the start, the head stops believing in the plan. */
+  doubt: 8,
+};
+
+/** @param {number} id @param {number} seed */
+const born = (id, seed) => ({
+  id,
+  dice: (Math.imul(id + 1, 0x9e3779b1) ^ Math.imul(seed + 1, 0x85ebca6b)) >>> 0 || 1,
+  // Where I am, counted from a point that the whole robot agrees on
+  x: 0,
+  y: 0,
+  z: 0,
+  // Whom I follow, and through which face
+  name: TERM + id,
+  up: HEAD,
+  beat: 0,
+  shown: 0,
+  held: 0,
+  until: 0,
+  late: habits.late,
+  // Counting and planning
+  go: false,
+  stage: 1,
+  ready: false,
+  ask: null,
+  sum: null,
+  counted: 0,
+  wish: null,
+  plan: null,
+  wild: false,
+  since: 0,
+  home: 0,
+  // The shape around me
+  draw: null,
+  order: null,
+  rank: 0,
+  near: new Int16Array(6),
+  around: new Int16Array(36),
+  solid: new Uint8Array(36).fill(1),
+  // What I am doing
+  walk: false,
+  set: false,
+  leave: false,
+  drop: false,
+  own: NOWHERE,
+  way: NOWHERE,
+  cry: FAR,
+  idle: 0,
+  lost: 0,
+  heard: 0,
+  gap: 0,
+  left: -1,
+  // Who hangs on me, whom I have let go and where to, who may arrive, and until when I stay
+  kids: 0,
+  bye: NONE,
+  due: [],
+  busy: 0,
+  // The agreement on the next moves
+  want: null,
+  sure: false,
+  off: 0,
+  yes: [],
+  give: NONE,
+  relay: [],
+  got: [],
+  stamp: -1,
+});
+
+/** What everybody can read on a module. It is written anew in every round. */
+const board = (m) => ({
+  id: m.id,
+  stamp: m.stamp,
+  name: m.name,
+  up: m.up,
+  beat: m.shown,
+  go: m.go,
+  x: m.x,
+  y: m.y,
+  z: m.z,
+  stage: m.stage,
+  ready: m.ready,
+  ask: m.ask,
+  sum: m.sum,
+  counted: m.counted,
+  wish: m.wish,
+  plan: m.plan,
+  home: m.home,
+  walk: m.walk,
+  set: m.set,
+  rank: m.rank,
+  drop: m.drop,
+  own: m.own,
+  way: m.way,
+  cry: m.cry,
+  want: m.want,
+  sure: m.sure,
+  kids: m.kids,
+  bye: m.bye,
+  yes: m.yes,
+  give: m.give,
+  relay: m.relay,
+  got: m.got,
+});
+
+/** A die of its own for every module. */
+const roll = (m, sides) => {
+  m.dice ^= m.dice << 13;
+  m.dice ^= m.dice >>> 17;
+  m.dice ^= m.dice << 5;
+  return ((m.dice >>> 0) % 65536) % sides;
+};
+const toward = (m, f) => [m.x + DIR[f][0], m.y + DIR[f][1], m.z + DIR[f][2]];
+
+/* A tick */
+
+/** First thing in a tick: feel all faces. Is somebody missing who should be there? */
+function wake(m, eyes, now) {
+  // A contact that was interrupted counts as gone, even if somebody else is there now.
+  const stays = (f) => eyes.face[f] === REST && !eyes.swap[f],
+    { bye } = m;
+  let hurt = m.up !== HEAD && !stays(m.up);
+  for (const f of FACES) {
+    if (!(m.kids & (1 << f)) || stays(f)) continue;
+    // One that hung on me is gone. If I have let it go, I can feel it where it wanted to go.
+    if (bye[f] < 0 || eyes.face[f] !== EMPTY || eyes.look[f * 6 + bye[f]] === EMPTY) hurt = true;
+  }
+  m.due = m.due.filter(({ at, face, from }) => {
+    // A turn takes two ticks. After the first one I can feel whether it has begun.
+    if (now < at) return !stays(from);
+    // After a slide, the place before me is filled, or the module is still where it was.
+    if (
+      from < 6
+        ? eyes.face[face] !== REST
+        : eyes.face[face] === EMPTY && eyes.look[from - 6] !== REST
+    )
+      hurt = true;
+    return false;
+  });
+  Object.assign(m, { kids: 0, bye: NONE, want: null, sure: false, off: 0 });
+  Object.assign(m, { yes: [], give: NONE, relay: [], got: [] });
+  if (hurt) alarm(m);
+}
+
+/** One round: read the boards, think, and write the own board anew. */
+function think(m, eyes, round, talk, now) {
+  const clock = now * (talk + SHAKE) + round;
+  if (round < talk) listen(m, eyes, round, clock);
+  if (!m.go) gather(m, eyes, now);
+  else if (m.draw) {
+    if (round < talk) settle(m, eyes);
+    smell(m, eyes);
+    hear(m, eyes);
+    report(m, eyes);
+  }
+  if (round === talk) wantAway(m, eyes, now);
+  else if (round > talk) agree(m, eyes, round - talk, clock - round + talk, now);
+  m.stamp = clock;
+  return board(m);
+}
+
+/* The tree: who holds whom */
+
+/** Start over: count, find a place and a head. This happens when something is missing or new. */
+function alarm(m, last = m.name, wild = false) {
+  m.name = (term(Math.max(last, m.name)) + 1) * TERM + m.id;
+  m.up = HEAD;
+  m.beat = m.shown = m.held = 0;
+  m.plan = null;
+  forget(m, 1);
+  m.wild = wild;
+}
+/** Nothing that belongs to the old tree counts any more. */
+function forget(m, stage) {
+  m.stage = stage;
+  m.go = m.ready = m.walk = m.set = m.leave = m.drop = m.wild = false;
+  m.ask = m.sum = m.draw = m.order = null;
+  m.rank = m.idle = m.lost = m.heard = m.gap = m.counted = m.home = 0;
+  m.own = m.way = NOWHERE;
+  m.cry = FAR;
+  m.left = -1;
+}
+
+/** Find the best neighbor to hang on. */
+function listen(m, eyes, round, clock) {
+  let best = null,
+    face = -1;
+  for (const f of FACES) {
+    const b = eyes.touch[f];
+    if (!b) continue;
+    const [x, y] = DIR[f];
+    if (b.wish && (!m.wish || b.wish.version > m.wish.version))
+      m.wish = shifted(b.wish, m.x + x - b.x, m.y + y - b.y);
+    // Nobody hangs on a traveler.
+    if (b.walk) continue;
+    if (b.name === m.name && b.go && !m.go && f === m.up) {
+      // The start signal comes from my parent. If it has not counted me, the plan is wrong.
+      if (!(b.counted & (1 << (f ^ 1)))) return alarm(m);
+      begin(m, b.plan);
+    }
+    if (b.name > m.name) {
+      // Another robot that is complete touches us. We become one, so everybody has to be counted again.
+      if (b.go) return alarm(m, b.name);
+      // Travelers take a new name only from whoever holds them. The others may have counted already.
+      if (m.walk && f !== m.up) continue;
+    } else if (b.name < m.name || !m.go || !b.go || b.beat <= m.beat) continue;
+    const better =
+      !best ||
+      (b.name - best.name || b.beat - best.beat || Number(b.set) - Number(best.set) || roll(m, 2)) >
+        0;
+    if (better) {
+      best = b;
+      face = f;
+    }
+  }
+  if (best && best.name > m.name) {
+    const [x, y, z] = [0, 1, 2].map((k) => [best.x, best.y, best.z][k] - DIR[face][k]);
+    m.name = best.name;
+    m.up = face;
+    m.beat = m.shown = best.beat;
+    m.held = 0;
+    forget(m, 0);
+    if (m.wish) m.wish = shifted(m.wish, x - m.x, y - m.y);
+    [m.x, m.y, m.z] = [x, y, z];
+    m.plan = best.plan;
+    if (m.plan) offer(m);
+  } else if (best) {
+    m.beat = best.beat;
+    m.up = face;
+  } else if (m.go && m.up === HEAD && !round) m.beat++;
+  pass(m, clock);
+}
+/** The goal of a wish is noted as seen from the point from which I count. */
+const shifted = (wish, x, y) =>
+  wish.goal && (x || y) ? { ...wish, goal: [wish.goal[0] + x, wish.goal[1] + y] } : wish;
+/** Pass the heartbeat on: at once if I stay, later if I want to go. Then the others find someone else. */
+function pass(m, clock) {
+  if (m.up === HEAD || (m.set && !m.leave)) m.shown = m.beat;
+  else if (m.held <= m.shown && m.beat > m.shown) {
+    m.held = m.beat;
+    m.until = clock + (m.plan?.wild ? roll(m, 2 * m.plan.n) : m.late);
+  }
+  if (m.held > m.shown && clock >= m.until) m.shown = m.held;
+}
+
+/* Counting and choosing, before anybody moves */
+
+/**
+ * Would I be a better head than the one that calls? The head never moves, so it has to stand on the floor:
+ * then the robot never loses touch with it. The closer to the middle of the shape, the better.
+ */
+function offer(m) {
+  const { plan } = m;
+  if (m.z !== plan.z) return;
+  let fit = 0;
+  if (plan.wild) fit = roll(m, 1000);
+  else {
+    const { index, off } = drawing(plan.shape, plan.n),
+      i = index.get(pack(m.x - plan.x, m.y - plan.y, 0));
+    if (i === undefined) return;
+    fit = Math.max(0, 1000 - Math.round(off[i] * 8));
+  }
+  const name = term(m.name) * TERM + (fit + 1) * KEY + m.id;
+  if (name <= m.name) return;
+  m.name = name;
+  m.up = HEAD;
+  m.beat = m.shown = 0;
+  m.stage = 1;
+}
+
+/** Count everybody who hangs on me, and answer the question of the head. */
+function gather(m, eyes, now) {
+  const parent = m.up === HEAD ? null : eyes.touch[m.up];
+  if (parent && parent.name === m.name && parent.stage > m.stage) {
+    m.stage = parent.stage;
+    m.ask = parent.ask;
+    m.ready = false;
+  }
+  if (!m.ready && m.stage) count(m, eyes);
+  if (m.ready && m.up === HEAD && m.wish) decide(m, now);
+}
+function count(m, eyes) {
+  // As long as somebody is on the way to me, I cannot know how many we are.
+  if (m.due.length) return;
+  /** @type {{ n: number, x: number, y: number, low: number[], votes: number[] | null }} */
+  const sum = { n: 1, x: m.x, y: m.y, low: [m.x, m.y, m.z], votes: m.ask && vote(m) };
+  let counted = 0;
+  for (const f of FACES) {
+    if (eyes.face[f] !== REST) continue;
+    const b = eyes.touch[f];
+    if (!b || b.name !== m.name) return;
+    if (b.up !== (f ^ 1)) continue;
+    if (!b.ready || b.stage !== m.stage) return;
+    counted |= 1 << f;
+    sum.n += b.sum.n;
+    sum.x += b.sum.x;
+    sum.y += b.sum.y;
+    if (b.sum.low[2] < sum.low[2]) sum.low = b.sum.low;
+    if (sum.votes) sum.votes = sum.votes.map((v, i) => v + b.sum.votes[i]);
+  }
+  Object.assign(m, { sum, counted, ready: true });
+}
+
+/** The nearest places around the middle, the closest ones first. */
+const FIELD = Array.from({ length: 25 }, (_, i) => [(i % 5) - 2, Math.floor(i / 5) - 2]).sort(
+  (a, b) => Math.hypot(...a) - Math.hypot(...b),
+);
+/**
+ * The places that the modules vote on: around the middle, or on the straight line to the goal. Shapes that
+ * are too thin for this walk as a plain block, to where their foot shall stand. The last place is the goal.
+ */
+function ballot({ shape, n, goal }) {
+  if (!goal) return FIELD.map(([x, y]) => ({ shape, x, y }));
+  const draw = drawing(shape, n),
+    thin = !draw.walks(goal),
+    foot = thin ? draw.foot() : [0, 0],
+    way = goal.map((v, k) => v + foot[k]),
+    far = Math.max(...way.map(Math.abs), 1),
+    list = FIELD.map((_, i) => {
+      const [x, y] = way.map((v) => Math.round((v * Math.min(i, far)) / far));
+      return { shape: thin ? null : shape, x, y };
+    });
+  return thin ? [...list, { shape, x: goal[0], y: goal[1] }] : list;
+}
+/** In which of these places would I be a part of the shape already? Votes from the floor also count as feet. */
+const vote = ({ ask, x, y, z }) =>
+  ballot(ask).map((place) =>
+    drawing(place.shape, ask.n).has(x - ask.x - place.x, y - ask.y - place.y, z - ask.z)
+      ? z === ask.z
+        ? FOOT + 1
+        : 1
+      : 0,
+  );
+const FOOT = 1024;
+
+/** Everybody has answered. Only the head gets here. */
+function decide(m, now) {
+  const { sum, wish } = m;
+  if (key(m.name)) {
+    // All have joined, and nobody suits better. If more have come since the first count, count again.
+    if (sum.n !== m.plan.n) return alarm(m);
+    return begin(m, { ...m.plan, head: [m.x, m.y, m.z] }, now);
+  }
+  if (!m.wild && m.stage === 1) {
+    const x = Math.round(sum.x / sum.n),
+      y = Math.round(sum.y / sum.n);
+    m.ask = { ...shifted(wish, -x, -y), n: sum.n, x, y, z: sum.low[2] };
+    m.stage = 2;
+    m.ready = false;
+    return;
+  }
+  m.plan = m.wild
+    ? { wild: true, version: wish.version, n: sum.n, z: sum.low[2] }
+    : choice(m.ask, sum);
+  m.name = (term(m.name) + 1) * TERM + m.id;
+  forget(m, 1);
+  offer(m);
+}
+/** Where shall the shape stand? At least one module has to be there already and stand on the floor. */
+function choice(ask, { votes: all, low }) {
+  const { version, n, x, y, z, goal } = ask,
+    list = ballot(ask),
+    votes = all.map((v) => (v < FOOT ? 0 : v % FOOT)),
+    last = list.length - 1;
+  let i = votes.indexOf(Math.max(...votes));
+  if (goal) {
+    const thin = !list[0].shape,
+      end = list[FIELD.length - 1],
+      close = (!end.x && !end.y) || Math.max(...goal.map(Math.abs)) < 3;
+    // The longest step for which a third of the modules can stay
+    if (thin && votes[last] && close) i = last;
+    else
+      i = Math.max(
+        votes.slice(0, FIELD.length).findLastIndex((v) => 3 * v >= n),
+        1,
+      );
+  }
+  const place = list[i],
+    { shape } = place,
+    on = goal !== null && (place.x !== goal[0] || place.y !== goal[1] || shape !== ask.shape),
+    plan = { shape, version, n, x: x + place.x, y: y + place.y, z, on, kept: votes[i] };
+  if (votes[i]) return plan;
+  // Nobody would stand in it. Then its foot shall be one of the lowest modules.
+  const foot = drawing(shape, n).foot();
+  return { ...plan, x: low[0] - foot[0], y: low[1] - foot[1] };
+}
+
+/** The start signal has come. From now on I know the plan and may move. */
+function begin(m, plan, now = 0) {
+  m.go = true;
+  m.plan = plan;
+  m.late = habits.late;
+  m.since = now;
+  if (plan.wild) return;
+  const { head } = plan;
+  m.draw = drawing(plan.shape, plan.n);
+  m.order = m.draw.order(
+    m.draw.index.get(pack(head[0] - plan.x, head[1] - plan.y, head[2] - plan.z)),
+  );
+  look(m);
+}
+/** Which places of the shape are around me? */
+function look(m) {
+  const { plan, order } = m,
+    rank = (x, y, z) => order.rank.get(pack(x - plan.x, y - plan.y, z - plan.z)) ?? 0;
+  m.rank = rank(m.x, m.y, m.z);
+  for (const f of FACES) {
+    const [x, y, z] = toward(m, f);
+    m.near[f] = rank(x, y, z);
+    for (const g of FACES) m.around[f * 6 + g] = rank(x + DIR[g][0], y + DIR[g][1], z + DIR[g][2]);
+  }
+}
+
+/* The senses */
+
+/** Somebody who stays here for now, so one can climb on them. */
+const firm = (b) => b !== null && !b.walk;
+
+/** Am I at home? That is so if a chain of filled places leads from here to the head. */
+function settle(m, eyes) {
+  const { rank, near } = m;
+  let below = rank === 1,
+    all = true;
+  for (const f of FACES) {
+    if (!near[f] || near[f] >= rank) continue;
+    const b = eyes.touch[f];
+    if (b && b.set && b.name === m.name) below = true;
+    else all = false;
+  }
+  if (m.walk && rank && below && all) {
+    m.walk = false;
+    m.late = habits.late;
+  }
+  m.set = !m.walk && rank > 0 && below;
+}
+
+/** Can the cell before this face be filled now? All its neighbors that come before it must be there. */
+function open(m, eyes, f) {
+  const k = m.near[f];
+  if (!k || eyes.face[f] !== EMPTY) return false;
+  return FACES.every((g) => {
+    const other = m.around[f * 6 + g];
+    if (!other || other >= k) return true;
+    const b = g === (f ^ 1) ? m : eyes.across[f * 6 + g];
+    return b !== null && b.set && b.name === m.name;
+  });
+}
+
+/** For every face: how many steps is it from the cell before it to the nearest open place? */
+function smell(m, eyes) {
+  const own = new Array(6).fill(FAR),
+    way = new Array(6).fill(FAR);
+  for (const f of FACES) {
+    const feel = eyes.face[f];
+    if (m.walk || feel === WALL || (feel === REST && firm(eyes.touch[f]))) continue;
+    let least = open(m, eyes, f) ? 0 : FAR;
+    for (const e of SIDE[f]) {
+      if (eyes.face[e] === WALL) continue;
+      const b = eyes.touch[e];
+      // Whoever stands before this face hides what is behind it. Then the last look counts.
+      if (feel === EMPTY)
+        m.solid[f * 6 + e] = eyes.look[f * 6 + e] === REST && firm(eyes.across[f * 6 + e]) ? 1 : 0;
+      if (eyes.face[e] === REST && firm(b)) least = Math.min(least, b.way[f] + 1);
+      else if (!m.solid[f * 6 + e]) least = Math.min(least, m.way[e] + 2);
+    }
+    own[f] = way[f] = least > 3 * m.plan.n ? FAR : least;
+    for (const g of FACES) {
+      const b = eyes.across[f * 6 + g];
+      if (firm(b)) way[f] = Math.min(way[f], b.own[g ^ 1]);
+    }
+  }
+  m.own = own;
+  m.way = way;
+}
+
+/** How far away is the next one who has no way to go? */
+function hear(m, eyes) {
+  let least = !m.rank && m.lost >= habits.lost ? 0 : FAR;
+  for (const f of FACES) {
+    const b = eyes.touch[f];
+    if (b && b.name === m.name) least = Math.min(least, b.cry + 1);
+  }
+  m.cry = least > 2 * m.plan.n ? FAR : least;
+}
+
+/** How many are at home on my branch of the tree? The head learns from this how far we are. */
+function report(m, eyes) {
+  m.home = Number(m.set && !m.leave);
+  for (const f of FACES) {
+    const b = eyes.touch[f];
+    if (b && b.up === (f ^ 1) && b.name === m.name) m.home += b.home;
+  }
+}
+
+/* Getting on */
+
+/** All moves that my neighbors allow. With `any` they need not lead to an open place. */
+function ways(m, eyes, any = false) {
+  const list = [];
+  for (const d of FACES) {
+    const a = eyes.touch[d];
+    if (!firm(a) || a.name !== m.name) continue;
+    for (const e of SIDE[d]) {
+      if (eyes.face[e] !== EMPTY) continue;
+      const turn = eyes.look[e * 6 + d] !== REST,
+        b = turn ? a : eyes.across[e * 6 + d];
+      if (!firm(b) || b.name !== m.name) continue;
+      const cost = turn ? a.way[e] + 2 : b.way[d ^ 1] + 1;
+      if (any || (cost < FAR && target(m, d, e, turn) !== m.left)) list.push({ d, e, turn, cost });
+    }
+  }
+  return list;
+}
+const target = (m, d, e, turn) => {
+  const [x, y, z] = toward(m, e);
+  return turn ? pack(x + DIR[d][0], y + DIR[d][1], z + DIR[d][2]) : pack(x, y, z);
+};
+
+/** Do I have to go, and where to? */
+function wantAway(m, eyes, now) {
+  for (const f of FACES) if (eyes.touch[f]?.up === (f ^ 1)) m.kids |= 1 << f;
+  if (!m.go) return;
+  if (m.up === HEAD) return watch(m, now);
+  if (m.plan.wild) {
+    // Nothing has helped. Everybody makes a random step now and then.
+    if (m.kids || m.busy > now || roll(m, 8)) return;
+    return choose(m, ways(m, eyes, true));
+  }
+  // A place beside me is still open, although it comes before mine.
+  const late = FACES.some((f) => m.own[f] === 0 && m.near[f] < m.rank),
+    astray = m.walk || !m.rank;
+  m.gap = late && !astray ? m.gap + 1 : 0;
+  m.heard = m.cry < FAR ? m.heard + 1 : 0;
+  const closes = m.gap > habits.gap,
+    helps = m.heard > habits.reach * m.cry,
+    // Whoever holds me has to go, and nobody else can hold me here.
+    falls = !m.set && eyes.touch[m.up]?.drop === true;
+  m.leave = astray || closes || helps || falls;
+  m.drop = false;
+  if (!m.leave) {
+    m.idle = m.lost = 0;
+    m.late = habits.late;
+    return;
+  }
+  m.idle++;
+  if (m.walk && m.idle > habits.rest) m.walk = false;
+  if (m.busy > now) return;
+  if (m.kids) {
+    // Others hang on me. Hold the heartbeat back longer, until they have found someone else.
+    m.late = Math.min(m.late * 2, 2 * m.plan.n);
+    m.drop =
+      (falls || m.idle >= habits.stuck) &&
+      eyes.touch.every((b, f) => !(m.kids & (1 << f)) || b.drop || (b.rank > 0 && !b.set));
+    return;
+  }
+  let list = ways(m, eyes);
+  if (closes && !helps && !falls) list = list.filter((way) => way.cost === (way.turn ? 2 : 1));
+  m.lost = list.length ? 0 : m.lost + 1;
+  if (!list.length) return;
+  const least = Math.min(...list.map((way) => way.cost));
+  // If somebody blocks the short way, wait a little instead of running around.
+  if (m.walk && m.idle <= habits.wait) {
+    const here = Math.min(
+      ...FACES.map((f) => (firm(eyes.touch[f]) ? eyes.touch[f].way[f ^ 1] : FAR)),
+    );
+    if (least > here) return;
+  }
+  choose(
+    m,
+    list.filter((way) => way.cost === least),
+  );
+}
+function choose(m, list) {
+  if (!list.length) return;
+  const { d, e, turn } = list[roll(m, list.length)];
+  m.want = { d, e, turn, urge: Math.min(m.idle, 1000) * 64 + roll(m, 64) };
+}
+
+/** The head never leaves. It only watches whether the plan works out. */
+function watch(m, now) {
+  const { plan, wish } = m;
+  if (wish.version !== plan.version) alarm(m);
+  else if (plan.wild) {
+    // Nobody knows how long the shaking has to last. A die decides, and also what comes after it.
+    if (!roll(m, plan.n)) alarm(m, m.name, !roll(m, 2));
+  } else if (plan.on && plan.n - m.home <= (plan.n - plan.kept) * habits.stride) alarm(m);
+  else if (m.home < plan.n && now - m.since > habits.doubt * plan.n) alarm(m, m.name, !roll(m, 2));
+}
+
+/* The agreement: the last rounds of a tick */
+
+/** Is the first request more urgent than the second? */
+const before = (urge, id, other, who) => urge > other || (urge === other && id < who);
+
+/** Ask, promise, and go only if everybody has agreed. Nobody hangs on a new parent meanwhile. */
+function agree(m, eyes, round, start, now) {
+  const recent = (b) => b !== null && b.stamp >= start;
+  /** I promise to stay where I am. A more urgent request makes me give up my own. */
+  const promise = (b, ticks, due = null) => {
+    if (m.yes.includes(b.id)) return true;
+    if (m.walk || m.off || b.name !== m.name) return false;
+    if (m.want && before(m.want.urge, m.id, b.want.urge, b.id)) return false;
+    m.want = null;
+    m.sure = false;
+    m.busy = Math.max(m.busy, now + ticks);
+    m.yes = [...m.yes, b.id];
+    if (due) m.due.push(due);
+    return true;
+  };
+  m.kids = 0;
+  for (const f of FACES) {
+    const b = eyes.touch[f];
+    if (b?.up === (f ^ 1)) m.kids |= 1 << f;
+    if (!recent(b) || !b.want) continue;
+    const { d, e, turn, urge } = b.want;
+    if (d !== (f ^ 1)) continue;
+    // It wants me to carry it. If it turns around me, I will hold it afterwards.
+    if (!promise(b, turn ? 2 : 1, turn ? { at: now + 2, face: e, from: f } : null) || !turn)
+      continue;
+    // I pass its request on to whoever looks after the cell around the corner.
+    const other = m.relay[e];
+    if (!other || before(urge, b.id, other.urge, other.id))
+      m.relay = Object.assign([], m.relay, { [e]: { id: b.id, urge } });
+  }
+  for (const f of FACES) {
+    if (eyes.face[f] !== EMPTY) continue;
+    let id = -1,
+      urge = -1;
+    const claim = (who, how) => {
+      if (id < 0 || before(how, who, urge, id)) [id, urge] = [who, how];
+    };
+    for (const g of FACES) {
+      const k = f * 6 + g,
+        b = g === (f ^ 1) ? m : eyes.across[k];
+      if (b !== m && !recent(b)) continue;
+      if (b.want?.e === (g ^ 1)) {
+        // It wants to slide in here and hang on me.
+        if (b !== m && b.want.d === (f ^ 1) && !b.want.turn)
+          promise(b, 1, { at: now + 1, face: f, from: 6 + k });
+        claim(b.id, b.want.urge);
+      }
+      const passed = b.relay[g ^ 1];
+      if (passed) claim(passed.id, passed.urge);
+    }
+    if (round >= 2 && m.give[f] < 0 && id >= 0 && guards(eyes, f)) m.give = m.give.with(f, id);
+  }
+  m.relay.forEach((ask, e) => {
+    if (!m.got.includes(ask.id) && granted(m, eyes, e, ask.id, recent)) m.got = [...m.got, ask.id];
+  });
+  // Whoever has everything asks its holder to let it go.
+  for (const f of FACES) {
+    const b = eyes.touch[f];
+    if (m.kids & (1 << f) && m.bye[f] < 0 && recent(b) && b.want && b.sure)
+      m.bye = m.bye.with(f, b.want.e);
+  }
+  if (!m.want || m.off) return;
+  m.sure ||= agreed(m, eyes, recent);
+  const holder = eyes.touch[m.up];
+  if (m.sure && recent(holder) && holder.bye[m.up ^ 1] === m.want.e) m.off = m.want.turn ? 2 : 1;
+}
+/**
+ * Do I decide who gets the empty cell before this face? Of all modules that rest around it, the first one
+ * in the order of the directions does. Whoever is in the middle of a turn needs the cells beside it.
+ */
+const guards = (eyes, f) =>
+  FACES.every((g) => {
+    const seen = eyes.look[f * 6 + g];
+    return seen !== PASS && (seen !== REST || g > (f ^ 1));
+  });
+/** Has the guard of the cell before this face given it to that module? */
+const granted = (m, eyes, f, id, recent) =>
+  m.give[f] === id ||
+  FACES.some((g) => {
+    const b = eyes.across[f * 6 + g];
+    return recent(b) && b.give[g ^ 1] === id;
+  });
+/** Do I have everything? Nobody hangs on me or expects me to, my carriers stay, and the cells are mine. */
+function agreed(m, eyes, recent) {
+  const { d, e, turn } = m.want,
+    says = (b) => recent(b) && b.name === m.name && b.yes.includes(m.id);
+  for (const f of FACES) {
+    if (eyes.face[f] !== REST) continue;
+    const b = eyes.touch[f];
+    if (!recent(b) || b.name !== m.name || b.up === (f ^ 1)) return false;
+    // It still thinks that I hang on it, so it would miss me.
+    if (f !== m.up && b.kids & (1 << (f ^ 1))) return false;
+  }
+  return (
+    says(eyes.touch[d]) &&
+    granted(m, eyes, e, m.id, recent) &&
+    (turn ? eyes.touch[d].got.includes(m.id) : says(eyes.across[e * 6 + d]))
+  );
+}
+
+/** I have moved. Now I hang on the module that has received me. */
+function land(m, eyes) {
+  const { d, e, turn } = m.want,
+    holder = turn ? eyes.touch[d] : eyes.across[e * 6 + d],
+    from = pack(m.x, m.y, m.z);
+  [m.x, m.y, m.z] = toward(m, e);
+  if (turn) [m.x, m.y, m.z] = toward(m, d);
+  m.up = turn ? e ^ 1 : d;
+  m.beat = m.shown = Math.min(m.beat, holder.beat);
+  m.held = 0;
+  // Whoever has left a right place to help must not go straight back.
+  m.left = m.walk || !m.rank ? -1 : from;
+  m.walk = !m.plan.wild;
+  m.set = m.leave = false;
+  m.idle = m.lost = m.heard = m.gap = 0;
+  m.own = m.way = NOWHERE;
+  m.cry = FAR;
+  m.solid.fill(1);
+  m.want = null;
+  m.off = 0;
+  if (!m.plan.wild) look(m);
+}
+
+module.exports = {
+  EMPTY,
+  REST,
+  PASS,
+  WALL,
+  FAR,
+  HEAD,
+  SHAKE,
+  born,
+  alarm,
+  wake,
+  think,
+  land,
+  board,
+  habits,
+};

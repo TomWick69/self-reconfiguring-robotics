@@ -1,0 +1,484 @@
+/* Independent replay of a diary of the swarm.
+ *
+ * It was written from part A of RULES.md alone and shares no code with the modules or with the world.
+ * It keeps its own copy of all modules, moves them as the diary says, and stops at the first entry that
+ * breaks a rule. It can follow a running world entry by entry, so the page uses it too and needs
+ * nothing from Node. */
+'use strict';
+
+const SIDES = [
+  [1, 0, 0],
+  [-1, 0, 0],
+  [0, 1, 0],
+  [0, -1, 0],
+  [0, 0, 1],
+  [0, 0, -1],
+];
+const KINDS = new Set('add wish remove push fall move alarm done'.split(' '));
+
+/** Says which rule is broken (`code`, see RULES.md, section 9), when, and by which module. */
+class AuditError extends Error {
+  /**
+   * @param {string} code
+   * @param {string} message
+   * @param {number} [moment]
+   * @param {number} [id]
+   */
+  constructor(code, message, moment, id) {
+    super(message);
+    this.name = 'AuditError';
+    this.code = code;
+    this.moment = moment;
+    this.id = id;
+  }
+}
+
+const add = (a, b) => [a[0] + b[0], a[1] + b[1], a[2] + b[2]],
+  less = (a, b) => [a[0] - b[0], a[1] - b[1], a[2] - b[2]],
+  far = (a, b) => less(a, b).reduce((sum, x) => sum + Math.abs(x), 0),
+  title = (cell) => `(${cell.join(', ')})`,
+  isCell = (c) => Array.isArray(c) && c.length === 3 && c.every(Number.isSafeInteger);
+
+/**
+ * @typedef {{ id: number, cell: number[], move: Move | null }} Module a module at the current moment. In
+ *   the middle of a wrap, `cell` is the corner cell.
+ * @typedef {{ from: number[], to: number[], via: number[] | null, begin: number, end: number,
+ *   pivot: number }} Move
+ */
+
+class Auditor {
+  /** @param {(shape: any, n: number) => number[][] | null} shapeOf the shape maker, or null if it refuses */
+  constructor(shapeOf) {
+    this.shapeOf = shapeOf;
+    /** @type {Map<number, Module>} */
+    this.modules = new Map();
+    /** Who is in which cell at this moment? Cells are written as text. @type {Map<string, Module>} */
+    this.cells = new Map();
+    this.known = new Set();
+    this.moment = 0;
+    /** The moves of the current tick. @type {{ module: Module, move: Move }[]} */
+    this.starts = [];
+    this.version = 0;
+    this.numbers = {
+      added: 0,
+      removed: 0,
+      moves: 0,
+      slides: 0,
+      wraps: 0,
+      steps: 0,
+      falls: 0,
+      alarms: 0,
+      done: 0,
+      ticks: 0,
+      most: 0,
+    };
+  }
+
+  /** @returns {never} */
+  fail(code, message, id = undefined) {
+    throw new AuditError(code, `Moment ${this.moment}: ${message}`, this.moment, id);
+  }
+  /** @returns {Module} */
+  find(id, what) {
+    const module = this.modules.get(id);
+    if (!module) this.fail('input', `${what} names module ${id}, which does not exist.`, id);
+    return module;
+  }
+  group(ids, what) {
+    if (!Array.isArray(ids) || !ids.length || new Set(ids).size < ids.length)
+      this.fail('input', `${what} needs a list of different modules.`);
+    return ids.map((id) => this.find(id, what));
+  }
+
+  /**
+   * Go through some more entries, and then on to a moment.
+   * @param {any[]} entries
+   * @param {number} [moment]
+   */
+  take(entries, moment = this.moment) {
+    if (!Array.isArray(entries)) this.fail('input', 'The diary has to be a list.');
+    for (const entry of entries) {
+      if (entry === null || typeof entry !== 'object' || !KINDS.has(entry.what))
+        this.fail('input', 'There is an entry of an unknown kind.');
+      const { t, what } = entry;
+      if (!Number.isSafeInteger(t) || t < this.moment)
+        this.fail('input', `An entry of the kind "${what}" is not in the order of time.`);
+      while (this.moment < t) this.tick();
+      if (this.starts.length && what !== 'move')
+        this.fail('input', `"${what}" comes after the first move of the same tick.`);
+      this[what](entry);
+    }
+    if (!Number.isSafeInteger(moment) || moment < this.moment)
+      this.fail('input', 'The diary goes on after its end.');
+    while (this.moment < moment) this.tick();
+    return this;
+  }
+
+  /* From outside */
+
+  add({ ids, cells }) {
+    if (!Array.isArray(ids) || !Array.isArray(cells) || !ids.length || ids.length !== cells.length)
+      this.fail('input', 'New modules need as many cells as names.');
+    const booked = this.booked();
+    ids.forEach((id, i) => {
+      if (!Number.isSafeInteger(id) || id < 0 || this.known.has(id))
+        this.fail('input', `The name ${id} is not free.`, id);
+      if (!isCell(cells[i])) this.fail('input', `Module ${id} gets no proper cell.`, id);
+      const cell = [...cells[i]],
+        key = String(cell);
+      if (cell[2] < 0) this.fail('room', `Module ${id} is put below the floor.`, id);
+      if (this.cells.has(key) || booked.has(key))
+        this.fail('room', `Module ${id} is put into ${title(cell)}, which is taken.`, id);
+      const module = { id, cell, move: null };
+      this.known.add(id);
+      this.modules.set(id, module);
+      this.cells.set(key, module);
+      this.numbers.added++;
+    });
+  }
+  /** Cells to which somebody is under way. */
+  booked() {
+    const moves = [...this.modules.values()]
+      .map(({ move }) => move)
+      .filter((move) => move !== null);
+    return new Set(moves.map(({ to }) => String(to)));
+  }
+  wish({ id, version, shape, goal }) {
+    this.find(id, 'A wish');
+    if (!Number.isSafeInteger(version) || version <= this.version)
+      this.fail('input', 'Every wish needs a higher number than the one before.');
+    if (shape === null || typeof shape !== 'object') this.fail('input', 'A wish needs a shape.');
+    if (
+      goal !== null &&
+      !(Array.isArray(goal) && goal.length === 2 && goal.every(Number.isSafeInteger))
+    )
+      this.fail('input', 'The goal of a wish has to be a place on the floor.');
+    this.version = version;
+  }
+  remove({ ids }) {
+    for (const module of this.group(ids, 'A loss')) {
+      this.modules.delete(module.id);
+      this.cells.delete(String(module.cell));
+      this.numbers.removed++;
+    }
+  }
+  /** Move some modules by whole cells. */
+  shift(list, by) {
+    for (const module of list) this.cells.delete(String(module.cell));
+    for (const module of list) {
+      module.cell = add(module.cell, by);
+      if (module.move) {
+        const { from, to, via } = module.move;
+        Object.assign(module.move, {
+          from: add(from, by),
+          to: add(to, by),
+          via: via && add(via, by),
+        });
+      }
+      const key = String(module.cell);
+      if (module.cell[2] < 0)
+        this.fail('room', `Module ${module.id} is pressed into the floor.`, module.id);
+      if (this.cells.has(key))
+        this.fail(
+          'room',
+          `Module ${module.id} is pressed into module ${this.cells.get(key).id}.`,
+          module.id,
+        );
+      this.cells.set(key, module);
+    }
+  }
+  push({ ids, by }) {
+    const list = this.group(ids, 'A push');
+    if (!isCell(by) || !by.some(Boolean))
+      this.fail('input', 'A push needs a direction in whole cells.');
+    this.shift(list, by);
+  }
+  fall({ ids, by }) {
+    const list = this.group(ids, 'A fall');
+    if (!isCell(by) || by[0] || by[1] || by[2] >= 0)
+      this.fail('input', 'A fall goes straight down by whole cells.');
+    const piece = this.pieces().find((part) => part.includes(list[0]));
+    if (!piece || piece.length !== list.length || !list.every((module) => piece.includes(module)))
+      this.fail('fall', 'Only a whole piece can fall.');
+    const own = new Set(list),
+      lands = () =>
+        list.some(({ cell, move }) => {
+          const below = this.cells.get(String(add(cell, SIDES[5])));
+          return !move && (!cell[2] || (below && !below.move && !own.has(below)));
+        });
+    for (let k = by[2]; k < 0; k++) {
+      if (lands()) this.fail('fall', 'A piece falls although something is below it.');
+      this.shift(list, SIDES[5]);
+    }
+    if (!lands()) this.fail('fall', 'A piece stops falling in the air.');
+    this.numbers.falls++;
+  }
+  alarm({ id }) {
+    if (this.find(id, 'An alarm').move)
+      this.fail('input', `Module ${id} raises an alarm while it moves.`, id);
+    this.numbers.alarms++;
+  }
+  done({ ids, shape }) {
+    const list = this.group(ids, 'A finished piece'),
+      piece = this.pieces().find((part) => part.includes(list[0]));
+    if (!piece || piece.length !== list.length || !list.every((module) => piece.includes(module)))
+      this.fail('shape', 'These modules are not a whole piece.');
+    if (list.some(({ move }) => move)) this.fail('shape', 'Somebody still moves.');
+    const wanted = goal(this.shapeOf, shape, list.length),
+      cells = pack(list.map(({ cell }) => cell)),
+      missing = [...pack(wanted)].filter((cell) => !cells.has(cell));
+    if (missing.length)
+      this.fail(
+        'shape',
+        `The shape is not finished: ${missing.length} of its ${wanted.length} cells are empty.`,
+      );
+    if (list.some(({ cell }) => cell[2] < 0) || Math.min(...list.map(({ cell }) => cell[2])) > 0)
+      this.fail('floor', 'The finished piece does not stand on the floor.');
+    this.numbers.done++;
+  }
+
+  /* Moves */
+
+  move({ id, from, to, via }) {
+    const module = this.find(id, 'A move'),
+      what = `Module ${id}`;
+    if (!isCell(from) || !isCell(to) || (via !== null && !isCell(via)))
+      this.fail('input', `${what} moves without proper cells.`, id);
+    if (module.move || this.starts.some((start) => start.module === module))
+      this.fail('teleport', `${what} already moves.`, id);
+    if (String(from) !== String(module.cell))
+      this.fail('teleport', `${what} is in ${title(module.cell)}, not in ${title(from)}.`, id);
+    const slide = via === null && far(from, to) === 1,
+      wrap =
+        via !== null &&
+        far(from, via) === 1 &&
+        far(via, to) === 1 &&
+        far(from, to) === 2 &&
+        less(to, from).every((x) => Math.abs(x) < 2);
+    if (!slide && !wrap)
+      this.fail(
+        'teleport',
+        `${what} makes neither a slide nor a wrap from ${title(from)} to ${title(to)}.`,
+        id,
+      );
+    this.starts.push({
+      module,
+      move: { from, to, via, begin: this.moment, end: this.moment + (via ? 2 : 1), pivot: -1 },
+    });
+  }
+
+  /** All that rests at this moment, piece by piece, together with those that hang on them while they move. */
+  pieces() {
+    const seen = new Map(),
+      list = [];
+    for (const first of this.modules.values()) {
+      if (first.move || seen.has(first)) continue;
+      const part = [first];
+      seen.set(first, part);
+      for (const { cell } of part)
+        for (const side of SIDES) {
+          const other = this.cells.get(String(add(cell, side)));
+          if (!other || other.move || seen.has(other)) continue;
+          seen.set(other, part);
+          part.push(other);
+        }
+      list.push(part);
+    }
+    for (const module of this.modules.values()) {
+      if (!module.move) continue;
+      const pivot = this.modules.get(module.move.pivot);
+      if (pivot) seen.get(pivot)?.push(module);
+    }
+    return list;
+  }
+
+  /** Does the world look right after everything that has come from outside? */
+  order() {
+    const booked = new Map();
+    for (const { id, move } of this.modules.values()) {
+      if (!move) continue;
+      const pivot = this.modules.get(move.pivot),
+        place = less(add(move.from, move.to), /** @type {number[]} */ (move.via));
+      if (!pivot || pivot.move || String(pivot.cell) !== String(place))
+        this.fail('carrier', `Module ${id} has lost its pivot in the middle of a wrap.`, id);
+      if (move.to[2] < 0) this.fail('floor', `Module ${id} is on its way below the floor.`, id);
+      const key = String(move.to),
+        other = this.cells.get(key) ?? booked.get(key);
+      if (other)
+        this.fail(
+          'clearance',
+          `Module ${id} is on its way into ${title(move.to)}, which is taken.`,
+          id,
+        );
+      booked.set(key, this.modules.get(id));
+    }
+    const pieces = this.pieces();
+    for (const part of pieces)
+      if (!part.some(({ cell, move }) => !move && cell[2] === 0))
+        this.fail('fall', `A piece of ${part.length} modules hangs in the air.`, part[0].id);
+    return pieces;
+  }
+
+  /** One tick: all moves together, and then one moment on. */
+  tick() {
+    const pieces = this.order(),
+      movers = new Set(this.starts.map(({ module }) => module)),
+      rests = (cell) => {
+        const module = this.cells.get(String(cell));
+        return module && !module.move && !movers.has(module) ? module : null;
+      };
+    // Who books which cell in this tick?
+    /** @type {Map<string, Module>} */
+    const booked = new Map();
+    const book = (module, cell, own) => {
+      const key = String(cell),
+        there = this.cells.get(key),
+        name = `Module ${module.id} needs ${title(cell)}`;
+      if (cell[2] < 0) this.fail('floor', `${name}, which is below the floor.`, module.id);
+      // Its first cell and the corner cell in which it is now are its own.
+      if (!own && there && there !== module) {
+        if (rests(cell))
+          this.fail('clearance', `${name}, but module ${there.id} rests there.`, module.id);
+        this.fail(
+          'collision',
+          `${name}, but module ${there.id} is only just leaving it.`,
+          module.id,
+        );
+      }
+      if (booked.has(key))
+        this.fail('collision', `${name}, but so does module ${booked.get(key).id}.`, module.id);
+      booked.set(key, module);
+    };
+    const running = [...this.modules.values()].filter((module) => module.move);
+    for (const module of running) {
+      const { to, via } = /** @type {Move} */ (module.move);
+      book(module, via, true);
+      book(module, to, false);
+    }
+    for (const { module, move } of this.starts) {
+      book(module, move.from, true);
+      if (move.via) book(module, move.via, false);
+      book(module, move.to, false);
+    }
+    // A blow from outside may have brought somebody into the cell that a wrap has left. That does no harm,
+    // but nobody may start a move into it.
+    for (const module of running) {
+      const { from } = /** @type {Move} */ (module.move),
+        other = booked.get(String(from));
+      if (other && movers.has(other))
+        this.fail(
+          'collision',
+          `Module ${other.id} needs ${title(from)}, which module ${module.id} has booked for its wrap.`,
+          other.id,
+        );
+    }
+    // Who carries them?
+    for (const module of running) {
+      const pivot = this.modules.get(/** @type {Move} */ (module.move).pivot);
+      if (!pivot || movers.has(pivot))
+        this.fail(
+          'carrier',
+          `The pivot of module ${module.id} leaves in the middle of a wrap.`,
+          module.id,
+        );
+    }
+    for (const { module, move } of this.starts) {
+      const { from, to, via } = move;
+      if (via) {
+        const pivot = rests(less(add(from, to), via));
+        if (!pivot) this.fail('carrier', `Module ${module.id} has no pivot that rests.`, module.id);
+        move.pivot = pivot.id;
+      } else {
+        const way = less(to, from),
+          carried = SIDES.some(
+            (d) => d.every((x, k) => !x || !way[k]) && rests(add(from, d)) && rests(add(to, d)),
+          );
+        if (!carried)
+          this.fail(
+            'carrier',
+            `Module ${module.id} slides, but no two resting modules carry it.`,
+            module.id,
+          );
+      }
+    }
+    // What rests in this tick has to hang together, piece by piece, and stand on the floor.
+    if (movers.size)
+      for (const part of pieces) {
+        const rest = part.filter((module) => !module.move && !movers.has(module));
+        if (rest.length === part.length) continue;
+        if (!rest.length)
+          this.fail('apart', `Nobody rests in a piece of ${part.length} modules.`, part[0].id);
+        const reached = new Set([rest[0]]);
+        for (const { cell } of reached)
+          for (const side of SIDES) {
+            const other = rests(add(cell, side));
+            if (other) reached.add(other);
+          }
+        if (reached.size < rest.length)
+          this.fail(
+            'apart',
+            `Only ${reached.size} of ${rest.length} resting modules hang together.`,
+            rest[0].id,
+          );
+        if (!rest.some(({ cell }) => cell[2] === 0))
+          this.fail(
+            'floor',
+            `A piece of ${part.length} modules loses touch with the floor.`,
+            rest[0].id,
+          );
+      }
+
+    // Everybody gets on.
+    const { numbers } = this;
+    numbers.most = Math.max(numbers.most, running.length + this.starts.length);
+    for (const { module, move } of this.starts) {
+      module.move = move;
+      numbers.moves++;
+      numbers[move.via ? 'wraps' : 'slides']++;
+    }
+    const under = [...running, ...this.starts.map(({ module }) => module)];
+    for (const module of under) this.cells.delete(String(module.cell));
+    this.moment++;
+    for (const module of under) {
+      const move = /** @type {Move} */ (module.move);
+      module.cell = move.end === this.moment ? move.to : /** @type {number[]} */ (move.via);
+      if (move.end === this.moment) module.move = null;
+      this.cells.set(String(module.cell), module);
+      numbers.steps++;
+    }
+    this.starts = [];
+    numbers.ticks = this.moment;
+  }
+
+  /** What has happened so far, in numbers. */
+  report() {
+    this.order();
+    return { ...this.numbers, modules: this.modules.size, pieces: this.pieces().length };
+  }
+}
+
+/** The cells of a finished piece (RULES.md, section 7). */
+function goal(shapeOf, shape, n) {
+  const cells = shape && n >= 16 && n <= 512 ? shapeOf(shape, n) : null;
+  if (cells) {
+    if (cells.length !== n) throw Error('The shape maker gives the wrong number of cells.');
+    return cells;
+  }
+  let s = 1;
+  while (s ** 3 < n) s++;
+  return Array.from({ length: n }, (_, i) => [i % s, Math.floor(i / s) % s, Math.floor(i / s / s)]);
+}
+/** The same set of cells for all shapes that differ only by a shift. */
+function pack(cells) {
+  const low = [0, 1, 2].map((k) => Math.min(...cells.map((cell) => cell[k])));
+  return new Set(cells.map((cell) => String(less(cell, low))));
+}
+
+/**
+ * Replay a whole diary and throw an AuditError at the first broken rule.
+ * @param {{ log: any[], ticks: number }} diary
+ * @param {(shape: any, n: number) => number[][] | null} shapeOf
+ */
+const audit = (diary, shapeOf) => new Auditor(shapeOf).take(diary.log, diary.ticks).report();
+
+module.exports = { audit, Auditor, AuditError, SIDES };
