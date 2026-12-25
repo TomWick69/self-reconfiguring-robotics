@@ -62,8 +62,8 @@ def heal(s):
 
 
 def cover(s):
-    """The picture for the website: a dinosaur that is healing."""
-    s.open('wish=dinosaur&n=250')
+    """The picture for the website: a heart that is healing."""
+    s.open('wish=heart&n=250')
     s.finish()
     camera = s.fit(3200, 1800, -.45, .26, 1.12)
     begin, end = blow(s, .22)
