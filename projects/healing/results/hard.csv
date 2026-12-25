@@ -1,0 +1,475 @@
+kind,target,n,seed,solved,counted,ticks,shaken,steps,slides,wraps,most,alarms,reads
+loose,hourglass,74,1,true,3,69,false,694,304,195,22,0,189.385
+loose,arch,87,2,true,3,54,false,575,293,141,23,0,187.032
+loose,arch,93,3,true,4,52,false,682,384,149,28,0,186.227
+loose,heart,30,4,true,3,33,false,166,70,48,10,0,168.194
+loose,dome,48,5,true,3,48,false,371,143,114,15,0,203.709
+loose,sphere,45,6,true,3,37,false,275,117,79,13,0,195.014
+loose,dome,70,7,true,3,46,false,367,139,114,19,0,212.084
+loose,torus,69,8,true,3,65,false,637,315,161,21,0,186.27
+loose,slab,78,9,true,3,64,false,671,357,157,23,0,174.128
+loose,heart,59,10,true,4,52,false,406,196,105,16,0,185.678
+loose,hollow-sphere,50,11,true,3,39,false,127,47,40,14,0,268.713
+loose,hand,86,12,true,3,47,false,402,196,103,22,0,184.482
+loose,cube,75,13,true,4,51,false,500,222,139,22,0,192.823
+loose,torus,39,14,true,3,41,false,283,119,82,15,0,180.25
+loose,helix,93,15,true,4,179,false,2667,1191,738,27,0,170.058
+loose,hollow-sphere,73,16,true,4,48,false,288,122,83,16,0,237.317
+loose,heart,26,17,true,3,29,false,104,42,31,7,0,168.309
+loose,heart,25,18,true,2,28,false,86,40,23,8,0,143.05
+loose,hourglass,45,19,true,3,45,false,237,93,72,16,0,163.765
+loose,chair,94,20,true,4,82,false,1023,575,224,28,0,172.33
+loose,chair,46,21,true,4,38,false,226,100,63,15,0,167.959
+loose,torus,91,22,true,3,93,false,1016,466,275,26,0,186.842
+loose,hourglass,56,23,true,3,49,false,379,135,122,16,0,177.59
+loose,heart,70,24,true,3,55,false,520,236,142,20,0,186.362
+loose,hollow-sphere,63,25,true,3,30,false,135,57,39,13,0,201.829
+loose,torus,74,26,true,4,50,false,490,234,128,23,0,194.294
+loose,heart,85,27,true,3,39,false,357,177,90,21,0,189.521
+loose,staircase,24,28,true,2,15,false,41,21,10,6,0,155.306
+loose,cylinder,83,29,true,5,55,false,457,223,117,19,0,196.342
+loose,slab,64,30,true,3,62,false,549,269,140,21,0,169.816
+loose,thin-bridge,42,31,true,3,55,false,428,276,76,14,0,159.942
+loose,helix,74,32,true,3,102,false,1133,525,304,22,0,176.456
+loose,sphere,83,33,true,3,33,false,278,122,78,22,0,207.813
+loose,mug,91,34,true,3,50,false,443,223,110,25,0,197.343
+loose,slab,58,35,true,4,67,false,685,347,169,20,0,170.248
+loose,mug,54,36,true,4,29,false,174,76,49,13,0,202.119
+loose,mug,44,37,true,3,24,false,113,43,35,11,0,187.156
+loose,sphere,50,38,true,3,33,false,108,46,31,12,0,194.263
+loose,slab,63,39,true,4,88,false,629,287,171,19,0,167.769
+loose,cylinder,89,40,true,3,37,false,321,147,87,18,0,195.734
+loose,heart,91,41,true,3,58,false,539,269,135,25,0,188.816
+loose,sphere,88,42,true,4,66,false,698,332,183,20,0,208.209
+loose,mug,82,43,true,3,38,false,284,140,72,22,0,215.408
+loose,helix,53,44,true,3,36,false,218,90,64,16,0,182.361
+loose,arch,27,45,true,2,37,false,175,69,53,10,0,163.64
+loose,thin-bridge,41,46,true,3,55,false,376,250,63,14,0,154.557
+loose,slab,37,47,true,3,36,false,170,66,52,12,0,159.687
+loose,cylinder,91,48,true,3,45,false,382,196,93,19,0,200.548
+loose,combs,89,49,true,3,119,false,1847,1073,387,31,0,179.503
+loose,thin-bridge,60,50,true,3,72,false,775,415,180,21,0,170.042
+loose,cube,79,51,true,3,40,false,383,195,94,19,0,196.71
+loose,chair,72,52,true,3,70,false,572,310,131,17,0,163.127
+loose,dome,51,53,true,3,50,false,334,108,113,14,0,207.974
+loose,arch,26,54,true,2,43,false,187,67,60,8,0,159.376
+loose,staircase,35,55,true,3,27,false,137,55,41,11,0,184.495
+loose,cylinder,33,56,true,2,31,false,66,28,19,7,0,171.846
+loose,combs,28,57,true,2,63,false,254,122,66,11,0,130.269
+loose,cylinder,31,58,true,3,29,false,84,34,25,6,0,178.997
+loose,sphere,55,59,true,3,25,false,101,39,31,11,0,218.398
+loose,thin-bridge,55,60,true,3,56,false,497,253,122,18,0,157.806
+thin,thin-bridge,36,1,true,4,62,false,391,175,108,12,0,151.879
+thin,hourglass,48,2,true,4,50,false,365,177,94,17,0,168.217
+thin,hourglass,53,3,true,5,47,false,319,135,92,17,0,175.665
+thin,combs,84,4,true,6,93,false,1067,467,300,26,0,183.49
+thin,hand,85,5,true,5,65,false,692,328,182,27,0,185.863
+thin,thin-bridge,61,6,true,5,82,false,785,415,185,20,0,167.99
+thin,cylinder,39,7,true,4,48,false,286,140,73,10,0,184.48
+thin,sphere,94,8,true,5,99,false,1081,417,332,25,0,208.019
+thin,mug,37,9,true,4,36,false,137,55,41,11,0,195.524
+thin,staircase,81,10,true,5,68,false,687,323,182,25,0,190.746
+thin,sphere,84,11,true,5,71,false,756,324,216,21,0,200.201
+thin,combs,93,12,true,5,129,false,2008,978,515,31,0,180.987
+thin,dome,66,13,true,4,59,false,451,195,128,19,0,200.821
+thin,thin-bridge,74,14,true,5,116,false,1544,846,349,26,0,169.894
+thin,hollow-sphere,67,15,true,4,45,false,289,85,102,18,0,242.392
+thin,thin-bridge,86,16,true,6,101,false,1352,666,343,26,0,182.417
+thin,staircase,82,17,true,5,67,false,715,289,213,24,0,198.496
+thin,helix,78,18,true,4,190,false,2528,1036,746,27,0,171.345
+thin,bridge,68,19,true,6,55,false,505,203,151,22,0,184.989
+thin,slab,64,20,true,4,72,false,790,380,205,20,0,163.565
+thin,hollow-sphere,36,21,true,4,34,false,157,79,39,11,0,198.904
+thin,heart,71,22,true,4,39,false,281,127,77,19,0,189.519
+thin,combs,78,23,true,5,119,false,1666,896,385,26,0,180.407
+thin,mug,66,24,true,5,64,false,712,298,207,20,0,192.559
+thin,bridge,86,25,true,5,84,false,914,422,246,28,0,187.963
+thin,cylinder,96,26,true,5,55,false,541,259,141,26,0,202.534
+thin,hand,92,27,true,4,61,false,692,368,162,27,0,188.916
+thin,heart,70,28,true,4,58,false,541,245,148,22,0,190.21
+thin,cube,65,29,true,5,57,false,443,225,109,19,0,192.821
+thin,cube,67,30,true,4,49,false,427,193,117,20,0,190.229
+thin,torus,93,31,true,6,92,false,1035,437,299,27,0,203.014
+thin,staircase,81,32,true,5,93,false,984,368,308,25,0,189.288
+thin,torus,94,33,true,5,86,false,1040,472,284,33,0,198.431
+thin,slab,89,34,true,5,97,false,1337,619,359,29,0,169.895
+thin,hollow-cube,34,35,true,3,37,false,206,92,57,13,0,178.22
+thin,helix,96,36,true,7,249,false,4008,1564,1222,29,0,171.14
+thin,hourglass,31,37,true,3,33,false,122,42,40,11,0,186.922
+thin,hollow-sphere,24,38,true,3,43,false,159,67,46,8,0,167.648
+thin,mug,74,39,true,5,58,false,659,305,177,24,0,194.219
+thin,slab,40,40,true,3,44,false,259,105,77,13,0,160.389
+thin,hollow-cube,45,41,true,4,34,false,168,68,50,12,0,209.159
+thin,hourglass,48,42,true,4,42,false,323,163,80,16,0,165.327
+thin,heart,36,43,true,3,29,false,114,52,31,9,0,184.91
+thin,helix,37,44,true,4,31,false,131,49,41,11,0,189.346
+thin,torus,67,45,true,4,88,false,973,473,250,21,0,182.251
+thin,heart,91,46,true,4,62,false,623,295,164,28,0,182.161
+thin,arch,53,47,true,4,56,false,443,223,110,17,0,176.741
+thin,mug,25,48,true,4,38,false,147,57,45,8,0,180.144
+thin,bridge,52,49,true,4,63,false,457,185,136,17,0,176.311
+thin,chair,44,50,true,4,30,false,184,76,54,15,0,156.383
+thin,helix,88,51,true,5,166,false,2363,1079,642,31,0,172.201
+thin,hollow-cube,57,52,true,4,56,false,511,253,129,17,0,183.874
+thin,hollow-sphere,81,53,true,4,79,false,789,283,253,21,0,212.08
+thin,hand,83,54,true,5,48,false,477,219,129,24,0,189.859
+thin,cube,96,55,true,4,55,false,508,212,148,25,0,198.974
+thin,chair,75,56,true,4,43,false,464,236,114,24,0,159.987
+thin,cube,45,57,true,4,34,false,265,107,79,15,0,180.569
+thin,helix,63,58,true,5,121,false,1216,490,363,21,0,184.993
+thin,staircase,86,59,true,6,86,false,727,325,201,27,0,195.1
+thin,hand,50,60,true,3,50,false,348,198,75,16,0,156.727
+strand,thin-bridge,30,1,true,7,85,false,493,307,93,9,0,138.492
+strand,staircase,77,2,true,12,125,false,668,294,187,20,0,182.218
+strand,hourglass,53,3,true,9,111,false,838,392,223,17,0,158.645
+strand,arch,77,4,true,10,91,false,959,449,255,23,0,168.538
+strand,hand,59,5,true,8,142,false,863,373,245,18,0,157.927
+strand,combs,96,6,true,13,218,false,2792,1368,712,26,0,156.49
+strand,bridge,52,7,true,8,92,false,594,288,153,14,0,171.128
+strand,bridge,45,8,true,7,95,false,465,209,128,11,0,167.164
+strand,hand,37,9,true,5,67,false,392,172,110,12,0,141.716
+strand,thin-bridge,60,10,true,8,122,false,1107,617,245,19,0,156.856
+strand,mug,43,11,true,6,71,false,363,157,103,12,0,177.064
+strand,bridge,72,12,true,9,94,false,1004,530,237,19,0,174.909
+strand,mug,25,13,true,4,41,false,174,78,48,8,0,164.34
+strand,chair,71,14,true,10,92,false,806,418,194,21,0,154.779
+strand,mug,44,15,true,8,85,false,462,208,127,13,0,165.818
+strand,mug,42,16,true,7,57,false,281,129,76,12,0,170.195
+strand,hourglass,32,17,true,5,56,false,217,89,64,9,0,179.822
+strand,staircase,48,18,true,9,76,false,378,162,108,12,0,166.368
+strand,cylinder,42,19,true,8,92,false,620,312,154,14,0,160.314
+strand,hand,55,20,true,9,75,false,537,265,136,19,0,148.564
+strand,hand,75,21,true,11,139,false,1453,677,388,26,0,169.73
+strand,arch,89,22,true,11,90,false,952,452,250,24,0,170.596
+strand,thin-bridge,32,23,true,5,62,false,347,171,88,11,0,146.984
+strand,sphere,42,24,true,6,41,false,224,98,63,12,0,180.864
+strand,slab,85,25,true,11,140,false,1801,937,432,27,0,156.484
+strand,torus,36,26,true,5,76,false,461,225,118,15,0,157.645
+strand,combs,84,27,true,11,140,false,1960,1092,434,27,0,166.188
+strand,combs,80,28,true,11,139,false,1242,676,283,22,0,158.298
+strand,bridge,71,29,true,11,119,false,1070,472,299,20,0,181.322
+strand,hollow-cube,83,30,true,15,160,false,1777,833,472,25,0,174.39
+strand,hollow-sphere,40,31,true,5,34,false,175,77,49,11,0,193.317
+strand,dome,71,32,true,11,137,false,1463,705,379,20,0,187.008
+strand,hollow-cube,88,33,true,12,165,false,1842,900,471,26,0,171.281
+strand,hollow-cube,32,34,true,5,46,false,178,80,49,8,0,179.313
+strand,arch,51,35,true,7,89,false,723,341,191,15,0,162.03
+strand,dome,94,36,true,12,169,false,1857,755,551,27,0,195.539
+strand,torus,90,37,true,14,201,false,2630,1420,605,29,0,169.023
+strand,hourglass,72,38,true,10,123,false,1280,588,346,23,0,177.266
+strand,staircase,69,39,true,10,89,false,803,407,198,24,0,175.438
+strand,dome,71,40,true,10,81,false,649,267,191,17,0,201.139
+strand,arch,84,41,true,14,128,false,1060,548,256,23,0,168.828
+strand,dome,36,42,true,4,54,false,235,101,67,10,0,199.127
+strand,hollow-sphere,41,43,true,5,45,false,223,77,73,12,0,231.984
+strand,hand,68,44,true,8,127,false,1054,642,206,16,0,145.931
+strand,cylinder,37,45,true,5,35,false,159,65,47,11,0,165.033
+strand,sphere,74,46,true,10,103,false,934,462,236,23,0,190.831
+strand,heart,43,47,true,6,57,false,281,125,78,13,0,161.173
+strand,hollow-cube,78,48,true,11,112,false,718,346,186,22,0,187.283
+strand,arch,57,49,true,8,68,false,436,214,111,14,0,157.966
+strand,arch,34,50,true,5,59,false,385,191,97,11,0,159.546
+strand,cylinder,45,51,true,6,45,false,316,164,76,13,0,174.357
+strand,thin-bridge,78,52,true,11,140,false,1682,810,436,20,0,165.632
+strand,torus,90,53,true,12,140,false,1502,766,368,26,0,179.567
+strand,dome,50,54,true,8,71,false,459,195,132,16,0,194.681
+strand,hollow-sphere,71,55,true,10,71,false,592,214,189,19,0,211.365
+strand,hollow-cube,54,56,true,7,92,false,701,347,177,17,0,178.426
+strand,hand,78,57,true,11,84,false,878,436,221,23,0,178.953
+strand,thin-bridge,85,58,true,11,143,false,1906,1094,406,25,0,164.321
+strand,mug,79,59,true,12,132,false,1126,514,306,22,0,183.874
+strand,arch,71,60,true,12,168,false,1818,868,475,23,0,160.265
+dense,slab,60,1,true,2,37,false,281,119,81,17,0,156.567
+dense,thin-bridge,46,2,true,3,53,false,442,242,100,14,0,163.651
+dense,cylinder,91,3,true,3,30,false,196,102,47,19,0,188.275
+dense,thin-bridge,30,4,true,3,46,false,293,157,68,11,0,153.626
+dense,hollow-cube,75,5,true,3,38,false,209,109,50,12,0,188.863
+dense,cylinder,69,6,true,3,24,false,92,46,23,10,0,186.129
+dense,helix,75,7,true,3,110,false,1188,536,326,21,0,177.075
+dense,heart,62,8,true,3,36,false,200,82,59,16,0,176.16
+dense,cube,83,9,true,3,35,false,213,107,53,16,0,182.324
+dense,cylinder,35,10,true,2,15,false,30,12,9,4,0,155.469
+dense,cylinder,65,11,true,3,32,false,193,87,53,14,0,187.213
+dense,cube,40,12,true,2,17,false,26,14,6,3,0,162.556
+dense,cylinder,90,13,true,3,31,false,234,110,62,18,0,189.211
+dense,hollow-sphere,60,14,true,2,23,false,118,54,32,13,0,203.823
+dense,staircase,48,15,true,2,30,false,126,60,33,11,0,174.03
+dense,hollow-sphere,73,16,true,3,42,false,140,56,42,17,0,220.408
+dense,cylinder,70,17,true,3,28,false,184,84,50,18,0,188.428
+dense,mug,60,18,true,2,31,false,153,69,42,10,0,182.353
+dense,hand,64,19,true,3,50,false,324,168,78,16,0,156.761
+dense,slab,62,20,true,3,46,false,326,158,84,19,0,159.384
+dense,chair,49,21,true,3,47,false,333,183,75,14,0,163.053
+dense,cylinder,29,22,true,2,15,false,49,19,15,7,0,158.991
+dense,hollow-sphere,64,23,true,2,25,false,140,42,49,13,0,243.944
+dense,combs,24,24,true,2,47,false,186,84,51,10,0,116.185
+dense,hollow-cube,38,25,true,2,10,false,20,10,5,4,0,170.053
+dense,hourglass,83,26,true,3,59,false,580,236,172,23,0,182.246
+dense,slab,24,27,true,2,20,false,54,26,14,6,0,132.525
+dense,dome,81,28,true,3,49,false,324,120,102,19,0,214.477
+dense,staircase,50,29,true,3,24,false,113,47,33,9,0,179.287
+dense,bridge,36,30,true,2,39,false,206,100,53,11,0,159.041
+dense,bridge,34,31,true,2,28,false,160,80,40,11,0,165.063
+dense,hourglass,52,32,true,3,39,false,257,99,79,13,0,175.878
+dense,mug,61,33,true,3,27,false,161,81,40,13,0,193.86
+dense,hourglass,28,34,true,2,26,false,112,40,36,8,0,169.501
+dense,slab,79,35,true,2,44,false,406,212,97,20,0,165.24
+dense,thin-bridge,74,36,true,3,82,false,1086,614,236,23,0,175.268
+dense,slab,24,37,true,2,25,false,72,30,21,7,0,142.042
+dense,mug,80,38,true,3,28,false,152,62,45,14,0,198.932
+dense,arch,63,39,true,3,85,false,875,477,199,20,0,176.62
+dense,hollow-sphere,92,40,true,3,27,false,210,80,65,21,0,215.101
+dense,sphere,25,41,true,2,16,false,34,14,10,5,0,151.972
+dense,combs,26,42,true,2,54,false,305,157,74,10,0,134.141
+dense,dome,38,43,true,2,32,false,123,45,39,10,0,200.146
+dense,slab,62,44,true,3,47,false,380,168,106,21,0,164.48
+dense,hollow-cube,28,45,true,2,25,false,42,16,13,5,0,172.941
+dense,torus,95,46,true,3,38,false,256,126,65,20,0,197.203
+dense,hollow-cube,63,47,true,3,35,false,113,55,29,6,0,181.301
+dense,cube,49,48,true,2,23,false,87,35,26,11,0,167.471
+dense,chair,46,49,true,3,48,false,353,169,92,13,0,178.298
+dense,cube,91,50,true,3,30,false,190,98,46,17,0,183.8
+dense,slab,35,51,true,2,33,false,135,55,40,10,0,150.41
+dense,sphere,33,52,true,2,16,false,46,18,14,7,0,180.288
+dense,chair,29,53,true,2,35,false,165,69,48,10,0,170.128
+dense,combs,37,54,true,2,78,false,624,368,128,14,0,145.922
+dense,thin-bridge,74,55,true,3,85,false,1053,641,206,25,0,175.579
+dense,combs,73,56,true,3,116,false,1593,983,305,29,0,157.646
+dense,cube,74,57,true,3,24,false,130,64,33,13,0,178.925
+dense,hourglass,30,58,true,2,17,false,66,18,24,8,0,169.833
+dense,dome,59,59,true,3,66,false,222,72,75,16,0,207.686
+dense,helix,47,60,true,3,37,false,175,77,49,11,0,179.495
+closed,arch,45,1,true,3,71,false,661,345,158,18,0,170.916
+closed,mug,31,2,true,4,29,false,75,31,22,7,0,202.638
+closed,torus,49,3,true,4,53,false,355,157,99,14,0,181.604
+closed,torus,28,4,true,3,47,false,214,98,58,9,0,149.925
+closed,slab,62,5,true,2,41,false,276,134,71,17,0,158.285
+closed,combs,52,6,true,3,89,false,866,554,156,20,0,160.349
+closed,arch,59,7,true,4,81,false,746,382,182,18,0,182.081
+closed,combs,86,8,true,3,63,false,674,350,162,22,0,191.334
+closed,sphere,52,9,true,2,27,false,109,47,31,10,0,207.558
+closed,hourglass,51,10,true,7,53,false,310,150,80,12,0,184.283
+closed,helix,86,11,true,3,130,false,1768,850,459,29,0,166.601
+closed,combs,33,12,true,5,76,false,376,178,99,8,0,151.797
+closed,dome,42,13,true,4,47,false,236,78,79,12,0,215.053
+closed,combs,75,14,true,3,106,false,1538,928,305,27,0,162.214
+closed,torus,80,15,true,3,62,false,607,299,154,26,0,194.695
+closed,hand,37,16,true,3,45,false,222,86,68,12,0,154.665
+closed,thin-bridge,53,17,true,3,87,false,799,495,152,16,0,169.932
+closed,torus,38,18,true,2,21,false,106,46,30,13,0,185.985
+closed,mug,77,19,true,3,51,false,412,208,102,21,0,204.325
+closed,hand,51,20,true,2,34,false,224,90,67,17,0,160.156
+closed,slab,84,21,true,3,59,false,651,337,157,21,0,174.697
+closed,mug,69,22,true,3,38,false,215,131,42,14,0,200.802
+closed,heart,24,23,true,3,32,false,130,68,31,9,0,151.126
+closed,cylinder,26,24,true,4,24,false,66,28,19,7,0,159.702
+closed,chair,72,25,true,3,70,false,619,337,141,20,0,165.782
+closed,chair,45,26,true,3,39,false,250,128,61,12,0,173.172
+closed,cube,56,27,true,3,29,false,140,66,37,12,0,201.682
+closed,torus,82,28,true,3,38,false,329,157,86,21,0,201.7
+closed,staircase,72,29,true,3,29,false,153,75,39,14,0,194.883
+closed,bridge,50,30,true,4,37,false,262,106,78,14,0,181.879
+closed,thin-bridge,32,31,true,4,47,false,242,126,58,10,0,147.387
+closed,helix,89,32,true,4,131,false,1619,793,413,28,0,173.565
+closed,staircase,65,33,true,5,39,false,195,85,55,12,0,196.702
+closed,hollow-cube,84,34,true,4,69,false,272,142,65,18,0,198.223
+closed,chair,80,35,true,4,81,false,864,418,223,24,0,167.358
+closed,torus,29,36,true,4,27,false,94,36,29,6,0,188.52
+closed,thin-bridge,81,37,true,3,88,false,1033,645,194,21,0,188.077
+closed,slab,59,38,true,3,44,false,379,171,104,20,0,166.989
+closed,dome,38,39,true,3,43,false,198,58,70,10,0,204.39
+closed,hollow-sphere,31,40,true,3,27,false,102,40,31,8,0,203.03
+closed,cube,54,41,true,3,24,false,86,40,23,11,0,195.111
+closed,hollow-sphere,83,42,true,4,47,false,324,126,99,20,0,245.773
+closed,bridge,79,43,true,3,60,false,636,334,151,22,0,191.68
+closed,hollow-cube,46,44,true,4,29,false,127,65,31,12,0,202.451
+closed,combs,60,45,true,4,45,false,343,165,89,18,0,183.188
+closed,arch,33,46,true,3,49,false,290,154,68,11,0,168.362
+closed,combs,85,47,true,3,86,false,1040,572,234,26,0,182.403
+closed,hand,87,48,true,3,56,false,445,221,112,19,0,192.245
+closed,staircase,76,49,true,3,27,false,188,106,41,16,0,202.145
+closed,arch,29,50,true,3,37,false,164,68,48,7,0,158.711
+closed,combs,93,51,true,3,126,false,1770,1032,369,27,0,179.06
+closed,cube,73,52,true,4,45,false,243,119,62,14,0,200.249
+closed,dome,40,53,true,3,26,false,120,40,40,9,0,217.547
+closed,sphere,58,54,true,3,28,false,126,52,37,12,0,221.772
+closed,slab,63,55,true,3,61,false,508,234,137,19,0,157.649
+closed,hollow-cube,53,56,true,3,31,false,180,90,45,13,0,201.645
+closed,sphere,26,57,true,4,37,false,99,37,31,5,0,183.467
+closed,hand,94,58,true,3,59,false,595,315,140,25,0,189.904
+closed,torus,93,59,true,3,40,false,346,158,94,22,0,211.324
+closed,hand,87,60,true,3,51,false,459,213,123,24,0,189.325
+apart,cylinder,44,1,true,3,30,false,132,50,41,11,0,189.17
+apart,hourglass,59,2,true,3,34,false,230,104,63,15,0,189.929
+apart,hand,70,3,true,3,35,false,269,125,72,19,0,186.262
+apart,sphere,88,4,true,4,52,false,604,248,178,26,0,199.783
+apart,thin-bridge,55,5,true,2,68,false,649,359,145,17,0,166.89
+apart,sphere,40,6,true,2,25,false,80,36,22,9,0,181.753
+apart,mug,32,7,true,3,25,false,111,39,36,8,0,178.838
+apart,staircase,49,8,true,3,27,false,135,55,40,10,0,176.159
+apart,cube,81,9,true,2,31,false,303,155,74,18,0,194.21
+apart,mug,35,10,true,3,32,false,153,77,38,11,0,186.229
+apart,slab,73,11,true,3,54,false,594,304,145,22,0,176.461
+apart,helix,84,12,true,4,142,false,2090,1050,520,28,0,169.848
+apart,sphere,48,13,true,3,26,false,93,43,25,8,0,194.506
+apart,arch,95,14,true,5,78,false,945,447,249,24,0,191.044
+apart,dome,74,15,true,4,33,false,284,124,80,18,0,200.871
+apart,cube,39,16,true,3,34,false,170,66,52,10,0,180.005
+apart,staircase,74,17,true,5,44,false,345,157,94,20,0,191.707
+apart,heart,33,18,true,3,34,false,118,54,32,10,0,173.209
+apart,hollow-sphere,57,19,true,3,39,false,125,53,36,12,0,217.106
+apart,helix,81,20,true,5,204,false,2977,1337,820,25,0,173.042
+apart,cylinder,44,21,true,3,28,false,142,68,37,14,0,183.832
+apart,bridge,91,22,true,3,56,false,761,389,186,25,0,195.256
+apart,mug,82,23,true,3,43,false,271,141,65,19,0,220.763
+apart,cube,85,24,true,4,55,false,511,251,130,23,0,193.851
+apart,hourglass,66,25,true,3,55,false,506,234,136,20,0,181.196
+apart,combs,84,26,true,4,111,false,1498,806,346,24,0,184.012
+apart,combs,87,27,true,4,78,false,1018,508,255,24,0,187.391
+apart,combs,88,28,true,4,94,false,1163,593,285,26,0,188.022
+apart,torus,88,29,true,4,76,false,933,481,226,27,0,197.48
+apart,sphere,31,30,true,2,19,false,69,27,21,8,0,185.385
+apart,dome,67,31,true,3,49,false,375,159,108,17,0,200.828
+apart,hollow-cube,71,32,true,4,46,false,441,229,106,22,0,195.156
+apart,staircase,47,33,true,3,37,false,239,109,65,15,0,184.792
+apart,mug,92,34,true,4,44,false,466,222,122,26,0,206.045
+apart,heart,80,35,true,3,46,false,445,203,121,22,0,186.564
+apart,combs,74,36,true,3,144,false,1878,1174,352,27,0,159.519
+apart,torus,40,37,true,3,34,false,155,79,38,10,0,179.407
+apart,slab,63,38,true,4,66,false,511,267,122,19,0,156.802
+apart,slab,58,39,true,4,54,false,502,238,132,22,0,177.764
+apart,combs,87,40,true,4,123,false,1783,867,458,27,0,188.273
+apart,arch,47,41,true,3,40,false,283,137,73,14,0,173.584
+apart,thin-bridge,49,42,true,3,63,false,552,304,124,18,0,158.548
+apart,torus,93,43,true,4,57,false,574,252,161,23,0,211.703
+apart,staircase,50,44,true,4,41,false,197,91,53,13,0,179.655
+apart,torus,34,45,true,3,46,false,217,87,65,10,0,185.339
+apart,hollow-sphere,30,46,true,2,30,false,112,52,30,11,0,195.898
+apart,hollow-cube,62,47,true,3,41,false,258,124,67,16,0,193.159
+apart,cylinder,61,48,true,3,28,false,142,54,44,15,0,188.447
+apart,combs,60,49,true,3,47,false,417,181,118,17,0,183.307
+apart,staircase,75,50,true,4,49,false,407,187,110,20,0,182.774
+apart,heart,44,51,true,3,26,false,128,52,38,13,0,173.582
+apart,mug,85,52,true,4,40,false,356,172,92,20,0,197.066
+apart,dome,32,53,true,3,29,false,107,27,40,10,0,221.029
+apart,torus,69,54,true,3,70,false,579,287,146,21,0,181.894
+apart,sphere,47,55,true,5,41,false,213,99,57,11,0,197.281
+apart,hollow-cube,83,56,true,4,103,false,661,339,161,21,0,189.794
+apart,cube,77,57,true,4,36,false,271,133,69,17,0,195.328
+apart,sphere,96,58,true,4,28,false,219,101,59,19,0,214.938
+apart,slab,77,59,true,4,69,false,683,301,191,24,0,171.222
+apart,thin-bridge,81,60,true,4,89,false,1171,701,235,29,0,178.821
+locked free,cube,63,1,true,11,108,false,257,125,66,9,0,226.987
+locked free,cube,63,2,true,11,88,false,255,129,63,10,0,239.212
+locked free,cube,63,3,true,11,99,false,257,135,61,8,0,232.02
+locked free,sphere,63,1,true,11,82,false,183,87,48,8,0,253.572
+locked free,sphere,63,2,true,11,74,false,181,77,52,9,0,260.116
+locked free,sphere,63,3,true,11,84,false,179,83,48,9,0,253.188
+locked free,slab,63,1,true,12,1847,true,1239,357,441,19,0,280.658
+locked free,slab,63,2,true,12,1167,true,798,400,199,17,0,285.848
+locked free,slab,63,3,true,12,632,true,589,235,177,22,0,281.172
+locked free,cylinder,63,1,true,11,87,false,221,93,64,8,0,244.618
+locked free,cylinder,63,2,true,11,90,false,221,95,63,8,0,247.174
+locked free,cylinder,63,3,true,11,87,false,221,103,59,8,0,248.667
+locked free,arch,63,1,true,11,83,false,810,456,177,25,0,192.155
+locked free,arch,63,2,true,11,85,false,790,474,158,21,0,193.982
+locked free,arch,63,3,true,11,89,false,832,484,174,22,0,191.383
+locked free,bridge,63,1,true,12,92,false,361,155,103,13,0,237.17
+locked free,bridge,63,2,true,12,87,false,381,177,102,14,0,242.418
+locked free,bridge,63,3,true,12,79,false,349,149,100,16,0,246.127
+locked free,chair,63,1,true,12,2356,true,1266,426,420,19,0,284.695
+locked free,chair,63,2,true,12,1267,true,1033,399,317,20,0,281.054
+locked free,chair,63,3,true,12,631,true,517,247,135,19,0,281.664
+locked free,mug,63,1,true,12,1829,true,1140,336,402,17,0,282.668
+locked free,mug,63,2,true,12,1123,true,318,126,96,15,0,291.839
+locked free,mug,63,3,true,12,621,true,398,152,123,15,0,285.317
+locked free,heart,63,1,true,12,79,false,276,124,76,11,0,245.724
+locked free,heart,63,2,true,12,81,false,274,128,73,12,0,240.375
+locked free,heart,63,3,true,12,85,false,288,122,83,14,0,240.62
+locked free,hand,63,1,true,12,87,false,306,164,71,14,0,218.077
+locked free,hand,63,2,true,12,87,false,306,148,79,13,0,217.127
+locked free,hand,63,3,true,12,87,false,316,162,77,13,0,221.261
+locked free,staircase,63,1,true,12,70,false,203,99,52,11,0,253.173
+locked free,staircase,63,2,true,12,88,false,229,95,67,10,0,239.418
+locked free,staircase,63,3,true,12,83,false,215,91,62,11,0,241.743
+locked free,dome,63,1,true,12,136,false,456,188,134,10,0,216.55
+locked free,dome,63,2,true,12,89,false,456,182,137,13,0,223.298
+locked free,dome,63,3,true,12,91,false,408,158,125,11,0,218.791
+locked free,torus,63,1,true,11,818,true,1281,379,451,18,0,263.768
+locked free,torus,63,2,true,11,767,true,1025,325,350,19,0,270.528
+locked free,torus,63,3,true,11,1152,true,618,248,185,18,0,289.361
+locked free,hollow-cube,63,1,true,11,92,false,268,148,60,8,0,239.023
+locked free,hollow-cube,63,2,true,11,95,false,264,134,65,8,0,235.986
+locked free,hollow-cube,63,3,true,11,96,false,256,130,63,8,0,238.377
+locked free,hollow-sphere,63,1,true,12,75,false,188,78,55,9,0,256.06
+locked free,hollow-sphere,63,2,true,12,78,false,194,82,56,11,0,254.289
+locked free,hollow-sphere,63,3,true,12,79,false,176,70,53,9,0,254.878
+locked free,helix,63,1,true,11,77,false,491,175,158,15,0,204.432
+locked free,helix,63,2,true,11,84,false,543,201,171,16,0,201.409
+locked free,helix,63,3,true,11,91,false,581,189,196,14,0,200.402
+locked free,hourglass,63,1,true,12,65,false,282,112,85,11,0,218.306
+locked free,hourglass,63,2,true,12,79,false,358,144,107,12,0,211.785
+locked free,hourglass,63,3,true,12,62,false,290,124,83,11,0,221.769
+locked free,combs,63,1,true,12,1903,true,2234,1012,611,22,0,276.722
+locked free,combs,63,2,true,12,1197,true,1387,785,301,21,0,281.935
+locked free,combs,63,3,true,12,708,true,1628,946,341,21,0,266.401
+locked free,thin-bridge,63,1,true,11,134,false,901,535,183,17,0,201.462
+locked free,thin-bridge,63,2,true,11,120,false,809,483,163,18,0,206.636
+locked free,thin-bridge,63,3,true,11,130,false,879,493,193,18,0,202.204
+locked floor,cube,45,1,true,10,68,false,166,68,49,11,0,240.272
+locked floor,cube,45,2,true,10,70,false,154,60,47,8,0,240.068
+locked floor,cube,45,3,true,10,77,false,184,78,53,10,0,238.271
+locked floor,sphere,45,1,true,10,76,false,169,71,49,10,0,248.166
+locked floor,sphere,45,2,true,10,80,false,167,61,53,7,0,241.682
+locked floor,sphere,45,3,true,10,77,false,175,61,57,8,0,244.825
+locked floor,slab,45,1,true,10,74,false,143,59,42,8,0,221.845
+locked floor,slab,45,2,true,10,79,false,169,83,43,9,0,217.302
+locked floor,slab,45,3,true,10,79,false,197,109,44,10,0,222.941
+locked floor,cylinder,45,1,true,10,69,false,183,73,55,12,0,237.423
+locked floor,cylinder,45,2,true,10,80,false,201,97,52,9,0,231.552
+locked floor,cylinder,45,3,true,10,74,false,211,95,58,12,0,242.672
+locked floor,arch,45,1,true,9,544,true,877,443,217,15,0,254.632
+locked floor,arch,45,2,true,9,537,true,896,450,223,16,0,257.638
+locked floor,arch,45,3,true,9,1625,true,791,417,187,16,0,278.661
+locked floor,bridge,45,1,true,9,51,false,153,67,43,7,0,206.546
+locked floor,bridge,45,2,true,9,53,false,151,65,43,8,0,205.708
+locked floor,bridge,45,3,true,9,47,false,153,73,40,9,0,206.731
+locked floor,chair,45,1,true,10,482,true,382,184,99,14,0,266.571
+locked floor,chair,45,2,true,10,502,true,417,177,120,13,0,263.49
+locked floor,chair,45,3,true,10,1232,true,572,250,161,17,0,279.523
+locked floor,mug,45,1,true,10,70,false,150,62,44,11,0,249.211
+locked floor,mug,45,2,true,10,74,false,180,62,59,10,0,244.702
+locked floor,mug,45,3,true,10,71,false,164,66,49,11,0,248.505
+locked floor,heart,45,1,true,10,58,false,268,142,63,12,0,208.243
+locked floor,heart,45,2,true,10,67,false,300,138,81,10,0,202.687
+locked floor,heart,45,3,true,10,66,false,292,120,86,10,0,202.365
+locked floor,hand,45,1,true,10,84,false,243,113,65,10,0,211.466
+locked floor,hand,45,2,true,10,90,false,271,131,70,10,0,206.818
+locked floor,hand,45,3,true,10,97,false,295,139,78,11,0,200.507
+locked floor,staircase,45,1,true,10,74,false,168,76,46,10,0,244.038
+locked floor,staircase,45,2,true,10,68,false,138,54,42,9,0,244.141
+locked floor,staircase,45,3,true,10,73,false,138,66,36,9,0,238.913
+locked floor,dome,45,1,true,10,37,false,82,28,27,6,0,243.886
+locked floor,dome,45,2,true,10,40,false,88,30,29,6,0,240.471
+locked floor,dome,45,3,true,10,42,false,90,32,29,6,0,239.645
+locked floor,torus,45,1,true,10,62,false,101,47,27,10,0,249.705
+locked floor,torus,45,2,true,10,61,false,107,47,30,9,0,249.216
+locked floor,torus,45,3,true,10,66,false,111,45,33,8,0,245.429
+locked floor,hollow-cube,45,1,true,10,65,false,182,78,52,10,0,250.351
+locked floor,hollow-cube,45,2,true,10,62,false,158,62,48,11,0,253.058
+locked floor,hollow-cube,45,3,true,10,73,false,158,62,48,9,0,243.444
+locked floor,hollow-sphere,45,1,true,10,78,false,214,60,77,10,0,267.142
+locked floor,hollow-sphere,45,2,true,10,73,false,202,54,74,11,0,267.265
+locked floor,hollow-sphere,45,3,true,10,75,false,216,60,78,12,0,264.769
+locked floor,helix,45,1,true,10,46,false,198,92,53,11,0,206.696
+locked floor,helix,45,2,true,10,47,false,202,88,57,13,0,207.552
+locked floor,helix,45,3,true,10,49,false,220,94,63,12,0,198.4
+locked floor,hourglass,45,1,true,10,84,false,283,151,66,12,0,225.313
+locked floor,hourglass,45,2,true,10,88,false,275,133,71,12,0,215.404
+locked floor,hourglass,45,3,true,10,87,false,293,157,68,11,0,217.616
+locked floor,combs,45,1,true,10,113,false,571,303,134,14,0,211.651
+locked floor,combs,45,2,true,10,106,false,505,281,112,17,0,211.427
+locked floor,combs,45,3,true,10,107,false,525,287,119,15,0,212.279
+locked floor,thin-bridge,45,1,true,9,81,false,536,284,126,12,0,174.292
+locked floor,thin-bridge,45,2,true,9,87,false,502,252,125,11,0,171.459
+locked floor,thin-bridge,45,3,true,9,89,false,548,278,135,11,0,169.962

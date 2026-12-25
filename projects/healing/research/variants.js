@@ -110,7 +110,10 @@ const helpful = {
   vote: {
     rule: 'Vote on where the shape stands',
     change: [
-      ['  let i = votes.indexOf(Math.max(...votes)),', '  let i = votes.findIndex(Boolean),'],
+      [
+        '  let i = votes.indexOf(Math.max(...votes)),',
+        '  let i = Math.max(0, votes.findIndex(Boolean)),',
+      ],
     ],
   },
   late: {

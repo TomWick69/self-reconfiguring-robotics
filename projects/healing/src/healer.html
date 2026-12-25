@@ -1,0 +1,91 @@
+<!--SLOT HEADING-->
+<div class="row"><select id="target" class="fit" aria-label="What they shall become"></select><button id="reset" class="icon small" title="Start over from a heap (R)" aria-label="Start over from a heap"><i data-icon="reset"></i></button></div>
+<div class="row state"><span id="status" role="status">Waking up</span><span id="size"></span><span id="placed"></span></div>
+<!--SLOT STACK-->
+<form id="ask" role="search" autocomplete="off">
+  <input id="wish" type="text" placeholder="What should they become?" aria-label="What should they become?" role="combobox" aria-expanded="false" aria-controls="ideas" aria-autocomplete="list" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="60" enterkeyhint="go">
+  <button id="go" type="submit" title="Tell them (Enter)" aria-label="Tell them" hidden><i data-icon="arrow"></i></button>
+  <span class="ways" role="group" aria-label="Other ways to enter a shape">
+    <button type="button" data-way="draw" title="Draw it (D)" aria-label="Draw it"><i data-icon="edit"></i></button>
+    <button type="button" data-way="picture" title="Use a picture" aria-label="Use a picture"><i data-icon="image"></i></button>
+    <button type="button" data-way="outlines" title="Draw it from two sides" aria-label="Draw it from two sides"><i data-icon="sides"></i></button>
+    <button type="button" data-way="file" title="Open a 3D file" aria-label="Open a 3D file"><i data-icon="solid"></i></button>
+  </span>
+  <button type="button" id="ways" popovertarget="waysMenu" title="Draw or upload a shape" aria-label="Draw or upload a shape"><i data-icon="edit"></i></button>
+  <div id="ideas" role="listbox" aria-label="Shapes" hidden></div>
+</form>
+<div id="waysMenu" class="menu" popover aria-label="Ways to enter a shape">
+  <button data-act data-way="draw"><i data-icon="edit"></i>Draw it</button>
+  <button data-act data-way="picture"><i data-icon="image"></i>Use a picture</button>
+  <button data-act data-way="outlines"><i data-icon="sides"></i>Draw it from two sides</button>
+  <button data-act data-way="file"><i data-icon="solid"></i>Open a 3D file</button>
+</div>
+<div id="answer" role="status" hidden></div>
+<!--SLOT DOCK-->
+<div id="dock" role="toolbar" aria-label="What to do with the swarm" aria-orientation="vertical">
+  <button data-tool="look" title="Look at a module (1)"><svg viewBox="0 0 24 24"><path d="M5 3.5l14 7-6 2.2L10.4 19z"/></svg>Look</button>
+  <button data-tool="smash" title="Break a piece out (2)"><svg viewBox="0 0 24 24"><path d="M12 2.8l1.9 4.9 4.6-2.2-2.2 4.6 4.9 1.9-4.9 1.9 2.2 4.6-4.6-2.2-1.9 4.9-1.9-4.9-4.6 2.2 2.2-4.6L2.8 12l4.9-1.9-2.2-4.6 4.6 2.2z"/></svg>Smash</button>
+  <button data-tool="cut" title="Draw a line through a robot (3)"><svg viewBox="0 0 24 24"><path d="M6 9a3 3 0 1 0 0-6 3 3 0 0 0 0 6M6 21a3 3 0 1 0 0-6 3 3 0 0 0 0 6M20 4 8.1 15.9M14.5 14.5 20 20M8.1 8.1 12 12"/></svg>Cut</button>
+  <button data-tool="carry" title="Drag a robot along the floor (4)"><svg viewBox="0 0 24 24"><path d="M12 3v18M3 12h18M9 6l3-3 3 3M9 18l3 3 3-3M6 9l-3 3 3 3M18 9l3 3-3 3"/></svg>Carry</button>
+  <button data-tool="feed" title="Put new modules somewhere (5)"><svg viewBox="0 0 24 24"><path d="M12 2.8l8 4.6v9.2l-8 4.6-8-4.6V7.4zM12 8.6v6.8M8.6 12h6.8"/></svg>Feed</button>
+  <button data-tool="flag" title="Call them to a place on the floor (6)"><svg viewBox="0 0 24 24"><path d="M6 21V4M6 4.6h12l-3 4 3 4H6"/></svg>Flag</button>
+  <label id="amount" title="How much at once"><output id="reachValue"></output><input type="range" id="reach" aria-label="How much at once"></label>
+</div>
+<svg id="knife" aria-hidden="true" hidden><line/></svg>
+<!--SLOT LENS-->
+<label id="lens">Show<select id="colors" class="fit" aria-label="What the colors show"><option value="motion">Movement</option><option value="roles">What each one does</option><option value="names">Whom they follow</option><option value="tree">Who holds whom</option><option value="smell">The way to open places</option></select></label>
+<!--SLOT TABS-->
+<button role="tab" data-scroll="tale" aria-selected="true">Story</button><button role="tab" data-scroll="mind" aria-selected="false">Module</button><button role="tab" data-scroll="facts" aria-selected="false">Numbers</button><button role="tab" data-scroll="config" aria-selected="false">Setup</button>
+<!--SLOT TOGGLES-->
+<label class="switch">Outline of the shape<input type="checkbox" id="ghost" checked></label>
+<label class="switch">Trails<input type="checkbox" id="trails" checked></label>
+<label class="switch">Module numbers<input type="checkbox" id="numbered"></label>
+<label class="switch">Turn slowly<input type="checkbox" id="spin"></label>
+<!--SLOT ACTIONS-->
+<button id="doSmash" data-act><i data-icon="close"></i>Break off a fifth<kbd>B</kbd></button>
+<button id="doCut" data-act><i data-icon="minus"></i>Cut it in two<kbd>X</kbd></button>
+<button id="doFeed" data-act><i data-icon="plus"></i>Add 16 modules<kbd>G</kbd></button>
+<hr>
+<button id="finish" data-act><i data-icon="next"></i>Skip to the end<kbd>E</kbd></button>
+<button id="photo" data-act><i data-icon="image"></i>Save picture</button>
+<!--SLOT PANEL-->
+<div class="pane" id="tale" role="tabpanel">
+  <ol id="story" aria-label="What has happened, the latest first"></ol>
+</div>
+<div class="pane" id="mind" role="tabpanel" hidden>
+  <p id="nobody" class="small">Choose <b>Look</b> and click a module. Then you see here what it feels, what it knows, and why it does what it does.</p>
+  <div id="somebody" hidden>
+    <section><h2 id="who"></h2><p id="does"></p><p id="why" class="small"></p></section>
+    <section><h2>What its sides feel</h2><svg id="net" viewBox="0 0 181 135" role="group" aria-label="The six sides of the module, unfolded"></svg></section>
+    <section><h2>What it knows</h2><dl id="knows"></dl></section>
+    <p class="small">That is almost all. It has never seen the whole robot, and nobody tells it what to do.</p>
+  </div>
+</div>
+<div class="pane" id="facts" role="tabpanel" hidden>
+  <section><div class="head"><h2>Modules in their place</h2><span id="moment"></span></div>
+    <svg id="activity" viewBox="0 0 280 104" role="img"></svg>
+  </section>
+  <section><div class="head"><h2>Audit</h2><span id="audit"></span></div>
+    <p id="verdict" class="small"></p>
+  </section>
+  <section><h2>So far</h2><dl id="sums"></dl></section>
+</div>
+<div class="pane" id="config" role="tabpanel" hidden>
+  <section><h2>Start</h2>
+    <label>The heap<select id="startPick"></select></label>
+    <label class="slide">Modules<output id="countValue"></output><input type="range" id="count" min="16" max="512" step="8"></label>
+  </section>
+  <section><h2>Talk</h2>
+    <label class="slide">Messages that get lost<output id="lossValue"></output><input type="range" id="loss" min="0" max="0.8" step="0.05"></label>
+    <label class="slide">Rounds of messages in a tick<output id="talkValue"></output><input type="range" id="talk" min="4" max="64" step="4"></label>
+    <p class="small">A module only reads the boards of its neighbors. In every round the news travels one module further. A new number of rounds starts everything anew.</p>
+  </section>
+  <section><h2>Trouble</h2>
+    <label class="switch">Storm<input type="checkbox" id="storm"></label>
+    <p class="small">Every 40 ticks some modules break off, and as many new ones arrive.</p>
+  </section>
+  <section><h2>Luck</h2>
+    <p class="small">When two choices are equally good, a module throws a die.</p>
+    <div class="tools"><button id="other">Start again with other dice</button></div>
+  </section>
+</div>

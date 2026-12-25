@@ -10,5 +10,11 @@
     "skipLibCheck": true,
     "types": ["node"]
   },
-  "include": ["src/module.js", "src/places.js", "src/world.js", "tests/audit.js", "tests/box.js"]
+  "include": [
+    "src/**/*.js",
+    "src/**/*.mjs",
+    "src/browser.d.ts",
+    "tests/audit.js",
+    "tests/box.js"
+  ]
 }

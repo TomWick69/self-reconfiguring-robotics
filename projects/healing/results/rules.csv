@@ -1,0 +1,829 @@
+off,rule,group,start,target,n,seed,solved,counted,ticks,shaken,steps,slides,wraps,most,alarms,reads
+none,All rules,pair,cube,sphere,64,1,true,3,17,false,80,40,20,11,0,180.992
+none,All rules,pair,cube,slab,64,2,true,3,39,false,294,114,90,17,0,155.407
+none,All rules,pair,cube,cylinder,64,3,true,3,25,false,110,50,30,12,0,182.213
+none,All rules,pair,cube,arch,64,4,true,3,66,false,666,388,139,18,0,181.198
+none,All rules,pair,cube,bridge,64,5,true,3,50,false,410,192,109,15,0,187.394
+none,All rules,pair,cube,chair,64,6,true,3,69,false,623,325,149,18,0,166.27
+none,All rules,pair,cube,mug,64,7,true,3,37,false,200,102,49,13,0,190.757
+none,All rules,pair,cube,heart,64,8,true,3,30,false,298,120,89,17,0,183.874
+none,All rules,pair,cube,hand,64,9,true,3,41,false,343,171,86,19,0,162.572
+none,All rules,pair,cube,staircase,64,10,true,3,20,false,50,24,13,8,0,173.955
+none,All rules,pair,cube,dome,64,11,true,3,36,false,191,73,59,16,0,194.184
+none,All rules,pair,cube,torus,64,12,true,3,52,false,436,214,111,17,0,177.101
+none,All rules,pair,cube,hollow-cube,64,13,true,3,27,false,38,14,12,5,0,175.211
+none,All rules,pair,cube,hollow-sphere,64,14,true,3,116,false,202,70,66,12,0,269.362
+none,All rules,pair,cube,helix,64,15,true,3,80,false,607,243,182,18,0,187.229
+none,All rules,pair,cube,hourglass,64,16,true,3,50,false,406,184,111,16,0,183.777
+none,All rules,pair,cube,combs,64,17,true,3,106,false,1289,777,256,26,0,154.532
+none,All rules,pair,cube,thin-bridge,64,18,true,3,94,false,988,602,193,23,0,164.915
+none,All rules,pair,sphere,cube,64,19,true,2,27,false,118,62,28,10,0,173.747
+none,All rules,pair,slab,cube,64,20,true,4,38,false,272,114,79,18,0,167.164
+none,All rules,pair,cylinder,cube,64,21,true,3,17,false,78,50,14,10,0,182.165
+none,All rules,pair,arch,cube,64,22,true,4,81,false,616,348,134,19,0,169.087
+none,All rules,pair,bridge,cube,64,23,true,4,51,false,342,166,88,16,0,174.302
+none,All rules,pair,chair,cube,64,24,true,5,64,false,661,331,165,20,0,174.351
+none,All rules,pair,mug,cube,64,25,true,3,31,false,166,74,46,10,0,183.975
+none,All rules,pair,heart,cube,64,26,true,3,36,false,288,158,65,19,0,182.802
+none,All rules,pair,hand,cube,64,27,true,4,40,false,339,183,78,19,0,168.98
+none,All rules,pair,staircase,cube,64,28,true,3,10,false,34,14,10,10,0,169.787
+none,All rules,pair,dome,cube,64,29,true,3,33,false,183,101,41,15,0,181.407
+none,All rules,pair,torus,cube,64,30,true,4,58,false,372,162,105,15,0,173.312
+none,All rules,pair,hollow-cube,cube,64,31,true,3,30,false,44,24,10,3,0,185.126
+none,All rules,pair,hollow-sphere,cube,64,32,true,3,28,false,150,68,41,14,0,201.915
+none,All rules,pair,helix,cube,64,33,true,12,94,false,289,113,88,9,0,175.588
+none,All rules,pair,hourglass,cube,64,34,true,4,58,false,344,162,91,13,0,175.391
+none,All rules,pair,combs,cube,64,35,true,10,123,false,601,337,132,16,0,156.04
+none,All rules,pair,thin-bridge,cube,64,36,true,6,103,false,912,546,183,19,0,160.698
+none,All rules,pair,sphere,slab,64,37,true,2,41,false,316,140,88,20,0,162.032
+none,All rules,pair,slab,cylinder,64,38,true,4,41,false,360,166,97,18,0,181.739
+none,All rules,pair,cylinder,arch,64,39,true,3,57,false,552,318,117,21,0,179.802
+none,All rules,pair,arch,bridge,64,40,true,4,72,false,488,240,124,19,0,170.849
+none,All rules,pair,bridge,chair,64,41,true,4,66,false,621,313,154,21,0,159.835
+none,All rules,pair,chair,mug,64,42,true,5,65,false,669,345,162,22,0,180.532
+none,All rules,pair,mug,heart,64,43,true,3,55,false,480,230,125,17,0,185.589
+none,All rules,pair,heart,hand,64,44,true,3,40,false,263,133,65,18,0,148.496
+none,All rules,pair,hand,staircase,64,45,true,4,44,false,383,193,95,18,0,174.483
+none,All rules,pair,staircase,dome,64,46,true,3,34,false,195,75,60,13,0,194.35
+none,All rules,pair,dome,torus,64,47,true,3,31,false,173,67,53,11,0,177.005
+none,All rules,pair,torus,hollow-cube,64,48,true,4,56,false,380,170,105,16,0,181.007
+none,All rules,pair,hollow-cube,hollow-sphere,64,49,true,3,28,false,118,24,47,13,0,245.599
+none,All rules,pair,hollow-sphere,helix,64,50,true,3,83,false,651,243,204,20,0,192.273
+none,All rules,pair,helix,hourglass,64,51,true,12,134,false,397,159,119,7,0,175.853
+none,All rules,pair,hourglass,combs,64,52,true,4,109,false,1453,893,280,25,0,148.831
+none,All rules,pair,combs,thin-bridge,64,53,true,11,96,false,617,337,140,17,0,137.805
+none,All rules,pair,thin-bridge,sphere,64,54,true,6,96,false,784,528,128,19,0,169.561
+none,All rules,random,loose,sphere,64,1,true,4,47,false,278,126,76,17,0,191.59
+none,All rules,random,loose,slab,64,2,true,3,58,false,567,265,151,21,0,171.782
+none,All rules,random,loose,cylinder,64,3,true,3,24,false,162,66,48,16,0,189.769
+none,All rules,random,loose,arch,64,4,true,3,64,false,618,338,140,20,0,184.089
+none,All rules,random,loose,bridge,64,5,true,3,43,false,382,192,95,18,0,185.608
+none,All rules,random,loose,chair,64,6,true,3,52,false,480,262,109,21,0,164.597
+none,All rules,random,thin,sphere,64,1,true,4,61,false,567,309,129,23,0,192.185
+none,All rules,random,thin,slab,64,2,true,4,65,false,485,237,124,21,0,166.917
+none,All rules,random,thin,cylinder,64,3,true,3,39,false,294,102,96,19,0,197.781
+none,All rules,random,thin,arch,64,4,true,4,66,false,595,327,134,18,0,187.223
+none,All rules,random,thin,bridge,64,5,true,4,51,false,466,190,138,19,0,185.191
+none,All rules,random,thin,chair,64,6,true,5,55,false,480,242,119,22,0,158.014
+none,All rules,random,strand,sphere,64,1,true,11,126,false,1175,547,314,20,0,174.195
+none,All rules,random,strand,slab,64,2,true,9,128,false,1359,719,320,19,0,152.93
+none,All rules,random,strand,cylinder,64,3,true,9,94,false,716,336,190,19,0,179.381
+none,All rules,random,strand,arch,64,4,true,8,82,false,578,298,140,17,0,172.544
+none,All rules,random,strand,bridge,64,5,true,9,104,false,840,376,232,18,0,171.938
+none,All rules,random,strand,chair,64,6,true,10,81,false,558,290,134,19,0,150.003
+none,All rules,random,dense,sphere,64,1,true,3,22,false,108,52,28,13,0,184.487
+none,All rules,random,dense,slab,64,2,true,3,44,false,453,237,108,17,0,173.23
+none,All rules,random,dense,cylinder,64,3,true,2,27,false,172,74,49,15,0,188.76
+none,All rules,random,dense,arch,64,4,true,3,84,false,764,468,148,18,0,179.884
+none,All rules,random,dense,bridge,64,5,true,3,51,false,424,204,110,17,0,185.35
+none,All rules,random,dense,chair,64,6,true,3,49,false,383,201,91,16,0,154.569
+none,All rules,random,closed,sphere,64,1,true,4,30,false,168,74,47,12,0,199.512
+none,All rules,random,closed,slab,64,2,true,4,70,false,532,256,138,21,0,165.551
+none,All rules,random,closed,cylinder,64,3,true,4,35,false,171,71,50,11,0,206.85
+none,All rules,random,closed,arch,64,4,true,4,66,false,640,338,151,18,0,171.99
+none,All rules,random,closed,bridge,64,5,true,4,75,false,539,225,157,20,0,184.272
+none,All rules,random,closed,chair,64,6,true,3,62,false,651,337,157,23,0,173.111
+none,All rules,locked,locked free,cube,63,3,true,11,99,false,257,135,61,8,0,232.02
+none,All rules,locked,locked free,chair,63,3,true,12,631,true,517,247,135,19,0,281.664
+none,All rules,locked,locked free,heart,63,3,true,12,85,false,288,122,83,14,0,240.62
+none,All rules,locked,locked free,arch,63,3,true,11,89,false,832,484,174,22,0,191.383
+none,All rules,locked,locked floor,cube,45,3,true,10,77,false,184,78,53,10,0,238.271
+none,All rules,locked,locked floor,chair,45,3,true,10,1232,true,572,250,161,17,0,279.523
+none,All rules,locked,locked floor,heart,45,3,true,10,66,false,292,120,86,10,0,202.365
+none,All rules,locked,locked floor,arch,45,3,true,9,1625,true,791,417,187,16,0,278.661
+order,Fill the places in order,pair,cube,sphere,64,1,true,3,17,false,84,40,22,10,0,179.204
+order,Fill the places in order,pair,cube,slab,64,2,true,3,49,false,312,134,89,15,0,152.29
+order,Fill the places in order,pair,cube,cylinder,64,3,true,3,25,false,108,50,29,12,0,182.475
+order,Fill the places in order,pair,cube,arch,64,4,true,3,63,false,674,358,158,19,0,180.824
+order,Fill the places in order,pair,cube,bridge,64,5,true,3,54,false,404,178,113,17,0,182.053
+order,Fill the places in order,pair,cube,chair,64,6,true,3,73,false,631,341,145,19,0,168.208
+order,Fill the places in order,pair,cube,mug,64,7,true,3,40,false,216,106,55,12,0,189.1
+order,Fill the places in order,pair,cube,heart,64,8,true,3,30,false,266,112,77,18,0,186.601
+order,Fill the places in order,pair,cube,hand,64,9,true,3,42,false,359,179,90,19,0,158.844
+order,Fill the places in order,pair,cube,staircase,64,10,true,3,17,false,42,18,12,7,0,170.032
+order,Fill the places in order,pair,cube,dome,64,11,true,3,37,false,209,87,61,17,0,194.279
+order,Fill the places in order,pair,cube,torus,64,12,true,3,46,false,392,192,100,17,0,179.855
+order,Fill the places in order,pair,cube,hollow-cube,64,13,true,3,26,false,42,14,14,6,0,175.365
+order,Fill the places in order,pair,cube,hollow-sphere,64,14,true,3,24,false,136,58,39,13,0,244.286
+order,Fill the places in order,pair,cube,helix,64,15,true,3,81,false,591,217,187,17,0,189.541
+order,Fill the places in order,pair,cube,hourglass,64,16,true,3,44,false,384,168,108,16,0,185.268
+order,Fill the places in order,pair,cube,combs,64,17,true,3,106,false,1289,777,256,26,0,154.532
+order,Fill the places in order,pair,cube,thin-bridge,64,18,true,3,87,false,936,582,177,20,0,169.05
+order,Fill the places in order,pair,sphere,cube,64,19,true,2,22,false,98,58,20,10,0,179.227
+order,Fill the places in order,pair,slab,cube,64,20,true,4,38,false,330,164,83,20,0,172.258
+order,Fill the places in order,pair,cylinder,cube,64,21,true,3,17,false,76,46,15,9,0,181.653
+order,Fill the places in order,pair,arch,cube,64,22,true,4,69,false,666,428,119,20,0,175.849
+order,Fill the places in order,pair,bridge,cube,64,23,true,4,54,false,398,208,95,18,0,178.04
+order,Fill the places in order,pair,chair,cube,64,24,true,5,68,false,675,337,169,21,0,174.875
+order,Fill the places in order,pair,mug,cube,64,25,true,3,40,false,194,94,50,11,0,180.901
+order,Fill the places in order,pair,heart,cube,64,26,true,3,38,false,334,202,66,17,0,189.313
+order,Fill the places in order,pair,hand,cube,64,27,true,4,46,false,371,233,69,20,0,174.551
+order,Fill the places in order,pair,staircase,cube,64,28,true,3,10,false,34,14,10,10,0,167.894
+order,Fill the places in order,pair,dome,cube,64,29,true,3,36,false,203,117,43,17,0,180.253
+order,Fill the places in order,pair,torus,cube,64,30,true,4,63,false,388,190,99,17,0,175.304
+order,Fill the places in order,pair,hollow-cube,cube,64,31,true,3,17,false,28,12,8,6,0,183.108
+order,Fill the places in order,pair,hollow-sphere,cube,64,32,true,3,32,false,164,84,40,16,0,199.158
+order,Fill the places in order,pair,helix,cube,64,33,true,12,85,false,325,155,85,11,0,175.192
+order,Fill the places in order,pair,hourglass,cube,64,34,true,4,50,false,318,164,77,15,0,179.423
+order,Fill the places in order,pair,combs,cube,64,35,true,10,124,false,677,415,131,19,0,157.052
+order,Fill the places in order,pair,thin-bridge,cube,64,36,true,6,106,false,998,670,164,19,0,162.012
+order,Fill the places in order,pair,sphere,slab,64,37,true,2,47,false,338,164,87,17,0,161.22
+order,Fill the places in order,pair,slab,cylinder,64,38,true,4,42,false,368,168,100,20,0,182.44
+order,Fill the places in order,pair,cylinder,arch,64,39,true,3,57,false,558,326,116,18,0,180.656
+order,Fill the places in order,pair,arch,bridge,64,40,true,4,76,false,504,248,128,16,0,172.961
+order,Fill the places in order,pair,bridge,chair,64,41,true,4,52,false,569,291,139,21,0,165.328
+order,Fill the places in order,pair,chair,mug,64,42,true,5,66,false,675,313,181,21,0,177.268
+order,Fill the places in order,pair,mug,heart,64,43,true,3,57,false,446,222,112,18,0,183.354
+order,Fill the places in order,pair,heart,hand,64,44,true,3,38,false,221,99,61,18,0,146.817
+order,Fill the places in order,pair,hand,staircase,64,45,true,4,53,false,371,215,78,19,0,175.806
+order,Fill the places in order,pair,staircase,dome,64,46,true,3,32,false,191,97,47,13,0,197.035
+order,Fill the places in order,pair,dome,torus,64,47,true,3,33,false,181,81,50,13,0,174.992
+order,Fill the places in order,pair,torus,hollow-cube,64,48,true,4,55,false,408,196,106,18,0,178.718
+order,Fill the places in order,pair,hollow-cube,hollow-sphere,64,49,true,3,29,false,138,46,46,13,0,249.568
+order,Fill the places in order,pair,hollow-sphere,helix,64,50,true,3,84,false,701,287,207,18,0,192.358
+order,Fill the places in order,pair,helix,hourglass,64,51,true,12,139,false,349,139,105,7,0,174.352
+order,Fill the places in order,pair,hourglass,combs,64,52,true,4,109,false,1453,893,280,25,0,148.831
+order,Fill the places in order,pair,combs,thin-bridge,64,53,true,11,93,false,603,371,116,19,0,139.224
+order,Fill the places in order,pair,thin-bridge,sphere,64,54,true,6,104,false,918,612,153,19,0,168.376
+order,Fill the places in order,random,loose,sphere,64,1,true,4,45,false,330,178,76,19,0,195.718
+order,Fill the places in order,random,loose,slab,64,2,true,3,49,false,561,283,139,20,0,181.29
+order,Fill the places in order,random,loose,cylinder,64,3,true,3,25,false,172,70,51,16,0,191.119
+order,Fill the places in order,random,loose,arch,64,4,true,3,57,false,542,300,121,20,0,178.82
+order,Fill the places in order,random,loose,bridge,64,5,true,3,43,false,388,182,103,17,0,186.495
+order,Fill the places in order,random,loose,chair,64,6,true,3,59,false,508,286,111,19,0,164.695
+order,Fill the places in order,random,thin,sphere,64,1,true,4,66,false,673,371,151,19,0,195.82
+order,Fill the places in order,random,thin,slab,64,2,true,4,53,false,475,253,111,20,0,171.719
+order,Fill the places in order,random,thin,cylinder,64,3,true,3,36,false,290,136,77,20,0,199.473
+order,Fill the places in order,random,thin,arch,64,4,true,4,76,false,677,351,163,19,0,179.738
+order,Fill the places in order,random,thin,bridge,64,5,true,4,51,false,432,180,126,19,0,185.392
+order,Fill the places in order,random,thin,chair,64,6,true,5,55,false,472,230,121,22,0,156.386
+order,Fill the places in order,random,strand,sphere,64,1,true,11,122,false,1253,681,286,22,0,173.365
+order,Fill the places in order,random,strand,slab,64,2,true,9,130,false,1329,719,305,21,0,151.207
+order,Fill the places in order,random,strand,cylinder,64,3,true,9,98,false,808,420,194,21,0,181.947
+order,Fill the places in order,random,strand,arch,64,4,true,8,85,false,598,334,132,16,0,173.393
+order,Fill the places in order,random,strand,bridge,64,5,true,9,109,false,856,384,236,21,0,172.882
+order,Fill the places in order,random,strand,chair,64,6,true,10,84,false,600,306,147,18,0,149.458
+order,Fill the places in order,random,dense,sphere,64,1,true,3,24,false,112,50,31,12,0,184.432
+order,Fill the places in order,random,dense,slab,64,2,true,3,55,false,457,259,99,19,0,163.593
+order,Fill the places in order,random,dense,cylinder,64,3,true,2,28,false,174,68,53,16,0,185.57
+order,Fill the places in order,random,dense,arch,64,4,true,3,79,false,732,432,150,19,0,180.323
+order,Fill the places in order,random,dense,bridge,64,5,true,3,46,false,404,206,99,17,0,186.437
+order,Fill the places in order,random,dense,chair,64,6,true,3,49,false,379,203,88,17,0,156.356
+order,Fill the places in order,random,closed,sphere,64,1,true,4,32,false,180,98,41,14,0,201.116
+order,Fill the places in order,random,closed,slab,64,2,true,4,63,false,500,240,130,20,0,165.179
+order,Fill the places in order,random,closed,cylinder,64,3,true,4,35,false,153,73,40,11,0,204.513
+order,Fill the places in order,random,closed,arch,64,4,true,4,71,false,676,376,150,17,0,171.332
+order,Fill the places in order,random,closed,bridge,64,5,true,4,78,false,537,249,144,16,0,185.87
+order,Fill the places in order,random,closed,chair,64,6,true,3,67,false,675,347,164,22,0,176.402
+order,Fill the places in order,locked,locked free,cube,63,3,true,11,100,false,333,199,67,12,0,232.827
+order,Fill the places in order,locked,locked free,chair,63,3,true,12,624,true,517,233,142,19,0,283.295
+order,Fill the places in order,locked,locked free,heart,63,3,true,12,89,false,310,138,86,13,0,238.796
+order,Fill the places in order,locked,locked free,arch,63,3,true,11,83,false,798,430,184,20,0,192.681
+order,Fill the places in order,locked,locked floor,cube,45,3,true,10,71,false,204,110,47,12,0,247.387
+order,Fill the places in order,locked,locked floor,chair,45,3,true,10,1230,true,580,252,164,17,0,279.7
+order,Fill the places in order,locked,locked floor,heart,45,3,true,10,66,false,276,128,74,10,0,202.954
+order,Fill the places in order,locked,locked floor,arch,45,3,true,9,1620,true,783,399,192,16,0,279.135
+vote,Vote on where the shape stands,pair,cube,sphere,64,1,true,3,17,false,80,40,20,11,0,180.992
+vote,Vote on where the shape stands,pair,cube,slab,64,2,true,3,39,false,294,114,90,17,0,155.407
+vote,Vote on where the shape stands,pair,cube,cylinder,64,3,true,3,25,false,110,50,30,12,0,182.213
+vote,Vote on where the shape stands,pair,cube,arch,64,4,true,3,76,false,784,436,174,19,0,180.415
+vote,Vote on where the shape stands,pair,cube,bridge,64,5,true,3,50,false,410,192,109,15,0,187.394
+vote,Vote on where the shape stands,pair,cube,chair,64,6,true,3,69,false,623,325,149,18,0,166.27
+vote,Vote on where the shape stands,pair,cube,mug,64,7,true,3,37,false,200,102,49,13,0,190.757
+vote,Vote on where the shape stands,pair,cube,heart,64,8,true,3,30,false,298,120,89,17,0,183.874
+vote,Vote on where the shape stands,pair,cube,hand,64,9,true,3,41,false,343,171,86,19,0,162.572
+vote,Vote on where the shape stands,pair,cube,staircase,64,10,true,3,20,false,50,24,13,8,0,173.955
+vote,Vote on where the shape stands,pair,cube,dome,64,11,true,3,36,false,191,73,59,16,0,194.184
+vote,Vote on where the shape stands,pair,cube,torus,64,12,true,3,47,false,368,162,103,16,0,180.42
+vote,Vote on where the shape stands,pair,cube,hollow-cube,64,13,true,3,27,false,38,14,12,5,0,175.211
+vote,Vote on where the shape stands,pair,cube,hollow-sphere,64,14,true,3,116,false,202,70,66,12,0,269.362
+vote,Vote on where the shape stands,pair,cube,helix,64,15,true,3,90,false,743,291,226,17,0,187.005
+vote,Vote on where the shape stands,pair,cube,hourglass,64,16,true,3,50,false,406,184,111,16,0,183.777
+vote,Vote on where the shape stands,pair,cube,combs,64,17,true,3,106,false,1289,777,256,26,0,154.532
+vote,Vote on where the shape stands,pair,cube,thin-bridge,64,18,true,3,94,false,988,602,193,23,0,164.915
+vote,Vote on where the shape stands,pair,sphere,cube,64,19,true,2,27,false,118,62,28,10,0,173.747
+vote,Vote on where the shape stands,pair,slab,cube,64,20,true,4,38,false,272,114,79,18,0,167.164
+vote,Vote on where the shape stands,pair,cylinder,cube,64,21,true,3,17,false,78,50,14,10,0,182.165
+vote,Vote on where the shape stands,pair,arch,cube,64,22,true,4,85,false,634,328,153,18,0,170.66
+vote,Vote on where the shape stands,pair,bridge,cube,64,23,true,4,51,false,342,166,88,16,0,174.302
+vote,Vote on where the shape stands,pair,chair,cube,64,24,true,5,64,false,661,331,165,20,0,174.351
+vote,Vote on where the shape stands,pair,mug,cube,64,25,true,3,31,false,166,74,46,10,0,183.975
+vote,Vote on where the shape stands,pair,heart,cube,64,26,true,3,36,false,288,158,65,19,0,182.802
+vote,Vote on where the shape stands,pair,hand,cube,64,27,true,4,40,false,339,183,78,19,0,168.98
+vote,Vote on where the shape stands,pair,staircase,cube,64,28,true,3,10,false,34,14,10,10,0,169.787
+vote,Vote on where the shape stands,pair,dome,cube,64,29,true,3,33,false,183,101,41,15,0,181.407
+vote,Vote on where the shape stands,pair,torus,cube,64,30,true,4,45,false,388,150,119,18,0,173.011
+vote,Vote on where the shape stands,pair,hollow-cube,cube,64,31,true,3,30,false,44,24,10,3,0,185.126
+vote,Vote on where the shape stands,pair,hollow-sphere,cube,64,32,true,3,28,false,150,68,41,14,0,201.915
+vote,Vote on where the shape stands,pair,helix,cube,64,33,true,13,95,false,347,145,101,9,0,177.107
+vote,Vote on where the shape stands,pair,hourglass,cube,64,34,true,4,58,false,344,162,91,13,0,175.391
+vote,Vote on where the shape stands,pair,combs,cube,64,35,true,10,123,false,601,337,132,16,0,156.04
+vote,Vote on where the shape stands,pair,thin-bridge,cube,64,36,true,6,103,false,912,546,183,19,0,160.698
+vote,Vote on where the shape stands,pair,sphere,slab,64,37,true,2,41,false,316,140,88,20,0,162.032
+vote,Vote on where the shape stands,pair,slab,cylinder,64,38,true,4,41,false,360,166,97,18,0,181.739
+vote,Vote on where the shape stands,pair,cylinder,arch,64,39,true,3,63,false,658,362,148,19,0,179.84
+vote,Vote on where the shape stands,pair,arch,bridge,64,40,true,4,72,false,488,240,124,19,0,170.849
+vote,Vote on where the shape stands,pair,bridge,chair,64,41,true,4,66,false,621,313,154,21,0,159.835
+vote,Vote on where the shape stands,pair,chair,mug,64,42,true,5,65,false,669,345,162,22,0,180.532
+vote,Vote on where the shape stands,pair,mug,heart,64,43,true,3,48,false,424,194,115,20,0,187.367
+vote,Vote on where the shape stands,pair,heart,hand,64,44,true,3,40,false,263,133,65,18,0,148.496
+vote,Vote on where the shape stands,pair,hand,staircase,64,45,true,4,44,false,383,193,95,18,0,174.483
+vote,Vote on where the shape stands,pair,staircase,dome,64,46,true,3,34,false,195,75,60,13,0,194.35
+vote,Vote on where the shape stands,pair,dome,torus,64,47,true,3,33,false,183,97,43,11,0,180.149
+vote,Vote on where the shape stands,pair,torus,hollow-cube,64,48,true,4,41,false,322,136,93,19,0,183.713
+vote,Vote on where the shape stands,pair,hollow-cube,hollow-sphere,64,49,true,3,28,false,118,24,47,13,0,245.599
+vote,Vote on where the shape stands,pair,hollow-sphere,helix,64,50,true,3,83,false,651,243,204,20,0,192.273
+vote,Vote on where the shape stands,pair,helix,hourglass,64,51,true,12,134,false,397,159,119,7,0,175.853
+vote,Vote on where the shape stands,pair,hourglass,combs,64,52,true,4,109,false,1453,893,280,25,0,148.831
+vote,Vote on where the shape stands,pair,combs,thin-bridge,64,53,true,11,96,false,617,337,140,17,0,137.805
+vote,Vote on where the shape stands,pair,thin-bridge,sphere,64,54,true,6,96,false,784,528,128,19,0,169.561
+vote,Vote on where the shape stands,random,loose,sphere,64,1,true,4,40,false,340,162,89,17,0,200.961
+vote,Vote on where the shape stands,random,loose,slab,64,2,true,3,58,false,567,265,151,21,0,171.782
+vote,Vote on where the shape stands,random,loose,cylinder,64,3,true,3,24,false,162,66,48,16,0,189.769
+vote,Vote on where the shape stands,random,loose,arch,64,4,true,3,63,false,578,336,121,19,0,176.713
+vote,Vote on where the shape stands,random,loose,bridge,64,5,true,3,43,false,382,192,95,18,0,185.608
+vote,Vote on where the shape stands,random,loose,chair,64,6,true,3,54,false,500,246,127,21,0,161.1
+vote,Vote on where the shape stands,random,thin,sphere,64,1,true,4,61,false,567,309,129,23,0,192.185
+vote,Vote on where the shape stands,random,thin,slab,64,2,true,4,65,false,485,237,124,21,0,166.917
+vote,Vote on where the shape stands,random,thin,cylinder,64,3,true,4,46,false,346,158,94,19,0,198.74
+vote,Vote on where the shape stands,random,thin,arch,64,4,true,4,66,false,639,355,142,17,0,185.303
+vote,Vote on where the shape stands,random,thin,bridge,64,5,true,4,51,false,466,190,138,19,0,185.191
+vote,Vote on where the shape stands,random,thin,chair,64,6,true,5,55,false,480,242,119,22,0,158.014
+vote,Vote on where the shape stands,random,strand,sphere,64,1,true,11,152,false,1303,583,360,19,0,173.581
+vote,Vote on where the shape stands,random,strand,slab,64,2,true,9,128,false,1359,719,320,19,0,152.93
+vote,Vote on where the shape stands,random,strand,cylinder,64,3,true,9,83,false,676,352,162,22,0,179.229
+vote,Vote on where the shape stands,random,strand,arch,64,4,true,8,91,false,596,286,155,16,0,172.478
+vote,Vote on where the shape stands,random,strand,bridge,64,5,true,9,104,false,840,376,232,18,0,171.938
+vote,Vote on where the shape stands,random,strand,chair,64,6,true,10,77,false,664,346,159,19,0,154.998
+vote,Vote on where the shape stands,random,dense,sphere,64,1,true,3,22,false,108,52,28,13,0,184.487
+vote,Vote on where the shape stands,random,dense,slab,64,2,true,3,44,false,453,237,108,17,0,173.23
+vote,Vote on where the shape stands,random,dense,cylinder,64,3,true,3,36,false,230,96,67,15,0,188.846
+vote,Vote on where the shape stands,random,dense,arch,64,4,true,3,84,false,764,468,148,18,0,179.884
+vote,Vote on where the shape stands,random,dense,bridge,64,5,true,3,51,false,424,204,110,17,0,185.35
+vote,Vote on where the shape stands,random,dense,chair,64,6,true,3,49,false,383,201,91,16,0,154.569
+vote,Vote on where the shape stands,random,closed,sphere,64,1,true,4,37,false,228,84,72,13,0,200.799
+vote,Vote on where the shape stands,random,closed,slab,64,2,true,4,70,false,532,256,138,21,0,165.551
+vote,Vote on where the shape stands,random,closed,cylinder,64,3,true,4,27,false,163,63,50,14,0,210.025
+vote,Vote on where the shape stands,random,closed,arch,64,4,true,4,60,false,576,308,134,17,0,176.929
+vote,Vote on where the shape stands,random,closed,bridge,64,5,true,4,75,false,539,225,157,20,0,184.272
+vote,Vote on where the shape stands,random,closed,chair,64,6,true,3,70,false,639,331,154,19,0,170.664
+vote,Vote on where the shape stands,locked,locked free,cube,63,3,true,12,92,false,292,134,79,10,0,236.143
+vote,Vote on where the shape stands,locked,locked free,chair,63,3,true,12,629,true,572,290,141,21,0,282.601
+vote,Vote on where the shape stands,locked,locked free,heart,63,3,true,12,85,false,288,122,83,14,0,240.62
+vote,Vote on where the shape stands,locked,locked free,arch,63,3,true,12,663,true,987,515,236,19,0,278.66
+vote,Vote on where the shape stands,locked,locked floor,cube,45,3,true,10,77,false,184,78,53,10,0,238.271
+vote,Vote on where the shape stands,locked,locked floor,chair,45,3,true,9,1213,true,455,203,126,12,0,280.091
+vote,Vote on where the shape stands,locked,locked floor,heart,45,3,true,10,66,false,292,120,86,10,0,202.365
+vote,Vote on where the shape stands,locked,locked floor,arch,45,3,true,9,1628,true,954,482,236,17,0,278.686
+late,Whoever wants to leave passes the heartbeat on later,pair,cube,sphere,64,1,true,3,17,false,80,40,20,11,0,180.992
+late,Whoever wants to leave passes the heartbeat on later,pair,cube,slab,64,2,true,3,45,false,336,146,95,16,0,160.298
+late,Whoever wants to leave passes the heartbeat on later,pair,cube,cylinder,64,3,true,3,25,false,110,50,30,12,0,182.213
+late,Whoever wants to leave passes the heartbeat on later,pair,cube,arch,64,4,true,3,83,false,766,446,160,20,0,177.351
+late,Whoever wants to leave passes the heartbeat on later,pair,cube,bridge,64,5,true,3,52,false,388,168,110,16,0,182.833
+late,Whoever wants to leave passes the heartbeat on later,pair,cube,chair,64,6,true,3,550,false,603,293,155,16,0,137.888
+late,Whoever wants to leave passes the heartbeat on later,pair,cube,mug,64,7,true,3,33,false,168,72,48,12,0,194.761
+late,Whoever wants to leave passes the heartbeat on later,pair,cube,heart,64,8,true,3,36,false,320,136,92,19,0,183.687
+late,Whoever wants to leave passes the heartbeat on later,pair,cube,hand,64,9,true,3,49,false,351,185,83,19,0,156.221
+late,Whoever wants to leave passes the heartbeat on later,pair,cube,staircase,64,10,true,3,13,false,42,14,14,8,0,170.933
+late,Whoever wants to leave passes the heartbeat on later,pair,cube,dome,64,11,true,3,34,false,193,83,55,15,0,195.69
+late,Whoever wants to leave passes the heartbeat on later,pair,cube,torus,64,12,true,3,48,false,406,202,102,16,0,182.034
+late,Whoever wants to leave passes the heartbeat on later,pair,cube,hollow-cube,64,13,false,3,800,true,712,214,249,13,0,196.839
+late,Whoever wants to leave passes the heartbeat on later,pair,cube,hollow-sphere,64,14,false,3,800,false,88,32,28,12,0,273.697
+late,Whoever wants to leave passes the heartbeat on later,pair,cube,helix,64,15,false,3,800,false,361,145,108,16,0,199.683
+late,Whoever wants to leave passes the heartbeat on later,pair,cube,hourglass,64,16,true,3,45,false,376,174,101,17,0,184.418
+late,Whoever wants to leave passes the heartbeat on later,pair,cube,combs,64,17,true,3,104,false,1287,777,255,22,0,155.544
+late,Whoever wants to leave passes the heartbeat on later,pair,cube,thin-bridge,64,18,true,3,90,false,920,512,204,18,0,167.301
+late,Whoever wants to leave passes the heartbeat on later,pair,sphere,cube,64,19,true,2,27,false,118,62,28,10,0,173.747
+late,Whoever wants to leave passes the heartbeat on later,pair,slab,cube,64,20,true,4,32,false,278,118,80,17,0,168.18
+late,Whoever wants to leave passes the heartbeat on later,pair,cylinder,cube,64,21,true,3,21,false,80,50,15,10,0,177.898
+late,Whoever wants to leave passes the heartbeat on later,pair,arch,cube,64,22,true,4,81,false,648,376,136,22,0,172.676
+late,Whoever wants to leave passes the heartbeat on later,pair,bridge,cube,64,23,true,4,59,false,380,156,112,18,0,175.962
+late,Whoever wants to leave passes the heartbeat on later,pair,chair,cube,64,24,true,5,68,false,615,339,138,23,0,179.501
+late,Whoever wants to leave passes the heartbeat on later,pair,mug,cube,64,25,true,3,38,false,166,84,41,12,0,181.161
+late,Whoever wants to leave passes the heartbeat on later,pair,heart,cube,64,26,true,3,44,false,316,154,81,17,0,182.767
+late,Whoever wants to leave passes the heartbeat on later,pair,hand,cube,64,27,true,4,57,false,379,195,92,20,0,169.271
+late,Whoever wants to leave passes the heartbeat on later,pair,staircase,cube,64,28,true,3,10,false,34,14,10,10,0,169.787
+late,Whoever wants to leave passes the heartbeat on later,pair,dome,cube,64,29,true,3,35,false,185,97,44,14,0,179.975
+late,Whoever wants to leave passes the heartbeat on later,pair,torus,cube,64,30,true,4,65,false,418,204,107,18,0,172.095
+late,Whoever wants to leave passes the heartbeat on later,pair,hollow-cube,cube,64,31,true,3,35,false,30,18,6,3,0,183.611
+late,Whoever wants to leave passes the heartbeat on later,pair,hollow-sphere,cube,64,32,true,3,30,false,156,74,41,13,0,203.424
+late,Whoever wants to leave passes the heartbeat on later,pair,helix,cube,64,33,true,12,100,false,349,137,106,11,0,176.748
+late,Whoever wants to leave passes the heartbeat on later,pair,hourglass,cube,64,34,true,4,54,false,334,160,87,16,0,178.266
+late,Whoever wants to leave passes the heartbeat on later,pair,combs,cube,64,35,true,10,68,false,487,257,115,18,0,152.133
+late,Whoever wants to leave passes the heartbeat on later,pair,thin-bridge,cube,64,36,true,6,100,false,838,544,147,18,0,162.331
+late,Whoever wants to leave passes the heartbeat on later,pair,sphere,slab,64,37,true,2,44,false,374,160,107,15,0,165.464
+late,Whoever wants to leave passes the heartbeat on later,pair,slab,cylinder,64,38,true,4,42,false,364,162,101,19,0,182.577
+late,Whoever wants to leave passes the heartbeat on later,pair,cylinder,arch,64,39,true,3,59,false,586,338,124,21,0,177.909
+late,Whoever wants to leave passes the heartbeat on later,pair,arch,bridge,64,40,true,4,64,false,454,208,123,16,0,171.45
+late,Whoever wants to leave passes the heartbeat on later,pair,bridge,chair,64,41,false,4,800,true,898,394,252,21,0,140.687
+late,Whoever wants to leave passes the heartbeat on later,pair,chair,mug,64,42,true,5,64,false,675,317,179,21,0,178.121
+late,Whoever wants to leave passes the heartbeat on later,pair,mug,heart,64,43,true,3,53,false,482,242,120,17,0,188.009
+late,Whoever wants to leave passes the heartbeat on later,pair,heart,hand,64,44,true,3,39,false,257,127,65,17,0,149.542
+late,Whoever wants to leave passes the heartbeat on later,pair,hand,staircase,64,45,true,4,54,false,375,169,103,21,0,172.052
+late,Whoever wants to leave passes the heartbeat on later,pair,staircase,dome,64,46,true,3,36,false,171,67,52,12,0,197.421
+late,Whoever wants to leave passes the heartbeat on later,pair,dome,torus,64,47,false,3,800,true,1331,365,484,11,0,170.926
+late,Whoever wants to leave passes the heartbeat on later,pair,torus,hollow-cube,64,48,true,4,61,false,398,172,113,16,0,177.407
+late,Whoever wants to leave passes the heartbeat on later,pair,hollow-cube,hollow-sphere,64,49,false,3,800,true,109,45,32,11,0,263.61
+late,Whoever wants to leave passes the heartbeat on later,pair,hollow-sphere,helix,64,50,false,3,800,false,424,160,132,15,0,189.766
+late,Whoever wants to leave passes the heartbeat on later,pair,helix,hourglass,64,51,true,12,134,false,435,179,128,7,0,175.805
+late,Whoever wants to leave passes the heartbeat on later,pair,hourglass,combs,64,52,true,4,114,false,1411,891,260,27,0,147.467
+late,Whoever wants to leave passes the heartbeat on later,pair,combs,thin-bridge,64,53,false,11,800,false,332,178,77,20,0,131.14
+late,Whoever wants to leave passes the heartbeat on later,pair,thin-bridge,sphere,64,54,true,6,95,false,804,536,134,18,0,170.531
+late,Whoever wants to leave passes the heartbeat on later,random,loose,sphere,64,1,true,4,44,false,278,124,77,15,0,192.759
+late,Whoever wants to leave passes the heartbeat on later,random,loose,slab,64,2,true,3,69,false,699,317,191,24,0,169.636
+late,Whoever wants to leave passes the heartbeat on later,random,loose,cylinder,64,3,true,3,26,false,164,62,51,15,0,189.197
+late,Whoever wants to leave passes the heartbeat on later,random,loose,arch,64,4,true,3,63,false,598,332,133,20,0,177.009
+late,Whoever wants to leave passes the heartbeat on later,random,loose,bridge,64,5,false,3,800,true,1271,451,410,18,0,186.979
+late,Whoever wants to leave passes the heartbeat on later,random,loose,chair,64,6,true,3,67,false,550,262,144,20,0,160.74
+late,Whoever wants to leave passes the heartbeat on later,random,thin,sphere,64,1,true,4,55,false,515,253,131,19,0,192.084
+late,Whoever wants to leave passes the heartbeat on later,random,thin,slab,64,2,true,4,67,false,519,245,137,20,0,168.097
+late,Whoever wants to leave passes the heartbeat on later,random,thin,cylinder,64,3,true,3,42,false,310,114,98,19,0,197.425
+late,Whoever wants to leave passes the heartbeat on later,random,thin,arch,64,4,true,4,68,false,633,329,152,18,0,181.392
+late,Whoever wants to leave passes the heartbeat on later,random,thin,bridge,64,5,true,4,56,false,446,190,128,19,0,184.309
+late,Whoever wants to leave passes the heartbeat on later,random,thin,chair,64,6,true,5,53,false,494,252,121,22,0,162.169
+late,Whoever wants to leave passes the heartbeat on later,random,strand,sphere,64,1,true,11,123,false,1159,571,294,20,0,174.132
+late,Whoever wants to leave passes the heartbeat on later,random,strand,slab,64,2,true,9,128,false,1339,725,307,20,0,152.7
+late,Whoever wants to leave passes the heartbeat on later,random,strand,cylinder,64,3,true,9,96,false,712,310,201,21,0,179.608
+late,Whoever wants to leave passes the heartbeat on later,random,strand,arch,64,4,true,8,72,false,572,304,134,18,0,179.699
+late,Whoever wants to leave passes the heartbeat on later,random,strand,bridge,64,5,true,9,110,false,848,376,236,21,0,173.066
+late,Whoever wants to leave passes the heartbeat on later,random,strand,chair,64,6,true,10,76,false,560,292,134,20,0,149.486
+late,Whoever wants to leave passes the heartbeat on later,random,dense,sphere,64,1,true,3,22,false,108,52,28,13,0,184.487
+late,Whoever wants to leave passes the heartbeat on later,random,dense,slab,64,2,true,3,58,false,501,233,134,19,0,165.051
+late,Whoever wants to leave passes the heartbeat on later,random,dense,cylinder,64,3,true,2,26,false,166,80,43,15,0,188.41
+late,Whoever wants to leave passes the heartbeat on later,random,dense,arch,64,4,false,3,800,false,681,393,144,18,0,153.206
+late,Whoever wants to leave passes the heartbeat on later,random,dense,bridge,64,5,true,3,49,false,438,202,118,18,0,184.385
+late,Whoever wants to leave passes the heartbeat on later,random,dense,chair,64,6,true,3,61,false,409,199,105,16,0,154.069
+late,Whoever wants to leave passes the heartbeat on later,random,closed,sphere,64,1,true,4,37,false,210,106,52,13,0,207.453
+late,Whoever wants to leave passes the heartbeat on later,random,closed,slab,64,2,true,4,66,false,536,244,146,20,0,160.521
+late,Whoever wants to leave passes the heartbeat on later,random,closed,cylinder,64,3,true,4,36,false,159,69,45,13,0,206.649
+late,Whoever wants to leave passes the heartbeat on later,random,closed,arch,64,4,true,4,80,false,796,420,188,18,0,174.737
+late,Whoever wants to leave passes the heartbeat on later,random,closed,bridge,64,5,true,4,73,false,561,245,158,17,0,185.156
+late,Whoever wants to leave passes the heartbeat on later,random,closed,chair,64,6,true,3,617,true,931,421,255,21,0,138.956
+late,Whoever wants to leave passes the heartbeat on later,locked,locked free,cube,63,3,true,11,82,false,241,103,69,10,0,244.122
+late,Whoever wants to leave passes the heartbeat on later,locked,locked free,chair,63,3,true,12,618,true,552,252,150,19,0,282.309
+late,Whoever wants to leave passes the heartbeat on later,locked,locked free,heart,63,3,true,12,79,false,316,150,83,13,0,245.478
+late,Whoever wants to leave passes the heartbeat on later,locked,locked free,arch,63,3,true,11,83,false,792,460,166,22,0,196.718
+late,Whoever wants to leave passes the heartbeat on later,locked,locked floor,cube,45,3,true,10,69,false,170,68,51,9,0,239.204
+late,Whoever wants to leave passes the heartbeat on later,locked,locked floor,chair,45,3,true,10,2092,true,920,354,283,17,0,225.641
+late,Whoever wants to leave passes the heartbeat on later,locked,locked floor,heart,45,3,true,10,53,false,306,136,85,15,0,212.452
+late,Whoever wants to leave passes the heartbeat on later,locked,locked floor,arch,45,3,true,9,1723,true,1041,465,288,16,0,272.925
+patience,Wait a little if the short way is blocked,pair,cube,sphere,64,1,true,3,21,false,90,46,22,11,0,181.849
+patience,Wait a little if the short way is blocked,pair,cube,slab,64,2,true,3,45,false,314,134,90,18,0,152.562
+patience,Wait a little if the short way is blocked,pair,cube,cylinder,64,3,true,3,23,false,116,58,29,12,0,181.994
+patience,Wait a little if the short way is blocked,pair,cube,arch,64,4,true,3,72,false,806,480,163,22,0,178.863
+patience,Wait a little if the short way is blocked,pair,cube,bridge,64,5,true,3,50,false,426,198,114,16,0,184.631
+patience,Wait a little if the short way is blocked,pair,cube,chair,64,6,true,3,63,false,651,331,160,20,0,166.303
+patience,Wait a little if the short way is blocked,pair,cube,mug,64,7,true,3,37,false,226,118,54,13,0,189.592
+patience,Wait a little if the short way is blocked,pair,cube,heart,64,8,true,3,28,false,304,118,93,19,0,184.141
+patience,Wait a little if the short way is blocked,pair,cube,hand,64,9,true,3,41,false,385,197,94,20,0,159.12
+patience,Wait a little if the short way is blocked,pair,cube,staircase,64,10,true,3,21,false,56,26,15,8,0,173.375
+patience,Wait a little if the short way is blocked,pair,cube,dome,64,11,true,3,33,false,203,83,60,16,0,193.239
+patience,Wait a little if the short way is blocked,pair,cube,torus,64,12,true,3,39,false,418,214,102,21,0,180
+patience,Wait a little if the short way is blocked,pair,cube,hollow-cube,64,13,true,3,23,false,34,6,14,6,0,172.396
+patience,Wait a little if the short way is blocked,pair,cube,hollow-sphere,64,14,true,3,52,false,142,48,47,12,0,261.459
+patience,Wait a little if the short way is blocked,pair,cube,helix,64,15,true,3,80,false,707,311,198,23,0,186.729
+patience,Wait a little if the short way is blocked,pair,cube,hourglass,64,16,true,3,43,false,414,196,109,18,0,184.717
+patience,Wait a little if the short way is blocked,pair,cube,combs,64,17,true,3,121,false,1571,849,361,25,0,148.901
+patience,Wait a little if the short way is blocked,pair,cube,thin-bridge,64,18,true,3,86,false,1088,674,207,24,0,167.378
+patience,Wait a little if the short way is blocked,pair,sphere,cube,64,19,true,2,29,false,132,74,29,11,0,175.142
+patience,Wait a little if the short way is blocked,pair,slab,cube,64,20,true,4,37,false,328,122,103,20,0,166.898
+patience,Wait a little if the short way is blocked,pair,cylinder,cube,64,21,true,3,22,false,96,58,19,12,0,178.824
+patience,Wait a little if the short way is blocked,pair,arch,cube,64,22,true,4,86,false,718,362,178,20,0,167.976
+patience,Wait a little if the short way is blocked,pair,bridge,cube,64,23,true,4,54,false,366,190,88,17,0,175.107
+patience,Wait a little if the short way is blocked,pair,chair,cube,64,24,true,5,68,false,833,387,223,25,0,168.595
+patience,Wait a little if the short way is blocked,pair,mug,cube,64,25,true,3,40,false,206,86,60,11,0,178.319
+patience,Wait a little if the short way is blocked,pair,heart,cube,64,26,true,3,33,false,306,152,77,21,0,182.042
+patience,Wait a little if the short way is blocked,pair,hand,cube,64,27,true,4,42,false,377,205,86,19,0,168.946
+patience,Wait a little if the short way is blocked,pair,staircase,cube,64,28,true,3,10,false,34,14,10,10,0,170.236
+patience,Wait a little if the short way is blocked,pair,dome,cube,64,29,true,3,29,false,193,109,42,15,0,182.457
+patience,Wait a little if the short way is blocked,pair,torus,cube,64,30,true,4,52,false,380,176,102,17,0,173.402
+patience,Wait a little if the short way is blocked,pair,hollow-cube,cube,64,31,true,3,32,false,52,30,11,5,0,184.615
+patience,Wait a little if the short way is blocked,pair,hollow-sphere,cube,64,32,true,3,28,false,166,86,40,14,0,202.391
+patience,Wait a little if the short way is blocked,pair,helix,cube,64,33,true,12,97,false,327,123,102,9,0,174.515
+patience,Wait a little if the short way is blocked,pair,hourglass,cube,64,34,true,4,52,false,368,176,96,14,0,177.009
+patience,Wait a little if the short way is blocked,pair,combs,cube,64,35,true,10,123,false,609,331,139,17,0,149.504
+patience,Wait a little if the short way is blocked,pair,thin-bridge,cube,64,36,true,6,102,false,1016,598,209,17,0,158.647
+patience,Wait a little if the short way is blocked,pair,sphere,slab,64,37,true,2,41,false,350,162,94,21,0,161.983
+patience,Wait a little if the short way is blocked,pair,slab,cylinder,64,38,true,4,37,false,418,180,119,19,0,178.922
+patience,Wait a little if the short way is blocked,pair,cylinder,arch,64,39,true,3,63,false,676,376,150,20,0,175.198
+patience,Wait a little if the short way is blocked,pair,arch,bridge,64,40,true,4,64,false,518,252,133,20,0,171.697
+patience,Wait a little if the short way is blocked,pair,bridge,chair,64,41,true,4,70,false,719,321,199,22,0,154.916
+patience,Wait a little if the short way is blocked,pair,chair,mug,64,42,true,5,83,false,873,397,238,23,0,177.47
+patience,Wait a little if the short way is blocked,pair,mug,heart,64,43,true,3,58,false,554,272,141,18,0,183.704
+patience,Wait a little if the short way is blocked,pair,heart,hand,64,44,true,3,40,false,259,121,69,17,0,147.863
+patience,Wait a little if the short way is blocked,pair,hand,staircase,64,45,true,4,48,false,393,203,95,20,0,174.157
+patience,Wait a little if the short way is blocked,pair,staircase,dome,64,46,true,3,35,false,189,77,56,13,0,196.474
+patience,Wait a little if the short way is blocked,pair,dome,torus,64,47,true,3,35,false,197,81,58,12,0,173.893
+patience,Wait a little if the short way is blocked,pair,torus,hollow-cube,64,48,true,4,62,false,456,190,133,16,0,178.569
+patience,Wait a little if the short way is blocked,pair,hollow-cube,hollow-sphere,64,49,true,3,33,false,130,34,48,13,0,251.228
+patience,Wait a little if the short way is blocked,pair,hollow-sphere,helix,64,50,true,3,82,false,785,303,241,20,0,189.339
+patience,Wait a little if the short way is blocked,pair,helix,hourglass,64,51,true,12,154,false,431,165,133,7,0,176.242
+patience,Wait a little if the short way is blocked,pair,hourglass,combs,64,52,true,4,112,false,1713,979,367,25,0,142.616
+patience,Wait a little if the short way is blocked,pair,combs,thin-bridge,64,53,true,11,99,false,635,385,125,18,0,137.706
+patience,Wait a little if the short way is blocked,pair,thin-bridge,sphere,64,54,true,6,103,false,946,588,179,16,0,167.485
+patience,Wait a little if the short way is blocked,random,loose,sphere,64,1,true,4,46,false,290,140,75,19,0,192.693
+patience,Wait a little if the short way is blocked,random,loose,slab,64,2,true,3,54,false,575,239,168,20,0,168.855
+patience,Wait a little if the short way is blocked,random,loose,cylinder,64,3,true,3,24,false,162,66,48,18,0,189.852
+patience,Wait a little if the short way is blocked,random,loose,arch,64,4,true,3,67,false,732,384,174,21,0,181.013
+patience,Wait a little if the short way is blocked,random,loose,bridge,64,5,true,3,42,false,388,174,107,18,0,182.739
+patience,Wait a little if the short way is blocked,random,loose,chair,64,6,true,3,45,false,500,260,120,22,0,169.574
+patience,Wait a little if the short way is blocked,random,thin,sphere,64,1,true,4,62,false,663,313,175,22,0,189.925
+patience,Wait a little if the short way is blocked,random,thin,slab,64,2,true,4,59,false,549,247,151,21,0,166.936
+patience,Wait a little if the short way is blocked,random,thin,cylinder,64,3,true,3,41,false,334,136,99,19,0,197.226
+patience,Wait a little if the short way is blocked,random,thin,arch,64,4,true,4,76,false,771,379,196,21,0,176.247
+patience,Wait a little if the short way is blocked,random,thin,bridge,64,5,true,4,47,false,466,206,130,19,0,186.887
+patience,Wait a little if the short way is blocked,random,thin,chair,64,6,true,5,56,false,516,254,131,22,0,153.712
+patience,Wait a little if the short way is blocked,random,strand,sphere,64,1,true,11,134,false,1283,603,340,20,0,172.077
+patience,Wait a little if the short way is blocked,random,strand,slab,64,2,true,9,124,false,1477,769,354,22,0,153.587
+patience,Wait a little if the short way is blocked,random,strand,cylinder,64,3,true,9,103,false,772,342,215,21,0,177.892
+patience,Wait a little if the short way is blocked,random,strand,arch,64,4,true,8,96,false,724,396,164,19,0,171.255
+patience,Wait a little if the short way is blocked,random,strand,bridge,64,5,true,9,103,false,856,370,243,20,0,171.275
+patience,Wait a little if the short way is blocked,random,strand,chair,64,6,true,10,79,false,636,330,153,19,0,149.919
+patience,Wait a little if the short way is blocked,random,dense,sphere,64,1,true,3,21,false,108,46,31,13,0,183.326
+patience,Wait a little if the short way is blocked,random,dense,slab,64,2,true,3,52,false,481,243,119,19,0,165.413
+patience,Wait a little if the short way is blocked,random,dense,cylinder,64,3,true,2,24,false,184,84,50,15,0,188.61
+patience,Wait a little if the short way is blocked,random,dense,arch,64,4,true,3,85,false,900,524,188,17,0,175.859
+patience,Wait a little if the short way is blocked,random,dense,bridge,64,5,true,3,43,false,464,228,118,19,0,186.624
+patience,Wait a little if the short way is blocked,random,dense,chair,64,6,true,3,53,false,393,197,98,16,0,151.25
+patience,Wait a little if the short way is blocked,random,closed,sphere,64,1,true,4,33,false,220,96,62,13,0,206.255
+patience,Wait a little if the short way is blocked,random,closed,slab,64,2,true,4,63,false,530,248,141,22,0,164.044
+patience,Wait a little if the short way is blocked,random,closed,cylinder,64,3,true,4,37,false,223,93,65,15,0,207.829
+patience,Wait a little if the short way is blocked,random,closed,arch,64,4,true,4,65,false,690,364,163,19,0,169.593
+patience,Wait a little if the short way is blocked,random,closed,bridge,64,5,true,4,74,false,631,299,166,18,0,185.155
+patience,Wait a little if the short way is blocked,random,closed,chair,64,6,true,3,58,false,705,353,176,22,0,174.771
+patience,Wait a little if the short way is blocked,locked,locked free,cube,63,3,true,11,101,false,279,153,63,8,0,231.15
+patience,Wait a little if the short way is blocked,locked,locked free,chair,63,3,true,12,631,true,557,269,144,21,0,281.572
+patience,Wait a little if the short way is blocked,locked,locked free,heart,63,3,true,12,84,false,348,154,97,17,0,242.346
+patience,Wait a little if the short way is blocked,locked,locked free,arch,63,3,true,11,90,false,902,516,193,23,0,189.083
+patience,Wait a little if the short way is blocked,locked,locked floor,cube,45,3,true,10,74,false,194,78,58,11,0,241.067
+patience,Wait a little if the short way is blocked,locked,locked floor,chair,45,3,true,10,1224,true,610,254,178,17,0,280.068
+patience,Wait a little if the short way is blocked,locked,locked floor,heart,45,3,true,10,68,false,310,140,85,11,0,202.776
+patience,Wait a little if the short way is blocked,locked,locked floor,arch,45,3,true,9,1621,true,849,437,206,16,0,278.881
+cry,Cry if there is no way,pair,cube,sphere,64,1,true,3,17,false,80,40,20,11,0,180.992
+cry,Cry if there is no way,pair,cube,slab,64,2,true,3,39,false,294,114,90,17,0,155.407
+cry,Cry if there is no way,pair,cube,cylinder,64,3,true,3,25,false,110,50,30,12,0,182.213
+cry,Cry if there is no way,pair,cube,arch,64,4,true,3,66,false,666,388,139,18,0,181.198
+cry,Cry if there is no way,pair,cube,bridge,64,5,true,3,50,false,410,192,109,15,0,187.394
+cry,Cry if there is no way,pair,cube,chair,64,6,true,3,69,false,623,325,149,18,0,166.27
+cry,Cry if there is no way,pair,cube,mug,64,7,true,3,37,false,200,102,49,13,0,190.757
+cry,Cry if there is no way,pair,cube,heart,64,8,true,3,30,false,298,120,89,17,0,183.874
+cry,Cry if there is no way,pair,cube,hand,64,9,true,3,41,false,343,171,86,19,0,162.572
+cry,Cry if there is no way,pair,cube,staircase,64,10,true,3,20,false,50,24,13,8,0,173.955
+cry,Cry if there is no way,pair,cube,dome,64,11,true,3,36,false,191,73,59,16,0,194.184
+cry,Cry if there is no way,pair,cube,torus,64,12,true,3,52,false,436,214,111,17,0,177.101
+cry,Cry if there is no way,pair,cube,hollow-cube,64,13,true,3,628,true,430,140,145,16,0,172.507
+cry,Cry if there is no way,pair,cube,hollow-sphere,64,14,false,3,800,false,112,40,36,12,0,272.494
+cry,Cry if there is no way,pair,cube,helix,64,15,true,3,80,false,607,243,182,18,0,187.229
+cry,Cry if there is no way,pair,cube,hourglass,64,16,true,3,50,false,406,184,111,16,0,183.777
+cry,Cry if there is no way,pair,cube,combs,64,17,true,3,106,false,1289,777,256,26,0,154.532
+cry,Cry if there is no way,pair,cube,thin-bridge,64,18,true,3,94,false,988,602,193,23,0,164.915
+cry,Cry if there is no way,pair,sphere,cube,64,19,true,2,27,false,118,62,28,10,0,173.747
+cry,Cry if there is no way,pair,slab,cube,64,20,true,4,38,false,272,114,79,18,0,167.164
+cry,Cry if there is no way,pair,cylinder,cube,64,21,true,3,17,false,78,50,14,10,0,182.165
+cry,Cry if there is no way,pair,arch,cube,64,22,true,4,81,false,616,348,134,19,0,169.087
+cry,Cry if there is no way,pair,bridge,cube,64,23,true,4,51,false,342,166,88,16,0,174.302
+cry,Cry if there is no way,pair,chair,cube,64,24,true,5,64,false,661,331,165,20,0,174.351
+cry,Cry if there is no way,pair,mug,cube,64,25,true,3,31,false,166,74,46,10,0,183.975
+cry,Cry if there is no way,pair,heart,cube,64,26,true,3,36,false,288,158,65,19,0,182.802
+cry,Cry if there is no way,pair,hand,cube,64,27,true,4,40,false,339,183,78,19,0,168.98
+cry,Cry if there is no way,pair,staircase,cube,64,28,true,3,10,false,34,14,10,10,0,169.787
+cry,Cry if there is no way,pair,dome,cube,64,29,true,3,33,false,183,101,41,15,0,181.407
+cry,Cry if there is no way,pair,torus,cube,64,30,true,4,58,false,372,162,105,15,0,173.312
+cry,Cry if there is no way,pair,hollow-cube,cube,64,31,true,3,30,false,44,24,10,3,0,185.126
+cry,Cry if there is no way,pair,hollow-sphere,cube,64,32,true,3,28,false,150,68,41,14,0,201.915
+cry,Cry if there is no way,pair,helix,cube,64,33,true,12,94,false,289,113,88,9,0,175.588
+cry,Cry if there is no way,pair,hourglass,cube,64,34,true,4,58,false,344,162,91,13,0,175.391
+cry,Cry if there is no way,pair,combs,cube,64,35,true,10,123,false,601,337,132,16,0,156.04
+cry,Cry if there is no way,pair,thin-bridge,cube,64,36,true,6,103,false,912,546,183,19,0,160.698
+cry,Cry if there is no way,pair,sphere,slab,64,37,true,2,41,false,316,140,88,20,0,162.032
+cry,Cry if there is no way,pair,slab,cylinder,64,38,true,4,41,false,360,166,97,18,0,181.739
+cry,Cry if there is no way,pair,cylinder,arch,64,39,true,3,57,false,552,318,117,21,0,179.802
+cry,Cry if there is no way,pair,arch,bridge,64,40,true,4,72,false,488,240,124,19,0,170.849
+cry,Cry if there is no way,pair,bridge,chair,64,41,true,4,66,false,621,313,154,21,0,159.835
+cry,Cry if there is no way,pair,chair,mug,64,42,true,5,65,false,669,345,162,22,0,180.532
+cry,Cry if there is no way,pair,mug,heart,64,43,true,3,55,false,480,230,125,17,0,185.589
+cry,Cry if there is no way,pair,heart,hand,64,44,true,3,40,false,263,133,65,18,0,148.496
+cry,Cry if there is no way,pair,hand,staircase,64,45,true,4,44,false,383,193,95,18,0,174.483
+cry,Cry if there is no way,pair,staircase,dome,64,46,true,3,34,false,195,75,60,13,0,194.35
+cry,Cry if there is no way,pair,dome,torus,64,47,true,3,31,false,173,67,53,11,0,177.005
+cry,Cry if there is no way,pair,torus,hollow-cube,64,48,true,4,56,false,380,170,105,16,0,181.007
+cry,Cry if there is no way,pair,hollow-cube,hollow-sphere,64,49,true,3,28,false,118,24,47,13,0,245.599
+cry,Cry if there is no way,pair,hollow-sphere,helix,64,50,true,3,83,false,651,243,204,20,0,192.273
+cry,Cry if there is no way,pair,helix,hourglass,64,51,true,12,134,false,397,159,119,7,0,175.853
+cry,Cry if there is no way,pair,hourglass,combs,64,52,true,4,109,false,1453,893,280,25,0,148.831
+cry,Cry if there is no way,pair,combs,thin-bridge,64,53,true,11,96,false,617,337,140,17,0,137.805
+cry,Cry if there is no way,pair,thin-bridge,sphere,64,54,true,6,96,false,784,528,128,19,0,169.561
+cry,Cry if there is no way,random,loose,sphere,64,1,true,4,47,false,278,126,76,17,0,191.59
+cry,Cry if there is no way,random,loose,slab,64,2,true,3,58,false,567,265,151,21,0,171.782
+cry,Cry if there is no way,random,loose,cylinder,64,3,true,3,24,false,162,66,48,16,0,189.769
+cry,Cry if there is no way,random,loose,arch,64,4,true,3,64,false,618,338,140,20,0,184.089
+cry,Cry if there is no way,random,loose,bridge,64,5,true,3,43,false,382,192,95,18,0,185.608
+cry,Cry if there is no way,random,loose,chair,64,6,true,3,52,false,480,262,109,21,0,164.597
+cry,Cry if there is no way,random,thin,sphere,64,1,true,4,61,false,567,309,129,23,0,192.185
+cry,Cry if there is no way,random,thin,slab,64,2,true,4,65,false,485,237,124,21,0,166.917
+cry,Cry if there is no way,random,thin,cylinder,64,3,true,3,39,false,294,102,96,19,0,197.781
+cry,Cry if there is no way,random,thin,arch,64,4,true,4,66,false,595,327,134,18,0,187.223
+cry,Cry if there is no way,random,thin,bridge,64,5,true,4,51,false,466,190,138,19,0,185.191
+cry,Cry if there is no way,random,thin,chair,64,6,true,5,55,false,480,242,119,22,0,158.014
+cry,Cry if there is no way,random,strand,sphere,64,1,true,11,126,false,1175,547,314,20,0,174.195
+cry,Cry if there is no way,random,strand,slab,64,2,true,9,128,false,1359,719,320,19,0,152.93
+cry,Cry if there is no way,random,strand,cylinder,64,3,true,9,94,false,716,336,190,19,0,179.381
+cry,Cry if there is no way,random,strand,arch,64,4,true,8,82,false,578,298,140,17,0,172.544
+cry,Cry if there is no way,random,strand,bridge,64,5,true,9,104,false,840,376,232,18,0,171.938
+cry,Cry if there is no way,random,strand,chair,64,6,true,10,81,false,558,290,134,19,0,150.003
+cry,Cry if there is no way,random,dense,sphere,64,1,true,3,22,false,108,52,28,13,0,184.487
+cry,Cry if there is no way,random,dense,slab,64,2,true,3,44,false,453,237,108,17,0,173.23
+cry,Cry if there is no way,random,dense,cylinder,64,3,true,2,27,false,172,74,49,15,0,188.76
+cry,Cry if there is no way,random,dense,arch,64,4,true,3,84,false,764,468,148,18,0,179.884
+cry,Cry if there is no way,random,dense,bridge,64,5,true,3,51,false,424,204,110,17,0,185.35
+cry,Cry if there is no way,random,dense,chair,64,6,true,3,49,false,383,201,91,16,0,154.569
+cry,Cry if there is no way,random,closed,sphere,64,1,true,4,30,false,168,74,47,12,0,199.512
+cry,Cry if there is no way,random,closed,slab,64,2,true,4,70,false,532,256,138,21,0,165.551
+cry,Cry if there is no way,random,closed,cylinder,64,3,true,4,35,false,171,71,50,11,0,206.85
+cry,Cry if there is no way,random,closed,arch,64,4,true,4,66,false,640,338,151,18,0,171.99
+cry,Cry if there is no way,random,closed,bridge,64,5,true,4,75,false,539,225,157,20,0,184.272
+cry,Cry if there is no way,random,closed,chair,64,6,true,3,62,false,651,337,157,23,0,173.111
+cry,Cry if there is no way,locked,locked free,cube,63,3,true,11,99,false,257,135,61,8,0,232.02
+cry,Cry if there is no way,locked,locked free,chair,63,3,true,12,631,true,517,247,135,19,0,281.664
+cry,Cry if there is no way,locked,locked free,heart,63,3,true,12,85,false,288,122,83,14,0,240.62
+cry,Cry if there is no way,locked,locked free,arch,63,3,true,11,89,false,832,484,174,22,0,191.383
+cry,Cry if there is no way,locked,locked floor,cube,45,3,true,10,77,false,184,78,53,10,0,238.271
+cry,Cry if there is no way,locked,locked floor,chair,45,3,true,10,1232,true,572,250,161,17,0,279.523
+cry,Cry if there is no way,locked,locked floor,heart,45,3,true,10,66,false,292,120,86,10,0,202.365
+cry,Cry if there is no way,locked,locked floor,arch,45,3,true,9,1625,true,791,417,187,16,0,278.661
+gap,Move up into a gap,pair,cube,sphere,64,1,true,3,17,false,80,40,20,11,0,180.992
+gap,Move up into a gap,pair,cube,slab,64,2,true,3,39,false,294,114,90,17,0,155.407
+gap,Move up into a gap,pair,cube,cylinder,64,3,true,3,25,false,110,50,30,12,0,182.213
+gap,Move up into a gap,pair,cube,arch,64,4,true,3,66,false,666,388,139,18,0,181.198
+gap,Move up into a gap,pair,cube,bridge,64,5,true,3,50,false,410,192,109,15,0,187.394
+gap,Move up into a gap,pair,cube,chair,64,6,true,3,69,false,623,325,149,18,0,166.27
+gap,Move up into a gap,pair,cube,mug,64,7,true,3,37,false,200,102,49,13,0,190.757
+gap,Move up into a gap,pair,cube,heart,64,8,true,3,30,false,298,120,89,17,0,183.874
+gap,Move up into a gap,pair,cube,hand,64,9,true,3,41,false,343,171,86,19,0,162.572
+gap,Move up into a gap,pair,cube,staircase,64,10,true,3,20,false,50,24,13,8,0,173.955
+gap,Move up into a gap,pair,cube,dome,64,11,true,3,36,false,191,73,59,16,0,194.184
+gap,Move up into a gap,pair,cube,torus,64,12,true,3,52,false,436,214,111,17,0,177.101
+gap,Move up into a gap,pair,cube,hollow-cube,64,13,true,3,27,false,38,14,12,5,0,175.211
+gap,Move up into a gap,pair,cube,hollow-sphere,64,14,true,3,39,false,126,42,42,12,0,252.804
+gap,Move up into a gap,pair,cube,helix,64,15,true,3,80,false,607,243,182,18,0,187.229
+gap,Move up into a gap,pair,cube,hourglass,64,16,true,3,50,false,406,184,111,16,0,183.777
+gap,Move up into a gap,pair,cube,combs,64,17,true,3,106,false,1289,777,256,26,0,154.532
+gap,Move up into a gap,pair,cube,thin-bridge,64,18,true,3,94,false,988,602,193,23,0,164.915
+gap,Move up into a gap,pair,sphere,cube,64,19,true,2,27,false,118,62,28,10,0,173.747
+gap,Move up into a gap,pair,slab,cube,64,20,true,4,38,false,272,114,79,18,0,167.164
+gap,Move up into a gap,pair,cylinder,cube,64,21,true,3,17,false,78,50,14,10,0,182.165
+gap,Move up into a gap,pair,arch,cube,64,22,true,4,81,false,616,348,134,19,0,169.087
+gap,Move up into a gap,pair,bridge,cube,64,23,true,4,47,false,344,166,89,17,0,175.198
+gap,Move up into a gap,pair,chair,cube,64,24,true,5,64,false,661,331,165,20,0,174.351
+gap,Move up into a gap,pair,mug,cube,64,25,true,3,35,false,164,72,46,10,0,182.622
+gap,Move up into a gap,pair,heart,cube,64,26,true,3,36,false,288,158,65,19,0,182.802
+gap,Move up into a gap,pair,hand,cube,64,27,true,4,40,false,339,183,78,19,0,168.98
+gap,Move up into a gap,pair,staircase,cube,64,28,true,3,10,false,34,14,10,10,0,169.787
+gap,Move up into a gap,pair,dome,cube,64,29,true,3,33,false,183,101,41,15,0,181.407
+gap,Move up into a gap,pair,torus,cube,64,30,true,4,58,false,372,162,105,15,0,173.312
+gap,Move up into a gap,pair,hollow-cube,cube,64,31,true,3,73,false,80,36,22,7,0,178.683
+gap,Move up into a gap,pair,hollow-sphere,cube,64,32,true,3,58,false,176,80,48,14,0,192.943
+gap,Move up into a gap,pair,helix,cube,64,33,true,12,96,false,317,113,102,9,0,176.659
+gap,Move up into a gap,pair,hourglass,cube,64,34,true,4,58,false,344,162,91,13,0,175.391
+gap,Move up into a gap,pair,combs,cube,64,35,true,10,123,false,601,337,132,16,0,156.04
+gap,Move up into a gap,pair,thin-bridge,cube,64,36,true,6,103,false,912,546,183,19,0,160.698
+gap,Move up into a gap,pair,sphere,slab,64,37,true,2,41,false,316,140,88,20,0,162.032
+gap,Move up into a gap,pair,slab,cylinder,64,38,true,4,41,false,360,166,97,18,0,181.739
+gap,Move up into a gap,pair,cylinder,arch,64,39,true,3,57,false,552,318,117,21,0,179.802
+gap,Move up into a gap,pair,arch,bridge,64,40,true,4,72,false,488,240,124,19,0,170.849
+gap,Move up into a gap,pair,bridge,chair,64,41,true,4,66,false,621,313,154,21,0,159.835
+gap,Move up into a gap,pair,chair,mug,64,42,true,5,65,false,669,345,162,22,0,180.532
+gap,Move up into a gap,pair,mug,heart,64,43,true,3,55,false,480,230,125,17,0,185.589
+gap,Move up into a gap,pair,heart,hand,64,44,true,3,40,false,263,133,65,18,0,148.496
+gap,Move up into a gap,pair,hand,staircase,64,45,true,4,44,false,383,193,95,18,0,174.483
+gap,Move up into a gap,pair,staircase,dome,64,46,true,3,34,false,195,75,60,13,0,194.35
+gap,Move up into a gap,pair,dome,torus,64,47,true,3,31,false,173,67,53,11,0,177.005
+gap,Move up into a gap,pair,torus,hollow-cube,64,48,true,4,56,false,380,170,105,16,0,181.007
+gap,Move up into a gap,pair,hollow-cube,hollow-sphere,64,49,true,3,94,false,296,96,100,14,0,264.508
+gap,Move up into a gap,pair,hollow-sphere,helix,64,50,true,3,83,false,651,243,204,20,0,192.273
+gap,Move up into a gap,pair,helix,hourglass,64,51,true,12,151,false,417,159,129,7,0,175.699
+gap,Move up into a gap,pair,hourglass,combs,64,52,true,4,109,false,1453,893,280,25,0,148.831
+gap,Move up into a gap,pair,combs,thin-bridge,64,53,true,11,96,false,617,337,140,17,0,137.805
+gap,Move up into a gap,pair,thin-bridge,sphere,64,54,true,6,96,false,784,528,128,19,0,169.561
+gap,Move up into a gap,random,loose,sphere,64,1,true,4,45,false,280,124,78,16,0,192.258
+gap,Move up into a gap,random,loose,slab,64,2,true,3,58,false,567,265,151,21,0,171.782
+gap,Move up into a gap,random,loose,cylinder,64,3,true,3,24,false,162,66,48,16,0,189.769
+gap,Move up into a gap,random,loose,arch,64,4,true,3,64,false,618,338,140,20,0,184.089
+gap,Move up into a gap,random,loose,bridge,64,5,true,3,43,false,382,192,95,18,0,185.608
+gap,Move up into a gap,random,loose,chair,64,6,true,3,52,false,480,262,109,21,0,164.597
+gap,Move up into a gap,random,thin,sphere,64,1,true,4,61,false,567,309,129,23,0,192.185
+gap,Move up into a gap,random,thin,slab,64,2,true,4,65,false,485,237,124,21,0,166.917
+gap,Move up into a gap,random,thin,cylinder,64,3,true,3,39,false,294,102,96,19,0,197.87
+gap,Move up into a gap,random,thin,arch,64,4,true,4,66,false,595,327,134,18,0,187.223
+gap,Move up into a gap,random,thin,bridge,64,5,true,4,51,false,466,190,138,19,0,185.191
+gap,Move up into a gap,random,thin,chair,64,6,true,5,55,false,480,242,119,22,0,158.014
+gap,Move up into a gap,random,strand,sphere,64,1,true,11,124,false,1183,563,310,20,0,174.033
+gap,Move up into a gap,random,strand,slab,64,2,true,9,128,false,1359,719,320,19,0,152.93
+gap,Move up into a gap,random,strand,cylinder,64,3,true,9,95,false,712,316,198,19,0,178.849
+gap,Move up into a gap,random,strand,arch,64,4,true,8,82,false,578,298,140,17,0,172.544
+gap,Move up into a gap,random,strand,bridge,64,5,true,9,99,false,800,366,217,19,0,173.106
+gap,Move up into a gap,random,strand,chair,64,6,true,10,81,false,558,290,134,19,0,150.003
+gap,Move up into a gap,random,dense,sphere,64,1,true,3,22,false,108,52,28,13,0,184.487
+gap,Move up into a gap,random,dense,slab,64,2,true,3,44,false,453,237,108,17,0,173.23
+gap,Move up into a gap,random,dense,cylinder,64,3,true,2,27,false,172,74,49,15,0,188.76
+gap,Move up into a gap,random,dense,arch,64,4,true,3,93,false,806,474,166,17,0,178.123
+gap,Move up into a gap,random,dense,bridge,64,5,true,3,51,false,424,204,110,17,0,185.35
+gap,Move up into a gap,random,dense,chair,64,6,true,3,49,false,383,201,91,16,0,154.569
+gap,Move up into a gap,random,closed,sphere,64,1,true,4,30,false,168,74,47,12,0,199.512
+gap,Move up into a gap,random,closed,slab,64,2,true,4,70,false,532,256,138,21,0,165.551
+gap,Move up into a gap,random,closed,cylinder,64,3,true,4,39,false,177,77,50,11,0,207.018
+gap,Move up into a gap,random,closed,arch,64,4,true,4,66,false,640,338,151,18,0,171.99
+gap,Move up into a gap,random,closed,bridge,64,5,true,4,75,false,539,225,157,20,0,184.272
+gap,Move up into a gap,random,closed,chair,64,6,true,3,62,false,651,337,157,23,0,173.111
+gap,Move up into a gap,locked,locked free,cube,63,3,true,11,93,false,259,135,62,7,0,234.37
+gap,Move up into a gap,locked,locked free,chair,63,3,true,12,631,true,517,247,135,19,0,281.664
+gap,Move up into a gap,locked,locked free,heart,63,3,true,12,85,false,288,122,83,14,0,240.62
+gap,Move up into a gap,locked,locked free,arch,63,3,true,11,89,false,832,484,174,22,0,191.383
+gap,Move up into a gap,locked,locked floor,cube,45,3,true,10,85,false,254,82,86,13,0,238.506
+gap,Move up into a gap,locked,locked floor,chair,45,3,true,10,1232,true,572,250,161,17,0,279.523
+gap,Move up into a gap,locked,locked floor,heart,45,3,true,10,66,false,290,118,86,10,0,201.81
+gap,Move up into a gap,locked,locked floor,arch,45,3,true,9,1625,true,791,417,187,16,0,278.661
+drop,"Ask the others to go, too",pair,cube,sphere,64,1,true,3,17,false,80,40,20,11,0,180.992
+drop,"Ask the others to go, too",pair,cube,slab,64,2,true,3,39,false,294,114,90,17,0,155.407
+drop,"Ask the others to go, too",pair,cube,cylinder,64,3,true,3,25,false,110,50,30,12,0,182.213
+drop,"Ask the others to go, too",pair,cube,arch,64,4,true,3,66,false,666,388,139,18,0,181.198
+drop,"Ask the others to go, too",pair,cube,bridge,64,5,true,3,50,false,410,192,109,15,0,187.394
+drop,"Ask the others to go, too",pair,cube,chair,64,6,true,3,69,false,623,325,149,18,0,166.27
+drop,"Ask the others to go, too",pair,cube,mug,64,7,true,3,37,false,200,102,49,13,0,190.757
+drop,"Ask the others to go, too",pair,cube,heart,64,8,true,3,30,false,298,120,89,17,0,183.874
+drop,"Ask the others to go, too",pair,cube,hand,64,9,true,3,41,false,343,171,86,19,0,162.572
+drop,"Ask the others to go, too",pair,cube,staircase,64,10,true,3,20,false,50,24,13,8,0,173.955
+drop,"Ask the others to go, too",pair,cube,dome,64,11,true,3,36,false,191,73,59,16,0,194.184
+drop,"Ask the others to go, too",pair,cube,torus,64,12,true,3,52,false,436,214,111,17,0,177.101
+drop,"Ask the others to go, too",pair,cube,hollow-cube,64,13,true,3,27,false,38,14,12,5,0,175.211
+drop,"Ask the others to go, too",pair,cube,hollow-sphere,64,14,true,3,116,false,202,70,66,12,0,269.362
+drop,"Ask the others to go, too",pair,cube,helix,64,15,true,3,80,false,607,243,182,18,0,187.229
+drop,"Ask the others to go, too",pair,cube,hourglass,64,16,true,3,50,false,406,184,111,16,0,183.777
+drop,"Ask the others to go, too",pair,cube,combs,64,17,true,3,103,false,1137,713,212,26,0,156.914
+drop,"Ask the others to go, too",pair,cube,thin-bridge,64,18,true,3,94,false,988,602,193,23,0,164.915
+drop,"Ask the others to go, too",pair,sphere,cube,64,19,true,2,27,false,118,62,28,10,0,173.747
+drop,"Ask the others to go, too",pair,slab,cube,64,20,true,4,38,false,272,114,79,18,0,167.164
+drop,"Ask the others to go, too",pair,cylinder,cube,64,21,true,3,17,false,78,50,14,10,0,182.165
+drop,"Ask the others to go, too",pair,arch,cube,64,22,true,4,81,false,616,348,134,19,0,169.087
+drop,"Ask the others to go, too",pair,bridge,cube,64,23,true,4,51,false,342,166,88,16,0,174.302
+drop,"Ask the others to go, too",pair,chair,cube,64,24,true,5,64,false,661,331,165,20,0,174.351
+drop,"Ask the others to go, too",pair,mug,cube,64,25,true,3,31,false,166,74,46,10,0,183.975
+drop,"Ask the others to go, too",pair,heart,cube,64,26,true,3,36,false,288,158,65,19,0,182.802
+drop,"Ask the others to go, too",pair,hand,cube,64,27,true,4,40,false,339,183,78,19,0,168.98
+drop,"Ask the others to go, too",pair,staircase,cube,64,28,true,3,10,false,34,14,10,10,0,169.787
+drop,"Ask the others to go, too",pair,dome,cube,64,29,true,3,33,false,183,101,41,15,0,181.407
+drop,"Ask the others to go, too",pair,torus,cube,64,30,true,4,58,false,372,162,105,15,0,173.312
+drop,"Ask the others to go, too",pair,hollow-cube,cube,64,31,true,3,30,false,44,24,10,3,0,185.126
+drop,"Ask the others to go, too",pair,hollow-sphere,cube,64,32,true,3,28,false,150,68,41,14,0,201.915
+drop,"Ask the others to go, too",pair,helix,cube,64,33,true,12,94,false,289,113,88,9,0,175.588
+drop,"Ask the others to go, too",pair,hourglass,cube,64,34,true,4,58,false,344,162,91,13,0,175.391
+drop,"Ask the others to go, too",pair,combs,cube,64,35,true,10,123,false,601,337,132,16,0,156.04
+drop,"Ask the others to go, too",pair,thin-bridge,cube,64,36,true,6,103,false,912,546,183,19,0,160.698
+drop,"Ask the others to go, too",pair,sphere,slab,64,37,true,2,41,false,316,140,88,20,0,162.032
+drop,"Ask the others to go, too",pair,slab,cylinder,64,38,true,4,41,false,360,166,97,18,0,181.739
+drop,"Ask the others to go, too",pair,cylinder,arch,64,39,true,3,57,false,552,318,117,21,0,179.802
+drop,"Ask the others to go, too",pair,arch,bridge,64,40,true,4,72,false,488,240,124,19,0,170.849
+drop,"Ask the others to go, too",pair,bridge,chair,64,41,true,4,66,false,621,313,154,21,0,159.835
+drop,"Ask the others to go, too",pair,chair,mug,64,42,true,5,65,false,669,345,162,22,0,180.532
+drop,"Ask the others to go, too",pair,mug,heart,64,43,true,3,55,false,480,230,125,17,0,185.589
+drop,"Ask the others to go, too",pair,heart,hand,64,44,true,3,40,false,263,133,65,18,0,148.496
+drop,"Ask the others to go, too",pair,hand,staircase,64,45,true,4,44,false,383,193,95,18,0,174.483
+drop,"Ask the others to go, too",pair,staircase,dome,64,46,true,3,34,false,195,75,60,13,0,194.35
+drop,"Ask the others to go, too",pair,dome,torus,64,47,true,3,31,false,173,67,53,11,0,177.005
+drop,"Ask the others to go, too",pair,torus,hollow-cube,64,48,true,4,56,false,380,170,105,16,0,181.007
+drop,"Ask the others to go, too",pair,hollow-cube,hollow-sphere,64,49,true,3,28,false,118,24,47,13,0,245.599
+drop,"Ask the others to go, too",pair,hollow-sphere,helix,64,50,true,3,83,false,651,243,204,20,0,192.273
+drop,"Ask the others to go, too",pair,helix,hourglass,64,51,false,12,800,false,59,25,17,7,0,168.4
+drop,"Ask the others to go, too",pair,hourglass,combs,64,52,true,4,105,false,1387,847,270,25,0,148.315
+drop,"Ask the others to go, too",pair,combs,thin-bridge,64,53,true,11,96,false,617,337,140,17,0,137.805
+drop,"Ask the others to go, too",pair,thin-bridge,sphere,64,54,true,6,96,false,784,528,128,19,0,169.561
+drop,"Ask the others to go, too",random,loose,sphere,64,1,true,4,47,false,278,126,76,17,0,191.59
+drop,"Ask the others to go, too",random,loose,slab,64,2,true,3,58,false,567,265,151,21,0,171.782
+drop,"Ask the others to go, too",random,loose,cylinder,64,3,true,3,24,false,162,66,48,16,0,189.769
+drop,"Ask the others to go, too",random,loose,arch,64,4,true,3,64,false,618,338,140,20,0,184.089
+drop,"Ask the others to go, too",random,loose,bridge,64,5,true,3,43,false,382,192,95,18,0,185.608
+drop,"Ask the others to go, too",random,loose,chair,64,6,true,3,52,false,480,262,109,21,0,164.597
+drop,"Ask the others to go, too",random,thin,sphere,64,1,true,4,61,false,567,309,129,23,0,192.185
+drop,"Ask the others to go, too",random,thin,slab,64,2,true,4,65,false,485,237,124,21,0,166.917
+drop,"Ask the others to go, too",random,thin,cylinder,64,3,true,3,39,false,294,102,96,19,0,197.781
+drop,"Ask the others to go, too",random,thin,arch,64,4,true,4,66,false,595,327,134,18,0,187.223
+drop,"Ask the others to go, too",random,thin,bridge,64,5,true,4,51,false,466,190,138,19,0,185.191
+drop,"Ask the others to go, too",random,thin,chair,64,6,true,5,55,false,480,242,119,22,0,158.014
+drop,"Ask the others to go, too",random,strand,sphere,64,1,true,11,126,false,1175,547,314,20,0,174.195
+drop,"Ask the others to go, too",random,strand,slab,64,2,true,9,128,false,1359,719,320,19,0,152.93
+drop,"Ask the others to go, too",random,strand,cylinder,64,3,true,9,94,false,716,336,190,19,0,179.381
+drop,"Ask the others to go, too",random,strand,arch,64,4,true,8,80,false,528,264,132,17,0,172.614
+drop,"Ask the others to go, too",random,strand,bridge,64,5,true,9,104,false,840,376,232,18,0,171.938
+drop,"Ask the others to go, too",random,strand,chair,64,6,true,10,81,false,558,290,134,19,0,150.003
+drop,"Ask the others to go, too",random,dense,sphere,64,1,true,3,22,false,108,52,28,13,0,184.487
+drop,"Ask the others to go, too",random,dense,slab,64,2,true,3,44,false,453,237,108,17,0,173.23
+drop,"Ask the others to go, too",random,dense,cylinder,64,3,true,2,27,false,172,74,49,15,0,188.76
+drop,"Ask the others to go, too",random,dense,arch,64,4,true,3,85,false,598,324,137,15,0,172.89
+drop,"Ask the others to go, too",random,dense,bridge,64,5,true,3,51,false,424,204,110,17,0,185.35
+drop,"Ask the others to go, too",random,dense,chair,64,6,true,3,49,false,383,201,91,16,0,154.569
+drop,"Ask the others to go, too",random,closed,sphere,64,1,true,4,30,false,168,74,47,12,0,199.512
+drop,"Ask the others to go, too",random,closed,slab,64,2,true,4,70,false,532,256,138,21,0,165.551
+drop,"Ask the others to go, too",random,closed,cylinder,64,3,true,4,35,false,171,71,50,11,0,206.85
+drop,"Ask the others to go, too",random,closed,arch,64,4,true,4,74,false,632,326,153,18,0,168.309
+drop,"Ask the others to go, too",random,closed,bridge,64,5,true,4,75,false,539,225,157,20,0,184.272
+drop,"Ask the others to go, too",random,closed,chair,64,6,true,3,62,false,651,337,157,23,0,173.111
+drop,"Ask the others to go, too",locked,locked free,cube,63,3,true,11,2669,true,375,141,117,18,0,294.727
+drop,"Ask the others to go, too",locked,locked free,chair,63,3,true,12,631,true,517,247,135,19,0,281.664
+drop,"Ask the others to go, too",locked,locked free,heart,63,3,true,12,614,true,390,142,124,15,0,286.615
+drop,"Ask the others to go, too",locked,locked free,arch,63,3,true,11,89,false,832,484,174,22,0,191.383
+drop,"Ask the others to go, too",locked,locked floor,cube,45,3,true,10,842,true,239,97,71,12,0,279.359
+drop,"Ask the others to go, too",locked,locked floor,chair,45,3,true,10,1231,true,552,248,152,17,0,279.566
+drop,"Ask the others to go, too",locked,locked floor,heart,45,3,true,10,66,false,292,120,86,10,0,202.365
+drop,"Ask the others to go, too",locked,locked floor,arch,45,3,true,9,1625,true,791,417,187,16,0,278.661
+shake,Shake if nothing helps,pair,cube,sphere,64,1,true,3,17,false,80,40,20,11,0,180.992
+shake,Shake if nothing helps,pair,cube,slab,64,2,true,3,39,false,294,114,90,17,0,155.407
+shake,Shake if nothing helps,pair,cube,cylinder,64,3,true,3,25,false,110,50,30,12,0,182.213
+shake,Shake if nothing helps,pair,cube,arch,64,4,true,3,66,false,666,388,139,18,0,181.198
+shake,Shake if nothing helps,pair,cube,bridge,64,5,true,3,50,false,410,192,109,15,0,187.394
+shake,Shake if nothing helps,pair,cube,chair,64,6,true,3,69,false,623,325,149,18,0,166.27
+shake,Shake if nothing helps,pair,cube,mug,64,7,true,3,37,false,200,102,49,13,0,190.757
+shake,Shake if nothing helps,pair,cube,heart,64,8,true,3,30,false,298,120,89,17,0,183.874
+shake,Shake if nothing helps,pair,cube,hand,64,9,true,3,41,false,343,171,86,19,0,162.572
+shake,Shake if nothing helps,pair,cube,staircase,64,10,true,3,20,false,50,24,13,8,0,173.955
+shake,Shake if nothing helps,pair,cube,dome,64,11,true,3,36,false,191,73,59,16,0,194.184
+shake,Shake if nothing helps,pair,cube,torus,64,12,true,3,52,false,436,214,111,17,0,177.101
+shake,Shake if nothing helps,pair,cube,hollow-cube,64,13,true,3,27,false,38,14,12,5,0,175.211
+shake,Shake if nothing helps,pair,cube,hollow-sphere,64,14,true,3,116,false,202,70,66,12,0,269.362
+shake,Shake if nothing helps,pair,cube,helix,64,15,true,3,80,false,607,243,182,18,0,187.229
+shake,Shake if nothing helps,pair,cube,hourglass,64,16,true,3,50,false,406,184,111,16,0,183.777
+shake,Shake if nothing helps,pair,cube,combs,64,17,true,3,106,false,1289,777,256,26,0,154.532
+shake,Shake if nothing helps,pair,cube,thin-bridge,64,18,true,3,94,false,988,602,193,23,0,164.915
+shake,Shake if nothing helps,pair,sphere,cube,64,19,true,2,27,false,118,62,28,10,0,173.747
+shake,Shake if nothing helps,pair,slab,cube,64,20,true,4,38,false,272,114,79,18,0,167.164
+shake,Shake if nothing helps,pair,cylinder,cube,64,21,true,3,17,false,78,50,14,10,0,182.165
+shake,Shake if nothing helps,pair,arch,cube,64,22,true,4,81,false,616,348,134,19,0,169.087
+shake,Shake if nothing helps,pair,bridge,cube,64,23,true,4,51,false,342,166,88,16,0,174.302
+shake,Shake if nothing helps,pair,chair,cube,64,24,true,5,64,false,661,331,165,20,0,174.351
+shake,Shake if nothing helps,pair,mug,cube,64,25,true,3,31,false,166,74,46,10,0,183.975
+shake,Shake if nothing helps,pair,heart,cube,64,26,true,3,36,false,288,158,65,19,0,182.802
+shake,Shake if nothing helps,pair,hand,cube,64,27,true,4,40,false,339,183,78,19,0,168.98
+shake,Shake if nothing helps,pair,staircase,cube,64,28,true,3,10,false,34,14,10,10,0,169.787
+shake,Shake if nothing helps,pair,dome,cube,64,29,true,3,33,false,183,101,41,15,0,181.407
+shake,Shake if nothing helps,pair,torus,cube,64,30,true,4,58,false,372,162,105,15,0,173.312
+shake,Shake if nothing helps,pair,hollow-cube,cube,64,31,true,3,30,false,44,24,10,3,0,185.126
+shake,Shake if nothing helps,pair,hollow-sphere,cube,64,32,true,3,28,false,150,68,41,14,0,201.915
+shake,Shake if nothing helps,pair,helix,cube,64,33,true,12,94,false,289,113,88,9,0,175.588
+shake,Shake if nothing helps,pair,hourglass,cube,64,34,true,4,58,false,344,162,91,13,0,175.391
+shake,Shake if nothing helps,pair,combs,cube,64,35,true,10,123,false,601,337,132,16,0,156.04
+shake,Shake if nothing helps,pair,thin-bridge,cube,64,36,true,6,103,false,912,546,183,19,0,160.698
+shake,Shake if nothing helps,pair,sphere,slab,64,37,true,2,41,false,316,140,88,20,0,162.032
+shake,Shake if nothing helps,pair,slab,cylinder,64,38,true,4,41,false,360,166,97,18,0,181.739
+shake,Shake if nothing helps,pair,cylinder,arch,64,39,true,3,57,false,552,318,117,21,0,179.802
+shake,Shake if nothing helps,pair,arch,bridge,64,40,true,4,72,false,488,240,124,19,0,170.849
+shake,Shake if nothing helps,pair,bridge,chair,64,41,true,4,66,false,621,313,154,21,0,159.835
+shake,Shake if nothing helps,pair,chair,mug,64,42,true,5,65,false,669,345,162,22,0,180.532
+shake,Shake if nothing helps,pair,mug,heart,64,43,true,3,55,false,480,230,125,17,0,185.589
+shake,Shake if nothing helps,pair,heart,hand,64,44,true,3,40,false,263,133,65,18,0,148.496
+shake,Shake if nothing helps,pair,hand,staircase,64,45,true,4,44,false,383,193,95,18,0,174.483
+shake,Shake if nothing helps,pair,staircase,dome,64,46,true,3,34,false,195,75,60,13,0,194.35
+shake,Shake if nothing helps,pair,dome,torus,64,47,true,3,31,false,173,67,53,11,0,177.005
+shake,Shake if nothing helps,pair,torus,hollow-cube,64,48,true,4,56,false,380,170,105,16,0,181.007
+shake,Shake if nothing helps,pair,hollow-cube,hollow-sphere,64,49,true,3,28,false,118,24,47,13,0,245.599
+shake,Shake if nothing helps,pair,hollow-sphere,helix,64,50,true,3,83,false,651,243,204,20,0,192.273
+shake,Shake if nothing helps,pair,helix,hourglass,64,51,true,12,134,false,397,159,119,7,0,175.853
+shake,Shake if nothing helps,pair,hourglass,combs,64,52,true,4,109,false,1453,893,280,25,0,148.831
+shake,Shake if nothing helps,pair,combs,thin-bridge,64,53,true,11,96,false,617,337,140,17,0,137.805
+shake,Shake if nothing helps,pair,thin-bridge,sphere,64,54,true,6,96,false,784,528,128,19,0,169.561
+shake,Shake if nothing helps,random,loose,sphere,64,1,true,4,47,false,278,126,76,17,0,191.59
+shake,Shake if nothing helps,random,loose,slab,64,2,true,3,58,false,567,265,151,21,0,171.782
+shake,Shake if nothing helps,random,loose,cylinder,64,3,true,3,24,false,162,66,48,16,0,189.769
+shake,Shake if nothing helps,random,loose,arch,64,4,true,3,64,false,618,338,140,20,0,184.089
+shake,Shake if nothing helps,random,loose,bridge,64,5,true,3,43,false,382,192,95,18,0,185.608
+shake,Shake if nothing helps,random,loose,chair,64,6,true,3,52,false,480,262,109,21,0,164.597
+shake,Shake if nothing helps,random,thin,sphere,64,1,true,4,61,false,567,309,129,23,0,192.185
+shake,Shake if nothing helps,random,thin,slab,64,2,true,4,65,false,485,237,124,21,0,166.917
+shake,Shake if nothing helps,random,thin,cylinder,64,3,true,3,39,false,294,102,96,19,0,197.781
+shake,Shake if nothing helps,random,thin,arch,64,4,true,4,66,false,595,327,134,18,0,187.223
+shake,Shake if nothing helps,random,thin,bridge,64,5,true,4,51,false,466,190,138,19,0,185.191
+shake,Shake if nothing helps,random,thin,chair,64,6,true,5,55,false,480,242,119,22,0,158.014
+shake,Shake if nothing helps,random,strand,sphere,64,1,true,11,126,false,1175,547,314,20,0,174.195
+shake,Shake if nothing helps,random,strand,slab,64,2,true,9,128,false,1359,719,320,19,0,152.93
+shake,Shake if nothing helps,random,strand,cylinder,64,3,true,9,94,false,716,336,190,19,0,179.381
+shake,Shake if nothing helps,random,strand,arch,64,4,true,8,82,false,578,298,140,17,0,172.544
+shake,Shake if nothing helps,random,strand,bridge,64,5,true,9,104,false,840,376,232,18,0,171.938
+shake,Shake if nothing helps,random,strand,chair,64,6,true,10,81,false,558,290,134,19,0,150.003
+shake,Shake if nothing helps,random,dense,sphere,64,1,true,3,22,false,108,52,28,13,0,184.487
+shake,Shake if nothing helps,random,dense,slab,64,2,true,3,44,false,453,237,108,17,0,173.23
+shake,Shake if nothing helps,random,dense,cylinder,64,3,true,2,27,false,172,74,49,15,0,188.76
+shake,Shake if nothing helps,random,dense,arch,64,4,true,3,84,false,764,468,148,18,0,179.884
+shake,Shake if nothing helps,random,dense,bridge,64,5,true,3,51,false,424,204,110,17,0,185.35
+shake,Shake if nothing helps,random,dense,chair,64,6,true,3,49,false,383,201,91,16,0,154.569
+shake,Shake if nothing helps,random,closed,sphere,64,1,true,4,30,false,168,74,47,12,0,199.512
+shake,Shake if nothing helps,random,closed,slab,64,2,true,4,70,false,532,256,138,21,0,165.551
+shake,Shake if nothing helps,random,closed,cylinder,64,3,true,4,35,false,171,71,50,11,0,206.85
+shake,Shake if nothing helps,random,closed,arch,64,4,true,4,66,false,640,338,151,18,0,171.99
+shake,Shake if nothing helps,random,closed,bridge,64,5,true,4,75,false,539,225,157,20,0,184.272
+shake,Shake if nothing helps,random,closed,chair,64,6,true,3,62,false,651,337,157,23,0,173.111
+shake,Shake if nothing helps,locked,locked free,cube,63,3,true,11,99,false,257,135,61,8,0,232.02
+shake,Shake if nothing helps,locked,locked free,chair,63,3,false,12,3000,false,0,0,0,0,0,297.14
+shake,Shake if nothing helps,locked,locked free,heart,63,3,true,12,85,false,288,122,83,14,0,240.62
+shake,Shake if nothing helps,locked,locked free,arch,63,3,true,11,89,false,832,484,174,22,0,191.383
+shake,Shake if nothing helps,locked,locked floor,cube,45,3,true,10,77,false,184,78,53,10,0,238.271
+shake,Shake if nothing helps,locked,locked floor,chair,45,3,false,10,3000,false,0,0,0,0,0,287.997
+shake,Shake if nothing helps,locked,locked floor,heart,45,3,true,10,66,false,292,120,86,10,0,202.365
+shake,Shake if nothing helps,locked,locked floor,arch,45,3,false,9,3000,false,0,0,0,0,0,287.997
