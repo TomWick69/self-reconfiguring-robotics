@@ -17,7 +17,7 @@ Choose what they shall become, in the title or in the field below. Words, emoji,
 | `3` | **Cut** | Draw a line through a robot. It falls into two, and each half becomes a whole shape of its own. |
 | `4` | **Carry** | Drag a robot along the floor. Two that touch become one again. |
 | `5` | **Feed** | Puts new modules somewhere. They join and find a place. |
-| `6` | **Flag** | Calls the robot to a place on the floor. It goes there flat, like a carpet, and builds the shape again. |
+| `6` | **Flag** | Calls the robot to a place on the floor. Most shapes go there flat, like a carpet, and build themselves again. |
 
 More keys: `/` field, `Space` play, arrows step, `B` break off a fifth, `X` cut in two, `G` add 16 modules, `E` skip to the end, `T` show every round of messages, `C` colors, `D` draw a shape, `0` fit the view, `+` and `-` zoom, `F` hide the controls, `R` start over.
 
@@ -37,7 +37,7 @@ More keys: `/` field, `Space` play, arrows step, `B` break off a fifth, `X` cut 
 6. **Build.** Open places give off a smell that gets weaker with every step. Loose modules follow it over the others.
 7. **Shake hands.** Nobody moves without a promise from those that carry it, and only one module may have an empty cell.
 8. **Raise the alarm.** If a neighbor is suddenly gone, a module invents a higher name. It floods the robot, and everything starts again with counting.
-9. **Doubt.** If nothing gets better for a long time, the modules take a new name and shake themselves loose.
+9. **Doubt.** If the shape is not finished after a long time, the modules take a new name. A die decides whether they only count again or first shake themselves loose.
 
 [`RULES.md`](RULES.md) has every rule, and [`src/module.js`](src/module.js) is the whole program of a module.
 
@@ -79,7 +79,7 @@ All 534 runs reached their shape. The largest sizes have fewer pairs of shapes, 
 - **Shapes:** all 777 shapes of the library work with 64 and with 128 modules.
 - **Cut and joined:** 57 of 57 robots became two whole ones and later one again, and nobody was lost.
 - **Walking:** 9.3 ticks for each cell with 27 modules, 15.4 with 250.
-- **Every safety rule is needed:** with all 13 rules the auditor found nothing wrong in 60 lives. With any one of them switched off it did, for example in 46 of 60 lives without the promise.
+- **Every safety rule is needed:** with all 13 rules the checks found nothing wrong in 60 lives. With any one of them switched off they did, for example in 46 of 60 lives without the promise.
 
 ## Commands
 

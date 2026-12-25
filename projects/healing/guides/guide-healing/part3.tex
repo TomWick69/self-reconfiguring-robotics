@@ -56,7 +56,7 @@ The third rule is a number of points: 1000 points, less 8 for every cell of dist
 In the lamp only one module stands on the floor. It gets $993$ points, because it is $0.87$ cells away from the middle of the block, and $8\times0.87$ is about 7. It has no rival, so it is the head.
 
 \sub{Count again, then start}
-When the new name has reached everybody, all are counted once more. Why again? Because the world does not wait. While the robot was voting, somebody may have joined it. The plan holds for exactly $n$ modules. If the new count says $n$, the head gives the \textbf{start signal}. It runs down the tree from holder to holder, and whoever gets it may move. If the number is different, there is an alarm, and everything starts over with the right number. In the simulator all this takes 2 to 5 ticks.
+When the new name has reached everybody, all are counted once more. Why again? Because the world does not wait. While the robot was voting, somebody may have joined it. The plan holds for exactly $n$ modules. If the new count says $n$, the head gives the \textbf{start signal}. It runs down the tree from holder to holder, and whoever gets it may move. If the number is different, there is an alarm, and everything starts over with the right number. In the simulator all this usually takes 2 to 5 ticks.
 
 \tryit{Open the Healer, choose a wish and stop the time right after the start. Go on tick by tick. For the first ticks nobody moves: this is the time of names, counting and voting. Then color by \emph{What each one does} and find the head. As long as this plan holds, it never moves.}
 
@@ -69,7 +69,7 @@ When the new name has reached everybody, all are counted once more. Why again? B
 \answers{1.~Two. It is inside if $a$ is 4 or 5. The place $a=4$ is $+2$ and counts, with $b=0$ and $b=1$. The place $a=5$ would be $+3$ and is not asked. 2.~$3090=3\cdot1024+18$: three feet and 18 votes. 3.~The drawing program gives the same drawing for the same word and number, and everybody has the program. 4.~The first one, with $1000-16=984$ points against $968$.}
 
 \topic{The heartbeat}\label{g:heart}
-From the start signal on, modules let go of each other, climb and dock somewhere else, many at the same time. And the robot must not fall apart in any moment. For this every module has to be sure of one thing: \emph{if I leave now, do the others still hold together?} It cannot see the whole robot. But it can listen to the heartbeat.
+From the start signal on, modules let go of each other, climb and dock somewhere else, many at the same time. And the robot must not fall apart at any moment. For this every module has to be sure of one thing: \emph{if I leave now, do the others still hold together?} It cannot see the whole robot. But it can listen to the heartbeat.
 
 \sub{One beat per tick}
 The head has a counter and raises it by one in every tick: 17, 18, 19. This is the \textbf{beat}. All others pass it on, and there is one rule for this:
@@ -83,9 +83,9 @@ So after a few rounds everybody has a \textbf{holder}, and the holders form a tr
 \figc{tree.pdf}{The tree of the heartbeat. Every module hangs on the first neighbor on which it has read the new beat. Left: the violet module passes the beat on at once, and three others hang on it. Right: it waits for 4 rounds, the others have found another holder, and it may go.}
 
 \sub{A tree that is made anew all the time}
-A fixed tree would be a bad idea. Its inner modules could never leave. But here a new beat comes in every tick, and with every beat all modules may choose their holder again. The tree flows. Who was in the middle of a branch a moment ago can be a leaf now.
+A fixed tree would be a bad idea. Its inner modules could never leave. But here a new beat comes in every tick, and with every beat all modules may choose their holder again. The tree flows. Whoever was in the middle of a branch a moment ago can be a leaf now.
 
-One can even help this along. Suppose that module $A$ wants to leave, but $B$ hangs on it. $A$ cannot simply say ``go away''. But it can be \emph{slow}. Those who stay pass the beat on at once. Who wants to leave holds it back for some rounds. In the meantime the beat runs around $A$, reaches $B$ from another side, and $B$ takes the other neighbor as its holder. Nobody had to give an order.
+One can even help this along. Suppose that module $A$ wants to leave, but $B$ hangs on it. $A$ cannot simply say ``go away''. But it can be \emph{slow}. Those who stay pass the beat on at once. Whoever wants to leave holds it back for some rounds. In the meantime the beat runs around $A$, reaches $B$ from another side, and $B$ takes the other neighbor as its holder. Nobody had to give an order.
 
 \sub{Example: a square of four}
 The head $H$ and three others form a square. $A$ and $C$ touch $H$, and $B$ is in the corner opposite of $H$ and touches $A$ and $C$. Until now $B$ hangs on $A$, and $A$ wants to leave. It holds the beat back for 4 rounds.
@@ -201,7 +201,7 @@ The middle has number 6. Its neighbors are 1 below it, then 11, 12, 13 and 14 ar
 
 This is no luck. In the game, the middle can only be removed after one can see it from outside, so at least one of its neighbors must have been removed \emph{before} it. Played backwards, this neighbor is filled \emph{after} it. The same holds for every place in every shape: when its turn comes, there is a free side through which it can be reached.
 
-There is one limit, and it is an honest one. The game promises this for a robot in which all smaller numbers are filled \emph{and nothing else is in the way}. At the beginning a lot is in the way: the heap from which the shape is made. That is why the robot also needs a nose for the shortest way, and somebody who listens if one gets stuck. Both come in the next section.
+There is one limit, and it is an honest one. The game promises this for a robot in which all smaller numbers are filled \emph{and nothing else is in the way}. At the beginning a lot is in the way: the heap from which the shape is made. That is why the robot also needs a nose for the shortest way, and somebody who listens if one gets stuck. The nose comes in the next section, the listening in section~\ref{g:stuck}.
 
 \sub{And after a blow?}
 The game costs a little time to play, but the robot rarely has to play it. If a hole is torn into the shape, there is a new count, a new drawing for fewer modules and maybe a new head. Everybody plays the game once and has a new list. Most modules find that they stand in a place of the new shape and touch somebody who is at home. They are at home at once and do not move at all. Only the others have to go.

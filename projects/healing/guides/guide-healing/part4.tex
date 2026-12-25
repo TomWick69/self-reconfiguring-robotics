@@ -69,7 +69,7 @@ It stops being a traveler as soon as it is at home. There is a second way: if it
 
 \sub{Waiting is often faster}
 
-Think of a queue at a door. If the person before you stops for a moment, you do not run around the whole house to the back door. You wait. A traveler does the same. If the short way is blocked by somebody, it waits up to \textbf{4 ticks}. Only then it takes a longer way.
+Think of a queue at a door. If the person before you stops for a moment, you do not run around the whole house to the back door. You wait. A traveler does the same. If the short way is blocked by somebody, it waits up to \textbf{4 ticks}. Only then does it take a longer way.
 
 How does it know that a way is longer? It compares two numbers: the smell of the cell in which it sits, and the price of the best move that is possible now. On a shortest way the two are the same. In the row above, the module on top of $A$ sits in a cell with the number 4. The slide to the right costs $3+1=4$, so it is right. If another traveler sits on $B$, only the way around the left edge of $A$ is left (seen from the side). It costs $6+2=8$, and 8 is more than 4. So it waits.
 
@@ -103,7 +103,7 @@ Now many modules know where they want to go, all at the same time. If each of th
 \item \textbf{Paths cross.} During a wrap a module passes a corner cell. Whoever wants to go into a cell beside this corner at the same time bumps into it.
 \end{enumerate}
 
-So the last 12 rounds of every tick are kept for an agreement. In these rounds nobody changes the module on which it hangs. The first 24 rounds are for everything else that the modules have to tell each other. Only after the 12 rounds of the handshake all moves start at once.
+So the last 12 rounds of every tick are kept for an agreement. In these rounds nobody changes the module on which it hangs. The first 24 rounds are for everything else that the modules have to tell each other. Only after the 12 rounds of the handshake do all moves start at once.
 
 \boxnote{The most important rule}{Silence means no. A module goes only if it has \emph{read} every single yes that it needs. A lost message can take away a yes, but it can never make one.}
 
@@ -169,9 +169,9 @@ Now the module checks its list. It is \textbf{sure} only if all of this is true 
 \item Nobody hangs on it, and nobody who touches it still believes that it hangs there, except its holder.
 \end{itemize}
 
-Then it writes ``I am sure''. One thing is still missing. The module on which it hangs, its \textbf{holder}, would be frightened if it simply disappeared, and would sound the alarm. So the holder has to say \textbf{goodbye}. It writes down that it lets the module go, and in which direction. Only when the module has read this, it goes.
+Then it writes ``I am sure''. One thing is still missing. The module on which it hangs, its \textbf{holder}, would be frightened if it simply disappeared, and would sound the alarm. So the holder has to say \textbf{goodbye}. It writes down that it lets the module go, and in which direction. Only when the module has read this does it go.
 
-\figc{handshake}{The handshake for one move. The wish goes out, the promises and the cells come back, then ``sure'' and ``goodbye''. Only at the end of the tick the module starts.}
+\figc{handshake}{The handshake for one move. The wish goes out, the promises and the cells come back, then ``sure'' and ``goodbye''. Only at the end of the tick does the module start.}
 
 \sub{A complete slide, round by round}
 
@@ -241,7 +241,7 @@ In a wrap there are six readings one after the other. The chance for at least 6 
 
 With 90\,\% loss the same calculation gives only about 1.9\,\% for the slide and 0.03\,\% for the wrap. In truth it is a little worse still, because some rounds need two readings at once. Now you understand why the swarm gets very slow when nine of ten readings fail (Section~\ref{g:noise}). Slow, but never wrong.
 
-\tryit{Play the handshake with four friends. One is $M$, two are the carriers, one is the guard, one is the holder. In each round everybody writes on a card, and only then all look at the cards of the others. Before you look at a card, throw a coin: with tails you may not look in this round. Play 12 rounds. Did $M$ get its goodbye? Did it ever start without a carrier?}
+\tryit{Play the handshake with four friends. One is $M$, two are the carriers, one is the guard, one is the holder. In each round everybody writes on a card, and only then all look at the cards of the others. Before you look at a card, toss a coin: with tails you may not look in this round. Play 12 rounds. Did $M$ get its goodbye? Did it ever start without a carrier?}
 
 \sub{Is the rule really needed?}
 

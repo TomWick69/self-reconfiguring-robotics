@@ -52,7 +52,7 @@ A letter without a date is dangerous. ``I am moving out today'' means one thing 
 Whoever reads a board can see how old it is. For harmless things an old board is good enough. For dangerous things it is not. A module may go away or move into a cell only if the boards it relies on are \textbf{fresh}. If it is not sure, it stays where it is. Staying is always safe.
 
 \sub{When a reading fails}
-Real contacts are dirty, real light sensors get blinded. So we let readings fail on purpose. With a loss of 30\,\% every single reading goes wrong with probability $0.3$. The module then still has the old copy from the last time, and it tries again in the next round.
+Real contacts get dirty, and real light sensors get blinded. So we let readings fail on purpose. With a loss of 30\,\% every single reading goes wrong with probability $0.3$. The module then still has the old copy from the last time, and it tries again in the next round.
 
 How bad is that? Let us calculate.
 
@@ -115,7 +115,7 @@ This way of spreading is called \textbf{flooding}. The highest name flows throug
 A real name is one number, but it is put together from three parts:
 \begin{itemize}
 \item the \textbf{term}: how often the robot has begun anew;
-\item the \textbf{key}: how well the owner suits as a head, from 1 to 1,001, or 0 if nobody has asked for that yet;
+\item the \textbf{key}: how well its owner is suited to be the head, from 1 to 1,001, or 0 if nobody has asked for that yet;
 \item the \textbf{identity}: the fixed number of the module, below 4,096. No two modules have the same one.
 \end{itemize}
 The three parts are packed into one number like this:
@@ -124,11 +124,11 @@ The three parts are packed into one number like this:
 \]
 Here $2^{22}=4{,}194{,}304$ and $2^{12}=4{,}096$.
 
-\step{Example, packing.} Module 27 suits with the key 981, and the robot is in term 3.
+\step{Example, packing.} Module 27 has the key 981, and the robot is in term 3.
 \[
 3\cdot4{,}194{,}304+981\cdot4{,}096+27=12{,}582{,}912+4{,}018{,}176+27=16{,}601{,}115 .
 \]
-\step{Example, unpacking.} We get the name 16,601,115 and want to know who that is. $16{,}601{,}115:4{,}194{,}304$ is 3 with the rest $4{,}018{,}203$. So the term is 3. Then $4{,}018{,}203:4{,}096$ is 981 with the rest 27. So the key is 981, and the identity is 27.
+\step{Example, unpacking.} We get the name 16,601,115 and want to know who that is. $16{,}601{,}115\div4{,}194{,}304$ is 3 with the rest $4{,}018{,}203$. So the term is 3. Then $4{,}018{,}203\div4{,}096$ is 981 with the rest 27. So the key is 981, and the identity is 27.
 
 Why this strange way? Because then a simple comparison of two numbers does everything at once. It works like dates written as year, month, day: 20270101 is higher than 20261231, because the year counts most. With names the term counts most. If the terms are the same, the key decides. If the keys are the same too, the identity decides, and it is never the same. So \textbf{there is never a tie}.
 
@@ -250,7 +250,7 @@ The robot wants to build its new shape close to where it stands now. So the midd
 \step{Nobody is forgotten.} Suppose that somebody was left out. The robot hangs together, so somewhere a counted module X touches a module Y that was not counted. X answered only when Y showed the same name. So Y had the name already. If Y is the head, it is counted anyway. If not, it has a holder. This holder waits for Y. Its own holder waits for it, and so on, up to the head. So the head cannot be ready before Y has answered. But then Y was counted.
 \step{Nobody arrives in the middle of it.} If a module is just on its way to me, I do not answer before it has landed and has been counted too.
 
-And because trust is good but checking is better, the robot counts \textbf{twice}. After the first count the modules vote for a place, and the best head is found. This gives a new name, and with it a new tree. Everybody is counted once more. Only if both numbers are the same, the head gives the start signal. If something has changed in between, it begins again. And if the start signal reaches a module that was not counted, this module raises an alarm.
+And because trust is good but checking is better, the robot counts \textbf{twice}. After the first count the modules vote for a place, and the best head is found. This gives a new name, and with it a new tree. Everybody is counted once more. Only if both numbers are the same, the head gives the start signal. If something has changed in between, it begins again. And if the start signal reaches a module that was not counted, which can happen after a robot has shaken itself loose (section~\ref{g:stuck}), this module raises an alarm.
 
 \sub{How long does it take?}
 The name needs as many rounds to run outwards as there are steps to the farthest module. The echo needs at least as many rounds to come back. In our square the farthest module I is 4 steps away. The name needed 4 rounds, and the answers 4 more. That makes 8.
@@ -259,7 +259,7 @@ If the farthest module is 20 steps away, a count takes about 40 rounds. One tick
 
 \boxnote{The same idea everywhere}{The echo is an old and famous idea from computer science. It is not only good for counting. Whatever can be added up in any order can come back this way: numbers, sums, the lowest, the highest, and also votes. The next section uses exactly this.}
 
-\tryit{\textbf{With coins.} Lay twelve coins on a table so that every coin touches at least one other. Choose one as the head. Draw an arrow from every coin to its holder, always toward the head. Now write a 1 on every coin on which nobody hangs, and work inwards: add up all who hang on a coin, plus one. Does the head get 12? Now choose other arrows. The numbers in between change. Does the end change, too?}
+\tryit{\textbf{With coins.} Lay twelve coins on a table so that they form one connected group. Choose one as the head. Draw an arrow from every coin to its holder, always toward the head. Now write a 1 on every coin on which nobody hangs, and work inwards: add up all who hang on a coin, plus one. Does the head get 12? Now choose other arrows. The numbers in between change. Does the end change, too?}
 
 \begin{questions}
 \item In the square, let H hang on G instead of E. Which counts change, and what does the head get?

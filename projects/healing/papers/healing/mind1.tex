@@ -19,7 +19,7 @@ All modules of a robot share a \emph{name}. It is one number with three parts, c
 The \emph{term} goes up whenever the robot starts over or gets a new plan. The \emph{key} says how well the owner of the name suits as a head: 0 means that nobody has been chosen yet, and heads have keys from 1 to 1001. The \emph{identity} is the number of the owner, which makes every name unique.
 
 In each talk round a module reads the boards of the modules that touch it. If one of them shows a higher name, the module takes this name over and hangs on that neighbor, which is now its \emph{holder}. So the highest name moves on by one module in every round and floods the whole piece. This is the classic idea of election by extinction \cite{chang1979extrema}. The holders form a tree with the owner of the name at its root.
-\figc{names.pdf}{Names spread after a blow. Each module that noticed the damage has invented a name. The highest one wins, one module further in every round, and the arrows to the holders form a tree.}
+\figc{names.pdf}{Names spread. At first every module has a name of its own. The highest one wins, one module further in every round, until the whole body has the same name.}
 Together with the name, a module takes over three things from its holder:
 \begin{itemize}
 \item \textbf{Its coordinates.} They are those of the holder, one step further. So all modules with the same name count from the same point.
@@ -39,7 +39,7 @@ An alarm is a small act: the module invents a new name from the highest term it 
 \item A complete robot with a higher name touches it.
 \item The start signal arrives, but the holder has not counted it.
 \end{enumerate}
-The first three are checked by touch, once at the beginning of every tick, and need no message at all. That is why damage is noticed in the next tick even if most messages get lost (Theorem~\ref{th:alarm}). The head has reasons of its own: the second count gives another number, a newer wish has arrived, a walk goes on, or the plan does not work out. Many modules can raise the alarm at the same time. This does no harm, since only the highest name survives.
+The first three are checked by touch, once at the beginning of every tick, and need no message at all. That is why damage is noticed in the next tick, with one small gap if messages get lost (Theorem~\ref{th:alarm}). The head has reasons of its own: the second count gives another number, a newer wish has arrived, a walk goes on, or the plan does not work out. Many modules can raise the alarm at the same time. This does no harm, since only the highest name survives.
 
 \sub{Counting with an echo}
 The owner of the new name does not know how large its piece is, and nobody can tell it when the name has arrived everywhere. The answer comes back as an echo \cite{chang1982echo,segall1983protocols}. A module reports to its holder as soon as three things are true:
@@ -95,7 +95,7 @@ where $r$ is the distance from its cell to the middle of the shape. If the name 
 The head is no brain. It knows the number of modules, the plan and how many are at home, but not where anybody is, and it never tells a module where to go. It gives the beat, it watches the progress, and it never moves. As it stands on the floor, the robot cannot lose the floor by its own moves (Theorem~\ref{th:apart}).
 
 \sub{The second count and the start signal}
-Under the name of the head everybody counts once more. This second count does two things. It makes sure that every module has the final name and therefore the plan, and it finds out whether the piece has changed since the first count, for example because new modules have joined. If the number is not the one in the plan, the head raises an alarm. If it is, the head shows the \emph{start signal}, together with the cell on which it stands.
+Under the name of the head everybody counts once more. This second count does two things. It makes sure that every module has the final name and therefore the plan, and it finds out whether the piece has changed since the first count, for example because new modules have joined. If the number is not the one in the plan, the head raises an alarm. If it is, the head shows the \emph{start signal}, together with the cell in which it stands.
 
 The signal runs down the tree from holder to child. Each module looks at the mask of its holder first. If its own face is missing there, it came too late to be counted, and it raises an alarm. Otherwise it works out the order in which the places of the shape are filled. This order depends only on the drawing and on the cell of the head, so again all modules get the same one. From now on the module may move.
 

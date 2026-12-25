@@ -35,7 +35,7 @@ The head sits in the lower right corner. It did not win because of its place. It
 \sub{Step 2: count with an echo}
 How many are we? Nobody can see everybody. But everybody can add up its own branch.
 \begin{plate}\lstinputlisting[firstline=43,lastline=49]{small_swarm.py}\end{plate}
-A module whose board nobody names as a holder is a leaf. Its branch has one module, itself. A module with children waits until all of them have written their sum. Then it adds one for itself. The sums run to the head like an echo.
+A module that nobody names as its holder is a leaf. Its branch has one module, itself. A module with children waits until all of them have written their sum. Then it adds one for itself. The sums run to the head like an echo.
 
 The word \cmd{agreed} is important. A module only adds when all neighbors carry the same name. If one of them still has another name, it may become a child in the next round. Whoever counts too early counts too few.
 \begin{plate}\begin{lstlisting}[language={}]
@@ -76,7 +76,7 @@ One round after the cut (! gave the alarm):
     o   o   !   .   o   o   o   o
     o   o   !   .   o   o   o   o
 \end{lstlisting}\end{plate}
-Why a higher term? The left part is still full of the old name, and the old name was the highest number of all. Without the term it would win for ever, although its owner is gone. It would be a ghost. With the term, the new names 2 beat every old name 1, whatever the number is.
+Why a higher term? The left part is still full of the old name, and the old name was the highest number of all. Without the term it would win for ever, although its owner is gone. It would be a ghost. With the term, a new name with term 2 beats every old name with term 1, whatever the numbers are.
 
 The four alarms carry the same term, so the highest number among them wins. The rest is step 1 and step 2 again.
 \begin{plate}\begin{lstlisting}[language={}]
@@ -89,7 +89,7 @@ What everybody believes to be the size of the robot:
 Two robots now, and each one knows its size. The right part kept its head. It never gave an alarm, it only counted again.
 
 \sub{Step 4: smell the open place}
-The last rule is the shortest one. An open place is a cell where a module is still missing. The module beside it smells 0. Everybody else smells one more than its best neighbor.
+The last rule is short. An open place is a cell where a module is still missing. The module beside it smells 0. Everybody else smells one more than its best neighbor.
 \begin{plate}\lstinputlisting[firstline=50,lastline=54]{small_swarm.py}\end{plate}
 \begin{plate}\begin{lstlisting}[language={}]
 Smell: steps to the nearest open place:
@@ -111,7 +111,7 @@ All checks passed.
 \tryit{Break the program on purpose. Replace \cmd{self.restart(self.name[0] + 1)} with \cmd{self.restart(self.name[0])} and start it again. The ghost of the old head comes back, and the test stops with an error. A test that never fails when you break something is not worth much.}
 
 \sub{What the big swarm does in addition}
-Our small swarm is honest, but it has an easy life. Its boards always arrive and nobody moves. The real one works in space, with 24 rounds of talking and 12 rounds for handshakes in every tick. Messages may get lost. Modules leave their holder on purpose, because they walk to another place. Then a missing holder is not a reason for an alarm. That is why the real rules are longer: they have to tell a planned goodbye from a loss.
+Our small swarm is honest, but it has an easy life. Its boards always arrive and nobody moves. The real one works in space, with 24 rounds of talking and 12 rounds for handshakes in every tick. Messages may get lost. Modules leave their holder on purpose, because they walk to another place. Then a missing neighbor is not always a reason for an alarm. That is why the real rules are longer: they have to tell a planned goodbye from a loss.
 
 \sub{Three exercises to extend it}
 \begin{questions}

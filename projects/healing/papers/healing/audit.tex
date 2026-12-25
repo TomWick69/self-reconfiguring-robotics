@@ -4,7 +4,7 @@ A proof speaks about rules on paper. A program can still contain a slip. This se
 
 \sub{The program}
 
-The program of a module is one file of 805 lines, \cmd{src/module.js}. It gets what the six faces feel, the boards that it could read, and a die. It returns a new board and, once per tick, a wish to move. Two smaller files stand beside it. \cmd{src/places.js} (210 lines) turns a wish and a number of modules into an ordered list of places. \cmd{src/world.js} (367 lines) plays the world: it delivers messages or loses them, carries out moves, and lets pieces fall. The program of a module never sees the world. It has no access to its position, to the number of modules, or to anybody who is not beside it.
+The program of a module is one file of 805 lines, \cmd{src/module.js}. It gets what the six faces feel, the boards that it could read, and a die. It returns a new board and, once per tick, a wish to move. Two smaller files stand beside it. \cmd{src/places.js} (210 lines) turns a wish and a number of modules into an ordered list of places. \cmd{src/world.js} (367 lines) plays the world: it delivers messages or loses them, carries out moves, and lets pieces fall. The program of a module never sees the world. It has no access to its position, to the number of modules, or to anybody whose board is out of its reach.
 
 \sub{An auditor that believes nothing}
 
@@ -58,6 +58,6 @@ One command, \cmd{node tests/run.js}, runs 31 groups of checks side by side:
 \item \textbf{Places.} In the order of the places, the earlier ones always hang together, and each new one can be reached from outside.
 \item \textbf{The page.} The built page contains the present program, and its film agrees with the auditor. A second command opens it in a browser and uses its tools.
 \item \textbf{Numbers.} The 15 tables of the study carry checksums of the program that made them. If one line of the program changes, the test says that the tables are out of date.
-\item \textbf{Types and style.} A type checker and a linter read all files.
+\item \textbf{Types and style.} A type checker and a linter read the JavaScript files.
 \end{itemize}
 All 31 groups pass for the version that belongs to this paper. Tests can only show mistakes. They cannot show that there are none. Together with the proofs, and with an auditor that was written separately, they leave little room for a mistake that matters.

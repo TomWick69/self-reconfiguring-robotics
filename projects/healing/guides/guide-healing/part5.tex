@@ -12,7 +12,7 @@ A blow comes between two ticks. At the beginning of the next tick, every module 
 \item \textbf{A child is gone.} Somebody hung on me and has not said goodbye. Or I let it go, and I cannot feel it where it wanted to be.
 \item \textbf{A guest is missing.} I have promised to catch somebody who wraps around an edge, and it does not arrive.
 \end{itemize}
-Is it possible that nobody notices? No. Think of the tree in which everybody hangs on a holder. If a module disappears, it was either somebody's child or it was the head, and then somebody hung on it. In both cases a neighbor feels the gap. Only a robot of which nobody is left has nobody who notices. In our study we broke 1,080 robots, and \emph{every single time} the alarm came in the first tick after the blow.
+Is it possible that nobody notices? Not if all messages arrive. Think of the tree in which everybody hangs on a holder. If a module disappears, it was either somebody's child or it was the head, and then somebody hung on it. In both cases a neighbor feels the gap. Only a robot of which nobody is left has nobody who notices. In our study we broke 1,080 robots, and \emph{every single time} the alarm came in the first tick after the blow.
 
 \sub{Tick by tick}
 Let us follow one robot from the study. It is a heart of 64 modules. A blow takes a hole of 30 percent out of it: 19 modules are gone, 45 are left.
@@ -81,7 +81,7 @@ Now the names spread. But a name can only run from neighbor to neighbor, and the
 \boxnote{The same idea in nature}{If you cut a small water animal called hydra in half, both halves grow into a complete hydra. There, too, no part has the plan alone. The cells tell each other with chemical signals where the head is, and if no signal comes, a new head grows.}
 
 \sub{A worked example}
-In one life of the study a chair of 128 modules gets a blow that takes 45 of them. The other 83 are not in one piece any more, there are two pieces. After the blow, both pieces count themselves and build a small chair each. About 75 ticks later all 83 modules sit in the right places of two chairs. Then a flag is planted between the two. In the next 60 ticks they walk toward it, touch, and become a single chair of 83 modules. Nobody told them how to do so. The flag only made them meet.
+In one life of the study a chair of 128 modules gets a blow that takes 45 of them. The other 83 are not in one piece any more but in two. After the blow, both pieces count themselves and build a small chair each. About 75 ticks later all 83 modules sit in the right places of two chairs. Then a flag is planted between the two. In the next 60 ticks they walk toward it, touch, and become a single chair of 83 modules. Nobody told them how to do so. The flag only made them meet.
 
 \sub{How two robots become one}
 Suppose that robot A has the name $7\,|\,950\,|\,12$ and robot B has the name $9\,|\,820\,|\,44$. Both are done. Now a module of A touches a module of B. It reads on the board of its new neighbor: a higher name, and the start signal is out. This means that a complete robot is standing next to me, and neither of the two numbers is right any more. So it raises the alarm and takes a term that is higher than both:
@@ -184,7 +184,7 @@ A slide needs four readings one after the other: the carriers and the guard read
 \item With 60 percent loss: about 70 percent.
 \item With 90 percent loss: about 1.9 percent.
 \end{itemize}
-These are the best cases, because in truth several boards have to be fresh at the same time. But the direction is clear. With 60 percent loss at least every third try fails, and the module tries again in the next tick. With 90 percent hardly anything moves any more.
+These are the best cases, because in truth several boards have to be fresh at the same time. But the direction is clear. With 60 percent loss about every third try fails, and the module tries again in the next tick. With 90 percent hardly anything moves any more.
 
 \sub{Slow, but never wrong}
 Now comes the most important point. What happens if a handshake breaks off in the middle? \emph{Nothing.} The module stays where it is. A lost message can only cost time. It cannot cause a crash, because nobody goes before all promises have been read. A yes that was not read counts as a no.
@@ -242,7 +242,7 @@ What does the swarm do with them? All of them became the shape they should be. I
 We also switched the shaking off. Then only 5 of 8 locked robots got free. With shaking, it was all 8. So it is rarely needed, but when it is needed, nothing can replace it.
 
 \sub{Why a die helps for certain}
-Can we be sure that a robot is never stuck for good? That sounds strange, because luck is involved. But look at an ordinary die. You want a six. In one throw the chance is $\frac16$. The chance that you have had no six after $k$ throws is $\left(\frac56\right)^k$:
+Can we be sure that a robot that is left alone is never stuck for good? That sounds strange, because luck is involved. But look at an ordinary die. You want a six. In one throw the chance is $\frac16$. The chance that you have had no six after $k$ throws is $\left(\frac56\right)^k$:
 
 \begin{tab}{How likely it is that a six has still not come.}
 \begin{tabular}{lrrrr}\toprule
@@ -264,7 +264,7 @@ After $k$ doubts the chance of still being stuck is at most $(1-p)^k$, and that 
 \boxnote{Why the second point matters}{Suppose the chance were $\frac14$ in the first try, $\frac19$ in the second, $\frac1{16}$ in the third, and so on. Then the chance of failing all the time would be $\frac34\cdot\frac89\cdot\frac{15}{16}\cdots=\frac12$. You could try for ever and still fail in half of all cases. So it is not enough that there is always \emph{some} chance. It must not get smaller and smaller.}
 
 \sub{What we do not promise}
-``For certain'' does not mean ``soon''. The proof gives no useful time limit. It only says that no robot is lost for ever. That it goes quickly in practice, we know from the study and not from the proof. It is good to keep these two apart.
+``For certain'' does not mean ``soon''. The proof gives no useful time limit. It only says that a robot that is left alone is not stuck for ever. That it goes quickly in practice, we know from the study and not from the proof. It is good to keep these two apart.
 
 \tryit{Watch \emph{The way to open places} while the robot builds something with a hollow inside. Click a module that does not get on and read in the tab \textbf{Module} what it knows. Look who comes to help. Then switch on \textbf{Storm} in \textbf{Setup}: again and again something is broken off, and new modules come.}
 

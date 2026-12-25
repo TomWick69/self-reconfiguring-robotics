@@ -35,9 +35,9 @@ If a plan does not work, the head loses its patience after $8n$ ticks. Then a di
 \emph{Example.} Suppose that a shaking helps only once in 100 times. Then it fails with the chance $0.99$. After 500 shakings all have failed with the chance $0.99^{500}\approx0.007$, and after 1{,}000 with $0.00004$. We cannot say \emph{when} it works. But the chance that it never works is zero. Mathematicians say ``with probability one''.
 
 \par\step{Promise 6.} \textbf{A walking robot reaches its goal exactly, if its doubts come to an end.}
-After each finished shape the robot can always make a step of at least one cell. So the distance shrinks by at least one with each plan. A whole number that shrinks all the time arrives at zero. There is one condition. If a robot gets stuck on the way, it shakes itself loose, and this can throw it back by some cells. We cannot prove that this happens only a few times, so we say it openly: \emph{if} the doubts come to an end, the robot stands exactly on its goal. In our tests every single robot arrived.
+After each finished shape the robot can always make a step of at least one cell. So with every second plan at the latest, the distance shrinks by at least one. A whole number that shrinks all the time arrives at zero. There is one condition. If a robot gets stuck on the way, it shakes itself loose, and this can throw it back by some cells. We cannot prove that this happens only a few times, so we say it openly: \emph{if} the doubts come to an end, the robot stands exactly on its goal. In our tests every single robot arrived.
 
-\emph{Example.} The goal is 30 cells away. Then at most 30 plans are needed. Normally the robot takes longer steps, and there are far fewer.
+\emph{Example.} The goal is 30 cells away. Then about 60 plans are always enough. Normally the robot takes longer steps, and there are far fewer.
 
 \boxnote{What is a proof worth?}{A proof holds for \emph{all} robots and all blows, also for those that nobody has tried. But it holds only for the world in which we have proved it, and only for the rules as they are written. Whether the \emph{program} really does what the rules say, a proof on paper cannot tell. Therefore we also need tests.}
 
@@ -61,7 +61,7 @@ Does our swarm really have no brain? A program could cheat: somewhere a module c
 If it writes exactly the same boards and makes the same moves as before, then it needed nothing else. If somebody had whispered to it, it would now write something different. We did this for the modules of 19 lives, with 2,174,040 boards and 6,983,893 readings. All boards were the same.
 
 \sub{What if a rule were missing?}
-Are all these rules needed? The best way to find out is to switch one of them off. We took 13 rules that keep the robot safe. For each we made a program without it, and let 60 robots live with it under hard conditions: with lost messages, blows and new wishes. With all rules, all 60 lives went well. Table \ref{g:tab-off} shows the rest.
+Are all these rules needed? The best way to find out is to switch one of them off. We took 13 rules that keep the robot safe. For each we made a program without it, and let 60 robots live with it under hard conditions: with lost messages and many blows. With all rules, all 60 lives went well. Table \ref{g:tab-off} shows the rest.
 
 \begin{tab}{\refstepcounter{table}\label{g:tab-off}Table \thetable. One safety rule is switched off: in how many of 60 lives something goes wrong, and what the auditor finds most often.}
 \begin{tabularx}{\linewidth}{@{}Yrl@{}}\toprule
@@ -155,7 +155,7 @@ By the way: after 64 blows as many modules have come and gone as the robot has. 
 
 \sub{One life as a curve}
 \figc{timeline}{The lives of single robots, tick by tick. The curves show how many modules are at home.}
-\emph{How to read it.} Go along the heart from left to right. At the beginning nobody is at home, because nobody knows where home is. All 128 modules are counting. Then the curve climbs quickly, and gets slower at the end: the last places are the most difficult ones, and only few modules are still on their way. After 57 ticks the heart is complete. Then comes the blow. A slice of 16 modules is gone, and the curve drops to zero. This does not mean that the robot is destroyed. The old plan is void, and the 112 that are left have to count first. The slice had cut the heart into two parts. They fall, find each other at once, and so they count once more. At tick 71, 59 modules see that they are already in the right place, and by tick 107 all 112 are at home.
+\emph{How to read it.} Go along the heart from left to right. At the beginning nobody is at home, because nobody knows where home is. All 128 modules are counting. Then the curve climbs quickly, and gets slower at the end: the last places are the most difficult ones, and only few modules are still on their way. After 57 ticks the heart is complete. Then comes the blow. A slice of 16 modules is gone, and the curve drops to zero. This does not mean that the robot is destroyed. The old plan is void, and the 112 that are left have to count first. The slice had cut the heart into two parts. After a few ticks these touch each other again, and so all count once more. At tick 71, 59 modules see that they are already in the right place, and by tick 107 all 112 are at home.
 
 Every drop to zero is a new count. A blow is one reason. It also happens when two parts of a robot find each other again, or when somebody was not counted.
 
