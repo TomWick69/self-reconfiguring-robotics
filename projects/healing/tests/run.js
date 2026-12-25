@@ -2,14 +2,12 @@
 /* All checks of this project. They do not depend on each other, so they run side by side, and each
  * one shows its output when it is done. `node tests/run.js --browser` checks the page in Chrome. */
 const { spawn } = require('node:child_process'),
-  fs = require('node:fs'),
   os = require('node:os'),
   { dirname, join, resolve } = require('node:path');
 const root = resolve(__dirname, '..'),
   node = process.execPath,
   python = process.env.PYTHON || 'python',
-  split = (n, ...args) => Array.from({ length: n }, (_, i) => [...args, `${i}/${n}`]),
-  has = (file) => fs.existsSync(join(root, file));
+  split = (n, ...args) => Array.from({ length: n }, (_, i) => [...args, `${i}/${n}`]);
 
 const lives = 'small goals feeding wishes walking large quiet locked'.split(' ');
 /** @type {string[][]} the slow ones first */
@@ -26,9 +24,10 @@ const checks = process.argv.includes('--browser')
       ...lives.map((group) => [node, 'tests/lives.js', group]),
       [node, 'tests/audit-cases.js'],
       [node, 'tests/places.js'],
+      [node, 'tests/live.js'],
       [node, require.resolve('typescript/bin/tsc'), '--noEmit', '--checkJs'],
       [node, join(dirname(require.resolve('eslint/package.json')), 'bin/eslint.js'), '.'],
-      ...(has('tests/hashes.js') ? [[node, 'tests/hashes.js']] : []),
+      [node, 'tests/hashes.js'],
     ];
 
 function run([program, ...args]) {
@@ -49,7 +48,7 @@ function run([program, ...args]) {
 }
 async function main() {
   // Everything else looks at the built page, so an old one stops the rest.
-  const first = has('build.js') ? [await run([node, 'build.js', '--check'])] : [],
+  const first = [await run([node, 'build.js', '--check'])],
     failed = [];
   const say = ({ name, text, bad, time }) => {
     console.log(`${bad ? 'FAILED' : 'ok'} · ${name} · ${time ?? '-'} s${text ? '\n' + text : ''}`);
