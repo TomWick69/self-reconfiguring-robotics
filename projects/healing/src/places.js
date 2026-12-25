@@ -40,6 +40,19 @@ class Drawing {
     const center = [0, 1, 2].map((k) => this.cells.reduce((sum, cell) => sum + cell[k], 0) / n);
     /** How far every place is from the middle of the shape. */
     this.off = this.cells.map((cell) => Math.hypot(...cell.map((x, k) => x - center[k])));
+    /**
+     * Can the robot walk well in this shape? That is so if at least a third of the modules, one of them on
+     * the floor, can stay where they are when it moves on by up to a third of the side of the plain block.
+     * If this holds for one direction, then also for the opposite one.
+     */
+    this.walks = [STEP[0], STEP[2]].every((step) =>
+      Array.from({ length: Math.ceil(side(n) / 3) }, (_, k) => (k + 1) * step).every((far) => {
+        const stay = this.cells.filter((cell) =>
+          this.index.has(pack(cell[0], cell[1], cell[2]) + far),
+        );
+        return 3 * stay.length >= n && stay.some((cell) => !cell[2]);
+      }),
+    );
   }
   has(x, y, z) {
     return this.index.has(pack(x, y, z));
@@ -51,15 +64,6 @@ class Drawing {
       if (!cell[2] && (best < 0 || this.off[i] < this.off[best])) best = i;
     });
     return this.cells[best];
-  }
-  /** Can a third of the modules stay at every step of the way, and at least one of them on the floor? */
-  walks([x, y]) {
-    const [a, b] = [x, y].map(Math.sign),
-      main = Math.abs(x) < Math.abs(y) ? [0, b] : [a, 0];
-    return [main, [a, b]].every(([dx, dy]) => {
-      const stay = this.cells.filter(([cx, cy, cz]) => this.has(cx + dx, cy + dy, cz));
-      return 3 * stay.length >= this.n && stay.some((cell) => !cell[2]);
-    });
   }
   /**
    * In which order to fill the shape if the head sits in the cell with this number. Every place touches
@@ -167,23 +171,32 @@ function holders(set, start) {
   return result;
 }
 
+/** The side of a cube that has room for n modules. */
+const side = (n) => Math.ceil(Math.cbrt(n) - 1e-9);
 /** A plain block. */
 function block(n) {
-  const side = Math.ceil(Math.cbrt(n) - 1e-9);
-  return Array.from({ length: n }, (_, i) => [
-    i % side,
-    Math.floor(i / side) % side,
-    Math.floor(i / side / side),
-  ]);
+  const s = side(n);
+  return Array.from({ length: n }, (_, i) => [i % s, Math.floor(i / s) % s, Math.floor(i / s / s)]);
+}
+/** The names of the two carpets: with rows along x and along y. */
+const CARPETS = ['carpet along x', 'carpet along y'];
+/** A carpet is one module thick. No other form gets on so fast. */
+function carpet(n, way) {
+  const wide = Math.round(Math.sqrt(n)),
+    long = Math.ceil(n / wide);
+  return Array.from({ length: n }, (_, i) => {
+    const place = [i % long, Math.floor(i / long)];
+    return [place[way], place[1 - way], 0];
+  });
 }
 
-/** The drawing of a shape for n modules. Without a shape, or if n does not suit it, it is a plain block. */
+/** The drawing of a shape for n modules. If the shape maker refuses it, it is a plain block. */
 function drawing(shape, n) {
   const key = JSON.stringify(shape) + ' ' + n;
   let draw = drawings.get(key);
   if (draw) return draw;
-  let cells = null;
-  if (shape && n >= LEAST && n <= MOST)
+  let cells = CARPETS.includes(shape) ? carpet(n, CARPETS.indexOf(shape)) : null;
+  if (shape && !cells && n >= LEAST && n <= MOST)
     try {
       cells = makeShape(shape, n, { ground: true }).cells;
     } catch {}
@@ -194,4 +207,4 @@ function drawing(shape, n) {
   return draw;
 }
 
-module.exports = { DIR, STEP, LEAST, MOST, drawing, Drawing, holders, pack };
+module.exports = { DIR, STEP, LEAST, MOST, CARPETS, drawing, Drawing, holders, pack };

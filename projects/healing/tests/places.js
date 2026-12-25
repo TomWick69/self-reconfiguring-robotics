@@ -1,7 +1,7 @@
 'use strict';
 /* The drawing that every module carries, and the order in which its places are filled. */
 const assert = require('node:assert/strict'),
-  { DIR, STEP, drawing, Drawing, holders, pack } = require('../src/places'),
+  { DIR, STEP, CARPETS, drawing, Drawing, holders, pack } = require('../src/places'),
   { shapes, preset } = require('../research/life'),
   { dice, kinds } = require('../../shaping/research/bodies'),
   locked = require('../../shaping/tests/fixtures/locked.json');
@@ -111,26 +111,29 @@ for (const [shape, n] of [
 }
 assert.equal(drawing(preset('chair'), 30).plain, false);
 
-// Can the shape walk as it is? A wall can walk along itself, but not across.
-const wall = new Drawing(Array.from({ length: 24 }, (_, i) => [i % 6, 0, Math.floor(i / 6)]));
-assert.deepEqual(
-  [
-    [9, 0],
-    [-9, 0],
-    [0, 9],
-    [5, 5],
-  ].map((goal) => wall.walks(goal)),
-  [true, true, false, false],
-);
-const top = new Drawing([
-  [0, 0, 0],
-  [0, 0, 1],
-  [1, 0, 1],
-  [0, 1, 1],
-  [-1, 0, 1],
-  [0, -1, 1],
-]);
-assert.equal(top.walks([4, 0]), false);
+// Can the shape walk as it is? A wall cannot walk across itself, and somebody has to stay on the floor.
+const walks = (cells) => new Drawing(cells).walks,
+  box = (x, y, z) =>
+    Array.from({ length: x * y * z }, (_, i) => [
+      i % x,
+      Math.floor(i / x) % y,
+      Math.floor(i / x / y),
+    ]);
+assert(walks(box(6, 3, 3)) && walks(box(2, 2, 2)));
+assert(!walks(box(6, 2, 4)), 'too thin for steps of two cells');
+assert(!walks(box(6, 1, 4)) && !walks(box(1, 6, 4)) && !walks(box(2, 1, 1)));
+assert(!walks([[0, 0, 0], ...box(5, 5, 1).map(([x, y]) => [x - 2, y - 2, 1])]));
+// The two carpets are the same with x and y the other way round, and lie flat on the floor.
+for (const n of [1, 2, 3, 5, 48, 512]) {
+  const [first, second] = CARPETS.map((name) => drawing(name, n));
+  assert.deepEqual(
+    second.cells.map(([x, y, z]) => [y, x, z]),
+    first.cells,
+  );
+  assert(first.cells.every((cell) => cell[2] === 0) && first.has(0, 0, 0));
+  // Whoever walks along the rows can always leave somebody where they are.
+  assert(n === 1 || first.cells.some(([x, y]) => first.has(x + 1, y, 0)));
+}
 assert.equal(DIR.length, STEP.length);
 
 console.log(

@@ -3,26 +3,32 @@
  * `node tests/lives.js group [part/parts]` */
 const assert = require('node:assert/strict'),
   { presets, library } = require('../../shaping/src/shapes'),
-  { pairs } = require('../../shaping/research/study'),
   { dice, kinds } = require('../../shaping/research/bodies'),
   locked = require('../../shaping/tests/fixtures/locked.json'),
   life = require('../research/life'),
-  { pack } = require('../src/places');
-const { build, whole, until, wait, pick, hurt, split, check, median, preset, shapes } = life;
+  { drawing, pack } = require('../src/places');
+const { build, whole, until, wait, pick, hurt, split, check, median, preset, shapes, pairs } = life,
+  { middle, ground } = life;
 
 const [group = '', share = '0/1'] = process.argv.slice(2),
   [part, parts] = share.split('/').map(Number),
   say = (text) => console.log('  ' + text);
 /** Only every so many-th entry belongs to this part. */
 const mine = (list) => list.filter((_, i) => i % parts === part);
-const shift = (cells) => {
-  const low = Math.min(...cells.map((cell) => cell[2]));
-  return cells.map(([x, y, z]) => [x, y, z - low]);
-};
 /** Nobody raises an alarm if nothing has happened. */
 const calm = (world) => assert.equal(world.count.alarms, 0, 'false alarm');
-const middle = (units) =>
-  [0, 1].map((k) => Math.round(units.reduce((sum, u) => sum + u.cell[k], 0) / units.length) + 0);
+/** Where is the goal, seen from outside? Everybody under the same name has to agree on that. */
+const agreed = (world) => {
+  const goals = new Map();
+  for (const { m, cell, path } of world.units) {
+    if (path || !m.go || !m.wish) continue;
+    const goal = String(m.wish.goal?.map((v, k) => v + cell[k] - (k ? m.y : m.x)) ?? 'none'),
+      key = m.name + ' ' + m.wish.version;
+    assert.equal(goals.get(key) ?? goal, goal, 'two ideas of where the goal is');
+    goals.set(key, goal);
+  }
+  return true;
+};
 
 const groups = {
   /** From one shape to the other, with and without lost messages. */
@@ -55,7 +61,7 @@ const groups = {
     for (let n = 1; n <= 40; n++)
       for (let seed = 1; seed <= 8; seed++) {
         const body = kinds[kind[seed % 4]](dice(seed * 100 + n), n),
-          world = build(shift(body), names[seed % 5], n, { seed, loss: seed % 3 ? 0 : 0.4 });
+          world = build(ground(body), names[seed % 5], n, { seed, loss: seed % 3 ? 0 : 0.4 });
         until(world, whole);
         calm(world);
         check(world);
@@ -63,11 +69,33 @@ const groups = {
       }
     say(`${count} random bodies of 1 to 40 modules, all finished`);
   },
+  /** The same sizes walk to a random place, and stand there exactly. Only a module alone cannot move. */
+  goals() {
+    const names = Object.keys(kinds),
+      ticks = [];
+    for (let n = 1; n <= 40; n++)
+      for (let seed = 1; seed <= 3; seed++) {
+        const random = dice(seed * 977 + n),
+          body = ground(kinds[names[Math.floor(random() * names.length)]](random, n)),
+          id = shapes[Math.floor(random() * shapes.length)],
+          goal = [0, 1].map(() => Math.floor(random() * 25) - 12),
+          world = build(body, null, n, { seed, loss: seed % 3 ? 0 : 0.3 });
+        world.wish(preset(id), world.units[Math.floor(random() * n)].id, goal);
+        ticks.push(until(world, whole, 400 * n));
+        check(world);
+        const there = new Set(drawing(preset(id), n).cells.map(([x, y, z]) => pack(x, y, z))),
+          stands = world.units.every(({ cell: [x, y, z] }) =>
+            there.has(pack(x - goal[0], y - goal[1], z)),
+          );
+        assert(stands || n === 1, `${n} modules as ${id} are not at ${goal}`);
+      }
+    say(`${ticks.length} robots of 1 to 40 modules stand exactly at their goal`);
+  },
   /** Bodies in which every module that one can see holds others. */
   locked() {
     for (const [name, { cells }] of Object.entries(locked))
       for (const to of ['cube', 'chair', 'heart', 'arch']) {
-        const world = build(shift(cells), to, cells.length, { seed: 3 }),
+        const world = build(ground(cells), to, cells.length, { seed: 3 }),
           ticks = until(world, whole);
         calm(world);
         check(world);
@@ -222,6 +250,35 @@ const groups = {
       check(world);
     }
     say(`all shapes reach their goal exactly, after ${median(ticks)} ticks (median)`);
+  },
+  /**
+   * On a long way they are hit five times. All that is left has to arrive. One of the blows carries a half
+   * three cells away. Nobody can feel that, so the idea of the goal in this half moves along.
+   */
+  march() {
+    const ticks = [];
+    for (const k of mine([...Array(38).keys()])) {
+      const seed = k + 20,
+        id = shapes[k % shapes.length],
+        world = build(shapes[(k * 7) % shapes.length], id, 56, { seed, loss: k % 3 ? 0 : 0.4 }),
+        goal = [30 - k, 25];
+      wait(world, 20);
+      for (const [first] of world.parts()) world.wish(preset(id), first.id, goal);
+      for (const blow of ['hole', 'split', 'scattered', 'slice', 'head']) {
+        wait(world, 10 + Math.floor(world.random() * 60));
+        if (blow === 'split') split(world, 3);
+        else hurt(world, blow, 0.15);
+      }
+      ticks.push(until(world, () => agreed(world) && whole(world)));
+      check(world);
+      for (const part of world.parts()) {
+        const [x, y] = middle(part);
+        assert(part.length === 1 || ([0, 3].includes(x - goal[0]) && y === goal[1]), `robot ${k}`);
+      }
+    }
+    say(
+      `${ticks.length} robots arrive after five blows each, ${median(ticks)} ticks after the last one`,
+    );
   },
   /** A robot is cut in two. Both halves become whole, meet again and are one. */
   meeting() {

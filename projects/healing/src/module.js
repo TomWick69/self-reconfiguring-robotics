@@ -4,7 +4,7 @@
  * has noted down itself. Nobody in the robot knows more than that, and nobody gives orders.
  * RULES.md explains every step in words. */
 'use strict';
-const { DIR, drawing, pack } = require('./places');
+const { DIR, CARPETS, drawing, pack } = require('./places');
 
 /** What a face can feel: nothing, a module that rests, a module that moves, the floor. */
 const EMPTY = 0,
@@ -45,6 +45,8 @@ const habits = {
   stuck: 24,
   /** Whoever walks makes the next step as soon as only this part of the work is left. */
   stride: 0.25,
+  /** From this distance on it is worth becoming a carpet, even for a shape that walks well. */
+  march: 20,
   /** So many ticks per module after the start, the head stops believing in the plan. */
   doubt: 8,
 };
@@ -75,6 +77,7 @@ const born = (id, seed) => ({
   wish: null,
   plan: null,
   wild: false,
+  from: null,
   since: 0,
   home: 0,
   // The shape around me
@@ -220,7 +223,7 @@ function alarm(m, last = m.name, wild = false) {
 function forget(m, stage) {
   m.stage = stage;
   m.go = m.ready = m.walk = m.set = m.leave = m.drop = m.wild = false;
-  m.ask = m.sum = m.draw = m.order = null;
+  m.ask = m.sum = m.from = m.draw = m.order = null;
   m.rank = m.idle = m.lost = m.heard = m.gap = m.counted = m.home = 0;
   m.own = m.way = NOWHERE;
   m.cry = FAR;
@@ -266,7 +269,10 @@ function listen(m, eyes, round, clock) {
     m.beat = m.shown = best.beat;
     m.held = 0;
     forget(m, 0);
-    if (m.wish) m.wish = shifted(m.wish, x - m.x, y - m.y);
+    // Two parts can have different ideas of where the same goal is. Whoever gives the name decides.
+    if (m.wish)
+      m.wish =
+        best.wish?.version === m.wish.version ? best.wish : shifted(m.wish, x - m.x, y - m.y);
     [m.x, m.y, m.z] = [x, y, z];
     m.plan = best.plan;
     if (m.plan) offer(m);
@@ -352,21 +358,29 @@ const FIELD = Array.from({ length: 25 }, (_, i) => [(i % 5) - 2, Math.floor(i / 
   (a, b) => Math.hypot(...a) - Math.hypot(...b),
 );
 /**
- * The places that the modules vote on: around the middle, or on the straight line to the goal. Shapes that
- * are too thin for this walk as a plain block, to where their foot shall stand. The last place is the goal.
+ * The places that the modules vote on: around the middle, or cell by cell on the way to the goal. A robot
+ * that walks badly in its shape, or far, goes there as a flat carpet, to where the foot of the shape shall
+ * stand. The rows of the carpet run along the way, so even a robot of two gets everywhere. The last place
+ * is the goal then.
  */
-function ballot({ shape, n, goal }) {
+function ballot({ shape, n, goal, flat }) {
   if (!goal) return FIELD.map(([x, y]) => ({ shape, x, y }));
-  const draw = drawing(shape, n),
-    thin = !draw.walks(goal),
-    foot = thin ? draw.foot() : [0, 0],
+  const foot = flat ? drawing(shape, n).foot() : [0, 0],
     way = goal.map((v, k) => v + foot[k]),
-    far = Math.max(...way.map(Math.abs), 1),
-    list = FIELD.map((_, i) => {
-      const [x, y] = way.map((v) => Math.round((v * Math.min(i, far)) / far));
-      return { shape: thin ? null : shape, x, y };
+    [dx, dy] = way.map(Math.sign),
+    far = Math.abs(way[0]) + Math.abs(way[1]),
+    /** So many of the first `i` steps go along x. */
+    along = (i) => Math.round((Math.abs(way[0]) * i) / (far || 1)),
+    list = FIELD.map((_, k) => {
+      const i = Math.min(k, far),
+        turned = along(Math.max(i, 1)) === along(Math.max(i, 1) - 1);
+      return {
+        shape: flat ? CARPETS[Number(turned)] : shape,
+        x: dx * along(i),
+        y: dy * (i - along(i)),
+      };
     });
-  return thin ? [...list, { shape, x: goal[0], y: goal[1] }] : list;
+  return flat ? [...list, { shape, x: goal[0], y: goal[1] }] : list;
 }
 /** In which of these places would I be a part of the shape already? Votes from the floor also count as feet. */
 const vote = ({ ask, x, y, z }) =>
@@ -388,9 +402,14 @@ function decide(m, now) {
     return begin(m, { ...m.plan, head: [m.x, m.y, m.z] }, now);
   }
   if (!m.wild && m.stage === 1) {
-    const x = Math.round(sum.x / sum.n),
-      y = Math.round(sum.y / sum.n);
-    m.ask = { ...shifted(wish, -x, -y), n: sum.n, x, y, z: sum.low[2] };
+    // On the way to a goal the next step begins where the last one was meant to end.
+    const { x, y } = m.from ?? { x: Math.round(sum.x / sum.n), y: Math.round(sum.y / sum.n) };
+    const { version, shape, goal } = shifted(wish, -x, -y);
+    m.ask = { version, shape, goal, n: sum.n, x, y, z: sum.low[2], flat: goal !== null };
+    if (goal)
+      m.ask.flat = m.from
+        ? CARPETS.includes(m.from.shape)
+        : !drawing(shape, sum.n).walks || Math.hypot(...goal) > habits.march;
     m.stage = 2;
     m.ready = false;
     return;
@@ -407,28 +426,32 @@ function choice(ask, { votes: all, low }) {
   const { version, n, x, y, z, goal } = ask,
     list = ballot(ask),
     votes = all.map((v) => (v < FOOT ? 0 : v % FOOT)),
-    last = list.length - 1;
-  let i = votes.indexOf(Math.max(...votes));
+    end = list[FIELD.length - 1],
+    last = list[FIELD.length];
+  let i = votes.indexOf(Math.max(...votes)),
+    kept = votes[i];
   if (goal) {
-    const thin = !list[0].shape,
-      end = list[FIELD.length - 1],
-      close = (!end.x && !end.y) || Math.max(...goal.map(Math.abs)) < 3;
+    const close = (!end.x && !end.y) || Math.max(...goal.map(Math.abs)) < 3;
+    if (last && close && votes[FIELD.length]) i = FIELD.length;
     // The longest step for which a third of the modules can stay
-    if (thin && votes[last] && close) i = last;
     else
       i = Math.max(
         votes.slice(0, FIELD.length).findLastIndex((v) => 3 * v >= n),
-        1,
+        votes[1] ? 1 : 0,
       );
+    // Without a step the shape has to be complete first. Then there is one.
+    kept = i ? votes[i] : n;
   }
-  const place = list[i],
-    { shape } = place,
-    on = goal !== null && (place.x !== goal[0] || place.y !== goal[1] || shape !== ask.shape),
-    plan = { shape, version, n, x: x + place.x, y: y + place.y, z, on, kept: votes[i] };
-  if (votes[i]) return plan;
-  // Nobody would stand in it. Then its foot shall be one of the lowest modules.
-  const foot = drawing(shape, n).foot();
-  return { ...plan, x: low[0] - foot[0], y: low[1] - foot[1] };
+  const { shape } = list[i],
+    place = [list[i].x, list[i].y];
+  if (!votes[i]) {
+    // Nobody would stand in it. Then its foot shall be one of the lowest modules.
+    const foot = drawing(shape, n).foot();
+    [x, y].forEach((v, k) => (place[k] = low[k] - foot[k] - v));
+  }
+  // A module alone cannot move, so it is done where it is.
+  const there = !goal || n === 1 || (shape === ask.shape && place.every((v, k) => v === goal[k]));
+  return { shape, version, n, x: x + place[0], y: y + place[1], z, on: !there, kept };
 }
 
 /** The start signal has come. From now on I know the plan and may move. */
@@ -629,8 +652,11 @@ function watch(m, now) {
   else if (plan.wild) {
     // Nobody knows how long the shaking has to last. A die decides, and also what comes after it.
     if (!roll(m, plan.n)) alarm(m, m.name, !roll(m, 2));
-  } else if (plan.on && plan.n - m.home <= (plan.n - plan.kept) * habits.stride) alarm(m);
-  else if (m.home < plan.n && now - m.since > habits.doubt * plan.n) alarm(m, m.name, !roll(m, 2));
+  } else if (plan.on && plan.n - m.home <= (plan.n - plan.kept) * habits.stride) {
+    alarm(m);
+    m.from = plan;
+  } else if (m.home < plan.n && now - m.since > habits.doubt * plan.n)
+    alarm(m, m.name, !roll(m, 2));
 }
 
 /* The agreement: the last rounds of a tick */

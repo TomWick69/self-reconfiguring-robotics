@@ -11,7 +11,7 @@ const root = resolve(__dirname, '..'),
   split = (n, ...args) => Array.from({ length: n }, (_, i) => [...args, `${i}/${n}`]),
   has = (file) => fs.existsSync(join(root, file));
 
-const lives = 'small feeding wishes walking large quiet locked'.split(' ');
+const lives = 'small goals feeding wishes walking large quiet locked'.split(' ');
 /** @type {string[][]} the slow ones first */
 const checks = process.argv.includes('--browser')
   ? ['tools', 'wishes', 'views'].map((part) => [python, '-Bu', 'tests/browser.py', part])
@@ -20,6 +20,7 @@ const checks = process.argv.includes('--browser')
       ...split(2, node, 'tests/lives.js', 'war'),
       ...split(2, node, 'tests/lives.js', 'pairs'),
       ...split(2, node, 'tests/lives.js', 'library'),
+      ...split(2, node, 'tests/lives.js', 'march'),
       ...split(2, node, 'tests/lives.js', 'meeting'),
       ...split(2, node, 'tests/lives.js', 'healing'),
       ...lives.map((group) => [node, 'tests/lives.js', group]),

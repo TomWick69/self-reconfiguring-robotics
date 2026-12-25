@@ -124,7 +124,7 @@ All modules run the same program, start with nothing, and every one has a die of
 - A module that reads a higher name on a neighbor takes it over and **hangs on** this neighbor: that is its **holder**. So the highest name floods the whole piece, and the holders form a tree with the owner of the name at the root.
 - While names spread, nobody who has the new name moves.
 - **Travelers** (section 16) take a new name only from their holder, because all others may have counted already.
-- Coordinates come along with the name: whoever takes a name also takes the coordinates of its holder, one step further. A goal is shifted accordingly.
+- Coordinates come along with the name: whoever takes a name also takes the coordinates of its holder, one step further, and its idea of where the goal is. If it knows a newer wish itself, it keeps that one and shifts the goal accordingly.
 
 ## 11. Alarm
 
@@ -189,4 +189,10 @@ If any of these messages is lost, the module simply stays where it is and tries 
 
 ## 19. Walking
 
-If the wish has a goal, the votes are not about places around the middle but about places on the straight line to the goal. The robot takes the longest step for which a third of its modules can stay where they are. When three quarters of the modules that had to move are in place, the head has everybody counted again for the next step. A shape is too thin for this if less than a third of its cells, or none on the floor, would stay in the shape when it moves on by one cell. Then the robot walks as a plain block, to the place where the foot of the shape shall stand, and becomes the shape there.
+If the wish has a goal, the votes are not about places around the middle but about places on the way to the goal, cell by cell. The robot takes the longest step for which a third of its modules can stay where they are. When three quarters of the modules that had to move are in place, the head has everybody counted again for the next step. If nobody could stay for any step, the shape is completed where the robot is, and then there is one.
+
+Not every shape walks well. It does if at least a third of its cells, some of them on the floor, stay in the shape when it moves on along `x` or along `y`, by one cell and by up to a third of the side `s` of the plain block (section 7). A robot with any other shape, and every robot that has more than 20 cells to go, walks as a flat **carpet**: one module thick, about as long as wide, with its rows along the way. The modules at the back climb over it to the front. It goes to the place where the foot of the shape shall stand, and becomes the shape there. The head decides this once, at the beginning of the way.
+
+A module alone cannot move at all. It stays where it is and is done.
+
+Nobody can feel being carried. If a part of a robot is taken to another place, its idea of where the goal is moves along.
