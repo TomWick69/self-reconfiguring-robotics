@@ -1,0 +1,103 @@
+% The mind, first half: from an alarm to the start signal.
+\topic{The mind of a module}\label{sec:mind}
+Every module runs the same program. It has about 800 lines (\cmd{src/module.js}) and never uses anything but the senses and boards of Section~\ref{sec:world} and what the module has noted down itself. There is no special module: which one becomes the head is decided anew after every blow. This is the way from an alarm to a finished shape:
+\begin{enumerate}[itemsep=1pt]
+\item \textbf{Count.} A new name floods the piece, and its owner learns how many modules there are.
+\item \textbf{Ask.} The owner asks all of them where the shape should stand, and they vote.
+\item \textbf{Stand.} The plan goes around together with another new name. The module that suits best as a head takes the name over.
+\item \textbf{Count again.} If the number is still the one in the plan, the head gives the start signal.
+\item \textbf{Work.} Modules that are not at home look for open places and agree on their moves.
+\item \textbf{Watch.} The head sees how many are at home. It starts over if there is a new wish, if the next step of a walk is due, or if the work takes too long.
+\end{enumerate}
+In steps 1 to 4 nobody waits for a fixed time. Every step begins when a module can read on the boards around it that the step before is complete. This section describes steps 1 to 4, and the next pages describe the work.
+
+\sub{Names and the tree}
+All modules of a robot share a \emph{name}. It is one number with three parts, compared from left to right:
+\[
+\text{name} \;=\; \text{term}\cdot 2^{22} \;+\; \text{key}\cdot 2^{12} \;+\; \text{identity}.
+\]
+The \emph{term} goes up whenever the robot starts over or gets a new plan. The \emph{key} says how well the owner of the name suits as a head: 0 means that nobody has been chosen yet, and heads have keys from 1 to 1001. The \emph{identity} is the number of the owner, which makes every name unique.
+
+In each talk round a module reads the boards of the modules that touch it. If one of them shows a higher name, the module takes this name over and hangs on that neighbor, which is now its \emph{holder}. So the highest name moves on by one module in every round and floods the whole piece. This is the classic idea of election by extinction \cite{chang1979extrema}. The holders form a tree with the owner of the name at its root.
+\figc{names.pdf}{Names spread after a blow. Each module that noticed the damage has invented a name. The highest one wins, one module further in every round, and the arrows to the holders form a tree.}
+Together with the name, a module takes over three things from its holder:
+\begin{itemize}
+\item \textbf{Its coordinates.} They are those of the holder, one step further. So all modules with the same name count from the same point.
+\item \textbf{Its plan}, if there is one already.
+\item \textbf{Its idea of the goal}, which is explained at the end of this part.
+\end{itemize}
+There are two exceptions. Nobody hangs on a traveler, that is, on a module on its way to a new place. And a traveler takes a new name only from its own holder, because all others may have been counted already without it. A module whose name is new does not start any move until the start signal has come.
+
+A higher name can also come from a \emph{complete} robot, one that has had its start signal. Then two robots have touched. Simply joining would be wrong, because the plan of the other robot was made for fewer modules. So the module that notices it raises an alarm with a term above both names. That name floods both robots, and from then on they are one.
+
+\sub{Alarm}
+An alarm is a small act: the module invents a new name from the highest term it knows plus one, the key 0 and its own identity. It hangs on nobody and forgets its plan. There are five reasons for a module to do this:
+\begin{enumerate}[itemsep=1pt]
+\item Its holder is gone, or the contact to it was interrupted, even if somebody else is there now.
+\item A module that hung on it is gone without having been let go, or it was let go but cannot be felt where it wanted to go.
+\item A module that it has promised to catch has left its old cell but does not arrive.
+\item A complete robot with a higher name touches it.
+\item The start signal arrives, but the holder has not counted it.
+\end{enumerate}
+The first three are checked by touch, once at the beginning of every tick, and need no message at all. That is why damage is noticed in the next tick even if most messages get lost (Theorem~\ref{th:alarm}). The head has reasons of its own: the second count gives another number, a newer wish has arrived, a walk goes on, or the plan does not work out. Many modules can raise the alarm at the same time. This does no harm, since only the highest name survives.
+
+\sub{Counting with an echo}
+The owner of the new name does not know how large its piece is, and nobody can tell it when the name has arrived everywhere. The answer comes back as an echo \cite{chang1982echo,segall1983protocols}. A module reports to its holder as soon as three things are true:
+\begin{itemize}
+\item every module that touches it shows the same name,
+\item every module that hangs on it has reported, and
+\item nobody is on the way to it any more.
+\end{itemize}
+A report holds the number of modules on this branch, the sums of their $x$ and of their $y$, and the lowest cell. A module at the end of a branch reports a 1 for itself. Everybody else adds up the reports and adds itself. It also notes down through which faces it has counted somebody. This note, the \emph{mask}, is needed again at the start signal.
+\figc{echo.pdf}{Counting with an echo. Each module waits for all that hang on it, adds one for itself and reports the sum to its holder. When the root has all reports, it knows the exact number.}
+When the root is ready, it knows how many modules the piece has. If a neighbor cannot be read in a round because the message was lost, the module simply waits for the next round. Lost messages make the count slower but never wrong (Theorem~\ref{th:count}).
+
+\begin{plate}
+\footnotesize
+\begin{verbatim}
+listen, in every talk round:
+  for each neighbor b that touches me and is not a traveler:
+    if b has my name, is my holder and shows the start signal:
+      if its mask contains my face: note the plan, start    else: ALARM
+    if b has a higher name:
+      if b is complete: ALARM with a term above both names
+      if I am no traveler, or b is my holder: remember b if its name is the highest so far
+  if there is a best b: take its name, plan and coordinates (one step further), hang on b
+    if there is a plan and I suit better as a head: invent the better name, hang on nobody
+
+count, until I am ready:
+  wait while somebody is on the way to me
+  wait if a neighbor cannot be read, shows another name, or hangs on me and is not ready
+  report = 1 + reports of all that hang on me;  mask = their faces;  ready
+
+decide, only at the root and only when it is ready:
+  if my key is 0 and I have not asked yet: ask "where shall the shape stand?", count votes
+  else if my key is 0: choose the place, invent a name one term higher, send it with the plan
+  else if the number is the one in the plan: START    else: ALARM
+\end{verbatim}
+\captext{From an alarm to the start signal. The program follows these lines in the functions \cmd{listen}, \cmd{offer}, \cmd{count} and \cmd{decide}.}
+\end{plate}
+
+\sub{A vote on where to stand}
+The best place for the new shape is the one where most modules can stay. No module knows the whole piece, but each one can judge its own cell. So the root sends a question down the tree: the wish, the number $n$, the middle of the piece (the rounded means of $x$ and $y$) and the height of its lowest cell. Every module now makes the drawing of the shape for $n$ modules by itself. The drawing depends only on the wish and on $n$, so all of them get the same one. Then the module checks 25 places, a square of $5\times5$ around the middle, and says for each of them: would my cell belong to the shape if it stood there?
+
+The answers are added up on the way back, by the same echo. A vote from the lowest layer is written as $1024+1$ instead of 1. So one number tells how many votes a place has and whether one of the voters stands on the floor, for all robots below 1,024 modules. The place with the most votes wins, and among equal ones the one closest to the middle. A place without a voter on the floor cannot win, because the head has to stand there.
+\figc{votes.pdf}{The vote. For each of 25 places the modules count how many of them would already be a part of the shape. The best place keeps the most modules where they are.}
+It can happen that no place has a voter on the floor, for example for a shape on thin legs. Then the shape is put with its \emph{foot}, the cell in its lowest layer that is closest to its middle, on the lowest module of the piece. So there is always at least one module on the floor that is already in the shape. If the wish has a goal to walk to, the 25 places lie on the way to it instead of around the middle. This is described with walking below.
+
+\sub{The head}
+The root now invents another name, one term higher and again with the key 0, and sends it out together with the plan. The root itself and everybody who takes this name over ask themselves whether they would be a better head. A module may put itself forward only if it stands on the floor and in a cell of the shape. Its key is
+\[
+\text{key} \;=\; 1 + \max\bigl(0,\; 1000 - \mathrm{round}(8\,r)\bigr),
+\]
+where $r$ is the distance from its cell to the middle of the shape. If the name with this key is higher than the one just read, the module takes it for itself and hangs on nobody. So better and better names flood the piece, and in the end the tree has the best module at its root: on the floor, in the shape and as close to its middle as possible. Among equally good ones the higher identity wins. This module is the \emph{head}.
+
+The head is no brain. It knows the number of modules, the plan and how many are at home, but not where anybody is, and it never tells a module where to go. It gives the beat, it watches the progress, and it never moves. As it stands on the floor, the robot cannot lose the floor by its own moves (Theorem~\ref{th:apart}).
+
+\sub{The second count and the start signal}
+Under the name of the head everybody counts once more. This second count does two things. It makes sure that every module has the final name and therefore the plan, and it finds out whether the piece has changed since the first count, for example because new modules have joined. If the number is not the one in the plan, the head raises an alarm. If it is, the head shows the \emph{start signal}, together with the cell on which it stands.
+
+The signal runs down the tree from holder to child. Each module looks at the mask of its holder first. If its own face is missing there, it came too late to be counted, and it raises an alarm. Otherwise it works out the order in which the places of the shape are filled. This order depends only on the drawing and on the cell of the head, so again all modules get the same one. From now on the module may move.
+
+\sub{One name, one goal}
+A wish has a number, its \emph{version}, and the newest one wins. It passes from board to board in every round, independently of names, so it is enough to tell it to a single module. A goal is noted as a cell in the coordinates of the module that knows it, and it is shifted when it passes to a module that counts from another point. After several cuts and lost messages, two pieces can have slightly different ideas of where the same goal is. The rule is simple: whoever gives the name also gives the goal. Only if a module knows a newer wish than its new holder does it keep its own, shifted to the new coordinates. In this way all modules with the same name count from the same point and walk to the same cell.

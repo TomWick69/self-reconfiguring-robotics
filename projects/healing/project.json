@@ -1,0 +1,22 @@
+{
+  "title": "Self-healing swarm",
+  "order": 3,
+  "summary": "A swarm of cubes without a central brain. Smash it, cut it in two or carry a piece away: the modules notice it, agree again and become whole.",
+  "cover": "research/figures/cover.jpg",
+  "coverText": "A heart of cubes grows back after a blow",
+  "simulators": [
+    {
+      "file": "Healer.html",
+      "address": "healer.html",
+      "title": "Healer",
+      "text": "Choose a shape, then smash the swarm, cut it, feed it or call it to a flag. Every module decides for itself, and you can look into its mind.",
+      "picture": "research/figures/cover.jpg"
+    }
+  ],
+  "guides": [
+    { "file": "guides/guide-healing.pdf", "title": "A robot without a brain", "text": "How modules that only know their neighbors count, vote, build, notice damage and become whole again." }
+  ],
+  "papers": [
+    { "file": "papers/healing.pdf", "title": "No brain, one robot: a swarm of cubes that forms shapes, heals, splits, merges and walks without a center", "text": "One program for every module, six proofs, and an auditor that looks into every mind." }
+  ]
+}

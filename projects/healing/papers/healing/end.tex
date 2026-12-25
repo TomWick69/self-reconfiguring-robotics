@@ -1,0 +1,69 @@
+\topic{A page to try it}\label{sec:page}
+
+The swarm can be tried in a browser. The page is a single file, \cmd{Healer.html}. It needs no installation and no network, and the same programs run in it that the study has used.
+
+\begin{plate}
+\centering
+\includegraphics[width=.96\linewidth]{figures/page-light}\par\vspace{3pt}
+\captext{The page \cmd{Healer.html} with the swarm, the tools, and the story of what has happened so far.}
+\end{plate}
+
+\textbf{Wishes.} A wish is a word or an emoji, a drawing, a picture, two drawings from two sides, or a 3D file. The shape maker of our earlier project turns it into cubes~(\cmd{projects/shaping}). The wish is given to one module only. The others hear of it from their neighbors.
+
+\textbf{Tools.} \emph{Smash} breaks modules off. \emph{Cut} separates a robot with one stroke. \emph{Carry} takes a robot and puts it down somewhere else, for example beside another one. \emph{Feed} adds new modules that know nothing. \emph{Flag} marks a goal on the floor. \emph{Look} opens a single module. A \emph{storm} breaks off some modules every 40 ticks and brings as many new ones. The share of lost messages and the number of rounds in a tick can be changed while the swarm is working.
+
+\textbf{Colors.} The modules can be colored by their movement, by what they are doing, by the name that they follow, by who holds whom, and by the smell that leads to open places. Everything that Section~\ref{sec:mind} describes can be watched in this way.
+
+\noindent\shot{.485}{page-mind}{A look into one module: what its sides feel, what it knows, and why it does what it does. There is nothing else that it could know.}\hfill
+\shot{.485}{page-rounds}{Every round of a single tick. One can see how a new name spreads from neighbor to neighbor after a blow.}
+\par\vspace{6pt}
+
+\textbf{Every round.} The film can be slowed down until each round of messages is visible. The tick then takes many seconds, and one sees the names, the counting and the votes run through the body.
+
+\textbf{Back in time.} The film can be stopped and moved back to any moment. So one can look again at the tick in which a blow was noticed, and choose other colors for it. The tools always work in the present.
+
+\textbf{Story and audit.} The page tells in plain sentences what happens: who noticed the damage, when the modules have counted themselves, when the shape is whole. The auditor of Section~\ref{sec:audit} runs along with the page and checks every move of every story, also of those that a visitor makes up.
+
+\textbf{Links.} The address can hold the wish and the settings, for example \cmd{Healer.html?wish=heart&n=128}. So a certain swarm can be shown to others.
+
+\topic{Limits}\label{sec:limits}
+
+This is a simulation of rules, and the rules are kinder than the world. The following list says where.
+
+\begin{itemize}
+\item \textbf{No hardware and no forces.} We built nothing. There is no weight, no friction, no torque and no bending. The latches are ideal, and one module can carry any number of others. The auditor checks that a robot hangs together and has a foot on the floor. It does not check whether the robot would tip over or break.
+\item \textbf{Cubes on a lattice.} All positions are whole numbers, and there are only two moves, a slide and a wrap. The floor is flat and empty except for other robots.
+\item \textbf{One common beat.} All modules talk in the same rounds and start their moves together. Real modules have clocks that drift. Rounds can be built on top of such clocks, but we have not done it.
+\item \textbf{The same directions.} All modules agree on where up and north are. Robots that are carried are not turned.
+\item \textbf{Unique identities.} Every module has a number that no other module has ever had. Equal modules without numbers would need a different way to choose a head.
+\item \textbf{Feeling never fails.} Messages may be lost, but a face always knows whether somebody is there, and whether the contact was interrupted. The proof that nobody crashes rests on this.
+\item \textbf{A look across one empty cell.} A face sees which other sides of the empty cell in front of it are taken, and it can read the boards of the modules there. Without this look, two modules could promise the same cell to two travelers.
+\item \textbf{Broken modules disappear.} A module that breaks drops out. We did not study modules that stay in place and block the way, that move although nobody has allowed it, or that write wrong things on their boards.
+\item \textbf{Pieces fall straight.} A piece that has lost its foot falls down without tipping, and its modules stay together.
+\item \textbf{Being carried is not felt.} A robot that is put somewhere else does not notice it. Its idea of where the goal is moves along with it, and stays wrong until it hears of a newer wish.
+\item \textbf{A flag makes robots flat first.} A robot that has more than 20 cells to go, or whose shape does not walk well, turns into a flat carpet, walks, and builds the shape at the goal. If a new wish comes while the robot is at its flag, it may turn into a carpet once more, although it could have changed its shape directly. This is correct but slow.
+\end{itemize}
+
+Three more points concern the word \emph{brain}. We want to be exact about them.
+
+\begin{itemize}
+\item \textbf{The head is a weak center.} It gives no orders, and nobody asks it before a move. But the place of the shape is counted from it, the votes are added up at it, and the start signal comes from it. It is a role and not a special part: every module can take it over, and after a loss another one does. While this happens, the robot stops for some ticks.
+\item \textbf{Every module carries the same library.} A wish is short, because each module can compute the whole shape from it with the common shape maker. The swarm does not invent the shape. For a shape that is not in the library, the drawing itself has to be passed on from module to module, once for every new wish. Our count of the bits on a board leaves this out.
+\item \textbf{Memory grows with the robot.} A board stays small, but the list of places that each module keeps for itself has as many entries as the robot has modules. For very large robots one would want a description of the shape that needs less room.
+\end{itemize}
+
+There are limits of the study, too. We tried robots with up to 512 modules, and most runs have 32 to 128. The large sizes have few runs, for example 36 changes of shape with 256 modules and 12 with 512, so their medians are rough. The shapes come from one library, and the dice from fixed seeds. The number of ticks says nothing about seconds, because no module exists whose speed we could measure. Theorem~\ref{th:stuck} promises an end with probability one, but it gives no useful bound for the time. With 80\,\% lost messages, 3 of 54 runs were not finished within the limit of 2,560 ticks. With 90\,\% no run was finished in time.
+
+\topic{Conclusion}\label{sec:end}
+
+A robot of equal cubes can do without a brain. Each cube runs the same small program, feels its six sides, reads the boards of its neighbors, and has never seen the whole. This is enough to agree on a shape, to build it, to notice damage in the next tick, to count what is left, and to build the shape again in the size that is now possible. A robot that is cut becomes two whole robots, and two robots that touch become one. The same rules let it walk to a goal.
+
+Three ideas carry most of this. A \emph{name} floods the body after every change, so everybody knows who belongs together. An \emph{echo} counts the body exactly, so everybody works with the same drawing. And a \emph{handshake} with one guard for every empty cell keeps all moves safe, no matter which messages get lost. The first two ideas are old and well known from computer networks. In a body that changes while it is counting itself, they need the care that Section~\ref{sec:proofs} describes.
+
+The price is modest. After a blow, the swarm needs about twice as many ticks as a planner that sees everything and commands every module. In return, no part of it is so important that its loss would be the end.
+
+What comes next? The common beat should go first, because no real swarm has one. Then feeling should be allowed to fail as well. A third step is weight: a module should know whether the cubes below can carry it. Finally, somebody has to build such modules. The program is small, and it asks for little: six faces that feel, a few hundred bits per message, and a die.
+
+\sub{Data and code}
+
+Everything is in the folder \cmd{projects/healing} of the repository \href{https://github.com/TomWick69/self-reconfiguring-robotics}{self-reconfiguring-robotics}. \cmd{RULES.md} holds the complete rules, \cmd{src} the programs, \cmd{tests} the auditor and all checks, \cmd{research} the study, and \cmd{results} the 15 tables with their checksums. The study uses fixed seeds, so it gives the same tables again. \cmd{node tests/run.js} repeats all checks, and \cmd{node build.js} builds the page from the sources. An easier text with worked examples is the \toguide{study guide}.

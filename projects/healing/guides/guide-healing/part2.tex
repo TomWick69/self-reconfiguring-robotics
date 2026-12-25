@@ -1,0 +1,271 @@
+% part 2: boards, names, counting
+\begingroup
+\providecommand{\step}[1]{\par\vspace{3pt}\noindent\textbf{#1}\ }
+\topic{Boards: how the modules talk}\label{g:boards}
+Nobody in this robot can shout. There is no radio, no loudspeaker and no central computer that everybody hears. A module can do only two things to tell others something: it can touch them, and it can write on its own board.
+
+\sub{Everybody writes, the neighbors read}
+Think of a class in which nobody is allowed to speak. Every child has a small slate in front of it. On the slate stands what the child knows at the moment. You may read the slates of the children right beside you, and you may write on your own slate. You may never write on the slate of somebody else.
+
+The modules do the same. Every module has one \textbf{board}. A module can read
+\begin{itemize}
+\item the boards of the modules that it \textbf{touches}, at most six, one for each face;
+\item the boards of modules that look into the \textbf{same empty cell} as it does. If two modules want to go into one cell, they have to be able to agree on it, and for that they have to see each other (section~\ref{g:hand}).
+\end{itemize}
+
+On a board stand things like: who I am, which name I believe in, on which neighbor I hang, where I stand, whether I am at home, and where I want to go next. All of it together is short. In our tests the longest board had 1,045 bits. That is about as much as 131 letters of plain text, less than this paragraph.
+
+\figc{board.pdf}{What stands on the board of one module. Its neighbors read it, and nobody else.}
+
+\sub{Rounds: read, think, write}
+Time is cut into \textbf{ticks}, and every tick is cut into \textbf{rounds}. In one round every module does the same three things:
+
+\step{Read.} Look at the boards of the neighbors.
+\step{Think.} Compare them with what I know, and decide.
+\step{Write.} Wipe my own board and write it anew.
+
+All modules do this at the same time. So what I read in this round was written in the round before. From this follows the most important rule of the whole guide:
+
+\boxnote{News travels one module per round}{What a module writes in round 1, its neighbors read in round 2 and write on their own boards. The neighbors of the neighbors read it in round 3. So news needs one round for every module that it has to pass.}
+
+One tick has 24 rounds of talk and then 12 rounds for the handshake, 36 rounds together. In the 24 rounds of talk, news gets 24 modules far. A cube of 64 modules is only four modules long, wide and high. From one corner to the opposite one you need $3+3+3=9$ steps, so 24 rounds are plenty. A straight row of 64 modules is different. From one end to the other you need 63 steps. That takes $63/24\approx 2.6$ ticks, so the news arrives in the third tick.
+
+\begin{tab}{How far is it from one corner to the opposite one, and in which tick does news arrive there?}
+\begin{tabular}{lrrr}
+\toprule
+Body & modules & steps & arrives in tick\\
+\midrule
+Cube $3\times3\times3$ & 27 & 6 & 1\\
+Cube $4\times4\times4$ & 64 & 9 & 1\\
+Cube $8\times8\times8$ & 512 & 21 & 1\\
+Flat square $8\times8$ & 64 & 14 & 1\\
+Straight row & 64 & 63 & 3\\
+\bottomrule
+\end{tabular}
+\end{tab}
+
+You see something nice in the table. The big cube has eight times as many modules as the middle one, but the way through it is only a little more than twice as long. Compact bodies talk fast, long thin ones talk slowly.
+
+\sub{Every board has a time on it}
+A letter without a date is dangerous. ``I am moving out today'' means one thing if it was written today, and another if it was written last week. So every module writes the \textbf{number of the round} on its board. The rounds are simply counted on from tick to tick. Round 5 of tick 10 has the number $10\cdot36+5=365$.
+
+Whoever reads a board can see how old it is. For harmless things an old board is good enough. For dangerous things it is not. A module may go away or move into a cell only if the boards it relies on are \textbf{fresh}. If it is not sure, it stays where it is. Staying is always safe.
+
+\sub{When a reading fails}
+Real contacts are dirty, real light sensors get blinded. So we let readings fail on purpose. With a loss of 30\,\% every single reading goes wrong with probability $0.3$. The module then still has the old copy from the last time, and it tries again in the next round.
+
+How bad is that? Let us calculate.
+
+\step{Once.} The probability that one reading fails is $0.3$, which is 30\,\%.
+\step{Twice in a row.} $0.3\cdot0.3=0.09$, which is 9\,\%.
+\step{Three times in a row.} $0.3^3=0.3\cdot0.3\cdot0.3=0.027$, which is 2.7\,\%.
+\step{Ten times in a row.} $0.3^{10}\approx0.000006$. That happens about once in 170,000 times.
+
+So after three rounds the news has got through in 97.3\,\% of all cases. Losses make the swarm slower, but they do not make it blind. How much slower? If 7 of 10 readings work, then news gets on by about $0.7$ modules per round. In 24 rounds that makes $24\cdot0.7\approx17$ modules instead of 24. And in a thick body it is even better, because news can come from several sides. If one neighbor cannot be read, another one often can.
+
+\boxnote{What we measured}{With 64 modules and no losses, a new shape took 50 ticks (median). With 30\,\% losses it took 48, with 50\,\% it took 61, and with 70\,\% it took 189. All of these runs ended with the right shape. Only at 80\,\% some did not finish in time: 51 of 54 did. At 90\,\% none did.}
+
+\tryit{\textbf{Whispering slates.} You need five friends and paper. Sit in a row. The first one writes a number on the sheet. Every time you clap, everybody looks at the sheets beside them and writes the number down if they see it. Count the claps until the last one has it. Now play it with losses: before looking, everybody rolls a die, and with a 1 or a 2 they have to keep their eyes closed for this clap. That is a loss of about 33\,\%. How many claps do you need now?}
+
+\begin{questions}
+\item News starts in the middle module of a straight row of 49 modules. After how many rounds do both ends know it?
+\item A reading fails with probability $0.5$. How probable is it that it fails four times in a row?
+\item What number stands on the board in round 0 of tick 100?
+\item Why may a module read an old board when it looks for the way, but not when it wants to leave?
+\end{questions}
+\answers{(1) There are 24 modules on each side of the middle one, so after 24 rounds. (2) $0.5^4=0.0625$, about 6\,\%. (3) $100\cdot36+0=3600$. (4) A wrong way costs a little time. Leaving because of an old board could take the hold away from somebody.}
+
+\topic{Names: how the modules agree on one robot}\label{g:names}
+Before the modules can do anything together, they have to agree on something. The simplest thing on which one can agree is a \textbf{name}. All modules that believe in the same name are one robot.
+
+\sub{Why a name?}
+Imagine that the robot is cut in two. Both halves still know the old plan: ``We are 64, and I am number 12.'' But that is wrong now, because each half has only 32. The modules need a sign that says: \emph{the old plan does not count any more, now a new one begins}. The name is this sign. A new name means a new beginning.
+
+And there is a second reason. To count, vote and plan, somebody has to collect the answers. We call this module the \textbf{head}. The head is not cleverer than the others, and it gives no orders on how to move. It is only the place where the numbers come together. If it breaks, another one takes over. The name says who it is.
+
+\sub{The highest name wins}
+How do the modules choose a name without a meeting? With one single rule, which everybody follows in every round of talk:
+
+\boxnote{The rule of names}{Look at the names on the boards of the neighbors. If one is higher than mine, take it. If several neighbors show the same highest name, a die decides on which of them I hang.}
+
+Let us play it with five modules in a row. At the start everybody believes in itself. We write only the number of the module.
+
+\begin{tab}{Five modules in a row agree on the highest name. The bold ones have just changed.}
+\begin{tabular}{lccccc}
+\toprule
+ & A & B & C & D & E\\
+\midrule
+Start & 4 & 9 & 2 & 7 & 5\\
+After round 1 & \textbf{9} & 9 & \textbf{9} & 7 & \textbf{7}\\
+After round 2 & 9 & 9 & 9 & \textbf{9} & 7\\
+After round 3 & 9 & 9 & 9 & 9 & \textbf{9}\\
+\bottomrule
+\end{tabular}
+\end{tab}
+
+Look at round 1 in detail. A sees the 9 beside it and takes it. C sees 9 on the left and 7 on the right, and takes the higher one. D sees 2 and 5, both lower than its own 7, so it stays. E sees the 7 and takes it, although it is not the highest of all. It cannot know that yet. In round 3 the 9 has arrived at E, and E changes once more.
+
+After three rounds all agree. That is no accident. Module B, which owns the 9, is three steps away from E, the farthest one. The highest name needs as many rounds as there are steps to the farthest module.
+
+This way of spreading is called \textbf{flooding}. The highest name flows through the body like water, and washes away all lower ones.
+
+\figc{names.pdf}{The highest name floods the body. In every round it gets one module farther.}
+
+\sub{What a name is made of}
+A real name is one number, but it is put together from three parts:
+\begin{itemize}
+\item the \textbf{term}: how often the robot has begun anew;
+\item the \textbf{key}: how well the owner suits as a head, from 1 to 1,001, or 0 if nobody has asked for that yet;
+\item the \textbf{identity}: the fixed number of the module, below 4,096. No two modules have the same one.
+\end{itemize}
+The three parts are packed into one number like this:
+\[
+\text{name}=\text{term}\cdot2^{22}+\text{key}\cdot2^{12}+\text{identity}.
+\]
+Here $2^{22}=4{,}194{,}304$ and $2^{12}=4{,}096$.
+
+\step{Example, packing.} Module 27 suits with the key 981, and the robot is in term 3.
+\[
+3\cdot4{,}194{,}304+981\cdot4{,}096+27=12{,}582{,}912+4{,}018{,}176+27=16{,}601{,}115 .
+\]
+\step{Example, unpacking.} We get the name 16,601,115 and want to know who that is. $16{,}601{,}115:4{,}194{,}304$ is 3 with the rest $4{,}018{,}203$. So the term is 3. Then $4{,}018{,}203:4{,}096$ is 981 with the rest 27. So the key is 981, and the identity is 27.
+
+Why this strange way? Because then a simple comparison of two numbers does everything at once. It works like dates written as year, month, day: 20270101 is higher than 20261231, because the year counts most. With names the term counts most. If the terms are the same, the key decides. If the keys are the same too, the identity decides, and it is never the same. So \textbf{there is never a tie}.
+
+\begin{tab}{Which name wins? The term beats the key, and the key beats the identity.}
+\begin{tabular}{rrrrl}
+\toprule
+term & key & identity & name & \\
+\midrule
+1 & 0 & 9 & 4,194,313 & a new module, just switched on\\
+2 & 0 & 5 & 8,388,613 & wins against it: higher term\\
+2 & 700 & 3 & 11,255,811 & wins again: higher key\\
+2 & 700 & 8 & 11,255,816 & wins again: higher identity\\
+3 & 0 & 1 & 12,582,913 & wins against all: a new beginning\\
+\bottomrule
+\end{tabular}
+\end{tab}
+
+\sub{A new term washes the old name away}
+What happens if the head itself breaks? Its name still stands on all boards, and it is the highest one. With the rule alone, everybody would believe for ever in somebody who does not exist any more.
+
+For this there is the term. Whoever feels that a neighbor on which it hangs, or which hangs on it, is suddenly gone, makes a new name: the old term plus one, key 0, and its own identity. We call this an \textbf{alarm}. The new name is higher than every old one, whatever its key was. So it floods the whole body, and the old name is gone after a few rounds.
+
+Often several modules notice the damage in the same round. Then several new names start at once, all with the same term. That does no harm. Among them the highest identity wins, as in the row above.
+
+The same trick helps when two finished robots touch. Both have a name, and both have a plan. The module that sees the higher name does not simply take it, because then the other robot would not know that it has grown. It raises an alarm, with a term higher than both. So both robots forget their plans, and count together from the beginning.
+
+\sub{Holders make a tree}
+When a module takes a name, it also notes \textbf{from whom}. This neighbor is its \textbf{holder}. We say that the module \emph{hangs} on its holder. In the row above, A and C hang on B, D hangs on C, and E hangs on D. B hangs on nobody. It owns the name, so it is the head.
+
+If you draw a line from every module to its holder, you get a \textbf{tree}: a net of lines without any circle, in which exactly one way leads from every module to the head.
+
+Together with the name a module also takes over the position. If my holder says ``I stand at $(4,2,0)$'', and I sit on its right face, then I stand at $(5,2,0)$. So in the end all modules count from the same point, though nobody has ever measured the whole.
+
+\sub{Why there is never a circle}
+Could it happen that A hangs on B, B hangs on C, and C hangs on A again? Then no way would lead to the head. Here is the reason why not:
+
+\step{1.} I can take a name only from somebody who already has it. So my holder got the name \emph{before} me.
+\step{2.} Its holder got it before my holder, and so on. If I walk from holder to holder, I walk back in time.
+\step{3.} In a circle I would come back to myself. Then I would have got the name before I got it. That is impossible.
+\step{4.} So the walk has to end somewhere. It ends at the only one who did not get the name from somebody else: the owner.
+
+And could a module take the same name twice, from two different holders? No. It takes a name only if it is higher than its own, and a name is not higher than itself. So as long as the robot is counting, every module has exactly one holder, and it stays the same one. Later, when the modules begin to move, they do change their holders. Then we need one more idea to keep circles out, the heartbeat of section~\ref{g:heart}.
+
+\tryit{\textbf{On the page.} Open \cmd{Healer.html}, set the field ``Show'' to \emph{Whom they follow}, and break a piece out of a finished heart (key 2, then a click). Slow the time down and look at the rounds. Around the hole new colors appear, one for each module that has raised an alarm. They run into each other, and after a few rounds only one color is left. Then set the field to \emph{Who holds whom} and see how everybody hangs on somebody.}
+
+\begin{questions}
+\item Six modules in a row have the numbers 3, 8, 1, 6, 2, 4. What stands on the boards after round 1, and after how many rounds do all agree?
+\item Which name is higher: term 5, key 0, identity 2, or term 4, key 1,001, identity 4,000?
+\item What is the name of a module with the identity 100, which has just been switched on (term 1, key 0)?
+\item Why is it important that no two modules have the same identity?
+\end{questions}
+\answers{(1) 8, 8, 8, 6, 6, 4. The 8 is four steps away from the last module, so all agree after four rounds. (2) The first one, because its term is higher. (3) $4{,}194{,}304+100=4{,}194{,}404$. (4) Two modules could have the same name. Then both would think that they are the head, and the body would have two trees that look like one.}
+
+\topic{Counting without seeing the whole}\label{g:count}
+Now all believe in one name and hang in one tree. The next question is: how many are we? The shape depends on it. A chair of 60 modules looks different from a chair of 128. But nobody can see the whole robot. Every module sees at most six neighbors.
+
+\sub{The echo}
+Think of a big family. The grandmother wants to know how many relatives there are. She asks her children: ``How many are you, with all who belong to you?'' They ask their children, and so on. A child without children answers at once: ``One.'' A mother waits until all her children have answered, adds the numbers, adds one for herself, and passes the sum on. In the end the grandmother hears the right number, though nobody has ever seen the whole family.
+
+The modules do the same. The question runs outwards together with the name. The answers come back like an \textbf{echo}. The rule for every module is:
+
+\boxnote{The rule of the echo}{I answer as soon as (1) every module that I touch shows the same name as I do, and (2) every module that hangs on me has answered. My answer is one, plus the answers of all who hang on me.}
+
+\figc{echo.pdf}{The name runs outwards from the head, and the sums come back. Every module adds one to what it hears from those who hang on it.}
+
+\sub{Nine modules, round by round}
+Let us count a flat square of $3\times3$ modules. We call them A to I. A has the highest name, so it is the head. All positions are counted from A.
+
+\begin{tab}{The square from above. The module, its position, and on whom it hangs.}
+\begin{tabular}{l@{\qquad}l@{\qquad}l}
+\toprule
+G $(0,2)$ hangs on D & H $(1,2)$ hangs on E & I $(2,2)$ hangs on F\\
+D $(0,1)$ hangs on A & E $(1,1)$ hangs on B & F $(2,1)$ hangs on C\\
+A $(0,0)$ is the head & B $(1,0)$ hangs on A & C $(2,0)$ hangs on B\\
+\bottomrule
+\end{tabular}
+\end{tab}
+
+E could also hang on D, H on G, F on E, and I on H. The die has decided. Now watch who gets the name when, and who answers when.
+
+\begin{tab}{The echo in the square. ``Count'' is what the module writes on its board, with the sums of all $x$ and all $y$ of its branch.}
+\begin{tabular}{clllrrr}
+\toprule
+Round & gets the name & answers & because & count & sum $x$ & sum $y$\\
+\midrule
+1 & B, D & & & & & \\
+2 & C, E, G & & & & & \\
+3 & F, H & & & & & \\
+4 & I & G & nobody hangs on it & 1 & 0 & 2\\
+  &   & I & nobody hangs on it & 1 & 2 & 2\\
+5 &   & H & nobody hangs on it & 1 & 1 & 2\\
+  &   & F & I has answered & 2 & 4 & 3\\
+  &   & D & G has answered & 2 & 0 & 3\\
+6 &   & C & F has answered & 3 & 6 & 3\\
+  &   & E & H has answered & 2 & 2 & 3\\
+7 &   & B & C and E have answered & 6 & 9 & 6\\
+8 &   & A & B and D have answered & 9 & 9 & 9\\
+\bottomrule
+\end{tabular}
+\end{tab}
+
+Check two lines yourself. In round 7, B adds: one for itself, 3 from C and 2 from E. That makes 6. In round 8, A adds: one for itself, 6 from B and 2 from D. That makes 9. Correct.
+
+Why does H wait until round 5, though nobody hangs on it? H touches I, and I gets the name only in round 4. Before that, H cannot know whether I will hang on it. In round 5 it reads the board of I, sees the name, and sees that I hangs on F. So H is alone and answers. The same reason makes G wait until round 4: it has to see first what H does.
+
+\sub{The middle of the body}
+Together with the number, the modules add up their positions. That costs nothing extra, and it gives something very useful: the \textbf{middle}. The mean of all $x$ is the sum of all $x$ divided by the number:
+\[
+\bar x=\frac{9}{9}=1,\qquad \bar y=\frac{9}{9}=1 .
+\]
+The middle is at $(1,1)$. That is the place of E, just as you would expect. In a crooked body the result is often not a whole number. Then it is rounded, because a module cannot stand between two cells.
+
+The robot wants to build its new shape close to where it stands now. So the middle is the place around which the modules vote in the next section. One more thing comes back with the echo: the lowest module that anybody has found. Its height tells the head where the floor is.
+
+\sub{Why the count is exact}
+``About 60'' would not be good enough. If the plan has one place too many, somebody searches for ever for a module that does not exist. If it has one too few, somebody is left over. So let us make sure.
+
+\step{Nobody is counted twice.} Every module has exactly one holder. Only this holder adds its number. So every module goes into the sum on exactly one way.
+\step{Nobody is forgotten.} Suppose that somebody was left out. The robot hangs together, so somewhere a counted module X touches a module Y that was not counted. X answered only when Y showed the same name. So Y had the name already. If Y is the head, it is counted anyway. If not, it has a holder. This holder waits for Y. Its own holder waits for it, and so on, up to the head. So the head cannot be ready before Y has answered. But then Y was counted.
+\step{Nobody arrives in the middle of it.} If a module is just on its way to me, I do not answer before it has landed and has been counted too.
+
+And because trust is good but checking is better, the robot counts \textbf{twice}. After the first count the modules vote for a place, and the best head is found. This gives a new name, and with it a new tree. Everybody is counted once more. Only if both numbers are the same, the head gives the start signal. If something has changed in between, it begins again. And if the start signal reaches a module that was not counted, this module raises an alarm.
+
+\sub{How long does it take?}
+The name needs as many rounds to run outwards as there are steps to the farthest module. The echo needs at least as many rounds to come back. In our square the farthest module I is 4 steps away. The name needed 4 rounds, and the answers 4 more. That makes 8.
+
+If the farthest module is 20 steps away, a count takes about 40 rounds. One tick has 36, so it is done in the second tick. It does \emph{not} matter much how many modules there are. What matters is how far away they are. A thousand modules in a cube of $10\times10\times10$ are at most 27 steps apart. If one after the other had to report to the head, it would take a thousand rounds. With the echo it takes about 54.
+
+\boxnote{The same idea everywhere}{The echo is an old and famous idea from computer science. It is not only good for counting. Whatever can be added up in any order can come back this way: numbers, sums, the lowest, the highest, and also votes. The next section uses exactly this.}
+
+\tryit{\textbf{With coins.} Lay twelve coins on a table so that every coin touches at least one other. Choose one as the head. Draw an arrow from every coin to its holder, always toward the head. Now write a 1 on every coin on which nobody hangs, and work inwards: add up all who hang on a coin, plus one. Does the head get 12? Now choose other arrows. The numbers in between change. Does the end change, too?}
+
+\begin{questions}
+\item In the square, let H hang on G instead of E. Which counts change, and what does the head get?
+\item A body has 5 modules at $(0,0)$, $(1,0)$, $(2,0)$, $(2,1)$ and $(2,2)$. Where is its middle, before and after rounding?
+\item Why must a module wait until \emph{all} modules that it touches show its name, and not only those that hang on it?
+\item The highest name belongs to a module in the middle of a straight row of 21 modules. About how many rounds does the count take?
+\end{questions}
+\answers{(1) G gets 2, D gets 3, E gets 1 and B gets 5. The head gets $1+5+3=9$ again. (2) The sums are $x=0+1+2+2+2=7$ and $y=0+0+0+1+2=3$, so $\bar x=1.4$ and $\bar y=0.6$. Rounded, that is $(1,1)$. (3) A neighbor without the name could still get it from me. Then it would hang on me, and I would have forgotten it. (4) Each end is 10 steps away, so 10 rounds out and about 10 back, together about 20.}
+\par\endgroup

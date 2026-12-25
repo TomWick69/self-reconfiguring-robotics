@@ -1,0 +1,42 @@
+\topic{What others have done}\label{sec:related}
+\sub{Shapes from sliding cubes}
+That sliding cubes can turn every connected shape into every other is known, and so is a method that needs no more moves than the order of $n^2$ \cite{abel2024universal}. Many modules may move at once if the others stay connected \cite{akitaya2025squares,akitaya2026parallel}. These results are about plans, made by somebody who sees the whole shape. Our first paper belongs to this group as well \cite{shaping2026}, and we use its planner as the yardstick for what a view of the whole is worth. Real cubes that turn around their edges have been built \cite{romanishin2015mblocks}. Ours exist only in the computer.
+
+\sub{Shapes without a planner}
+Butler, Kotay, Rus and Tomita gave rules, mostly for walking, that every module of a lattice robot can follow by looking only at its surroundings, and proved what such rules achieve \cite{butler2004generic}. Vassilvitskii, Yim and Suh described a local and parallel method for cubes that work in groups \cite{vassilvitskii2002complete}. Hurtado and co-workers treat robots on a lattice in the plane \cite{hurtado2015distributed}, and Kawano treats cubes of different kinds that tunnel through the robot \cite{kawano2020tunneling}. St\o y lets a smell, a number that falls with the distance, lead modules to places that are still open \cite{stoy2006cellular}. The group around the Catoms builds a scaffold first, with rules that keep the modules out of each other's way \cite{thalamy2019scaffolding,thalamy2021engineering}. Decentralized assembly has also been studied for single robots that come and dock \cite{saldana2017assembling}. A survey gives an overview of the field \cite{thalamy2019survey}. A thousand small robots have formed flat shapes on a table \cite{rubenstein2014thousand}, and robots inspired by termites put up buildings after a plan without talking to each other \cite{werfel2014termite}.
+
+In the theory of programmable matter the modules are particles on a flat grid with very little memory. They can form a large class of shapes \cite{derakhshandeh2016universal,diluna2020shape}. Closest to our cubes is a recent algorithm for sliding squares, in which one leader guides the others into a rhombus \cite{kostitsyna2025rhombus}.
+
+\sub{Shapes that repair themselves}
+Tomita, Murata and their co-workers built mechanical units that assemble themselves and replace broken parts, with the same program in every unit \cite{tomita1999assembly,murata2001repairing}. St\o y and Nagpal had the idea on which our healing rests: if the shape is described without a fixed size, a robot that has lost modules can form the same shape again, only smaller \cite{stoy2004repair}. Rubenstein and Shen developed this further for groups of robots in the plane, up to groups that find the right size by themselves \cite{rubenstein2008differentiated,rubenstein2009dash,rubenstein2010size}. Arbuckle and Requicha let very simple robots build and repair arbitrary shapes in simulations \cite{arbuckle2010reactive}. Christensen studied how repair can emerge from the rules for forming a shape \cite{christensen2007experiments}, and Yim and co-workers made a robot that finds its parts again after it has been kicked apart \cite{yim2007explosion}.
+
+Proofs for broken modules are rarer. Kostitsyna, Scheideler and Warner form a hexagon although particles fail, as long as the leader survives \cite{kostitsyna2022fault}. Di Luna and co-workers rebuild a line after some of its particles have failed \cite{diluna2018line}. In our swarm the leader may break like everybody else.
+
+\sub{Splitting, joining and walking}
+The robots of Mathews and co-workers have a \emph{mergeable nervous system}. They join to a larger body with one controller, split into bodies with controllers of their own, and replace broken parts, even the one that holds the brain \cite{mathews2017mergeable}. Our robots do the same on a much finer scale, with modules that only know their neighbors, and the head steers nobody. Fitch and Butler let swarms of a million modules walk over uneven ground in simulations \cite{fitch2008million}.
+
+\sub{Tools from distributed computing}
+Four classical tools do much of the work. The highest name wins and puts out all others \cite{chang1979extrema}. A wave that runs out and comes back tells its source that everybody has been reached, and it can count on the way \cite{chang1982echo,segall1983protocols}. Parts that meet compare their names and grow together to one tree \cite{gallager1983spanning}. And a system can be built so that it finds back to order from any disorder, which is called self-stabilization \cite{dijkstra1974self,dolev2000self}. We do not reach this last goal in full, because our proofs begin with a swarm that starts in order and is then hurt. Distances that repair themselves after a change were studied by Beal and co-workers \cite{beal2008gradients}. Our world adds one difficulty to all of this: the network is the body. Each move changes who can talk to whom.
+
+\sub{Nature and learning}
+The hydra with its region near the mouth that tells the rest where the top is \cite{bode2009hydra} was our picture for the head. Mordvintsev and co-workers trained a small network, the same in every cell of a picture, until the cells grew into a figure and often grew back after damage \cite{mordvintsev2020growing}. Their rules are learned, and their cells appear out of nothing. Ours are written by hand so that something can be proven about them, and a module can only be where another one has let it go.
+
+\begin{tab}{Methods that are close to ours. ``Local'' means that a module knows only what it feels and what its neighbors tell it. We list what the authors state as their main result.}
+\small
+\begin{tabular}{@{}p{.25\linewidth}p{.18\linewidth}p{.22\linewidth}p{.25\linewidth}@{}}
+\toprule
+Work & World & What it does & Damage \\
+\midrule
+Sliding cubes in parallel \cite{akitaya2026parallel} & cubes, 3D, planned & any shape, proven & not treated \\
+Rhombus formation \cite{kostitsyna2025rhombus} & squares, 2D, local & a rhombus, proven & not treated \\
+Fault-tolerant amoebots \cite{kostitsyna2022fault} & particles, 2D, local & a hexagon, proven & broken particles, but not the leader \\
+Line recovery \cite{diluna2018line} & particles, 2D, local & a line, proven & broken particles \\
+Self-repair at any scale \cite{stoy2004repair} & modules, local & shapes, simulated & same shape, smaller \\
+Collectives of robots \cite{rubenstein2009dash} & robots, 2D, local & shapes, simulated & same shape, smaller \\
+Mergeable nervous systems \cite{mathews2017mergeable} & real robots on the ground & bodies that split and join & replaces parts, also the brain \\
+\textbf{This paper} & cubes, 3D, on a floor, local & shapes, splitting, joining, walking; proven and audited & same shape, smaller; any module may break, also the head \\
+\bottomrule
+\end{tabular}
+\end{tab}
+
+\captext{\textbf{How the literature was selected.} English-language web searches up to 25 December 2026 combined modular robots, self-repair, self-healing, shape formation, programmable matter, crash faults and leader election. We checked the entries against Crossref, arXiv or the publisher's own list. Many papers could be read only as an abstract, and we cite those only for their main result. A search like this cannot prove that nobody had an idea before.}

@@ -1,0 +1,217 @@
+\topic{Where shall the shape stand?}\label{g:vote}
+The count is done. The module at the root of the tree knows that the robot has, say, 128 modules, where its middle is, and where its lowest module stands. Now the robot needs one answer that everybody shares: \emph{where exactly shall the chair stand?} If two modules had different ideas about that, they would build two halves of two chairs.
+
+\sub{Everybody draws alone}
+You might expect that the root now sends a long list of 128 cells through the robot. It does not. Every module carries the same little drawing program. If you tell it ``chair'' and ``128'', it works out the drawing by itself, and because the program and the two inputs are the same, all 128 drawings are the same. So a word and a number are enough. For fewer than 16 or more than 512 modules, and if the shape maker refuses a wish, the drawing is a plain block.
+
+What is still missing is the \emph{place} of the drawing. A drawing is like a stencil that you can push around on the floor. To say where it lies, two numbers are enough.
+
+\sub{Twenty-five places and one vote each}
+A good place is one where many modules are in the shape already. They need not move at all. So the root asks everybody: ``Here is the shape, here is the number $n$, here is our middle. Imagine the stencil at 25 places: at the middle, and up to two cells to the left and right, to the front and to the back. In which of them would you be a part of the shape?''
+
+Every module answers with a list of 25 numbers, one for each place: yes counts 1, no counts 0. The lists are added up along the tree, exactly like the count in the last section. A leaf passes its own list to its holder. The holder adds its own list and the lists of all who hang on it, and passes the sum on. In the end the root holds 25 totals, and nobody had to know the whole body for that.
+
+\figc{votes.pdf}{The vote in a flat robot of 12 modules that wants to be a ring. Every module says for each of the 25 places whether it would be a part of the ring there. The answers are added up on the way to the root. In the middle place seven modules can stay, so this place wins.}
+
+\sub{An example that you can check}
+Take eight modules that look like a street lamp: one module on the floor at $(0,0,0)$, and above it a wide roof in the second layer with the cells $(0,0,1)$, $(1,0,1)$, $(2,0,1)$, $(3,0,1)$, $(4,0,1)$, $(2,1,1)$ and $(3,1,1)$. The wish is a block. For eight modules this is a cube of $2\times2\times2$ cells.
+
+\textbf{\textcolor{teal}{Step 1: the middle.}} The sum of all $x$ is $0+0+1+2+3+4+2+3=15$, and the sum of all $y$ is $2$. Divided by 8 this gives $1.875$ and $0.25$, rounded $2$ and $0$. So the vote is about places around $(2,0)$.
+
+\textbf{\textcolor{teal}{Step 2: one module votes.}} If the drawing lies at the place $(a,b)$, the block fills the columns $x=a-1$ and $x=a$, the rows $y=b-1$ and $y=b$, and the two lowest layers. The module at $(1,0,1)$ is inside if $a$ is $1$ or $2$ and $b$ is $0$ or $1$. So it says yes to four of the 25 places, and no to the others.
+
+\textbf{\textcolor{teal}{Step 3: add up.}} The plain numbers of yes votes are these:
+
+\begin{tab}{Yes votes in the lamp for a block of eight. Columns: the place along $x$, seen from the middle. Rows: the place along $y$. A star means that one of the voters stands on the floor.}
+\begin{tabular}{r|rrrrr}
+ & $-2$ & $-1$ & $0$ & $+1$ & $+2$\\\midrule
+$+2$ & 0 & 0 & 1 & 2 & 1\\
+$+1$ & 2* & 3* & 3 & \textbf{4} & 3\\
+$0$ & 2* & \textbf{3*} & 2 & 2 & 2\\
+$-1$ & 0 & 0 & 0 & 0 & 0\\
+$-2$ & 0 & 0 & 0 & 0 & 0\\
+\end{tabular}
+\end{tab}
+
+The largest number is the 4. But look at who has voted there: four modules of the roof. None of them stands on the floor. If the robot chose this place, all its voters would hang in the air, and nobody could be the fixed foot of the work. So this place does not count. The best places with a foot have three votes. There are two of them, and then the one that is closer to the middle wins: one cell to the left. The block will stand at $(1,0)$, and three modules can stay where they are.
+
+\sub{Two numbers in one}
+How does the root know whether a voter stands on the floor? The totals would have to carry a second number. There is a neat trick for it: a vote from the floor does not count 1, it counts $1024+1=1025$. Now one total holds both. In the lamp, the winner has the total
+\[1025+1+1=1027=1\cdot1024+3 .\]
+Divide by 1024: the whole part, 1, is the number of feet. The rest, 3, is the number of votes. The place with four votes has the total $4$, so its whole part is 0: no feet, not allowed. This works as long as a robot has fewer than 1024 modules, because then the rest can never run over into the feet. It is the same trick as writing 3~euros and 27~cents as 327 cents.
+
+If no place at all has a foot, the shape is put so that its own foot, the cell of the lowest layer closest to its middle, stands exactly where the lowest module is. So there is always one who is right already.
+
+\sub{The head}
+The plan now needs a fixed point: one module that stays where it is while everybody else climbs around. We call it the \textbf{head}. That is a grand word for a simple job. The head gives no orders. It only never leaves, and its heartbeat holds the robot together.
+
+Not everybody can be the head. A candidate must
+\begin{itemize}
+\item stand on the floor. Then the robot always has at least one foot on the floor, whatever happens above;
+\item be in a cell of the shape already. Then it never has to go away;
+\item be as close to the middle of the shape as possible. Then the ways are short.
+\end{itemize}
+The third rule is a number of points: 1000 points, less 8 for every cell of distance from the middle. A module 3 cells away gets $1000-24=976$ points, a module 5 cells away gets $960$. Nobody compares lists. Everybody who is allowed simply calls out a new name in which the points come right after the term, and the strongest name wins, as you know from section~\ref{g:names}. If two have the same points, the higher number of the module decides.
+
+In the lamp only one module stands on the floor. It gets $993$ points, because it is $0.87$ cells away from the middle of the block, and $8\times0.87$ is about 7. It has no rival, so it is the head.
+
+\sub{Count again, then start}
+When the new name has reached everybody, all are counted once more. Why again? Because the world does not wait. While the robot was voting, somebody may have joined it. The plan holds for exactly $n$ modules. If the new count says $n$, the head gives the \textbf{start signal}. It runs down the tree from holder to holder, and whoever gets it may move. If the number is different, there is an alarm, and everything starts over with the right number. In the simulator all this takes 2 to 5 ticks.
+
+\tryit{Open the Healer, choose a wish and stop the time right after the start. Go on tick by tick. For the first ticks nobody moves: this is the time of names, counting and voting. Then color by \emph{What each one does} and find the head. As long as this plan holds, it never moves.}
+
+\begin{questions}
+\item In the lamp, how many yes votes does the module at $(4,0,1)$ give, if only places from $-2$ to $+2$ around the middle count?
+\item A total is 3{,}090. How many voters stand on the floor, and how many votes are there?
+\item Why is it enough to send the word and the number instead of the list of cells?
+\item Two modules stand on the floor and in the shape, 2 and 4 cells from the middle. Who becomes the head, and with how many points?
+\end{questions}
+\answers{1.~Two. It is inside if $a$ is 4 or 5. The place $a=4$ is $+2$ and counts, with $b=0$ and $b=1$. The place $a=5$ would be $+3$ and is not asked. 2.~$3090=3\cdot1024+18$: three feet and 18 votes. 3.~The drawing program gives the same drawing for the same word and number, and everybody has the program. 4.~The first one, with $1000-16=984$ points against $968$.}
+
+\topic{The heartbeat}\label{g:heart}
+From the start signal on, modules let go of each other, climb and dock somewhere else, many at the same time. And the robot must not fall apart in any moment. For this every module has to be sure of one thing: \emph{if I leave now, do the others still hold together?} It cannot see the whole robot. But it can listen to the heartbeat.
+
+\sub{One beat per tick}
+The head has a counter and raises it by one in every tick: 17, 18, 19. This is the \textbf{beat}. All others pass it on, and there is one rule for this:
+
+\boxnote{The rule of the beat}{As soon as you read on a neighbor's board a beat that is newer than your own, take it over, and hang on this neighbor.}
+
+If several neighbors show the new beat in the same round, one who is at home is preferred, and otherwise a die decides. Nobody hangs on a traveler, that is, on somebody who is just climbing around.
+
+So after a few rounds everybody has a \textbf{holder}, and the holders form a tree with the head at its root. If you go from any module to its holder, to the holder of the holder, and so on, you always arrive at the head. Therefore the robot is in one piece. And now we can answer the question from above: a module on which \emph{nobody hangs} is a leaf of the tree. If it goes away, everybody else still has a way to the head. It may leave.
+
+\figc{tree.pdf}{The tree of the heartbeat. Every module hangs on the first neighbor on which it has read the new beat. Left: the violet module passes the beat on at once, and three others hang on it. Right: it waits for 4 rounds, the others have found another holder, and it may go.}
+
+\sub{A tree that is made anew all the time}
+A fixed tree would be a bad idea. Its inner modules could never leave. But here a new beat comes in every tick, and with every beat all modules may choose their holder again. The tree flows. Who was in the middle of a branch a moment ago can be a leaf now.
+
+One can even help this along. Suppose that module $A$ wants to leave, but $B$ hangs on it. $A$ cannot simply say ``go away''. But it can be \emph{slow}. Those who stay pass the beat on at once. Who wants to leave holds it back for some rounds. In the meantime the beat runs around $A$, reaches $B$ from another side, and $B$ takes the other neighbor as its holder. Nobody had to give an order.
+
+\sub{Example: a square of four}
+The head $H$ and three others form a square. $A$ and $C$ touch $H$, and $B$ is in the corner opposite of $H$ and touches $A$ and $C$. Until now $B$ hangs on $A$, and $A$ wants to leave. It holds the beat back for 4 rounds.
+
+\begin{tab}{How the beat 18 runs through the square. The boards show what each module has written at the end of the round.}
+\begin{tabular}{clcccc}
+round & what happens & $H$ & $A$ & $C$ & $B$\\\midrule
+0 & the head beats & \textbf{18} & 17 & 17 & 17\\
+1 & $A$ and $C$ read 18. $C$ passes it on, $A$ waits & 18 & 17 & \textbf{18} & 17\\
+2 & $B$ reads 18 on $C$ and hangs on $C$ & 18 & 17 & 18 & \textbf{18}\\
+5 & $A$ shows 18 now, but nobody needs it any more & 18 & \textbf{18} & 18 & 18\\
+\end{tabular}
+\end{tab}
+
+After round 2 nobody hangs on $A$. It is a leaf and may ask for leave at the end of the tick.
+
+\sub{4, 8, 16: patience that doubles}
+Four rounds are enough if the way around is short. It may be long. Think of a ring of 14 modules with the numbers 0 to 13, with the head as number 0. Module 1 wants to leave, and module 2 hangs on it. The short way to module 2 goes through module 1. The long way goes through 13, 12, 11 and so on down to 3. On the long way the beat needs 12 rounds until module 2 can read it. On the short way it needs 2 rounds, plus the time for which module 1 holds it back.
+
+So module 1 doubles its patience. As long as others hang on it at the end of a tick, it holds the next beat back for twice as long:
+
+\begin{tab}{The ring of 14. Module 2 takes the beat from the side where it arrives first.}
+\begin{tabular}{cccccl}
+tick & held back & short way & long way & first & module 2 hangs on\\\midrule
+1 & 4 rounds & round 6 & round 12 & short & module 1\\
+2 & 8 rounds & round 10 & round 12 & short & module 1\\
+3 & 16 rounds & round 18 & round 12 & long & \textbf{module 3}\\
+\end{tabular}
+\end{tab}
+
+In the third tick module 1 is free. Why not wait 16 rounds from the start? Because in most places 4 are enough, and a beat that is held back for long makes everything behind it slow. Doubling is cheap: after a few ticks every length is reached. The patience ends at $2n$ rounds, since no way in a robot of $n$ modules is longer than that.
+
+And if there is no way around? Then $B$ hangs on $A$ for good reason, because without $A$ it would fall down. All waiting does not change this, and that is right. $A$ stays. If this lasts for 24 ticks, and those who hang on $A$ are not at home either, $A$ asks them to go as well.
+
+\sub{Why nobody hangs in a circle}
+Here is a worry. Everybody chooses a holder without asking anybody. Could it happen that $P$ hangs on $Q$, $Q$ hangs on $R$, and $R$ hangs on $P$? Then these three would believe that they are held, and in truth they would hang on nothing.
+
+It cannot happen, and the reason is short. Write down for every module the beat that it has \emph{taken}. What a module \emph{shows} is never newer than what it has taken, it may only be older. A module takes a beat only from somebody who shows a newer one. So right before $P$ takes $Q$ as its holder:
+\[\text{taken by }P \;<\; \text{shown by }Q \;\le\; \text{taken by }Q .\]
+And for those who hang on somebody already, the beat that they have taken is at most what their holder shows. Now go from $Q$ to its holder, to the holder of the holder, and so on. The beats never get older on this way. They start above the beat of $P$, so they stay above it. Therefore this way can never lead to $P$. A circle would be a staircase that goes up all the time and still ends where it began.
+
+This also holds if many modules choose in the same round, because all of them read what was on the boards in the round before. The \topaper{paper} has the full proof, with moving modules, with different names, and with messages that get lost.
+
+\sub{What the head learns}
+The tree also works in the other direction. In every round each module writes on its board how many modules on its branch are at home, itself included. Its holder adds up the numbers of those who hang on it. So the head knows, a few rounds late, how much of the work is done, without ever seeing the shape.
+
+\tryit{Choose the view of the tree in the Healer and go on round by round. You see the lines from every module to its holder change in every tick. Then look for a module that is about to leave, and watch how the lines behind it turn to somebody else.}
+
+\begin{questions}
+\item In the square, $A$ holds the beat back for only one round, so that it shows 18 at the end of round 2. In which round does $B$ change over to $C$?
+\item A ring has 9 modules, with the head as number 0. Module 1 wants to leave. In which round can module 2 read the beat on the long way? Are 4 rounds of patience enough? Are 8?
+\item A module has taken beat 40 and still shows 39. May somebody who has taken 39 hang on it now?
+\item Why does the head raise the beat again and again, although nobody moves for a while?
+\end{questions}
+\answers{1.~In round 2, as before. $C$ passes the beat on at once, and that is all $B$ needs. 2.~In round 7: module 8 shows it in round 1, module 7 in round 2, and so on, module 3 in round 6. With 4 rounds the short way arrives in round 6 and wins. With 8 rounds it arrives in round 10, so the long way wins. 3.~No. Only what is shown counts, and 39 is not newer than 39. 4.~Only with a new beat can anybody change its holder. Without beats the tree would be frozen, and its inner modules could never leave.}
+
+\topic{Who is first? The order of the places}\label{g:order}
+All know the drawing, its place and the head. Now 127 modules have to fill 127 cells. Does it matter who comes first? Very much. Think of a room that is filled with boxes. If you start at the door, you will never fill the back.
+
+\sub{Take it apart in the mind}
+It is hard to say in which order one should build something. It is easy to say in which order one can take it apart: always remove a piece that is outside, and that holds nothing else. And if you play this film backwards, you get an order for building. Every module plays this film alone, in its mind, before it makes its first step:
+
+\boxnote{The game of taking apart}{Start with the finished shape. Again and again, look at all places that hold no others, which means that the rest stays in one piece without them. Never take the head. Among those that you can see from outside, remove the place that is \emph{furthest from the head}. Continue until only the head is left.}
+
+The distance to the head is counted in steps from cell to cell inside the shape. If two places are equally far away, the higher one goes first, then the one with the larger $y$, then the one with the larger $x$. This rule is not clever, but it leaves no choice. So all modules find the same list without a word.
+
+Now read the list backwards. The head has number 1, and the place that was removed first has the last number, $n$.
+
+\figc{order.pdf}{The order of the places in a flat heart. The numbers come from taking the finished shape apart in the mind, the furthest places first. Orange: the place with the next number. It can always be reached from outside.}
+
+\sub{Example: a small chair}
+Seven modules shall form a chair, seen from the side. In coordinates (to the right, up) it has two feet at $(0,0)$ and $(2,0)$, a seat at $(0,1)$, $(1,1)$ and $(2,1)$, and a back at $(0,2)$ and $(0,3)$. The head is the left foot $(0,0)$.
+
+\begin{tab}{Taking the chair apart. In brackets: the distance to the head. All other places hold somebody at this moment.}
+\begin{tabular}{clll}
+step & places that hold no others & removed & number\\\midrule
+1 & right foot (4), top of the back (3) & right foot $(2,0)$ & 7\\
+2 & top of the back (3), right end of the seat (3) & top of the back $(0,3)$ & 6\\
+3 & right end of the seat (3), lower back (2) & right end of the seat $(2,1)$ & 5\\
+4 & lower back (2), middle of the seat (2) & lower back $(0,2)$ & 4\\
+5 & middle of the seat (2) & middle of the seat $(1,1)$ & 3\\
+6 & left end of the seat (1) & left end of the seat $(0,1)$ & 2\\
+ & only the head is left & & 1\\
+\end{tabular}
+\end{tab}
+
+In steps 2 and 4 two places are equally far away, and the higher one goes first. Read from the bottom to the top, the table is a building plan: first the left end of the seat on top of the head, then the middle of the seat, then the lower back, and so on. The right foot comes last. It is put under the seat from the front or from behind, because we live in space and not on paper.
+
+\sub{Not one after the other}
+If only one place were filled at a time, the robot would be slow. But most places do not depend on each other. Therefore there is a softer rule:
+
+\boxnote{Open places}{An empty place is \textbf{open} as soon as all its neighbors with a smaller number are taken by modules that are at home. Open places may be filled, all others not yet.}
+
+And what does \textbf{at home} mean? The head is always at home. Every other module is at home if it is in a place of the shape and touches a module at home that has a smaller number. A traveler that arrives also waits until \emph{all} its neighbors with smaller numbers are at home before it says so. So from every module at home there is a chain of smaller and smaller numbers of modules at home that ends at the head.
+
+In the chair this gives four waves. First only number 2 is open, because it touches the head. When it is filled, 3 and 4 are open at the same time: the middle of the seat and the lower back. Then 5 and 6. Then 7. So seven places need four waves and not six. In a large shape dozens of places are open at once.
+
+To check whether an empty cell is open, a module needs only the boards of those who touch this cell. It can read them, because all of them look into the same empty cell. Again nobody has to see the whole robot.
+
+\sub{Nobody builds itself in}
+Take a solid cube of $3\times3\times3$ cells, with the head in the middle of the bottom layer. The cell in the very middle is the dangerous one. If all its six neighbors were filled first, nobody could ever get in. These are the numbers that the game gives, layer by layer:
+
+\begin{tab}{The numbers in a cube of 27 modules, seen from above. The middle of the cube has number 6.}
+\begin{tabular}{ccc@{\hspace{26pt}}ccc@{\hspace{26pt}}ccc}
+\multicolumn{3}{c@{\hspace{26pt}}}{bottom layer} & \multicolumn{3}{c@{\hspace{26pt}}}{middle layer} & \multicolumn{3}{c}{top layer}\\\midrule
+9 & 5 & 10 & 18 & 14 & 19 & 26 & 23 & 27\\
+3 & \textbf{1} & 4 & 12 & \textbf{6} & 13 & 21 & 15 & 22\\
+7 & 2 & 8 & 16 & 11 & 17 & 24 & 20 & 25\\
+\end{tabular}
+\end{tab}
+
+The middle has number 6. Its neighbors are 1 below it, then 11, 12, 13 and 14 around it, and 15 above it. So when the middle is filled, only the head below it is there for sure, and none of the other five may be filled before the middle is. The door stays open until the room is full.
+
+This is no luck. In the game, the middle can only be removed after one can see it from outside, so at least one of its neighbors must have been removed \emph{before} it. Played backwards, this neighbor is filled \emph{after} it. The same holds for every place in every shape: when its turn comes, there is a free side through which it can be reached.
+
+There is one limit, and it is an honest one. The game promises this for a robot in which all smaller numbers are filled \emph{and nothing else is in the way}. At the beginning a lot is in the way: the heap from which the shape is made. That is why the robot also needs a nose for the shortest way, and somebody who listens if one gets stuck. Both come in the next section.
+
+\sub{And after a blow?}
+The game costs a little time to play, but the robot rarely has to play it. If a hole is torn into the shape, there is a new count, a new drawing for fewer modules and maybe a new head. Everybody plays the game once and has a new list. Most modules find that they stand in a place of the new shape and touch somebody who is at home. They are at home at once and do not move at all. Only the others have to go.
+
+\tryit{Draw a letter of seven to ten squares on squared paper, for example a T or an F. Choose a head in the lowest row. Count the distances to the head, then take the letter apart with the rule from above and write down the numbers. Then mark with colors which places are open in the first wave, in the second wave and so on.}
+
+\begin{questions}
+\item A plate of $3\times3$ cells lies on the floor, with the head in its middle. Which places get the numbers 6 to 9?
+\item In the chair, number 4 is filled and 3 is still empty. Which places are open?
+\item Why must the head never be removed in the game?
+\item A module sits in place 13 of the cube. Its neighbors with smaller numbers are 4 and 6. Place 6 is taken by a module at home, place 4 is still empty. Is the module in place 13 at home if it was there from the start? And if it has just arrived as a traveler?
+\end{questions}
+\answers{1.~The four corners. They are two steps from the head, the others only one, so they are removed first. 2.~Place 3, because its only smaller neighbor, number 2, is at home, and place 6, because its smaller neighbor is number 4. Place 5 needs number 3 first, and place 7 needs number 5. 3.~It is the fixed point of the whole work. It has number 1 and is there from the start. 4.~From the start: yes, one smaller neighbor at home is enough. As a traveler: no, it needs all of them. In fact place 13 would not have been open for it.}

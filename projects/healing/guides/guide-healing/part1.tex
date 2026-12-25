@@ -1,0 +1,203 @@
+% Part 1: the start, the tour of the page, the world.
+\begin{plate}
+\includegraphics[width=\linewidth]{figures/hero.jpg}\par\vspace{3pt}
+\captext{The whole story in one strip. A heap of cubes becomes a heart. A blow knocks a piece out of it. The cubes that are left notice it, count themselves, and build a smaller heart that is whole again. Nobody is in charge.}
+\end{plate}
+
+\topic{A robot that you can break}\label{g:start}
+Push a living sponge through a fine sieve. It falls apart into single cells. Leave them alone in sea water, and they creep together and become a sponge again. Cut a hydra in two, a small animal that lives in ponds. Each half grows into a whole hydra, only smaller. Look at a flock of starlings in the evening sky. Thousands of birds turn like one body, but no bird gives orders, and no bird sees the whole flock.
+
+Now look at a normal robot. It has one computer. Break that computer, and the robot is a pile of metal. Break one arm, and it stays broken until somebody repairs it.
+
+This guide is about a robot that is more like the sponge. It is made of many equal cubes, and we call them \textbf{modules}. Each module has its own small computer, can feel what is next to its six sides, and can crawl over the others. There is no main computer, no camera above the robot, and no plan that comes from outside. Somebody only calls ``heart!'' to one single module. From then on the modules do everything by themselves:
+
+\begin{itemize}
+\item they find out that they belong together, and how many they are,
+\item they agree on where the heart shall stand,
+\item they crawl to their places without crashing and without falling apart,
+\item they notice when a piece is missing, and make a smaller heart that is complete,
+\item they become two hearts when you cut them in two, and one big heart when the halves meet,
+\item they walk over the floor to a flag.
+\end{itemize}
+
+\sub{Why is that hard?}
+Imagine a hundred people in a dark hall. Everybody can only talk to those whose hands they hold. Now you whisper to one of them: ``Form a big star.'' How do they do it? They have to solve one problem after the other, and each has a section in this guide.
+
+\begin{enumerate}[itemsep=1pt]
+\item \textbf{Who are we?} Which people belong to our group, and which ones to another? (Section~\ref{g:names})
+\item \textbf{How many are we?} A star for 60 looks different from a star for 100. (Section~\ref{g:count})
+\item \textbf{Where shall it stand?} All must mean the same star in the same place. (Section~\ref{g:vote})
+\item \textbf{Who goes where, and when?} Those who are in the way must not lock others in. (Sections~\ref{g:order} and~\ref{g:smell})
+\item \textbf{How do we avoid crashes?} Two people may want the same spot. (Section~\ref{g:hand})
+\item \textbf{How do we notice trouble?} Somebody who is gone cannot say goodbye. (Sections~\ref{g:heart} and~\ref{g:heal})
+\item \textbf{What if we do not hear each other well?} Some words get lost. (Section~\ref{g:noise})
+\end{enumerate}
+
+The surprise is that each answer is short. A module follows a few simple rules, and none of them says ``heal''. Healing is what happens when all the rules work together.
+
+\sub{What you will learn}
+You will see ideas that computer scientists use every day, in the internet and in big data centers: how to choose a leader without a boss, how to count without anybody seeing all, how to vote, how to lock something so that only one can use it, and how to find mistakes by yourself. You will also see how to \emph{prove} that a swarm never crashes, instead of only hoping it.
+
+\boxnote{What this is not}{Nobody has built this robot yet. Everything here runs in a computer. The simulated world has no friction, no weak motors, and no dirt in the joints. What is left out stands in Section~\ref{g:limits}, plainly.}
+
+\sub{How to use this guide}
+You need no knowledge from before, only patience and, if you like, squared paper. Read with the page \cmd{Healer.html} open next to you. It is a single file and also works without the internet. The boxes \textcolor{rust}{\sffamily\bfseries Try it} tell you what to do there. At the end of each section you can check yourself. The \topaper{research paper} says the same more strictly, with all proofs. How \emph{one} planner that sees everything would change the shape is the topic of the guide \href{../../shaping/guides/guide-shaping.pdf}{How a heap of cubes becomes whatever you say}. You do not need it here.
+
+\begin{questions}
+\item What is the biggest difference between a normal robot and this swarm?
+\item Somebody says: ``The first module that hears the wish is the boss.'' What is wrong with that idea if you want a robot that you can break?
+\item In the dark hall, news travels from hand to hand. 100 people stand in one long row, and in each second the news goes one person further. How long does it take from one end to the other? How long if they stand in a square of 10 by 10 and hold hands to all four sides?
+\end{questions}
+\answers{1. A normal robot has one computer that knows all. In the swarm every module only knows a little, and no single one is needed. 2. If exactly this module breaks, nobody leads any more. There may be a leader, but the others must be able to find a new one at any time. 3. In the row 99 seconds. In the square 18, from one corner to the opposite one: 9 to the side and 9 up. Compact groups talk faster.}
+
+\topic{A tour of the page}\label{g:tour}
+\figc{page-light.jpg}{The page Healer. On the left the swarm and its tools, on the right the story of what has happened, and below the time.}
+
+Open \cmd{Healer.html}. A heap of modules lies on the floor, and after a moment it starts to become a shape. You can turn the view by dragging, come closer with the wheel or two fingers, and stop the time with the space bar.
+
+\sub{Tell them what to become}
+Choose a shape from the list, or type a word such as ``chair'', ``dinosaur'' or a number. A chain works too: ``heart then star''. The small signs next to the text field are other ways: draw the shape, use a picture, draw it from two sides, or open a 3D file. The important point is what happens then: your wish goes to \emph{one} module. It tells its neighbors, they tell theirs, and so on.
+
+\sub{Six tools}
+The tools stand at the left edge. The number keys 1 to 6 choose them.
+
+\begin{itemize}
+\item \textbf{Look} (1). Click a module, and the side \emph{Module} shows what it feels, what it knows, and why it does what it does.
+\item \textbf{Smash} (2). Break a piece out. The slider below the tools says how big the blow is.
+\item \textbf{Cut} (3). Draw a line through a robot. Now there are two, and they do not know it yet.
+\item \textbf{Carry} (4). Drag a robot along the floor, for example back to its other half.
+\item \textbf{Feed} (5). Put new modules somewhere. When they touch the robot, it takes them in and grows.
+\item \textbf{Flag} (6). Click on the floor. The swarm walks there and takes its shape again at the flag.
+\end{itemize}
+
+Three keys are for the quick way: \cmd{B} breaks off a fifth, \cmd{X} cuts the robot in two, and \cmd{G} adds 16 modules. \cmd{E} skips to the end, when everything is done. \cmd{R} starts over from a heap, \cmd{C} changes the colors, and the arrow keys go one step forward or back.
+
+\sub{Five ways to color them}
+The list \emph{Show} changes what the colors mean. \emph{Movement} shows who is on the way. \emph{What each one does} shows the head, those on the move, those who want to leave, and those who help. \emph{Whom they follow} gives each name its own color, so you see a new name flood the robot like ink. \emph{Who holds whom} draws the tree of the heartbeat. \emph{The way to open places} shows the smell that travelers follow. Do not worry if these words mean nothing to you yet. Each one gets its section.
+
+\begin{plate}
+\shot{.492}{page-mind.jpg}{Look into one module. The six sides are unfolded like a paper cube.}\hfill\shot{.492}{page-rounds.jpg}{Slow motion. One tick is cut into its rounds of messages.}
+\end{plate}
+
+\sub{Four pages at the side}
+\emph{Story} tells what has happened, the latest first: a blow, an alarm, a new head, ``whole again''. \emph{Module} is the look into one mind. \emph{Numbers} counts how many are in their place. It also shows the audit. That is a second program, written separately, which checks every move for crashes and for pieces that hang in the air. \emph{Setup} changes the start: the heap, the number of modules from 16 to 512, how many messages get lost, how many rounds of talk fit into one tick, and a storm that breaks something every 40 ticks.
+
+\sub{Every single round}
+Usually the page shows the moves only. The talk between two moves is much too fast to see. The button for every round, or the key \cmd{T}, stretches the time, so that you can watch the messages run from cube to cube. This is the best way to understand Sections~\ref{g:names} to~\ref{g:heart}.
+
+\sub{Send it to a friend}
+The page understands small notes at the end of its address. Write \cmd{?n=128&wish=heart&colors=names} behind \cmd{Healer.html}, and it starts with 128 modules, a heart, and the colors of the names. Other notes are \cmd{from} for the heap, \cmd{loss} for lost messages, \cmd{talk} for the rounds, and \cmd{seed} for the dice. As long as you both touch nothing, a friend with the same address sees exactly the same life of the swarm, down to the last move.
+
+\tryit{Five experiments. Write down what you expect \emph{before} you look.\par
+\textbf{1. Healing.} Make a heart from 128 modules and wait until it is whole. Press \cmd{B}. How many ticks pass until the first module notices it? How many until the heart is whole?\par
+\textbf{2. The head.} Color by \emph{What each one does}, find the head, and smash exactly that one. Does the swarm die?\par
+\textbf{3. Two of them.} Cut the heart in two and wait. Then carry one heart to the other until they touch. What happens to their two names?\par
+\textbf{4. Bad line.} Set the lost messages to 50\,\%, then to 80\,\%. What changes, the shape or only the time?\par
+\textbf{5. Talk less.} Set the rounds of talk to 4 instead of 24. Which part of the work becomes slower?}
+
+What we found, so that you can compare: damage was always noticed in the very next tick. A robot of 128 modules with a hole of 30\,\% needed 45 ticks in the middle of all tests until it was whole again. Without the head it took 33 ticks, so the head is nothing special, and another module takes over. With half of all messages lost, robots of 64 modules needed 61 ticks for a new shape instead of 50. With 80\,\% lost they needed more than a thousand, and in 3 of 54 tests they were not done when we stopped.
+
+\begin{questions}
+\item You give a wish to a swarm of 128 modules. To how many modules does the page tell it?
+\item Why is there an audit if the modules follow the rules anyway?
+\item You smash a robot of 100 modules and 30 are gone. Will the shape have a hole at the end?
+\end{questions}
+\answers{1. To one. The others hear it from their neighbors. 2. A program can contain mistakes, and the one who wrote it often does not see them. The audit was written separately and only knows the rules of the world. 3. No. The 70 that are left make the same shape for 70 modules. It is smaller, but it is complete.}
+
+\topic{The world of the modules}\label{g:world}
+Before we look into the minds, we need the rules of the world. They are strict, and they are the same for everybody.
+
+\sub{Cells and modules}
+Think of a room full of boxes that are stacked without gaps. Each box is a \textbf{cell} with three whole numbers $(x,y,z)$. The number $z$ says how high it is, and $z=0$ stands on the floor. A module fills exactly one cell. Two modules \textbf{touch} if their cells share a whole side. An edge or a corner is not enough.
+
+\textbf{Example.} $(2,0,0)$ and $(3,0,0)$ touch, because exactly one number differs, and it differs by one. $(2,0,0)$ and $(3,0,1)$ do not touch. Two numbers differ, so they only share an edge.
+
+A \textbf{piece} is a set of modules that hang together, from one to the next over shared sides. Each piece is a robot of its own. If you cut it, there are two pieces, so there are two robots. That is not a special case in the program. It is simply what the word means.
+
+\sub{Two moves}
+\figc{moves.pdf}{Slide and wrap. The orange module moves, and the cells with dashed lines have to be free. The green modules carry it, and they have to rest.}
+
+A module cannot fly or jump. It can only crawl along others, in two ways.
+
+A \textbf{slide} takes one tick. The module goes one cell to the side. It needs a carrier under the old cell and another one under the new cell. ``Under'' can be any side, because the magnets hold on walls and ceilings too.
+
+\textbf{Example.} Modules rest in $(2,0,0)$ and $(3,0,0)$. A third one sits on top of the first, in $(2,0,1)$. It wants to go to $(3,0,1)$. That cell is free, and both carriers are there. The slide is allowed. Could it go on to $(4,0,1)$? No, because nobody is in $(4,0,0)$ to carry it there.
+
+A \textbf{wrap} takes two ticks. The module goes around the edge of \emph{one} carrier, which is called the \textbf{pivot}.
+
+\textbf{Example.} Our module is now in $(3,0,1)$, and the pivot under it is $(3,0,0)$. In the first tick it goes to the corner cell $(4,0,1)$. In the second tick it goes down to $(4,0,0)$, and there it sits at the side of the pivot. Both cells have to be free, the corner too. The pivot has to rest for both ticks, because in the middle of the wrap it is the only one that holds the traveler.
+
+\begin{tab}{The two moves side by side. The direction of the way is called $e$, and the direction to the carrier is called $d$.}
+\begin{tabular}{@{}lll@{}}
+\toprule
+ & Slide & Wrap\\
+\midrule
+From $\to$ to & $u \to u+e$ & $u \to u+e \to u+e+d$\\
+Time & 1 tick & 2 ticks\\
+Must rest & $u+d$ and $u+e+d$ & only the pivot $u+d$\\
+Must be free & $u+e$ & $u+e$ and $u+e+d$\\
+Our example & $(2,0,1)\to(3,0,1)$ & $(3,0,1)\to(4,0,1)\to(4,0,0)$\\
+\bottomrule
+\end{tabular}
+\end{tab}
+
+One module alone on the floor cannot move at all. The floor carries it, but it is no carrier for a move, because it has no magnets. With two modules, one can crawl over the other. So this swarm needs at least two.
+
+\sub{The three laws}
+\begin{enumerate}[itemsep=1pt]
+\item \textbf{No crash.} At no time may two modules use the same cell. A mover uses its old and its new cell for the whole move, and in a wrap also the corner.
+\item \textbf{Stay together.} In each tick, those modules of a piece that rest have to hang together without the movers.
+\item \textbf{Keep a foot on the floor.} At least one of the resting modules stands on the floor.
+\end{enumerate}
+
+The second law is the hard one. Many modules may move at the same time, but the others must still be one body.
+
+\textbf{Example.} Five modules lie in a row, $(0,0,0)$ to $(4,0,0)$. May the middle one leave? No, the row would break into two pairs. May both ends leave at once? Yes, the three in the middle still hang together. Now picture a ring of eight modules around an empty cell. Each single one may leave, because the other seven are still a chain. But if two that do not touch leave at the same time, the ring breaks into two parts. Each of them alone did nothing wrong. This is why the modules have to talk before they move.
+
+\sub{Falling}
+If you break a robot, some pieces may be left without a foot on the floor. They fall straight down until they land on the floor or on somebody else. In our world they do not tip over and do not break. A real piece would do both, and this is one of the points where our world is kinder than the real one.
+
+\sub{Ticks and rounds}
+\figc{tick.pdf}{One tick. First everybody feels, then they talk for many short rounds, then all moves start together.}
+
+The time runs in \textbf{ticks}. In every tick three things happen, one after the other:
+
+\begin{enumerate}[itemsep=1pt]
+\item Every module feels its six sides.
+\item All of them talk, 24 rounds of news and 12 more rounds in which they agree on moves. In one round each module reads what its neighbors have written, thinks, and writes something new.
+\item All moves that are agreed on start at the same moment.
+\end{enumerate}
+
+Talking is cheap, and moving is slow. A message takes a tiny part of a second, but a motor needs a second or more. So 36 rounds of talk in one tick are not much for real electronics.
+
+\textbf{Example.} News travels one module per round. In a row of 100 modules it needs 99 rounds from end to end. With 24 rounds of news in a tick that is a little more than 4 ticks. In a cube of $5\times5\times5$ modules the longest way is only $4+4+4=12$ rounds, less than one tick.
+
+\sub{What a module feels}
+\figc{senses.pdf}{What the sides of a module feel. It can also reach the boards of those who look into the same empty cell.}
+
+A module has no eyes. Each of its six sides only feels the cell right in front of it. There are four answers:
+
+\begin{itemize}
+\item \textbf{Empty.} Nobody is there. Then the side also feels which of the other sides of that empty cell are taken, like a hand that you hold into a box.
+\item \textbf{Somebody who rests.} This is the best carrier.
+\item \textbf{Somebody who passes.} A module is on its way through this cell.
+\item \textbf{The floor.}
+\end{itemize}
+
+It also feels if a contact was interrupted for a moment, even if somebody else is there now. This will be important. Whoever is pushed away by a blow cannot be replaced secretly.
+
+\textbf{Example.} Take the row $(0,0,0)$, $(1,0,0)$, $(2,0,0)$ with one more module on top, in $(1,0,1)$. What does $(1,0,0)$ feel? To the left and to the right somebody who rests, on top somebody who rests, below the floor, in front and behind nothing. This is all. It does not feel that the module on top has an empty cell to its left. But the module on top feels it. Its left side looks into $(0,0,1)$, which is empty, and it feels that the lower side of this empty cell is taken, by $(0,0,0)$. So it knows: ``If I slide to the left, somebody will be there to carry me.'' It can plan a move without ever seeing the whole robot.
+
+\sub{What a module does not know}
+It does not know how many others there are. It does not know which cell of the world it is in. It does not know who is boss, or whether there is one. It does not know that you have just cut it in two. All of this it has to find out, and it only has its six sides and the boards of its neighbors for that. The next section shows these boards.
+
+\tryit{Choose \emph{Look} and click a module at a corner of the heap, then one in the middle of a side. Compare the six sides in the side panel. Then let the swarm work, and look at one that is moving. Find a module that touches only one other. Could it leave without breaking the robot?}
+
+\begin{questions}
+\item Do $(4,1,2)$ and $(4,2,2)$ touch? And $(4,1,2)$ and $(5,2,2)$?
+\item A module sits in $(0,0,1)$ on top of $(0,0,0)$. Next to it rest $(1,0,0)$ and $(1,0,1)$. It wants to climb on top of $(1,0,1)$. Which move is that, and which cells does it need?
+\item Four modules lie in a square on the floor. How many of them may leave at the same time without breaking the second law?
+\item A tower of ten modules stands on the floor, one above the other. News starts at the top. After how many rounds does the lowest one know it?
+\item Why is it useful that a side also feels which sides of the empty cell in front of it are taken?
+\end{questions}
+\answers{1. The first two touch, only $y$ differs, by one. The other two do not, because $x$ and $y$ both differ. 2. A wrap around the pivot $(1,0,1)$. Here $d$ is one step in $x$, and $e$ is one step up. It needs the corner cell $(0,0,2)$ and the new cell $(1,0,2)$. 3. Two, if they are neighbors, because the other two still touch. If two opposite ones leave, the other two only share an edge. The law alone would even allow three, since a single module always hangs together. But the one across the corner would then have nobody to hold on to. 4. After nine rounds. 5. A slide needs a carrier beside the new cell too. So the module can see before the move whether somebody is there.}

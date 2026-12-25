@@ -10,10 +10,11 @@ By **Ritvik Srivastava** ([@TomWick69](https://github.com/TomWick69))
 
 **Contents:** [Simulators](#simulators) · [Study guides](#study-guides) · [Research papers](#research-papers) · [How it works](#how-it-works) · [Folders](#folders) · [Run it yourself](#run-it-yourself) · [Add a project](#add-a-project) · [Limits](#limits)
 
-There are two projects, and more topics will follow.
+There are three projects, and more topics will follow.
 
 - **Navigation:** finding a way past walls, gaps, stairs and moving machines, with a map or without one, and changing shape when it helps.
 - **Shape formation:** a swarm of cubes becomes whatever you type, draw, sculpt or load.
+- **Self-healing swarm:** the same cubes without a central brain. Smash them or cut them in two, and they become whole again.
 
 [![256 cubes turn from a cube into a dinosaur](projects/shaping/research/figures/opening.jpg)](https://tomwick69.github.io/self-reconfiguring-robotics/shaping/shaper.html)
 
@@ -28,8 +29,9 @@ They run in the browser, with nothing to install. You need a current Chrome or E
 | **[Crossing](https://tomwick69.github.io/self-reconfiguring-robotics/navigation/crossing.html)** | Swarms of up to 192 triangles, cubes, hexagons or dodecahedra climb over walls, go around them, slip through windows and bridge gaps. | Pick a course in the title, then change the shape and its stance. |
 | **[Explorer](https://tomwick69.github.io/self-reconfiguring-robotics/navigation/explorer.html)** | One robot crosses worlds that it has never seen and that never stand still: hammers, presses, ferries, tides, crowds. The map appears while it looks around. | Press Play. Then choose *Trusts its first guess* below the title and watch it get hit. |
 | **[Shaper](https://tomwick69.github.io/self-reconfiguring-robotics/shaping/shaper.html)** | Up to 512 cubes climb over each other and become what you ask for: 777 shapes by name or emoji, your own drawing, a picture, a 3D file or a sculpture. | Type *dinosaur* and press Enter. Then draw something with the pencil. |
+| **[Healer](https://tomwick69.github.io/self-reconfiguring-robotics/healing/healer.html)** | Up to 512 cubes that nobody commands. Each one knows only its neighbors, and together they form a shape, heal, split, merge and walk. | Choose *Smash* and hit the robot. Then choose *Look*, click a module and read what it knows. |
 
-Drag to look around, scroll to zoom, and press Space to play or pause. In Morph Lab and the Atlas you can also draw your own walls, move the goal and save missions. To work offline, download the four `.html` files in [`projects/navigation`](projects/navigation/) and keep them side by side. [`Shaper.html`](projects/shaping/Shaper.html) works alone.
+Drag to look around, scroll to zoom, and press Space to play or pause. In Morph Lab and the Atlas you can also draw your own walls, move the goal and save missions. To work offline, download the four `.html` files in [`projects/navigation`](projects/navigation/) and keep them side by side. [`Shaper.html`](projects/shaping/Shaper.html) and [`Healer.html`](projects/healing/Healer.html) work alone.
 
 ## Study guides
 
@@ -45,6 +47,7 @@ No earlier knowledge needed. Each guide has pictures, graphs, formulas worked ou
 | [5. How we know](projects/navigation/guides/guide-5-evidence.pdf) | How to read graphs, how much of a result is luck, all studies one by one, and seven proofs |
 | [6. A world that it has never seen](projects/navigation/guides/guide-6-unknown.pdf) | Finding a way without a map, among things that move, with every formula worked out step by step |
 | [How a heap of cubes becomes whatever you say](projects/shaping/guides/guide-shaping.pdf) (36 pages) | From a word or a drawing to a plan for every single cube, and how to check it with a program of your own |
+| [A robot without a brain](projects/healing/guides/guide-healing.pdf) (61 pages) | How cubes that know only their neighbors count, vote, build, notice damage and heal |
 
 ## Research papers
 
@@ -57,6 +60,7 @@ No earlier knowledge needed. Each guide has pictures, graphs, formulas worked ou
 | [The siphon gait](projects/navigation/papers/siphon.pdf) | Sinking modules can power the rising ones. For 128 modules at a wall, the battery work fell from 24.6 to 6.0 units per module. |
 | [Watch, learn, go](projects/navigation/papers/explorer.pdf) | Without a map, the robot crossed 247 of 260 moving worlds and was never hit. A robot that trusts its first guess was hit in 133 of them. |
 | [Say it, draw it, become it](projects/shaping/papers/shaping.pdf) | Cubes that slide and wrap can reach every shape of the same size, also on a floor that carries nobody. With 512 cubes, moving many at once is 33 times faster than one by one. |
+| [No brain, one robot](projects/healing/papers/healing.pdf) | Without a center, 1,080 of 1,080 damaged robots became whole again. With 40 % of all messages lost, a shape takes about as long as with none. |
 
 ## How it works
 
@@ -82,10 +86,11 @@ projects/
     models/      3D files of four robot designs
     pictures/    screenshots
   shaping/       the same folders, for shape formation
+  healing/       the same folders, for the self-healing swarm
 site/            builds the website from all projects
 ```
 
-The [navigation manual](projects/navigation/README.md) has the details: all controls and settings, the smart obstacles, file formats, and how to repeat every study. The [shaping manual](projects/shaping/README.md) does the same for the Shaper page.
+The [navigation manual](projects/navigation/README.md) has the details: all controls and settings, the smart obstacles, file formats, and how to repeat every study. The [shaping manual](projects/shaping/README.md) does the same for the Shaper page, and the [healing manual](projects/healing/README.md) for the Healer page.
 
 ## Run it yourself
 

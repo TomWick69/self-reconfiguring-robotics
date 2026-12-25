@@ -1,0 +1,9 @@
+% Shared by the paper and the guide of the healing project. Loaded after layout.tex, study.tex and tables.tex.
+\renewcommand{\toguide}[1]{\href{../guides/guide-healing.pdf}{#1}}
+\renewcommand{\topaper}[1]{\href{../papers/healing.pdf}{#1}}
+\newcommand{\proofend}{\hfill$\square$}
+\newcommand{\step}[1]{\par\textbf{#1}\ }
+% A missing picture leaves a note instead of stopping everything. Names may come without an ending.
+\let\realgraphics\includegraphics
+\newcommand{\lostpicture}[1]{\typeout{MISSING picture #1}\fbox{\ttfamily\scriptsize\detokenize{#1}}}
+\renewcommand{\includegraphics}[2][]{\IfFileExists{#2}{\realgraphics[#1]{#2}}{\IfFileExists{#2.pdf}{\realgraphics[#1]{#2.pdf}}{\IfFileExists{#2.jpg}{\realgraphics[#1]{#2.jpg}}{\lostpicture{#2}}}}}

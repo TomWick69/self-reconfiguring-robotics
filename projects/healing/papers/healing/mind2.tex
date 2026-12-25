@@ -1,0 +1,115 @@
+\sub{The heartbeat, and who holds whom}
+After the start signal the tree of holders is not fixed. It is made anew in every tick. The head adds one to its \emph{beat} at the beginning of the tick, and the new number runs through the piece. A module that reads a higher beat than its own on a neighbor of the same name takes it over and hangs on this neighbor from now on. If several neighbors show the same beat, one that is at home is preferred, and among equals a die decides. Nobody hangs on a traveler.
+
+The tree has to get out of the way of those that want to leave, because a module on which others hang must not go. Nobody is told to look for another holder. It is enough that some pass the beat on later than others:
+\begin{itemize}
+\item A module that is at home and wants to stay shows the new beat at once.
+\item Every other module keeps it to itself for \cmd{late} $=4$ rounds.
+\item If others still hang on a module that wants to go, it doubles this time in every tick, up to $2n$ rounds.
+\end{itemize}
+So the neighbors of a module in a hurry read the new beat somewhere else first, and hang on there. The tree bends around those that want to leave, and after a few ticks they are leaves. Along the same tree every module reports how many modules on its branch are at home. The head adds this up and knows how far the work is.
+\figc{tree}{The heartbeat tree. Modules that stay pass the beat on at once. A module that wants to leave holds it back, so its neighbors find another holder and it becomes a leaf.}
+
+\sub{In which order the places are filled}
+All modules know the shape, the number $n$ and the place of the head. From this each of them works out the same list of places. In its mind it takes the finished shape apart: again and again it removes the place that is farthest from the head, counted in steps through the shape, among those that can be seen from outside and that hold no others. The list is this order backwards. The head has place 1. Two words follow from the list:
+\begin{itemize}
+\item A module is \textbf{at home} if it sits in a place of the shape and touches a module at home whose place comes earlier. The head is always at home. So a chain of filled places leads from everybody at home to the head.
+\item An empty place is \textbf{open} if all its neighbors that come earlier in the list are filled by modules at home. Only open places attract anybody.
+\end{itemize}
+If the places were filled strictly one after another, each could still be seen from outside when its turn comes. The swarm fills many places at once, and then a gap can stay behind. The rules for hard cases below take care of that.
+\figc{order}{The order of the places. The shape is taken apart in the mind, from the outside to the head. Backwards this is the order in which it grows.}
+
+\sub{Smell and travelers}
+Nobody plans a path. Every open place smells, and the smell spreads over the surface. For each of its faces $f$ a module writes down how many steps it is from the empty cell before this face to the nearest open place:
+\[
+s(m,f)=\min\begin{cases}
+0 & \text{if this cell is an open place,}\\
+s(m',f)+1 & \text{if } m' \text{ rests beside } m \text{ (a slide),}\\
+s(m,e)+2 & \text{if the way around the edge to face } e \text{ is free (a wrap).}
+\end{cases}
+\]
+If several modules look into the same cell, the smallest of their numbers counts. More than $3n$ steps mean that there is no way. The numbers are made better in every one of the 36 rounds of a tick, so they follow the changes of the body by themselves.
+
+A module that is in no place of the shape, and on which nobody hangs, looks at all moves that its neighbors allow. It takes the one with the smallest number, and a die decides among equals. After its first move it is a \textbf{traveler}. Nobody may hang on a traveler or climb over it, and in the numbers of the others it counts as air. If somebody blocks its short way, it waits up to 4 ticks before it takes a longer one. It sits down as soon as it is in an open place, or when it has not moved for more than 5 ticks. Then others can use it as ground again.
+\figc{smell}{The smell of the open places. Every face shows its number of steps, and a traveler goes where the number gets smaller.}
+
+\sub{When it does not go on}
+Four rules help when the simple ones are not enough. Each of them needs only a counter and what the neighbors write.
+
+\step{Cry.} A module outside the shape that has found no way for 6 ticks cries. It writes 0, its neighbors write 1, theirs write 2, and so on up to $2n$. Whoever has read a cry at distance $c$ for more than $3c$ ticks leaves its place and goes to an open one, even if it was at home. That opens a door. It does not go straight back to the place that it has just left.
+
+\step{Gap.} If a place beside a module at rest in the shape stays open for more than 6 ticks although it comes earlier in the list than its own place, the module moves into it.
+
+\step{Drop.} Sometimes a module has to leave, but others hang on it that can hang on nobody else. After 24 ticks it asks them to leave too. It only asks if each of them is either in a place of the shape without being at home, or is asking the same of others already. Whoever is asked, and has somebody hanging on it, passes the question on at once.
+
+\step{Doubt and shaking.} If not everybody is at home $8n$ ticks after the start signal, the head stops believing in the plan. A die decides between two answers with equal chances. Either all are counted again and a new place and a new head are chosen, or the swarm \emph{shakes}. For shaking a head is drawn by lot among the modules on the lowest level. Everybody else holds the beat back for a random time of up to $2n$ rounds, and in every tick a module on which nobody hangs asks with probability $1/8$ for any move that is allowed. With probability $1/n$ per tick the head ends the phase, and the die is thrown again: shake once more, or count and plan. In the 534 lives of our benchmark no swarm ever shook. Among the locked bodies of section~\ref{sec:results}, on which every module is stuck at first, 6 of 57 lives from the body of 45 modules and 15 of 57 from the body of 63 modules needed it. We keep the rule because theorem~\ref{th:stuck} rests on it.
+
+\sub{The handshake}
+A move changes who touches whom, so it must not be a surprise. The last 12 rounds of a tick are kept for the agreement. In these rounds nobody changes its holder, and boards count only if they were written in the same 12 rounds. Four parts are played:
+\begin{itemize}
+\item \textbf{The mover} writes down which way it wants to go and how urgent it is. Who has waited longer is more urgent, then a die decides, and then the smaller identity.
+\item \textbf{The carriers} are the two modules along which it slides, or the one pivot around which it wraps. A carrier \emph{promises} to rest, for one tick or for two. If it wants to move itself, the more urgent wish wins, and the other one is given up. Travelers never promise.
+\item \textbf{The guard} of an empty cell decides who may enter it. Of all modules that rest around the cell it is the one on the first side in the order $+x,-x,+y,-y,+z,-z$. All of them feel who that is, so they agree without a word. The guard gives the cell to the most urgent request, only once per tick, and to nobody while somebody on the move is beside the cell.
+\item \textbf{The holder} is the module on which the mover hangs. It has to let go.
+\end{itemize}
+A wrap has one more difficulty. The mover cannot see the cell around the corner, and it cannot read its guard. The pivot touches both cells. It passes the request on (\cmd{relay}) and notes the answer (\cmd{got}).
+\begin{tab}{The rounds of the handshake if no message is lost. The other rounds are a reserve for lost messages.}
+\begin{tabularx}{\linewidth}{@{}lYY@{}}\toprule
+Round & Slide & Wrap\\\midrule
+1 & The mover writes its wish (\cmd{want}) & The mover writes its wish (\cmd{want})\\
+2 & Both carriers promise to rest for one tick (\cmd{yes}) & The pivot promises to rest for two ticks (\cmd{yes}) and passes the request on (\cmd{relay})\\
+3 & The guard gives the cell (\cmd{give}) & The guards of the corner cell and of the far cell give them (\cmd{give})\\
+4 & The mover has everything (\cmd{sure}) & The pivot notes that the far cell is granted (\cmd{got})\\
+5 & The holder says goodbye (\cmd{bye}) & The mover has everything (\cmd{sure})\\
+6 & The mover has read it and will go & The holder says goodbye (\cmd{bye})\\
+7 & & The mover has read it and will go\\\bottomrule
+\end{tabularx}
+\end{tab}
+The mover says \cmd{sure} only if all of this is true at the same time: the carriers have promised, the cells are given to it, it has read a fresh board of every module that touches it, all of them have its name, nobody hangs on it, and no former holder still counts on it. The goodbye tells the holder where its child goes. In the next tick the holder can feel whether the child is really there, so a planned departure is never mistaken for a loss, and a loss is never mistaken for a departure. If any message is missing, the module stays where it is and tries again in the next tick. Theorem~\ref{th:crash} shows that this is safe for any pattern of losses.
+\figc{handshake}{How a slide and a wrap are agreed. The numbers show the order of the steps. The holder always lets go last.}
+
+\sub{Landing}
+The module that receives a mover, the second carrier of a slide or the pivot of a wrap, has noted that somebody is due. When the time is over, it feels whether the place before it is filled or whether the mover has stayed where it was. If neither is true, it raises the alarm. As long as somebody is due, it also does not finish its count. A module that has landed hangs on the one that has received it. It takes the smaller one of the two beats, which keeps the tree free of rings (theorem~\ref{th:apart}). It works out its new coordinates from the move, and it is a traveler now. Only while the swarm shakes it is not, so the others may climb over it at once.
+
+\sub{Walking}
+If the wish has a goal, the swarm votes on other places. Instead of 25 places around the middle these are the places 0, 1, 2, \dots, 24 cells along the way to the goal, which is as straight as the lattice allows. A vote counts for a place only if at least one of the modules that would be part of the shape there stands on the floor. The swarm takes the longest step for which at least a third of the modules can stay where they are. If there is none, it takes a step of one cell if anybody can stay for it, and otherwise it completes the shape on the spot. After that a step of one cell is always possible.
+
+Nobody waits until a step is finished. If $k$ modules can stay, $n-k$ have to move. As soon as at most a quarter of these are still missing, the head has everybody counted again for the next step, which begins where the last one was meant to end.
+
+Many shapes walk badly. A shape walks well if at least a third of its cells, at least one of them on the floor, stay in the shape when it moves on. This has to hold along $x$ and along $y$, for one cell and for every distance up to a third of the side of the plain block, rounded up. A robot with any other shape, and every robot that has more than 20 cells to go, walks as a \emph{carpet}: one module thick, about as long as wide, with its rows along the way. The modules at the back climb over it to the front. The carpet goes to where the foot of the shape shall stand, and there it becomes the shape. The head decides this once, at the beginning of the way.
+\figc{carpet}{Walking as a carpet. The rows lie along the way, the modules at the back climb over the others to the front, and the shape is formed at the flag.}
+
+\sub{What stands on a board}
+The board is all that others ever learn about a module. It has 32 fields. The next table lists them by what they are for.
+\begin{tab}{The fields of a board.}
+\begin{tabularx}{\linewidth}{@{}lp{.40\linewidth}Y@{}}\toprule
+Part & Fields & What the others learn\\\midrule
+Who and where & \cmd{id}, \cmd{stamp}, \cmd{name}, \cmd{x}, \cmd{y}, \cmd{z} & Who writes, when, for which robot, and from which place\\
+Tree & \cmd{up}, \cmd{beat}, \cmd{kids}, \cmd{home} & The holder, the heartbeat, who hangs here, how many of the branch are at home\\
+Counting & \cmd{stage}, \cmd{ready}, \cmd{ask}, \cmd{sum}, \cmd{counted}, \cmd{go} & The question, the answer of the branch, the start signal\\
+Plan & \cmd{wish}, \cmd{plan} & What was asked for, and where the shape shall stand\\
+State & \cmd{walk}, \cmd{set}, \cmd{rank}, \cmd{drop} & Traveling, at home, which place, asking others to leave\\
+Ways & \cmd{own}, \cmd{way}, \cmd{cry} & The smell at each face, and the distance to a cry\\
+Handshake & \cmd{want}, \cmd{sure}, \cmd{yes}, \cmd{give}, \cmd{relay}, \cmd{got}, \cmd{bye} & Wishes, promises, cells given, goodbyes\\\bottomrule
+\end{tabularx}
+\end{tab}
+We have measured how long these letters are. While the swarm works, a full board takes about 570 bits on average. While it counts, boards with votes are longer, up to 1{,}045 bits. Most of a board stays the same from one round to the next. If a module sends only what has changed, 53 to 67 bits per round are enough on average while the swarm works, depending on the shape and the size.
+\figc{board}{The board of one module. This is all that its neighbors can read.}
+
+\sub{All habits}
+Ten numbers say how patient a module is. All experiments use the same values. Section~\ref{sec:results} shows what happens if we halve and double the eight of them that also matter without a goal: every swarm still finishes, and the mean time changes little.
+\begin{tab}{The habits of a module and their values.}
+\begin{tabularx}{\linewidth}{@{}lrlY@{}}\toprule
+Habit & Value & Unit & Meaning\\\midrule
+\cmd{late} & 4 & rounds & Who is not at home, or wants to leave, holds the beat back this long at first\\
+\cmd{wait} & 4 & ticks & A traveler waits this long for the short way\\
+\cmd{rest} & 5 & ticks & After more ticks than this without a move a traveler sits down\\
+\cmd{lost} & 6 & ticks & After this time without any way a module outside the shape cries\\
+\cmd{reach} & 3 & ticks & Who hears a cry waits this long per module in between\\
+\cmd{gap} & 6 & ticks & A gap that stays open longer than this is closed by a neighbor\\
+\cmd{stuck} & 24 & ticks & After this time a module asks those that hang on it to leave\\
+\cmd{stride} & 0.25 & share & The next step begins when only this part of the moves is left\\
+\cmd{march} & 20 & cells & For a longer way every shape becomes a carpet\\
+\cmd{doubt} & 8 & ticks & After this time per module the head stops believing in the plan\\\bottomrule
+\end{tabularx}
+\end{tab}
