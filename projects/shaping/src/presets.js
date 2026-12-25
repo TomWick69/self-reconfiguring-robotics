@@ -80,7 +80,7 @@ add(
   'simple',
   'slab',
   'Slab',
-  'plate,board,tile,sheet,panel,floor,platform,plank',
+  'plate,board,tile,sheet,panel,floor,platform,plank,raft,tray',
   (k) => ({ w: 1.3 * k, d: k, h: max(1, 0.2 * k) }),
   ({ w, d, h }) => solid(w, d, h, box(-w / 2, w / 2, -d / 2, d / 2, 0, h)),
 );
@@ -88,7 +88,7 @@ add(
   'simple',
   'sphere',
   'Sphere',
-  'ball,globe,orb,sun,marble,circle,bubble,egg,oval,football,basketball',
+  'ball,globe,orb,sun,marble,circle,bubble,egg,oval,football,basketball,soccer ball,soccer,earth,world,planet earth,baseball,tennis ball,volleyball,beach ball,snowball,coconut',
   (k) => ({ w: k, d: k, h: k, full: FULL }),
   ({ w, d, h, full }) =>
     solid(w, d, h, ball(0, 0, h / 2, (w / 2) * full, (d / 2) * full, (h / 2) * full)),
@@ -398,7 +398,7 @@ add(
   'more',
   'tree',
   'Tree',
-  'fir,christmas tree,pine,spruce,xmas tree,conifer,plant,forest',
+  'fir,christmas tree,pine,spruce,xmas tree,conifer,plant,forest,bonsai',
   (k) => ({
     w: k,
     q: max(2, 0.36 * k),
@@ -467,7 +467,7 @@ add(
   'more',
   'house',
   'House',
-  'home,cottage,hut,cabin,building',
+  'home,cottage,hut,cabin,building,garage,roof',
   (k) => ({ w: k, d: 0.8 * k, h: max(2, 0.62 * k) }),
   ({ w, d, h }) => {
     const top = Math.ceil((w + 2) / 2),
@@ -853,7 +853,7 @@ add(
   'more',
   'ring',
   'Ring',
-  'hoop,circle outline,wedding ring,band,loop,wheel',
+  'hoop,circle outline,wedding ring,band,loop,wheel,bracelet,earring,earrings,bangle',
   (k) => ({ w: k, t: max(1, 0.16 * k), d: max(1, 0.26 * k) }),
   ({ w, t, d }) => {
     if (w < 2 * t + 2) return null;
@@ -897,7 +897,7 @@ add(
   'more',
   'robot',
   'Robot',
-  'android,bot,microbot,machine,baymax',
+  'android,bot,microbot,machine,baymax,big hero 6,big hero six,big hero',
   (k) => ({
     b: max(2, 0.42 * k),
     h: max(2, 0.42 * k),
@@ -1105,7 +1105,7 @@ add(
   'more',
   'castle',
   'Castle',
-  'fort,fortress,palace,chess rook,rook',
+  'fort,fortress,palace,sandcastle,sand castle',
   (k) => ({ w: k, d: 0.8 * k, h: max(2, 0.55 * k), t: max(1, 0.3 * k), u: max(1, 0.3 * k) }),
   ({ w, d, h, t, u }) => {
     if (w < 2 * t + 1 || d < 2 * t) return null;
@@ -1242,7 +1242,7 @@ add(
   'more',
   'goblet',
   'Goblet',
-  'trophy,wine glass,chalice,glass,award,winner',
+  'trophy,wine glass,wine,chalice,glass,award,winner',
   (k) => ({
     w: k,
     c: max(2, 0.62 * k),
@@ -1277,4 +1277,4 @@ for (const { id, name, words, parts } of pictures)
     picture: () => maskOf({ id, parts }),
   });
 
-module.exports = { list };
+module.exports = { list, solid, box, ball, any, FULL };

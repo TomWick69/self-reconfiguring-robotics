@@ -2,7 +2,7 @@
 
 A swarm of equal cubes becomes whatever you ask for, in the spirit of the microbots in *Big Hero 6*. You type a word, draw, sculpt, or load a picture or a 3D model. The page works out the cells, plans a legal move for every single cube, and shows the change in 3D. A second program that shares no code with the planner replays each plan before it counts as passed.
 
-**[Open Shaper](https://tomwick69.github.io/self-reconfiguring-robotics/shaping/shaper.html)**, or download [`Shaper.html`](Shaper.html) and open it with a double click. It is one file, works offline and sends nothing anywhere. New here? The [study guide](guides/guide-shaping.pdf) (36 pages) explains everything in easy language. The [paper](papers/shaping.pdf) (37 pages) has the proofs, all measurements and the related work.
+**[Open Shaper](https://tomwick69.github.io/self-reconfiguring-robotics/shaping/shaper.html)**, or download [`Shaper.html`](Shaper.html) and open it with a double click. It is one file, works offline and sends nothing anywhere. New here? The [study guide](guides/guide-shaping.pdf) (36 pages) explains everything in easy language. The [paper](papers/shaping.pdf) (38 pages) has the proofs, all measurements and the related work.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="research/figures/page-dark.jpg">
@@ -13,7 +13,8 @@ A swarm of equal cubes becomes whatever you ask for, in the spirit of the microb
 
 | Way | What happens |
 | --- | --- |
-| **Type** | 126 shapes have a name, and about 760 words lead to them, also with typing mistakes. "Cube, then heart, then dog" is a chain. Unknown words are built as letters. |
+| **Type** | 777 shapes have a name, and about 4,000 words lead to them, also with typing mistakes. "Cube, then heart, then dog" is a chain. Unknown words are built as letters. |
+| **Emoji** | More than 1,100 of them have a shape. Several in a row are a chain. |
 | **Pick** | Click into the field to see pictures of all shapes. |
 | **Draw** | An outline is enough. The page fills it, says what it looks like, and gives it depth or turns it around its middle line. |
 | **Picture** | PNG, JPG, SVG and others, also a photo of a drawing. |
@@ -71,7 +72,7 @@ Run `npm ci` in the main folder first. Then, in this folder:
 | `npm run test:browser` | The page in Chrome. Needs `pip install playwright` |
 | `npm run study` | Repeats every experiment, in about 40 minutes, and writes `results/` |
 | `node research/mutants.js` | Plants 973 mistakes into the auditor and counts who gets caught |
-| `python research/locked.py 7 7 6 --floor` | Searches for locked robots |
+| `python research/locked.py 7 7 6 --floor` | Searches for locked robots. Needs `pip install ortools` |
 | `python guides/small_auditor.py session.json` | An auditor in forty lines of Python, for sessions saved with **Export** |
 | `python research/figures.py`, `drawings.py`, `renders.py`, `screens.py` | Draws the charts, drawings, 3D pictures and screenshots. Needs `pip install matplotlib pillow playwright` |
 | `python research/tables.py`, then `build_docs.py` | Writes the tables and sets the paper and the guide. Needs pdfLaTeX |
@@ -83,7 +84,8 @@ Run `npm ci` in the main folder first. Then, in this folder:
 | Place | What is in it |
 | --- | --- |
 | [`src/cubes.js`](src/cubes.js), [`src/planner.js`](src/planner.js), [`src/timetable.js`](src/timetable.js) | The lattice, the four planners, the timetable and the balance |
-| [`src/shapes.js`](src/shapes.js), `presets.js`, `drawings.js`, `letters.js`, `pictures.js`, `meshes.js`, `outline.js` | From a wish to exactly *n* cells |
+| [`src/shapes.js`](src/shapes.js), `letters.js`, `pictures.js`, `meshes.js`, `outline.js` | From a wish to exactly *n* cells |
+| [`src/presets.js`](src/presets.js), `drawings.js`, `library.js`, `things.js` | All shapes that have a name. [`research/library.py`](research/library.py) makes the outlines of the emoji pictures |
 | [`src/identify.js`](src/identify.js) | What a word, a drawing or a model looks like |
 | `src/shaper-app.js`, `stage.js`, `sketch.js`, `sculptor.js`, … | The page |
 | [`tests/audit.js`](tests/audit.js) | The auditor, written from `RULES.md` alone |
@@ -94,4 +96,4 @@ Run `npm ci` in the main folder first. Then, in this folder:
 
 Everything here is geometry and time. There are no forces, no friction, no motors and no batteries, and magnets hold perfectly. The balance rule asks only whether the robot tips over, not whether it breaks. Cubes fill their cells completely, and one computer plans for all. With 512 cubes a bicycle is still a rough sketch, and the page knows a list of words, not a language. The paper has not been peer reviewed.
 
-Three.js (MIT) and the font Inter (SIL Open Font License) are [part of the page](src/vendor/README.md).
+Three.js (MIT), the font Inter (SIL Open Font License), outlines from Microsoft's Fluent Emoji (MIT) and words from the Unicode CLDR (Unicode License) are [part of the page](src/vendor/README.md).

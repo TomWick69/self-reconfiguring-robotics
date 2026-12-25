@@ -120,7 +120,7 @@ Given are two connected sets of $n$ cells, the start and the target. Modules are
 \topic{From a wish to a target}\label{wish}
 \sub{Six ways to ask}
 \begin{itemize}
-\item \textbf{Words.} 126 shapes have names, and about 760 words lead to them. ``Please make me a hollow sphere'' works as well as ``ball''. Filler words are skipped, and plurals and small spelling mistakes are forgiven. Several shapes in a sentence become a chain. If nobody knows the word, the swarm builds its letters.
+\item \textbf{Words and emoji.} The program knows \val{named} shapes by name. About \val{words} words and \val{emoji} emoji lead to them. ``Please make me a hollow sphere'' works as well as ``ball''. Filler words are skipped, and plurals and small spelling mistakes are forgiven. Several shapes in a sentence, or several emoji in a row, become a chain. If nobody knows the word, the swarm builds its letters.
 \item \textbf{A drawing}, filled or only as an outline. It becomes a flat shape of any thickness, or it is turned around its middle line like a vase on a potter's wheel.
 \item \textbf{A picture} from a file. What is transparent is the background. In other pictures the brightness decides, split where the two groups of pixels differ most.
 \item \textbf{Two outlines}, from the front and from the side. The shape is everything that fits into both, the visual hull of the two views \cite{laurentini1994visual}.
@@ -134,7 +134,7 @@ Given are two connected sets of $n$ cells, the start and the target. Modules are
 \end{plate}
 
 \sub{One format}
-Fifty of the named shapes are recipes: formulas for a solid with a few lengths, such as the seat, the legs and the back of a chair. Everything else becomes a \emph{volume} of roughly 120{,}000 small voxels, or a single layer of them if it is flat.
+The \val{shapes} shapes that this study works with are our own. Fifty of them are recipes: formulas for a solid with a few lengths, such as the seat, the legs and the back of a chair. The other 76 are flat pictures made of a few spots, corners and strokes. For the names, \val{drawn-too} more shapes of these two kinds were added, and the outlines of \val{pictures} emoji pictures from a free library \cite{fluentemoji}. Some of the words come from the emoji notes of the Unicode project \cite{cldr}. Everything that is not a recipe becomes a \emph{volume} of roughly 120{,}000 small voxels, or a single layer of them if it is flat.
 
 A 3D file is a heap of triangles, and many files have holes or triangles that face the wrong way. We send lines through all voxels along each of the three axes and count where they enter and leave the body. A voxel is inside if at least two of the three directions say so. This follows Nooruddin and Turk \cite{nooruddin2003simplification}. Before that, overlapping parts are turned so that they add up. Sheets that are thinner than a voxel are found with the test for triangles and boxes \cite{akenine2001fast}. There are sturdier ways to tell the inside of a broken model \cite{jacobson2013robust}, but for shapes that end up as a few hundred cubes the votes are good enough. If most of the surface is open, there is no inside, and the program builds a skin and says so.
 
@@ -507,7 +507,16 @@ Without the rule, \val{balance-parallel-falls} of the \val{balance-pairs} parall
 \end{plate}
 
 \sub{Shapes from few cubes}
-The likeness in Section \ref{wish} was measured for all \val{shapes} named shapes in six sizes. In the middle it rises from \val{likeness-16}\,\% with 16 modules over \val{likeness-64}\,\% with 64 to \val{likeness-512}\,\% with 512. Thin and slanted things such as a bicycle stay hard. The exact count costs little: with 64 modules and more, at least half of all shapes needed no change at all.
+The likeness in Section \ref{wish} was measured for our \val{shapes} own shapes in six sizes. In the middle it rises from \val{likeness-16}\,\% with 16 modules over \val{likeness-64}\,\% with 64 to \val{likeness-512}\,\% with 512. Thin and slanted things such as a bicycle stay hard. The exact count costs little: with 64 modules and more, at least half of all shapes needed no change at all.
+
+\sub{Which words does it know?}
+A long list of names is easy to praise and hard to judge. So we typed three public lists into the program, word for word: the \val{asked-quickdraw} things that people drew for the game Quick, Draw! \cite{ha2018neural}, the \val{asked-ogden} things that Basic English calls picturable \cite{ogden1930basic}, and the \val{asked-coco} kinds of objects that computers look for in the COCO photos \cite{lin2014microsoft}. The first two lists also helped us to find gaps, so they only tell how full our own list is. The third was read for the first time when everything else was done.
+
+\begin{tab}{Table 10. What the program makes of the words of three public lists. ``Dog house'' would be known in part if only the house were known. A vague guess is a word with other letters or a loose meaning.}
+\TabWishes
+\end{tab}
+
+Of the unseen list it knows \val{known-coco} of \val{asked-coco} words as a whole and \val{part-coco} more in part. A guess can be wrong. For ``parking meter'' it offers a comet, because the letters are close. That is why the page shows what it understood while one still types.
 
 \sub{What is this drawing?}
 To test the recognition without asking hundreds of people, a program draws the shapes the way a hurried person would: turned a little, stretched, with wavy lines, an uneven pen and a few specks.
@@ -516,7 +525,7 @@ The program names filled drawings well, outlines less well and rough ones worst.
 
 \figc{sketches.pdf}{Some of the test drawings and what the program takes them for. Green frames mark right answers.}
 
-\begin{tab}{Table 10. Ten inputs of each kind for each of \val{seen-shapes} shapes, and \val{seen-nothing} scribbles that show nothing.}
+\begin{tab}{Table 11. Ten inputs of each kind for each of \val{seen-shapes} shapes, and \val{seen-nothing} scribbles that show nothing.}
 \TabRecognition
 \end{tab}
 
@@ -529,7 +538,7 @@ The program names filled drawings well, outlines less well and rough ones worst.
 \item \textbf{Balance is not complete.} With the balance rule our proof does not hold, and the planner can give up although a plan exists.
 \item \textbf{Not the best plans.} We prove that a plan is found, not that it is short. The bounds in the experiments may be far from what is possible.
 \item \textbf{Coarse shapes.} With 512 cubes a bicycle is a sketch of a bicycle. The film has thousands of robots the size of a finger.
-\item \textbf{126 names.} The program does not understand language. It knows a list of words and looks, and it can build everything else only as a drawing, a file or letters.
+\item \textbf{A list, not a language.} The program does not understand what people say. It knows \val{named} shapes and a list of words for them. It can build everything else only as a drawing, a file or letters, and it recognizes only our \val{shapes} own shapes when somebody draws them.
 \end{itemize}
 
 \topic{Conclusion}
@@ -545,11 +554,13 @@ The next steps are clear. Forces would come first: which bodies hold their own w
 \topic{How to repeat everything}
 The project is in the folder \cmd{projects/shaping}. It needs Node 22 or newer. The pictures and this text also need Python with matplotlib and Playwright, and pdfLaTeX.
 
-\begin{tab}{Table 11. Files and commands behind this paper. The file \cmd{results/shaping.json} holds the checksum of every table and of every source file that made them, and the tests compare them.}
+\begin{tab}{Table 12. Files and commands behind this paper. The file \cmd{results/shaping.json} holds the checksum of every table and of every source file that made them, and the tests compare them.}
 \begin{tabularx}{\linewidth}{@{}lY@{}}\toprule
 Rules & \cmd{RULES.md}\\
 Lattice, planners, timetable & \cmd{src/cubes.js}, \cmd{src/planner.js}, \cmd{src/timetable.js}\\
 From a wish to cells & \cmd{src/shapes.js}, \cmd{src/pictures.js}, \cmd{src/meshes.js}, \cmd{src/identify.js}\\
+Shapes that have a name & \cmd{src/presets.js}, \cmd{src/drawings.js}, \cmd{src/library.js}, \cmd{src/things.js}\\
+Outlines of the emoji pictures & \cmd{python research/library.py}\\
 Auditor and its tests & \cmd{tests/audit.js}, \cmd{tests/audit-cases.js}, \cmd{research/mutants.js}\\
 A short auditor to read and try & \cmd{guides/small_auditor.py}\\
 All tests & \cmd{npm test}, \cmd{npm run test:browser}\\
@@ -570,15 +581,15 @@ This text & \cmd{python research/build_docs.py shaping}\\\bottomrule
 
 \clearpage
 \topic{All pairs with 128 modules}
-\begin{tab}{Table 12. From the cube to every shape and back. ``Kept'' modules never move in \cmd{overlap}. ``Least'' is the lower bound that no plan can beat. For the baseline, ``stuck'' means that it gave up. ``Lift'' counts the steps that lead up.}
+\begin{tab}{Table 13. From the cube to every shape and back. ``Kept'' modules never move in \cmd{overlap}. ``Least'' is the lower bound that no plan can beat. For the baseline, ``stuck'' means that it gave up. ``Lift'' counts the steps that lead up.}
 \footnotesize\TabShapes
 \end{tab}
 
-\begin{tab}{Table 13. From every shape to the next one in the list, with the same columns.}
+\begin{tab}{Table 14. From every shape to the next one in the list, with the same columns.}
 \footnotesize\TabTour
 \end{tab}
 
-\begin{tab}{Table 14. Time to plan in milliseconds, as medians over the pairs of each class. The baseline and the line were run up to 128 modules.}
+\begin{tab}{Table 15. Time to plan in milliseconds, as medians over the pairs of each class. The baseline and the line were run up to 128 modules.}
 \TabTimes
 \end{tab}
 
@@ -586,7 +597,13 @@ This text & \cmd{python research/build_docs.py shaping}\\\bottomrule
 \topic{All shapes that have a name}
 \TabAtlas
 \vspace{2pt}
-\captext{The 126 shapes that the program knows by name, with 128 modules each.}
+\captext{Our \val{shapes} own shapes, with 128 modules each. They are used in all tests, and every drawing is compared with them.}
+
+\clearpage
+\begin{plate}
+\includegraphics[width=\linewidth]{figures/wall.jpg}\par\vspace{2pt}
+\captext{The \val{further} further shapes that a word or an emoji leads to, with 96 modules each. Can you find the DNA, the igloo, the cannon and the snake around its staff?}
+\end{plate}
 
 \clearpage
 \begin{thebibliography}{99}\small\setlength{\itemsep}{2.5pt}
@@ -628,6 +645,11 @@ This text & \cmd{python research/build_docs.py shaping}\\\bottomrule
 \bibitem{tucci2018distributed} T. Tucci, B. Piranda and J. Bourgeois. A Distributed Self-Assembly Planning Algorithm for Modular Robots. \emph{Proceedings of the 17th International Conference on Autonomous Agents and MultiAgent Systems (AAMAS 2018)}, 550--558. \doi{10.65109/BWEI6192}
 \bibitem{thalamy2021engineering} P. Thalamy, B. Piranda and J. Bourgeois. Engineering efficient and massively parallel 3D self-reconfiguration using sandboxing, scaffolding and coating. \emph{Robotics and Autonomous Systems} 146, 103875, 2021. \doi{10.1016/j.robot.2021.103875}
 \bibitem{thalamy2022visiblesim} P. Thalamy, B. Piranda, A. Naz and J. Bourgeois. VisibleSim: A behavioral simulation framework for lattice modular robots. \emph{Robotics and Autonomous Systems} 147, 103913, 2022. \doi{10.1016/j.robot.2021.103913}
+\bibitem{fluentemoji} Microsoft. Fluent Emoji. A free collection of emoji pictures, MIT license. \href{https://github.com/microsoft/fluentui-emoji}{github.com/microsoft/fluentui-emoji}
+\bibitem{cldr} Unicode Consortium. Common Locale Data Repository, English emoji annotations. Unicode license. \href{https://cldr.unicode.org}{cldr.unicode.org}
+\bibitem{ha2018neural} D. Ha and D. Eck. A Neural Representation of Sketch Drawings. \emph{International Conference on Learning Representations (ICLR)}, 2018. \href{https://arxiv.org/abs/1704.03477}{arXiv:1704.03477}. The names are from \href{https://github.com/googlecreativelab/quickdraw-dataset}{github.com/googlecreativelab/quickdraw-dataset}
+\bibitem{ogden1930basic} C. K. Ogden. \emph{Basic English: A General Introduction with Rules and Grammar}. Kegan Paul, Trench, Trubner \& Co., London, 1930
+\bibitem{lin2014microsoft} T.-Y. Lin, M. Maire, S. Belongie, J. Hays, P. Perona, D. Ramanan, P. Doll\'ar and C. L. Zitnick. Microsoft COCO: Common Objects in Context. \emph{Computer Vision -- ECCV 2014}, LNCS 8693, 740--755, 2014. \doi{10.1007/978-3-319-10602-1_48} \href{https://arxiv.org/abs/1405.0312}{arXiv:1405.0312}
 \bibitem{rubenstein2014programmable} M. Rubenstein, A. Cornejo and R. Nagpal. Programmable self-assembly in a thousand-robot swarm. \emph{Science} 345(6198), 795--799, 2014. \doi{10.1126/science.1254295}
 \bibitem{werfel2014designing} J. Werfel, K. Petersen and R. Nagpal. Designing Collective Behavior in a Termite-Inspired Robot Construction Team. \emph{Science} 343(6172), 754--758, 2014. \doi{10.1126/science.1245842}
 \bibitem{gilpin2008miche} K. Gilpin, K. Kotay, D. Rus and I. Vasilescu. Miche: Modular Shape Formation by Self-Disassembly. \emph{The International Journal of Robotics Research} 27(3--4), 345--372, 2008. \doi{10.1177/0278364907085557}

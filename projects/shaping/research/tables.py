@@ -383,10 +383,33 @@ def machine():
         put('cpu', re.sub(' +', ' ', name).strip().replace('Processor', 'processor') + (f" at {float(speed.strip()[:-3]):g} GHz" if speed.strip().endswith('GHz') else ''))
         put('node', info['node'].lstrip('v'))
         put('minutes', info['minutes'])
-    counts = ask("""const { presets } = require('./src/shapes'), { list } = require('./src/presets');
-        return { shapes: presets.length, words: new Set(list.flatMap((p) => [p.id, p.name, ...p.words]).map((w) => w.toLowerCase())).size }""")
-    put('words', counts['words'])
-    assert counts['shapes'] == len({r['shape'] for r in table('shapes')})
+    counts = ask("""const { presets, library } = require('./src/shapes'), { rows } = require('./src/vendor/silhouettes'), all = [...presets, ...library];
+        return { own: presets.length, all: all.length, pictures: rows.length,
+                 words: new Set(all.flatMap((p) => [p.id, p.name, ...p.words, ...(p.weak ?? [])]).map((w) => w.toLowerCase())).size,
+                 emoji: require('./src/identify').signs().length }""")
+    put('words', 100 * (counts['words'] // 100))
+    put('emoji', 10 * (counts['emoji'] // 10))
+    put('named', counts['all'])
+    put('further', counts['all'] - counts['own'])
+    put('pictures', counts['pictures'])
+    put('drawn-too', counts['all'] - counts['own'] - counts['pictures'])
+    assert counts['own'] == len({r['shape'] for r in table('shapes')})
+
+
+def wishes():
+    """Which words of three public lists are known."""
+    rows = table('wishes')
+    titles = {'quickdraw': 'Quick, Draw!: things people drew', 'ogden': 'Basic English: things one can picture', 'coco': 'COCO: objects in photos'}
+    kinds = ('whole', 'part', 'close', 'letters')
+    lines = []
+    for name, title in titles.items():
+        own = [r['understood'] for r in rows if r['list'] == name]
+        assert set(own) <= set(kinds)
+        lines.append([title, number(len(own))] + [number(own.count(k)) for k in kinds])
+        put('known-' + name, own.count('whole'))
+        put('asked-' + name, len(own))
+        put('part-' + name, own.count('part'))
+    tabular('Wishes', 'lrrrrr', [r' & & Known as & Only a part & A vague & Spelled\\', r'List & Words & a whole & is known & guess & out\\'], lines)
 
 
 def atlas():
@@ -401,7 +424,7 @@ def atlas():
 
 def write():
     level({'start': 'cube', 'target': 'cube'})
-    for part in (benchmark, stuck, walks, random, locked, exact, ablation, balance, recognition, shapes, mutants, auditor, machine, atlas):
+    for part in (benchmark, stuck, walks, random, locked, exact, ablation, balance, recognition, wishes, shapes, mutants, auditor, machine, atlas):
         part()
     lines = ['% Made by research/tables.py from results/. Do not change it by hand.',
              r'\newcommand{\val}[1]{\ifcsname val@#1\endcsname\csname val@#1\endcsname\else\errmessage{There is no number called #1}\fi}']

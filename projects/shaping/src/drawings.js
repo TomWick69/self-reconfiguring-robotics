@@ -84,7 +84,7 @@ draw(
 draw(
   'spider',
   'Spider',
-  'bug,insect,ant,beetle,tarantula,crab,scorpion',
+  'bug,insect,ant,beetle,tarantula,crab,scorpion,spider web,cobweb,web,spiderweb',
   'o 50 60 19 22;o 50 32 13 12;l 6 36,50 18,30 12,8;l 6 34,58 10,48 2,30;l 6 34,66 12,72 4,92;l 6 40,76 26,86 22,100;l 6 64,50 82,30 88,8;l 6 66,58 90,48 98,30;l 6 66,66 88,72 96,92;l 6 60,76 74,86 78,100',
 );
 draw(
@@ -96,7 +96,7 @@ draw(
 draw(
   'eagle',
   'Eagle',
-  'bird of prey,hawk,falcon,seagull,crow,owl,parrot,flying bird,bat',
+  'bird of prey,hawk,falcon,seagull,crow,owl,parrot,flying bird,bat,vulture,condor',
   'o 50 48 11 26;o 50 18 9 10;p 44,30 6,14 0,30 8,48 42,56;p 56,30 94,14 100,30 92,48 58,56;p 42,66 58,66 66,92 34,92',
 );
 draw(
@@ -108,7 +108,7 @@ draw(
 draw(
   'note',
   'Music note',
-  'note,song,melody,tune,sound',
+  'note,song,melody,tune,sound,treble clef,clef,bass clef',
   'o 24 84 18 13;o 76 74 18 13;l 8 38,82 38,16;l 8 90,72 90,6;p 34,12 94,0 94,20 34,32',
 );
 draw(
@@ -174,7 +174,7 @@ draw(
 draw(
   'train',
   'Train',
-  'locomotive,engine,railway,steam train,tram,subway,metro',
+  'locomotive,engine,railway,steam train,tram,subway,metro,monorail',
   'p 6,12 40,12 40,76 6,76;-p 14,22 32,22 32,40 14,40;p 38,38 92,38 92,76 38,76;p 70,12 84,12 82,40 72,40;p 92,66 100,82 88,82;o 20 84 12 13;o 46 84 12 13;o 72 84 12 13',
 );
 draw(
@@ -222,7 +222,7 @@ draw(
 draw(
   'shoe',
   'Shoe',
-  'boot,sneaker,foot,sock,footprint,boots,sandal',
+  'boot,sneaker,sock,boots,sandal,slipper,slippers,flip flop,flip flops,sandals',
   'p 8,20 40,20 44,46 70,58 94,64 100,78 100,92 4,92',
 );
 draw(
@@ -326,7 +326,7 @@ draw(
 draw(
   'magnifier',
   'Magnifying glass',
-  'magnifying glass,magnifier,search,lens,loupe,tennis racket,racket,frying pan,pan',
+  'magnifying glass,magnifier,search,lens,loupe,monocle',
   'o 38 38 36 36;-o 38 38 25 25;l 15 64,64 92,92',
 );
 draw(
@@ -350,7 +350,7 @@ draw(
 draw(
   'flag',
   'Flag',
-  'banner,pirate flag,golf',
+  'banner,pirate flag,flagpole,flag pole',
   'p 14,0 24,0 24,100 14,100;p 22,4 92,4 76,28 92,52 22,52',
 );
 draw(

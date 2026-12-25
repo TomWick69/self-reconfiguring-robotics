@@ -3,6 +3,7 @@
 import {
   compute,
   presets,
+  library,
   modes,
   settle,
   identifyText,
@@ -67,9 +68,11 @@ const groups = {
  * A wish is the recipe of a shape with a name.
  * @typedef {{ key: string, name: string, spec: any }} Wish
  */
+/** Everything that has a name. */
+const shapes = new Map([...presets, ...library].map((p) => [p.id, p]));
 /** @returns {Wish} */
 function preset(id) {
-  const { name } = presets.find((p) => p.id === id);
+  const { name } = shapes.get(id);
   return { key: id, name, spec: { type: 'preset', id } };
 }
 const fresh = () => ({
@@ -400,7 +403,7 @@ function title() {
   drawChain();
 }
 const find = (key) =>
-  presets.some((p) => p.id === key)
+  shapes.has(key)
     ? preset(key)
     : [...own, run?.stages[0].from, ...(run?.stages.map((s) => s.to) || [])].find(
         (w) => w?.key === key,
@@ -836,8 +839,8 @@ const wishOf = (name, spec) =>
     ? preset(spec.id)
     : { key: spec.type === 'text' ? 'text ' + spec.text : 'own ' + ++made, name, spec };
 createAsk({
-  presets,
-  groups,
+  shapes: [...shapes.values()],
+  groups: { ...groups, library: 'Many more things. Emoji work too' },
   identify: identifyText,
   picture: (id) => picture({ type: 'preset', id }),
   choose({ spec, name, how, hollow, list, text, matches }) {
@@ -1026,7 +1029,7 @@ async function load(chosen) {
   try {
     saved = unpack(await chosen.text(), {
       modes,
-      presets: presets.map((p) => p.id),
+      presets: [...shapes.keys()],
       least: LEAST,
       most: MOST,
     });
@@ -1121,7 +1124,7 @@ function fromLink() {
   const query = new URLSearchParams(location.search),
     known = (key) => {
       const value = query.get(key);
-      return value !== null && presets.some((p) => p.id === value) ? preset(value) : null;
+      return value !== null && shapes.has(value) ? preset(value) : null;
     },
     n = Number(query.get('n')),
     mode = query.get('mode'),

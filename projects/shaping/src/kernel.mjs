@@ -3,7 +3,7 @@ import recognition from './identify.js';
 import planner from './planner.js';
 import auditor from '../tests/audit.js';
 
-export const { presets, makeShape, maskFromImage, parseMesh } = shapes;
+export const { presets, library, makeShape, maskFromImage, parseMesh } = shapes;
 export const { identifyText, identifyMask, identifyCells } = recognition;
 export const { modes, settle, align } = planner;
 

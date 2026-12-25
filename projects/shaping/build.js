@@ -74,12 +74,10 @@ const font = fs.readFileSync(path.join(__dirname, 'src/vendor/inter.woff2')).toS
     CSS: esbuild.transformSync(css, { loader: 'css', minify: true, charset: 'utf8' }).code,
     HANDLER: esbuild.transformSync(read('worker.js'), { minify: true }).code,
     THREE: zlib.gzipSync(read('vendor/three.js'), { level: 9 }).toString('base64'),
-    LICENSE:
-      '<!--\n' +
-      read('vendor/three-LICENSE.txt') +
-      '\n' +
-      read('vendor/inter-LICENSE.txt') +
-      '\n-->',
+    LICENSE: ['three', 'inter', 'fluent-emoji', 'unicode']
+      .map((name) => read(`vendor/${name}-LICENSE.txt`))
+      .join('\n')
+      .replace(/^[^]*$/, '<!--\n$&\n-->'),
     WORKER: kernel(),
     APP: application(),
   },

@@ -158,13 +158,16 @@ with sync_playwright() as pw, tempfile.TemporaryDirectory() as folder:
 
         # Names, longer sentences, other words, small mistakes, letters and signs.
         for text, name in [('heart', 'Heart'), ('a big chair', 'Chair'), ('donut', 'Torus'), ('haert', 'Heart'),
-                           ('letter R', 'Letter R')]:
+                           ('letter R', 'Letter R'), ('kangoroo', 'Kangaroo'), ('🦀', 'Crab'), ('🧊➡️🐸', 'Frog')]:
             assert ask(p, text) == name, (text, target(p))
             assert p.inner_text('#auditNow') == 'PASS' and p.input_value('#wish') == ''
         assert 'HI' in ask(p, 'HI') and 'spell' in p.inner_text('#answer')
         # Suggestions appear while typing, and the keys choose among them.
         p.fill('#wish', '')
-        assert p.locator('#ideas [role=option]').count() == p.evaluate('presets.length')
+        assert p.locator('#ideas [role=option]').count() == p.evaluate('presets.length + library.length')
+        # Pictures are only made for what somebody can see.
+        p.wait_for_selector('#ideas img')
+        assert 0 < p.locator('#ideas img').count() < 100
         p.keyboard.type('he')
         assert p.is_visible('#go') and 'Heart' in p.inner_text('#ideas')
         while p.inner_text('#ideas [aria-selected=true] b') != 'Helix':

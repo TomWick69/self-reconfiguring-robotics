@@ -14,6 +14,7 @@
  * waves        how many modules move in every tick of a few plans
  * shapes       how well the shapes look with few and with many modules
  * recognition  how often a sketch is recognized
+ * wishes       which words of three public lists the robots understand
  * mutants      changes every line of the auditor and looks whether its tests notice
  *
  * Every plan is replayed by the independent auditor. Tables go to results/, and
@@ -384,6 +385,11 @@ const parts = {
     work: (task) => require('./sketches').work(task),
   },
 
+  wishes: {
+    jobs: () => require('./vocabulary').jobs(),
+    work: (task) => require('./vocabulary').work(task),
+  },
+
   mutants: {
     jobs: () => mutants.changes().map((_, i) => ({ i })),
     work: ({ i }) => [mutants.face(i).row],
@@ -478,7 +484,7 @@ async function main() {
     'tests/audit.js',
     'tests/audit-cases.js',
     'tests/fixtures/locked.json',
-    ...files('research').filter((f) => /^research\/[\w-]+\.js$/.test(f)),
+    ...files('research').filter((f) => /^research\/([\w-]+\.js|wishes\/\w+\.txt)$/.test(f)),
   ];
   fs.writeFileSync(
     path.join(results, 'shaping.json'),

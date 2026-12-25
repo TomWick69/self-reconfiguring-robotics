@@ -38,8 +38,9 @@ def strip(images, step):
 
 
 def ids(kind='all'):
-    """Names of the shapes: all of them, or those of the benchmark."""
+    """Names of the shapes: the own ones, the further ones or those of the benchmark."""
     code = ("require('./src/shapes').presets.map(p => [p.id, p.name])" if kind == 'all' else
+            "require('./src/shapes').library.map(p => [p.id, p.name])" if kind == 'library' else
             "((s, c) => Object.values(c).flat().map(id => s.presets.find(p => p.id === id)).map(p => [p.id, p.name]))"
             "(require('./src/shapes'), require('./research/study').classes)")
     out = subprocess.run(['node', '-p', f'JSON.stringify({code})'], cwd=ROOT, capture_output=True, text=True, check=True)
@@ -138,7 +139,7 @@ def gallery(s):
 
 
 def atlas(s):
-    """Every shape that has a name, on one sheet. The names are set by tables.py, in the white strip below each picture."""
+    """Every own shape on one sheet. The names are set by tables.py, in the white strip below each picture."""
     names, wide, size, strip = ids(), 10, (260, 240), 36
     sheet = Image.new('RGB', (wide * size[0], -(-len(names) // wide) * (size[1] + strip)), 'white')
     for i, (id, _) in enumerate(names):
@@ -148,7 +149,17 @@ def atlas(s):
     keep(sheet, 'atlas')
 
 
-groups = {f.__name__: f for f in (hero, opening, cover, chain, modes, line, balance, drawing, colors, sizes, gallery, atlas)}
+def wall(s):
+    """The further shapes that a name or an emoji leads to, small and without words."""
+    names, wide, size = ids('library'), 21, (130, 120)
+    sheet = Image.new('RGB', (wide * size[0], -(-len(names) // wide) * size[1]), 'white')
+    for i, (id, _) in enumerate(names):
+        s.change(id, id, n=96)
+        sheet.paste(shrink(s.plate(1, **s.fit(2 * size[0], 2 * size[1], pad=1.1)), size), (i % wide * size[0], i // wide * size[1]))
+    keep(sheet, 'wall')
+
+
+groups = {f.__name__: f for f in (hero, opening, cover, chain, modes, line, balance, drawing, colors, sizes, gallery, atlas, wall)}
 if __name__ == '__main__':
     with Stage() as stage:
         for name in sys.argv[1:] or groups:

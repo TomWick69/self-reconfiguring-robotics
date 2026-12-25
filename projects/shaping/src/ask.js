@@ -11,12 +11,12 @@ const element = (tag, className = '', text = '') => {
 
 /**
  * @param {{
- *   presets: { id: string, name: string, group: string }[], groups: Record<string, string>,
+ *   shapes: { id: string, name: string, group: string }[], groups: Record<string, string>,
  *   identify: (text: string) => any, picture: (id: string) => Promise<string>,
  *   choose: (answer: any) => void,
  * }} options picture gives a small image of a known shape, choose gets the final answer
  */
-export function createAsk({ presets, groups, identify, picture, choose }) {
+export function createAsk({ shapes, groups, identify, picture, choose }) {
   const field = $('wish'),
     list = $('ideas'),
     form = $('ask');
@@ -25,20 +25,32 @@ export function createAsk({ presets, groups, identify, picture, choose }) {
     active = -1,
     shown = null;
   const known = (id) => {
-    const { name } = presets.find((p) => p.id === id);
+    const { name } = shapes.find((p) => p.id === id);
     return { spec: { type: 'preset', id }, name, how: 'name', matches: [] };
   };
+  /** Hundreds of small pictures take a while, so each one is only made when somebody gets near it. */
+  const near = new IntersectionObserver(
+    (entries) => {
+      for (const { target, isIntersecting } of entries) {
+        if (!isIntersecting) continue;
+        near.unobserve(target);
+        const image = new Image();
+        image.alt = '';
+        picture(/** @type {HTMLElement} */ (target).dataset.id).then(
+          (url) => {
+            image.src = url;
+            target.replaceWith(image);
+          },
+          () => {},
+        );
+      }
+    },
+    { root: list, rootMargin: '160px' },
+  );
   function show(id) {
-    const image = new Image(),
-      blank = element('span', 'blank');
-    image.alt = '';
-    picture(id).then(
-      (url) => {
-        image.src = url;
-        blank.replaceWith(image);
-      },
-      () => {},
-    );
+    const blank = element('span', 'blank');
+    blank.dataset.id = id;
+    near.observe(blank);
     return blank;
   }
   function option(el, answer) {
@@ -54,7 +66,7 @@ export function createAsk({ presets, groups, identify, picture, choose }) {
   function gallery() {
     const parts = [];
     for (const [group, label] of Object.entries(groups)) {
-      const some = presets.filter((p) => p.group === group);
+      const some = shapes.filter((p) => p.group === group);
       if (!some.length) continue;
       const tiles = element('div', 'tiles');
       for (const { id, name } of some) {
@@ -125,6 +137,7 @@ export function createAsk({ presets, groups, identify, picture, choose }) {
     shown = text;
     options = [];
     active = -1;
+    near.disconnect();
     list.replaceChildren(...(text ? readings(text) : gallery()));
     list.scrollTop = 0;
     list.hidden = false;

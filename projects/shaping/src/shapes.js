@@ -5,6 +5,7 @@
 'use strict';
 const { Block, pieces, enclosed, articulation, connected, cutCells, voids } = require('./grid');
 const { list } = require('./presets');
+const { library: more } = require('./library');
 const letters = require('./letters');
 const {
   Volume,
@@ -19,13 +20,19 @@ const { min, max, abs, floor, ceil, round } = Math;
 
 const LEAST = 16,
   MOST = 512;
-const presets = list.map(({ id, name, group, words, hollow }) => ({
-  id,
-  name,
-  group,
-  words,
-  hollow,
-}));
+const facts = ({ id, name, group, words, hollow, weak, signs }) => ({
+    id,
+    name,
+    group,
+    words,
+    hollow,
+    ...(signs ? { weak, signs } : {}),
+  }),
+  /** The shapes that the robots know by heart, also when somebody draws them. */
+  presets = list.map(facts),
+  /** Hundreds of further ones. */
+  library = more.map(facts),
+  designs = new Map([...list, ...more].map((p) => [p.id, p]));
 
 /* Drafts */
 
@@ -1023,11 +1030,12 @@ function makeShape(spec, n, options = {}) {
   if (!spec || typeof spec !== 'object') throw Error('No shape was given.');
   let made;
   if (spec.type === 'preset') {
-    const design = list.find((p) => p.id === spec.id);
+    const design = designs.get(spec.id);
     if (!design) throw Error('There is no shape called "' + spec.id + '".');
-    made = design.picture
-      ? { ...fromVolume(fromMask(design.picture()), n, o, design.name, { detail: 90 }), notes: [] }
-      : fromDesign(design, n, o);
+    if (design.picture) {
+      const volume = design.turn ? fromTurning(design.picture()) : fromMask(design.picture());
+      made = { ...fromVolume(volume, n, o, design.name, { detail: 90 }), notes: [] };
+    } else made = fromDesign(design, n, o);
   } else if (spec.type === 'text') made = fromText(spec.text, n, o);
   else if (spec.type === 'mask' && spec.how === 'revolve')
     made = fromVolume(fromTurning(spec.mask, 'The drawing'), n, o, spec.name || 'Turned drawing');
@@ -1085,6 +1093,7 @@ function checkDepth(depth, n) {
 
 module.exports = {
   presets,
+  library,
   makeShape,
   measure,
   connected,

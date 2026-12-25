@@ -16,6 +16,7 @@ const checks = process.argv.includes('--browser')
   ? ['inputs', 'plans', 'scene', 'views'].map((part) => [python, '-Bu', 'tests/browser.py', part])
   : [
       ...thirds.map((part) => [node, 'tests/shapes.js', 'known', part]),
+      ...thirds.map((part) => [node, 'tests/shapes.js', 'further', part]),
       ...thirds.map((part) => [node, 'tests/shapes.js', 'recognition', part]),
       ...planner.map((group) => [node, 'tests/shaping.js', group]),
       [node, 'tests/audit-cases.js'],

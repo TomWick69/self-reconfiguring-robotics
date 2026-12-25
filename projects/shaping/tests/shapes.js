@@ -8,9 +8,9 @@
 const assert = require('node:assert/strict'),
   fs = require('node:fs'),
   path = require('node:path'),
-  { presets, makeShape, measure, connected, cutCells, voids } = require('../src/shapes'),
+  { presets, library, makeShape, measure, connected, cutCells, voids } = require('../src/shapes'),
   { parseMesh, maskFromImage } = require('../src/shapes'),
-  { identifyText, identifyMask, identifyCells } = require('../src/identify'),
+  { identifyText, identifyMask, identifyCells, signs } = require('../src/identify'),
   { sketch, outline, subjects, unknown, SAME } = require('../research/sketches'),
   { dice, kinds } = require('../research/bodies');
 
@@ -133,6 +133,24 @@ function known(part = 0, of = 1) {
     }
   });
   return `${count} known shapes from 16 to 512 modules, IoU at least ${least.toFixed(2)} from 64 modules on`;
+}
+/** The shapes that come from the picture library and the figures. Each one in two sizes, and some in all. */
+function further(part = 0, of = 1) {
+  const sizes = [16, 24, 32, 48, 64, 96, 128, 200, 256, 400, 512];
+  let count = 0;
+  const like = [];
+  library.forEach(({ id }, i) => {
+    if (i % of !== part) return;
+    const some = i % 30 < 1 ? sizes : [sizes[i % 11], sizes[(5 * i + 3) % 11]];
+    for (const n of new Set(some)) {
+      const { metrics } = sound(makeShape({ type: 'preset', id }, n), n, id + ' ' + n + ' picture');
+      if (n >= 64) like.push(metrics.likeness);
+      count++;
+    }
+  });
+  like.sort((a, b) => a - b);
+  assert(like[like.length >> 1] > 0.85, 'the median likeness is ' + like[like.length >> 1]);
+  return `${count} bodies of further shapes from 16 to 512 modules, median likeness ${like[like.length >> 1].toFixed(2)} from 64 modules on`;
 }
 function hollow() {
   const lines = [];
@@ -505,7 +523,14 @@ heart: Heart | make a big red heart, please: Heart | HEART!: Heart | hart: Heart
 a hollow sphere: Hollow sphere | stairs: Staircase | Eiffel tower: Tower | elefant: Elephant | girafe: Giraffe
 R: Letter R | letter b: Letter B | the number 42: "42" | "heart": "HEART" | question mark: Sign ? | three: Number 3
 clock: Clock | train: Train | a chair, then a mug: Chair > Mug | cube -> sphere -> R: Cube > Sphere > Letter R
-heart, star and moon: Heart > Star > Moon | bow and arrow: Arrow | turn into a snake!: Snake | ❤️: Heart | 🏠: House
+heart, star and moon: Heart > Star > Moon | bow and arrow: Bow and arrow | turn into a snake!: Snake | ❤️: Heart
+🏠: House | 🐸: Frog | 🐸🐝🦖: Frog > Bee > Dinosaur | 🧊➡️🦖: Cube > Dinosaur | 👩🏽‍🚀: Astronaut | a frog 🐸: Frog
+cube then 🐸: Cube > Frog | 🇮🇳: Flag | 1️⃣: Number 1 | 👍🏿: Thumbs up | 🏃🏽‍♀️: Runner | orange: Orange | a big orange: Orange
+an orange fish: Fish | a robot with a hat: Robot | cat in a box: Cat | heart with arrow: Heart with arrow
+jelly fish: Jellyfish | sun flower: Sunflower | hocky stick: Hockey stick | kangoroo: Kangaroo | kamera: Camera
+sircle: Circle | sissors: Scissors | fist: Fist | book: Book | nose: Nose | bear: Bear | crab: Crab | mouse: Mouse
+earth: Sphere | big hero 6: Robot | three cubes: Cube | left: Left arrow | skull and crossbones: Skull and crossbones
+a dinosaur eating pizza: Dinosaur | nothing: "NOTHING" | HI: "HI" | hello: "HELLO" | how are you: "HOW ARE YOU" | harry potter: "HARRY POTTER"
 xyzzy: "XYZZY" | : null | ,,,: null`;
 function words() {
   let count = 0;
@@ -517,23 +542,45 @@ function words() {
     assert.equal(got, want, text);
     count++;
   }
-  for (const p of presets) {
+  const all = [...presets, ...library],
+    plain = (word) => word.toLowerCase().replace(/[^a-z0-9]+/g, ' ');
+  assert.equal(new Set(all.map((p) => p.id)).size, all.length);
+  assert.equal(new Set(all.map((p) => p.name)).size, all.length);
+  for (const p of all) {
     assert.equal(identifyText(p.name).spec.id, p.id, p.name);
-    assert.equal(identifyText('make a ' + p.id.replace('-', ' ') + ' please').spec.id, p.id);
-    // Every synonym leads to a shape that has it.
-    for (const word of p.words) {
-      const { id } = identifyText(word).spec,
-        owner = presets.find((q) => q.id === id);
+    assert.equal(identifyText('make a ' + p.id.replace(/-/g, ' ') + ' please').spec.id, p.id, p.id);
+    // Every synonym leads to a shape that has it, and every emoji of the library to its own shape.
+    for (const word of [...p.words, ...(p.weak ?? [])]) {
+      // The general emoji words also hold numbers and pairs, which mean something else here.
+      if (p.weak?.includes(word) && / and |^(four|five)$/.test(word)) continue;
+      const answer = identifyText(word),
+        owner = all.find((q) => q.id === answer.spec?.id);
+      assert(owner && !answer.list, word + ' leads to nothing');
       assert(
-        [owner.id, owner.name.toLowerCase(), ...owner.words].includes(word),
-        word + ' > ' + id,
+        [owner.id, owner.name, ...owner.words, ...(owner.weak ?? [])]
+          .map(plain)
+          .includes(plain(word)),
+        word + ' > ' + owner.id,
       );
       count++;
     }
+    for (const sign of p.signs ?? []) {
+      assert.equal(identifyText(sign).spec.id, p.id, sign);
+      count++;
+    }
+  }
+  // Every other sign leads to some shape as well, alone and next to a word that says the same.
+  for (const sign of signs()) {
+    const { spec, name } = identifyText(sign);
+    assert(
+      spec.type === 'preset' && identifyText('a ' + name + ' ' + sign).spec.id === spec.id,
+      sign,
+    );
+    count++;
   }
   assert.equal(identifyText('a hollow heart').hollow, true);
   assert.equal(identifyText('hollow sphere').hollow, false);
-  return `${count} words and sentences for ${presets.length} shapes`;
+  return `${count} words, emoji and sentences for ${all.length} shapes`;
 }
 function recognition(part = 0, of = 1) {
   let clean = 0,
@@ -605,6 +652,7 @@ function refusals() {
 const groups = {
   grids,
   known,
+  further,
   hollow,
   drawings,
   pictures,

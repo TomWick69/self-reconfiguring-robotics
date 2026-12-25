@@ -2,6 +2,7 @@
  * robots know. No network, no training: words are looked up, pictures are laid over each other. */
 'use strict';
 const { list } = require('./presets');
+const { library } = require('./library');
 const letters = require('./letters');
 const { voids } = require('./grid');
 const { min, max, abs, floor, ceil, round, exp, log, hypot, sin, cos, PI } = Math;
@@ -20,6 +21,17 @@ const FILLERS = new Set(
   ).split(' '),
 );
 const HOLLOW = new Set(['hollow', 'empty']);
+/** What people say to the robots before or after a wish. */
+const POLITE = new Set(
+  'please thanks hey hi hello ok okay dear now robots bots swarm modules microbots all'.split(' '),
+);
+/** What comes after these words only describes the thing before them. */
+const BESIDE = new Set(
+  (
+    'with wearing holding on in under behind near beside inside at next that who which riding carrying eating ' +
+    'playing sitting standing'
+  ).split(' '),
+);
 /** Signs that have a name. */
 const SIGNS = {
   'question mark': '?',
@@ -44,45 +56,290 @@ const IRREGULAR = {
   wolves: 'wolf',
   scarves: 'scarf',
 };
-/** Signs that people type instead of a word. */
+/** Emoji and other signs for shapes that do not come from the picture library. */
 const PICTURES = {
-  heart: '❤ ♥ 💖 💙 💚 💛 🧡 💜 🖤 🤍 🤎 <3',
-  star: '★ ☆ ⭐ 🌟',
-  smiley: '☺ 🙂 😀 😃 😄 😁 😊 😂 🤣 😍 :) :-) =) :D ;) (:',
-  sphere: '● ⚽ 🏀 🎾 🌍 🌎 🌏 🌕 🔴 🔵',
-  torus: '🍩 🛟',
-  ring: '○ ⭕ 💍',
-  cube: '■ □ 🧊 📦 🎲',
+  heart: '❤ ♥ 💖 💙 💚 💛 🧡 💜 🖤 🤍 🤎 🩷 🩵 🩶 💗 💓 💕 💞 💝 ❣ 💟 <3 💏 💑 🫀 🏩',
+  star: '★ ☆ ⭐ 🌟 💫',
+  smiley: '☺ :) :-) =) :D ;) (: 🧐 🫪',
+  sphere: '● ⚽ 🏀 🎾 🏐 ⚾ 🥎 🎱 🌍 🌎 🌏 🌐 🌕 🌑 🔴 🟠 🟡 🟢 🔵 🟣 🟤 ⚫ ⚪ 🌝 🥥 🪩 🧶 🧆',
+  torus: '🍩 🥯',
+  ring: '○ ⭕',
+  cube: '■ □ ◼ ◻ ⬛ ⬜ 🟥 🟧 🟨 🟩 🟦 🟪 🟫 🧊 📦 🎲 🗳',
   rocket: '🚀',
-  house: '🏠 🏡 ⌂',
-  dog: '🐶 🐕 🐩',
-  cat: '🐱 🐈 😺',
-  duck: '🦆 🐤 🐥',
-  car: '🚗 🚙 🏎',
-  boat: '⛵ 🚤',
-  plane: '✈ 🛩',
-  tree: '🌲 🎄 🌳',
-  hand: '✋ 🖐 🤚 👋',
+  house: '🏠 🏡 🏚 🏘 ⌂',
+  dog: '🐶 🐕 🦮 🐕‍🦺',
+  cat: '🐱 🐈 🐈‍⬛',
+  duck: '🦆',
+  car: '🚗 🚘',
+  plane: '✈ 🛫 🛬',
+  tree: '🌳 🌲 🪾',
+  hand: '✋ 🖐 🤚 👋 👐 🤲 🙌 👏 🤝 🤏 🤌 🫱 🫲 🫳 🫴 🫷 🫸 🫰',
   mug: '☕ 🍵',
   chair: '🪑',
-  person: '🧍 🚶',
+  person:
+    '🧍 🕴 👦 👧 👨 👩 🧑 🧒 🧓 👴 👵 👱 👲 👳 👷 💂 🧔 🧕 👮 🙋 🙍 🙎 🙅 🙆 💁 🤷 🤵 👯 👫 👬 👭 👪 👥 🚹 🚺 🦸 🦹 💆 💇 🤰 🧝 🤱 🫃 🫄 🧏 🤹 🤼 🫂 🧖',
   robot: '🤖',
   butterfly: '🦋',
-  fish: '🐟 🐠 🐡',
-  mushroom: '🍄',
-  crown: '👑 ♛ ♕ ♚ ♔',
+  fish: '🐟 🐠 🎣 🎏',
+  mushroom: '🍄 🍄‍🟫',
+  crown: '👑 ♚ ♔',
   snake: '🐍',
-  cactus: '🌵',
-  castle: '🏰 ♜ ♖',
+  cactus: '🌵 🏜',
+  castle: '🏰',
   key: '🔑 🗝',
-  umbrella: '☂ ☔ 🌂 ⛱',
+  umbrella: '☂ ☔ 🌂 ⛱ 🏖',
   giraffe: '🦒',
-  goblet: '🏆 🍷',
-  arrow: '↑ ⬆ ➡ → ← ⬅ ↓ ⬇',
+  goblet: '🍷 🥂',
+  arrow: '↑ ⬆ ☝',
   hourglass: '⏳ ⌛',
-  pyramid: '▲ △ 🔺',
   bridge: '🌉',
+  staircase: '🪜',
+  flower: '🌼 💐 🏵 💮 🪷 🪻',
+  apple: '🍎 🍏',
+  moon: '🌙 🌛 🌜 🌒 🌘 ☾ ☽ 🌓 🌔 🌖 🌗 🌚',
+  cloud: '☁ 🌥 🌫 ⛅ 🌤 🌦 🌨 🌁 💨',
+  lightning: '⚡ 🗲',
+  drop: '💧 🩸 💦',
+  elephant: '🐘',
+  horse: '🐎 🐴',
+  dinosaur: '🦖',
+  rabbit: '🐇 🐰',
+  penguin: '🐧',
+  whale: '🐋 🐳',
+  spider: '🕷 🕸',
+  octopus: '🐙',
+  eagle: '🦅',
+  guitar: '🎸',
+  note: '🎵 🎶 ♪ ♫ ♩ ♬',
+  sword: '🗡',
+  hammer: '🔨 ⚒',
+  anchor: '⚓',
+  glasses: '👓 🕶',
+  hat: '🎩',
+  bell: '🔔 🔕',
+  'ice-cream': '🍦 🍨 🍧',
+  bottle: '🍶 🍼',
+  bulb: '💡',
+  train: '🚆 🚄 🚅 🚝 🚈 🚃 🚞 🚇',
+  truck: '🚚 🚛',
+  helicopter: '🚁',
+  bicycle: '🚲',
+  scissors: '✂',
+  shoe: '👞 🥿 🩰 🩴',
+  gear: '⚙',
+  snowflake: '❄ ❅ ❆',
+  infinity: '♾ ∞ ➰ ➿',
+  clock: '🕰 ⏲',
+  bone: '🦴',
+  puzzle: '🧩',
+  carrot: '🥕',
+  teapot: '🫖',
+  spoon: '🥄',
+  fork: '🍴 🍽',
+  candle: '🕯',
+  dress: '👗 👘 🥻',
+  banana: '🍌',
+  pear: '🍐',
+  cherry: '🍒',
+  pizza: '🍕',
+  cake: '🎂 🥧 🥮',
+  balloon: '🎈',
+  magnifier: '🔍 🔎',
+  pencil: '✏ 🖍',
+  laptop: '💻',
+  mountain: '⛰ 🏔 🗻 🏞',
+  flag: '🏁 🚩 🎌 🏴 🏳',
+  skull: '💀',
+  tooth: '🦷',
+  turtle: '🐢',
+  snail: '🐌',
+  pig: '🐖 🐷 🐗 🐽',
+  bed: '🛏 🛌',
+  sofa: '🛋',
+  wrench: '🔧',
+  axe: '🪓',
+  shield: '🛡',
+  pawn: '♟ ♙',
+  dumbbell: '🏋',
+  ufo: '🛸',
+  planet: '🪐',
+  thumb: '👍',
+  eye: '👁 👀 🧿',
+  cross: '➕ ✚ 🏥',
+  triangle: '▲ △ 🔺 ⚠',
+  hexagram: '✡ 🔯',
+  octagon: '🛑',
+  sparkle: '✨ ✦ ✧ ✴ ✳ ❇',
+  'left-arrow': '⬅ ←',
+  'right-arrow': '➡ → ➔ ▶',
+  'down-arrow': '⬇ ↓ 🔻',
+  'double-arrow': '↔ ↕',
+  minus: '➖',
+  'latin-cross': '✝ ☦',
+  'peace-symbol': '☮',
+  frame: '🖼',
+  window: '🪟',
+  door: '🚪',
+  wall: '🧱',
+  piano: '🎹',
+  keyboard: '⌨',
+  crane: '🏗',
+  bear: '🐻 🐻‍❄',
+  panda: '🐼',
+  frog: '🐸',
+  owl: '🦉',
+  lion: '🦁',
+  raccoon: '🦝',
+  alien: '👽',
+  ghost: '👻',
+  devil: '😈 👿 👹 👺',
+  santa: '🎅 🤶 🧑‍🎄',
+  ship: '🚢 🛳 ⛴',
+  motorboat: '🚤 🛥',
+  bus: '🚌 🚍 🚎 🚐',
+  office: '🏢 🏨 🏬 🏣 🏤',
+  'greek-temple': '🏛 🏦',
+  'ferris-wheel': '🎡',
+  goal: '🥅',
+  book: '📖 📕 📗 📘 📙 📚 📓 📒 📔',
+  envelope: '✉ 📧 📨 📩 💌',
+  calendar: '📅 📆 🗓',
+  phone: '📱 📲',
+  camera: '📷 📸',
+  fries: '🍟',
+  saw: '🪚',
+  comb: '🪮',
+  scales: '⚖',
+  sun: '☀ 🌞 🔆 🔅 🌄 🌅',
+  snowman: '⛄ ☃',
+  dna: '🧬',
+  map: '🗺',
+  atom: '⚛',
+  'yin-yang': '☯',
+  'chess-queen': '♛ ♕',
+  'chess-rook': '♜ ♖',
+  'chess-bishop': '♝ ♗',
+  'chess-knight': '♞ ♘',
+  target: '🎯',
+  accordion: '🪗',
+  flute: '🪈',
+  sandwich: '🥪',
+  pancakes: '🥞',
+  waffle: '🧇',
+  bacon: '🥓',
+  tie: '👔',
+  button: '🔘',
+  necklace: '📿',
+  wallet: '👛',
+  moustache: '🥸',
+  mirror: '🪞',
+  tap: '🚰',
+  ruler: '📏',
+  newspaper: '📰 🗞',
+  baby: '👶',
+  angel: '👼',
+  princess: '👸 👰',
+  zombie: '🧟',
+  skeleton: '🩻',
+  kidney: '🫘',
+  'sad-face': '☹ 🙁 😞 😟 😢 😭 😠 😡 🤬 😔 😣 😖 😩 😫 😿 :(',
+  paw: '🐾',
+  stadium: '🏟',
+  shop: '🏪',
+  city: '🏙 🌆 🌇 🌃',
+  woods: '🏕',
+  road: '🛣',
+  railway: '🛤',
+  'traffic-light': '🚥 🚦',
+  'roller-coaster': '🎢',
+  'dollar-sign': '$ 💵 💸',
+  'euro-sign': '€ 💶',
+  'percent-sign': '%',
+  'at-sign': '@',
+  ampersand: '&',
+  sponge: '🧽',
+  yeti: '🧌',
+  square: '▪ ▫ ◽ ◾ 🔲 🔳',
+  rhombus: '🔸 🔹 💠',
+  wheel: '☸',
+  wheelchair: '♿',
+  flask: '⚗',
+  vase: '⚱',
+  thunderstorm: '⛈',
+  'fountain-pen': '✒ ✍',
+  wave: '〰',
+  spiral: '🌌',
+  comet: '🌠',
+  taco: '🌯 🥙 🫔',
+  grass: '🌾',
+  seedling: '🌿 🍃',
+  'rice-ball': '🍘 🍣',
+  bowl: '🍚 🥗 🥣 🪹 🪺',
+  noodles: '🍝 🍛',
+  potato: '🍠',
+  skewer: '🍢',
+  shrimp: '🍤',
+  beer: '🍻',
+  explosion: '🎆 🎇 💢 🧨',
+  cone: '🎉 🎊',
+  medal: '🎖',
+  'video-camera': '🎥 📽',
+  skier: '🎿',
+  'hockey-stick': '🏑 🥍',
+  chick: '🐣',
+  'pointing-finger': '👈 👉 👇 🫵',
+  swimsuit: '👙',
+  handbag: '👝 🛍',
+  'high-heel': '👡',
+  foot: '👣',
+  'speech-bubble': '💭 🗨 🗯',
+  circle: '💿 📀 💽 🥏 🫓',
+  scroll: '📃 📄 🧾 📑',
+  pushpin: '📍',
+  clipboard: '📝 🗒',
+  mailbox: '📭',
+  megaphone: '🔈 🔉 🔊',
+  padlock: '🔓',
+  bird: '🕊',
+  chandelier: '🕎',
+  'paper-clip': '🖇',
+  folder: '🗂',
+  drawers: '🗄 🗃',
+  monkey: '🙈 🙉 🙊',
+  signpost: '🚏',
+  'police-car': '🚔',
+  taxi: '🚖',
+  bathtub: '🛀',
+  rose: '🥀',
+  glass: '🥃 🫗',
+  cookie: '🥠',
+  meat: '🥩',
+  coat: '🥼',
+  fly: '🦟',
+  gorilla: '🦧',
+  cane: '🦯',
+  'strong-arm': '🦾',
+  leg: '🦿',
+  cuboid: '🧈 🧼',
+  bandage: '🩹',
+  harp: '🪉',
+  shovel: '🪏',
+  cylinder: '🪙',
+  battery: '🪫',
+  beetle: '🪳',
+  'cooking-pot': '🫕',
 };
+/** Many emoji of one kind: from, to, shape. */
+const RANGES = [
+  // Sad faces have their own list above.
+  [0x1f600, 0x1f644, 'smiley'],
+  [0x1f910, 0x1f917, 'smiley'],
+  [0x1f920, 0x1f92f, 'smiley'],
+  [0x1f970, 0x1f97a, 'smiley'],
+  [0x1fae0, 0x1fae9, 'smiley'],
+  [0x1f1e6, 0x1f1ff, 'flag'],
+  [0x1f550, 0x1f567, 'clock'],
+];
 
 const clean = (text) =>
   text
@@ -120,44 +377,92 @@ function mistakes(a, b, limit) {
   return last[b.length];
 }
 let names = null;
-/** Every name and synonym: words -> { id, exact }. Names win over synonyms. */
+/**
+ * Every name and synonym: words -> { id, exact, weak }. If two shapes share a word, the name of a shape
+ * wins over a synonym, and a synonym that was chosen for this page over the general emoji words.
+ */
 function vocabulary() {
   if (names) return names;
-  names = new Map();
-  for (const p of list)
-    for (const key of [clean(p.id), clean(p.name)]) names.set(key, { id: p.id, exact: true });
-  for (const p of list)
-    for (const word of p.words)
-      if (!names.has(clean(word))) names.set(clean(word), { id: p.id, exact: false });
-  return names;
+  const all = new Map(),
+    put = (id, words, exact, weak = false) => {
+      for (const word of words.map(clean))
+        if (word && !all.has(word)) all.set(word, { id, exact, weak });
+    };
+  for (const p of [...list, ...library]) put(p.id, [p.id, p.name], true);
+  for (const p of [...library, ...list]) put(p.id, p.words, false);
+  for (const p of library) put(p.id, p.weak ?? [], false, true);
+  return (names = all);
 }
-const nameOf = (id) => list.find((p) => p.id === id).name;
+const byId = new Map([...list, ...library].map((p) => [p.id, p])),
+  nameOf = (id) => byId.get(id).name;
 
-/** The preset for some words in a row, or null. */
+let emoji = null;
+/** The shape for one emoji or another sign, or null. Colors of skin and hair do not matter. */
+function signed(sign) {
+  if (!emoji) {
+    emoji = new Map();
+    for (const p of library) for (const s of p.signs ?? []) emoji.set(bare(s), p.id);
+    for (const [id, signs] of Object.entries(PICTURES))
+      for (const s of signs.split(' ')) if (!emoji.has(bare(s))) emoji.set(bare(s), id);
+  }
+  const found = emoji.get(bare(sign));
+  if (found) return found;
+  const code = sign.codePointAt(0) ?? 0;
+  return RANGES.find(([from, to]) => code >= from && code <= to)?.[2] ?? null;
+}
+const bare = (sign) =>
+  sign
+    .replace(/[\uFE0E\uFE0F]|[\u{1F3FB}-\u{1F3FF}]|\u200D[♀♂]/gu, '')
+    .replace(/^[👨👩](?=\u200D)/u, '🧑');
+/** All signs that lead to a shape. */
+const signs = () => {
+  signed('');
+  return [...emoji.keys()].filter(Boolean);
+};
+/** All shapes that the emoji in a text stand for, in their order. */
+const pictured = (text) =>
+  [...new Intl.Segmenter('en').segment(text)]
+    .map(({ segment }) => (/[a-z0-9\s]/i.test(segment) ? null : signed(segment)))
+    .filter((id) => id !== null);
+
+/** The preset for some words in a row, or null. "Jelly fish" and "jellyfish" are the same. */
 function lookUp(words) {
   const all = vocabulary(),
     last = words[words.length - 1];
   for (const form of singulars(last)) {
-    const found = all.get([...words.slice(0, -1), form].join(' '));
+    const row = [...words.slice(0, -1), form],
+      found =
+        all.get(row.join(' ')) ??
+        // But not "a corn".
+        (row.length > 1 && row.every((w) => w.length > 1) ? all.get(row.join('')) : null);
     if (found) return { ...found, score: found.exact ? 1 : 0.95 };
   }
   return null;
 }
+/** How a word sounds, roughly: "elefant" and "elephant" are the same. */
+const sound = (word) =>
+  word
+    .replace(/ph/g, 'f')
+    .replace(/ck|c(?![eiy])/g, 'k')
+    .replace(/[cz]/g, 's')
+    .replace(/ie$|ey$|y$/g, 'i')
+    .replace(/(.)\1+/g, '$1');
 /** The closest name for a word with spelling mistakes, or null. */
 function closest(words) {
   const text = words.join(' '),
-    limit = text.length < 4 ? 0 : text.length < 6 ? 1 : 2;
+    limit = text.length < 4 || DIGITS.includes(text) ? 0 : text.length < 8 ? 1 : 2,
+    heard = sound(text);
   let best = null;
   if (limit)
     for (const [key, found] of vocabulary()) {
-      if (key.length < 4) continue;
+      if (key.length < 4 || found.weak) continue;
       for (const form of singulars(text)) {
         // Hardly anybody misses the first letter, and "clock" is no way to write "block".
-        if (form[0] !== key[0]) continue;
-        const off = mistakes(form, key, limit);
-        if (off > limit) continue;
-        // Two mistakes in a short word are a lot, so at least its end has to fit.
-        if (off > 1 && form.length < 8 && form.at(-1) !== key.at(-1)) continue;
+        const off =
+          sound(key) === heard ? 0.5 : form[0] === key[0] ? mistakes(form, key, limit) : 9;
+        // "Coal" is no coat: a short word with another letter is another word.
+        const other = off === 1 && text.length < 5 && form.length === key.length;
+        if (off > limit || (other && [...form].sort().join() !== [...key].sort().join())) continue;
         const score = 0.95 - (0.9 * off) / max(form.length, key.length) - (found.exact ? 0 : 0.02);
         if (!best || score > best.score) best = { ...found, score };
       }
@@ -171,8 +476,8 @@ function suggestions(words) {
     put = (id, score) => scores.set(id, max(score, scores.get(id) ?? 0));
   if (!text) return [];
   const last = words[words.length - 1];
-  for (const [key, { id, exact }] of vocabulary()) {
-    const bonus = exact ? 0.04 : 0;
+  for (const [key, { id, exact, weak }] of vocabulary()) {
+    const bonus = exact ? 0.04 : weak ? -0.1 : 0;
     if (key === text) put(id, exact ? 1 : 0.95);
     else if (key.startsWith(text)) put(id, 0.7 + bonus + (0.2 * text.length) / key.length);
     else if (last.length > 1 && key.startsWith(last))
@@ -204,15 +509,18 @@ const STEPS = /\s*(?:-+>|=+>|→|➔|➡|;|\bthen\b|\bafter that\b|\bfollowed by
  */
 function identifyText(text) {
   const input = String(text ?? '').trim(),
+    // Emoji alone: every one is a wish. An arrow between two of them only separates them.
+    signs = /[\p{L}\p{N}]/u.test(input) ? [] : input.split(STEPS).flatMap(pictured),
     // Quoted text and single signs such as an arrow are one wish.
     parts = /["“”„«»]/.test(input) || [...input].length < 4 ? [] : input.split(STEPS),
     list = [];
+  if (signs.length > 1) {
+    const wishes = signs.map((id) => preset(id, 'name', 1));
+    return { ...wishes[0], list: wishes };
+  }
   for (const part of parts.filter(Boolean)) {
-    // "Bow and arrow" may be one thing, and "robot, dance" is no list. Several known names are one.
-    const some = part
-      .split(/\s*(?:,|\band\b|&)\s*/i)
-      .filter(Boolean)
-      .map(identifyOne);
+    // "Robot, dance" is no list. Several known names are one.
+    const some = apart(part).map(identifyOne);
     if (some.length > 1 && some.every((p) => p.how === 'name' || p.how === 'word'))
       list.push(...some);
     else list.push(identifyOne(part));
@@ -220,17 +528,30 @@ function identifyText(text) {
   const good = list.filter((p) => p.spec);
   return good.length > 1 ? { ...good[0], list: good } : identifyOne(input);
 }
+const preset = (id, how, score, hollow = false, matches = []) => ({
+  spec: { type: 'preset', id },
+  name: nameOf(id),
+  how,
+  hollow,
+  matches: [{ id, name: nameOf(id), score }, ...matches.filter((m) => m.id !== id)],
+});
+/** The wishes that commas and the word "and" separate. But "bow and arrow" is one thing. */
+function apart(text) {
+  for (const [key, { weak }] of vocabulary())
+    if (!weak && key.includes(' and '))
+      text = text.replace(new RegExp(`\\b${key}\\b`, 'gi'), (all) => all.replace(/ and /i, ' + '));
+  return text
+    .split(/\s*(?:,|\band\b|&)\s*/i)
+    .map((piece) => piece.replaceAll(' + ', ' and '))
+    .filter((piece) => {
+      const said = clean(piece).replace('thank you', 'thanks').split(' ');
+      return piece && !said.every((w) => POLITE.has(w));
+    });
+}
 function identifyOne(text) {
   const input = String(text ?? '').trim(),
     none = { spec: null, name: null, how: null, hollow: false, matches: [] };
   if (!input) return none;
-  const preset = (id, how, score, hollow = false, matches = []) => ({
-    spec: { type: 'preset', id },
-    name: nameOf(id),
-    how,
-    hollow,
-    matches: [{ id, name: nameOf(id), score }, ...matches.filter((m) => m.id !== id)],
-  });
   const spell = (what) => {
     const chars = letters.readable(what);
     if (!chars.length) return none;
@@ -243,10 +564,9 @@ function identifyOne(text) {
       matches: [],
     };
   };
-  // Pictures such as a heart sign.
-  for (const [id, signs] of Object.entries(PICTURES))
-    if (list.some((p) => p.id === id) && signs.split(' ').includes(input.replace(/\uFE0F/g, '')))
-      return preset(id, 'name', 1);
+  // Signs such as a heart, also at the end of a text that says nothing else.
+  const sign = signed(input) ?? (/[\p{L}\p{N}]/u.test(input) ? null : pictured(input)[0]);
+  if (sign) return preset(sign, 'name', 1);
   // Text in quotes is meant letter by letter.
   const quoted = input.match(/["“”„'‘’«»]([^"“”„'‘’«»]+)["“”'‘’«»]/);
   if (quoted) return spell(quoted[1]);
@@ -255,6 +575,18 @@ function identifyOne(text) {
   const plain = words.filter((w) => !['a', 'an', 'the', 'make', 'build'].includes(w)).join(' ');
   if (Object.hasOwn(SIGNS, plain)) return spell(SIGNS[plain]);
   if (DIGITS.includes(plain)) return spell(String(DIGITS.indexOf(plain)));
+  if (plain === 'hello world') return spell(input);
+  const hollow = words.some((w) => HOLLOW.has(w)),
+    core = words.filter((w) => !FILLERS.has(w) && !HOLLOW.has(w)),
+    matches = suggestions(core.length ? core : words),
+    answer = (found, how) =>
+      preset(found.id, how, found.score, hollow && !byId.get(found.id).hollow, matches),
+    // All words together, such as "spell book" or "piece of cake".
+    whole = [words, plain.split(' '), core].reduce(
+      (found, row) => found ?? (row.length > 1 ? lookUp(row) : null),
+      null,
+    );
+  if (whole) return answer(whole, whole.exact ? 'name' : whole.weak ? 'close' : 'word');
   // "letter R", "a number 7", "the word hello"
   const at = words.findIndex((w) =>
       /^(letters?|capital|character|number|digit|figure|numeral|word|text|name|write|spell)$/.test(
@@ -270,34 +602,43 @@ function identifyOne(text) {
       return spell(spoken.join(' '));
     if (short && String(spoken[0]).length === 1) return spell(String(spoken[0]));
   }
-  const hollow = words.some((w) => HOLLOW.has(w)),
-    core = words.filter((w) => !FILLERS.has(w) && !HOLLOW.has(w)),
-    matches = suggestions(core.length ? core : words);
-  // The longest known part of the sentence wins, and of two equally long ones the last.
-  for (const row of [words, core])
-    for (let length = min(4, row.length); length > 0; length--)
-      for (let from = row.length - length; from >= 0; from--) {
-        const part = row.slice(from, from + length);
-        if (part.every((w) => FILLERS.has(w))) continue;
-        const found = lookUp(part);
-        if (found) {
-          const own = list.find((p) => p.id === found.id);
-          return preset(
-            found.id,
-            found.exact ? 'name' : 'word',
-            found.score,
-            hollow && !own.hollow,
-            matches,
-          );
-        }
-      }
+  // The longest known part of the sentence wins, and of two equally long ones the last. But a robot with
+  // a hat is a robot, so what stands before such a word comes first, if it is no name as a whole.
+  const cut = words.findIndex((w, i) => i > 0 && BESIDE.has(w)),
+    rows = [
+      { row: words, least: cut < 0 ? 1 : 3 },
+      ...(cut < 0 ? [] : [{ row: words.slice(0, cut), least: 1 }]),
+      { row: words, least: 1 },
+      { row: core, least: 1 },
+    ],
+    // "Orange" says little about a fish, but alone it is a fruit.
+    little = core.every((w) => DIGITS.includes(w)),
+    known = (weak) => {
+      for (const { row, least } of rows)
+        for (let length = min(4, row.length); length >= least; length--)
+          for (let from = row.length - length; from >= 0; from--) {
+            const part = row.slice(from, from + length);
+            if (!little && part.every((w) => FILLERS.has(w))) continue;
+            const found = lookUp(part);
+            if (found && found.weak === weak) return found;
+          }
+      return null;
+    },
+    // Several words with a mistake such as in "hocky stick" come before one that fits by chance.
+    phrase = core.length > 1 ? closest(core) : null;
+  if (phrase) return answer(phrase, 'close');
+  const sure = known(false) ?? known(true);
+  if (sure) return answer(sure, sure.exact ? 'name' : sure.weak ? 'close' : 'word');
   for (let length = min(3, core.length); length > 0; length--)
     for (let from = core.length - length; from >= 0; from--) {
       const found = closest(core.slice(from, from + length));
-      if (found) return preset(found.id, 'close', found.score, hollow, matches);
+      if (found) return answer(found, 'close');
     }
-  // Something short that nobody knows: build its letters.
-  const wish = core.length && core.length < words.length ? core.join(' ') : input;
+  // Something short that nobody knows: build its letters, without the words that only ask for it.
+  const first = words.findIndex((w) => !FILLERS.has(w)),
+    last = words.findLastIndex((w) => !POLITE.has(w)),
+    ask = words.slice(max(0, first), last + 1).join(' '),
+    wish = ask && ask !== words.join(' ') ? ask : input;
   if ([...wish].length <= 14) return { ...spell(wish), matches };
   return { ...none, matches };
 }
@@ -1004,4 +1345,4 @@ function stuffed(cells) {
   return { full: more.length ? cells.concat(more) : cells, empty: more.length };
 }
 
-module.exports = { identifyText, identifyMask, identifyCells, filled };
+module.exports = { identifyText, identifyMask, identifyCells, filled, signs };
