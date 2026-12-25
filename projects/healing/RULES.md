@@ -30,7 +30,7 @@ They are the same as in the [shaping project](../shaping/RULES.md). Below, `d` a
 
 **Wrap** (2 ticks), from `u` to `v = u + e + d`. The **pivot** `u + d` holds a module that rests in both ticks. The corner cell `w = u + e` and the new cell `v` are empty. In the first tick the module goes from `u` to `w`, in the second one from `w` to `v`.
 
-- A module that moves books `u` and `v`, for a wrap also `w` and all of them for both ticks. A module that rests books its cell. No cell may be booked twice in the same tick. There is one exception: if a blow from outside brings somebody else into the cell `u` in the middle of a wrap, that does no harm any more. But nobody may start a move into it.
+- A module that moves books `u` and `v`, for a wrap also `w` and all of them for both ticks. A module that rests books its cell. No cell may be booked twice in the same tick. There is one exception: if a blow from outside brings somebody else into the cell `u` in the middle of a wrap, that does no harm anymore. But nobody may start a move into it.
 - Nobody goes below the floor, and the floor carries nobody.
 - In every tick the resting modules of a piece hang together, and at least one of them stands on the floor.
 
@@ -71,7 +71,7 @@ After each of these events the world puts things in order. No module can foresee
 
 ## 7. When a piece is done
 
-A piece of `n` modules that knows a wish is **done** if nobody moves and its cells are exactly the cells that the [shape maker](../shaping/src/shapes.js) gives for this shape and `n` modules, up to a shift along the floor. Fewer than 16 modules, more than 512, or a number that the shape maker refuses for this shape make a plain block instead: `s` modules long and wide, where `s` is the smallest whole number with `s³ ≥ n`, filled row by row and layer by layer from below.
+A piece of `n` modules that knows a wish is **done** if nobody moves and its cells are exactly the cells that the [shape maker](../shaping/src/shapes.js) gives for this shape (solid or hollow) and `n` modules, up to a shift along the floor. Fewer than 16 modules, more than 2,048, or a number that the shape maker refuses for this shape make a plain block instead: `s` modules long and wide, where `s` is the smallest whole number with `s³ ≥ n`, filled row by row and layer by layer from below.
 
 ## 8. The diary
 
@@ -133,14 +133,15 @@ A module raises the **alarm** if
 - its holder is gone, or the contact to it was interrupted,
 - somebody who hung on it is gone without a goodbye, or cannot be felt where it wanted to go,
 - somebody it has promised to catch does not arrive,
-- a robot with a higher name touches it that is complete already, or
+- a robot with a higher name touches it that is complete already,
+- a neighbor with a higher name has already reported its count without it, or
 - the start signal says that it was not counted.
 
 Then it invents a new name: the highest term it knows plus one, and its own identity. That name floods the piece, and everything starts again with counting.
 
 ## 12. Counting
 
-- Whoever has a new name waits until all modules that touch it have the same name, until all those that hang on it have reported, and until nobody is on the way to it any more. Then it reports to its holder: how many we are, the sum of all `x` and of all `y`, and the lowest cell.
+- Whoever has a new name waits until all modules that touch it have the same name, until all those that hang on it have reported, and until nobody is on the way to it anymore. Then it reports to its holder: how many we are, the sum of all `x` and of all `y`, and the lowest cell.
 - When the reports have reached the root, it knows how many modules the piece has, exactly.
 - Now it asks a second question: *where shall the shape stand?* It sends out the shape, the number `n` and the middle of the piece. Every module makes the drawing for `n` modules by itself and says for 25 places around the middle whether it would be part of the shape there. The place with the most votes wins, as long as one of the voters stands on the floor. If there is no such place, the shape is put with its foot on the lowest module.
 
@@ -166,6 +167,7 @@ Then it invents a new name: the highest term it knows plus one, and its own iden
 
 - Every open place **smells**. Each module writes for each of its faces how many steps it is from the empty cell before it to the nearest open place: one more than its neighbor says for the same side, or two more than it says itself around its own edge. If several modules look into the same cell, the smallest number counts. Farther than `3n` steps means that there is no way.
 - Whoever is not in the shape, and nobody hangs on it, goes where the smell gets stronger. After its first move it is a **traveler**: nobody may hang on it or climb over it. It sits down when it is at home, or if it has not moved for 5 ticks.
+- A lone resting module on the floor (with no resting horizontal neighbor) waits for one fresh heartbeat before lifting off the floor, so a freshly severed piece never floats before the alarm arrives.
 - If somebody blocks the short way, a traveler waits up to 4 ticks before it takes a longer one.
 
 ## 17. When it does not go on
@@ -189,7 +191,7 @@ If any of these messages is lost, the module simply stays where it is and tries 
 
 ## 19. Walking
 
-If the wish has a goal, the votes are not about places around the middle but about places on the way to the goal, cell by cell. The robot takes the longest step for which a third of its modules can stay where they are. When three quarters of the modules that had to move are in place, the head has everybody counted again for the next step. If nobody could stay for any step, the shape is completed where the robot is, and then there is one.
+If the wish has a goal, the votes are not about places around the middle but about places on the way to the goal, cell by cell. The robot takes the longest step for which a third of its modules can stay where they are. When three quarters of the modules that had to move are in place, the head has everybody counted again for the next step. If no step forward is taken, the shape is completed where the robot is, and then there is one.
 
 Not every shape walks well. It does if at least a third of its cells, some of them on the floor, stay in the shape when it moves on along `x` or along `y`, by one cell and by up to a third of the side `s` of the plain block (section 7). A robot with any other shape, and every robot that has more than 20 cells to go, walks as a flat **carpet**: one module thick, about as long as wide, with its rows along the way. The modules at the back climb over it to the front. It goes to the place where the foot of the shape shall stand, and becomes the shape there. The head decides this once, at the beginning of the way.
 

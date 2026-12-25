@@ -58,6 +58,8 @@ class Auditor {
     this.moment = 0;
     /** The moves of the current tick. @type {{ module: Module, move: Move }[]} */
     this.starts = [];
+    /** @type {Set<Module>} */
+    this.starting = new Set();
     this.version = 0;
     this.numbers = {
       added: 0,
@@ -197,8 +199,9 @@ class Auditor {
     const list = this.group(ids, 'A fall');
     if (!isCell(by) || by[0] || by[1] || by[2] >= 0)
       this.fail('input', 'A fall goes straight down by whole cells.');
-    const piece = this.pieces().find((part) => part.includes(list[0]));
-    if (!piece || piece.length !== list.length || !list.every((module) => piece.includes(module)))
+    const piece = this.pieces().find((part) => part.includes(list[0])),
+      pieceSet = piece && new Set(piece);
+    if (!pieceSet || pieceSet.size !== list.length || !list.every((module) => pieceSet.has(module)))
       this.fail('fall', 'Only a whole piece can fall.');
     const own = new Set(list),
       lands = () =>
@@ -220,8 +223,9 @@ class Auditor {
   }
   done({ ids, shape }) {
     const list = this.group(ids, 'A finished piece'),
-      piece = this.pieces().find((part) => part.includes(list[0]));
-    if (!piece || piece.length !== list.length || !list.every((module) => piece.includes(module)))
+      piece = this.pieces().find((part) => part.includes(list[0])),
+      pieceSet = piece && new Set(piece);
+    if (!pieceSet || pieceSet.size !== list.length || !list.every((module) => pieceSet.has(module)))
       this.fail('shape', 'These modules are not a whole piece.');
     if (list.some(({ move }) => move)) this.fail('shape', 'Somebody still moves.');
     const wanted = goal(this.shapeOf, shape, list.length),
@@ -244,7 +248,7 @@ class Auditor {
       what = `Module ${id}`;
     if (!isCell(from) || !isCell(to) || (via !== null && !isCell(via)))
       this.fail('input', `${what} moves without proper cells.`, id);
-    if (module.move || this.starts.some((start) => start.module === module))
+    if (module.move || this.starting.has(module))
       this.fail('teleport', `${what} already moves.`, id);
     if (String(from) !== String(module.cell))
       this.fail('teleport', `${what} is in ${title(module.cell)}, not in ${title(from)}.`, id);
@@ -261,6 +265,7 @@ class Auditor {
         `${what} makes neither a slide nor a wrap from ${title(from)} to ${title(to)}.`,
         id,
       );
+    this.starting.add(module);
     this.starts.push({
       module,
       move: { from, to, via, begin: this.moment, end: this.moment + (via ? 2 : 1), pivot: -1 },
@@ -447,6 +452,7 @@ class Auditor {
       numbers.steps++;
     }
     this.starts = [];
+    this.starting.clear();
     numbers.ticks = this.moment;
   }
 
@@ -459,7 +465,7 @@ class Auditor {
 
 /** The cells of a finished piece (RULES.md, section 7). */
 function goal(shapeOf, shape, n) {
-  const cells = shape && n >= 16 && n <= 512 ? shapeOf(shape, n) : null;
+  const cells = shape && n >= 16 && n <= 2048 ? shapeOf(shape, n) : null;
   if (cells) {
     if (cells.length !== n) throw Error('The shape maker gives the wrong number of cells.');
     return cells;

@@ -34,7 +34,7 @@ Three conditions hold for all moves together.
 \end{enumerate}
 The third condition is the hard one, because it speaks about the whole robot and no module can see the whole robot. The world never helps. If a module starts a move that breaks one of the first two conditions, the simulation stops with an error. It never turns a wrong move into a right one. The world does not even check the third condition. Only the auditor does. That the program keeps all three by itself, and under which conditions, is what Theorems~\ref{th:crash} and~\ref{th:apart} say.
 
-Booking has one exception. If a blow from outside pushes somebody else into the cell $a$ in the middle of a wrap, this does no harm any more, because the module has left $a$ already. Still, nobody may \emph{start} a move into it.
+Booking has one exception. If a blow from outside pushes somebody else into the cell $a$ in the middle of a wrap, this does no harm anymore, because the module has left $a$ already. Still, nobody may \emph{start} a move into it.
 \figc{moves}{\textbf{The two moves.} A slide needs two resting carriers side by side. A wrap goes around the edge of a single pivot and needs an empty corner cell. All cells on the way are booked for the whole move.}
 
 \sub{What a module feels}
@@ -72,7 +72,7 @@ A blow can therefore do more harm than its author has planned, and it may come i
 \sub{When a piece is done}
 The \emph{shape maker} of the shaping project in the same repository turns the name of a shape and a number $n$ into a set of exactly $n$ cells. A piece of $n$ modules that knows a wish is \emph{done} if nobody in it moves and its cells are exactly the cells that the shape maker gives for this shape and this $n$, up to a shift along the floor. The number $n$ is whatever the piece has now, not what the robot once had. So a heart that loses a third of its modules has to become a smaller heart, and a heart that is cut in two has to become two.
 
-The shape maker knows 777 shapes for 16 to 512 modules. A piece with fewer than 16 or more than 512 modules makes a \emph{plain block} instead, and so does one whose number the shape maker refuses for this shape. The block is $s$ modules long and wide, where $s$ is the smallest whole number with $s^3\ge n$, and it is filled row by row and layer by layer from below. So every piece of every size always has a definite aim.
+The shape maker knows 777 shapes for 16 to 2{,}048 modules, solid or hollow. A piece with fewer than 16 or more than 2{,}048 modules makes a \emph{plain block} instead, and so does one whose number the shape maker refuses for this shape. The block is $s$ modules long and wide, where $s$ is the smallest whole number with $s^3\ge n$, and it is filled row by row and layer by layer from below. So every piece of every size always has a definite aim.
 
 \sub{What the model leaves out}
 The model is about information, not about mechanics. It leaves out the following on purpose.

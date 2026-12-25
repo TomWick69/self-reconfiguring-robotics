@@ -299,10 +299,11 @@ export function bodyMaterial(air) {
           pins = band( length( abs( at ) - 0.305 ), 0.02, pixel );
         if ( numbered > 0.5 ) {
           // The number replaces the coupling. Every one has its own field in the picture.
-          vec2 field = vec2( mod( vState.y, 32.0 ), floor( vState.y / 32.0 ) ),
+          vec2 field = vec2( mod( vState.y, 64.0 ), floor( vState.y / 64.0 ) ),
             p = at / vec2( 0.74, 0.37 ) + 0.5;
-          ring = all( greaterThan( p, vec2( 0.0 ) ) ) && all( lessThan( p, vec2( 1.0 ) ) )
-            ? texture2D( serials, ( field + vec2( p.x, 1.0 - p.y ) ) / vec2( 32.0, 16.0 ) ).a : 0.0;
+          ring = vState.y >= 0.0 && vState.y < 2048.0
+            && all( greaterThan( p, vec2( 0.0 ) ) ) && all( lessThan( p, vec2( 1.0 ) ) )
+            ? texture2D( serials, ( field + vec2( p.x, 1.0 - p.y ) ) / vec2( 64.0, 32.0 ) ).a : 0.0;
           hub = groove = 0.0;
         }
         ring = max( ring, hub ) * clear;
@@ -647,17 +648,17 @@ export function buildShade() {
   return { mesh, uniforms };
 }
 
-/** A picture with the numbers 0 to 511, 32 in a row. */
+/** A picture with the numbers 0 to 2047, 64 in a row. */
 export function buildSerials(font) {
   const canvas = document.createElement('canvas'),
     ctx = canvas.getContext('2d');
-  canvas.width = 2048;
-  canvas.height = 512;
-  ctx.font = '600 27px ' + font;
+  canvas.width = 4096;
+  canvas.height = 1024;
+  ctx.font = '600 24px ' + font;
   ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';
   ctx.fillStyle = '#fff';
-  for (let i = 0; i < 512; i++) ctx.fillText(String(i), 64 * (i % 32) + 32, 32 * (i >> 5) + 17);
+  for (let i = 0; i < 2048; i++) ctx.fillText(String(i), 64 * (i % 64) + 32, 32 * (i >> 6) + 17);
   const texture = new T.CanvasTexture(canvas);
   texture.flipY = false;
   texture.anisotropy = 4;

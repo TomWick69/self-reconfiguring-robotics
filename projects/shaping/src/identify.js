@@ -5,6 +5,7 @@ const { list } = require('./presets');
 const { library } = require('./library');
 const letters = require('./letters');
 const { voids } = require('./grid');
+const { fromTurning, fromSculpted } = require('./pictures');
 const { min, max, abs, floor, ceil, round, exp, log, hypot, sin, cos, PI } = Math;
 
 /* Words */
@@ -1235,6 +1236,24 @@ function board(mask, most = 24) {
       for (let x = 0; x < width; x++, i++) out[i] = data[x + width * (height - 1 - z)];
   return { size, data: out };
 }
+/** Downsample a 3D volume to at most `most` cells on the longest side for solid comparison. */
+function sampleVolume(volume, most = 24) {
+  const [w, d, h] = volume.size,
+    f = most / max(w, d, h),
+    size = [w, d, h].map((v) => max(1, round(v * f))),
+    out = new Uint8Array(size[0] * size[1] * size[2]);
+  for (let z = 0, i = 0; z < size[2]; z++) {
+    const sz = min(h - 1, floor(((z + 0.5) * h) / size[2]));
+    for (let y = 0; y < size[1]; y++) {
+      const sy = min(d - 1, floor(((y + 0.5) * d) / size[1]));
+      for (let x = 0; x < size[0]; x++, i++) {
+        const sx = min(w - 1, floor(((x + 0.5) * w) / size[0]));
+        out[i] = volume.data[sx + w * (sy + d * sz)];
+      }
+    }
+  }
+  return { size, data: out };
+}
 let bodies = null;
 function solids() {
   if (bodies) return bodies;
@@ -1242,14 +1261,18 @@ function solids() {
   for (const design of list) {
     if (design.hollow) continue;
     const { size, data } = design.picture
-        ? board(design.picture())
+        ? design.turn
+          ? sampleVolume(fromTurning(design.picture(), design.name))
+          : design.sculpt
+            ? sampleVolume(fromSculpted(design.picture(), design.name))
+            : board(design.picture())
         : points(clear(design, 2500), 24),
       cells = [];
     for (let z = 0, i = 0; z < size[2]; z++)
       for (let y = 0; y < size[1]; y++)
         for (let x = 0; x < size[0]; x++, i++) if (data[i]) cells.push([x, y, z]);
     bodies.push({
-      flat: Boolean(design.picture),
+      flat: Boolean(design.picture && !design.turn && !design.sculpt),
       match: { id: design.id, name: design.name, spec: { type: 'preset', id: design.id } },
       ...body(cells, (c) => c),
     });

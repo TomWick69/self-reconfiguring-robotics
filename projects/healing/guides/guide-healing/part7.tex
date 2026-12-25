@@ -58,26 +58,26 @@ And who checks the auditor? We gave it 72 diaries. Eleven are right, and 61 have
 \sub{Alone in a box}
 Does our swarm really have no brain? A program could cheat: somewhere a module could look at the whole robot, and nobody would see it in the film. To find out, we do what a teacher does at an exam. The world keeps a \emph{tape} of all that each module has felt and read. Then we take a fresh copy of the module and put it alone into an empty box. There is no world in it, no neighbors, no clock and no files. The module only gets its own share of the tape, round by round.
 
-If it writes exactly the same boards and makes the same moves as before, then it needed nothing else. If somebody had whispered to it, it would now write something different. We did this for the modules of 19 lives, with 2,174,040 boards and 6,983,893 readings. All boards were the same.
+If it writes exactly the same boards and makes the same moves as before, then it needed nothing else. If somebody had whispered to it, it would now write something different. We did this for the modules of 19 lives, with 2,178,576 boards and 6,987,652 readings. All boards were the same.
 
 \sub{What if a rule were missing?}
-Are all these rules needed? The best way to find out is to switch one of them off. We took 13 rules that keep the robot safe. For each we made a program without it, and let 60 robots live with it under hard conditions: with lost messages and many blows. With all rules, all 60 lives went well. Table \ref{g:tab-off} shows the rest.
+Are all these rules needed? The best way to find out is to switch one of them off. We took 13 rules that keep the robot safe. For each we made a program without it, and let 60 robots live with it under hard conditions: with lost messages and many blows. With all rules, all 60 lives went well. The table below shows the rest.
 
-\begin{tab}{\refstepcounter{table}\label{g:tab-off}Table \thetable. One safety rule is switched off: in how many of 60 lives something goes wrong, and what the auditor finds most often.}
+\begin{tab}{One safety rule is switched off: in how many of 60 lives something goes wrong, and what the auditor finds most often.}
 \begin{tabularx}{\linewidth}{@{}Yrl@{}}\toprule
 Rule that is missing & Lives with trouble & Mostly\\\midrule
 Nobody leaves while others hang on it & 57 & false alarm\\
-The pivot asks for the far cell & 53 & crash\\
-No cell is given away beside somebody who turns & 49 & crash\\
-A pivot rests for two ticks & 48 & false alarm\\
-Carriers promise to rest & 46 & crash\\
-One guard for every empty cell & 31 & crash\\
+The pivot asks for the far cell & 51 & crash\\
+A pivot rests for two ticks & 51 & false alarm\\
+Carriers promise to rest & 49 & crash\\
+No cell is given away beside somebody who turns & 48 & crash\\
+One guard for every empty cell & 30 & crash\\
 Nobody changes its holder during the agreement & 24 & false alarm\\
 Nobody goes without a goodbye & 22 & false alarm\\
-Nobody leaves beside a different name & 13 & falls apart\\
-Only fresh boards count in the agreement & 12 & false alarm\\
-An interrupted contact counts as a loss & 6 & not noticed\\
-The head stands on the floor & 2 & floor\\
+Nobody leaves beside a different name & 16 & falls apart\\
+Only fresh boards count in the agreement & 13 & false alarm\\
+An interrupted contact counts as a loss & 5 & not noticed\\
+The head stands on the floor & 5 & floor\\
 Nobody goes while a former holder still counts on it & 1 & false alarm\\\midrule
 None, all rules are there & 0 & \\\bottomrule
 \end{tabularx}
@@ -110,17 +110,17 @@ Here a robot gets a new wish and turns from one shape into another one. All 534 
 \begin{tabular}{@{}lrrrrr@{}}\toprule
 Modules & 32 & 64 & 128 & 256 & 512\\\midrule
 Robots in the test & 162 & 162 & 162 & 36 & 12\\
-Ticks & 27.5 & 48 & 77.5 & 128.5 & 111\\
-Steps of all together & 97.5 & 350 & 741 & 2,178.5 & 5,511\\
-At once & 8 & 17 & 29 & 50.5 & 92.5\\\bottomrule
+Ticks & 26 & 46 & 71 & 118 & 171.5\\
+Steps of all together & 98 & 332 & 743.5 & 2,112 & 7,585\\
+At once & 8 & 17 & 30 & 49 & 86.5\\\bottomrule
 \end{tabular}
 \end{tab}
 
-\emph{How to read it.} Compare 32 with 512 modules. That is 16 times as many. All together they make $5{,}511:97.5\approx57$ times as many steps. But they need only $111:27.5\approx4$ times as many ticks. This works because they go at the same time: up to 92 or 93 instead of 8. A robot with more modules has more work, and also more hands.
+\emph{How to read it.} Compare 32 with 512 modules. That is 16 times as many. All together they make $7{,}585:98\approx77$ times as many steps. But they need only $171.5:26\approx6.6$ times as many ticks. This works because they go at the same time: up to 86 or 87 instead of 8. A robot with more modules has more work, and also more hands.
 
-\emph{Be careful.} It looks as if 512 modules were faster than 256. That is no law of nature. The two largest sizes were tried with fewer pairs of shapes, and these happened to be other ones. If you compare two dots, always ask whether the same things were measured.
+\emph{Be careful.} The two largest sizes were tried with fewer pairs of shapes (18 pairs at 256 and only 4 at 512), so their columns cannot be compared directly with the 54 pairs at 32 to 128. Whenever you compare two dots, always ask whether the same things were measured.
 
-\emph{And what does it cost to have no brain?} In the \href{../../shaping/guides/guide-shaping.pdf}{guide on taking shapes} a planner knows everything and tells everybody what to do. For everyday shapes with 64 modules it needs 28 ticks, and the swarm needs 47. For easy pairs it is 15 against 27, and for nasty ones 44 against 80. So the swarm takes a little less than twice as long. This is the price for a robot without a weak spot.
+\emph{And what does it cost to have no brain?} In the \href{../../shaping/guides/guide-shaping.pdf}{guide on taking shapes} a planner knows everything and tells everybody what to do. For everyday shapes with 64 modules it needs 29 ticks, and the swarm needs 46. For easy pairs it is 17 against 28, and for nasty ones 42 against 78. So the swarm takes a little less than twice as long. This is the price for a robot without a weak spot.
 
 \sub{Healing}
 \figc{healing}{How long healing takes after different blows. An orange dot is the median of the swarm, and its line holds the middle 80\,\% of all robots. The gray diamonds belong to a planner that sees everything.}
@@ -130,12 +130,12 @@ We hit 1,080 robots: the head was taken away, a hole was made, single modules we
 \begin{tabular}{@{}lrrrrrrrrr@{}}\toprule
  & & \multicolumn{3}{c}{Hole} & \multicolumn{3}{c}{Scattered} & & \\
  & Head & 10\,\% & 30\,\% & 50\,\% & 10\,\% & 30\,\% & 50\,\% & Layer & Slice\\\midrule
-Swarm & 24 & 27 & 30 & 30 & 30 & 35 & 30 & 22.5 & 33\\
-Planner & 12 & 14 & 16 & 19 & 14 & 15 & 12 & 9.5 & 15\\\bottomrule
+Swarm & 22 & 27 & 28 & 29 & 29 & 32 & 30 & 21 & 33\\
+Planner & 11 & 14 & 15 & 17 & 13 & 14 & 13 & 10.5 & 14\\\bottomrule
 \end{tabular}
 \end{tab}
 
-\emph{How to read it.} Did you expect that a large hole takes much longer than a small one? It does not: 27, 30 and 30 ticks. The reason is that a swarm does not wait for spare parts. If half of the modules are gone, the rest makes the same shape \emph{smaller}. There is more to change, but there are also fewer modules, and the ways are shorter. And the head? It is the most important module of all, and if you take it away, the robot needs 24 ticks. That is less than for a small hole. For a robot with a real brain this blow would be the end.
+\emph{How to read it.} Did you expect that a large hole takes much longer than a small one? It does not: 27, 28 and 29 ticks. The reason is that a swarm does not wait for spare parts. If half of the modules are gone, the rest makes the same shape \emph{smaller}. There is more to change, but there are also fewer modules, and the ways are shorter. And the head? It is the most important module of all, and if you take it away, the robot needs 22 ticks. That is less than for a small hole. For a robot with a real brain this blow would be the end.
 
 \sub{When it never stops}
 \figc{turnover}{One module is lost and a new one is added, again and again. The upper curve says how many modules are at home, the lower one for how much of the time the shape is complete.}
@@ -144,8 +144,8 @@ In real life blows do not come one by one. So every $k$ ticks we took one module
 \begin{tab}{Constant change, medians for 64 modules. The last row says for how much of the time the shape was complete.}
 \begin{tabular}{@{}lrrrrrrrrrr@{}}\toprule
 A blow every \dots{} ticks & 2 & 4 & 6 & 8 & 12 & 16 & 24 & 32 & 48 & 64\\\midrule
-At home (\%) & 7 & 28 & 53 & 66 & 79 & 83 & 90 & 93 & 95 & 96\\
-Shape complete (\%) & 0 & 0 & 1 & 3 & 16 & 31 & 51 & 64 & 75 & 81\\\bottomrule
+At home (\%) & 6 & 27 & 53 & 68 & 80 & 85 & 91 & 93 & 95 & 97\\
+Shape complete (\%) & 0 & 1 & 1 & 3 & 16 & 31 & 53 & 64 & 75 & 82\\\bottomrule
 \end{tabular}
 \end{tab}
 
@@ -155,23 +155,23 @@ By the way: after 64 blows as many modules have come and gone as the robot has. 
 
 \sub{One life as a curve}
 \figc{timeline}{The lives of single robots, tick by tick. The curves show how many modules are at home.}
-\emph{How to read it.} Go along the heart from left to right. At the beginning nobody is at home, because nobody knows where home is. All 128 modules are counting. Then the curve climbs quickly, and gets slower at the end: the last places are the most difficult ones, and only few modules are still on their way. After 57 ticks the heart is complete. Then comes the blow. A slice of 16 modules is gone, and the curve drops to zero. This does not mean that the robot is destroyed. The old plan is void, and the 112 that are left have to count first. The slice had cut the heart into two parts. After a few ticks these touch each other again, and so all count once more. At tick 71, 59 modules see that they are already in the right place, and by tick 107 all 112 are at home.
+\emph{How to read it.} Go along the heart from left to right. At the beginning nobody is at home, because nobody knows where home is. All 128 modules are counting. Then the curve climbs quickly, and gets slower at the end: the last places are the most difficult ones, and only few modules are still on their way. After 57 ticks the heart is complete. Then comes the blow. A slice of 22 modules is gone, and the curve drops to zero. This does not mean that the robot is destroyed. The old plan is void, and the 106 that are left have to count first. The slice had cut the heart into two parts. After three ticks these touch each other again, and so all count once more. At tick 72, 66 modules see that they are already in the right place, and by tick 103 all 106 are at home.
 
 Every drop to zero is a new count. A blow is one reason. It also happens when two parts of a robot find each other again, or when somebody was not counted.
 
 \sub{And the rest in short}
 \begin{itemize}
-\item \textbf{Noise.} As long as at most 40\,\% of all readings fail, one hardly notices it: 48 to 53 ticks for 64 modules. With 70\,\% it takes 189 ticks. With 80\,\% only 51 of 54 robots were ready within 2,560 ticks, and these took 1,135. With 90\,\% not one of them was. But even then nobody crashed, and there was no false alarm.
-\item \textbf{Walking.} For 48 cells a robot of 64 modules needs 9.6 ticks per cell as a carpet and 13.2 if it keeps its shape.
+\item \textbf{Noise.} As long as at most 40\,\% of all readings fail, one hardly notices it: 43 to 49 ticks for 64 modules. With 70\,\% it takes 196 ticks. With 80\,\% only 49 of 54 robots were ready within 2,560 ticks, and these took 1,040. With 90\,\% not one of them was. But even then nobody crashed, and there was no false alarm.
+\item \textbf{Walking.} For 48 cells a robot of 64 modules needs 9.7 ticks per cell as a carpet and 13.5 if it keeps its shape.
 \item \textbf{Cut and joined.} 57 robots were cut in two, and the parts were taken away from each other. In all 57 cases they became one whole robot again, and nobody was lost.
 \end{itemize}
 
 \begin{questions}
 \item Find the median and the average of 20, 22, 25, 27 and 156 ticks. Which one would you tell a friend?
-\item 256 modules make about 2,178 steps in 128.5 ticks. How many steps begin in one tick on average? Compare this with the row ``at once''.
+\item 256 modules make 2,112 steps in 118 ticks. How many steps begin in one tick on average? Compare this with the row ``at once''.
 \item Somebody says: ``The robot was complete for only 64\,\% of the time, so a third of it was missing.'' What is wrong?
 \end{questions}
-\answers{1. The median is 25, the average is 50. The median, because four of the five robots needed less than 28 ticks. 2. About 17. The largest number is 50.5, because at the end only few are still on their way. 3. On average 93\,\% of the modules were at home. ``Complete'' means that not a single one is missing, and this is a much harder test.}
+\answers{1. The median is 25, the average is 50. The median, because four of the five robots needed less than 28 ticks. 2. About 18. The largest number is 49, because at the end only few are still on their way. 3. On average 93\,\% of the modules were at home. ``Complete'' means that not a single one is missing, and this is a much harder test.}
 
 \topic{What it cannot do}\label{g:limits}
 \begin{itemize}
@@ -183,13 +183,13 @@ Every drop to zero is a new count. A blow is one reason. It also happens when tw
 \item \textbf{Faces see a little.} A face that looks into an empty cell knows which sides of this cell are taken. A real module needs a sensor for this.
 \item \textbf{There are no forces.} The magnets hold everything, and a mast never tips over. Pieces fall straight down and land softly. The guide on taking shapes estimates how strong magnets would have to be.
 \item \textbf{Nobody feels that it is carried.} If you carry a part away, it believes that its goal has moved along.
-\item \textbf{We have tried up to 512 modules}, and only cubes on a grid.
+\item \textbf{The simulator supports up to 2{,}048 modules}, and our benchmark study measured up to 512, all as cubes on a grid.
 \end{itemize}
 
 \sub{How much would they have to talk?}
-Let us estimate this for a real module. A board has at most 1,045 bits, and a tick has $24+12=36$ rounds. So a face has to send at most
-\[36\cdot1{,}045=37{,}620\ \text{bits per tick}.\]
-Suppose that a slide takes one second. Then this is about 38 kilobits per second. A telephone line of the 1990s carried 64. So the talking is not the problem, even with small and cheap parts. The hard things are the motors, the magnets and the energy.
+Let us estimate this for a real module. A board has at most 1,240 bits, and a tick has $24+12=36$ rounds. So a face has to send at most
+\[36\cdot1{,}240=44{,}640\ \text{bits per tick}.\]
+Suppose that a slide takes one second. Then this is about 45 kilobits per second. A telephone line of the 1990s carried 64. So the talking is not the problem, even with small and cheap parts. The hard things are the motors, the magnets and the energy.
 
 \sub{Ideas for projects of your own}
 \begin{enumerate}
@@ -262,7 +262,7 @@ From easy to hard, and from all sections. The answers are below.
 \item The second one. At least one voter has to stand on the floor, or the shape would hang in the air.
 \item $3+2+2=7$. Going around an edge costs two, as it does in ticks.
 \item $1-0.3^4=1-0.0081\approx99.2\,\%$.
-\item $48\cdot9.6\approx461$ ticks and $48\cdot13.2\approx634$ ticks.
+\item $48\cdot9.7\approx466$ ticks and $48\cdot13.5=648$ ticks.
 \item \cmd{collision}, and \cmd{clearance}.
 \item For a slide two others have to rest beside it, and for a wrap one as a pivot. The floor carries nobody.
 \item The time is lost with counting again after each blow, and more modules do not make this shorter. There are even more to be counted.

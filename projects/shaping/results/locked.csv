@@ -6,7 +6,7 @@ free,63,into,overlap,true,,0,false,117,117
 free,63,out,parallel,true,,0,false,145,23
 free,63,into,parallel,true,,0,false,145,23
 free,63,out,canonical,true,,1,false,4811,4811
-free,63,into,canonical,true,,0,false,4811,4811
+free,63,into,canonical,true,,1,false,4811,4811
 floor,45,out,greedy,false,"Stuck: 21 cells are still open, but no module outside the target can leave: each one holds others or is shut in.",0,false,0,0
 floor,45,into,greedy,false,"Stuck: 3 cells are still open, but no module outside the target can leave: each one holds others or is shut in.",0,false,65,65
 floor,45,out,overlap,true,,0,false,76,76
@@ -14,4 +14,4 @@ floor,45,into,overlap,true,,0,false,76,76
 floor,45,out,parallel,true,,0,false,80,21
 floor,45,into,parallel,true,,0,false,80,21
 floor,45,out,canonical,true,,1,false,2478,2478
-floor,45,into,canonical,true,,0,false,2478,2478
+floor,45,into,canonical,true,,1,false,2478,2478

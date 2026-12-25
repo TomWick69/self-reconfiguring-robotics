@@ -71,9 +71,13 @@
   <section><h2>So far</h2><dl id="sums"></dl></section>
 </div>
 <div class="pane" id="config" role="tabpanel" hidden>
+  <section><h2>Shape</h2>
+    <div class="segments" id="filling" role="group" aria-label="Filling"><button data-hollow="0">Solid</button><button data-hollow="1">Hollow</button></div>
+    <p id="fillingHelp" class="small"></p>
+  </section>
   <section><h2>Start</h2>
     <label>The heap<select id="startPick"></select></label>
-    <label class="slide">Modules<output id="countValue"></output><input type="range" id="count" min="16" max="512" step="8"></label>
+    <label class="slide">Modules<output id="countValue"></output><input type="range" id="count" min="16" max="2048" step="8"></label>
   </section>
   <section><h2>Talk</h2>
     <label class="slide">Messages that get lost<output id="lossValue"></output><input type="range" id="loss" min="0" max="0.8" step="0.05"></label>

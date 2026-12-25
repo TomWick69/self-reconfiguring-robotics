@@ -343,8 +343,8 @@ const tampers = (code, name, change) => {
 };
 tampers('sense', 'a wall that is not there', ({ tape }) => (tape[3].felt[2].face[4] = 3));
 tampers('sense', 'a look around the corner', ({ tape }) => {
-  const { look } = tape[5].felt[1];
-  look[look.findIndex((x) => x === 1)] = 0;
+  const { look } = tape[5].felt.find(({ look }) => look.includes(1));
+  look[look.indexOf(1)] = 0;
 });
 tampers('sense', 'a contact that was not interrupted', ({ tape }) => {
   const { swap } = tape[6].felt.find(({ swap }) => !swap.every(Boolean));

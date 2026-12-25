@@ -121,22 +121,23 @@ class World {
   }
   /** Take some modules and move them, for example to cut a robot in two or to bring two together. */
   push(ids, [x, y, z]) {
-    const own = new Set(ids);
-    // Whoever is on the move goes along with its carriers. If they are torn apart, it is lost.
-    const torn = this.units.filter((u) => u.path && own.has(u.hold[0]) !== own.has(u.hold[1])),
-      lost = torn.length ? this.remove(torn.map((u) => u.id)) : [];
-    const part = this.units.filter((u) => own.has(u.path ? u.hold[0] : u.id));
-    if (!this.fits(part, [x, y, z])) throw Error('There is no room to move these modules.');
+    const own = new Set(ids),
+      // Whoever is on the move goes along with its carriers. If they are torn apart, it is lost.
+      torn = this.units.filter((u) => u.path && own.has(u.hold[0]) !== own.has(u.hold[1])),
+      tornSet = new Set(torn),
+      part = this.units.filter((u) => !tornSet.has(u) && own.has(u.path ? u.hold[0] : u.id));
+    if (!this.fits(part, [x, y, z], tornSet)) throw Error('There is no room to move these modules.');
+    const lost = torn.length ? this.remove(torn.map((u) => u.id)) : [];
     this.shift(part, [x, y, z], 'push');
     return [...lost, ...this.settle()];
   }
   /** Is there room for these modules if they move by that much? */
-  fits(part, [x, y, z]) {
+  fits(part, [x, y, z], ignore = null) {
     const own = new Set(part),
       step = x * STEP[0] + y * STEP[2] + z * STEP[4];
     return part.every((u) => {
       const other = this.cells.get(u.key + step);
-      return u.cell[2] + z >= 0 && (!other || own.has(other));
+      return u.cell[2] + z >= 0 && (!other || own.has(other) || ignore?.has(other));
     });
   }
   /** @param {Unit[]} part @param {number[]} by @param {string} what */
@@ -249,7 +250,9 @@ class World {
       if (film) film.rounds.push({ read, boards: [...boards] });
     }
     if (film) this.tape.push(film);
-    for (const u of list) if (u.m.off) this.go(u);
+    const booked = new Set();
+    for (const u of this.units) if (u.path) for (const c of u.path) booked.add(at(c));
+    for (const u of list) if (u.m.off) this.go(u, booked);
     const movers = this.units.filter((u) => u.path);
     this.count.peak = Math.max(this.count.peak, movers.length);
     for (const u of movers) this.cells.delete(u.key);
@@ -291,8 +294,8 @@ class World {
       }
     }
   }
-  /** Start a move, but only if it is possible. @param {Unit} u */
-  go(u) {
+  /** Start a move, but only if it is possible. @param {Unit} u @param {Set<number>} booked */
+  go(u, booked) {
     const { d, e, turn } = u.m.want,
       next = (...list) => list.reduce((cell, k) => cell.map((x, i) => x + DIR[k][i]), u.cell),
       rests = (cell) => {
@@ -307,10 +310,11 @@ class World {
       };
     if (!a || !b) stop('nobody carries it');
     for (const cell of path) {
-      if (this.cells.has(at(cell)) || cell[2] < 0) stop('the way is blocked');
-      if (this.units.some((o) => o !== u && o.path?.some((c) => at(c) === at(cell))))
-        stop('somebody else wants the same cell');
+      const k = at(cell);
+      if (this.cells.has(k) || cell[2] < 0) stop('the way is blocked');
+      if (booked.has(k)) stop('somebody else wants the same cell');
     }
+    for (const cell of path) booked.add(at(cell));
     this.note('move', {
       id: u.id,
       from: u.cell,

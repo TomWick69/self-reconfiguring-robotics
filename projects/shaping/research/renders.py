@@ -59,7 +59,7 @@ def opening(s):
     """The first picture of the guide: from a cube to a dinosaur."""
     found = s.change('cube', 'dinosaur', n=256)
     print(found['ticks'])
-    images = [s.plate(part, width=1060, height=1000, yaw=-.45, tilt=.26, span=26, center=[0, 0, 10.6]) for part in (0, .2, .42, .62, .84, 1)]
+    images = [s.plate(part, width=1060, height=1000, yaw=-.45, tilt=.26, span=20, center=[0, 0, 6.2]) for part in (0, .2, .42, .62, .84, 1)]
     row = strip(images, 760)
     keep(row, 'opening', (row.width // 2, row.height // 2))
 

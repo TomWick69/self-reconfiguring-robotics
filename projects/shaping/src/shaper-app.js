@@ -44,7 +44,7 @@ import {
 
 /* What can be chosen */
 const LEAST = 16,
-  MOST = 512,
+  MOST = 2048,
   /** Ticks per second at the usual pace. */
   beat = 6,
   /** Longer plans play faster: seconds for one change, and for all of them together. */
@@ -54,7 +54,7 @@ const groups = {
     everyday: 'Everyday things',
     simple: 'Simple shapes',
     more: 'More things',
-    pictures: 'Flat pictures',
+    pictures: 'More pictures',
     adversarial: 'Hard cases',
   },
   modeHelp = {
@@ -78,7 +78,7 @@ function preset(id) {
 const fresh = () => ({
   start: preset('cube'),
   target: preset('hand'),
-  n: 96,
+  n: 256,
   hollow: false,
   mode: 'parallel',
   /** The swarm must stand by itself at every moment. */
@@ -722,7 +722,7 @@ function picture(spec) {
           () =>
             new Promise((next) =>
               helper.start(
-                { task: 'shape', spec, n: 96, options: { hollow: false } },
+                { task: 'shape', spec, n: 160, options: { hollow: false, metrics: false } },
                 ({ shape }) => next(resolve(thumb(shape.cells))),
                 (message) => next(reject(Error(message))),
                 () => {},

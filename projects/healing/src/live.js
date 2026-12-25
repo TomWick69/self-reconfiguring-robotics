@@ -15,15 +15,16 @@ const ROLES =
       ' ',
     ),
   code = Object.fromEntries(ROLES.map((name, i) => [name, i])),
-  /** The serial number of a module takes twelve bits in every name. */
-  SERIALS = 4096,
+  /** The serial number of a module takes sixteen bits in every name. */
+  SERIALS = 65536,
   /** Something breaks every so many ticks if there is a storm. */
   STORM = 40;
 
 /** The cells of a shape, or null if the shape maker refuses this number of modules. */
 function shapeOf(shape, n) {
   try {
-    return makeShape(shape, n, { ground: true }).cells;
+    return makeShape(shape, n, { ground: true, hollow: Boolean(shape.hollow), metrics: false })
+      .cells;
   } catch {
     return null;
   }
@@ -132,7 +133,10 @@ class Live {
   cut({ ids, way }) {
     const { world } = this,
       own = new Set(ids),
-      part = world.units.filter((u) => own.has(u.id));
+      part = world.units.filter(
+        (u) =>
+          own.has(u.path ? u.hold[0] : u.id) && !(u.path && own.has(u.hold[0]) !== own.has(u.hold[1])),
+      );
     if (!part.length || part.length === world.units.length) return;
     const robots = world.parts(),
       before = robots.length,
@@ -236,6 +240,7 @@ class Live {
         .map((u) => u.id)
         .slice(0, 5),
       lost = world.remove(ids).length;
+    let added = 0;
     for (let left = lost, tries = 0; left && tries < 200 && world.next < SERIALS; tries++) {
       const rest = world.units.filter((u) => !u.path);
       if (!rest.length) break;
@@ -244,9 +249,12 @@ class Live {
       try {
         world.add([u.cell.map((x, k) => x + way[k])]);
         left--;
+        added++;
       } catch {}
     }
-    const text = `The storm breaks off ${modules(lost)} and brings new ones`;
+    const text = added
+      ? `The storm breaks off ${modules(lost)} and brings new ones`
+      : `The storm breaks off ${modules(lost)}`;
     this.story.begin(world.time, 'damage', text, this.now());
   }
   now() {
@@ -403,7 +411,7 @@ class Live {
       head: head?.id ?? -1,
       name: head?.m.name ?? -1,
       first: part[0].id,
-      home: part.filter((u) => u.m.go && u.m.set).length,
+      home: part.filter((u) => !u.path && u.m.go && u.m.set).length,
       carpet: CARPETS.includes(plan?.shape),
       goal: Boolean(this.flag && plan && !plan.wild && !plan.on),
       /** The drawing on which they have agreed, and where it stands. */

@@ -35,7 +35,7 @@ Both beat the old name, because the term is compared first. So the old plan is d
 
 \step{Tick 3.} The start signal is out. From now on modules that are outside the new heart follow the smell to the open places.
 
-\step{Tick 22.} The smaller heart is complete, after 72 moves. A planner that sees everything at once and knows every module needs 12 ticks and 50 moves for the same job.
+\step{Tick 21.} The smaller heart is complete, after 81 steps. A planner that sees everything at once and knows every module needs 12 ticks and 63 steps for the same job.
 
 \sub{Why does it take three ticks to begin?}
 Count the trips through the tree: the name goes out, the reports come back, the question goes out, the votes come back, the plan goes out, the second count comes back, the start signal goes out. That is seven trips. If the farthest module is 8 neighbors away from the root, each trip takes about 8 rounds:
@@ -48,11 +48,11 @@ The table shows the middle values for robots of 64 modules, from the study. In b
 \begin{tab}{Ticks from the blow until the robot is whole again, for 64 modules. In brackets: a planner that sees everything.}
 \begin{tabular}{lr@{\hspace{26pt}}lr}\toprule
 Blow&Ticks&Blow&Ticks\\\midrule
-Only the head is gone&24 (12)&Scattered, 10 percent&30 (14)\\
-A hole of 10 percent&27 (14)&Scattered, 30 percent&35 (15)\\
-A hole of 30 percent&30 (16)&Scattered, 50 percent&30 (12)\\
-A hole of 50 percent&30 (19)&A slice in the middle&33 (15)\\
-A layer&22.5 (9.5)&&\\\bottomrule
+Only the head is gone&22 (11)&Scattered, 10\,\%&29 (13)\\
+A hole of 10\,\%&27 (14)&Scattered, 30\,\%&32 (14)\\
+A hole of 30\,\%&28 (15)&Scattered, 50\,\%&30 (13)\\
+A hole of 50\,\%&29 (17)&A slice in the middle&33 (14)\\
+A layer&21 (10.5)&&\\\bottomrule
 \end{tabular}\end{tab}
 
 Two things are surprising. First, it hardly matters \emph{how much} is broken off. A small wound also needs a new count, a new vote and a new head. Second, it is no catastrophe to lose the head. In a robot with a brain, this blow would be the end. Here it is one of the easiest, because anybody can take over.
@@ -81,7 +81,7 @@ Now the names spread. But a name can only run from neighbor to neighbor, and the
 \boxnote{The same idea in nature}{If you cut a small water animal called hydra in half, both halves grow into a complete hydra. There, too, no part has the plan alone. The cells tell each other with chemical signals where the head is, and if no signal comes, a new head grows.}
 
 \sub{A worked example}
-In one life of the study a chair of 128 modules gets a blow that takes 45 of them. The other 83 are not in one piece any more but in two. After the blow, both pieces count themselves and build a small chair each. About 75 ticks later all 83 modules sit in the right places of two chairs. Then a flag is planted between the two. In the next 60 ticks they walk toward it, touch, and become a single chair of 83 modules. Nobody told them how to do so. The flag only made them meet.
+In one life of the study a chair of 128 modules gets a blow that takes 45 of them. The other 83 are not in one piece anymore but in three. After the blow, each piece counts itself and builds a smaller shape of its own. About 73 ticks later all 83 modules sit in the right places of three pieces. Then a flag is planted between them. They walk toward it, merge after 17 ticks, and become a single chair of 83 modules. Nobody told them how to do so. The flag only made them meet.
 
 \sub{How two robots become one}
 Suppose that robot A has the name $7\,|\,950\,|\,12$ and robot B has the name $9\,|\,820\,|\,44$. Both are done. Now a module of A touches a module of B. It reads on the board of its new neighbor: a higher name, and the start signal is out. This means that a complete robot is standing next to me, and neither of the two numbers is right any more. So it raises the alarm and takes a term that is higher than both:
@@ -93,7 +93,7 @@ Why does the module not simply join robot B with the name $9\,|\,820\,|\,44$? Be
 \begin{plate}\shot{.19}{split-0.jpg}{One robot.}\hfill\shot{.19}{split-1.jpg}{The cut.}\hfill\shot{.19}{split-2.jpg}{Two whole robots.}\hfill\shot{.19}{split-3.jpg}{Carried together.}\hfill\shot{.19}{split-4.jpg}{One again.}\end{plate}
 
 \sub{What the study found}
-We cut 57 robots of 96 modules in two and moved the halves 16 cells apart. In all 57 cases both halves became whole, after 37 ticks in the middle. Then we planted a flag between them. They walked toward it, touched after 79 ticks, and after 159 ticks each pair was one whole robot. Not a single module was lost on the way.
+We cut 57 robots of 96 modules in two and moved the halves 16 cells apart. In all 57 cases both halves became whole, after 35 ticks at the median. Then we planted a flag between them. They walked toward it, touched after 95 ticks, and after 156 ticks each pair was one whole robot. Not a single module was lost on the way.
 
 \tryit{Choose \textbf{Cut} and draw a line through the robot. Wait until both halves are whole. Then choose \textbf{Carry}, take one of them and put it next to the other one. Watch \emph{Whom they follow}: at first there are two colors, then a third one swallows both.}
 
@@ -129,7 +129,7 @@ We call this flat shape a \emph{carpet}. The modules at the back climb over the 
 \begin{plate}\shot{.24}{walk-0.jpg}{A chair gets a flag.}\hfill\shot{.24}{walk-1.jpg}{It becomes a carpet.}\hfill\shot{.24}{walk-2.jpg}{The carpet rolls on.}\hfill\shot{.24}{walk-3.jpg}{A chair again, at the flag.}\end{plate}
 
 \sub{Does it pay?}
-Becoming flat and standing up again costs time. So a carpet only pays if the way is long. The study tried both, with 64 modules. For 6 cells, robots that keep their shape need 97 ticks and carpets $103.5$. For 48 cells it is $635.5$ against $458.5$. The carpet saves more than a quarter of the time. That is why the limit lies between the two, at 20 cells.
+Becoming flat and standing up again costs time. So a carpet only pays if the way is long. The study tried both, with 64 modules. For 6 cells, robots that keep their shape need 95 ticks and carpets $103.5$. For 48 cells it is $647$ against $466$. The carpet saves more than a quarter of the time. That is why the limit lies between the two, at 20 cells.
 
 \sub{How fast is that?}
 On a way of 30 cells the study found these middle values:
@@ -137,8 +137,8 @@ On a way of 30 cells the study found these middle values:
 \begin{tab}{Walking 30 cells: middle values of the study.}
 \begin{tabular}{lrrrr}\toprule
 Modules&27&64&125&250\\\midrule
-Ticks for 30 cells&278&317&375&463\\
-Ticks for one cell&9.3&10.6&12.5&15.4\\\bottomrule
+Ticks for 30 cells&279&321&370&460\\
+Ticks for one cell&9.3&10.7&12.3&15.3\\\bottomrule
 \end{tabular}\end{tab}
 
 So a small robot needs about 9 ticks per cell. This is slow. It is the price for a robot without wheels, without a brain and without a map. A bigger robot is slower, because more modules have to be counted and more of them have to move.
@@ -178,7 +178,7 @@ The last line is the average: if a try works with probability $p$, you need $1/p
 This tells you how far news runs in one tick with 24 rounds of talk. Without loss it gets 24 modules far. With 30 percent loss it is about $24\cdot0.7\approx17$ modules, with 60 percent about $24\cdot0.4\approx10$, and with 90 percent only $24\cdot0.1\approx2$.
 
 \sub{And the handshake?}
-A slide needs four readings one after the other: the carriers and the guard read the request, the mover reads the promises and the gift of the cell, the holder reads that the mover is ready, and the mover reads the goodbye. There are 11 rounds left for this. How likely is it that at least 4 of 11 readings work?
+A slide where the mover guards the empty cell itself needs four sequential readings: the carriers read the request, the mover reads their promises, the holder reads that the mover is ready, and the mover reads the goodbye (when another module is the guard, the gift adds one more round). With 11 reading rounds in the handshake, how likely is it that at least 4 of 11 readings work?
 \begin{itemize}
 \item With 30 percent loss: about 99.6 percent.
 \item With 60 percent loss: about 70 percent.
@@ -199,11 +199,11 @@ Each of 54 jobs with 64 modules was done with ten different losses. A robot had 
 \begin{tab}{Lost messages: 54 jobs with 64 modules for each loss. The middle value is that of the jobs that were done.}
 \begin{tabular}{lrrrrrrrrrr}\toprule
 Loss in percent&0&10&20&30&40&50&60&70&80&90\\\midrule
-Ticks, middle value&50&49&50&48&53&61&91&189&1,135&none\\
-Jobs done, of 54&54&54&54&54&54&54&54&54&51&0\\\bottomrule
+Ticks, middle value&47.5&49&43&46&49&57.5&83.5&196&1,040&none\\
+Jobs done, of 54&54&54&54&54&54&54&54&54&49&0\\\bottomrule
 \end{tabular}\end{tab}
 
-\figc{noise.pdf}{Up to half of all readings may fail, and the swarm hardly gets slower. Then the curve rises steeply. At 80 percent three robots were not ready in time, at 90 percent none was.}
+\figc{noise.pdf}{Up to half of all readings may fail, and the swarm hardly gets slower. Then the curve rises steeply. At 80\,\% five robots were not ready in time, at 90\,\% none was.}
 
 Up to 40 percent you see almost no difference, because there are more rounds than needed. The spare rounds eat up the loss. Then the time climbs. At 90 percent no robot finished in time. But even there nobody crashed, no robot fell apart, and there was not a single false alarm.
 
@@ -237,7 +237,7 @@ That is 1 in 20.
 \sub{Locked robots}
 In the shaping project we found bodies that are really mean: \emph{locked bodies}. Wherever a module wants to go on the direct way, it finds the door closed. The smallest ones that we know have 45 modules if they stand on the floor. The simple planner there cannot make a single move with them.
 
-What does the swarm do with them? All of them became the shape they should be. In the middle it took 74 ticks for the 45 modules on the floor and 89 ticks for the bodies with 63. Mostly the cry was enough. But 6 of 57 and 15 of 57 needed the shaking, and the slowest ones took 1,625 and 2,356 ticks.
+What does the swarm do with them? All of them became the shape they should be. At the median it took 73 ticks for the 45 modules on the floor and 88 ticks for the bodies with 63. Mostly the cry was enough. But 7 of 57 and 12 of 57 needed the shaking, and the slowest ones took 1,625 and 2,361 ticks.
 
 We also switched the shaking off. Then only 5 of 8 locked robots got free. With shaking, it was all 8. So it is rarely needed, but when it is needed, nothing can replace it.
 

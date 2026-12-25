@@ -13,12 +13,12 @@ const DIR = [
     [0, 0, 1],
     [0, 0, -1],
   ],
-  SPAN = 1024,
+  SPAN = 16384,
   HALF = SPAN / 2,
   /** Fewer modules are too few for a shape, and more are too many for the program that draws it. */
   LEAST = 16,
-  MOST = 512;
-/** A cell as one number. Works for coordinates between -512 and 511. */
+  MOST = 2048;
+/** A cell as one number. Works for coordinates between -8192 and 8191. */
 const pack = (x, y, z) => x + HALF + (y + HALF) * SPAN + (z + HALF) * SPAN * SPAN,
   STEP = DIR.map(([x, y, z]) => x + y * SPAN + z * SPAN * SPAN);
 
@@ -77,33 +77,184 @@ class Drawing {
     if (known) return known;
     const { cells, n } = this,
       keys = cells.map(([x, y, z]) => pack(x, y, z)),
-      rest = new Set(keys),
-      far = new Map([[keys[head], 0]]);
-    for (const c of far.keys())
-      for (const step of STEP)
-        if (rest.has(c + step) && !far.has(c + step)) far.set(c + step, far.get(c) + 1);
-    const air = this.air(rest),
-      rank = new Map();
-    let free = true;
-    for (let k = n; k > 1; k--) {
-      const hold = holders(rest, keys[head]);
-      let best = -1,
-        seen = false;
-      for (const c of rest) {
-        if (c === keys[head] || hold.has(c)) continue;
-        const open = STEP.some((step) => air.has(c + step));
-        if (
-          best >= 0 &&
-          (seen === open ? far.get(best) - far.get(c) || best - c : seen ? 1 : -1) > 0
-        )
-          continue;
-        best = c;
-        seen = open;
+      index = this.index,
+      // Dense 0..n-1 adjacency and 3x3x3 neighborhood offsets for fast exact removal testing.
+      adj = Array.from({ length: n }, () => /** @type {number[]} */ ([])),
+      far = new Int32Array(n).fill(-1);
+    for (let u = 0; u < n; u++)
+      for (const step of STEP) {
+        const v = index.get(keys[u] + step);
+        if (v !== undefined) adj[u].push(v);
       }
-      free &&= seen;
-      rest.delete(best);
-      rank.set(best, k);
-      if (seen) air.flow(best);
+    const queue = new Int32Array(n);
+    let qh = 0,
+      qt = 0;
+    far[head] = 0;
+    queue[qt++] = head;
+    while (qh < qt) {
+      const u = queue[qh++],
+        d = far[u] + 1;
+      for (const v of adj[u])
+        if (far[v] < 0) {
+          far[v] = d;
+          queue[qt++] = v;
+        }
+    }
+    // Dense bounding grid (with 1-cell air rim on x, y, +z, and floor at min z) for O(1) air & local tests.
+    const low = [1, 1, 0].map((gap, k) => Math.min(...cells.map((c) => c[k])) - gap),
+      high = [0, 1, 2].map((k) => Math.max(...cells.map((c) => c[k])) + 1),
+      gw = high[0] - low[0] + 1,
+      gd = high[1] - low[1] + 1,
+      gh = high[2] - low[2] + 1,
+      glayer = gw * gd,
+      gsteps = [1, -1, gw, -gw, glayer, -glayer],
+      // 0 = empty, 1 = occupied, 2 = outside air
+      grid = new Uint8Array(gw * gd * gh),
+      at = new Int32Array(n);
+    for (let u = 0; u < n; u++) {
+      const [x, y, z] = cells[u],
+        g = x - low[0] + gw * (y - low[1] + gd * (z - low[2]));
+      at[u] = g;
+      grid[g] = 1;
+    }
+    const aqueue = new Int32Array(grid.length),
+      flow = (start) => {
+        let ah = 0,
+          at_ = 0;
+        grid[start] = 2;
+        aqueue[at_++] = start;
+        while (ah < at_) {
+          const p = aqueue[ah++],
+            x = p % gw,
+            y = Math.floor(p / gw) % gd,
+            z = Math.floor(p / glayer);
+          if (x > 0 && !grid[p - 1]) ((grid[p - 1] = 2), (aqueue[at_++] = p - 1));
+          if (x + 1 < gw && !grid[p + 1]) ((grid[p + 1] = 2), (aqueue[at_++] = p + 1));
+          if (y > 0 && !grid[p - gw]) ((grid[p - gw] = 2), (aqueue[at_++] = p - gw));
+          if (y + 1 < gd && !grid[p + gw]) ((grid[p + gw] = 2), (aqueue[at_++] = p + gw));
+          if (z > 0 && !grid[p - glayer]) ((grid[p - glayer] = 2), (aqueue[at_++] = p - glayer));
+          if (z + 1 < gh && !grid[p + glayer]) ((grid[p + glayer] = 2), (aqueue[at_++] = p + glayer));
+        }
+      };
+    flow(0);
+    // Candidates sorted in exact preference order: furthest from head, then largest packed key.
+    const cand = Array.from({ length: n }, (_, u) => u)
+      .filter((u) => u !== head)
+      .sort((a, b) => far[b] - far[a] || keys[b] - keys[a]);
+    const alive = new Uint8Array(n).fill(1),
+      seen = new Int32Array(n),
+      targets = new Int32Array(n),
+      bfs = new Int32Array(n),
+      rank = new Map();
+    let stamp = 0,
+      free = true;
+    /** Exact non-articulation test: local 3x3x3 simple-point fast path, then local-reconnection BFS. */
+    const removable = (u) => {
+      const g = at[u],
+        z0 = Math.floor(g / glayer);
+      let nearCount = 0,
+        firstNb = -1;
+      const nbs = adj[u];
+      for (let i = 0; i < nbs.length; i++) {
+        const v = nbs[i];
+        if (alive[v]) {
+          nearCount++;
+          firstNb = v;
+        }
+      }
+      if (nearCount <= 1) return true;
+      // Local 3x3x3 cube check: if all 6-neighbors are mutually 6-connected inside the cube, u cannot cut.
+      let mask = 0,
+        nearMask = 0,
+        seed = -1;
+      for (let dz = -1, bit = 0; dz <= 1; dz++) {
+        const nz = z0 + dz;
+        for (let dy = -1; dy <= 1; dy++)
+          for (let dx = -1; dx <= 1; dx++, bit++)
+            if (bit !== 13 && nz >= 0 && nz < gh && grid[g + dx + gw * dy + glayer * dz] === 1)
+              mask |= 1 << bit;
+      }
+      const fbits = [14, 12, 16, 10, 22, 4];
+      for (let i = 0; i < 6; i++) {
+        if (i === 5 && z0 === 0) continue;
+        if (grid[g + gsteps[i]] === 1) {
+          nearMask |= 1 << fbits[i];
+          seed = fbits[i];
+        }
+      }
+      let reach = 1 << seed;
+      for (;;) {
+        const next =
+          reach |
+          (((reach & 0o333333333) << 1) & mask) |
+          (((reach & 0o666666666) >> 1) & mask) |
+          (((reach & 0o077077077) << 3) & mask) |
+          (((reach & 0o770770770) >> 3) & mask) |
+          ((reach << 9) & mask) |
+          ((reach >>> 9) & mask);
+        if ((next & nearMask) === nearMask) return true;
+        if (next === reach) break;
+        reach = next;
+      }
+      // Exact fallback: BFS in alive \ {u} from firstNb until all alive neighbors of u are reached.
+      const tag = ++stamp;
+      for (let i = 0; i < nbs.length; i++) if (alive[nbs[i]]) targets[nbs[i]] = tag;
+      let bh = 0,
+        bt = 0,
+        found = 1;
+      seen[firstNb] = tag;
+      bfs[bt++] = firstNb;
+      while (bh < bt) {
+        const p = bfs[bh++],
+          list = adj[p];
+        for (let i = 0; i < list.length; i++) {
+          const q = list[i];
+          if (q === u || !alive[q] || seen[q] === tag) continue;
+          seen[q] = tag;
+          if (targets[q] === tag && ++found === nearCount) return true;
+          bfs[bt++] = q;
+        }
+      }
+      return false;
+    };
+    const isAir = (u) => {
+      const g = at[u],
+        z0 = Math.floor(g / glayer);
+      return (
+        grid[g + 1] === 2 ||
+        grid[g - 1] === 2 ||
+        grid[g + gw] === 2 ||
+        grid[g - gw] === 2 ||
+        grid[g + glayer] === 2 ||
+        (z0 > 0 && grid[g - glayer] === 2)
+      );
+    };
+    for (let k = n; k > 1; k--) {
+      let best = -1,
+        open = false;
+      for (let i = 0; i < cand.length; i++) {
+        const u = cand[i];
+        if (!alive[u] || !isAir(u)) continue;
+        if (removable(u)) {
+          best = u;
+          open = true;
+          break;
+        }
+      }
+      if (best < 0)
+        for (let i = 0; i < cand.length; i++) {
+          const u = cand[i];
+          if (!alive[u]) continue;
+          if (removable(u)) {
+            best = u;
+            break;
+          }
+        }
+      free &&= open;
+      alive[best] = 0;
+      grid[at[best]] = 0;
+      rank.set(keys[best], k);
+      if (open) flow(at[best]);
     }
     rank.set(keys[head], 1);
     const result = { rank, free };
@@ -198,13 +349,14 @@ function drawing(shape, n) {
   let cells = CARPETS.includes(shape) ? carpet(n, CARPETS.indexOf(shape)) : null;
   if (shape && !cells && n >= LEAST && n <= MOST)
     try {
-      cells = makeShape(shape, n, { ground: true }).cells;
+      cells = makeShape(shape, n, { ground: true, hollow: Boolean(shape.hollow), metrics: false })
+        .cells;
     } catch {}
   draw = new Drawing(cells ?? block(n));
   draw.plain = !cells;
-  if (drawings.size > 400) drawings.clear();
+  if (drawings.size > 400) drawings.delete(drawings.keys().next().value);
   drawings.set(key, draw);
   return draw;
 }
 
-module.exports = { DIR, STEP, LEAST, MOST, CARPETS, drawing, Drawing, holders, pack };
+module.exports = { DIR, STEP, SPAN, HALF, LEAST, MOST, CARPETS, drawing, Drawing, holders, pack };

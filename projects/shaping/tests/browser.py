@@ -78,7 +78,7 @@ with sync_playwright() as pw, tempfile.TemporaryDirectory() as folder:
     errors = []
     folder = Path(folder)
 
-    def visit(query='', size=(1366, 850), motion='reduce', script=None, touch=False):
+    def visit(query='', size=(1366, 850), motion='reduce', script=None, touch=False, timeout=30000):
         p = Reach(browser.new_page(reduced_motion=motion, has_touch=touch,
                                    viewport={'width': size[0], 'height': size[1]}))
         p.on('pageerror', lambda e: errors.append(str(e)))
@@ -87,7 +87,7 @@ with sync_playwright() as pw, tempfile.TemporaryDirectory() as folder:
         if script:
             p.add_init_script(script)
         p.goto(page + query)
-        p.wait_for_function(READY)
+        p.wait_for_function(READY, timeout=timeout)
         return p
 
     def settle(p):
@@ -138,7 +138,7 @@ with sync_playwright() as pw, tempfile.TemporaryDirectory() as folder:
         p = visit()
         settle(p)
         assert target(p) == 'Hand' and p.inner_text('#origin option:checked') == 'Cube'
-        assert p.inner_text('#size') == '96 modules' and p.inner_text('#auditNow') == 'PASS'
+        assert p.inner_text('#size') == '256 modules' and p.inner_text('#auditNow') == 'PASS'
         assert p.evaluate('now > 0 && now < run.ticks && scene.counts.moving > 0')
         placed = p.evaluate("""() => {
           const cells = new Set(run.stages[0].plan.target.map(String));
@@ -153,7 +153,7 @@ with sync_playwright() as pw, tempfile.TemporaryDirectory() as folder:
             found = p.evaluate(CHECK, 8)
             assert found['wrong'] == 0 and found['closest'] > 1 - 1e-5 and found['moments'] > 60, found
         p.evaluate('seek(run.ticks)')
-        assert p.evaluate('scene.counts.placed === 96 && scene.counts.moving === 0')
+        assert p.evaluate('scene.counts.placed === 256 && scene.counts.moving === 0')
         print('The drawn swarm matches its plan in every eighth of a tick.')
 
         # Names, longer sentences, other words, small mistakes, letters and signs.
@@ -252,6 +252,8 @@ with sync_playwright() as pw, tempfile.TemporaryDirectory() as folder:
         assert seen(p)
         slide(p, '.sketch [data-for=depth] input', 3)
         p.wait_for_function("document.querySelector('.caption').textContent.includes('× 3 ×')")
+        p.click('.sketch [data-how=sculpt]')
+        seen(p)
         p.click('.sketch [data-how=revolve]')
         p.wait_for_function("!document.querySelector('.caption').textContent.includes('× 3 ×')")
         seen(p)
@@ -351,17 +353,17 @@ with sync_playwright() as pw, tempfile.TemporaryDirectory() as folder:
         slide(p, '#layer', 0)
         p.click('#mirror')
         p.click('#adopt')
-        assert p.evaluate('sculptor.cells.length') == 96
+        assert p.evaluate('sculptor.cells.length') == 256
         p.mouse.click(*p.evaluate("""() => {
           const top = sculptor.cells.reduce((a, b) => b[2] > a[2] ? b : a);
           return scene.locate([top[0], top[1], top[2] + .5]);
         }"""))
-        assert p.inner_text('#sculpted') == '97 modules'
+        assert p.inner_text('#sculpted') == '257 modules'
         p.click('#done')
         p.wait_for_function("document.querySelectorAll('#choices button').length >= 2")
         p.locator('#choices button').first.click()
         settle(p)
-        assert p.inner_text('#size') == '97 modules' and p.is_hidden('#workbench')
+        assert p.inner_text('#size') == '257 modules' and p.is_hidden('#workbench')
         assert p.evaluate('run.stages.at(-1).shape.metrics.repairedVoxels') == 0
         assert p.inner_text('#auditNow') == 'PASS'
         print('Sculpting works with mouse and keys.')
@@ -425,7 +427,7 @@ with sync_playwright() as pw, tempfile.TemporaryDirectory() as folder:
             return json.loads(data[20:20 + struct.unpack('<I', data[12:16])[0]])
 
         pose, motion = map(scene_of, models)
-        assert len(pose['nodes']) == len(motion['nodes']) == 97 and len(pose['meshes']) == 1 and 'animations' not in pose
+        assert len(pose['nodes']) == len(motion['nodes']) == 257 and len(pose['meshes']) == 1 and 'animations' not in pose
         moved = p.evaluate('new Set(run.stages.flatMap(s => s.plan.moves.map(m => m.id))).size')
         assert len(motion['animations'][0]['channels']) == moved
         subprocess.run(['node', root / 'tests/validate-models.js', *models], check=True, cwd=root)
@@ -489,7 +491,7 @@ with sync_playwright() as pw, tempfile.TemporaryDirectory() as folder:
         p.click('#reset')
         settle(p)
         p.evaluate("""() => { window.kept = run; o.mode = 'canonical'; }""")
-        slide(p, '#count', 512)
+        slide(p, '#count', 1024)
         p.wait_for_function("!$('planning').hidden")
         p.click('#cancel')
         p.wait_for_function(IDLE)
@@ -521,7 +523,10 @@ with sync_playwright() as pw, tempfile.TemporaryDirectory() as folder:
         assert 'HI' in target(q)
         q.close()
         q = visit('?shape=__proto__&from=constructor&n=1e9&mode=toString&t=NaN&hollow=x&colors=x')
-        assert target(q) == 'Hand' and q.inner_text('#size') == '96 modules' and q.evaluate("o.mode") == 'parallel'
+        assert target(q) == 'Hand' and q.inner_text('#size') == '256 modules' and q.evaluate("o.mode") == 'parallel'
+        q.close()
+        q = visit('?from=cube&shape=heart&n=1024&hollow=1&play=0', timeout=90000)
+        assert target(q) == 'Heart' and q.inner_text('#size') == '1,024 modules' and q.evaluate('o.hollow') and q.inner_text('#auditNow') == 'PASS'
         q.close()
 
         # Phones.

@@ -43,7 +43,7 @@ const record = (x) => x !== null && typeof x === 'object' && !Array.isArray(x),
   cells = (list, n = null) =>
     Array.isArray(list) &&
     (n === null || list.length === n) &&
-    list.every((c) => Array.isArray(c) && c.length === 3 && c.every((v) => whole(v, -900, 900)));
+    list.every((c) => Array.isArray(c) && c.length === 3 && c.every((v) => whole(v, -4000, 4000)));
 /** The same text for the same cells in any order and at any place. */
 const level = (list) => {
   if (!cells(list)) return '';
@@ -83,7 +83,7 @@ function readSpec(spec, presets) {
       return {
         type: 'mask',
         mask: readMask(spec.mask),
-        how: spec.how === 'revolve' ? 'revolve' : 'extrude',
+        how: spec.how === 'revolve' ? 'revolve' : spec.how === 'sculpt' ? 'sculpt' : 'extrude',
         depth: whole(spec.depth, 1, 64) ? spec.depth : null,
         name,
       };

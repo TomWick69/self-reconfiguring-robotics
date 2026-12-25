@@ -252,8 +252,8 @@ export function createStage({ picked, tool }) {
   }
 
   /* The swarm */
-  const halos = buildHalos(512),
-    trails = buildTrails(4096);
+  const halos = buildHalos(2048),
+    trails = buildTrails(8192);
   scene.add(trails.mesh, halos.mesh);
   function instances(most) {
     const geometry = buildModule(),
@@ -329,7 +329,7 @@ export function createStage({ picked, tool }) {
       tints[3 * id + 2] = shade.b;
       if (heat > 0.01) {
         air.warm(x, y, z, heat);
-        if (lamps < 512) {
+        if (lamps < 2048) {
           halos.at.set([x, y, z, heat], 4 * lamps);
           lamps++;
         }
@@ -720,13 +720,13 @@ export function createStage({ picked, tool }) {
     prepare(change) {
       const { plan, track } = change,
         slots = new Map(plan.target.map((c, i) => [c.join(), i])),
-        flat = plan.target.map(([x, y, z]) => x + 4096 * (y + 4096 * z)),
-        by = new Map(flat.map((key, i) => [key, i]));
+        keyOf = (x, y, z) => x + 4096 + 8192 * (y + 4096 + 8192 * (z + 4096)),
+        by = new Map(plan.target.map(([x, y, z], i) => [keyOf(x, y, z), i]));
       return Object.assign(change, {
         hull: surface(plan.target),
         goal: {
           size: slots.size,
-          get: (x, y, z) => by.get(x + 4096 * (y + 4096 * z)) ?? -1,
+          get: (x, y, z) => by.get(keyOf(x, y, z)) ?? -1,
         },
         still: track.ways.map((list, id) => !list.length && slots.has(plan.start[id].join())),
         view: measure(change),

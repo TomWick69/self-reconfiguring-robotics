@@ -23,9 +23,9 @@ More keys: `/` field, `Space` play, arrows step, `B` break off a fifth, `X` cut 
 
 **Colors.** Movement, what each one does, whom they follow, who holds whom, and the way to open places.
 
-**Setup** has the number of modules (16 to 512), lost messages (up to 80 %), the rounds of messages in a tick, and a storm: every 40 ticks some modules break off, and as many new ones arrive.
+**Setup** has the number of modules (16 to 2,048), Solid or Hollow filling, lost messages (up to 80 %), the rounds of messages in a tick, and a storm: every 40 ticks some modules break off, and as many new ones arrive.
 
-**Links.** `Healer.html?wish=heart&n=128&loss=0.3` opens a certain swarm. The other parameters are `from`, `talk`, `seed`, `storm=1`, `colors`, `t` and `play=0`.
+**Links.** `Healer.html?wish=heart&n=256&loss=0.3` opens a certain swarm. The other parameters are `from`, `hollow=1`, `talk`, `seed`, `storm=1`, `colors`, `t` and `play=0`.
 
 ## How it works
 
@@ -55,31 +55,31 @@ What is **not** promised: how long it takes, or that the way is short.
 
 ## Results
 
-15 tables with 9,068 rows. The auditor has replayed every run behind them. All values here are medians.
+15 tables with 9,031 rows. The auditor has replayed every run behind them. All values here are medians.
 
 | Forming a shape | 32 | 64 | 128 | 256 | 512 modules |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| Ticks | 27.5 | 48 | 77.5 | 128.5 | 111 |
-| Moves | 97.5 | 350 | 741 | 2,178 | 5,511 |
-| Most at the same time | 8 | 17 | 29 | 50.5 | 92.5 |
+| Ticks | 26 | 46 | 71 | 118 | 171.5 |
+| Steps | 98 | 332 | 743.5 | 2,112 | 7,585 |
+| Most at the same time | 8 | 17 | 30 | 49 | 86.5 |
 
 All 534 runs reached their shape. The largest sizes have fewer pairs of shapes, so the columns cannot be compared exactly.
 
-| Healing, 64 modules | Swarm, ticks | Swarm, moves | Planner that sees everything, ticks | Moves |
+| Healing, 64 modules | Swarm, ticks | Swarm, steps | Planner that sees everything, ticks | Steps |
 | --- | ---: | ---: | ---: | ---: |
-| Head lost | 24 | 56 | 12 | 30 |
-| Hole, 10 % lost | 27 | 93 | 14 | 74 |
-| Hole, 30 % lost | 30 | 120 | 16 | 80 |
-| Hole, 50 % lost | 30 | 102 | 19 | 71 |
-| Scattered, 30 % lost | 35 | 119 | 15 | 68 |
-| Slice cut off | 33 | 132 | 15 | 102 |
+| Head lost | 22 | 33 | 11 | 22 |
+| Hole, 10 % lost | 27 | 87 | 14 | 69 |
+| Hole, 30 % lost | 28 | 110 | 15 | 79 |
+| Hole, 50 % lost | 29 | 99 | 17 | 70 |
+| Scattered, 30 % lost | 32 | 113 | 14 | 72 |
+| Slice cut off | 33 | 132 | 14 | 94 |
 
 - **Damage:** 1,080 of 1,080 robots became whole again. Somebody noticed it in the very next tick every time.
-- **Lost messages:** with up to 40 % lost, a shape takes about 50 ticks, as without any loss. With 70 % it takes 189. With 80 %, 51 of 54 finished within 2,560 ticks, and with 90 % none.
+- **Lost messages:** with up to 40 % lost, a shape takes 43 to 49 ticks, as without any loss. With 70 % it takes 196. With 80 %, 49 of 54 finished within 2,560 ticks, and with 90 % none.
 - **Shapes:** all 777 shapes of the library work with 64 and with 128 modules.
 - **Cut and joined:** 57 of 57 robots became two whole ones and later one again, and nobody was lost.
-- **Walking:** 9.3 ticks for each cell with 27 modules, 15.4 with 250.
-- **Every safety rule is needed:** with all 13 rules the checks found nothing wrong in 60 lives. With any one of them switched off they did, for example in 46 of 60 lives without the promise.
+- **Walking:** 9.3 ticks for each cell with 27 modules, 15.3 with 250.
+- **Every safety rule is needed:** with all 13 rules the checks found nothing wrong in 60 lives. With any one of them switched off they did, for example in 49 of 60 lives without the promise.
 
 ## Commands
 

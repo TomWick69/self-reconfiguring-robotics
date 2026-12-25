@@ -78,7 +78,7 @@ A plan is plain JSON:
   "options": { "floor": true, "support": false },
   "ok": true,
   "reason": null,
-  "ticks": 4,
+  "ticks": 3,
   "moves": [
     { "id": 0, "t": 0, "from": [0, 0, 0], "to": [1, 0, 1], "via": [0, 0, 1] },
     { "id": 0, "t": 2, "from": [1, 0, 1], "to": [2, 0, 1], "via": null }

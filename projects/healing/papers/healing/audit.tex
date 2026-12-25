@@ -4,11 +4,11 @@ A proof speaks about rules on paper. A program can still contain a slip. This se
 
 \sub{The program}
 
-The program of a module is one file of 805 lines, \cmd{src/module.js}. It gets what the six faces feel, the boards that it could read, and a die. It returns a new board and, once per tick, a wish to move. Two smaller files stand beside it. \cmd{src/places.js} (210 lines) turns a wish and a number of modules into an ordered list of places. \cmd{src/world.js} (367 lines) plays the world: it delivers messages or loses them, carries out moves, and lets pieces fall. The program of a module never sees the world. It has no access to its position, to the number of modules, or to anybody whose board is out of its reach.
+The program of a module is one file of 824 lines, \cmd{src/module.js}. It gets what the six faces feel, the boards that it could read, and a die. It returns a new board and, once per tick, a wish to move. Two smaller files stand beside it. \cmd{src/places.js} (362 lines) turns a wish and a number of modules into an ordered list of places. \cmd{src/world.js} (371 lines) plays the world: it delivers messages or loses them, carries out moves, and lets pieces fall. The program of a module never sees the world. It has no access to its position, to the number of modules, or to anybody whose board is out of its reach.
 
 \sub{An auditor that believes nothing}
 
-The world writes a \emph{diary}: who was put where, who moved from where to where, what broke, what fell, and which robot claims to be finished. A separate program, \cmd{tests/audit.js} (484 lines), replays this diary. It was written only from part A of the rules in \cmd{RULES.md}, which describes the world. It shares no code with the modules or with the world. Only the wanted shape is handed to it from outside, by the common shape maker, because somebody has to say what a heart of 128 cubes is. It stops at the first broken rule and names it with one of the codes in the table.
+The world writes a \emph{diary}: who was put where, who moved from where to where, what broke, what fell, and which robot claims to be finished. A separate program, \cmd{tests/audit.js} (490 lines), replays this diary. It was written only from part A of the rules in \cmd{RULES.md}, which describes the world. It shares no code with the modules or with the world. Only the wanted shape is handed to it from outside, by the common shape maker, because somebody has to say what a heart of 128 cubes is. It stops at the first broken rule and names it with one of the codes in the table.
 
 \begin{tab}{What the auditor looks for. The last three codes need the full tape of all that was felt, read and written.}
 \begin{tabular}{@{}ll@{}}
@@ -41,7 +41,7 @@ The most important claim of this paper is that there is no center. In a simulati
 
 So we test it. For some lives the world records a \emph{tape} with all that each module has felt and read, and all boards that it has written. The die of a module is a small formula that starts from its identity and one number for the whole life, so a copy can throw the same numbers again. Then we take one module, put a fresh copy of its program into an empty room, and play only its own part of the tape to it. There is no world in this room and no other module. If the copy writes the same boards, round by round, then nobody has whispered to it.
 
-We did this for all modules of 19 lives with 30 to 48 modules, with message loss of 0, 20, 40 and 60\,\%. These lives contain 4,079 moves. The copies wrote 2,174,040 boards from 6,983,893 readings. All of them were equal to the boards on the tape (\cmd{results/boxes.csv}).
+We did this for all modules of 19 lives with 30 to 48 modules, with message loss of 0, 20, 40 and 60\,\%. These lives contain 4,044 moves. The copies wrote 2,178,576 boards from 6,987,652 readings. All of them were equal to the boards on the tape (\cmd{results/boxes.csv}).
 
 \sub{Does the auditor notice anything?}
 

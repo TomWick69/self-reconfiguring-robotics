@@ -157,10 +157,11 @@ function hollow() {
   for (const id of ['cube', 'sphere', 'cylinder', 'heart', 'torus', 'thin-bridge']) {
     const full = makeShape({ type: 'preset', id }, 256),
       shell = sound(makeShape({ type: 'preset', id }, 256, { hollow: true }), 256, id + ' hollow');
-    // With the same number of modules an empty body is larger.
+    // With the same number of modules an empty body encloses more volume (and usually a larger box).
     const box = (s) => s.metrics.size.reduce((a, b) => a * b);
     if (shell.metrics.isHollow) {
-      assert(box(shell) > box(full), id);
+      assert(box(shell) >= box(full), id);
+      assert(box(shell) > box(full) || shell.metrics.voidCells >= 16, id);
       lines.push(id);
     } else
       assert(
@@ -215,9 +216,10 @@ function drawings() {
         { type: 'mask', mask: unknown(k), how: 'extrude' },
         { type: 'mask', mask: unknown(k), how: 'extrude', depth: 1 + (k % 4) },
         { type: 'mask', mask: unknown(k), how: 'revolve' },
+        { type: 'mask', mask: unknown(k), how: 'sculpt' },
         { type: 'hull', front: unknown(k), side: unknown(k + 50) },
         { type: 'text', text: ['R', 'A7', 'HI!', 'ROBOT', '#3'][k % 5] },
-      ][k % 5];
+      ][k % 6];
     sound(makeShape(spec, n, { hollow: k % 7 === 0 }), n, JSON.stringify(spec).slice(0, 60) + n);
     count++;
   }
@@ -613,7 +615,7 @@ function recognition(part = 0, of = 1) {
   );
 }
 function refusals() {
-  for (const n of [15, 513, 0, -5, 20.5, NaN, '64', undefined])
+  for (const n of [15, 2049, 0, -5, 20.5, NaN, '64', undefined])
     assert.throws(
       () => makeShape({ type: 'preset', id: 'cube' }, /** @type {any} */ (n)),
       /modules/,

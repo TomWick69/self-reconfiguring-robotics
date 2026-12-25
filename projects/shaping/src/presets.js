@@ -56,10 +56,20 @@ const lathe = (w, d, h, r) =>
       : min(((1 - hypot((x / w) * 2, (y / d) * 2) / s) * s * min(w, d)) / 2, z, h - z);
   });
 const odd = (v) => v % 2 === 1;
+/** Distance from point (x, z) to segment (ax, az)-(bx, bz), negated so inside radius r is positive. */
+const seg2 = (ax, az, bx, bz, r) => (x, z) => {
+  const dx = bx - ax,
+    dz = bz - az,
+    l = dx * dx + dz * dz,
+    t = max(0, min(1, l ? ((x - ax) * dx + (z - az) * dz) / l : 0));
+  return r - hypot(x - ax - t * dx, z - az - t * dz);
+};
 const FULL = [
   [1, 0],
-  [0.95, 0.03],
-  [1.05, 0.03],
+  [0.96, 0.015],
+  [1.04, 0.015],
+  [0.92, 0.035],
+  [1.08, 0.035],
 ];
 
 const list = [];
@@ -74,7 +84,10 @@ add(
   'Cube',
   'box,block,dice,die,brick,crate,square',
   (k) => ({ w: k, d: k, h: k }),
-  ({ w, d, h }) => solid(w, d, h, box(-w / 2, w / 2, -d / 2, d / 2, 0, h)),
+  ({ w, d, h }) =>
+    max(w, d, h) - min(w, d, h) > 1
+      ? null
+      : solid(w, d, h, box(-w / 2, w / 2, -d / 2, d / 2, 0, h)),
 );
 add(
   'simple',
@@ -89,18 +102,18 @@ add(
   'sphere',
   'Sphere',
   'ball,globe,orb,sun,marble,circle,bubble,egg,oval,football,basketball,soccer ball,soccer,earth,world,planet earth,baseball,tennis ball,volleyball,beach ball,snowball,coconut',
-  (k) => ({ w: k, d: k, h: k, full: FULL }),
-  ({ w, d, h, full }) =>
-    solid(w, d, h, ball(0, 0, h / 2, (w / 2) * full, (d / 2) * full, (h / 2) * full)),
+  (k) => ({ w: k, full: FULL }),
+  ({ w, full }) =>
+    solid(w, w, w, ball(0, 0, w / 2, (w / 2) * full, (w / 2) * full, (w / 2) * full)),
 );
 add(
   'simple',
   'cylinder',
   'Cylinder',
   'tube,tin,drum,barrel,column,pillar,roll,log,coin',
-  (k) => ({ w: k, d: k, h: 1.25 * k, full: FULL }),
-  ({ w, d, h, full }) => ({
-    ...solid(w, d, h, ball(0, 0, 0, (w / 2) * full, (d / 2) * full, 1e9)),
+  (k) => ({ w: k, h: 1.25 * k, full: FULL }),
+  ({ w, h, full }) => ({
+    ...solid(w, w, h, ball(0, 0, 0, (w / 2) * full, (w / 2) * full, 1e9)),
     flat: 2,
   }),
 );
@@ -142,9 +155,9 @@ add(
   'chair',
   'Chair',
   'seat,stool,armchair,kitchen chair',
-  (k) => ({ w: k, d: k, up: 0.85 * k, back: k, t: max(1, 0.15 * k) }),
+  (k) => ({ w: k, d: k, up: 0.85 * k, back: k, t: max(1, 0.105 * k) }),
   ({ w, d, up, back, t }) => {
-    if (w < 2 * t + 1 || d < 2 * t + 1) return null;
+    if (w < 2 * t + 1 || d < 2 * t + 1 || abs(w - d) > 1) return null;
     const h = up + t + back;
     return solid(w, d, h, (x, y, z) => {
       if (z > up && z < up + t) return min(w / 2 - abs(x), d / 2 - abs(y), z - up, up + t - z);
@@ -183,20 +196,31 @@ add(
   'heart',
   'Heart',
   'love,valentine',
-  (k) => ({ w: k, h: 0.92 * k, d: max(1, 0.27 * k) }),
+  (k) => ({ w: k, h: 0.94 * k, d: max(1, 0.44 * k) }),
   ({ w, d, h }) => {
-    const r = 0.27 * w,
+    if (abs(h - 0.94 * w) > max(1.2, 0.14 * w)) return null;
+    const r = 0.275 * w,
       cx = w / 2 - r,
       cz = h - r,
       tip = odd(w) ? 0.5 : 1,
-      notch = max(1, 0.14 * w);
-    return plate(w, d, h, (x, z) => {
-      const a = abs(x),
-        q = r * r - (a - cx) ** 2,
-        top = a < tip ? h - notch : q > 0 ? cz + sqrt(q) : cz,
-        u = min(1, z / cz),
-        side = max(tip, (w / 2) * (1 - (1 - u) ** 1.35));
-      return min(top - z, side - a);
+      notch = max(1, 0.15 * w),
+      maxs = max(1, 0.34 * w),
+      face = (x, z) => {
+        const a = abs(x),
+          q = r * r - (a - cx) ** 2,
+          top = a < tip ? h - notch : q > 0 ? cz + sqrt(q) : cz,
+          u = min(1, max(0, z / cz)),
+          side = max(tip, (w / 2) * (1 - (1 - u) ** 1.32));
+        return min(top - z, side - a, z);
+      };
+    if (d <= 2) return plate(w, d, h, face);
+    return solid(w, d, h, (x, y, z) => {
+      const s = face(x, z);
+      if (s <= 0) return s;
+      const u = min(1, s / maxs),
+        dip = 1 - 0.16 * Math.exp(-((x / (0.18 * w)) ** 2 + ((z - cz) / (0.28 * h)) ** 2)),
+        half = max(0.55, (d / 2) * sqrt(u * (2 - u)) * dip);
+      return min(s, half - abs(y));
     });
   },
 );
@@ -206,34 +230,66 @@ add(
   'Hand',
   'palm,high five,fingers,glove,stop',
   (k) => ({
-    f: max(1, 0.17 * k),
-    l: max(1, 0.62 * k),
-    p: max(1, 0.7 * k),
+    f: max(1, 0.16 * k),
+    l: max(1, 0.64 * k),
+    p: max(1, 0.72 * k),
     d: max(1, 0.24 * k),
   }),
   ({ f, l, p, d }) => {
-    const wide = 4 * f + 3,
-      e = f + 1,
+    const wide = 4 * f + 3;
+    if (p >= 3 && (l > 1.15 * p || l < 0.7 * p || wide < 0.95 * p)) return null;
+    const e = max(2, round(1.35 * f) + 1),
       w = wide + e,
       h = p + l,
-      long = [0.85, 1, 0.9, 0.65].map((v) => max(1, round(v * l))),
-      base = max(0, round(0.3 * p)),
-      up = min(h, base + f + max(1, round(0.5 * l))),
-      wrist = p >= 4 ? 1 : 0;
+      long = [0.84, 1, 0.91, 0.67].map((v) => max(1, round(v * l))),
+      base = max(0, round(0.25 * p)),
+      up = min(h, base + f + max(1, round(0.52 * l))),
+      wrist = p >= 4 ? 1 : 0,
+      ax = 0.2,
+      az = base + f * 0.5,
+      bx = -e + f * 0.55,
+      bz = up - f * 0.55,
+      thumb2d = seg2(ax, az, bx, bz, grip(f, bz - az, ax - bx)),
+      palm2d = (x, z) =>
+        min(
+          x - (z < p * 0.28 ? wrist : 0),
+          wide - (z < p * 0.28 ? wrist : 0) - x,
+          p - z,
+          z,
+        ),
+      finger2d = (i, x, z) => {
+        const c = i * (f + 1) + f / 2,
+          top = p + long[i];
+        if (f >= 2 && z > top - f / 2) return f / 2 - hypot(x - c, z - (top - f / 2));
+        return min(f / 2 - abs(x - c), top - z, z - p + 0.5);
+      };
+    if (d <= 2)
+      return {
+        ...plate(w, d, h, (x, z) => {
+          let best = max(palm2d(x, z), thumb2d(x, z));
+          for (let i = 0; i < 4; i++) best = max(best, finger2d(i, x, z));
+          return best;
+        }),
+        lo: [-e, -d / 2, 0],
+      };
+    const fd = max(0.55, min(d / 2, (f + 0.6) / 2));
     return {
-      ...plate(w, d, h, (x, z) => {
-        let best = min(x - (z < p * 0.3 ? wrist : 0), wide - (z < p * 0.3 ? wrist : 0) - x, p - z);
-        for (let i = 0; i < 4; i++) {
-          const c = i * (f + 1) + f / 2;
-          best = max(best, min(f / 2 - abs(x - c), p + long[i] - z));
-        }
-        const thumb = max(
-          min(x + e, -x + 0.5, z - base, base + f - z),
-          min(x + e, -1 - x, z - base, up - z),
-        );
-        return max(best, thumb);
-      }),
+      size: [w, d, h],
       lo: [-e, -d / 2, 0],
+      depth: (x, y, z) => {
+        const ps = palm2d(x, z),
+          pu = min(1, max(0, ps) / max(1, 0.22 * wide)),
+          phalf = max(0.55, (d / 2) * (0.78 + 0.22 * sqrt(pu * (2 - pu))));
+        let best = min(ps, phalf - abs(y));
+        const ts = thumb2d(x, z);
+        best = max(best, min(ts, fd - abs(y)));
+        for (let i = 0; i < 4; i++) {
+          const fs = finger2d(i, x, z),
+            fy = f >= 2 ? fd * sqrt(max(0, 1 - min(1, (abs(x - (i * (f + 1) + f / 2)) / (f / 2 + 0.2)) ** 2 * 0.45))) : fd;
+          best = max(best, min(fs, max(0.55, fy) - abs(y)));
+        }
+        return best;
+      },
     };
   },
 );
@@ -259,25 +315,24 @@ add(
   'dome',
   'Dome',
   'igloo,half sphere,hemisphere,vault,bowl,cupola',
-  (k) => ({ w: k, d: k, h: 0.52 * k, full: FULL }),
-  ({ w, d, h, full }) =>
-    solid(w, d, h, ball(0, 0, 0, (w / 2) * full, (d / 2) * full, h * full), { skin: 'open' }),
+  (k) => ({ w: k, h: 0.52 * k, full: FULL }),
+  ({ w, h, full }) =>
+    solid(w, w, h, ball(0, 0, 0, (w / 2) * full, (w / 2) * full, h * full), { skin: 'open' }),
 );
 add(
   'everyday',
   'torus',
   'Torus',
   'donut,doughnut,bagel,tyre,tire,life ring,lifebuoy',
-  (k) => ({ w: k, d: k, t: max(1, 0.33 * k), h: max(1, 0.33 * k), full: FULL }),
-  ({ w, d, t, h, full }) => {
-    if (min(w, d) < 2 * t + 1) return null;
+  (k) => ({ w: k, t: max(1, 0.33 * k), full: FULL }),
+  ({ w, t, full }) => {
+    if (w < 2 * t + 1) return null;
     const rx = (w - t) / 2,
-      ry = (d - t) / 2;
-    return solid(w, d, h, (x, y, z) => {
-      const l = hypot(x / rx, y / ry) || 1e-9,
-        off = hypot(x, y) * (1 - 1 / l);
+      h = t;
+    return solid(w, w, h, (x, y, z) => {
+      const off = hypot(x, y) - rx;
       if (h < 2 || t < 2) return min(grip(t, x, y) - abs(off), z, h - z);
-      return (full - hypot((2 * off) / t, (2 * z) / h - 1)) * (min(t, h) / 2);
+      return (full - hypot((2 * off) / t, (2 * z) / h - 1)) * (t / 2);
     });
   },
 );
@@ -289,7 +344,10 @@ add(
   'Hollow cube',
   'empty cube,hollow box,empty box,shell cube',
   (k) => ({ w: k, d: k, h: k }),
-  ({ w, d, h }) => solid(w, d, h, box(-w / 2, w / 2, -d / 2, d / 2, 0, h), { skin: true }),
+  ({ w, d, h }) =>
+    max(w, d, h) - min(w, d, h) > 1
+      ? null
+      : solid(w, d, h, box(-w / 2, w / 2, -d / 2, d / 2, 0, h), { skin: true }),
   { hollow: true },
 );
 add(
@@ -297,11 +355,13 @@ add(
   'hollow-sphere',
   'Hollow sphere',
   'hollow ball,empty ball,empty sphere,shell',
-  (k) => ({ w: k, d: k, h: k, full: FULL }),
-  ({ w, d, h, full }) =>
-    solid(w, d, h, ball(0, 0, h / 2, (w / 2) * full, (d / 2) * full, (h / 2) * full), {
-      skin: true,
-    }),
+  (k) => (k < 4.5 ? { w: k, d: k, h: k, full: FULL } : { w: k, full: FULL }),
+  ({ w, d = w, h = w, full }) =>
+    max(w, d, h) - min(w, d, h) > 1
+      ? null
+      : solid(w, d, h, ball(0, 0, h / 2, (w / 2) * full, (d / 2) * full, (h / 2) * full), {
+          skin: true,
+        }),
   { hollow: true },
 );
 add(
@@ -443,10 +503,17 @@ add(
   'star',
   'Star',
   'pentagram,five pointed star,christmas star',
-  (k) => ({ w: k, h: 0.95 * k, d: max(1, 0.2 * k) }),
+  (k) => ({ w: k, h: 0.95 * k, d: max(1, 0.22 * k) }),
   ({ w, h, d }) => {
     const f = fan(w + 0.6, h + 0.6, 5, 0.47);
-    return plate(w, d, h, (x, z) => f(x, z + 0.3) + 0.12);
+    if (d <= 2) return plate(w, d, h, (x, z) => f(x, z + 0.3) + 0.12);
+    const maxs = max(1, 0.28 * w);
+    return solid(w, d, h, (x, y, z) => {
+      const s = f(x, z + 0.3) + 0.12;
+      if (s <= 0) return s;
+      const half = max(0.55, (d / 2) * min(1, (s / maxs) ** 0.72));
+      return min(s, half - abs(y));
+    });
   },
 );
 add(
@@ -970,19 +1037,32 @@ add(
   'butterfly',
   'Butterfly',
   'moth,wings,insect',
-  (k) => ({ w: 1.15 * k, h: 0.95 * k, d: max(1, 0.15 * k) }),
+  (k) => ({ w: 1.18 * k, h: 0.92 * k, d: max(1, 0.2 * k) }),
   ({ w, h, d }) => {
-    const b = odd(w) ? 0.5 : 1;
-    return plate(w, d, h, (x, z) => {
+    const b = odd(w) ? 0.5 : 1,
+      wing2d = (x, z) => {
+        const u = abs(x) / (w / 2),
+          v = z / h,
+          // Distinct upper forewing (tilted outward/up) and smaller lower hindwing with a clear waist notch.
+          ux = u - 0.56,
+          uz = v - 0.68,
+          upper = 0.44 - hypot((ux * 0.92 + uz * 0.38) / 1.02, (-ux * 0.38 + uz * 0.92) / 0.62),
+          lower = 0.34 - hypot((u - 0.4) / 0.92, (v - 0.25) / 0.74);
+        return max(upper * w * 0.44, lower * w * 0.44);
+      };
+    if (d <= 2)
+      return plate(w, d, h, (x, z) =>
+        max(wing2d(x, z), min(b - abs(x), z - h * 0.14, h * 0.86 - z)),
+      );
+    const wt = max(1, round(0.18 * d)),
+      sweep = min(2.6, (d - wt) * 0.6);
+    return solid(w, d, h, (x, y, z) => {
       const u = abs(x) / (w / 2),
-        v = z / h,
-        upper = min(
-          0.52 - hypot((u - 0.56) / 0.95, (v - 0.68) / 0.72 - (u - 0.56) * 0.32),
-          0.98 - v,
-        ),
-        lower = 0.4 - hypot((u - 0.42) / 0.9, (v - 0.26) / 0.66),
-        body = min(b - abs(x), z - h * 0.12, h * 0.86 - z);
-      return max(upper * w * 0.45, lower * w * 0.45, body);
+        wy = -sweep / 2 + sweep * u,
+        wing = min(wing2d(x, z), grip(wt, sweep, w / 2) - abs(y - wy)),
+        br = max(b, 0.08 * w),
+        body = min(br - hypot(x, y + sweep / 2), z - h * 0.12, h * 0.88 - z);
+      return max(wing, body);
     });
   },
 );
@@ -1266,14 +1346,77 @@ add(
   },
 );
 
+add(
+  'more',
+  'dinosaur',
+  'Dinosaur',
+  'dino,t rex,trex,tyrannosaurus,dragon,lizard,godzilla,kangaroo,crocodile',
+  (k) => ({ l: k, h: k, w: max(2, 0.36 * k) }),
+  ({ l, h, w }) => {
+    const legW = w >= 3 ? max(1, round(0.32 * w)) : w,
+      legY = w >= 3 ? (w - legW) / 2 : 0,
+      armY = w >= 3 ? min(w / 2 - 0.5, max(0.5, 0.28 * w)) : 0,
+      armR = max(0.55, 0.045 * h),
+      mouthH = h >= 11 ? max(1.15, 0.085 * h) : 0.04 * h,
+      tailPt = (t) => [0.42 * l * (1 - t), h * (0.42 - 0.06 * sin(PI * t) + 0.14 * t * t)],
+      neck = seg2(0.54 * l, 0.56 * h, 0.63 * l, 0.78 * h, max(0.75, 0.1 * l)),
+      arm1 = seg2(0.58 * l, 0.53 * h, 0.75 * l, 0.5 * h, armR),
+      arm2 = seg2(0.75 * l, 0.5 * h, 0.76 * l, 0.44 * h, armR);
+    return {
+      size: [l, w, h],
+      lo: [0, -w / 2, 0],
+      depth: (x, y, z) => {
+        const ay = abs(y),
+          // Rounded torso angled forward-upward from hip to chest.
+          torso = ball(0.49 * l, 0, 0.47 * h, 0.17 * l, 0.48 * w, 0.18 * h)(x, y, z),
+          // Tapered curved tail sweeping left and upward.
+          tu = min(1, max(0, (0.42 * l - x) / (0.42 * l))),
+          [, tz] = tailPt(tu),
+          tr = max(0.55, (0.14 * (1 - tu) + 0.03 * tu) * h),
+          ty = max(0.55, (0.42 * (1 - 0.78 * tu)) * w),
+          tail =
+            x <= 0.45 * l
+              ? min(
+                  (1 - hypot((z - tz) / tr, ay / ty)) * min(tr, ty),
+                  x,
+                  0.45 * l - x,
+                )
+              : -1,
+          // Muscular neck rising to the skull.
+          nk = min(neck(x, z), max(0.55, 0.32 * w) - ay),
+          // Upper skull + slightly rounded snout, plus hinged lower jaw with open roaring mouth.
+          snoutW = max(0.55, (x > 0.76 * l ? 0.29 : 0.36) * w),
+          brow = x > 0.82 * l ? (x - 0.82 * l) * 0.35 : 0,
+          skull = box(0.53 * l, 0.96 * l, -snoutW, snoutW, 0.76 * h, 0.97 * h - brow)(x, y, z),
+          hinge = box(0.54 * l, 0.71 * l, -0.32 * w, 0.32 * w, 0.62 * h, 0.78 * h)(x, y, z),
+          jawW = max(0.55, 0.27 * w),
+          jaw = box(0.56 * l, 0.88 * l, -jawW, jawW, 0.61 * h, 0.76 * h - mouthH)(x, y, z),
+          // Two distinct side-by-side legs with thighs, shins, and flat feet on z = 0.
+          ly = w >= 3 ? legW / 2 - abs(ay - legY) : w / 2 - ay,
+          thigh = min(
+            box(0.37 * l, 0.58 * l, -w, w, 0.19 * h, 0.41 * h)(x, y, z),
+            ly + (w >= 3 ? 0.15 : 0),
+          ),
+          shin = min(box(0.41 * l, 0.51 * l, -w, w, 0.05 * h, 0.22 * h)(x, y, z), ly),
+          foot = min(box(0.41 * l, 0.63 * l, -w, w, 0, max(1, 0.09 * h))(x, y, z), ly),
+          // Twin small arms on the sides of the chest.
+          arms = min(max(arm1(x, z), arm2(x, z)), max(0.55, 0.14 * w) - abs(ay - armY));
+        return max(torso, tail, nk, skull, hinge, jaw, thigh, shin, foot, arms);
+      },
+    };
+  },
+);
+
 /* Flat pictures. They have no lengths to choose, so the fit treats them like drawings. */
-for (const { id, name, words, parts } of pictures)
+for (const { id, name, words, parts, turn, sculpt } of pictures)
   list.push({
     id,
     name,
     group: 'pictures',
     words,
     hollow: false,
+    ...(turn ? { turn: true } : {}),
+    ...(sculpt ? { sculpt: true } : {}),
     picture: () => maskOf({ id, parts }),
   });
 

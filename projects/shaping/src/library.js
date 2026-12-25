@@ -20,9 +20,14 @@ const add = (id, name, words, more) =>
   });
 
 /* Figures and a few everyday things without a picture in the library. See drawings.js for the signs. */
-const draw = (id, name, words, parts, turn = false) =>
-  add(id, name, words, { turn, picture: () => maskOf({ id, parts: parts.split(';') }) });
-for (const { id, name, words, parts, turn } of things) draw(id, name, words, parts, turn);
+const draw = (id, name, words, parts, turn = false, sculpt = false) =>
+  add(id, name, words, {
+    turn,
+    ...(sculpt ? { sculpt: true } : {}),
+    picture: () => maskOf({ id, parts: parts.split(';') }),
+  });
+for (const { id, name, words, parts, turn, sculpt } of things)
+  draw(id, name, words, parts, Boolean(turn), Boolean(sculpt));
 /** Corners of a regular figure. The first one is at the top, or a side is if flat. */
 const regular = (n, flat = false) =>
   'p ' +
@@ -389,15 +394,14 @@ body(
   'octahedron',
   'Octahedron',
   'bipyramid,double pyramid,eight sided die,d8',
-  (k) => ({ w: k, d: k, h: k }),
-  ({ w, d, h }) =>
+  (k) => ({ w: k, h: k }),
+  ({ w, h }) =>
     solid(
       w,
-      d,
+      w,
       h,
       (x, y, z) =>
-        ((1 - abs((2 * x) / w) - abs((2 * y) / d) - abs((2 * z) / h - 1)) * min(w, d, h)) / 2 +
-        0.05,
+        ((1 - abs((2 * x) / w) - abs((2 * y) / w) - abs((2 * z) / h - 1)) * min(w, h)) / 2 + 0.05,
     ),
 );
 body(
@@ -411,11 +415,11 @@ body(
   'tube',
   'Tube',
   'pipe,hollow cylinder,straw,chimney,tunnel tube',
-  (k) => ({ w: k, d: k, h: 1.5 * k, t: max(1, 0.2 * k), full: FULL }),
-  ({ w, d, h, t, full }) => {
-    if (min(w, d) < 2 * t + 1) return null;
-    const disc = (x, y, off) => 1 - hypot(x / (w / 2 - off), y / (d / 2 - off)) / full;
-    return solid(w, d, h, (x, y) => min(disc(x, y, 0), t < min(w, d) / 2 ? -disc(x, y, t) : 1), {
+  (k) => ({ w: k, h: 1.5 * k, t: max(1, 0.2 * k), full: FULL }),
+  ({ w, h, t, full }) => {
+    if (w < 2 * t + 1) return null;
+    const disc = (x, y, off) => 1 - hypot(x / (w / 2 - off), y / (w / 2 - off)) / full;
+    return solid(w, w, h, (x, y) => min(disc(x, y, 0), t < w / 2 ? -disc(x, y, t) : 1), {
       flat: 2,
     });
   },
@@ -424,13 +428,13 @@ body(
   'bowl',
   'Bowl',
   'basin,salad bowl,fruit bowl,soup bowl,dish,fish bowl',
-  (k) => ({ w: k, d: k, h: 0.52 * k, t: max(1, 0.14 * k) }),
-  ({ w, d, h, t }) => {
-    if (min(w, d) < 2 * t + 1 || h <= t) return null;
-    const r = min(w, d) / 2,
+  (k) => ({ w: k, h: 0.52 * k, t: max(1, 0.14 * k) }),
+  ({ w, h, t }) => {
+    if (w < 2 * t + 1 || h <= t) return null;
+    const r = w / 2,
       deep = (x, y, z, off) =>
-        1 - hypot(x / (w / 2 - off), y / (d / 2 - off), (h - z) / (h - off * 0.9));
-    return solid(w, d, h, (x, y, z) => min(deep(x, y, z, -0.1) * r, -deep(x, y, z, t) * r + 0.12));
+        1 - hypot(x / (w / 2 - off), y / (w / 2 - off), (h - z) / (h - off * 0.9));
+    return solid(w, w, h, (x, y, z) => min(deep(x, y, z, -0.1) * r, -deep(x, y, z, t) * r + 0.12));
   },
 );
 body(
@@ -570,12 +574,34 @@ function filled(code) {
   }
   return { width, height: width, data };
 }
+/** Axially symmetric silhouettes that turn cleanly into round 3D bodies. */
+const TURNED = new Set(
+  'tin-can,cocktail,cupcake,pudding,peach,strawberry,tomato,pumpkin,drum,lantern,trash-can,desk-bell,circus-tent,oil-drum,christmas-tree,honey-pot'.split(
+    ',',
+  ),
+);
+/** Organic silhouettes that puff naturally into sculpted 3D reliefs. */
+const SCULPTED = new Set(
+  (
+    'ant,bat,beaver,beetle,bird,bison,raven,pufferfish,caterpillar,camel,squirrel,cow,crocodile,' +
+    'deer,dodo,dolphin,donkey,dragon,sheep,flamingo,fox,goat,goose,gorilla,hamster,chick,hedgehog,' +
+    'hippo,bee,jellyfish,kangaroo,koala,ladybug,leopard,lizard,llama,mammoth,monkey,moose,mouse,' +
+    'otter,ox,parrot,peacock,phoenix,poodle,ram,rat,rhino,rooster,long-necked-dinosaur,seal,shark,' +
+    'skunk,sloth,sea-shell,squid,swan,tiger,turkey,unicorn,buffalo,wolf,worm,zebra,avocado,' +
+    'baguette,pepper,bread,broccoli,burger,croissant,cucumber,dumpling,corn,eggplant,grapes,' +
+    'hot-dog,chili,lemon,lobster,mango,melon,peanut,pineapple,potato,chicken-leg,rice-ball,shrimp,' +
+    'orange,watermelon,american-football,boxing-glove,teddy-bear,curling-stone,moai,money-bag,' +
+    'pill,bomb,poo,rock,volcano,bust,head,brain,lungs,fist'
+  ).split(','),
+);
 for (const row of rows) {
   const [id, name, emoji, words, weak, turn, code] = row.split('|');
+  const turned = turn === 'turn' || TURNED.has(id);
   add(id, name, words, {
     signs: emoji.split(' ').filter(Boolean),
     weak: weak.split(',').filter(Boolean),
-    turn: turn === 'turn',
+    turn: turned,
+    ...(!turned && SCULPTED.has(id) ? { sculpt: true } : {}),
     picture: () => filled(code),
   });
 }

@@ -57,11 +57,13 @@ function csv(rows) {
       v === undefined || v === null
         ? ''
         : typeof v === 'number'
-          ? Number.isFinite(v)
-            ? String(Number(v.toPrecision(6)))
-            : v > 0
-              ? 'inf'
-              : '-inf'
+          ? Number.isInteger(v)
+            ? String(v)
+            : Number.isFinite(v)
+              ? String(Number(v.toPrecision(6)))
+              : v > 0
+                ? 'inf'
+                : '-inf'
           : /[",\n]/.test(String(v))
             ? '"' + String(v).replaceAll('"', '""') + '"'
             : String(v);

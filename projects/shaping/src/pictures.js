@@ -4,9 +4,9 @@
  * which share of any box is filled, so every size and every place of the grid can be tried
  * quickly. A flat picture is a volume with one layer. */
 'use strict';
-const { min, max, floor, ceil, round, sqrt } = Math;
+const { min, max, abs, floor, ceil, round, sqrt } = Math;
 /** Usual number of voxels of a solid volume. */
-const VOXELS = 120000;
+const VOXELS = 216000;
 
 /* Distances */
 
@@ -335,6 +335,55 @@ function fromTurning(mask, name) {
   return cut;
 }
 /**
+ * The outline puffed into a rounded 3D body: thin limbs stay round and slender, while broad parts
+ * dome smoothly in depth. The front view stays faithful to the drawing.
+ */
+function fromSculpted(mask, name = 'The drawing') {
+  const flat = fromMask(mask, name),
+    [w, , h] = flat.size,
+    deep = flat.depths,
+    a = w + 2;
+  let rmax = 0;
+  for (let z = 0; z < h; z++)
+    for (let x = 0; x < w; x++) {
+      const r = deep[x + 1 + a * (z + 1)] - 0.5;
+      if (r > rmax) rmax = r;
+    }
+  const long = max(w, h),
+    cap = max(1, min(rmax, 0.19 * long)),
+    half = new Float64Array(w * h);
+  let maxHalf = 0;
+  for (let z = 0, i = 0; z < h; z++)
+    for (let x = 0; x < w; x++, i++) {
+      const r = deep[x + 1 + a * (z + 1)] - 0.5;
+      if (r > 0) {
+        const t = cap * Math.tanh(r / cap);
+        half[i] = t;
+        if (t > maxHalf) maxHalf = t;
+      }
+    }
+  const depth = max(2, 2 * maxHalf),
+    f = 1 / fineness(w, depth, h, 90000),
+    nx = max(1, round(w / f)),
+    ny = max(2, round(depth / f)),
+    nz = max(1, round(h / f)),
+    data = new Uint8Array(nx * ny * nz);
+  for (let z = 0; z < nz; z++) {
+    const sz = min(h - 1, floor((z + 0.5) * f));
+    for (let x = 0; x < nx; x++) {
+      const sx = min(w - 1, floor((x + 0.5) * f)),
+        t = half[sx + w * sz];
+      if (!(t > 0)) continue;
+      const reach = max(t, 0.55 * f);
+      for (let y = 0; y < ny; y++)
+        if (abs(y + 0.5 - ny / 2) * f < reach) data[x + nx * (y + ny * z)] = 1;
+    }
+  }
+  const cut = new Volume([nx, ny, nz], data).cropped();
+  if (!cut) throw Error(name + ' is empty. Draw something first.');
+  return cut;
+}
+/**
  * The block that shows one outline from the front and the other one from the right. Both outlines
  * get the same height. In the side view the front of the shape is on the left.
  */
@@ -444,6 +493,7 @@ module.exports = {
   fineness,
   fromMask,
   fromTurning,
+  fromSculpted,
   fromOutlines,
   maskFromImage,
 };

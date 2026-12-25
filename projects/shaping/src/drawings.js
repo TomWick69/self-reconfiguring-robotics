@@ -25,6 +25,7 @@ draw(
   'Apple',
   'fruit,peach,tomato',
   'o 36 60 26 32;o 64 60 26 32;o 50 70 22 26;-p 40,22 50,36 60,22;l 7 50,38 54,10;o 72 16 16 8',
+  { sculpt: true },
 );
 draw('moon', 'Moon', 'crescent,crescent moon,half moon,new moon', 'o 50 50 46 48;-o 76 42 42 44');
 draw(
@@ -32,6 +33,7 @@ draw(
   'Cloud',
   'sky,smoke,weather',
   'o 24 62 22 20;o 46 42 25 27;o 72 54 22 22;p 22,60 76,60 76,82 22,82;o 78 66 18 16',
+  { sculpt: true },
 );
 draw(
   'lightning',
@@ -44,42 +46,42 @@ draw(
   'Drop',
   'water,raindrop,water drop,tear,droplet,rain',
   'o 50 68 30 30;p 50,0 24,54 76,54',
+  { turn: true },
 );
 draw(
   'elephant',
   'Elephant',
   'mammoth,hippo,rhino',
   'o 44 44 36 28;o 80 38 17 19;p 86,40 100,40 98,92 86,92;p 14,50 32,50 32,96 14,96;p 52,60 70,60 70,96 52,96;l 6 10,40 2,66;-l 5 64,24 60,44 70,56',
+  { sculpt: true },
 );
 draw(
   'horse',
   'Horse',
   'pony,zebra,donkey,unicorn,deer,moose',
   'p 14,40 66,38 66,64 14,64;p 54,46 72,6 86,12 72,56;p 70,6 100,22 96,34 72,26;l 9 19,60 17,96;l 9 32,62 32,96;l 9 52,62 52,96;l 9 63,60 65,96;l 8 16,44 3,52 3,74',
-);
-draw(
-  'dinosaur',
-  'Dinosaur',
-  'dino,t rex,trex,tyrannosaurus,dragon,lizard,godzilla,kangaroo,crocodile',
-  'p 52,4 92,4 96,22 72,26 72,30 88,30 88,36 66,38 64,58 52,72 34,72 14,60 0,38 26,50 44,42 50,24;l 6 62,46 78,50 78,56;p 36,66 58,62 58,82 50,84 50,94 62,94 62,100 40,100 40,82',
+  { sculpt: true },
 );
 draw(
   'rabbit',
   'Rabbit',
   'bunny,hare,easter bunny,mouse,hamster,squirrel,rat',
   'o 44 74 34 25;o 70 48 20 18;o 60 18 6 22;o 76 16 6 22;o 10 72 10 10;p 40,88 86,88 86,99 40,99',
+  { sculpt: true },
 );
 draw(
   'penguin',
   'Penguin',
   'pinguin,seal',
   'o 50 58 26 36;o 50 20 17 18;p 62,14 88,22 62,28;l 9 28,42 10,70;l 9 72,42 90,70;l 9 40,95 28,96;l 9 60,95 74,96',
+  { sculpt: true },
 );
 draw(
   'whale',
   'Whale',
   'dolphin,orca,sea,ocean',
   'p 0,48 12,34 40,30 66,34 82,52 86,30 74,16 86,14 92,20 98,12 100,24 96,60 80,78 50,84 18,80 2,66;l 6 26,38 26,10 14,4;l 6 26,10 38,4;-o 18 54 4 4',
+  { sculpt: true },
 );
 draw(
   'spider',
@@ -92,12 +94,14 @@ draw(
   'Octopus',
   'squid,jellyfish,kraken,ghost,monster',
   'o 50 30 28 30;p 24,36 76,36 80,62 20,62;l 9 24,60 10,76 14,96;l 9 38,60 34,80 40,98;l 9 60,60 62,80 58,98;l 9 76,60 90,76 86,96;-o 40 30 5 6;-o 60 30 5 6',
+  { sculpt: true },
 );
 draw(
   'eagle',
   'Eagle',
   'bird of prey,hawk,falcon,seagull,crow,owl,parrot,flying bird,bat,vulture,condor',
   'o 50 48 11 26;o 50 18 9 10;p 44,30 6,14 0,30 8,48 42,56;p 56,30 94,14 100,30 92,48 58,56;p 42,66 58,66 66,92 34,92',
+  { sculpt: true },
 );
 draw(
   'guitar',
@@ -140,36 +144,42 @@ draw(
   'Hat',
   'top hat,cap,cowboy hat,cylinder hat,magician',
   'p 26,14 74,14 70,72 30,72;p 0,70 100,70 94,86 6,86',
+  { turn: true },
 );
 draw(
   'bell',
   'Bell',
   'alarm,ring bell,church bell,jingle bell',
   'o 50 40 28 34;p 22,40 78,40 86,72 94,82 6,82 14,72;o 50 90 11 10;o 50 5 7 7',
+  { turn: true },
 );
 draw(
   'ice-cream',
   'Ice cream',
   'ice cream cone,icecream,gelato,dessert,sundae,cupcake',
   'o 50 24 25 24;o 30 40 18 16;o 70 40 18 16;p 20,48 80,48 50,100',
+  { sculpt: true },
 );
 draw(
   'bottle',
   'Bottle',
   'flask,vase,milk,perfume,wine bottle,water bottle,jar',
   'p 40,0 60,0 60,8 57,10 57,28 74,42 74,100 26,100 26,42 43,28 43,10 40,8',
+  { turn: true },
 );
 draw(
   'lamp',
   'Lamp',
   'light,desk lamp,table lamp,lantern,lampshade',
   'p 32,2 68,2 90,48 10,48;p 45,46 55,46 55,90 45,90;p 24,88 76,88 76,100 24,100',
+  { turn: true },
 );
 draw(
   'bulb',
   'Light bulb',
   'idea,lightbulb,brain',
   'o 50 36 34 36;p 32,60 68,60 62,80 38,80;p 36,78 64,78 64,94 36,94;p 44,92 56,92 56,100 44,100',
+  { turn: true },
 );
 draw(
   'train',
@@ -224,6 +234,7 @@ draw(
   'Shoe',
   'boot,sneaker,sock,boots,sandal,slipper,slippers,flip flop,flip flops,sandals',
   'p 8,20 40,20 44,46 70,58 94,64 100,78 100,92 4,92',
+  { sculpt: true },
 );
 draw(
   'gear',
@@ -254,6 +265,7 @@ draw(
   'Bone',
   'dog bone,skeleton,femur',
   'l 18 20,50 80,50;o 14 38 14 14;o 14 62 14 14;o 86 38 14 14;o 86 62 14 14',
+  { sculpt: true },
 );
 draw(
   'puzzle',
@@ -266,12 +278,14 @@ draw(
   'Carrot',
   'vegetable,radish,turnip,chili,pepper',
   'p 28,34 72,34 54,96 46,96;o 50 34 22 9;l 8 50,30 50,2;l 8 46,30 28,8;l 8 54,30 72,8',
+  { sculpt: true },
 );
 draw(
   'teapot',
   'Teapot',
   'kettle,tea,tea pot,watering can,jug,pitcher,genie lamp',
   'o 48 62 30 28;p 30,86 66,86 66,96 30,96;p 28,30 68,30 68,38 28,38;o 48 24 7 7;p 72,58 88,30 98,30 98,38 80,78;o 16 56 16 20;-o 16 56 8 11',
+  { sculpt: true },
 );
 draw(
   'fork',
@@ -285,6 +299,7 @@ draw(
   'Candle',
   'torch,fire,flame,birthday candle',
   'p 34,40 66,40 66,90 34,90;l 5 50,40 50,30;o 50 20 9 13;p 50,0 44,16 56,16;p 16,88 84,88 78,100 22,100',
+  { turn: true },
 );
 draw(
   'dress',
@@ -292,18 +307,22 @@ draw(
   'skirt,shirt,t shirt,clothes,princess,ballerina,jacket,coat',
   'p 32,2 42,2 50,12 58,2 68,2 64,34 92,100 8,100 36,34',
 );
-draw('banana', 'Banana', 'plantain', 'o 46 24 52 62;-o 38 6 56 56;p 82,2 94,0 97,18 86,26');
+draw('banana', 'Banana', 'plantain', 'o 46 24 52 62;-o 38 6 56 56;p 82,2 94,0 97,18 86,26', {
+  sculpt: true,
+});
 draw(
   'pear',
   'Pear',
   'avocado',
   'o 50 70 28 28;o 50 40 17 20;p 34,44 66,44 76,66 24,66;l 7 50,24 56,4',
+  { sculpt: true },
 );
 draw(
   'cherry',
   'Cherries',
   'cherry,berry,berries',
   'o 24 78 20 20;o 74 74 20 20;l 7 26,62 60,8;l 7 72,58 60,8;o 78 12 18 9',
+  { sculpt: true },
 );
 draw(
   'pizza',
@@ -322,6 +341,7 @@ draw(
   'Balloon',
   'hot air balloon,air balloon,parachute',
   'o 50 34 34 34;p 22,52 78,52 60,76 40,76;p 40,84 60,84 60,100 40,100;l 5 42,74 42,88;l 5 58,74 58,88',
+  { sculpt: true },
 );
 draw(
   'magnifier',
@@ -346,6 +366,7 @@ draw(
   'Mountain',
   'mountains,volcano,hill,island,everest,peak',
   'p 0,96 36,14 54,54 68,32 100,96',
+  { sculpt: true },
 );
 draw(
   'flag',
@@ -364,12 +385,14 @@ draw(
   'Tooth',
   'molar,dentist',
   'o 34 32 28 30;o 66 32 28 30;p 10,40 90,40 80,98 66,98 56,66 44,66 34,98 20,98',
+  { sculpt: true },
 );
 draw(
   'turtle',
   'Turtle',
   'tortoise,ladybug',
   'o 44 56 36 32;-p 0,60 100,60 100,100 0,100;p 6,56 84,56 78,72 14,72;o 90 46 12 12;p 76,52 92,50 84,64 74,64;p 16,70 32,70 32,86 16,86;p 58,70 74,70 74,86 58,86',
+  { sculpt: true },
 );
 draw(
   'snail',
@@ -382,6 +405,7 @@ draw(
   'Pig',
   'piglet,cow,sheep,bear,bull,hedgehog,boar',
   'o 46 46 36 27;o 82 38 16 17;p 92,30 100,30 100,48 92,48;p 70,14 84,24 72,30;p 18,60 32,60 32,92 18,92;p 58,60 72,60 72,92 58,92;l 6 12,36 2,28 6,18',
+  { sculpt: true },
 );
 draw(
   'bed',
@@ -418,24 +442,28 @@ draw(
   'Chess pawn',
   'pawn,chess,chess piece,bishop,king,queen,game piece',
   'o 50 22 21 21;p 32,40 68,40 68,48 32,48;p 41,46 59,46 72,84 28,84;p 18,84 82,84 82,100 18,100',
+  { turn: true },
 );
 draw(
   'dumbbell',
   'Dumbbell',
   'weight,barbell,weights,gym,fitness,strong',
   'p 8,20 24,20 24,80 8,80;p 76,20 92,20 92,80 76,80;p 20,42 80,42 80,58 20,58;p 0,34 8,34 8,66 0,66;p 92,34 100,34 100,66 92,66',
+  { sculpt: true },
 );
 draw(
   'submarine',
   'Submarine',
   'u boat,yellow submarine,sub',
   'o 46 66 46 24;p 34,28 60,28 64,50 30,50;l 7 46,28 46,8 60,8;p 88,44 100,40 100,92 88,88;-o 26 64 6 6;-o 46 64 6 6;-o 66 64 6 6',
+  { sculpt: true },
 );
 draw(
   'ufo',
   'Flying saucer',
   'ufo,flying saucer,spaceship,alien,spacecraft,space',
   'o 50 58 50 17;o 50 42 24 24;l 6 26,70 14,92;l 6 74,70 86,92;l 6 50,70 50,92',
+  { sculpt: true },
 );
 draw(
   'planet',
@@ -448,6 +476,7 @@ draw(
   'Thumbs up',
   'thumb up,thumbs up,thumb,ok,yes,okay,approve,well done',
   'p 0,46 22,46 22,98 0,98;p 21,56 28,50 44,40 48,4 62,6 64,40 94,40 98,52 90,94 21,94',
+  { sculpt: true },
 );
 draw(
   'eye',

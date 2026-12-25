@@ -12,6 +12,7 @@ const {
   refined,
   fromMask,
   fromTurning,
+  fromSculpted,
   fromOutlines,
   maskFromImage,
 } = require('./pictures');
@@ -19,7 +20,21 @@ const { parseMesh, fromMesh } = require('./meshes');
 const { min, max, abs, floor, ceil, round } = Math;
 
 const LEAST = 16,
-  MOST = 512;
+  MOST = 2048,
+  /** Bounded cache of fine volumes for preset pictures, so changing n reuses the volume. */
+  volumes = new Map();
+function volumeOf(design) {
+  if (volumes.has(design.id)) return volumes.get(design.id);
+  const mask = design.picture(),
+    volume = design.turn
+      ? fromTurning(mask, design.name)
+      : design.sculpt
+        ? fromSculpted(mask, design.name)
+        : fromMask(mask, design.name);
+  if (volumes.size >= 64) volumes.delete(volumes.keys().next().value);
+  volumes.set(design.id, volume);
+  return volume;
+}
 const facts = ({ id, name, group, words, hollow, weak, signs }) => ({
     id,
     name,
@@ -356,7 +371,43 @@ function settle(draft, n, bound = Infinity, beam = 3) {
       for (const j of cells) sum += harm(j);
       return sum;
     },
-    whole = () => adds || pieces(block).count === 1;
+    // Local reconnection check: G - S stays connected iff all filled neighbors of S remain in one piece.
+    marks = new Int32Array(data.length),
+    queue = new Int32Array(data.length),
+    targets = new Int32Array(data.length);
+  let stamp = 0;
+  const whole = (more) => {
+    if (adds) return true;
+    const tag = ++stamp;
+    let need = 0,
+      first = -1;
+    for (const i of more)
+      for (const s of steps) {
+        const q = i + s;
+        if (data[q] && targets[q] !== tag) {
+          targets[q] = tag;
+          need++;
+          if (first < 0) first = q;
+        }
+      }
+    if (need <= 1) return need === 1;
+    let head = 0,
+      tail = 0,
+      seen = 1;
+    marks[first] = tag;
+    queue[tail++] = first;
+    while (head < tail) {
+      const p = queue[head++];
+      for (const s of steps) {
+        const q = p + s;
+        if (!data[q] || marks[q] === tag) continue;
+        marks[q] = tag;
+        if (targets[q] === tag && ++seen === need) return true;
+        queue[tail++] = q;
+      }
+    }
+    return false;
+  };
   let left = goal,
     paid = 0;
   while (left > SEARCH) {
@@ -364,7 +415,7 @@ function settle(draft, n, bound = Infinity, beam = 3) {
     let best = null;
     groupsAround(seeds(12), left, (more) => {
       const cost = total(more) / more.length - 0.01 * more.length;
-      if ((!best || cost < best.cost - 1e-9) && whole()) best = { cost, more };
+      if ((!best || cost < best.cost - 1e-9) && whole(more)) best = { cost, more };
     });
     if (!best) break;
     for (const j of best.more) data[j] = mark;
@@ -385,7 +436,7 @@ function settle(draft, n, bound = Infinity, beam = 3) {
         if (
           paid + cost + (left - cells.length) * LEAST_CELL >= min(bound, 50 + paid) ||
           (row.length >= beam && row[beam - 1].cost <= cost + 1e-9) ||
-          !whole()
+          (more.length > 1 && !whole(more))
         )
           return;
         const key = cells.sort((a, b) => a - b).join();
@@ -638,13 +689,14 @@ function drafts(volume, n, { hollow, depth, detail }) {
     };
     if (form.thin) knit(block, share);
     const full = form.volume.filled / (step[0] * step[1] * step[2]),
+      bloat = form.thin ? max(0, 1 - volume.filled / form.volume.filled) : 0,
       room = hollow ? peel(block, false) : null;
     return {
       block,
       flat: flat && !room?.some(Boolean) ? 1 : -1,
       void: room,
       thin: form.thin > 0,
-      loss: 1 - inside / (cells + full - inside),
+      loss: 1 - inside / (cells + full - inside) + 0.65 * bloat,
       soft: (i) => share(i) - 0.5,
       ideal: () => ({ volume, from, step }),
     };
@@ -659,7 +711,7 @@ function drafts(volume, n, { hollow, depth, detail }) {
       wish = (n / (detail * share)) ** (1 / 3),
       // Not much deeper than its strokes are wide.
       stroke = ((2.4 * volume.filled) / edge / long) * Math.sqrt(n / (share * wish)),
-      best = max(1, min(wish, 1.5 * stroke + 0.3));
+      best = max(1, min(wish, 1.2 * stroke + 0.15));
     for (const v of new Set([floor(best), ceil(best), ceil(best) + 1]))
       wishes.push([v, STRETCH * ((v - best) / (best + 1.5)) ** 2]);
   }
@@ -837,26 +889,29 @@ function finely(draft, fine = 4) {
   const { solid, lo } = draft,
     // The skin of an open body goes on below the floor.
     under = solid.skin === 'open' ? 1 : 0,
-    size = solid.size.map((v, k) => (v + (k === 2 ? under : 0)) * fine),
+    box = solid.size[0] * solid.size[1] * (solid.size[2] + under),
+    step = max(2, min(fine, floor(Math.cbrt(220000 / max(1, box))))),
+    size = solid.size.map((v, k) => (v + (k === 2 ? under : 0)) * step),
     data = new Uint8Array(size[0] * size[1] * size[2]);
   for (let z = 0, i = 0; z < size[2]; z++)
     for (let y = 0; y < size[1]; y++)
       for (let x = 0; x < size[0]; x++, i++)
         if (
           solid.depth(
-            lo[0] + (x + 0.5) / fine,
-            lo[1] + (y + 0.5) / fine,
-            lo[2] - under + (z + 0.5) / fine,
+            lo[0] + (x + 0.5) / step,
+            lo[1] + (y + 0.5) / step,
+            lo[2] - under + (z + 0.5) / step,
           ) > 0
         )
           data[i] = 1;
-  return { volume: new Volume(size, data), from: [0, 0, under * fine], step: [fine, fine, fine] };
+  return { volume: new Volume(size, data), from: [0, 0, under * step], step: [step, step, step] };
 }
 /** Overlap of the final cells with the ideal shape itself, measured on a much finer grid. */
 function likeness(draft, data) {
   const { block } = draft,
     { from, step, volume: whole } = draft.ideal ? draft.ideal() : finely(draft),
-    layers = whole.flat ? block.size[1] : 1;
+    layers = whole.flat ? block.size[1] : 1,
+    open = draft.solid?.skin === 'open';
   let volume = whole;
   if (draft.void?.some(Boolean)) {
     // The ideal skin is one module thick.
@@ -879,7 +934,8 @@ function likeness(draft, data) {
   for (let z = 0, i = 0; z < block.h; z++)
     for (let y = 0; y < block.d; y++)
       for (let x = 0; x < block.w; x++, i++) {
-        const inside = whole.flat ? y >= block.rim && y < block.rim + layers : true,
+        const inside =
+            (!open || z >= block.rim) && (whole.flat ? y >= block.rim && y < block.rim + layers : true),
           share = inside ? shares[x + grid[0] * ((whole.flat ? 0 : y) + grid[1] * z)] : 0;
         ideal += share;
         if (data[i]) {
@@ -1024,7 +1080,7 @@ function explain({ best, notes }, n, options) {
 }
 /** Build a shape with exactly n cells. */
 function makeShape(spec, n, options = {}) {
-  const o = { hollow: false, ground: true, ...options };
+  const o = { hollow: false, ground: true, metrics: true, ...options };
   if (!Number.isInteger(n) || n < LEAST || n > MOST)
     throw Error('Choose a whole number of modules from ' + LEAST + ' to ' + MOST + '.');
   if (!spec || typeof spec !== 'object') throw Error('No shape was given.');
@@ -1033,15 +1089,17 @@ function makeShape(spec, n, options = {}) {
     const design = designs.get(spec.id);
     if (!design) throw Error('There is no shape called "' + spec.id + '".');
     if (design.picture) {
-      const volume = design.turn ? fromTurning(design.picture()) : fromMask(design.picture());
-      made = { ...fromVolume(volume, n, o, design.name, { detail: 90 }), notes: [] };
+      made = { ...fromVolume(volumeOf(design), n, o, design.name, { detail: 200 }), notes: [] };
     } else made = fromDesign(design, n, o);
   } else if (spec.type === 'text') made = fromText(spec.text, n, o);
   else if (spec.type === 'mask' && spec.how === 'revolve')
     made = fromVolume(fromTurning(spec.mask, 'The drawing'), n, o, spec.name || 'Turned drawing');
+  else if (spec.type === 'mask' && spec.how === 'sculpt')
+    made = fromVolume(fromSculpted(spec.mask, 'The drawing'), n, o, spec.name || 'Sculpted drawing');
   else if (spec.type === 'mask')
     made = fromVolume(fromMask(spec.mask), n, o, spec.name || 'Drawing', {
       depth: checkDepth(spec.depth, n),
+      detail: 140,
     });
   else if (spec.type === 'hull')
     made = fromVolume(fromOutlines(spec.front, spec.side), n, o, spec.name || 'Two outlines');
@@ -1078,7 +1136,7 @@ function makeShape(spec, n, options = {}) {
       pruned: pick(best.links.pruned),
       islands: best.links.islands,
     },
-    metrics: measure(cells, raw, { likeness: likeness(best.draft, data) }),
+    metrics: o.metrics ? measure(cells, raw, { likeness: likeness(best.draft, data) }) : null,
     notes: explain(made, n, o),
     debug: { dims: best.dims, total: best.total },
   };

@@ -6,8 +6,8 @@ import { find } from './film.js';
 import { beside, tree } from './scene.js';
 
 const FAR = 30000,
-  SERIALS = 4096,
-  TERM = 2 ** 22;
+  SERIALS = 65536,
+  TERM = 2 ** 26;
 /** What a module does, and why. */
 export const ROLE = {
   loose: ['Knows nothing yet', 'Nobody has told it a wish. It rests until a robot touches it.'],

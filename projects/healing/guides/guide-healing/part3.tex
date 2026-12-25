@@ -2,7 +2,7 @@
 The count is done. The module at the root of the tree knows that the robot has, say, 128 modules, where its middle is, and where its lowest module stands. Now the robot needs one answer that everybody shares: \emph{where exactly shall the chair stand?} If two modules had different ideas about that, they would build two halves of two chairs.
 
 \sub{Everybody draws alone}
-You might expect that the root now sends a long list of 128 cells through the robot. It does not. Every module carries the same little drawing program. If you tell it ``chair'' and ``128'', it works out the drawing by itself, and because the program and the two inputs are the same, all 128 drawings are the same. So a word and a number are enough. For fewer than 16 or more than 512 modules, and if the shape maker refuses a wish, the drawing is a plain block.
+You might expect that the root now sends a long list of 128 cells through the robot. It does not. Every module carries the same little drawing program. If you tell it ``chair'' and ``128'' (and whether it should be solid or hollow), it works out the drawing by itself, and because the program and the inputs are the same, all 128 drawings are the same. So a word and a number are enough. For fewer than 16 or more than 2{,}048 modules, and if the shape maker refuses a wish, the drawing is a plain block.
 
 What is still missing is the \emph{place} of the drawing. A drawing is like a stencil that you can push around on the floor. To say where it lies, two numbers are enough.
 
@@ -24,21 +24,23 @@ Take eight modules that look like a street lamp: one module on the floor at $(0,
 
 \begin{tab}{Yes votes in the lamp for a block of eight. Columns: the place along $x$, seen from the middle. Rows: the place along $y$. A star means that one of the voters stands on the floor.}
 \begin{tabular}{r|rrrrr}
+\toprule
  & $-2$ & $-1$ & $0$ & $+1$ & $+2$\\\midrule
 $+2$ & 0 & 0 & 1 & 2 & 1\\
 $+1$ & 2* & 3* & 3 & \textbf{4} & 3\\
 $0$ & 2* & \textbf{3*} & 2 & 2 & 2\\
 $-1$ & 0 & 0 & 0 & 0 & 0\\
 $-2$ & 0 & 0 & 0 & 0 & 0\\
+\bottomrule
 \end{tabular}
 \end{tab}
 
 The largest number is the 4. But look at who has voted there: four modules of the roof. None of them stands on the floor. If the robot chose this place, all its voters would hang in the air, and nobody could be the fixed foot of the work. So this place does not count. The best places with a foot have three votes. There are two of them, and then the one that is closer to the middle wins: one cell to the left. The block will stand at $(1,0)$, and three modules can stay where they are.
 
 \sub{Two numbers in one}
-How does the root know whether a voter stands on the floor? The totals would have to carry a second number. There is a neat trick for it: a vote from the floor does not count 1, it counts $1024+1=1025$. Now one total holds both. In the lamp, the winner has the total
-\[1025+1+1=1027=1\cdot1024+3 .\]
-Divide by 1024: the whole part, 1, is the number of feet. The rest, 3, is the number of votes. The place with four votes has the total $4$, so its whole part is 0: no feet, not allowed. This works as long as a robot has fewer than 1024 modules, because then the rest can never run over into the feet. It is the same trick as writing 3~euros and 27~cents as 327 cents.
+How does the root know whether a voter stands on the floor? The totals would have to carry a second number. There is a neat trick for it: a vote from the floor does not count 1, it counts $2^{20}+1=1{,}048{,}577$. Now one total holds both. In the lamp, the winner has the total
+\[1{,}048{,}577+1+1=1{,}048{,}579=1\cdot1{,}048{,}576+3 .\]
+Divide by $2^{20}=1{,}048{,}576$: the whole part, 1, is the number of feet. The remainder, 3, is the number of votes. The place with four votes has the total $4$, so its whole part is 0: no feet, not allowed. This works for all robots up to 2{,}048 modules (and indeed below $2^{20}$), because the remainder can never run over into the feet. It is the same trick as writing 3~euros and 27~cents as 327 cents.
 
 If no place at all has a foot, the shape is put so that its own foot, the cell of the lowest layer closest to its middle, stands exactly where the lowest module is. So there is always one who is right already.
 
@@ -51,9 +53,9 @@ Not everybody can be the head. A candidate must
 \item be in a cell of the shape already. Then it never has to go away;
 \item be as close to the middle of the shape as possible. Then the ways are short.
 \end{itemize}
-The third rule is a number of points: 1000 points, less 8 for every cell of distance from the middle. A module 3 cells away gets $1000-24=976$ points, a module 5 cells away gets $960$. Nobody compares lists. Everybody who is allowed simply calls out a new name in which the points come right after the term, and the strongest name wins, as you know from section~\ref{g:names}. If two have the same points, the higher number of the module decides.
+The third rule gives a key from 1 to 1,001: 1 plus a score of 1,000 points, less 8 for every cell of distance from the middle (so a candidate always has a non-zero key, beating key 0). A module 3 cells away gets key $1+(1{,}000-24)=977$, and a module 5 cells away gets $961$. Nobody compares lists. Everybody who is allowed simply calls out a new name in which the key comes right after the term, and the strongest name wins, as you know from Section~\ref{g:names}. If two have the same key, the higher number of the module decides.
 
-In the lamp only one module stands on the floor. It gets $993$ points, because it is $0.87$ cells away from the middle of the block, and $8\times0.87$ is about 7. It has no rival, so it is the head.
+In the lamp only one module stands on the floor. It gets key $994$, because it is $0.87$ cells away from the middle of the block, and $1{,}000-\mathrm{round}(8\times0.87)=993$, plus 1. It has no rival, so it is the head.
 
 \sub{Count again, then start}
 When the new name has reached everybody, all are counted once more. Why again? Because the world does not wait. While the robot was voting, somebody may have joined it. The plan holds for exactly $n$ modules. If the new count says $n$, the head gives the \textbf{start signal}. It runs down the tree from holder to holder, and whoever gets it may move. If the number is different, there is an alarm, and everything starts over with the right number. In the simulator all this usually takes 2 to 5 ticks.
@@ -62,11 +64,11 @@ When the new name has reached everybody, all are counted once more. Why again? B
 
 \begin{questions}
 \item In the lamp, how many yes votes does the module at $(4,0,1)$ give, if only places from $-2$ to $+2$ around the middle count?
-\item A total is 3{,}090. How many voters stand on the floor, and how many votes are there?
+\item A total is 3{,}145{,}746. How many voters stand on the floor, and how many votes are there?
 \item Why is it enough to send the word and the number instead of the list of cells?
-\item Two modules stand on the floor and in the shape, 2 and 4 cells from the middle. Who becomes the head, and with how many points?
+\item Two modules stand on the floor and in the shape, 2 and 4 cells from the middle. Who becomes the head, and with which key?
 \end{questions}
-\answers{1.~Two. It is inside if $a$ is 4 or 5. The place $a=4$ is $+2$ and counts, with $b=0$ and $b=1$. The place $a=5$ would be $+3$ and is not asked. 2.~$3090=3\cdot1024+18$: three feet and 18 votes. 3.~The drawing program gives the same drawing for the same word and number, and everybody has the program. 4.~The first one, with $1000-16=984$ points against $968$.}
+\answers{1.~Two. It is inside if $a$ is 4 or 5. The place $a=4$ is $+2$ and counts, with $b=0$ and $b=1$. The place $a=5$ would be $+3$ and is not asked. 2.~$3{,}145{,}746=3\cdot1{,}048{,}576+18$: three feet and 18 votes. 3.~The drawing program gives the same drawing for the same word and number, and everybody has the program. 4.~The first one, with key $1+(1{,}000-16)=985$ against $969$.}
 
 \topic{The heartbeat}\label{g:heart}
 From the start signal on, modules let go of each other, climb and dock somewhere else, many at the same time. And the robot must not fall apart at any moment. For this every module has to be sure of one thing: \emph{if I leave now, do the others still hold together?} It cannot see the whole robot. But it can listen to the heartbeat.
@@ -92,11 +94,13 @@ The head $H$ and three others form a square. $A$ and $C$ touch $H$, and $B$ is i
 
 \begin{tab}{How the beat 18 runs through the square. The boards show what each module has written at the end of the round.}
 \begin{tabular}{clcccc}
+\toprule
 round & what happens & $H$ & $A$ & $C$ & $B$\\\midrule
 0 & the head beats & \textbf{18} & 17 & 17 & 17\\
 1 & $A$ and $C$ read 18. $C$ passes it on, $A$ waits & 18 & 17 & \textbf{18} & 17\\
 2 & $B$ reads 18 on $C$ and hangs on $C$ & 18 & 17 & 18 & \textbf{18}\\
-5 & $A$ shows 18 now, but nobody needs it any more & 18 & \textbf{18} & 18 & 18\\
+5 & $A$ shows 18 now, but nobody needs it anymore & 18 & \textbf{18} & 18 & 18\\
+\bottomrule
 \end{tabular}
 \end{tab}
 
@@ -109,10 +113,12 @@ So module 1 doubles its patience. As long as others hang on it at the end of a t
 
 \begin{tab}{The ring of 14. Module 2 takes the beat from the side where it arrives first.}
 \begin{tabular}{cccccl}
+\toprule
 tick & held back & short way & long way & first & module 2 hangs on\\\midrule
 1 & 4 rounds & round 6 & round 12 & short & module 1\\
 2 & 8 rounds & round 10 & round 12 & short & module 1\\
 3 & 16 rounds & round 18 & round 12 & long & \textbf{module 3}\\
+\bottomrule
 \end{tabular}
 \end{tab}
 
@@ -161,6 +167,7 @@ Seven modules shall form a chair, seen from the side. In coordinates (to the rig
 
 \begin{tab}{Taking the chair apart. In brackets: the distance to the head. All other places hold somebody at this moment.}
 \begin{tabular}{clll}
+\toprule
 step & places that hold no others & removed & number\\\midrule
 1 & right foot (4), top of the back (3) & right foot $(2,0)$ & 7\\
 2 & top of the back (3), right end of the seat (3) & top of the back $(0,3)$ & 6\\
@@ -169,6 +176,7 @@ step & places that hold no others & removed & number\\\midrule
 5 & middle of the seat (2) & middle of the seat $(1,1)$ & 3\\
 6 & left end of the seat (1) & left end of the seat $(0,1)$ & 2\\
  & only the head is left & & 1\\
+\bottomrule
 \end{tabular}
 \end{tab}
 
@@ -190,10 +198,12 @@ Take a solid cube of $3\times3\times3$ cells, with the head in the middle of the
 
 \begin{tab}{The numbers in a cube of 27 modules, seen from above. The middle of the cube has number 6.}
 \begin{tabular}{ccc@{\hspace{26pt}}ccc@{\hspace{26pt}}ccc}
+\toprule
 \multicolumn{3}{c@{\hspace{26pt}}}{bottom layer} & \multicolumn{3}{c@{\hspace{26pt}}}{middle layer} & \multicolumn{3}{c}{top layer}\\\midrule
 9 & 5 & 10 & 18 & 14 & 19 & 26 & 23 & 27\\
 3 & \textbf{1} & 4 & 12 & \textbf{6} & 13 & 21 & 15 & 22\\
 7 & 2 & 8 & 16 & 11 & 17 & 24 & 20 & 25\\
+\bottomrule
 \end{tabular}
 \end{tab}
 
@@ -201,7 +211,7 @@ The middle has number 6. Its neighbors are 1 below it, then 11, 12, 13 and 14 ar
 
 This is no luck. In the game, the middle can only be removed after one can see it from outside, so at least one of its neighbors must have been removed \emph{before} it. Played backwards, this neighbor is filled \emph{after} it. The same holds for every place in every shape: when its turn comes, there is a free side through which it can be reached.
 
-There is one limit, and it is an honest one. The game promises this for a robot in which all smaller numbers are filled \emph{and nothing else is in the way}. At the beginning a lot is in the way: the heap from which the shape is made. That is why the robot also needs a nose for the shortest way, and somebody who listens if one gets stuck. The nose comes in the next section, the listening in section~\ref{g:stuck}.
+There is one limit, and it is an honest one. The game promises this for a robot in which all smaller numbers are filled \emph{and nothing else is in the way}. At the beginning a lot is in the way: the heap from which the shape is made. That is why the robot also needs a nose for the shortest way, and somebody who listens if one gets stuck. The nose comes in the next section, the listening in Section~\ref{g:stuck}.
 
 \sub{And after a blow?}
 The game costs a little time to play, but the robot rarely has to play it. If a hole is torn into the shape, there is a new count, a new drawing for fewer modules and maybe a new head. Everybody plays the game once and has a new list. Most modules find that they stand in a place of the new shape and touch somebody who is at home. They are at home at once and do not move at all. Only the others have to go.

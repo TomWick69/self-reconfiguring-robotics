@@ -1,12 +1,14 @@
 /* How much do the modules have to say? The size of a board in bits.
  *
- * Every field gets as many bits as it needs for robots of up to 4,096 modules within 1,000 cells. A module
- * need not repeat what has not changed: then a mask tells which fields follow. The wish itself, a word or a
- * drawing, is sent once to every new neighbor and only counts with its number here. */
+ * Every field gets as many bits as it needs for robots of up to 2,048 modules (with 16-bit identities and
+ * coordinates within 8,192 cells). A module need not repeat what has not changed: then a mask tells which
+ * fields follow. The wish itself, a word or a drawing, is sent once to every new neighbor and only counts
+ * with its number here. */
 'use strict';
-const NAME = 12,
-  WAY = 11,
-  PLACE = 32,
+const NAME = 16,
+  COUNT = 12,
+  WAY = 13,
+  PLACE = 41,
   list = (size) => (value) => 3 + size * value.filter((x) => x !== undefined).length;
 
 /** @type {Record<string, number | ((value: any) => number)>} */
@@ -14,26 +16,26 @@ const sizes = {
   id: NAME,
   stamp: 16,
   // Term, suitability and identity
-  name: 20 + 10 + NAME,
+  name: 26 + 10 + NAME,
   up: 3,
   beat: 16,
   go: 1,
-  x: 11,
-  y: 11,
-  z: 10,
+  x: 14,
+  y: 14,
+  z: 13,
   stage: 2,
   ready: 1,
   // Number of the wish, count, middle, goal, carpet
-  ask: (ask) => (ask ? 1 + 16 + 10 + PLACE + 23 + 1 : 1),
-  sum: (sum) => (sum ? 1 + 10 + 40 + PLACE + 20 * (sum.votes?.length ?? 0) : 1),
+  ask: (ask) => (ask ? 1 + 16 + COUNT + PLACE + 29 + 1 : 1),
+  sum: (sum) => (sum ? 1 + COUNT + 48 + PLACE + 2 * COUNT * (sum.votes?.length ?? 0) : 1),
   counted: 6,
-  wish: (wish) => (wish ? 1 + 16 + 23 : 1),
+  wish: (wish) => (wish ? 1 + 16 + 29 : 1),
   // Number of the wish, kind of shape, count, place, head, how many can stay, and what the others are for
-  plan: (plan) => (plan ? 1 + 16 + 2 + 10 + 2 * PLACE + 10 + 2 : 1),
-  home: 10,
+  plan: (plan) => (plan ? 1 + 16 + 2 + COUNT + 2 * PLACE + COUNT + 2 : 1),
+  home: COUNT,
   walk: 1,
   set: 1,
-  rank: 10,
+  rank: COUNT,
   drop: 1,
   own: 6 * WAY,
   way: 6 * WAY,

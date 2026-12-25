@@ -384,31 +384,74 @@ class Builder {
   }
   /** Distance of every cell from a cell if modules that stay are walls and others are not. */
   field(to) {
-    if (!this.fields.has(to)) {
-      // Along a line there are too many of them to keep.
-      if (this.fields.size * this.space.volume > 2e7) this.fields.clear();
+    let far = this.fields.get(to);
+    if (!far) {
+      // Along a line there are too many of them to keep. Drop the oldest one first.
+      if (this.fields.size * this.space.volume > 4e7)
+        this.fields.delete(this.fields.keys().next().value);
       const { map, kept, space } = this,
-        far = new Float32Array(space.volume).fill(Infinity),
-        queue = [to];
+        queue = new Int32Array(space.volume);
+      far = new Float32Array(space.volume).fill(Infinity);
       far[to] = 0;
-      for (const c of queue)
-        for (const s of space.steps)
-          if (far[c + s] === Infinity && !kept[c + s] && map[c + s] !== WALL) {
-            far[c + s] = far[c] + 1;
-            queue.push(c + s);
+      let head = 0,
+        tail = 0;
+      queue[tail++] = to;
+      while (head < tail) {
+        const c = queue[head++],
+          next = far[c] + 1;
+        for (const s of space.steps) {
+          const q = c + s;
+          if (far[q] === Infinity && !kept[q] && map[q] !== WALL) {
+            far[q] = next;
+            queue[tail++] = q;
           }
+        }
+      }
       this.fields.set(to, far);
     }
-    return this.fields.get(to);
+    return far;
   }
   /** Prices that tell which module suits which place if all of them are paired as cheaply as possible. */
   appraise() {
     const open = this.open(),
       spare = [...this.modules()].filter((c) => !this.goal[c]),
-      cost = (i, j) => Math.min(this.field(open[j])[spare[i]], 9999),
-      { u, v } = this.options.priced ? assign(open.length, cost) : { u: [], v: [] };
-    this.value = new Map(spare.map((c, i) => [c, u[i] ?? 0]));
-    this.worth = new Map(open.map((c, j) => [c, v[j] ?? 0]));
+      m = open.length;
+    /** @type {ArrayLike<number>} */
+    let u = [],
+      /** @type {ArrayLike<number>} */
+      v = [];
+    if (this.options.priced && m) {
+      const dist = new Int32Array(m * m),
+        { map, kept, space } = this,
+        far = new Int32Array(space.volume),
+        queue = new Int32Array(space.volume);
+      for (let j = 0; j < m; j++) {
+        far.fill(9999);
+        const start = open[j];
+        far[start] = 0;
+        let head = 0,
+          tail = 0;
+        queue[tail++] = start;
+        while (head < tail) {
+          const c = queue[head++],
+            next = far[c] + 1;
+          if (next >= 9999) continue;
+          for (const s of space.steps) {
+            const q = c + s;
+            if (far[q] === 9999 && !kept[q] && map[q] !== WALL) {
+              far[q] = next;
+              queue[tail++] = q;
+            }
+          }
+        }
+        for (let i = 0; i < m; i++) dist[i * m + j] = far[spare[i]];
+      }
+      ({ u, v } = assign(m, (i, j) => dist[i * m + j]));
+    }
+    this.value = new Float64Array(this.space.volume);
+    this.worth = new Float64Array(this.space.volume);
+    for (let i = 0; i < spare.length; i++) this.value[spare[i]] = u[i] ?? 0;
+    for (let j = 0; j < open.length; j++) this.worth[open[j]] = v[j] ?? 0;
   }
   /** Modules that can leave right now, with the regions that they face. */
   movers(label) {
@@ -446,23 +489,73 @@ class Builder {
       doors = new Map(slots.map((q) => [q, this.door(q)]));
     // Modules that are in place already move only if nobody else can.
     for (const spare of [true, false]) {
-      const pairs = [];
-      for (const { c: from, faces, spare: own } of movers)
-        for (const to of slots) {
-          const door = doors.get(to);
-          if (own !== spare || !faces.has(label[to])) continue;
-          if (!door || (door.room && door.side[from] !== door.room)) continue;
-          const promise = (this.value.get(from) ?? 0) + (this.worth.get(to) ?? 0);
-          pairs.push({ from, to, promise, loss: this.field(to)[from] - promise });
+      const ownMovers = movers.filter((m) => m.spare === spare),
+        validSlots = slots.filter((to) => doors.get(to));
+      if (!ownMovers.length || !validSlots.length) continue;
+      // Keep only the `tries` best pairs in a fast pass (exact tie-break: loss, to, from).
+      const top = [],
+        less = (a, b) => a.loss - b.loss || a.to - b.to || a.from - b.from;
+      let cutoff = Infinity;
+      for (const to of validSlots) {
+        const door = doors.get(to),
+          reg = label[to],
+          far = this.field(to),
+          w = this.worth[to];
+        for (const { c: from, faces } of ownMovers) {
+          if (!faces.has(reg) || (door.room && door.side[from] !== door.room)) continue;
+          const promise = this.value[from] + w,
+            loss = far[from] - promise;
+          if (top.length >= tries && loss > cutoff) continue;
+          const item = { from, to, promise, loss };
+          if (top.length < tries) {
+            top.push(item);
+            if (top.length === tries) {
+              top.sort(less);
+              cutoff = top[tries - 1].loss;
+            }
+          } else if (less(item, top[tries - 1]) < 0) {
+            let pos = tries - 1;
+            while (pos > 0 && less(item, top[pos - 1]) < 0) {
+              top[pos] = top[pos - 1];
+              pos--;
+            }
+            top[pos] = item;
+            cutoff = top[tries - 1].loss;
+          }
         }
-      pairs.sort((a, b) => a.loss - b.loss || a.to - b.to || a.from - b.from);
+      }
+      if (top.length < tries) top.sort(less);
+      /** @type {{ from: number, to: number, trip: any, score: number } | null} */
       let best = null;
-      for (const [k, { from, to, promise, loss }] of pairs.entries()) {
-        if (best && (k >= tries || rate * loss >= best.score)) break;
-        const limit = best ? best.score + rate * promise : Infinity,
-          trip = table ? this.schedule(from, to, limit) : null,
-          price = table ? (trip?.price ?? Infinity) : this.walk(from, to, limit);
-        if (price < limit) best = { from, to, trip, score: price - rate * promise };
+      const tryList = (list) => {
+        for (let k = 0; k < list.length; k++) {
+          const { from, to, promise, loss } = list[k];
+          if (best && (k >= tries || rate * loss >= best.score)) break;
+          const limit = best ? best.score + rate * promise : Infinity,
+            trip = table ? this.schedule(from, to, limit) : null,
+            price = table ? (trip?.price ?? Infinity) : this.walk(from, to, limit);
+          if (price < limit) best = { from, to, trip, score: price - rate * promise };
+        }
+      };
+      tryList(top);
+      // Only if all top `tries` pairs failed (e.g. balance blocked them), scan the rest.
+      if (!best && top.length === tries) {
+        const rest = [];
+        const last = top[tries - 1];
+        for (const to of validSlots) {
+          const door = doors.get(to),
+            reg = label[to],
+            far = this.field(to),
+            w = this.worth[to];
+          for (const { c: from, faces } of ownMovers) {
+            if (!faces.has(reg) || (door.room && door.side[from] !== door.room)) continue;
+            const promise = this.value[from] + w,
+              item = { from, to, promise, loss: far[from] - promise };
+            if (less(item, last) > 0) rest.push(item);
+          }
+        }
+        rest.sort(less);
+        tryList(rest);
       }
       if (best) {
         this.send(best.from, best.to, best.trip);
@@ -696,12 +789,13 @@ function roll(start, goal, options, log, report) {
     body = new Builder(start, goal, { ...options, room }, log),
     film = journal(),
     // Both work in the same box, so their cells have the same numbers.
-    other = new Builder(goal, goal, { ...options, room, timed: false }, film);
-  return (
-    unroll(other, ways[1], (k) => report(k)) &&
-    unroll(body, ways[0], (k) => report(start.length + k)) &&
-    film.trips.reverse().every(([from, to]) => body.send(to, from))
-  );
+    other = new Builder(goal, goal, { ...options, room, timed: false }, film),
+    ok =
+      unroll(other, ways[1], (k) => report(k)) &&
+      unroll(body, ways[0], (k) => report(start.length + k)) &&
+      film.trips.reverse().every(([from, to]) => body.send(to, from));
+  log.releases += film.releases;
+  return ok;
 }
 
 /** One attempt from a start to a goal. Returns what was decided, with a reason if it did not work out. */

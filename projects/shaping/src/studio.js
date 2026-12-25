@@ -243,7 +243,7 @@ export function studio(renderer) {
   panel(0.9, 5, 3, 7, 2, 3);
   panel(18, 18, 0.4, 0, -5, 0);
   const baker = new T.PMREMGenerator(renderer),
-    { texture } = baker.fromScene(room, 0.03, 0.1, 40, { size: 128 });
+    { texture } = baker.fromScene(room, 0.03, 0.1, 40, { size: 256 });
   baker.dispose();
   room.traverse((mesh) => {
     mesh.geometry?.dispose();
@@ -274,10 +274,11 @@ export function world(name, environment, detail = 2048) {
 /** Brightness of the lights in the light and the dark theme. */
 export function light(scene, dark) {
   const { sun, sky } = scene.userData;
-  scene.environmentIntensity = dark ? 0.7 : 0.62;
+  scene.environmentIntensity = dark ? 0.72 : 0.65;
   sky.intensity = dark ? 1.3 : 2;
-  sky.color.set(dark ? 0xdfe5f2 : 0xffffff);
+  sky.color.set(dark ? 0xdbe4f5 : 0xf4f7ff);
   sky.groundColor.set(dark ? 0x3b4049 : 0xb9bdc5);
+  sun.color.set(dark ? 0xfff8ee : 0xfffcf6);
   sun.intensity = dark ? 1.9 : 2.1;
   sun.shadow.intensity = dark ? 0.85 : 0.7;
 }

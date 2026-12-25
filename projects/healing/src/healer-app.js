@@ -40,19 +40,19 @@ import {
 } from '../../shaping/src/shell.js';
 
 const LEAST = 16,
-  MOST = 512,
+  MOST = 2048,
   /** Ticks per second at the usual pace, and while one listens to every round. */
   BEAT = 6,
   TALKING = 0.27,
   /** After so many ticks without any change the swarm sleeps until something happens. */
   REST = 14,
   /** The longest time that one can skip. */
-  SKIP = 1200;
+  SKIP = 3600;
 const groups = {
   everyday: 'Everyday things',
   simple: 'Simple shapes',
   more: 'More things',
-  pictures: 'Flat pictures',
+  pictures: 'More pictures',
   adversarial: 'Hard cases',
 };
 /** @typedef {{ key: string, name: string, spec: any }} Wish */
@@ -65,12 +65,18 @@ function preset(id) {
 const fresh = () => ({
   start: 'cube',
   wish: preset('heart'),
-  n: 128,
+  n: 256,
+  hollow: false,
   loss: 0,
   talk: 24,
   seed: 1,
   storm: false,
 });
+/** Attach hollow shell option to a shape spec when hollow mode is active and the shape is not already hollow. */
+const specOf = (wish, hollow = o.hollow) =>
+  hollow && !(wish.spec.type === 'preset' && shapes.get(wish.spec.id)?.hollow)
+    ? { ...wish.spec, hollow: true }
+    : wish.spec;
 let o = fresh();
 /** Shapes that a person made here, newest first. @type {Wish[]} */
 const own = [];
@@ -155,7 +161,8 @@ async function startOver(ahead = 0) {
   notice();
   $('timeline').disabled = true;
   try {
-    const { spec: shape, name: title } = o.wish,
+    const { name: title } = o.wish,
+      shape = specOf(o.wish),
       answer = await link.ask({
         do: 'start',
         shape,
@@ -245,7 +252,7 @@ async function finish() {
   }
   if (mine !== life) return;
   now = film.end;
-  quiet = REST;
+  if (quiet > 1) quiet = REST;
   draw(0);
 }
 
@@ -293,7 +300,10 @@ function seek(at) {
 async function step(way) {
   setPlay(false);
   const next = way > 0 ? Math.floor(now + 1 + 1e-6) : Math.ceil(now - 1 - 1e-6);
-  if (next > film.end && !link.busy) await tick();
+  if (next > film.end) {
+    if (link.busy) return;
+    await tick();
+  }
   seek(next);
 }
 $('play').onclick = () => setPlay(!playing);
@@ -342,7 +352,7 @@ function draw(seconds = 0) {
   );
   $('next').disabled = false;
   $('back').disabled = now <= film.first;
-  if (stamp === told && !shown.changed) return;
+  if (stamp === told) return;
   told = stamp;
   state(answer);
   legend(answer, talk);
@@ -420,7 +430,7 @@ function legend(answer, talk) {
     /** In slow motion they talk first. */
     moves = talk && !talk.moves ? 'Will move' : 'Moving';
   if (mode === 'motion') {
-    list.push(['var(--moving)', moves, moving]);
+    list.push(['var(--move)', moves, moving]);
     if (answer.alarms.length) list.push(['var(--erase)', 'Miss a neighbor', answer.alarms.length]);
   }
   if (mode === 'roles') {
@@ -443,10 +453,11 @@ function legend(answer, talk) {
   if (mode === 'names') {
     const sums = new Map();
     for (const name of names) sums.set(name, (sums.get(name) ?? 0) + 1);
-    const order = [...sums].sort((a, b) => b[1] - a[1]);
-    for (const [name, sum] of order.slice(0, narrow() ? 3 : 6))
-      list.push([`var(--${scene.nameTone(name) ?? 'pale'})`, 'Module ' + (name % 4096), sum]);
-    if (order.length > 6) list.push(['', `and ${order.length - 6} more`, '']);
+    const order = [...sums].sort((a, b) => b[1] - a[1]),
+      limit = narrow() ? 3 : 6;
+    for (const [name, sum] of order.slice(0, limit))
+      list.push([`var(--${scene.nameTone(name) ?? 'pale'})`, 'Module ' + (name % 65536), sum]);
+    if (order.length > limit) list.push(['', `and ${order.length - limit} more`, '']);
   }
   if (mode === 'smell')
     list.push(
@@ -568,7 +579,13 @@ tools = createTools({
   },
   hold(on) {
     held = on;
-    if (on) rush = film.end;
+    if (on) {
+      if (now < film.end - 2) {
+        now = film.end;
+        draw(0);
+      }
+      rush = film.end;
+    }
     wake();
   },
   size: (name) => amounts[name].now,
@@ -694,8 +711,8 @@ function become(wish, later = false) {
   if (!later) queue = [];
   remember(wish);
   o.wish = wish;
-  act({ do: 'become', shape: wish.spec, title: wish.name });
-  wishes.push({ t: now, key: wish.key });
+  wishes.push({ t: film.end, key: wish.key });
+  act({ do: 'become', shape: specOf(wish), title: wish.name });
   head();
 }
 $('target').onchange = () => {
@@ -737,7 +754,12 @@ function picture(id) {
     pictures.set(
       id,
       helper
-        .ask({ do: 'shape', spec: { type: 'preset', id }, n: 96, options: { ground: true } })
+        .ask({
+          do: 'shape',
+          spec: { type: 'preset', id },
+          n: 160,
+          options: { ground: true, metrics: false },
+        })
         .then(({ shape }) => thumb(shape.cells)),
     );
   return pictures.get(id);
@@ -748,7 +770,10 @@ createAsk({
   identify: identifyText,
   picture,
   choose({ spec, name, how, hollow, list, text, matches }) {
-    const solid = hollow ? ' Here they always build it solid.' : '';
+    if (hollow && !o.hollow) {
+      o.hollow = true;
+      refreshForm();
+    }
     if (list?.length > 1) {
       const [first, ...rest] = list.map((answer) => wishOf(answer.name, answer.spec));
       become(first);
@@ -757,19 +782,17 @@ createAsk({
         'One after the other: ',
         list.map((answer) => answer.name).join(', then '),
         [],
-        solid,
       );
     }
     become(wishOf(name, spec));
-    if (how !== 'name' || solid)
+    if (how !== 'name')
       said(
         {
           close: 'No shape is called “' + text + '”. The closest one: ',
           letters: 'No shape is called “' + text + '”, so they spell it: ',
         }[how] || 'They understood: ',
         name,
-        how === 'name' ? [] : matches.filter((m) => m.id !== spec.id),
-        solid,
+        matches.filter((m) => m.id !== spec.id),
       );
     else said();
   },
@@ -778,14 +801,20 @@ const sketch = createSketch({
   toMask: maskFromImage,
   parse: parseMesh,
   size: () => Math.max(LEAST, ...film.shot(film.end).answer.robots.map((r) => r.n)),
-  preview: (spec) =>
+  preview: (spec, options = { hollow: false }) =>
     helper.ask({
       do: 'shape',
       spec,
       n: Math.max(LEAST, ...film.shot(film.end).answer.robots.map((r) => r.n)),
-      options: { ground: true },
+      options: { ground: true, hollow: Boolean(options?.hollow) },
     }),
-  done: ({ name, spec }) => become(wishOf(name, spec)),
+  done({ name, spec, hollow = o.hollow }) {
+    if (hollow !== o.hollow) {
+      o.hollow = hollow;
+      refreshForm();
+    }
+    become(wishOf(name, spec));
+  },
 });
 for (const button of all('[data-way]')) button.onclick = () => sketch.open(button.dataset.way);
 window.addEventListener('dragover', (e) => e.preventDefault());
@@ -810,6 +839,11 @@ $('startPick').replaceChildren(
 );
 function refreshForm() {
   $('startPick').value = o.start;
+  for (const button of all('[data-hollow]'))
+    button.setAttribute('aria-pressed', String((button.dataset.hollow === '1') === o.hollow));
+  $('fillingHelp').textContent = o.hollow
+    ? 'The target is a skin that is one module thick. With the same modules it gets much larger.'
+    : 'The target is filled inside.';
   for (const [id, value, text] of /** @type {const} */ ([
     ['count', o.n, String(o.n)],
     ['loss', o.loss, o.loss ? Math.round(100 * o.loss) + '%' : 'None'],
@@ -821,6 +855,14 @@ function refreshForm() {
   }
   $('storm').checked = o.storm;
 }
+for (const button of all('[data-hollow]'))
+  button.onclick = () => {
+    const hollow = button.dataset.hollow === '1';
+    if (hollow === o.hollow) return;
+    o.hollow = hollow;
+    refreshForm();
+    become(o.wish);
+  };
 $('startPick').onchange = () => {
   o.start = $('startPick').value;
   startOver();
@@ -926,6 +968,7 @@ function fromLink() {
   }
   if (from !== null && shapes.has(from)) o.start = from;
   o.n = number('n', LEAST, MOST) ?? o.n;
+  o.hollow = query.get('hollow') === '1';
   o.loss = number('loss', 0, 0.8, 0.01) ?? o.loss;
   o.talk = number('talk', 4, 64, 4) ?? o.talk;
   o.seed = number('seed', 1, 1e6) ?? o.seed;

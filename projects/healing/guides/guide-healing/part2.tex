@@ -10,10 +10,10 @@ Think of a class in which nobody is allowed to speak. Every child has a small sl
 The modules do the same. Every module has one \textbf{board}. A module can read
 \begin{itemize}
 \item the boards of the modules that it \textbf{touches}, at most six, one for each face;
-\item the boards of modules that look into the \textbf{same empty cell} as it does. If two modules want to go into one cell, they have to be able to agree on it, and for that they have to see each other (section~\ref{g:hand}).
+\item the boards of modules that look into the \textbf{same empty cell} as it does. If two modules want to go into one cell, they have to be able to agree on it, and for that they have to see each other (Section~\ref{g:hand}).
 \end{itemize}
 
-On a board stand things like: who I am, which name I believe in, on which neighbor I hang, where I stand, whether I am at home, and where I want to go next. All of it together is short. In our tests the longest board had 1,045 bits. That is about as much as 131 letters of plain text, less than this paragraph.
+On a board stand things like: who I am, which name I believe in, on which neighbor I hang, where I stand, whether I am at home, and where I want to go next. All of it together is short. In our tests the longest board had 1,240 bits. That is about as much as 155 letters of plain text, less than this paragraph.
 
 \figc{board.pdf}{What stands on the board of one module. Its neighbors read it, and nobody else.}
 
@@ -63,7 +63,7 @@ How bad is that? Let us calculate.
 
 So after three rounds the news has got through in 97.3\,\% of all cases. Losses make the swarm slower, but they do not make it blind. How much slower? If 7 of 10 readings work, then news gets on by about $0.7$ modules per round. In 24 rounds that makes $24\cdot0.7\approx17$ modules instead of 24. And in a thick body it is even better, because news can come from several sides. If one neighbor cannot be read, another one often can.
 
-\boxnote{What we measured}{With 64 modules and no losses, a new shape took 50 ticks (median). With 30\,\% losses it took 48, with 50\,\% it took 61, and with 70\,\% it took 189. All of these runs ended with the right shape. Only at 80\,\% some did not finish in time: 51 of 54 did. At 90\,\% none did.}
+\boxnote{What we measured}{With 64 modules and no losses, a new shape took 47.5 ticks (median). With 30\,\% losses it took 46, with 50\,\% it took 57.5, and with 70\,\% it took 196. All of these runs ended with the right shape. Only at 80\,\% some did not finish in time: 49 of 54 did. At 90\,\% none did.}
 
 \tryit{\textbf{Whispering slates.} You need five friends and paper. Sit in a row. The first one writes a number on the sheet. Every time you clap, everybody looks at the sheets beside them and writes the number down if they see it. Count the claps until the last one has it. Now play it with losses: before looking, everybody rolls a die, and with a 1 or a 2 they have to keep their eyes closed for this clap. That is a loss of about 33\,\%. How many claps do you need now?}
 
@@ -116,19 +116,19 @@ A real name is one number, but it is put together from three parts:
 \begin{itemize}
 \item the \textbf{term}: how often the robot has begun anew;
 \item the \textbf{key}: how well its owner is suited to be the head, from 1 to 1,001, or 0 if nobody has asked for that yet;
-\item the \textbf{identity}: the fixed number of the module, below 4,096. No two modules have the same one.
+\item the \textbf{identity}: the fixed number of the module, below 65,536. No two modules have the same one.
 \end{itemize}
 The three parts are packed into one number like this:
 \[
-\text{name}=\text{term}\cdot2^{22}+\text{key}\cdot2^{12}+\text{identity}.
+\text{name}=\text{term}\cdot2^{26}+\text{key}\cdot2^{16}+\text{identity}.
 \]
-Here $2^{22}=4{,}194{,}304$ and $2^{12}=4{,}096$.
+Here $2^{26}=67{,}108{,}864$ and $2^{16}=65{,}536$.
 
 \step{Example, packing.} Module 27 has the key 981, and the robot is in term 3.
 \[
-3\cdot4{,}194{,}304+981\cdot4{,}096+27=12{,}582{,}912+4{,}018{,}176+27=16{,}601{,}115 .
+3\cdot67{,}108{,}864+981\cdot65{,}536+27=201{,}326{,}592+64{,}290{,}816+27=265{,}617{,}435 .
 \]
-\step{Example, unpacking.} We get the name 16,601,115 and want to know who that is. $16{,}601{,}115\div4{,}194{,}304$ is 3 with the rest $4{,}018{,}203$. So the term is 3. Then $4{,}018{,}203\div4{,}096$ is 981 with the rest 27. So the key is 981, and the identity is 27.
+\step{Example, unpacking.} We get the name 265,617,435 and want to know who that is. $265{,}617{,}435\div67{,}108{,}864$ is 3 with the remainder $64{,}290{,}843$. So the term is 3. Then $64{,}290{,}843\div65{,}536$ is 981 with the remainder 27. So the key is 981, and the identity is 27.
 
 Why this strange way? Because then a simple comparison of two numbers does everything at once. It works like dates written as year, month, day: 20270101 is higher than 20261231, because the year counts most. With names the term counts most. If the terms are the same, the key decides. If the keys are the same too, the identity decides, and it is never the same. So \textbf{there is never a tie}.
 
@@ -137,11 +137,11 @@ Why this strange way? Because then a simple comparison of two numbers does every
 \toprule
 term & key & identity & name & \\
 \midrule
-1 & 0 & 9 & 4,194,313 & a new module, just switched on\\
-2 & 0 & 5 & 8,388,613 & wins against it: higher term\\
-2 & 700 & 3 & 11,255,811 & wins again: higher key\\
-2 & 700 & 8 & 11,255,816 & wins again: higher identity\\
-3 & 0 & 1 & 12,582,913 & wins against all: a new beginning\\
+1 & 0 & 9 & 67,108,873 & a new module, just switched on\\
+2 & 0 & 5 & 134,217,733 & wins against it: higher term\\
+2 & 700 & 3 & 180,092,931 & wins again: higher key\\
+2 & 700 & 8 & 180,092,936 & wins again: higher identity\\
+3 & 0 & 1 & 201,326,593 & wins against all: a new beginning\\
 \bottomrule
 \end{tabular}
 \end{tab}
@@ -170,7 +170,7 @@ Could it happen that A hangs on B, B hangs on C, and C hangs on A again? Then no
 \step{3.} In a circle I would come back to myself. Then I would have got the name before I got it. That is impossible.
 \step{4.} So the walk has to end somewhere. It ends at the only one who did not get the name from somebody else: the owner.
 
-And could a module take the same name twice, from two different holders? No. It takes a name only if it is higher than its own, and a name is not higher than itself. So as long as the robot is counting, every module has exactly one holder, and it stays the same one. Later, when the modules begin to move, they do change their holders. Then we need one more idea to keep circles out, the heartbeat of section~\ref{g:heart}.
+And could a module take the same name twice, from two different holders? No. It takes a name only if it is higher than its own, and a name is not higher than itself. So as long as the robot is counting, every module has exactly one holder, and it stays the same one. Later, when the modules begin to move, they do change their holders. Then we need one more idea to keep circles out, the heartbeat of Section~\ref{g:heart}.
 
 \tryit{\textbf{On the page.} Open \cmd{Healer.html}, set the field ``Show'' to \emph{Whom they follow}, and break a piece out of a finished heart (key 2, then a click). Slow the time down and look at the rounds. Around the hole new colors appear, one for each module that has raised an alarm. They run into each other, and after a few rounds only one color is left. Then set the field to \emph{Who holds whom} and see how everybody hangs on somebody.}
 
@@ -180,7 +180,7 @@ And could a module take the same name twice, from two different holders? No. It 
 \item What is the name of a module with the identity 100, which has just been switched on (term 1, key 0)?
 \item Why is it important that no two modules have the same identity?
 \end{questions}
-\answers{(1) 8, 8, 8, 6, 6, 4. The 8 is four steps away from the last module, so all agree after four rounds. (2) The first one, because its term is higher. (3) $4{,}194{,}304+100=4{,}194{,}404$. (4) Two modules could have the same name. Then both would think that they are the head, and the body would have two trees that look like one.}
+\answers{(1) 8, 8, 8, 6, 6, 4. The 8 is four steps away from the last module, so all agree after four rounds. (2) The first one, because its term is higher. (3) $67{,}108{,}864+100=67{,}108{,}964$. (4) Two modules could have the same name. Then both would think that they are the head, and the body would have two trees that look like one.}
 
 \topic{Counting without seeing the whole}\label{g:count}
 Now all believe in one name and hang in one tree. The next question is: how many are we? The shape depends on it. A chair of 60 modules looks different from a chair of 128. But nobody can see the whole robot. Every module sees at most six neighbors.
@@ -250,7 +250,7 @@ The robot wants to build its new shape close to where it stands now. So the midd
 \step{Nobody is forgotten.} Suppose that somebody was left out. The robot hangs together, so somewhere a counted module X touches a module Y that was not counted. X answered only when Y showed the same name. So Y had the name already. If Y is the head, it is counted anyway. If not, it has a holder. This holder waits for Y. Its own holder waits for it, and so on, up to the head. So the head cannot be ready before Y has answered. But then Y was counted.
 \step{Nobody arrives in the middle of it.} If a module is just on its way to me, I do not answer before it has landed and has been counted too.
 
-And because trust is good but checking is better, the robot counts \textbf{twice}. After the first count the modules vote for a place, and the best head is found. This gives a new name, and with it a new tree. Everybody is counted once more. Only if both numbers are the same, the head gives the start signal. If something has changed in between, it begins again. And if the start signal reaches a module that was not counted, which can happen after a robot has shaken itself loose (section~\ref{g:stuck}), this module raises an alarm.
+And because trust is good but checking is better, the robot counts \textbf{twice}. After the first count the modules vote for a place, and the best head is found. This gives a new name, and with it a new tree. Everybody is counted once more. Only if both numbers are the same, the head gives the start signal. If something has changed in between, it begins again. And if the start signal reaches a module that was not counted, which can happen when modules join during a count (Section~\ref{g:stuck}), this module raises an alarm.
 
 \sub{How long does it take?}
 The name needs as many rounds to run outwards as there are steps to the farthest module. The echo needs at least as many rounds to come back. In our square the farthest module I is 4 steps away. The name needed 4 rounds, and the answers 4 more. That makes 8.

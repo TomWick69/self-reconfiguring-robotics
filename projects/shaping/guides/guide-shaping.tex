@@ -14,7 +14,7 @@
 
 \begin{plate}
 \includegraphics[width=\linewidth]{figures/opening.jpg}\par\vspace{3pt}
-\captext{Somebody has typed ``dinosaur''. 256 cubes need 98 ticks for it. The orange ones are on their way, and the thin outline shows where they still have to go.}
+\captext{Somebody has typed ``dinosaur''. 256 cubes need 69 ticks for it. The orange ones are on their way, and the thin outline shows where they still have to go.}
 \end{plate}
 
 \section{A heap of cubes with a wish}
@@ -50,10 +50,10 @@ The simulator is a single file. It needs no internet and sends nothing anywhere.
 \captext{In the middle of a chain of shapes. The chair is becoming a hand, and a dog comes next.}
 \end{plate}
 
-\sub{Six ways to ask}
+\sub{Seven ways to ask}
 At the top is the field \emph{What should they become?}
 \begin{itemize}
-\item \textbf{Type it.} The robots know \val{named} shapes by name, from \emph{accordion} to \emph{zombie}, and about \val{words} words lead to them. ``Please make me a hollow sphere'' works, and so does ``ball''. Several shapes, such as ``cube, then heart, then dog'', become a chain. If nobody knows a word, the swarm builds its letters.
+\item \textbf{Type it.} The robots know \val{named} shapes by name, from \emph{abacus} to \emph{zombie}, and about \val{words} words lead to them. ``Please make me a hollow sphere'' works, and so does ``ball''. Several shapes, such as ``cube, then heart, then dog'', become a chain. If nobody knows a word, the swarm builds its letters.
 \item \textbf{Or send an emoji.} About \val{emoji} of them have a meaning. A row of emoji is a chain, like a tiny film.
 \item \textbf{Pick it.} Click into the field, and pictures of all shapes open below it.
 \item \textbf{Draw it.} The pencil opens a sheet. An outline is enough. You see at once what the cubes will make of it, and what they take it for.
@@ -66,7 +66,7 @@ At the top is the field \emph{What should they become?}
 \shot{.492}{page-words.jpg}{Type. ``A big hart and then a moon'': the robots forgive a typing mistake.}\hfill\shot{.492}{page-gallery.jpg}{Pick. All shapes that have a name.}
 \end{plate}
 \begin{plate}
-\shot{.492}{page-draw.jpg}{Draw. ``Looks like a heart, 93\,\%''. You can keep your drawing or take the clean heart.}\hfill\shot{.492}{page-file.jpg}{Give a 3D file. The report names every change that was needed.}
+\shot{.492}{page-draw.jpg}{Draw. ``Looks like a heart, 94\,\%''. You can keep your drawing or take the clean heart.}\hfill\shot{.492}{page-file.jpg}{Give a 3D file. The report names every change that was needed.}
 \end{plate}
 \begin{plate}
 \shot{.492}{page-sculpt.jpg}{Sculpt. The outline shows where the next cube goes.}\hfill\shot{.492}{page-dark.jpg}{And at night. The page follows the setting of your computer.}
@@ -173,11 +173,11 @@ There is a much better way. It needs a single walk through the robot.
 
 \textbf{Step 1.} Walk through the robot from module to module, and go back only when there is nothing new. Number the modules in the order in which you meet them.
 
-\textbf{Step 2.} Go through the numbers from behind. Write on each module how far back it can reach: the smallest number among itself, its neighbors and everything that was found from there. The step on which you came does not count. In the picture module 10 touches module 1. So 10 can reach back to 1, and so can 9 and 8, because the walk went from them to 10. Module 7 touches nobody but 6, so its own number is all it has.
+\textbf{Step 2.} Go through the numbers in reverse order. Write on each module how far back it can reach: the smallest number among itself, its neighbors and everything that was found from there. The step on which you came does not count. In the picture module 10 touches module 1. So 10 can reach back to 1, and so can 9 and 8, because the walk went from them to 10. Module 7 touches nobody but 6, so its own number is all it has.
 
 \textbf{Step 3.} Now look at every module and at the modules that were found from it. If one of them cannot reach back \emph{before} it, that part hangs on it alone. Module 7 reaches back only to 7, and it was found from 6. So 6 is a weak spot. The part behind 6 reaches back only to 6, and it was found from 5. So 5 is a weak spot. Module 8 was also found from 5, but it reaches back to 1. It does not need 5.
 
-The module on which the walk began is a special case. It is a weak spot only if the walk had to start from it twice.
+The module on which the walk began is a special case. It is a weak spot only if the walk had to start from it at least twice.
 
 For 512 modules this takes $512\cdot6$ looks, about three thousand instead of one and a half million. The method is more than fifty years old. A much faster one cannot exist, because every module has to be looked at at least once.
 
@@ -197,7 +197,7 @@ So one has to look at everybody who moves in the same tick \emph{together}. The 
 You think of a dog. The cubes need a list of exactly 128 cells, all in one piece. Between the two lies more work than you may expect.
 
 \sub{A word: recipes and pictures}
-Fifty of the named shapes are \emph{recipes}. A chair is a seat, a back and four legs, each with a length, a width and a height. The recipe says how these belong together for any number of modules. The program tries whole numbers around the ideal ones until the sum fits. Many other shapes, such as the dinosaur, are small pictures that get some depth.
+Fifty-one of the named shapes are \emph{recipes}. A chair is a seat, a back and four legs, each with a length, a width and a height, while a heart, hand or dinosaur is sculpted in 3D from smooth formulas. The recipe says how these parts belong together for any number of modules, up to 2{,}048. The program tries whole numbers around the ideal ones until the sum fits. Many other shapes are small pictures that get flat depth, smooth 3D relief, or are revolved around their axis.
 
 \begin{plate}
 \shot{.158}{size-hand-16.jpg}{\textbf{16}: \val{likeness-hand-16}\,\%}\hfill\shot{.158}{size-hand-32.jpg}{\textbf{32}: \val{likeness-hand-32}\,\%}\hfill\shot{.158}{size-hand-64.jpg}{\textbf{64}: \val{likeness-hand-64}\,\%}\hfill\shot{.158}{size-hand-128.jpg}{\textbf{128}: \val{likeness-hand-128}\,\%}\hfill\shot{.158}{size-hand-256.jpg}{\textbf{256}: \val{likeness-hand-256}\,\%}\hfill\shot{.158}{size-hand-512.jpg}{\textbf{512}: \val{likeness-hand-512}\,\%}
@@ -212,7 +212,7 @@ Fifty of the named shapes are \emph{recipes}. A chair is a seat, a back and four
 
 If you draw only an outline, the program fills it. For this it lets water flow in from the edge of the sheet. Whatever stays dry was enclosed. Small gaps in the line are closed first, for nobody draws perfectly.
 
-A flat picture then gets a depth. Or it is turned around its middle line, like a lump of clay on a potter's wheel. From half a vase becomes a whole one.
+A flat picture then gets a depth, is sculpted smoothly into 3D relief, or is turned around its middle line, like a lump of clay on a potter's wheel. Half a vase becomes a whole one.
 
 \sub{A photo: which pixels belong to it?}
 In a photo of a drawing no pixel is really white, and none is really black. Where is the border? Each pixel has a brightness. A \emph{threshold} splits them into a dark and a bright group. A good threshold makes two groups that are each as uniform as possible.
@@ -291,7 +291,7 @@ When you draw something, the program tells you what it takes it for. It has neve
 \end{enumerate}
 A drawing of lines is read in several ways: as lines, as everything that they enclose, and with the inner lines as holes. The reading that fits best counts.
 
-How often is it right? To find out, a small program scribbled \val{seen-filled-count} filled drawings, slanted, shaky and with specks. The first answer was right for \val{seen-filled-first}\,\% of them, and for \val{seen-filled-three}\,\% the right one was among the first three. With bare outlines it is \val{seen-outline-first}\,\%, and with very rough ones \val{seen-rough-first}\,\%.
+How often is it right? To find out, a small program scribbled \val{seen-filled-count} filled drawings, slanted, shaky and with specks. The first answer was right for \val{seen-filled-first}\,\% of them, and for \val{seen-filled-three}\,\% the right one was among the first three. With bare outlines it is \val{seen-outline-first}\,\%, and with very rough filled drawings \val{seen-rough-first}\,\%.
 
 There is also a number of which the program cannot be proud. Of \val{seen-nothing} scribbles that show nothing at all, it took \val{seen-something} for something. So it is too eager, just as people see faces in clouds. That is why your drawing is always built as you have drawn it. The name is only an offer.
 
@@ -330,7 +330,7 @@ The rays run horizontally. So they never go through the floor, and nothing chang
 \vspace{5pt}\boxnote{What it is good for}{From now on we may say: a loose module gets to every open cell of the same empty space that touches a resting module. Whoever plans need not ask \emph{whether} there is a way, only how long it is.}
 
 \sub{Trust, but check}
-A proof can have a mistake that nobody sees. So the computer has tried it out. It listed \emph{all} robots of up to ten modules on a floor, \val{walk-bodies} of them, put a module at every place, and let it walk. All in all these were \val{walk-millions} million places. Not a single one was missed.
+A proof can have a mistake that nobody sees. So the computer has tried it out. It listed \emph{all} robots of up to ten modules on a floor (\val{walk-bodies} of them), plus all robots of up to nine modules one cell above the floor and in free space, put a module at every place, and let it walk. Across all three settings these were \val{walk-millions} million places. Not a single one was missed.
 
 \begin{questions}
 \item Why does the proof need that the robot hangs together?
@@ -340,7 +340,7 @@ A proof can have a mistake that nobody sees. So the computer has tried it out. I
 \answers{1. Otherwise there could be two islands with different words. The module would see only the skin of one. 2. Those of the closed room. There is no contradiction, because the room is another empty space, and the proof is about one empty space at a time. 3. The left and the right side of the part that stands up behind the notch.}
 
 \topic{Who goes where?}\label{who}
-A cube of 128 modules shall become a chair. All modules are the same, so any of them may take any place. Ten modules and ten places can already be paired in $10\cdot9\cdot8\cdots1=3{,}628{,}800$ ways. From the cube to the heart 89 modules have to go, and the number of ways has 137 digits. Nobody can try them all. How do you find a good one?
+A cube of 128 modules shall become a chair. All modules are the same, so any of them may take any place. Ten modules and ten places can already be paired in $10\cdot9\cdot8\cdots1=3{,}628{,}800$ ways. From the cube to the heart 63 modules have to go, and the number of ways has 88 digits. Nobody can try them all. How do you find a good one?
 
 \sub{First: move the target to a good place}
 Nobody said where the chair has to stand. The program shifts it until as many modules as possible are in the right place already. Those stay.
@@ -422,7 +422,7 @@ Modules that have reached their place stay there for good. For all others they a
 
 The rule is simple. \emph{In every room there have to be as many modules as cells that need one.} A door may be closed only if this is true afterwards on both sides.
 
-Count along in the left picture. Inside, three cells need a module and nobody is there. If somebody closes the door now, three cells stay empty for ever. So the others go first, and the door is the last one. You can see this in the simulator with the hollow cube. One of its sides stays open until the end. In the very last tick ten modules step out of it from inside, and they \emph{are} the missing wall.
+Count along in the left picture. Inside, three cells need a module and nobody is there. If somebody closes the door now, three cells stay empty forever. So the others go first, and the door is the last one. You can see this in the simulator with the hollow cube of 128 modules. One of its sides stays open until the end, and in the final ticks the last modules step out of it from inside and close the missing wall.
 
 Something else follows from the rule. When a door closes, the room splits. All parts together have one module more than they need, namely the one that closes the door. If no part has too few, then exactly one part has one too many. So it is also clear \emph{from which side} the module has to come.
 
@@ -442,7 +442,7 @@ Is that the end? No. One can help from inside.
 
 The outer module $m$ holds two others, $d$ and $y$. If somebody goes to the empty cell $e$, it links $d$ to the wall, and then $m$ is no longer needed. The one who goes there is $y$, the last one of the chain. If $y$ itself could not leave, one would have to free it first, by the same trick with even fewer modules. At some point only one is left, and it is loose. So the trick always works. This was known for robots in free space, and we have shown that it works on a floor as well.
 
-\tryit{The locked robot is in the folder \cmd{examples}. Choose \textbf{Import} in the menu with the three dots and open \cmd{locked-robot.json}. The film shows how it opens and becomes a cube in 25 ticks. Now switch to \textbf{Nearest first} in the settings. This planner cannot make a single move.}
+\tryit{The locked robot is in the folder \cmd{examples}. Choose \textbf{Import} in the menu with the three dots and open \cmd{locked-robot.json}. The film shows how it opens and becomes a cube in \val{locked-floor-out-parallel-ticks} ticks (the saved example uses 25 ticks). Now switch to \textbf{Nearest first} in the settings. This planner cannot make a single move.}
 
 \begin{questions}
 \item Behind a door there are four open cells and five modules, and nobody is in place yet. May a module from outside close the door?
@@ -478,9 +478,9 @@ steps, plus the ways over the robot itself. The second half takes as many. Toget
 \begin{tabular}{@{}rrrr@{}}\toprule
 Modules $n$ & $n^2$ & Cube to heart & Divided by $n^2$\\\midrule
 32 & 1{,}024 & 1{,}266 & 1.24\\
-64 & 4{,}096 & 4{,}920 & 1.20\\
-128 & 16{,}384 & 19{,}671 & 1.20\\
-256 & 65{,}536 & 76{,}927 & 1.17\\\bottomrule
+64 & 4{,}096 & 4{,}721 & 1.15\\
+128 & 16{,}384 & 18{,}971 & 1.16\\
+256 & 65{,}536 & 74{,}514 & 1.14\\\bottomrule
 \end{tabular}
 \end{center}
 The simple formula is not bad at all. The missing fifth is the way over the robot.
@@ -538,27 +538,27 @@ Let $m$ modules have to go, each of them $L$ steps. One after the other this tak
 \[T\approx L+\frac mw-1 .\]
 Now turn this around. From a plan you know $m$, $L$ and $T$, so you can compute how many lanes it must have had:
 \[w\approx\frac{m}{T-L+1}.\]
-For the heart 89 modules have to go, with $835/89=9.4$ steps each, and it takes 46 ticks. So $w=89/(46-9.4+1)=2.4$ lanes.
+For the heart 63 modules have to go, with $543/63=8.6$ steps each, and it takes 35 ticks. So $w=63/(35-8.6+1)=2.3$ lanes.
 
 \figc{lanes.pdf}{As if the modules ran in lanes, one tick apart: how many lanes would explain the length of each change?}
 
-The picture tells a lot about shapes. For a dome the modules can go down on all sides at the same time, so there are five lanes. A chair is built through its narrow back and its thin legs, and everybody has to queue there. In the helix it is even less than one lane. There is only a single thin way, and its end can hold only one at a time.
+The picture tells a lot about shapes. For a hand or a dome the modules can arrive from several sides at the same time, so there are nearly three lanes. A chair is built through its narrow back and its thin legs, and everybody has to queue there. In the helix it is even less than one lane. There is only a single thin way, and its end can hold only one at a time.
 
 \sub{A day in the life of 128 modules}
 \figc{gantt.pdf}{The change from the cube to the heart. Every row is a module, in the order in which they start. The \val{heart-128-parallel-overlapKept} modules at the bottom never move.}
 
 \figc{waves.pdf}{Above, how many are on their way in every tick. Below, how many have arrived.}
 
-At the beginning only a few can go, because only the outer ones are loose. At the end only a few cells are left. How many are outer ones at all? A solid cube with an edge of $s$ modules has $s^3$ of them, and $(s-2)^3$ lie inside. So on the outside are
+At the beginning only a few can go, because only the outer ones are loose. At the end only a few cells are left. How many are outer ones at all? A solid cube with an edge of $s\ge2$ modules has $s^3$ of them, and $(s-2)^3$ lie inside. So on the outside are
 \[s^3-(s-2)^3=6s^2-12s+8 .\]
-For $s=5$ these are 98 of 125, and for $s=8$ only 296 of 512. The crowd is in the middle. In the hollow sphere it comes late: for ten ticks only two modules are on their way there.
+For $s=5$ these are 98 of 125, and for $s=8$ only 296 of 512. The crowd is in the middle. In the hollow sphere it comes late: for ten ticks at most two modules are on their way there.
 
 \begin{questions}
 \item 60 modules have to go 8 steps each. How long does it take one after the other, in one lane, and in three lanes?
-\item From the cube to the dome 73 modules go 277 steps in 17 ticks. Compute the number of lanes.
+\item From the cube to the dome 83 modules go 519 steps in 37 ticks. Compute the number of lanes.
 \item Why can the number of lanes never be larger than the number of modules that move at the same time?
 \end{questions}
-\answers{1. 480, then $8+60-1=67$, then $8+20-1=27$ ticks. 2. $L=277/73=3.8$, so $w=73/(17-3.8+1)=5.1$. 3. In every tick each lane has at most one module that has just started, and all of them are on their way together.}
+\answers{1. 480, then $8+60-1=67$, then $8+20-1=27$ ticks. 2. $L=519/83=6.3$, so $w=83/(37-6.3+1)=2.6$. 3. In every tick each lane has at most one module that has just started, and all of them are on their way together.}
 
 \topic{Standing on its own feet}\label{feet}
 So far the robot could not fall apart. But it could still fall over. While a bridge grows, for a moment there is only one pier, with a heavy beam that sticks out. If you like, the planner takes care of this as well. The switch is called \emph{Floor and balance}.
@@ -591,7 +591,7 @@ While a module moves, the center of mass moves too. And the feet change, since a
 \captext{A cube becomes a bridge, both times in tick 24. Left without the rule: the beam hangs in the air, and the robot would fall. Middle with the rule: a part of the cube stays behind as a counterweight. Right: the margin in every tick.}
 \end{plate}
 
-Without the rule \val{balance-parallel-falls} of \val{balance-pairs} changes would fall over on the way. With it the planner finds a safe way for \val{balance-parallel} of them, and \val{balance-parallel-same} times this costs not a single tick. For one it finds none, from the \val{balance-lost}. We do not know whether there is one. Here the promise that it always works is gone, because a line can fall over.
+Without the rule \val{balance-parallel-falls} of \val{balance-pairs} changes would fall over on the way. With it the planner finds a safe way for all \val{balance-parallel} of them, and \val{balance-parallel-same} times this costs not a single tick. Still, the promise that it always works is gone in general, because a line can fall over.
 
 \tryit{Sculpt a mast of 13 modules with an arm of 3. Switch on \textbf{Floor and balance}. The swarm builds it. Now sculpt a mast of 12 with an arm of 4, and the program tells you why it will not. Do you see it from $k^2$ and $h$?}
 
@@ -600,7 +600,7 @@ Without the rule \val{balance-parallel-falls} of \val{balance-pairs} changes wou
 \item A mast has an arm of three modules on both sides. When does it stand?
 \item A square table has five by five modules and stands on four thin legs. Now the lowest module of one leg walks away. Does the table fall?
 \end{questions}
-\answers{1. Ten. The mast then has 118 modules, and $10^2<118$. For eleven the mast would have 117, but $11^2=121$. 2. Always. The two arms balance each other. 3. No, but it is close. From now on the foot is a triangle, and the middle of the table lies near its long side. Since the legs are a whole module thick, this side runs 0.7 cells beside it.}
+\answers{1. Ten. The mast then has 118 modules, and $10^2<118$. For eleven the mast would have 117, but $11^2=121$. 2. Always. The two arms balance each other. 3. No, but it is close. From now on the foot is the convex hull of the three remaining $1\times1$ leg squares (a clipped triangle, not just a triangle of points), and the middle of the table lies near its long diagonal edge, about $0.7$ cells inside it.}
 
 \topic{A second program checks everything}\label{audit}
 The planner is a program of about 1{,}500 lines. Programs of that length hardly ever come without mistakes. So no plan counts before a second program has accepted it. We call this program the \emph{auditor}. It was written from the rules alone, and it shares no line of code with the planner. Why so strict? Whoever copies the homework of a friend copies the mistakes too.
@@ -608,7 +608,7 @@ The planner is a program of about 1{,}500 lines. Programs of that length hardly 
 \sub{Hard to find, easy to check}
 Think of a Sudoku. It may take you half an hour to solve it. But to check a solution takes only a minute. You look at every row, every column and every box, and that is all.
 
-It is the same here. The planner compares thousands of ways. The auditor only has to watch the film once. For the heart it looks at 128 modules in 46 ticks, with six neighbors each. That makes about 35{,}000 looks, and it takes five thousandths of a second.
+It is the same here. The planner compares thousands of ways. The auditor only has to watch the film once. For the heart it looks at 128 modules in 35 ticks, with six neighbors each. That makes about 27{,}000 looks, and it takes a few thousandths of a second.
 
 \sub{What it looks at}
 \begin{enumerate}
@@ -633,7 +633,7 @@ fewer steps are claimed than there are & finds that the \emph{metrics} are wrong
 Computers round. In most programming languages $0.1+0.2$ is not quite $0.3$. If the center of mass lies exactly above the edge of the foot, such a tiny error could decide whether a robot stands. So the auditor uses whole numbers only. Take the mast of four modules with an arm of two. The center of mass is at $\frac{1+2}6$, and the edge is at $\frac12$. Is $\frac36<\frac12$? Multiply both sides by 12, and the question is whether $6<6$. It is not, and there is no doubt about it. So the robot falls.
 
 \sub{Write your own auditor}
-You need not trust ours. The one below has about forty lines of Python, and you can read all of it. Four small parts are enough.
+You need not trust ours. The one below has about fifty lines of Python, and you can read all of it. Four small parts are enough.
 \begin{itemize}
 \item \cmd{around} gives the six neighbors of a cell.
 \item \cmd{whole} asks whether some cells are one piece. It starts at the first one, goes to all neighbors and strikes them off a list. If the list is empty in the end, everybody was met.
@@ -715,12 +715,12 @@ Can you see why? Take eight times as many modules. The robot is then twice as wi
 
 But moving needs room, and there is room only on the outside. The outside becomes four times as large, so four times as many modules can be on their way at once. If 16 times the work is done by four times as many, it takes four times as long. So ``all at once'' becomes four times slower and ``one by one'' 16 times slower, and the gain is \emph{four} times as large.
 
-Does that fit? From 32 to 256 modules, which is eight times as many, the gain grows from \val{gain-32} to \val{gain-256}. That is 3.8 times. For such a rough argument this is very good. In general the work grows like $n^{4/3}$, and the time like $n^{2/3}$ if all go at once.
+Does that fit? From 32 to 256 modules, which is eight times as many, the gain grows from \val{gain-32} to \val{gain-256}. That is 4.0 times. For such a rough argument this is remarkably close. In general the work grows like $n^{4/3}$, and the time like $n^{2/3}$ if all go at once.
 
 \sub{How long does it think?}
 \figc{growth-spoken.pdf}{Above: how long the planning takes, in thousandths of a second. Below: how long the film is. Upward, each line means ten times as much, and sideways each mark means twice as many modules.}
 
-A chart like this is easy to read once you know the trick. Whatever grows like $n^k$ forms a straight line, and the larger $k$ is, the steeper the line. For ``all at once'' $k$ is about \val{power-parallel}. So twice as many modules need $2^{2.6}\approx6$ times as long. With 128 modules an everyday task takes about a quarter of a second, and with 512 modules between \val{parallel-shortest-512} and \val{parallel-longest-512} seconds.
+A chart like this is easy to read once you know the trick. Whatever grows like $n^k$ forms a straight line, and the larger $k$ is, the steeper the line. For ``all at once'' $k$ is about \val{power-parallel}. So twice as many modules need $2^{2.5}\approx5.7$ times as long. With 128 modules an everyday task takes about a ninth of a second, and with 512 modules between \val{parallel-shortest-512} and \val{parallel-longest-512} seconds.
 
 \sub{What is each idea worth?}
 You have met four ideas: compare many pairs, use prices, plan from both ends, and let many go at once. How do you find out what an idea is worth? Take it out and look at how much worse things get.
@@ -749,7 +749,7 @@ Shapes with names are tidy. So there were also \val{random-pairs} pairs of rando
 \item \textbf{Cubes fit too well here.} When a cube slides, it fills its cells completely. Real ones need a little air, or rounded edges.
 \item \textbf{One brain knows everything.} The film has one too, by the way. But a real swarm would be safer if the modules could decide for themselves and talk only to their neighbors.
 \item \textbf{It knows its list and nothing else.} If you type ``something to sit on'', it does not think of a chair. The list is long, with \val{named} shapes: from \val{asked-coco} everyday objects that a program for photos has to know, it knew \val{known-coco} at once. But it is a list, and behind the words there is no understanding. Everything else you have to draw, sculpt or load.
-\item \textbf{Few cubes make rough shapes.} With 512 cubes a bicycle is a sketch of a bicycle.
+\item \textbf{Few cubes make rough shapes.} Even with up to 2{,}048 cubes, fine details such as bicycle spokes remain coarse sketches.
 \item \textbf{With balance there is no promise.} Then the planner may give up although there is a way.
 \item \textbf{The plans are good, but not the best.} To find the best one is hard for every program in the world, as others have proved.
 \end{itemize}
@@ -782,10 +782,10 @@ They exist, as small groups in a lab. M-Blocks from MIT have a flywheel inside. 
 \sub{Tasks}
 From easy to hard. The answers are below.
 \begin{enumerate}
-\item Choose 128 modules, go from the cube to the dome and compare the planners. Which one gets stuck, and what does it say?
+\item Choose 128 modules, go from the cube to the hollow cube and compare the planners. Which one gets stuck, and what does it say?
 \item Plan by hand. Three modules lie in a row, and the target is a corner: two next to each other and one on top of the left one. How many ticks do you need at least?
 \item Write down the plan from the row to the square backwards, move by move. Is it legal?
-\item Six modules form a ring, 2 by 3 and lying flat. A seventh one sits on top of one of them. Which modules are loose?
+\item Eight modules form a flat $3\times3$ ring with an empty center. A ninth one sits on top of one of them. Which modules are loose?
 \item A room has two open cells inside and one open door. Four modules are waiting outside. In which order do they go, and how many are left over?
 \item Two modules and two open cells. The ways are 3 and 5 for the first one, 4 and 7 for the second one. What do the cheapest pairs cost, and what does ``the nearest goes first'' cost? Find good prices.
 \item Sculpt a shape that ``nearest first'' cannot build from the cube. Hint: think of doors.
@@ -798,12 +798,12 @@ From easy to hard. The answers are below.
 \item ``Nearest first''. ``Stuck: 19 cells are still open, but no module outside the target can leave: each one holds others or is shut in.''
 \item Two, if you choose the place well. Keep the middle module and the right one, and let the left one wrap up onto the middle one. If you keep the left one and the middle one, it takes three.
 \item Module 1 wraps from $(2,0,1)$ through $(1,0,1)$ to $(1,0,0)$, and module 4 from $(3,0,1)$ through $(4,0,1)$ to $(4,0,0)$. It is legal, with the same pivots.
-\item All but the one that carries the seventh. In a ring everybody may go, because the rest is still a chain.
+\item All but the one that carries the ninth. In a ring with a hole in the middle every module of the ring is loose on its own, because removing one still leaves a single chain.
 \item Two go in, and the third one closes the door. One is left over.
 \item First to its far cell and second to its near one: $5+4=9$. The nearest first: $3+7=10$. Good prices are 3 and 4 for the modules and 0 and 2 for the cells.
 \item A hollow cube of 4 by 4 by 4 without any opening is enough. It has 56 modules, and 8 cells stay open. If you leave a hole in one side, the planner finds its way.
-\item After the line that sets \cmd{booked}: \cmd{assert min(cell[2] for cell in booked) >= 0}.
-\item Take all resting cells with $z=0$. The foot reaches from their smallest $x$ minus $\frac12$ to their largest $x$ plus $\frac12$, and the same for $y$. The average of all cells has to lie inside. Do this at the beginning and at the end of each tick.
+\item Check the initial cells before the loop (so even an empty-move plan is checked), and after the line that sets \cmd{booked}: \cmd{assert min(cell[2] for cell in booked) >= 0}.
+\item Take all resting cells with $z=0$. The foot reaches from their smallest $x$ minus $\frac12$ to their largest $x$ plus $\frac12$, and the same for $y$. The average of all cells (with a wrapping module in its corner cell halfway through) has to lie strictly inside at the beginning and at the end of each tick.
 \item It could send modules away over open ground, split into two robots, and join again. You can think of such a floor as a huge slab of modules that never move.
 \end{enumerate}}
 
@@ -813,7 +813,7 @@ From easy to hard. The answers are below.
 Command & What it does\\\midrule
 \cmd{npm test} & All tests of the planners, the shapes and the auditor\\
 \cmd{npm run study} & The whole contest again, in about \val{minutes} minutes\\
-\cmd{node research/mutants.js} & Plants mistakes into the auditor and looks who notices\\
+\cmd{node research/study.js mutants} & Plants mistakes into the auditor and checks which ones are caught\\
 \cmd{python research/locked.py 7 7 6 -}\cmd{-floor} & Looks for locked robots\\
 \cmd{python guides/small_auditor.py} & The small auditor of this guide\\\bottomrule
 \end{tabularx}
@@ -869,7 +869,7 @@ $1+2+\dots+n=\frac{n(n+1)}2$ & Steps to a line. There and back this is about $n^
 $n^{4/3}$ & How the steps of a good plan grow\\
 $T\approx L+m/w-1$ & Ticks for $m$ modules with $L$ steps each in $w$ lanes\\
 $n^{2/3}$ & How the ticks grow if all go at once, and also how many times faster this is\\
-$6s^2-12s+8$ & Modules on the outside of a cube with the edge $s$\\
+$6s^2-12s+8$ & Modules on the outside of a cube with the edge $s\ge2$\\
 $k^2<h$ & A mast of $h$ modules stands with an arm of $k$\\
 $(h-k^2)/(2(h+k))$ & Its margin\\
 pivot $=$ from $+$ to $-$ corner & The module around which a wrap goes\\

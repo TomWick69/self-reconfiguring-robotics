@@ -16,13 +16,13 @@ A swarm of equal cubes becomes whatever you ask for, in the spirit of the microb
 | **Type** | 777 shapes have a name, and about 4,000 words lead to them, also with typing mistakes. "Cube, then heart, then dog" is a chain. Unknown words are built as letters. |
 | **Emoji** | More than 1,100 of them have a shape. Several in a row are a chain. |
 | **Pick** | Click into the field to see pictures of all shapes. |
-| **Draw** | An outline is enough. The page fills it, says what it looks like, and gives it depth or turns it around its middle line. |
+| **Draw** | An outline is enough. The page fills it, says what it looks like, and gives it depth, sculpts it in 3D, or turns it around its middle line (solid or hollow). |
 | **Picture** | PNG, JPG, SVG and others, also a photo of a drawing. |
 | **Two outlines** | One from the front and one from the side. The swarm takes the largest body that fits both. |
 | **3D file** | `.obj` or `.stl`, up to 80 MB, solid or hollow. Meshes with small holes work too. |
 | **Sculpt** | Add and erase cubes directly in the 3D view, layer by layer if you like. |
 
-Every shape gets exactly the chosen number of modules, 16 to 512, and is in one piece. Bridges, removed specks and widened lines are listed under **Numbers**. Nothing is changed silently.
+Every shape gets exactly the chosen number of modules, 16 to 2,048, and is in one piece. Bridges, removed specks and widened lines are listed under **Numbers**. Nothing is changed silently.
 
 A new wish can come at any time. The swarm starts from the cells where it is at that moment. With `+` a shape joins the end of the chain. The menu with the three dots compares the planners and saves pictures, 3D models (GLB, also with motion) and the whole session.
 
@@ -47,17 +47,17 @@ A module can only **slide** along two resting neighbors (1 tick) or **wrap** aro
 
 | Class | Modules | Nearest first | One by one | All at once | Over a line |
 | --- | ---: | --- | --- | --- | --- |
-| Easy | 32 | 6 of 8, 52 steps | 8 of 8, 59 steps | 8 of 8, 61 steps, **12 ticks** | 8 of 8, 1,241 steps |
-| | 64 | 5 of 8, 96 | 8 of 8, 156 | 8 of 8, 161, **15** | 8 of 8, 4,920 |
-| | 128 | 3 of 8, 131 | 8 of 8, 327 | 8 of 8, 360, **28** | 8 of 8, 19,039 |
-| Everyday | 32 | 20 of 27, 98 | 27 of 27, 90 | 27 of 27, 96, **16** | 27 of 27, 1,308 |
-| | 64 | 13 of 27, 303 | 27 of 27, 276 | 27 of 27, 290, **28** | 27 of 27, 5,074 |
-| | 128 | 9 of 27, 743 | 27 of 27, 531 | 27 of 27, 603, **43** | 27 of 27, 19,671 |
-| Adversarial | 32 | 10 of 19, 133 | 19 of 19, 60 | 19 of 19, 72, **16** | 19 of 19, 1,311 |
-| | 64 | 8 of 19, 446 | 19 of 19, 244 | 19 of 19, 279, **44** | 19 of 19, 5,073 |
-| | 128 | 5 of 19, 1,530 | 19 of 19, 1,055 | 19 of 19, 1,229, **71** | 19 of 19, 19,715 |
+| Easy | 32 | 6 of 8, 52 steps | 8 of 8, 59 steps | 8 of 8, 61 steps, **12 ticks** | 8 of 8, 1,275 steps |
+| | 64 | 5 of 8, 110 | 8 of 8, 170 | 8 of 8, 176, **17** | 8 of 8, 4,944 |
+| | 128 | 3 of 8, 131 | 8 of 8, 342 | 8 of 8, 374, **28** | 8 of 8, 19,039 |
+| Everyday | 32 | 20 of 27, 98 | 27 of 27, 85 | 27 of 27, 93, **14** | 27 of 27, 1,288 |
+| | 64 | 10 of 27, 251 | 27 of 27, 238 | 27 of 27, 274, **29** | 27 of 27, 5,059 |
+| | 128 | 8 of 27, 517 | 27 of 27, 531 | 27 of 27, 559, **40** | 27 of 27, 19,505 |
+| Adversarial | 32 | 12 of 19, 114 | 19 of 19, 60 | 19 of 19, 72, **16** | 19 of 19, 1,283 |
+| | 64 | 8 of 19, 310 | 19 of 19, 243 | 19 of 19, 269, **42** | 19 of 19, 5,036 |
+| | 128 | 5 of 19, 1,463 | 19 of 19, 1,055 | 19 of 19, 1,239, **74** | 19 of 19, 19,691 |
 
-If one module moves after the other, a plan takes as many ticks as steps. With 128 modules, moving all at once is 12 times faster in the middle, and with 512 modules 33 times. Such a plan is ready after 1 to 12 seconds. The adversarial class has a hollow cube, a hollow sphere, a helix, an hourglass, two combs that reach into each other, and a thin bridge.
+If one module moves after the other, a plan takes as many ticks as steps. With 128 modules, moving all at once is 12 times faster at the median, and with 512 modules 32 times. Such a plan is ready after 0.5 to 14 seconds. The adversarial class has a hollow cube, a hollow sphere, a helix, an hourglass, two combs that reach into each other, and a thin bridge.
 
 `parallel` and `overlap` also solved every pair they got with 256 and 512 modules, 3,600 random pairs, and two *locked* robots in which every module that can get out holds others. One of them is in [`examples/locked-robot.json`](examples/locked-robot.json). Choose **Import** to watch it open.
 
@@ -71,9 +71,9 @@ Run `npm ci` in the main folder first. Then, in this folder:
 | `npm test` | Planners, shapes, auditor, types, style and checksums, in about two minutes. Set `PYTHON=python3` if there is no command `python` |
 | `npm run test:browser` | The page in Chrome. Needs `pip install playwright` |
 | `npm run study` | Repeats every experiment, in about 40 minutes, and writes `results/` |
-| `node research/mutants.js` | Plants 973 mistakes into the auditor and counts who gets caught |
+| `node research/study.js mutants` | Plants 973 mistakes into the auditor and counts which ones are caught |
 | `python research/locked.py 7 7 6 --floor` | Searches for locked robots. Needs `pip install ortools` |
-| `python guides/small_auditor.py session.json` | An auditor in forty lines of Python, for sessions saved with **Export** |
+| `python guides/small_auditor.py session.json` | An auditor in about fifty lines of Python, for sessions saved with **Export** |
 | `python research/figures.py`, `drawings.py`, `renders.py`, `screens.py` | Draws the charts, drawings, 3D pictures and screenshots. Needs `pip install matplotlib pillow playwright` |
 | `python research/tables.py`, then `build_docs.py` | Writes the tables and sets the paper and the guide. Needs pdfLaTeX |
 
@@ -94,6 +94,6 @@ Run `npm ci` in the main folder first. Then, in this folder:
 
 ## Limits
 
-Everything here is geometry and time. There are no forces, no friction, no motors and no batteries, and magnets hold perfectly. The balance rule asks only whether the robot tips over, not whether it breaks. Cubes fill their cells completely, and one computer plans for all. With 512 cubes a bicycle is still a rough sketch, and the page knows a list of words, not a language. The paper has not been peer reviewed.
+Everything here is geometry and time. There are no forces, no friction, no motors and no batteries, and magnets hold perfectly. The balance rule asks only whether the robot tips over, not whether it breaks. Cubes fill their cells completely, and one computer plans for all. Even with up to 2,048 cubes, fine mechanical parts such as bicycle spokes remain coarse sketches, and the page knows a list of words, not a language. The paper has not been peer reviewed.
 
 Three.js (MIT), the font Inter (SIL Open Font License), outlines from Microsoft's Fluent Emoji (MIT) and words from the Unicode CLDR (Unicode License) are [part of the page](src/vendor/README.md).

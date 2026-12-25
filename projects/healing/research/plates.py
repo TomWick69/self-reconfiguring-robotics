@@ -39,7 +39,10 @@ class Stage:
 
     def __enter__(self):
         self.pw = sync_playwright().start()
-        self.browser = self.pw.chromium.launch(args=GL)
+        try:
+            self.browser = self.pw.chromium.launch(channel='chrome', headless=True, args=GL)
+        except Exception:
+            self.browser = self.pw.chromium.launch(args=GL)
         self.page = self.browser.new_page(
             reduced_motion='reduce', device_scale_factor=self.scale, color_scheme=self.theme,
             viewport={'width': self.size[0], 'height': self.size[1]})

@@ -87,10 +87,15 @@ with sync_playwright() as pw, tempfile.TemporaryDirectory() as folder:
     def whole(p, robots=1):
         """Let time pass until every robot is whole, and look whether the page says so."""
         settle(p)
-        p.keyboard.press('e')
-        p.wait_for_function('skipping')
-        settle(p)
-        assert p.inner_text('#status') == ('Whole' if robots == 1 else 'All are whole'), p.inner_text('#status')
+        want = 'Whole' if robots == 1 else 'All are whole'
+        if p.inner_text('#status') != want:
+            p.keyboard.press('e')
+            p.wait_for_function(
+                "want => skipping || (!link.busy && document.getElementById('status').textContent === want)",
+                arg=want,
+            )
+            settle(p)
+        assert p.inner_text('#status') == want, p.inner_text('#status')
         assert p.inner_text('#auditNow') == 'PASS' and p.inner_text('#robotsNow') == str(robots)
         n, home = (int(p.inner_text(s).split()[0]) for s in ('#size', '#placed'))
         assert n == home
@@ -344,6 +349,11 @@ with sync_playwright() as pw, tempfile.TemporaryDirectory() as folder:
         print('Drawings, pictures and 3D files work.')
 
         # Setup
+        p.click('[data-hollow="1"]')
+        assert p.evaluate('o.hollow')
+        whole(p)
+        p.click('[data-hollow="0"]')
+        assert not p.evaluate('o.hollow')
         slide(p, '#count', 40)
         p.wait_for_function('film.end < 5')
         settle(p)
@@ -406,7 +416,7 @@ with sync_playwright() as pw, tempfile.TemporaryDirectory() as folder:
             settle(p)
             assert words in p.inner_text('#legend'), (name, p.inner_text('#legend'))
         p.select_option('#colors', 'names')
-        assert p.evaluate("[...document.querySelectorAll('#legend b')].reduce((sum, b) => sum + +b.textContent, 0)") == 128
+        assert p.evaluate("[...document.querySelectorAll('#legend b')].reduce((sum, b) => sum + +b.textContent, 0)") == 256
 
         # Every round of messages. Nobody moves before the last one.
         p.click('#lapse')
@@ -465,8 +475,12 @@ with sync_playwright() as pw, tempfile.TemporaryDirectory() as folder:
         assert p.evaluate("[o.start, o.loss, o.talk, o.seed, $('colors').value].join()") == 'slab,0.35,16,5,roles'
         p.close()
         p = visit('?wish=__proto__&from=constructor&n=1e9&loss=2&talk=5&t=NaN&colors=x&seed=0')
-        assert p.inner_text('#size') == '128 modules'
+        assert p.inner_text('#size') == '256 modules'
         assert p.evaluate("[o.start, o.loss, o.talk, o.seed, $('colors').value].join()") == 'cube,0,24,1,motion'
+        p.close()
+        p = visit('?wish=sphere&n=256&hollow=1&play=0')
+        assert p.evaluate('o.hollow') and p.inner_text('#size') == '256 modules'
+        whole(p)
         p.close()
         print('It works without workers, and links open a view.')
 

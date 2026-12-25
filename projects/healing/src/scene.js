@@ -33,7 +33,7 @@ import { ROLES } from './kernel.mjs';
 import { DIR, find } from './film.js';
 const T = Kit;
 
-const MOST = 512,
+const MOST = 2048,
   /** Living modules and the pieces of blows. */
   ALL = 2 * MOST,
   FAR = 30000,
@@ -137,9 +137,9 @@ function tumble(angles, size) {
 function createSerials() {
   const canvas = document.createElement('canvas'),
     ctx = canvas.getContext('2d');
-  canvas.width = 2048;
-  canvas.height = 512;
-  ctx.font = '600 27px ' + getComputedStyle(document.body).fontFamily;
+  canvas.width = 4096;
+  canvas.height = 1024;
+  ctx.font = '600 24px ' + getComputedStyle(document.body).fontFamily;
   ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';
   ctx.fillStyle = '#fff';
@@ -152,8 +152,8 @@ function createSerials() {
     put(field, id) {
       if (shown[field] === id) return;
       shown[field] = id;
-      const x = 64 * (field % 32),
-        y = 32 * (field >> 5);
+      const x = 64 * (field % 64),
+        y = 32 * (field >> 6);
       ctx.clearRect(x, y, 64, 32);
       ctx.fillText(String(id), x + 32, y + 17, 60);
       texture.needsUpdate = true;
@@ -366,7 +366,7 @@ export function createScene({ tool, moved }) {
 
   /* The swarm */
   const halos = buildHalos(MOST),
-    trails = buildTrails(4096),
+    trails = buildTrails(8192),
     geometry = buildModule(),
     state = new T.InstancedBufferAttribute(new Float32Array(2 * ALL), 2),
     swarm = new T.InstancedMesh(geometry, body.material, ALL),
@@ -447,40 +447,46 @@ export function createScene({ tool, moved }) {
     if (mode === 'roles')
       return (i, moving) => {
         const k = index(i);
-        return shade.copy(colors[moving || k < 0 ? 'move' : PAINTS[words.role[k]]]);
+        return shade
+          .copy(colors[moving || k < 0 ? 'move' : PAINTS[words.role[k]]])
+          .multiplyScalar(0.97 + 0.06 * ((f.id[i] * 0.61803) % 1));
       };
     if (mode === 'names') {
       const colorOf = nameColors(words.name);
       return (i) => {
         const k = index(i);
-        return shade.copy(k < 0 ? colors.pale : colorOf(words.name[k]));
+        return shade
+          .copy(k < 0 ? colors.pale : colorOf(words.name[k]))
+          .multiplyScalar(0.97 + 0.06 * ((f.id[i] * 0.61803) % 1));
       };
     }
     if (mode === 'smell') {
       let most = 6;
       for (const x of f.smell) if (x < FAR) most = Math.max(most, x);
       return (i, moving) =>
-        moving
+        (moving
           ? shade.copy(colors.move)
           : f.smell[i] >= FAR
             ? shade.copy(colors.pale)
-            : ramp('close', 'wide', f.smell[i] / most);
+            : ramp('close', 'wide', f.smell[i] / most)
+        ).multiplyScalar(0.97 + 0.06 * ((f.id[i] * 0.61803) % 1));
     }
     if (mode === 'tree') {
       const { depth, deepest } = tree(f, words, talk?.id);
       return (i, moving) => {
-        const k = index(i);
-        if (moving || k < 0) return shade.copy(colors.move);
-        if (depth[i] < 0) return shade.copy(colors.pale);
-        if (!depth[i]) return shade.copy(colors.head);
+        const k = index(i),
+          g = 0.97 + 0.06 * ((f.id[i] * 0.61803) % 1);
+        if (moving || k < 0) return shade.copy(colors.move).multiplyScalar(g);
+        if (depth[i] < 0) return shade.copy(colors.pale).multiplyScalar(g);
+        if (!depth[i]) return shade.copy(colors.head).multiplyScalar(g);
         // In slow motion one can see the heartbeat run through the tree.
         if (talk)
           return ramp(
             'near',
             'far',
             words.lag[k] ? 0.55 + 0.45 * Math.min(1, words.lag[k] / 3) : 0,
-          );
-        return ramp('near', 'far', depth[i] / deepest);
+          ).multiplyScalar(g);
+        return ramp('near', 'far', depth[i] / deepest).multiplyScalar(g);
       };
     }
     return (i) => shade.copy(colors.rest).multiplyScalar(grain(f.id[i]));
@@ -529,7 +535,7 @@ export function createScene({ tool, moved }) {
         drawn[k] = s.i < 0 ? -1 : s.id;
         state.array[2 * k] = heat;
         if (s.i < 0) {
-          state.array[2 * k + 1] = 2 * MOST;
+          state.array[2 * k + 1] = -1;
           shade.copy(colors.rest).multiplyScalar(0.8);
           shades.set([shade.r, shade.g, shade.b], 3 * k);
           if (scale > 0.5) air.fill(x, up, back);
@@ -863,6 +869,7 @@ export function createScene({ tool, moved }) {
     changed();
   }
 
+  let giftStamp = '';
   /**
    * Show a moment of a film.
    * @param {{ film: any, now: number, carry?: { ids: Set<number>, by: number[] } | null,
@@ -874,15 +881,20 @@ export function createScene({ tool, moved }) {
     seen = next;
     const answer = pose(dt),
       talk = next.film.talk(next.now),
-      { cells: list } = next;
+      { cells: list } = next,
+      stamp = list?.length ? list.map((c) => c.join()).join(';') : '';
     ghost(answer);
     threads(answer, talk);
     arrows(answer, talk);
-    cursor.set(list?.length ? surface(list).lines : []);
-    gift.visible = !!list?.length;
-    if (list?.length) {
-      gift.geometry.dispose();
-      gift.geometry = skin(surface(list).faces);
+    if (stamp !== giftStamp) {
+      giftStamp = stamp;
+      const preview = list?.length ? surface(list) : null;
+      cursor.set(preview ? preview.lines : []);
+      gift.visible = !!preview;
+      if (preview) {
+        gift.geometry.dispose();
+        gift.geometry = skin(preview.faces);
+      }
     }
     banner.visible = !!answer.flag;
     if (answer.flag) banner.position.set(answer.flag[0], 0, -answer.flag[1]);
@@ -907,7 +919,8 @@ export function createScene({ tool, moved }) {
 
   /** The module under the pointer, the side that was hit, or the place on the floor. */
   function hit(e) {
-    const [first] = rig.cast(e).intersectObject(swarm, false);
+    const ray = rig.cast(e),
+      [first] = ray.intersectObject(swarm, false);
     if (first && drawn[first.instanceId] >= 0) {
       const { array } = swarm.instanceMatrix,
         away = first.point
@@ -919,6 +932,8 @@ export function createScene({ tool, moved }) {
       side[axis] = Math.sign(away[axis]);
       return { id: drawn[first.instanceId], side: [side[0], -side[2], side[1]], floor: null };
     }
+    if (banner.visible && ray.intersectObject(banner, true).length)
+      return { id: -1, side: null, floor: [banner.position.x, -banner.position.z] };
     const at = rig.surface(0);
     return { id: -1, side: null, floor: at && [at.x, -at.z] };
   }

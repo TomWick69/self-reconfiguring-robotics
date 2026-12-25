@@ -80,13 +80,13 @@ The list \emph{Show} changes what the colors mean. \emph{Movement} shows who is 
 \end{plate}
 
 \sub{Four pages at the side}
-\emph{Story} tells what has happened, the latest first: a blow, an alarm, a new head, ``whole again''. \emph{Module} is the look into one mind. \emph{Numbers} counts how many are in their place. It also shows the audit. That is a second program, written separately, which checks every move for crashes and for pieces that hang in the air. \emph{Setup} changes the start: the heap, the number of modules from 16 to 512, how many messages get lost, how many rounds of talk fit into one tick, and a storm that breaks something every 40 ticks.
+\emph{Story} tells what has happened, the latest first: a blow, an alarm, a new head, ``whole again''. \emph{Module} is the look into one mind. \emph{Numbers} counts how many are in their place. It also shows the audit. That is a second program, written separately, which checks every move for crashes and for pieces that hang in the air. \emph{Setup} changes the start: the heap, the number of modules from 16 to 2{,}048, solid or hollow filling, how many messages get lost, how many rounds of talk fit into one tick, and a storm that breaks something every 40 ticks.
 
 \sub{Every single round}
 Usually the page shows the moves only. The talk between two moves is much too fast to see. The button for every round, or the key \cmd{T}, stretches the time, so that you can watch the messages run from cube to cube. This is the best way to understand Sections~\ref{g:names} to~\ref{g:heart}.
 
 \sub{Send it to a friend}
-The page understands small notes at the end of its address. Write \cmd{?n=128&wish=heart&colors=names} behind \cmd{Healer.html}, and it starts with 128 modules, a heart, and the colors of the names. Other notes are \cmd{from} for the heap, \cmd{loss} for lost messages, \cmd{talk} for the rounds, and \cmd{seed} for the dice. As long as you both touch nothing, a friend with the same address sees exactly the same life of the swarm, down to the last move.
+The page understands small notes at the end of its address. Write \cmd{?n=256&wish=heart&colors=names} behind \cmd{Healer.html}, and it starts with 256 modules, a heart, and the colors of the names. Other notes are \cmd{from} for the heap, \cmd{hollow=1} for a hollow shell, \cmd{loss} for lost messages, \cmd{talk} for the rounds, and \cmd{seed} for the dice. As long as you both touch nothing, a friend with the same address sees exactly the same life of the swarm, down to the last move.
 
 \tryit{Five experiments. Write down what you expect \emph{before} you look.\par
 \textbf{1. Healing.} Make a heart from 128 modules and wait until it is whole. Press \cmd{B}. How many ticks pass until the first module notices it? How many until the heart is whole?\par
@@ -95,7 +95,7 @@ The page understands small notes at the end of its address. Write \cmd{?n=128&wi
 \textbf{4. Bad line.} Set the lost messages to 50\,\%, then to 80\,\%. What changes, the shape or only the time?\par
 \textbf{5. Talk less.} Set the rounds of talk to 4 instead of 24. Which part of the work becomes slower?}
 
-What we found, so that you can compare: damage was always noticed in the very next tick. A robot of 128 modules with a hole of 30\,\% needed 45 ticks in the middle of all tests until it was whole again. Without the head it took 33 ticks, so the head is nothing special, and another module takes over. With half of all messages lost, robots of 64 modules needed 61 ticks for a new shape instead of 50. With 80\,\% lost they needed more than a thousand, and in 3 of 54 tests they were not done when we stopped.
+What we found, so that you can compare: damage was always noticed in the very next tick. A robot of 128 modules with a hole of 30\,\% needed 44 ticks at the median of all tests until it was whole again. Without the head it took 33 ticks, so the head is nothing special, and another module takes over. With half of all messages lost, robots of 64 modules needed 57.5 ticks for a new shape instead of 47.5. With 80\,\% lost they needed more than a thousand, and in 5 of 54 tests they were not done when we stopped.
 
 \begin{questions}
 \item You give a wish to a swarm of 128 modules. To how many modules does the page tell it?

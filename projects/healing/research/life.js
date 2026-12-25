@@ -2,6 +2,7 @@
 'use strict';
 const { makeShape } = require('../../shaping/src/shapes'),
   planner = require('../../shaping/src/planner'),
+  { drawing } = require('../src/places'),
   { World } = require('../src/world'),
   { audit } = require('../tests/audit');
 
@@ -29,7 +30,8 @@ const preset = (id) => ({ type: 'preset', id });
 /** The cells of a shape, or null if the shape maker refuses this number of modules. */
 function shapeOf(shape, n) {
   try {
-    return makeShape(shape, n, { ground: true }).cells;
+    return makeShape(shape, n, { ground: true, hollow: Boolean(shape.hollow), metrics: false })
+      .cells;
   } catch {
     return null;
   }
@@ -191,8 +193,8 @@ function brain(world) {
     steps = 0;
   for (const part of world.parts()) {
     const start = part.map((u) => u.cell),
-      cells = shapeOf(part[0].m.wish.shape, part.length);
-    if (!cells) continue;
+      cells = shapeOf(part[0].m.wish.shape, part.length) ?? drawing(null, part.length).cells;
+    if (part.length < 2) continue;
     const { ok, metrics } = planner.plan({
       start,
       target: planner.align(start, cells),

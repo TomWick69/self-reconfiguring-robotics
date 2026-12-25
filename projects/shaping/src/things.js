@@ -111,7 +111,9 @@ draw(
   'curtains,drapes,stage curtain,blinds',
   'p 0,0 100,0 100,11 0,11;p 3,9 44,9 30,52 24,100 3,100;p 97,9 56,9 70,52 76,100 97,100',
 );
-draw('pillow', 'Pillow', 'cushion,pillows', 'p 0,12 50,22 100,12 92,50 100,88 50,78 0,88 8,50');
+draw('pillow', 'Pillow', 'cushion,pillows', 'p 0,12 50,22 100,12 92,50 100,88 50,78 0,88 8,50', {
+  sculpt: true,
+});
 draw(
   'crib',
   'Crib',
@@ -298,12 +300,14 @@ draw(
   'Flask',
   'potion,conical flask,erlenmeyer flask,beaker,chemistry,chemistry flask,poison,elixir,laboratory',
   'p 40,4 60,4 60,34 94,88 88,100 12,100 6,88 40,34;p 32,0 68,0 68,10 32,10',
+  { turn: true },
 );
 draw(
   'cauldron',
   'Cauldron',
   'witch pot,witches cauldron,kettle pot,magic potion',
   'o 50 54 45 36;p 4,18 96,18 96,32 4,32;l 9 26,82 16,100;l 9 74,82 84,100',
+  { sculpt: true },
 );
 draw(
   'treasure-chest',
@@ -382,6 +386,7 @@ draw(
   'Pancakes',
   'pancake,crepe,crepes,flapjacks,stack of pancakes',
   'o 50 34 46 12;o 50 54 50 12;o 50 74 46 12;p 38,12 62,12 62,28 38,28',
+  { turn: true },
 );
 draw(
   'waffle',
@@ -417,18 +422,21 @@ draw(
   'Seahorse',
   'sea horse',
   'o 54 17 14 13;l 9 62,20 88,28;l 18 50,28 40,46 46,64;l 11 48,66 52,84 38,94 26,86 30,76;p 32,34 26,44 16,42 22,56 32,60',
+  { sculpt: true },
 );
 draw(
   'ostrich',
   'Ostrich',
   'emu,running bird',
   'o 42 48 31 20;l 9 66,44 78,10;o 81 9 9 8;p 86,5 100,10 84,14;l 7 34,62 30,97;l 7 50,62 56,97;p 0,30 22,38 18,58 2,54',
+  { sculpt: true },
 );
 draw(
   'pelican',
   'Pelican',
   'stork,heron,crane bird',
   'o 44 62 34 21;l 12 68,56 64,26;o 66 19 12 11;p 68,12 100,36 90,52 68,32;l 6 38,80 38,98;l 6 54,80 54,98;p 2,50 24,56 14,74',
+  { sculpt: true },
 );
 draw(
   'dragonfly',
@@ -447,6 +455,7 @@ draw(
   'Starfish',
   'sea star,star fish',
   'l 24 50,52 50,14;l 24 50,52 86,42;l 24 50,52 74,84;l 24 50,52 26,84;l 24 50,52 14,42',
+  { sculpt: true },
 );
 draw(
   'paw',
@@ -459,6 +468,7 @@ draw(
   'Baby',
   'infant,toddler,newborn,little baby',
   'o 50 24 25 24;o 50 66 25 21;l 13 30,58 8,44;l 13 70,58 92,44;l 15 38,80 18,93;l 15 62,80 82,93',
+  { sculpt: true },
 );
 draw(
   'skeleton',
@@ -477,12 +487,14 @@ draw(
   'Stomach',
   'belly,tummy',
   'l 13 32,4 36,26;o 58 42 32 30;o 40 66 26 22;l 13 22,66 8,82 14,96',
+  { sculpt: true },
 );
 draw(
   'kidney',
   'Kidney',
   'bean,beans,kidney bean,cashew,liver',
   'o 46 26 32 26;o 46 74 32 26;o 36 50 30 46;-o 84 50 22 20',
+  { sculpt: true },
 );
 draw(
   'zombie',
@@ -495,6 +507,7 @@ draw(
   'Yeti',
   'bigfoot,big foot,sasquatch,abominable snowman,troll',
   'o 50 14 16 14;p 22,22 78,22 84,66 16,66;l 16 24,30 9,72;l 16 76,30 91,72;l 18 36,64 34,92;l 18 64,64 66,92',
+  { sculpt: true },
 );
 draw(
   'angel',
@@ -548,6 +561,7 @@ draw(
   'Igloo',
   'eskimo house,snow house,ice house',
   'o 42 84 42 66;p 60,50 100,50 100,84 60,84;-o 84 84 10 22;-p -9,84 109,84 109,160 -9,160',
+  { sculpt: true },
 );
 draw(
   'well',
@@ -584,6 +598,7 @@ draw(
   'Sphinx',
   'great sphinx,sphinx of giza',
   'p 22,58 92,58 100,78 100,92 0,92 0,78 22,78;o 26 32 16 19;p 26,12 46,40 46,62 6,62 6,40',
+  { sculpt: true },
 );
 draw(
   'barn',
@@ -722,6 +737,7 @@ draw(
   'Iceberg',
   'ice berg,glacier',
   'p 24,38 42,4 58,24 72,12 88,38;p 0,46 100,46 80,84 52,100 20,80;p 20,36 90,36 96,48 6,48',
+  { sculpt: true },
 );
 draw(
   'waterfall',
@@ -740,6 +756,7 @@ draw(
   'Bush',
   'shrub,hedge,bushes,shrubbery',
   'o 26 62 26 24;o 52 44 30 30;o 78 64 22 22;p 6,66 96,66 92,92 10,92',
+  { sculpt: true },
 );
 draw(
   'grass',
@@ -766,12 +783,14 @@ draw(
   'Hot-air balloon',
   'hot air balloon,balloon ride,montgolfier',
   'o 50 36 36 36;p 20,54 80,54 60,82 40,82;l 5 42,78 42,90;l 5 58,78 58,90;p 38,86 62,86 62,100 38,100',
+  { sculpt: true },
 );
 draw(
   'blimp',
   'Blimp',
   'zeppelin,airship',
   'o 54 40 46 24;p 36,62 66,62 62,78 40,78;p 0,12 20,30 14,40;p 0,68 20,50 14,40',
+  { sculpt: true },
 );
 draw(
   'forklift',
@@ -842,24 +861,28 @@ draw(
   'Chess queen',
   'queen',
   'o 50 8 8 8;p 12,18 32,32 50,14 68,32 88,18 72,52 28,52;p 38,50 62,50 70,82 30,82;p 18,80 82,80 86,100 14,100',
+  { sculpt: true },
 );
 draw(
   'chess-rook',
   'Chess rook',
   'rook,chess castle,chess tower',
   'p 18,2 34,2 34,14 43,14 43,2 57,2 57,14 66,14 66,2 82,2 82,28 68,36 72,80 28,80 32,36 18,28;p 14,79 86,79 86,100 14,100',
+  { sculpt: true },
 );
 draw(
   'chess-bishop',
   'Chess bishop',
   'bishop,chess runner',
   'o 50 9 8 8;p 50,10 70,34 66,54 34,54 30,34;-l 6 56,20 66,34;p 28,52 72,52 72,60 28,60;p 40,58 60,58 70,82 30,82;p 18,80 82,80 86,100 14,100',
+  { sculpt: true },
 );
 draw(
   'chess-knight',
   'Chess knight',
   'knight,chess horse',
   'p 24,82 32,56 52,46 26,54 12,42 32,20 42,2 52,14 74,28 82,56 76,82;-o 44 28 5 5;p 14,80 86,80 88,100 12,100',
+  { sculpt: true },
 );
 draw(
   'domino',
@@ -934,6 +957,7 @@ draw(
   'Molecule',
   'water molecule,h2o',
   'o 50 62 27 27;o 18 28 18 18;o 82 28 18 18;l 12 50,60 18,28;l 12 50,60 82,28',
+  { sculpt: true },
 );
 draw(
   'map',

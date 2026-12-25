@@ -32,7 +32,7 @@ const layout = `
       <div class="glance"><canvas class="preview" width="480" height="380" role="img" aria-label="What the robots will build"></canvas><span class="caption"></span></div>
       <p class="seen" role="status"></p>
       <div class="options">
-        <div class="segments" data-for="how" role="group" aria-label="From flat to solid"><button data-how="extrude">Give it depth</button><button data-how="revolve">Turn it around</button></div>
+        <div class="segments" data-for="how" role="group" aria-label="From flat to solid"><button data-how="extrude">Give it depth</button><button data-how="sculpt">Sculpt in 3D</button><button data-how="revolve">Turn it around</button></div>
         <label class="slide" data-for="depth">Depth<output></output><input type="range" min="0" max="16" step="1" value="0"></label>
         <label class="slide" data-for="threshold">What counts as dark<output></output><input type="range" min="0" max="255" step="1" value="128"></label>
         <label class="switch" data-for="swap">Swap inside and outside<input type="checkbox"></label>
@@ -387,7 +387,7 @@ export function createSketch({ toMask, parse, size, preview, done }) {
       threshold: kind === 'picture' && !blank,
       swap: kind === 'picture' && !blank,
       up: kind === 'file' && !!model,
-      shell: kind === 'file' && !!model,
+      shell: (kind === 'file' && !!model) || (flat && !blank && how !== 'extrude'),
     };
     for (const [key, on] of Object.entries(wanted)) find(`[data-for=${key}]`).hidden = !on;
     for (const [name, value] of Object.entries({
@@ -475,7 +475,8 @@ export function createSketch({ toMask, parse, size, preview, done }) {
           }[kind],
       );
     try {
-      const { shape: built, identity } = await preview(spec, { hollow: kind === 'file' && hollow });
+      const wantHollow = (kind === 'file' || ((kind === 'draw' || kind === 'picture') && how !== 'extrude')) && hollow,
+        { shape: built, identity } = await preview(spec, { hollow: wantHollow });
       if (mine !== ticket) return;
       const best = identity?.best || null;
       drawCells(shape, built.cells, { most: 40, foot: 0.1 });
@@ -601,7 +602,8 @@ export function createSketch({ toMask, parse, size, preview, done }) {
         : best
           ? 'My ' + best.name.toLowerCase()
           : spec.name;
-    done({ name, spec: { ...spec, name }, ...(kind === 'file' ? { hollow } : {}) });
+    const wantHollow = kind === 'file' || ((kind === 'draw' || kind === 'picture') && how !== 'extrude');
+    done({ name, spec: { ...spec, name }, ...(wantHollow ? { hollow } : {}) });
   }
   find('.keep').onclick = () => finish(false);
   find('.clean').onclick = () => finish(true);

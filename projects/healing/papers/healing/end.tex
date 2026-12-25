@@ -8,9 +8,9 @@ The swarm can be tried in a browser. The page is a single file, \cmd{Healer.html
 \captext{The page \cmd{Healer.html} with the swarm, the tools, and the story of what has happened so far.}
 \end{plate}
 
-\textbf{Wishes.} A wish is a word or an emoji, a drawing, a picture, two drawings from two sides, or a 3D file. The shape maker of our earlier project turns it into cubes~(\cmd{projects/shaping}). The wish is given to one module only. The others hear of it from their neighbors.
+\textbf{Wishes.} A wish is a word or an emoji, a drawing (flat, sculpted in 3D, or revolved), a picture, two drawings from two sides, or a 3D file, solid or hollow. The shape maker of our earlier project turns it into cubes~(\cmd{projects/shaping}), up to 2{,}048 modules. The wish is given to one module only. The others hear of it from their neighbors.
 
-\textbf{Tools.} \emph{Smash} breaks modules off. \emph{Cut} separates a robot with one stroke. \emph{Carry} takes a robot and puts it down somewhere else, for example beside another one. \emph{Feed} adds new modules that know nothing. \emph{Flag} marks a goal on the floor. \emph{Look} opens a single module. A \emph{storm} breaks off some modules every 40 ticks and brings as many new ones. The share of lost messages and the number of rounds in a tick can be changed while the swarm is working.
+\textbf{Tools.} \emph{Smash} breaks modules off. \emph{Cut} separates a robot with one stroke. \emph{Carry} takes a robot and puts it down somewhere else, for example beside another one. \emph{Feed} adds new modules that know nothing. \emph{Flag} marks a goal on the floor. \emph{Look} opens a single module. A \emph{storm} breaks off some modules every 40 ticks and brings as many new ones. The share of lost messages can be changed while the swarm is working; changing the number of rounds in a tick or switching between solid and hollow starts the swarm anew.
 
 \textbf{Colors.} The modules can be colored by their movement, by what they are doing, by the name that they follow, by who holds whom, and by the smell that leads to open places. Everything that Section~\ref{sec:mind} describes can be watched in this way.
 
@@ -24,7 +24,7 @@ The swarm can be tried in a browser. The page is a single file, \cmd{Healer.html
 
 \textbf{Story and audit.} The page tells in plain sentences what happens: who noticed the damage, when the modules have counted themselves, when the shape is whole. The auditor of Section~\ref{sec:audit} runs along with the page and checks every move of every story, also of those that a visitor makes up.
 
-\textbf{Links.} The address can hold the wish and the settings, for example \cmd{Healer.html?wish=heart&n=128}. So a certain swarm can be shown to others.
+\textbf{Links.} The address can hold the wish and the settings, for example \cmd{Healer.html?wish=heart&n=256} (with \cmd{hollow=1} for a hollow shell). So a certain swarm can be shown to others.
 
 \topic{Limits}\label{sec:limits}
 
@@ -52,7 +52,7 @@ Three more points concern the word \emph{brain}. We want to be exact about them.
 \item \textbf{Memory grows with the robot.} A board stays small, but the list of places that each module keeps for itself has as many entries as the robot has modules. For very large robots one would want a description of the shape that needs less room.
 \end{itemize}
 
-There are limits of the study, too. We tried robots with up to 512 modules, and most runs have 32 to 128. The large sizes have few runs, for example 36 changes of shape with 256 modules and 12 with 512, so their medians are rough. The shapes come from one library, and the dice from fixed seeds. The number of ticks says nothing about seconds, because no module exists whose speed we could measure. Theorem~\ref{th:stuck} promises a robot that stands alone an end with probability one, but it gives no useful bound for the time. With 80\,\% lost messages, 3 of 54 runs were not finished within the limit of 2,560 ticks. With 90\,\% no run was finished in time.
+There are limits of the study, too. While the simulator supports up to 2{,}048 modules, the benchmark study measures robots with up to 512 modules, and most runs have 32 to 128. The large sizes have few runs, for example 36 changes of shape with 256 modules and 12 with 512, so their medians are rough. The shapes come from one library, and the dice from fixed seeds. The number of ticks says nothing about seconds, because no module exists whose speed we could measure. Theorem~\ref{th:stuck} promises a robot that stands alone an end with probability one, but it gives no useful bound for the time. With 80\,\% lost messages, some runs were not finished within the limit of 2,560 ticks. With 90\,\% no run was finished in time.
 
 \topic{Conclusion}\label{sec:end}
 

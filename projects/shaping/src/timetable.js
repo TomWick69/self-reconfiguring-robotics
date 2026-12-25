@@ -69,12 +69,57 @@ class Timetable {
     }
     return layer.loose;
   }
+  /**
+   * Fast local sufficient test: if all 6-neighbors of `from` in `rest` are mutually 6-connected
+   * inside the 3x3x3 cube around `from` (without using `from`), removing `from` cannot split `rest`.
+   */
+  localLoose(rest, from) {
+    const [w, d] = this.space.size,
+      layer = w * d,
+      { steps } = this.space;
+    // Bitmask of the 27 cells in the 3x3x3 neighborhood (bit 13 is `from`).
+    let mask = 0,
+      near = 0,
+      seed = -1;
+    for (let dz = -1, bit = 0; dz <= 1; dz++)
+      for (let dy = -1; dy <= 1; dy++)
+        for (let dx = -1; dx <= 1; dx++, bit++)
+          if (bit !== 13 && rest[from + dx + w * dy + layer * dz] === MODULE) mask |= 1 << bit;
+    for (let i = 0; i < 6; i++) {
+      if (rest[from + steps[i]] === MODULE) {
+        const bit = [14, 12, 16, 10, 22, 4][i];
+        near |= 1 << bit;
+        seed = bit;
+      }
+    }
+    if (!near || (near & (near - 1)) === 0) return true;
+    // Flood-fill 6-connected bits within the 3x3x3 cube.
+    let seen = 1 << seed;
+    for (;;) {
+      const next =
+        seen |
+        (((seen & 0o333333333) << 1) & mask) |
+        (((seen & 0o666666666) >> 1) & mask) |
+        (((seen & 0o077077077) << 3) & mask) |
+        (((seen & 0o770770770) >> 3) & mask) |
+        ((seen << 9) & mask) |
+        ((seen >>> 9) & mask);
+      if ((next & near) === near) return true;
+      if (next === seen) return false;
+      seen = next;
+    }
+  }
   /** First moment from which the others never need this module in its place again. */
   departure(from) {
     let t = this.end;
     for (; t > 0; t--) {
       const layer = this.layers[t - 1];
-      if (layer.rest[from] !== MODULE || layer.holds[from] || !this.loose(layer)[from]) break;
+      if (
+        layer.rest[from] !== MODULE ||
+        layer.holds[from] ||
+        (!this.localLoose(layer.rest, from) && !this.loose(layer)[from])
+      )
+        break;
     }
     return t;
   }

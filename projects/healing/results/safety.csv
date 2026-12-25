@@ -70,7 +70,7 @@ promise,Carriers promise to rest,8,
 promise,Carriers promise to rest,9,crash
 promise,Carriers promise to rest,10,crash
 promise,Carriers promise to rest,11,
-promise,Carriers promise to rest,12,crash
+promise,Carriers promise to rest,12,
 promise,Carriers promise to rest,13,crash
 promise,Carriers promise to rest,14,crash
 promise,Carriers promise to rest,15,
@@ -81,7 +81,7 @@ promise,Carriers promise to rest,19,crash
 promise,Carriers promise to rest,20,crash
 promise,Carriers promise to rest,21,crash
 promise,Carriers promise to rest,22,crash
-promise,Carriers promise to rest,23,
+promise,Carriers promise to rest,23,crash
 promise,Carriers promise to rest,24,crash
 promise,Carriers promise to rest,25,crash
 promise,Carriers promise to rest,26,crash
@@ -89,10 +89,10 @@ promise,Carriers promise to rest,27,
 promise,Carriers promise to rest,28,crash
 promise,Carriers promise to rest,29,crash
 promise,Carriers promise to rest,30,crash
-promise,Carriers promise to rest,31,
+promise,Carriers promise to rest,31,crash
 promise,Carriers promise to rest,32,crash
 promise,Carriers promise to rest,33,crash
-promise,Carriers promise to rest,34,
+promise,Carriers promise to rest,34,crash
 promise,Carriers promise to rest,35,
 promise,Carriers promise to rest,36,crash
 promise,Carriers promise to rest,37,crash
@@ -101,19 +101,19 @@ promise,Carriers promise to rest,39,
 promise,Carriers promise to rest,40,crash
 promise,Carriers promise to rest,41,crash
 promise,Carriers promise to rest,42,crash
-promise,Carriers promise to rest,43,
+promise,Carriers promise to rest,43,crash
 promise,Carriers promise to rest,44,crash
 promise,Carriers promise to rest,45,crash
 promise,Carriers promise to rest,46,
 promise,Carriers promise to rest,47,crash
 promise,Carriers promise to rest,48,crash
-promise,Carriers promise to rest,49,crash
+promise,Carriers promise to rest,49,
 promise,Carriers promise to rest,50,crash
 promise,Carriers promise to rest,51,
 promise,Carriers promise to rest,52,crash
 promise,Carriers promise to rest,53,crash
 promise,Carriers promise to rest,54,crash
-promise,Carriers promise to rest,55,
+promise,Carriers promise to rest,55,crash
 promise,Carriers promise to rest,56,crash
 promise,Carriers promise to rest,57,crash
 promise,Carriers promise to rest,58,crash
@@ -121,7 +121,7 @@ promise,Carriers promise to rest,59,crash
 promise,Carriers promise to rest,60,crash
 guard,One guard for every empty cell,1,crash
 guard,One guard for every empty cell,2,crash
-guard,One guard for every empty cell,3,
+guard,One guard for every empty cell,3,crash
 guard,One guard for every empty cell,4,
 guard,One guard for every empty cell,5,crash
 guard,One guard for every empty cell,6,crash
@@ -149,11 +149,11 @@ guard,One guard for every empty cell,27,
 guard,One guard for every empty cell,28,
 guard,One guard for every empty cell,29,crash
 guard,One guard for every empty cell,30,crash
-guard,One guard for every empty cell,31,crash
+guard,One guard for every empty cell,31,
 guard,One guard for every empty cell,32,
 guard,One guard for every empty cell,33,
 guard,One guard for every empty cell,34,crash
-guard,One guard for every empty cell,35,
+guard,One guard for every empty cell,35,crash
 guard,One guard for every empty cell,36,
 guard,One guard for every empty cell,37,crash
 guard,One guard for every empty cell,38,crash
@@ -165,7 +165,7 @@ guard,One guard for every empty cell,43,
 guard,One guard for every empty cell,44,
 guard,One guard for every empty cell,45,crash
 guard,One guard for every empty cell,46,
-guard,One guard for every empty cell,47,crash
+guard,One guard for every empty cell,47,
 guard,One guard for every empty cell,48,
 guard,One guard for every empty cell,49,crash
 guard,One guard for every empty cell,50,crash
@@ -175,7 +175,7 @@ guard,One guard for every empty cell,53,crash
 guard,One guard for every empty cell,54,crash
 guard,One guard for every empty cell,55,
 guard,One guard for every empty cell,56,
-guard,One guard for every empty cell,57,crash
+guard,One guard for every empty cell,57,
 guard,One guard for every empty cell,58,crash
 guard,One guard for every empty cell,59,
 guard,One guard for every empty cell,60,
@@ -185,7 +185,7 @@ turning,No cell is given away beside somebody who turns,3,
 turning,No cell is given away beside somebody who turns,4,crash
 turning,No cell is given away beside somebody who turns,5,crash
 turning,No cell is given away beside somebody who turns,6,crash
-turning,No cell is given away beside somebody who turns,7,
+turning,No cell is given away beside somebody who turns,7,collision
 turning,No cell is given away beside somebody who turns,8,
 turning,No cell is given away beside somebody who turns,9,crash
 turning,No cell is given away beside somebody who turns,10,crash
@@ -201,7 +201,7 @@ turning,No cell is given away beside somebody who turns,19,
 turning,No cell is given away beside somebody who turns,20,crash
 turning,No cell is given away beside somebody who turns,21,crash
 turning,No cell is given away beside somebody who turns,22,crash
-turning,No cell is given away beside somebody who turns,23,collision
+turning,No cell is given away beside somebody who turns,23,crash
 turning,No cell is given away beside somebody who turns,24,crash
 turning,No cell is given away beside somebody who turns,25,crash
 turning,No cell is given away beside somebody who turns,26,crash
@@ -209,7 +209,7 @@ turning,No cell is given away beside somebody who turns,27,
 turning,No cell is given away beside somebody who turns,28,crash
 turning,No cell is given away beside somebody who turns,29,crash
 turning,No cell is given away beside somebody who turns,30,crash
-turning,No cell is given away beside somebody who turns,31,collision
+turning,No cell is given away beside somebody who turns,31,
 turning,No cell is given away beside somebody who turns,32,crash
 turning,No cell is given away beside somebody who turns,33,crash
 turning,No cell is given away beside somebody who turns,34,crash
@@ -221,11 +221,11 @@ turning,No cell is given away beside somebody who turns,39,
 turning,No cell is given away beside somebody who turns,40,crash
 turning,No cell is given away beside somebody who turns,41,crash
 turning,No cell is given away beside somebody who turns,42,crash
-turning,No cell is given away beside somebody who turns,43,collision
+turning,No cell is given away beside somebody who turns,43,
 turning,No cell is given away beside somebody who turns,44,crash
 turning,No cell is given away beside somebody who turns,45,crash
 turning,No cell is given away beside somebody who turns,46,
-turning,No cell is given away beside somebody who turns,47,crash
+turning,No cell is given away beside somebody who turns,47,
 turning,No cell is given away beside somebody who turns,48,crash
 turning,No cell is given away beside somebody who turns,49,crash
 turning,No cell is given away beside somebody who turns,50,crash
@@ -233,7 +233,7 @@ turning,No cell is given away beside somebody who turns,51,crash
 turning,No cell is given away beside somebody who turns,52,crash
 turning,No cell is given away beside somebody who turns,53,crash
 turning,No cell is given away beside somebody who turns,54,crash
-turning,No cell is given away beside somebody who turns,55,
+turning,No cell is given away beside somebody who turns,55,crash
 turning,No cell is given away beside somebody who turns,56,crash
 turning,No cell is given away beside somebody who turns,57,crash
 turning,No cell is given away beside somebody who turns,58,crash
@@ -277,7 +277,7 @@ corner,The pivot asks for the far cell,35,
 corner,The pivot asks for the far cell,36,crash
 corner,The pivot asks for the far cell,37,crash
 corner,The pivot asks for the far cell,38,crash
-corner,The pivot asks for the far cell,39,crash
+corner,The pivot asks for the far cell,39,
 corner,The pivot asks for the far cell,40,crash
 corner,The pivot asks for the far cell,41,crash
 corner,The pivot asks for the far cell,42,crash
@@ -285,7 +285,7 @@ corner,The pivot asks for the far cell,43,crash
 corner,The pivot asks for the far cell,44,crash
 corner,The pivot asks for the far cell,45,crash
 corner,The pivot asks for the far cell,46,
-corner,The pivot asks for the far cell,47,crash
+corner,The pivot asks for the far cell,47,
 corner,The pivot asks for the far cell,48,crash
 corner,The pivot asks for the far cell,49,crash
 corner,The pivot asks for the far cell,50,crash
@@ -314,7 +314,7 @@ pivot,A pivot rests for two ticks,12,false alarm
 pivot,A pivot rests for two ticks,13,false alarm
 pivot,A pivot rests for two ticks,14,false alarm
 pivot,A pivot rests for two ticks,15,carrier
-pivot,A pivot rests for two ticks,16,carrier
+pivot,A pivot rests for two ticks,16,false alarm
 pivot,A pivot rests for two ticks,17,false alarm
 pivot,A pivot rests for two ticks,18,carrier
 pivot,A pivot rests for two ticks,19,
@@ -333,19 +333,19 @@ pivot,A pivot rests for two ticks,31,
 pivot,A pivot rests for two ticks,32,false alarm
 pivot,A pivot rests for two ticks,33,false alarm
 pivot,A pivot rests for two ticks,34,false alarm
-pivot,A pivot rests for two ticks,35,
+pivot,A pivot rests for two ticks,35,carrier
 pivot,A pivot rests for two ticks,36,false alarm
 pivot,A pivot rests for two ticks,37,false alarm
 pivot,A pivot rests for two ticks,38,false alarm
-pivot,A pivot rests for two ticks,39,
+pivot,A pivot rests for two ticks,39,carrier
 pivot,A pivot rests for two ticks,40,false alarm
 pivot,A pivot rests for two ticks,41,carrier
 pivot,A pivot rests for two ticks,42,false alarm
-pivot,A pivot rests for two ticks,43,floor
+pivot,A pivot rests for two ticks,43,carrier
 pivot,A pivot rests for two ticks,44,false alarm
 pivot,A pivot rests for two ticks,45,false alarm
 pivot,A pivot rests for two ticks,46,
-pivot,A pivot rests for two ticks,47,
+pivot,A pivot rests for two ticks,47,carrier
 pivot,A pivot rests for two ticks,48,false alarm
 pivot,A pivot rests for two ticks,49,false alarm
 pivot,A pivot rests for two ticks,50,false alarm
@@ -355,7 +355,7 @@ pivot,A pivot rests for two ticks,53,false alarm
 pivot,A pivot rests for two ticks,54,false alarm
 pivot,A pivot rests for two ticks,55,
 pivot,A pivot rests for two ticks,56,false alarm
-pivot,A pivot rests for two ticks,57,false alarm
+pivot,A pivot rests for two ticks,57,carrier
 pivot,A pivot rests for two ticks,58,false alarm
 pivot,A pivot rests for two ticks,59,
 pivot,A pivot rests for two ticks,60,false alarm
@@ -376,7 +376,7 @@ leaf,Nobody leaves while others hang on it,14,false alarm
 leaf,Nobody leaves while others hang on it,15,apart
 leaf,Nobody leaves while others hang on it,16,false alarm
 leaf,Nobody leaves while others hang on it,17,false alarm
-leaf,Nobody leaves while others hang on it,18,apart
+leaf,Nobody leaves while others hang on it,18,false alarm
 leaf,Nobody leaves while others hang on it,19,false alarm
 leaf,Nobody leaves while others hang on it,20,false alarm
 leaf,Nobody leaves while others hang on it,21,false alarm
@@ -415,7 +415,7 @@ leaf,Nobody leaves while others hang on it,53,false alarm
 leaf,Nobody leaves while others hang on it,54,false alarm
 leaf,Nobody leaves while others hang on it,55,false alarm
 leaf,Nobody leaves while others hang on it,56,false alarm
-leaf,Nobody leaves while others hang on it,57,false alarm
+leaf,Nobody leaves while others hang on it,57,apart
 leaf,Nobody leaves while others hang on it,58,false alarm
 leaf,Nobody leaves while others hang on it,59,false alarm
 leaf,Nobody leaves while others hang on it,60,false alarm
@@ -461,7 +461,7 @@ fresh,Only fresh boards count in the agreement,39,false alarm
 fresh,Only fresh boards count in the agreement,40,
 fresh,Only fresh boards count in the agreement,41,
 fresh,Only fresh boards count in the agreement,42,
-fresh,Only fresh boards count in the agreement,43,
+fresh,Only fresh boards count in the agreement,43,crash
 fresh,Only fresh boards count in the agreement,44,
 fresh,Only fresh boards count in the agreement,45,
 fresh,Only fresh boards count in the agreement,46,
@@ -479,34 +479,34 @@ fresh,Only fresh boards count in the agreement,57,
 fresh,Only fresh boards count in the agreement,58,
 fresh,Only fresh boards count in the agreement,59,false alarm
 fresh,Only fresh boards count in the agreement,60,
-names,Nobody leaves beside a different name,1,
-names,Nobody leaves beside a different name,2,apart
+names,Nobody leaves beside a different name,1,apart
+names,Nobody leaves beside a different name,2,
 names,Nobody leaves beside a different name,3,
 names,Nobody leaves beside a different name,4,
-names,Nobody leaves beside a different name,5,
+names,Nobody leaves beside a different name,5,apart
 names,Nobody leaves beside a different name,6,
 names,Nobody leaves beside a different name,7,
 names,Nobody leaves beside a different name,8,
-names,Nobody leaves beside a different name,9,
+names,Nobody leaves beside a different name,9,apart
 names,Nobody leaves beside a different name,10,
 names,Nobody leaves beside a different name,11,
-names,Nobody leaves beside a different name,12,apart
-names,Nobody leaves beside a different name,13,
+names,Nobody leaves beside a different name,12,
+names,Nobody leaves beside a different name,13,apart
 names,Nobody leaves beside a different name,14,apart
 names,Nobody leaves beside a different name,15,
-names,Nobody leaves beside a different name,16,apart
-names,Nobody leaves beside a different name,17,apart
+names,Nobody leaves beside a different name,16,
+names,Nobody leaves beside a different name,17,
 names,Nobody leaves beside a different name,18,
 names,Nobody leaves beside a different name,19,
 names,Nobody leaves beside a different name,20,
 names,Nobody leaves beside a different name,21,
-names,Nobody leaves beside a different name,22,apart
+names,Nobody leaves beside a different name,22,
 names,Nobody leaves beside a different name,23,
 names,Nobody leaves beside a different name,24,
-names,Nobody leaves beside a different name,25,apart
-names,Nobody leaves beside a different name,26,
+names,Nobody leaves beside a different name,25,
+names,Nobody leaves beside a different name,26,apart
 names,Nobody leaves beside a different name,27,
-names,Nobody leaves beside a different name,28,
+names,Nobody leaves beside a different name,28,apart
 names,Nobody leaves beside a different name,29,apart
 names,Nobody leaves beside a different name,30,
 names,Nobody leaves beside a different name,31,
@@ -514,12 +514,12 @@ names,Nobody leaves beside a different name,32,
 names,Nobody leaves beside a different name,33,
 names,Nobody leaves beside a different name,34,
 names,Nobody leaves beside a different name,35,
-names,Nobody leaves beside a different name,36,
+names,Nobody leaves beside a different name,36,apart
 names,Nobody leaves beside a different name,37,apart
 names,Nobody leaves beside a different name,38,apart
 names,Nobody leaves beside a different name,39,
 names,Nobody leaves beside a different name,40,
-names,Nobody leaves beside a different name,41,apart
+names,Nobody leaves beside a different name,41,
 names,Nobody leaves beside a different name,42,
 names,Nobody leaves beside a different name,43,
 names,Nobody leaves beside a different name,44,
@@ -527,54 +527,54 @@ names,Nobody leaves beside a different name,45,
 names,Nobody leaves beside a different name,46,
 names,Nobody leaves beside a different name,47,
 names,Nobody leaves beside a different name,48,
-names,Nobody leaves beside a different name,49,
+names,Nobody leaves beside a different name,49,apart
 names,Nobody leaves beside a different name,50,
 names,Nobody leaves beside a different name,51,
 names,Nobody leaves beside a different name,52,
 names,Nobody leaves beside a different name,53,
 names,Nobody leaves beside a different name,54,
-names,Nobody leaves beside a different name,55,
+names,Nobody leaves beside a different name,55,apart
 names,Nobody leaves beside a different name,56,apart
 names,Nobody leaves beside a different name,57,
-names,Nobody leaves beside a different name,58,
+names,Nobody leaves beside a different name,58,apart
 names,Nobody leaves beside a different name,59,
 names,Nobody leaves beside a different name,60,apart
 still,Nobody changes its holder during the agreement,1,
 still,Nobody changes its holder during the agreement,2,
 still,Nobody changes its holder during the agreement,3,
-still,Nobody changes its holder during the agreement,4,
+still,Nobody changes its holder during the agreement,4,crash
 still,Nobody changes its holder during the agreement,5,false alarm
 still,Nobody changes its holder during the agreement,6,
 still,Nobody changes its holder during the agreement,7,
 still,Nobody changes its holder during the agreement,8,
-still,Nobody changes its holder during the agreement,9,crash
-still,Nobody changes its holder during the agreement,10,false alarm
+still,Nobody changes its holder during the agreement,9,
+still,Nobody changes its holder during the agreement,10,
 still,Nobody changes its holder during the agreement,11,crash
 still,Nobody changes its holder during the agreement,12,
-still,Nobody changes its holder during the agreement,13,false alarm
+still,Nobody changes its holder during the agreement,13,
 still,Nobody changes its holder during the agreement,14,false alarm
 still,Nobody changes its holder during the agreement,15,
 still,Nobody changes its holder during the agreement,16,false alarm
 still,Nobody changes its holder during the agreement,17,
-still,Nobody changes its holder during the agreement,18,
+still,Nobody changes its holder during the agreement,18,crash
 still,Nobody changes its holder during the agreement,19,
 still,Nobody changes its holder during the agreement,20,
 still,Nobody changes its holder during the agreement,21,
 still,Nobody changes its holder during the agreement,22,
-still,Nobody changes its holder during the agreement,23,crash
+still,Nobody changes its holder during the agreement,23,
 still,Nobody changes its holder during the agreement,24,false alarm
 still,Nobody changes its holder during the agreement,25,
-still,Nobody changes its holder during the agreement,26,crash
+still,Nobody changes its holder during the agreement,26,false alarm
 still,Nobody changes its holder during the agreement,27,
-still,Nobody changes its holder during the agreement,28,false alarm
+still,Nobody changes its holder during the agreement,28,crash
 still,Nobody changes its holder during the agreement,29,false alarm
 still,Nobody changes its holder during the agreement,30,
 still,Nobody changes its holder during the agreement,31,crash
 still,Nobody changes its holder during the agreement,32,
 still,Nobody changes its holder during the agreement,33,false alarm
 still,Nobody changes its holder during the agreement,34,
-still,Nobody changes its holder during the agreement,35,
-still,Nobody changes its holder during the agreement,36,
+still,Nobody changes its holder during the agreement,35,false alarm
+still,Nobody changes its holder during the agreement,36,false alarm
 still,Nobody changes its holder during the agreement,37,
 still,Nobody changes its holder during the agreement,38,crash
 still,Nobody changes its holder during the agreement,39,
@@ -583,17 +583,17 @@ still,Nobody changes its holder during the agreement,41,
 still,Nobody changes its holder during the agreement,42,
 still,Nobody changes its holder during the agreement,43,false alarm
 still,Nobody changes its holder during the agreement,44,false alarm
-still,Nobody changes its holder during the agreement,45,crash
+still,Nobody changes its holder during the agreement,45,
 still,Nobody changes its holder during the agreement,46,
-still,Nobody changes its holder during the agreement,47,
+still,Nobody changes its holder during the agreement,47,false alarm
 still,Nobody changes its holder during the agreement,48,
 still,Nobody changes its holder during the agreement,49,
-still,Nobody changes its holder during the agreement,50,
+still,Nobody changes its holder during the agreement,50,crash
 still,Nobody changes its holder during the agreement,51,crash
 still,Nobody changes its holder during the agreement,52,false alarm
 still,Nobody changes its holder during the agreement,53,
 still,Nobody changes its holder during the agreement,54,
-still,Nobody changes its holder during the agreement,55,crash
+still,Nobody changes its holder during the agreement,55,
 still,Nobody changes its holder during the agreement,56,false alarm
 still,Nobody changes its holder during the agreement,57,
 still,Nobody changes its holder during the agreement,58,false alarm
@@ -614,7 +614,7 @@ foot,The head stands on the floor,12,
 foot,The head stands on the floor,13,
 foot,The head stands on the floor,14,
 foot,The head stands on the floor,15,
-foot,The head stands on the floor,16,
+foot,The head stands on the floor,16,floor
 foot,The head stands on the floor,17,
 foot,The head stands on the floor,18,
 foot,The head stands on the floor,19,
@@ -641,7 +641,7 @@ foot,The head stands on the floor,39,
 foot,The head stands on the floor,40,
 foot,The head stands on the floor,41,
 foot,The head stands on the floor,42,
-foot,The head stands on the floor,43,
+foot,The head stands on the floor,43,floor
 foot,The head stands on the floor,44,
 foot,The head stands on the floor,45,
 foot,The head stands on the floor,46,
@@ -653,7 +653,7 @@ foot,The head stands on the floor,51,
 foot,The head stands on the floor,52,floor
 foot,The head stands on the floor,53,
 foot,The head stands on the floor,54,
-foot,The head stands on the floor,55,
+foot,The head stands on the floor,55,floor
 foot,The head stands on the floor,56,
 foot,The head stands on the floor,57,
 foot,The head stands on the floor,58,
@@ -787,7 +787,7 @@ contact,An interrupted contact counts as a loss,5,
 contact,An interrupted contact counts as a loss,6,
 contact,An interrupted contact counts as a loss,7,
 contact,An interrupted contact counts as a loss,8,
-contact,An interrupted contact counts as a loss,9,unnoticed
+contact,An interrupted contact counts as a loss,9,
 contact,An interrupted contact counts as a loss,10,
 contact,An interrupted contact counts as a loss,11,
 contact,An interrupted contact counts as a loss,12,
@@ -807,7 +807,7 @@ contact,An interrupted contact counts as a loss,25,
 contact,An interrupted contact counts as a loss,26,
 contact,An interrupted contact counts as a loss,27,
 contact,An interrupted contact counts as a loss,28,
-contact,An interrupted contact counts as a loss,29,
+contact,An interrupted contact counts as a loss,29,unnoticed
 contact,An interrupted contact counts as a loss,30,
 contact,An interrupted contact counts as a loss,31,
 contact,An interrupted contact counts as a loss,32,
@@ -835,7 +835,7 @@ contact,An interrupted contact counts as a loss,53,
 contact,An interrupted contact counts as a loss,54,
 contact,An interrupted contact counts as a loss,55,
 contact,An interrupted contact counts as a loss,56,
-contact,An interrupted contact counts as a loss,57,unnoticed
+contact,An interrupted contact counts as a loss,57,
 contact,An interrupted contact counts as a loss,58,
 contact,An interrupted contact counts as a loss,59,
 contact,An interrupted contact counts as a loss,60,unnoticed

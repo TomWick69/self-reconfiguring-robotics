@@ -309,7 +309,7 @@ def stuck():
 def recognition():
     rows = table('recognition')
     lines = []
-    titles = {'filled': 'Filled drawings', 'outline': 'Outlines only', 'rough': 'Very rough drawings', 'model': '3D models, turned'}
+    titles = {'filled': 'Filled drawings', 'outline': 'Outlines only', 'rough': 'Rough filled drawings', 'model': '3D models, turned'}
     for kind, title in titles.items():
         own = [r for r in rows if r['kind'] == kind]
         total = {k: sum(r[k] for r in own) for k in ('sketches', 'first', 'among3', 'sure', 'sureAndRight')}

@@ -1,7 +1,7 @@
 'use strict';
 /* The drawing that every module carries, and the order in which its places are filled. */
 const assert = require('node:assert/strict'),
-  { DIR, STEP, CARPETS, drawing, Drawing, holders, pack } = require('../src/places'),
+  { DIR, STEP, SPAN, HALF, CARPETS, drawing, Drawing, holders, pack } = require('../src/places'),
   { shapes, preset } = require('../research/life'),
   { dice, kinds } = require('../../shaping/research/bodies'),
   locked = require('../../shaping/tests/fixtures/locked.json');
@@ -33,8 +33,8 @@ function checkOrder(draw, head) {
       [0, 1, 2].map((k) => most(...draw.cells.map((cell) => cell[k]))),
     ),
     inside = (c) => {
-      const cell = [c % 1024, Math.floor(c / 1024) % 1024, Math.floor(c / 1048576)].map(
-        (x) => x - 512,
+      const cell = [c % SPAN, Math.floor(c / SPAN) % SPAN, Math.floor(c / (SPAN * SPAN))].map(
+        (x) => x - HALF,
       );
       return cell.every((x, k) => x >= low[k] - (k < 2 ? 1 : 0) && x <= high[k] + 1);
     },
@@ -100,7 +100,7 @@ for (let i = 0; i < 300; i++) {
 // Plain blocks for few modules, too many modules, and shapes that nobody knows
 for (const [shape, n] of [
   [preset('chair'), 15],
-  [preset('chair'), 513],
+  [preset('chair'), 2049],
   [null, 100],
   [preset('nothing'), 30],
 ]) {
