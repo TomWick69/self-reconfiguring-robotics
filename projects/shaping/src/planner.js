@@ -15,6 +15,7 @@ const {
     directions,
     Space,
     Walker,
+    Scout,
     Links,
     regions,
     connected,
@@ -36,6 +37,8 @@ const modes = {
   /** Price of a tick and of a step in the timetable. */
   prices = { late: 4, step: 1 };
 
+/** The answer for a cell that is no door. */
+const wide = { side: null, room: 0 };
 /** What a planner has decided so far. */
 const journal = (clock = 0) => ({
   /** @type {{ id: number, t: number, from: number[], to: number[], via: number[] | null }[]} */
@@ -51,42 +54,58 @@ const journal = (clock = 0) => ({
  * Cheapest pairs of n sources and n places after Kuhn and Munkres. Returns a price for every source and
  * place. No pair costs less than its two prices together, and the best pairs cost exactly that.
  * @param {number} n
- * @param {(i: number, j: number) => number} cost
+ * @param {ArrayLike<number> | ((i: number, j: number) => number)} cost a function, or a table with one row
+ *   for every source
  */
 function assign(n, cost) {
-  const u = new Float64Array(n + 1),
+  const table =
+      typeof cost === 'function'
+        ? Float64Array.from({ length: n * n }, (_, k) => cost(Math.floor(k / n), k % n))
+        : cost,
+    u = new Float64Array(n + 1),
     v = new Float64Array(n + 1),
     match = new Int32Array(n + 1),
-    way = new Int32Array(n + 1);
+    way = new Int32Array(n + 1),
+    least = new Float64Array(n + 1),
+    /** The places that are reached already, in this order, and how far away they were. */
+    line = new Int32Array(n + 1),
+    far = new Float64Array(n + 1),
+    used = new Uint8Array(n + 1);
   for (let i = 1; i <= n; i++) {
-    const least = new Float64Array(n + 1).fill(Infinity),
-      used = new Uint8Array(n + 1);
-    let j = 0;
+    least.fill(Infinity);
+    used.fill(0);
+    let j = 0,
+      reached = 0,
+      total = 0;
     match[0] = i;
     do {
       used[j] = 1;
-      const row = match[j];
-      let delta = Infinity,
-        next = 0;
+      line[reached] = j;
+      far[reached++] = total;
+      const row = match[j],
+        at = (row - 1) * n - 1,
+        base = total - u[row];
+      let next = 0,
+        best = Infinity;
       for (let k = 1; k <= n; k++) {
         if (used[k]) continue;
-        const rest = cost(row - 1, k - 1) - u[row] - v[k];
-        if (rest < least[k]) {
-          least[k] = rest;
+        const all = table[at + k] + base - v[k];
+        if (all < least[k]) {
+          least[k] = all;
           way[k] = j;
         }
-        if (least[k] < delta) {
-          delta = least[k];
+        if (least[k] < best) {
+          best = least[k];
           next = k;
         }
       }
-      for (let k = 0; k <= n; k++)
-        if (used[k]) {
-          u[match[k]] += delta;
-          v[k] -= delta;
-        } else least[k] -= delta;
+      total = best;
       j = next;
     } while (match[j]);
+    for (let k = 0; k < reached; k++) {
+      u[match[line[k]]] += total - far[k];
+      v[line[k]] -= total - far[k];
+    }
     do {
       match[j] = match[way[j]];
       j = way[j];
@@ -95,6 +114,26 @@ function assign(n, cost) {
   const partner = new Int32Array(n);
   for (let j = 1; j <= n; j++) partner[match[j] - 1] = j - 1;
   return { u: u.slice(1), v: v.slice(1), partner };
+}
+
+/* A cell that is about to be filled for good, and the cells around it. Six share a face with it and twelve
+ * an edge. If its open sides are linked over the others, filling it cuts nothing off. There are only
+ * 2^18 cases, so every one is looked at once. */
+const EDGES = [0, 1, 2, 3, 4, 5].flatMap((i) =>
+    [0, 1, 2, 3, 4, 5].filter((j) => j >> 1 > i >> 1).map((j) => [i, j]),
+  ),
+  /** 1 if all open sides are linked close by, 2 if somebody has to look further. 0 is not known yet. */
+  linked = new Uint8Array(1 << 18);
+function link(mask) {
+  const open = [0, 1, 2, 3, 4, 5].filter((i) => mask & (1 << i)),
+    near = new Set(open.slice(0, 1));
+  for (const i of near)
+    EDGES.forEach(([a, b], k) => {
+      if (!(mask & (1 << (6 + k))) || (a !== i && b !== i)) return;
+      const other = a === i ? b : a;
+      if (mask & (1 << other)) near.add(other);
+    });
+  return (linked[mask] = near.size === open.length ? 1 : 2);
 }
 
 /** The body while a plan grows. It knows who is where and writes down every move. */
@@ -128,6 +167,16 @@ class Builder {
     });
     for (const cell of goal) this.goal[space.at(cell)] = 1;
     this.fields = new Map();
+    /** Cells of the goal in order. */
+    this.places = goal.map((cell) => space.at(cell)).sort((a, b) => a - b);
+    /** Steps to the twelve cells that share an edge with a cell. */
+    this.edges = EDGES.map(([i, j]) => space.steps[i] + space.steps[j]);
+    /** Regions of free cells. They are kept up to date as long as that is easy. */
+    this.air = null;
+    this.stack = new Int32Array(volume);
+    /** For cells whose sides are not linked close by: ways around them that were found before. */
+    this.detours = new Map();
+    this.scout = new Scout(space);
     this.start();
   }
   /** Begin a timetable. Everything planned so far has ended by then. */
@@ -260,6 +309,7 @@ class Builder {
     }
     map[from] = FREE;
     map[to] = MODULE;
+    this.breathe(from, to);
     who[from] = -1;
     who[to] = id;
     log.trips.push([from, to]);
@@ -268,14 +318,31 @@ class Builder {
     return true;
   }
 
+  /** A module has gone from one cell to another. Do the free cells still form the same regions? */
+  breathe(from, to) {
+    const { air, space, map, edges } = this;
+    if (!air) return;
+    let name = 0,
+      mask = 0;
+    for (const s of space.steps) {
+      if (map[from + s] !== FREE) continue;
+      if (name && air[from + s] !== name) return (this.air = null);
+      name = air[from + s];
+    }
+    if (!name) return (this.air = null);
+    air[from] = name;
+    air[to] = 0;
+    for (let i = 0; i < 6; i++) if (map[to + space.steps[i]] === FREE) mask |= 1 << i;
+    for (let k = 0; k < 12; k++) if (map[to + edges[k]] === FREE) mask |= 1 << (6 + k);
+    if (mask & 63 && (linked[mask] || link(mask)) > 1) this.air = null;
+  }
+
   /* What has to move and what may stay */
 
   /** Cells of the target that are still open. */
   open() {
-    const list = [];
-    for (let c = 0; c < this.goal.length; c++)
-      if (this.goal[c] && this.map[c] !== MODULE) list.push(c);
-    return list;
+    const { goal, map } = this;
+    return this.places.filter((c) => goal[c] && map[c] !== MODULE);
   }
   /**
    * The modules that stay are walls for the others. So each room between them needs as many modules as
@@ -285,23 +352,25 @@ class Builder {
    * @param {number} [extra]
    */
   rooms(seeds, extra = -1) {
-    const { map, kept, goal, space } = this,
+    const { map, kept, goal, space, stack } = this,
+      { steps } = space,
       side = new Int32Array(space.volume),
       excess = [0];
     for (const seed of seeds) {
       if (side[seed] || kept[seed] || seed === extra || map[seed] === WALL) continue;
-      const stack = [seed],
-        room = excess.length;
-      let count = 0;
+      const room = excess.length;
+      let count = 0,
+        size = 1;
+      stack[0] = seed;
       side[seed] = room;
-      while (stack.length) {
-        const c = stack.pop();
+      while (size) {
+        const c = stack[--size];
         count += (map[c] === MODULE ? 1 : 0) - goal[c];
-        for (const s of space.steps) {
-          const next = c + s;
+        for (let i = 0; i < 6; i++) {
+          const next = c + steps[i];
           if (side[next] || kept[next] || next === extra || map[next] === WALL) continue;
           side[next] = room;
-          stack.push(next);
+          stack[size++] = next;
         }
       }
       excess.push(count);
@@ -313,32 +382,35 @@ class Builder {
    * a door, `side` and `room` tell from which side the module has to come. Otherwise room is 0.
    */
   door(c) {
-    const { map, kept, space } = this,
-      { steps } = space,
-      free = (x) => !kept[x] && map[x] !== WALL,
-      open = [0, 1, 2, 3, 4, 5].filter((i) => free(c + steps[i]));
-    if (open.length > 1) {
-      // If one can walk around the cell close by, nothing is cut off.
-      const near = new Set([open[0]]),
-        stack = [open[0]];
-      while (stack.length) {
-        const i = stack.pop();
-        for (const j of open)
-          if (!near.has(j) && i >> 1 !== j >> 1 && free(c + steps[i] + steps[j])) {
-            near.add(j);
-            stack.push(j);
-          }
-      }
-      if (near.size < open.length) {
-        const { side, excess } = this.rooms(
-          open.map((i) => c + steps[i]),
-          c,
-        );
-        if (excess.length > 2)
-          return excess.some((x) => x < 0) ? null : { side, room: excess.indexOf(1) };
-      }
+    const { map, kept, space, edges } = this,
+      { steps } = space;
+    let mask = 0;
+    for (let i = 0; i < 6; i++) {
+      const x = c + steps[i];
+      if (!kept[x] && map[x] !== WALL) mask |= 1 << i;
     }
-    return { side: null, room: 0 };
+    for (let k = 0; k < 12; k++) {
+      const x = c + edges[k];
+      if (!kept[x] && map[x] !== WALL) mask |= 1 << (6 + k);
+    }
+    // If one can walk around the cell close by, nothing is cut off.
+    if ((linked[mask] || link(mask)) > 1) {
+      const pass = (x) => !kept[x] && map[x] !== WALL,
+        known = this.detours.get(c);
+      if (known?.every(pass)) return wide;
+      const detour = this.scout.around(c, pass);
+      if (detour) {
+        this.detours.set(c, detour);
+        return wide;
+      }
+      const { side, excess } = this.rooms(
+        [0, 1, 2, 3, 4, 5].filter((i) => mask & (1 << i)).map((i) => c + steps[i]),
+        c,
+      );
+      if (excess.length > 2)
+        return excess.some((x) => x < 0) ? null : { side, room: excess.indexOf(1) };
+    }
+    return wide;
   }
   /** Whether a module that is in place can stay for good. */
   fits(c) {
@@ -389,18 +461,18 @@ class Builder {
       // Along a line there are too many of them to keep. Drop the oldest one first.
       if (this.fields.size * this.space.volume > 4e7)
         this.fields.delete(this.fields.keys().next().value);
-      const { map, kept, space } = this,
-        queue = new Int32Array(space.volume);
+      const { map, kept, space, stack: queue } = this,
+        { steps } = space;
       far = new Float32Array(space.volume).fill(Infinity);
       far[to] = 0;
       let head = 0,
-        tail = 0;
-      queue[tail++] = to;
+        tail = 1;
+      queue[0] = to;
       while (head < tail) {
         const c = queue[head++],
           next = far[c] + 1;
-        for (const s of space.steps) {
-          const q = c + s;
+        for (let i = 0; i < 6; i++) {
+          const q = c + steps[i];
           if (far[q] === Infinity && !kept[q] && map[q] !== WALL) {
             far[q] = next;
             queue[tail++] = q;
@@ -421,33 +493,45 @@ class Builder {
       /** @type {ArrayLike<number>} */
       v = [];
     if (this.options.priced && m) {
-      const dist = new Int32Array(m * m),
-        { map, kept, space } = this,
+      const dist = new Int32Array(m * m).fill(9999),
+        { map, kept, space, stack: queue } = this,
+        { steps } = space,
         far = new Int32Array(space.volume),
-        queue = new Int32Array(space.volume);
+        /** Cells that nobody can pass, and the places of the spare modules in their list. */
+        shut = new Uint8Array(space.volume),
+        index = new Int32Array(space.volume).fill(-1);
+      for (let c = 0; c < shut.length; c++) if (kept[c] || map[c] === WALL) shut[c] = 1;
+      spare.forEach((c, i) => (index[c] = i));
       for (let j = 0; j < m; j++) {
-        far.fill(9999);
+        far.set(shut);
         const start = open[j];
-        far[start] = 0;
+        // Zero stands for a cell that was not seen yet, so all distances are one too long.
+        far[start] = 1;
         let head = 0,
-          tail = 0;
-        queue[tail++] = start;
-        while (head < tail) {
+          tail = 1,
+          left = m;
+        queue[0] = start;
+        while (head < tail && left) {
           const c = queue[head++],
             next = far[c] + 1;
-          if (next >= 9999) continue;
-          for (const s of space.steps) {
-            const q = c + s;
-            if (far[q] === 9999 && !kept[q] && map[q] !== WALL) {
+          if (index[c] >= 0) {
+            dist[index[c] * m + j] = next - 2;
+            left--;
+          }
+          if (next > 9999) continue;
+          for (let i = 0; i < 6; i++) {
+            const q = c + steps[i];
+            if (!far[q]) {
               far[q] = next;
               queue[tail++] = q;
             }
           }
         }
-        for (let i = 0; i < m; i++) dist[i * m + j] = far[spare[i]];
       }
-      ({ u, v } = assign(m, (i, j) => dist[i * m + j]));
+      ({ u, v } = assign(m, dist));
     }
+    /** As long as this holds, no pair costs less than its two prices. */
+    this.fair = true;
     this.value = new Float64Array(this.space.volume);
     this.worth = new Float64Array(this.space.volume);
     for (let i = 0; i < spare.length; i++) this.value[spare[i]] = u[i] ?? 0;
@@ -456,14 +540,24 @@ class Builder {
   /** Modules that can leave right now, with the regions that they face. */
   movers(label) {
     const { map, kept, links, space, goal } = this,
-      list = [],
-      anchor = map.findIndex((x, c) => x === MODULE && kept[c] === 1);
-    links.trace(map, anchor < 0 ? map.indexOf(MODULE) : anchor);
-    for (const c of this.modules()) {
-      if (kept[c] || !links.loose(c)) continue;
-      const faces = new Set();
-      for (const s of space.steps) if (map[c + s] === FREE) faces.add(label[c + s]);
-      if (faces.size) list.push({ c, faces, spare: !goal[c] });
+      { steps } = space,
+      list = [];
+    let anchor = -1,
+      first = -1;
+    for (let c = 0; c < map.length && anchor < 0; c++)
+      if (map[c] === MODULE) {
+        if (first < 0) first = c;
+        if (kept[c]) anchor = c;
+      }
+    links.trace(map, anchor < 0 ? first : anchor);
+    for (let c = 0; c < map.length; c++) {
+      if (map[c] !== MODULE || kept[c] || !links.loose(c)) continue;
+      const faces = [];
+      for (let i = 0; i < 6; i++) {
+        const near = c + steps[i];
+        if (map[near] === FREE && !faces.includes(label[near])) faces.push(label[near]);
+      }
+      if (faces.length) list.push({ c, faces, spare: !goal[c] });
     }
     return list;
   }
@@ -482,49 +576,52 @@ class Builder {
     const { space, kept, map, table } = this,
       { tries } = this.options,
       rate = table ? prices.late + prices.step : 1,
-      { label } = regions(space, map),
+      label = (this.air ??= regions(space, map).label),
       movers = this.movers(label),
       any = kept.includes(1),
       slots = this.open().filter((q) => this.near(q, (c) => (any ? kept[c] : map[c] === MODULE))),
-      doors = new Map(slots.map((q) => [q, this.door(q)]));
+      doors = new Map(slots.map((q) => [q, this.door(q)])),
+      less = (a, b) => a.loss - b.loss || a.to - b.to || a.from - b.from;
     // Modules that are in place already move only if nobody else can.
     for (const spare of [true, false]) {
-      const ownMovers = movers.filter((m) => m.spare === spare),
-        validSlots = slots.filter((to) => doors.get(to));
-      if (!ownMovers.length || !validSlots.length) continue;
-      // Keep only the `tries` best pairs in a fast pass (exact tie-break: loss, to, from).
-      const top = [],
-        less = (a, b) => a.loss - b.loss || a.to - b.to || a.from - b.from;
-      let cutoff = Infinity;
-      for (const to of validSlots) {
-        const door = doors.get(to),
-          reg = label[to],
-          far = this.field(to),
-          w = this.worth[to];
-        for (const { c: from, faces } of ownMovers) {
-          if (!faces.has(reg) || (door.room && door.side[from] !== door.room)) continue;
-          const promise = this.value[from] + w,
-            loss = far[from] - promise;
-          if (top.length >= tries && loss > cutoff) continue;
-          const item = { from, to, promise, loss };
-          if (top.length < tries) {
-            top.push(item);
-            if (top.length === tries) {
-              top.sort(less);
-              cutoff = top[tries - 1].loss;
-            }
-          } else if (less(item, top[tries - 1]) < 0) {
-            let pos = tries - 1;
-            while (pos > 0 && less(item, top[pos - 1]) < 0) {
-              top[pos] = top[pos - 1];
-              pos--;
-            }
-            top[pos] = item;
-            cutoff = top[tries - 1].loss;
+      const own = movers.filter((m) => m.spare === spare),
+        valid = slots.filter((to) => doors.get(to)),
+        cells = Int32Array.from(own, (m) => m.c),
+        values = Float64Array.from(own, (m) => this.value[m.c]);
+      if (!own.length || !valid.length) continue;
+      /** Every pair that is possible and does not lose more than `most()`. */
+      const pairs = (most, use) => {
+        for (const to of valid) {
+          const door = doors.get(to),
+            region = label[to],
+            far = this.field(to),
+            w = this.worth[to];
+          // No pair costs less than its prices. So once there are enough pairs without any loss, no later
+          // one can be better, because cells come in order.
+          if (spare && this.fair && most() === 0) continue;
+          for (let i = 0; i < cells.length; i++) {
+            const from = cells[i],
+              promise = values[i] + w,
+              loss = far[from] - promise;
+            if (loss > most() || !own[i].faces.includes(region)) continue;
+            if (!door.room || door.side[from] === door.room) use({ from, to, promise, loss });
           }
         }
-      }
-      if (top.length < tries) top.sort(less);
+      };
+      // Most pairs never get their turn, so only the best ones are sorted.
+      const top = [];
+      let cutoff = Infinity;
+      pairs(
+        () => cutoff,
+        (item) => {
+          let at = top.length;
+          if (at === tries && less(item, top[at - 1]) >= 0) return;
+          while (at && less(item, top[at - 1]) < 0) at--;
+          top.splice(at, 0, item);
+          if (top.length > tries) top.pop();
+          if (top.length === tries) cutoff = top[tries - 1].loss;
+        },
+      );
       /** @type {{ from: number, to: number, trip: any, score: number } | null} */
       let best = null;
       const tryList = (list) => {
@@ -540,26 +637,21 @@ class Builder {
       tryList(top);
       // Only if all top `tries` pairs failed (e.g. balance blocked them), scan the rest.
       if (!best && top.length === tries) {
-        const rest = [];
-        const last = top[tries - 1];
-        for (const to of validSlots) {
-          const door = doors.get(to),
-            reg = label[to],
-            far = this.field(to),
-            w = this.worth[to];
-          for (const { c: from, faces } of ownMovers) {
-            if (!faces.has(reg) || (door.room && door.side[from] !== door.room)) continue;
-            const promise = this.value[from] + w,
-              item = { from, to, promise, loss: far[from] - promise };
+        const rest = [],
+          last = top[tries - 1];
+        pairs(
+          () => Infinity,
+          (item) => {
             if (less(item, last) > 0) rest.push(item);
-          }
-        }
+          },
+        );
         rest.sort(less);
         tryList(rest);
       }
       if (best) {
         this.send(best.from, best.to, best.trip);
         kept[best.to] = 1;
+        if (!spare) this.fair = false;
         return true;
       }
     }
@@ -694,6 +786,7 @@ function careful(b, next) {
     if (part.length > core.length) core = part;
   }
   log.careful = true;
+  b.fair = false;
   if (!core.length) return false;
   kept.fill(0);
   kept[core[0]] = 1;
@@ -774,6 +867,7 @@ function unroll(b, cells, report) {
     way = cells.map((c) => b.space.at(c));
   firm[way[0]] = 1;
   b.goal.fill(0);
+  b.places = [];
   for (let k = 1; k < way.length; k++) {
     report(k);
     const m = k < b.count ? release(b, way[k], firm) : way[k - b.count];
@@ -859,42 +953,71 @@ function stands(cells) {
   return margin(footprint(cells.filter((c) => c[2] === 0)), center) > steady;
 }
 
+/** Which planners also try the way back? */
+const both = (mode) => mode === 'parallel' || mode === 'overlap';
+/**
+ * Stops if a task makes no sense. Otherwise returns why nobody has to plan, or null: a reason in words, or
+ * nothing if both shapes are the same.
+ */
+function refuse(start, target, mode, { floor, support }) {
+  const n = start.length;
+  if (!Object.hasOwn(modes, mode)) throw Error('There is no planner called ' + mode + '.');
+  const wrong = flaw(start, 'start', floor) ?? flaw(target, 'target', floor);
+  if (wrong) throw Error(wrong);
+  if (target.length !== n)
+    throw Error('The start has ' + n + ' modules, but the target needs ' + target.length + '.');
+  const goal = new Set(target.map(text)),
+    same = start.every((c) => goal.has(text(c)));
+  if (support && !stands(start)) return 'The start would fall over by itself.';
+  if (support && !stands(target)) return 'The target would fall over by itself.';
+  if (!same && n < 2) return 'A single module has nothing to hold on to.';
+  return same ? '' : null;
+}
+/**
+ * One of the two directions of a plan, so that two workers can share the work. Returns null if there is
+ * nothing to do.
+ * @param {any} job @param {boolean} back @param {(done: number, label: string) => void} [progress]
+ */
+function half({ start, target, options = {} }, back, progress = () => {}) {
+  const { mode = 'parallel', floor = true, support = false } = options,
+    set = { floor: floor || support, support, timed: mode === 'parallel' },
+    [a, b] = back ? [target, start] : [start, target];
+  if (refuse(start, target, mode, set) !== null || (back && !both(mode))) return null;
+  return attempt(mode, a, b, set, (count) => progress(count, 'Planning'));
+}
+
 /**
  * Plan how one shape turns into another.
  * @param {{ start: number[][], target: number[][], options?: { mode?: string, floor?: boolean, support?: boolean } }} job
  * @param {(done: number, label: string) => void} [progress]
- * @param {{ ways?: number, tries?: number, priced?: boolean }} [tune] switches off single ideas, to
- *   measure what they are worth
+ * @param {{ ways?: number, tries?: number, priced?: boolean, halves?: any[] }} [tune] switches off single
+ *   ideas, to measure what they are worth. halves: both directions, if somebody has planned them already
  */
-function plan({ start, target, options = {} }, progress = () => {}, { ways = 2, ...tune } = {}) {
+function plan(
+  { start, target, options = {} },
+  progress = () => {},
+  { ways = 2, halves, ...tune } = {},
+) {
   const { mode = 'parallel', floor = true, support = false } = options,
     n = start.length,
     set = { floor: floor || support, support, timed: mode === 'parallel', ...tune },
     began = performance.now(),
-    goal = new Set(target.map(text));
-  if (!Object.hasOwn(modes, mode)) throw Error('There is no planner called ' + mode + '.');
-  const wrong = flaw(start, 'start', set.floor) ?? flaw(target, 'target', set.floor);
-  if (wrong) throw Error(wrong);
-  if (target.length !== n)
-    throw Error('The start has ' + n + ' modules, but the target needs ' + target.length + '.');
-  let log = Object.assign(journal(), { reason: null, careful: false, fallback: false }),
+    trouble = refuse(start, target, mode, set);
+  let log = Object.assign(journal(), { reason: trouble, careful: false, fallback: false }),
     reversed = false;
-  const same = start.every((c) => goal.has(text(c)));
-  if (support && !stands(start)) log.reason = 'The start would fall over by itself.';
-  else if (support && !stands(target)) log.reason = 'The target would fall over by itself.';
-  else if (!same && n < 2) log.reason = 'A single module has nothing to hold on to.';
-  else if (!same) {
+  if (trouble === null) {
     const say = (label) => (count) => progress(count, label);
-    log = attempt(mode, start, target, set, say('Planning'));
-    if (ways > 1 && (mode === 'parallel' || mode === 'overlap')) {
+    log = halves?.[0] ?? attempt(mode, start, target, set, say('Planning'));
+    if (ways > 1 && both(mode)) {
       // Every plan also works backwards, so plan from the other end too and keep the shorter one.
-      const back = attempt(mode, target, start, set, say('Planning from the other end'));
+      const back =
+        halves?.[1] ?? attempt(mode, target, start, set, say('Planning from the other end'));
       if (!back.reason && (log.reason || back.clock < log.clock)) {
         log = reverse(back, start, target);
         reversed = true;
       }
     }
-  }
+  } else log.reason ||= null;
   const { reason, clock, releases, careful, fallback } = log,
     result = {
       format: 'shaping-plan',
@@ -923,19 +1046,22 @@ function settle({ start, moves }) {
   return cells;
 }
 
+/** No shape is that wide, so a shift fits into one number. */
+const WIDE = 2 ** 17;
 /** Shift a target to where most of the start can stay. On the floor it is only moved sideways. */
 function align(start, target, { floor = true } = {}) {
   const votes = new Map(),
     middle = (cells, k) => cells.reduce((sum, c) => sum + c[k], 0) / cells.length,
     offset = [0, 1, 2].map((k) => (floor && k === 2 ? 0 : middle(start, k) - middle(target, k))),
     far = ({ shift }) => shift.reduce((sum, x, k) => sum + (x - offset[k]) ** 2, 0);
-  for (const a of start)
+  for (const [x, y, z] of start)
     for (const b of target) {
-      if (floor && a[2] !== b[2]) continue;
-      const shift = a.map((x, k) => x - b[k]),
-        entry = votes.get(text(shift)) ?? { shift, count: 0 };
-      entry.count++;
-      votes.set(text(shift), entry);
+      if (floor && z !== b[2]) continue;
+      const shift = [x - b[0], y - b[1], z - b[2]],
+        key = shift[0] + WIDE * (shift[1] + WIDE * shift[2]),
+        entry = votes.get(key);
+      if (entry) entry.count++;
+      else votes.set(key, { shift, count: 1 });
     }
   let best = { shift: [0, 0, 0], count: 0 };
   for (const entry of votes.values())
@@ -1003,4 +1129,4 @@ function measure({ n, start, target, moves, ticks }) {
   };
 }
 
-module.exports = { modes, plan, settle, align, measure, assign };
+module.exports = { modes, plan, half, settle, align, measure, assign };

@@ -45,6 +45,8 @@ import {
 /* What can be chosen */
 const LEAST = 16,
   MOST = 2048,
+  /** From so many modules on, two workers share a plan. */
+  TOGETHER = 128,
   /** Ticks per second at the usual pace. */
   beat = 6,
   /** Longer plans play faster: seconds for one change, and for all of them together. */
@@ -102,6 +104,8 @@ let run = null,
   animation = 0,
   last = 0;
 const worker = solver(compute),
+  /** Plans the way back while the first one plans the way there. */
+  partner = solver(compute),
   bench = solver(compute),
   helper = solver(compute);
 
@@ -126,22 +130,37 @@ let ticket = 0,
   /** What the work is for, while it lasts. */
   goal = null;
 /** Ask the worker. Nothing comes back if something newer was asked for. */
-const ask = (job) =>
+const ask = (job, who = worker) =>
   new Promise((resolve, reject) =>
-    worker.start(
+    who.start(
       job,
       resolve,
       (message) => reject(Error(message)),
-      (_, label) => planning(label, stop),
+      (_, label) => who === worker && planning(label, stop),
     ),
   );
+/** Nobody waits for an answer any more. */
+function silence() {
+  worker.cancel();
+  partner.cancel();
+}
+/** A plan. Both directions are tried at the same time, if that is worth a second worker. */
+async function solve(job) {
+  if (job.start.length < TOGETHER || !['parallel', 'overlap'].includes(job.options.mode))
+    return ask({ task: 'plan', ...job });
+  const halves = await Promise.all([
+    ask({ task: 'half', back: false, ...job }),
+    ask({ task: 'half', back: true, ...job }, partner),
+  ]);
+  return ask({ task: 'plan', ...job, halves });
+}
 /**
  * @param {Wish} wish
  * @param {() => Promise<void>} task
  */
 async function busy(wish, task) {
   const mine = ++ticket;
-  worker.cancel();
+  silence();
   notice();
   $('answer').hidden = $('trouble').hidden = true;
   goal = wish;
@@ -165,7 +184,7 @@ async function busy(wish, task) {
 /** Stop the work and keep what is there. */
 function stop() {
   ticket++;
-  worker.cancel();
+  silence();
   planning();
   goal = null;
   o.target = run.stages.at(-1).to;
@@ -218,8 +237,7 @@ const still = (wish, { shape }) =>
   });
 async function plan(start, from, to, { shape, identity }) {
   const { mode, support } = o,
-    answer = await ask({
-      task: 'plan',
+    answer = await solve({
       start,
       target: shape.cells,
       options: { mode, floor: true, support },
@@ -1050,7 +1068,7 @@ async function load(chosen) {
   sculptor.close();
   setPlay(false);
   const mine = ++ticket;
-  worker.cancel();
+  silence();
   notice();
   try {
     for (const s of saved.stages) {

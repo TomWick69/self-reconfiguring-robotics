@@ -131,7 +131,7 @@ function ticks() {
     to = space.at([2, 0, 1]),
     far = Float32Array.from({ length: space.volume }, (_, c) => space.apart(from, c));
   assert.throws(() => table.find(from, to, far, { after: 0.25 }), /whole tick/);
-  assert.throws(() => table.layer(1.5), /whole tick/);
+  assert.throws(() => table.slot(1.5), /whole tick/);
   const trip = table.find(from, to, far);
   assert.deepEqual([trip.start, trip.end, trip.legs.length], [0, 2, 2]);
   assert.throws(() => table.book({ ...trip, start: 0.5 }), /whole tick/);

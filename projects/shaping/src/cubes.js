@@ -183,6 +183,51 @@ class Walker {
   }
 }
 
+/** Looks for ways that link all neighbors of a cell without the cell itself. */
+class Scout {
+  /** @param {Space} space */
+  constructor({ volume, steps }) {
+    this.steps = steps;
+    this.mark = new Int32Array(volume);
+    this.back = new Int32Array(volume);
+    this.queue = new Int32Array(volume);
+    this.round = 0;
+  }
+  /**
+   * The cells of such ways, or null if the neighbors fall apart without this cell. As long as one can pass all
+   * cells of the ways, nobody has to look again.
+   * @param {number} c
+   * @param {(cell: number) => boolean} pass
+   * @returns {number[] | null}
+   */
+  around(c, pass) {
+    const { steps, mark, back, queue } = this,
+      round = ++this.round,
+      goals = steps.map((s) => c + s).filter(pass);
+    if (goals.length < 2) return [];
+    let left = goals.length - 1,
+      tail = 1;
+    mark[c] = mark[goals[0]] = round;
+    back[goals[0]] = -1;
+    queue[0] = goals[0];
+    for (let head = 0; head < tail && left; head++) {
+      const at = queue[head];
+      for (let i = 0; i < 6; i++) {
+        const next = at + steps[i];
+        if (mark[next] === round || !pass(next)) continue;
+        mark[next] = round;
+        back[next] = at;
+        queue[tail++] = next;
+        if (goals.includes(next)) left--;
+      }
+    }
+    if (left) return null;
+    const list = new Set();
+    for (const goal of goals) for (let at = goal; at >= 0 && !list.has(at); at = back[at]) list.add(at);
+    return [...list];
+  }
+}
+
 /**
  * Split the free cells into regions that a module cannot leave. Region 1 is the outside, every
  * other one is a cavity. Modules and walls get 0.
@@ -191,21 +236,25 @@ class Walker {
  */
 function regions(space, map) {
   const label = new Int32Array(space.volume),
+    stack = new Int32Array(space.volume),
     { steps } = space,
     [w, d] = space.size,
     // The free layer along the wall belongs to the outside.
     first = 1 + w * (1 + d);
   let count = 0;
   const flood = (seed) => {
-    const stack = [seed];
+    let size = 1;
+    stack[0] = seed;
     label[seed] = ++count;
-    while (stack.length) {
-      const c = stack.pop();
-      for (const s of steps)
-        if (map[c + s] === FREE && !label[c + s]) {
-          label[c + s] = count;
-          stack.push(c + s);
+    while (size) {
+      const c = stack[--size];
+      for (let i = 0; i < 6; i++) {
+        const next = c + steps[i];
+        if (map[next] === FREE && !label[next]) {
+          label[next] = count;
+          stack[size++] = next;
         }
+      }
     }
   };
   flood(first);
@@ -364,6 +413,7 @@ module.exports = {
   bounds,
   Space,
   Walker,
+  Scout,
   Links,
   moves,
   regions,

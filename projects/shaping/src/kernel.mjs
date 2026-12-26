@@ -17,6 +17,11 @@ function inspect(plan) {
   }
 }
 
+/** The target, moved to where most modules can stay if the job wants that. */
+function aligned(job) {
+  const { floor = true } = job.options ?? {};
+  return job.align ? align(job.start, job.target, { floor }) : job.target;
+}
 /** What a shape looks like to the robots. Names and presets are known already. */
 function recognize(spec, cells) {
   if (spec.type === 'mask') return identifyMask(spec.mask);
@@ -37,11 +42,12 @@ export function compute(job, report) {
       const shape = makeShape(job.spec, job.n, job.options);
       return { shape, identity: recognize(job.spec, shape.cells) };
     }
+    // Two workers can plan the two directions at the same time.
+    case 'half':
+      return planner.half({ ...job, target: aligned(job) }, job.back, report);
     case 'plan': {
-      const { start, options = {} } = job,
-        floor = options.floor ?? true,
-        target = job.align ? align(start, job.target, { floor }) : job.target,
-        plan = planner.plan({ start, target, options }, report);
+      const { start, options = {}, halves } = job,
+        plan = planner.plan({ start, target: aligned(job), options }, report, { halves });
       report(plan.moves.length, 'Checking every move');
       return { plan, audit: inspect(plan) };
     }
