@@ -16,7 +16,7 @@ A swarm of equal cubes becomes whatever you ask for, in the spirit of the microb
 | **Type** | 777 shapes have a name, and about 4,000 words lead to them, also with typing mistakes. "Cube, then heart, then dog" is a chain. Unknown words are built as letters. |
 | **Emoji** | More than 1,100 of them have a shape. Several in a row are a chain. |
 | **Pick** | Click into the field to see pictures of all shapes. |
-| **Draw** | An outline is enough. The page fills it, says what it looks like, and gives it depth, sculpts it in 3D, or turns it around its middle line (solid or hollow). |
+| **Draw** | An outline is enough. The page fills it, says what it looks like, and gives it depth, sculpts it in 3D, or turns it around its middle line (solid or hollow). Named shapes become round by themselves if there are enough modules, from 256 or 384 on. |
 | **Picture** | PNG, JPG, SVG and others, also a photo of a drawing. |
 | **Two outlines** | One from the front and one from the side. The swarm takes the largest body that fits both. |
 | **3D file** | `.obj` or `.stl`, up to 80 MB, solid or hollow. Meshes with small holes work too. |
@@ -51,13 +51,13 @@ A module can only **slide** along two resting neighbors (1 tick) or **wrap** aro
 | | 64 | 5 of 8, 110 | 8 of 8, 170 | 8 of 8, 176, **17** | 8 of 8, 4,944 |
 | | 128 | 3 of 8, 131 | 8 of 8, 342 | 8 of 8, 374, **28** | 8 of 8, 19,039 |
 | Everyday | 32 | 20 of 27, 98 | 27 of 27, 85 | 27 of 27, 93, **14** | 27 of 27, 1,288 |
-| | 64 | 10 of 27, 251 | 27 of 27, 238 | 27 of 27, 274, **29** | 27 of 27, 5,059 |
-| | 128 | 8 of 27, 517 | 27 of 27, 531 | 27 of 27, 559, **40** | 27 of 27, 19,505 |
+| | 64 | 12 of 27, 277 | 27 of 27, 238 | 27 of 27, 274, **29** | 27 of 27, 5,059 |
+| | 128 | 10 of 27, 645 | 27 of 27, 549 | 27 of 27, 603, **41** | 27 of 27, 19,671 |
 | Adversarial | 32 | 12 of 19, 114 | 19 of 19, 60 | 19 of 19, 72, **16** | 19 of 19, 1,283 |
 | | 64 | 8 of 19, 310 | 19 of 19, 243 | 19 of 19, 269, **42** | 19 of 19, 5,036 |
 | | 128 | 5 of 19, 1,463 | 19 of 19, 1,055 | 19 of 19, 1,239, **74** | 19 of 19, 19,691 |
 
-If one module moves after the other, a plan takes as many ticks as steps. With 128 modules, moving all at once is 12 times faster at the median, and with 512 modules 32 times. Such a plan is ready after 0.5 to 14 seconds. The adversarial class has a hollow cube, a hollow sphere, a helix, an hourglass, two combs that reach into each other, and a thin bridge.
+If one module moves after the other, a plan takes as many ticks as steps. With 128 modules, moving all at once is 12 times faster at the median, and with 512 modules 32 times. Such a plan is ready after 0.7 to 17 seconds. The adversarial class has a hollow cube, a hollow sphere, a helix, an hourglass, two combs that reach into each other, and a thin bridge.
 
 `parallel` and `overlap` also solved every pair they got with 256 and 512 modules, 3,600 random pairs, and two *locked* robots in which every module that can get out holds others. One of them is in [`examples/locked-robot.json`](examples/locked-robot.json). Choose **Import** to watch it open.
 

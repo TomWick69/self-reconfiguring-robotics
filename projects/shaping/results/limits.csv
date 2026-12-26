@@ -60,7 +60,7 @@ cube,arch,64,254,6
 cube,bridge,64,228,6
 cube,chair,64,263,7
 cube,mug,64,80,2
-cube,heart,64,199,5
+cube,heart,64,206,5
 cube,hand,64,317,8
 cube,staircase,64,34,2
 cube,dome,64,125,3
@@ -78,7 +78,7 @@ arch,cube,64,254,6
 bridge,cube,64,228,6
 chair,cube,64,263,7
 mug,cube,64,80,2
-heart,cube,64,199,5
+heart,cube,64,206,5
 hand,cube,64,317,8
 staircase,cube,64,34,2
 dome,cube,64,125,3
@@ -95,8 +95,8 @@ cylinder,arch,64,262,6
 arch,bridge,64,200,5
 bridge,chair,64,349,7
 chair,mug,64,263,7
-mug,heart,64,295,5
-heart,hand,64,164,5
+mug,heart,64,258,5
+heart,hand,64,145,5
 hand,staircase,64,345,10
 staircase,dome,64,105,3
 dome,torus,64,43,3
@@ -114,7 +114,7 @@ cube,arch,128,750,8
 cube,bridge,128,463,6
 cube,chair,128,1147,12
 cube,mug,128,187,3
-cube,heart,128,403,5
+cube,heart,128,669,8
 cube,hand,128,517,7
 cube,staircase,128,175,3
 cube,dome,128,381,5
@@ -132,7 +132,7 @@ arch,cube,128,750,8
 bridge,cube,128,463,6
 chair,cube,128,1147,12
 mug,cube,128,187,3
-heart,cube,128,403,5
+heart,cube,128,669,8
 hand,cube,128,517,7
 staircase,cube,128,175,3
 dome,cube,128,381,5
@@ -149,8 +149,8 @@ cylinder,arch,128,549,6
 arch,bridge,128,417,5
 bridge,chair,128,844,9
 chair,mug,128,874,10
-mug,heart,128,492,5
-heart,hand,128,232,5
+mug,heart,128,792,7
+heart,hand,128,188,3
 hand,staircase,128,614,9
 staircase,dome,128,262,4
 dome,torus,128,184,3

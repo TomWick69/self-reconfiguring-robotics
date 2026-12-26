@@ -46,7 +46,7 @@ No earlier knowledge needed. Each guide has pictures, graphs, formulas worked ou
 | [4. Forces, balance and energy](projects/navigation/guides/guide-4-energy.pdf) | Grip, slopes, torque, tipping over, and swarms that lift themselves |
 | [5. How we know](projects/navigation/guides/guide-5-evidence.pdf) | How to read graphs, how much of a result is luck, all studies one by one, and seven proofs |
 | [6. A world that it has never seen](projects/navigation/guides/guide-6-unknown.pdf) | Finding a way without a map, among things that move, with every formula worked out step by step |
-| [How a heap of cubes becomes whatever you say](projects/shaping/guides/guide-shaping.pdf) (36 pages) | From a word or a drawing to a plan for every single cube, and how to check it with a program of your own |
+| [How a heap of cubes becomes whatever you say](projects/shaping/guides/guide-shaping.pdf) (37 pages) | From a word or a drawing to a plan for every single cube, and how to check it with a program of your own |
 | [A robot without a brain](projects/healing/guides/guide-healing.pdf) (61 pages) | How cubes that know only their neighbors count, vote, build, notice damage and heal |
 
 ## Research papers

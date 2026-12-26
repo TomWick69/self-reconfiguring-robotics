@@ -27,10 +27,10 @@ cube,mug,64,greedy,true,,false,110,110,1.98438,true,110,110,true
 cube,mug,64,overlap,true,,false,92,92,1.96875,true,92,92,true
 cube,mug,64,parallel,true,,false,108,12,1.79688,true,108,12,true
 cube,mug,64,canonical,true,,false,4862,4862,0.484375,true,4862,4862,true
-cube,heart,64,greedy,false,"Stuck: 3 cells are still open, but no loose module can get there.",false,226,226,0.53125,false,226,226,true
-cube,heart,64,overlap,true,,false,233,233,0.375,true,233,233,true
-cube,heart,64,parallel,true,,false,237,26,0.28125,true,237,26,true
-cube,heart,64,canonical,false,Every way that was tried would tip the structure over.,false,0,0,2,true,4721,4721,false
+cube,heart,64,greedy,true,,false,218,218,0.453125,true,218,218,true
+cube,heart,64,overlap,true,,false,222,222,0.390625,true,222,222,true
+cube,heart,64,parallel,true,,false,234,23,0.015625,true,270,25,true
+cube,heart,64,canonical,true,,false,4920,4920,0.109375,true,4920,4920,true
 cube,hand,64,greedy,true,,false,335,335,0.484375,true,335,335,true
 cube,hand,64,overlap,true,,false,327,327,0.015625,true,325,325,false
 cube,hand,64,parallel,true,,false,345,31,0.15625,true,345,31,true
@@ -99,10 +99,10 @@ mug,cube,64,greedy,false,"Stuck: 8 cells are still open, but no loose module can
 mug,cube,64,overlap,true,,false,92,92,1.96875,true,92,92,true
 mug,cube,64,parallel,true,,false,108,12,1.79688,true,108,12,true
 mug,cube,64,canonical,true,,false,4862,4862,0.484375,true,4862,4862,true
-heart,cube,64,greedy,false,"Stuck: 4 cells are still open, but no loose module can get there.",false,226,226,0.296875,false,226,226,true
-heart,cube,64,overlap,true,,false,233,233,0.375,true,233,233,true
-heart,cube,64,parallel,true,,false,237,26,0.28125,true,237,26,true
-heart,cube,64,canonical,false,Every way that was tried would tip the structure over.,false,6,6,0.4375,true,4721,4721,false
+heart,cube,64,greedy,false,"Stuck: 2 cells are still open, but no loose module can get there.",false,262,262,0.375,false,262,262,true
+heart,cube,64,overlap,true,,false,222,222,0.390625,true,222,222,true
+heart,cube,64,parallel,true,,false,234,23,0.015625,true,236,25,false
+heart,cube,64,canonical,true,,false,4920,4920,0.109375,true,4920,4920,true
 hand,cube,64,greedy,false,"Stuck: 6 cells are still open, but no loose module can get there.",false,363,363,0.359375,false,363,363,true
 hand,cube,64,overlap,true,,false,327,327,0.015625,true,325,325,false
 hand,cube,64,parallel,true,,false,345,31,0.15625,true,345,31,true
@@ -167,14 +167,14 @@ chair,mug,64,greedy,false,"Stuck: one cell is still open, but no loose module ca
 chair,mug,64,overlap,true,,false,421,421,1.78125,true,399,399,false
 chair,mug,64,parallel,true,,false,433,52,1.14905,true,415,45,false
 chair,mug,64,canonical,false,Every way that was tried would tip the structure over.,false,1399,1399,1.15625,true,5113,5113,false
-mug,heart,64,greedy,false,"Stuck: 6 cells are still open, but no loose module can get there.",false,364,364,0.637039,false,364,364,true
-mug,heart,64,overlap,true,,false,325,325,0.375,true,325,325,false
-mug,heart,64,parallel,true,,false,361,50,0.375,true,361,50,true
-mug,heart,64,canonical,false,Every way that was tried would tip the structure over.,false,0,0,2.25,true,4941,4941,false
-heart,hand,64,greedy,true,,false,166,166,0.421875,true,166,166,true
-heart,hand,64,overlap,true,,false,178,178,0.40625,true,178,178,true
-heart,hand,64,parallel,true,,false,178,16,0.0625,true,178,16,true
-heart,hand,64,canonical,false,Every way that was tried would tip the structure over.,false,0,0,0.5,true,4934,4934,false
+mug,heart,64,greedy,true,,false,392,392,0.453125,true,392,392,true
+mug,heart,64,overlap,true,,false,298,298,0.484375,true,298,298,true
+mug,heart,64,parallel,true,,false,348,41,0.453125,true,348,41,true
+mug,heart,64,canonical,true,,false,4836,4836,0.1875,true,4836,4836,true
+heart,hand,64,greedy,true,,false,145,145,0.015625,true,145,145,false
+heart,hand,64,overlap,true,,false,157,157,0.015625,true,157,157,false
+heart,hand,64,parallel,true,,false,171,16,0.125,true,171,16,true
+heart,hand,64,canonical,false,Every way that was tried would tip the structure over.,false,0,0,0.5,true,4973,4973,false
 hand,staircase,64,greedy,false,"Stuck: 5 cells are still open, but no loose module can get there.",false,442,442,0.28125,false,442,442,true
 hand,staircase,64,overlap,true,,false,347,347,0.0625,true,347,347,true
 hand,staircase,64,parallel,true,,false,355,36,0.453125,true,355,36,true

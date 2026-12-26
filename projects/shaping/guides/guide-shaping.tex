@@ -342,7 +342,7 @@ A proof can have a mistake that nobody sees. So the computer has tried it out. I
 \answers{1. Otherwise there could be two islands with different words. The module would see only the skin of one. 2. Those of the closed room. There is no contradiction, because the room is another empty space, and the proof is about one empty space at a time. 3. The left and the right side of the part that stands up behind the notch.}
 
 \topic{Who goes where?}\label{who}
-A cube of 128 modules shall become a chair. All modules are the same, so any of them may take any place. Ten modules and ten places can already be paired in $10\cdot9\cdot8\cdots1=3{,}628{,}800$ ways. From the cube to the heart 63 modules have to go, and the number of ways has 88 digits. Nobody can try them all. How do you find a good one?
+A cube of 128 modules shall become a chair. All modules are the same, so any of them may take any place. Ten modules and ten places can already be paired in $10\cdot9\cdot8\cdots1=3{,}628{,}800$ ways. From the cube to the heart 89 modules have to go, and the number of ways has 137 digits. Nobody can try them all. How do you find a good one?
 
 \sub{First: move the target to a good place}
 Nobody said where the chair has to stand. The program shifts it until as many modules as possible are in the right place already. Those stay.
@@ -480,8 +480,8 @@ steps, plus the ways over the robot itself. The second half takes as many. Toget
 \begin{tabular}{@{}rrrr@{}}\toprule
 Modules $n$ & $n^2$ & Cube to heart & Divided by $n^2$\\\midrule
 32 & 1{,}024 & 1{,}266 & 1.24\\
-64 & 4{,}096 & 4{,}721 & 1.15\\
-128 & 16{,}384 & 18{,}971 & 1.16\\
+64 & 4{,}096 & 4{,}920 & 1.20\\
+128 & 16{,}384 & 19{,}671 & 1.20\\
 256 & 65{,}536 & 74{,}514 & 1.14\\\bottomrule
 \end{tabular}
 \end{center}
@@ -540,7 +540,7 @@ Let $m$ modules have to go, each of them $L$ steps. One after the other this tak
 \[T\approx L+\frac mw-1 .\]
 Now turn this around. From a plan you know $m$, $L$ and $T$, so you can compute how many lanes it must have had:
 \[w\approx\frac{m}{T-L+1}.\]
-For the heart 63 modules have to go, with $543/63=8.6$ steps each, and it takes 35 ticks. So $w=63/(35-8.6+1)=2.3$ lanes.
+For the heart 89 modules have to go, with $763/89=8.6$ steps each, and it takes 46 ticks. So $w=89/(46-8.6+1)=2.3$ lanes.
 
 \figc{lanes.pdf}{As if the modules ran in lanes, one tick apart: how many lanes would explain the length of each change?}
 
@@ -553,7 +553,7 @@ The picture tells a lot about shapes. For a hand or a dome the modules can arriv
 
 At the beginning only a few can go, because only the outer ones are loose. At the end only a few cells are left. How many are outer ones at all? A solid cube with an edge of $s\ge2$ modules has $s^3$ of them, and $(s-2)^3$ lie inside. So on the outside are
 \[s^3-(s-2)^3=6s^2-12s+8 .\]
-For $s=5$ these are 98 of 125, and for $s=8$ only 296 of 512. The crowd is in the middle. In the hollow sphere it comes late: for ten ticks at most two modules are on their way there.
+For $s=5$ these are 98 of 125, and for $s=8$ only 296 of 512. The crowd is in the middle. In the hollow sphere it comes late. In the first eight ticks at most eight modules are on their way there, and the most, 21 of them, only in the nineteenth of 21 ticks.
 
 \begin{questions}
 \item 60 modules have to go 8 steps each. How long does it take one after the other, in one lane, and in three lanes?
@@ -610,7 +610,7 @@ The planner is a program of about 1{,}500 lines. Programs of that length hardly 
 \sub{Hard to find, easy to check}
 Think of a Sudoku. It may take you half an hour to solve it. But to check a solution takes only a minute. You look at every row, every column and every box, and that is all.
 
-It is the same here. The planner compares thousands of ways. The auditor only has to watch the film once. For the heart it looks at 128 modules in 35 ticks, with six neighbors each. That makes about 27{,}000 looks, and it takes a few thousandths of a second.
+It is the same here. The planner compares thousands of ways. The auditor only has to watch the film once. For the heart it looks at 128 modules in 46 ticks, with six neighbors each. That makes about 35{,}000 looks, and it takes a few thousandths of a second.
 
 \sub{What it looks at}
 \begin{enumerate}
@@ -722,7 +722,7 @@ Does that fit? From 32 to 256 modules, which is eight times as many, the gain gr
 \sub{How long does it think?}
 \figc{growth-spoken.pdf}{Above: how long the planning takes, in thousandths of a second. Below: how long the film is. Upward, each line means ten times as much, and sideways each mark means twice as many modules.}
 
-A chart like this is easy to read once you know the trick. Whatever grows like $n^k$ forms a straight line, and the larger $k$ is, the steeper the line. For ``all at once'' $k$ is about \val{power-parallel}. So twice as many modules need $2^{2.5}\approx5.7$ times as long. With 128 modules an everyday task takes about a ninth of a second, and with 512 modules between \val{parallel-shortest-512} and \val{parallel-longest-512} seconds.
+A chart like this is easy to read once you know the trick. Whatever grows like $n^k$ forms a straight line, and the larger $k$ is, the steeper the line. For ``all at once'' $k$ is about \val{power-parallel}. So twice as many modules need $2^{2.5}\approx5.7$ times as long. With 128 modules an everyday task takes about a seventh of a second, and with 512 modules between \val{parallel-shortest-512} and \val{parallel-longest-512} seconds.
 
 \sub{What is each idea worth?}
 You have met four ideas: compare many pairs, use prices, plan from both ends, and let many go at once. How do you find out what an idea is worth? Take it out and look at how much worse things get.

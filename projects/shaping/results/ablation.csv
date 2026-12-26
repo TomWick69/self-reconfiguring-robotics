@@ -609,16 +609,16 @@ cube,mug,64,parallel,one way,true,108,12
 cube,mug,64,parallel,no prices,true,116,25
 cube,mug,64,parallel,1 candidate,true,116,28
 cube,mug,64,parallel,8 candidates,true,102,18
-cube,heart,64,overlap,full,true,233,233
-cube,heart,64,overlap,one way,true,233,233
-cube,heart,64,overlap,no prices,true,271,271
-cube,heart,64,overlap,1 candidate,true,261,261
-cube,heart,64,overlap,8 candidates,true,241,241
-cube,heart,64,parallel,full,true,237,26
-cube,heart,64,parallel,one way,true,273,28
-cube,heart,64,parallel,no prices,true,259,34
-cube,heart,64,parallel,1 candidate,true,267,29
-cube,heart,64,parallel,8 candidates,true,277,28
+cube,heart,64,overlap,full,true,222,222
+cube,heart,64,overlap,one way,true,222,222
+cube,heart,64,overlap,no prices,true,220,220
+cube,heart,64,overlap,1 candidate,true,240,240
+cube,heart,64,overlap,8 candidates,true,232,232
+cube,heart,64,parallel,full,true,270,25
+cube,heart,64,parallel,one way,true,270,25
+cube,heart,64,parallel,no prices,true,226,21
+cube,heart,64,parallel,1 candidate,true,264,26
+cube,heart,64,parallel,8 candidates,true,232,28
 cube,hand,64,overlap,full,true,325,325
 cube,hand,64,overlap,one way,true,325,325
 cube,hand,64,overlap,no prices,true,333,333
@@ -789,16 +789,16 @@ mug,cube,64,parallel,one way,true,120,17
 mug,cube,64,parallel,no prices,true,116,25
 mug,cube,64,parallel,1 candidate,true,116,28
 mug,cube,64,parallel,8 candidates,true,102,18
-heart,cube,64,overlap,full,true,233,233
-heart,cube,64,overlap,one way,true,241,241
-heart,cube,64,overlap,no prices,true,271,271
-heart,cube,64,overlap,1 candidate,true,261,261
-heart,cube,64,overlap,8 candidates,true,241,241
-heart,cube,64,parallel,full,true,237,26
-heart,cube,64,parallel,one way,true,237,26
-heart,cube,64,parallel,no prices,true,259,34
-heart,cube,64,parallel,1 candidate,true,267,29
-heart,cube,64,parallel,8 candidates,true,277,28
+heart,cube,64,overlap,full,true,222,222
+heart,cube,64,overlap,one way,true,236,236
+heart,cube,64,overlap,no prices,true,220,220
+heart,cube,64,overlap,1 candidate,true,240,240
+heart,cube,64,overlap,8 candidates,true,232,232
+heart,cube,64,parallel,full,true,236,25
+heart,cube,64,parallel,one way,true,236,25
+heart,cube,64,parallel,no prices,true,226,21
+heart,cube,64,parallel,1 candidate,true,264,26
+heart,cube,64,parallel,8 candidates,true,232,28
 hand,cube,64,overlap,full,true,325,325
 hand,cube,64,overlap,one way,true,357,357
 hand,cube,64,overlap,no prices,true,333,333
@@ -959,26 +959,26 @@ chair,mug,64,parallel,one way,true,433,52
 chair,mug,64,parallel,no prices,true,413,48
 chair,mug,64,parallel,1 candidate,true,555,97
 chair,mug,64,parallel,8 candidates,true,435,47
-mug,heart,64,overlap,full,true,325,325
-mug,heart,64,overlap,one way,true,325,325
-mug,heart,64,overlap,no prices,true,407,407
-mug,heart,64,overlap,1 candidate,true,399,399
-mug,heart,64,overlap,8 candidates,true,335,335
-mug,heart,64,parallel,full,true,361,50
-mug,heart,64,parallel,one way,true,361,50
-mug,heart,64,parallel,no prices,true,437,55
-mug,heart,64,parallel,1 candidate,true,425,57
-mug,heart,64,parallel,8 candidates,true,373,49
-heart,hand,64,overlap,full,true,178,178
-heart,hand,64,overlap,one way,true,178,178
-heart,hand,64,overlap,no prices,true,166,166
-heart,hand,64,overlap,1 candidate,true,180,180
-heart,hand,64,overlap,8 candidates,true,178,178
-heart,hand,64,parallel,full,true,178,16
-heart,hand,64,parallel,one way,true,210,25
-heart,hand,64,parallel,no prices,true,168,18
-heart,hand,64,parallel,1 candidate,true,194,22
-heart,hand,64,parallel,8 candidates,true,178,16
+mug,heart,64,overlap,full,true,298,298
+mug,heart,64,overlap,one way,true,330,330
+mug,heart,64,overlap,no prices,true,330,330
+mug,heart,64,overlap,1 candidate,true,314,314
+mug,heart,64,overlap,8 candidates,true,298,298
+mug,heart,64,parallel,full,true,348,41
+mug,heart,64,parallel,one way,true,356,49
+mug,heart,64,parallel,no prices,true,316,50
+mug,heart,64,parallel,1 candidate,true,356,57
+mug,heart,64,parallel,8 candidates,true,350,51
+heart,hand,64,overlap,full,true,157,157
+heart,hand,64,overlap,one way,true,157,157
+heart,hand,64,overlap,no prices,true,145,145
+heart,hand,64,overlap,1 candidate,true,177,177
+heart,hand,64,overlap,8 candidates,true,157,157
+heart,hand,64,parallel,full,true,171,16
+heart,hand,64,parallel,one way,true,179,27
+heart,hand,64,parallel,no prices,true,149,19
+heart,hand,64,parallel,1 candidate,true,183,27
+heart,hand,64,parallel,8 candidates,true,173,16
 hand,staircase,64,overlap,full,true,347,347
 hand,staircase,64,overlap,one way,true,415,415
 hand,staircase,64,overlap,no prices,true,363,363
@@ -1149,16 +1149,16 @@ cube,mug,128,parallel,one way,true,313,26
 cube,mug,128,parallel,no prices,true,313,26
 cube,mug,128,parallel,1 candidate,true,517,51
 cube,mug,128,parallel,8 candidates,true,295,24
-cube,heart,128,overlap,full,true,477,477
-cube,heart,128,overlap,one way,true,477,477
-cube,heart,128,overlap,no prices,true,569,569
-cube,heart,128,overlap,1 candidate,true,521,521
-cube,heart,128,overlap,8 candidates,true,473,473
-cube,heart,128,parallel,full,true,543,35
-cube,heart,128,parallel,one way,true,543,35
-cube,heart,128,parallel,no prices,true,579,43
-cube,heart,128,parallel,1 candidate,true,545,44
-cube,heart,128,parallel,8 candidates,true,537,31
+cube,heart,128,overlap,full,true,715,715
+cube,heart,128,overlap,one way,true,715,715
+cube,heart,128,overlap,no prices,true,747,747
+cube,heart,128,overlap,1 candidate,true,797,797
+cube,heart,128,overlap,8 candidates,true,735,735
+cube,heart,128,parallel,full,true,763,46
+cube,heart,128,parallel,one way,true,831,47
+cube,heart,128,parallel,no prices,true,773,59
+cube,heart,128,parallel,1 candidate,true,835,62
+cube,heart,128,parallel,8 candidates,true,857,47
 cube,hand,128,overlap,full,true,549,549
 cube,hand,128,overlap,one way,true,549,549
 cube,hand,128,overlap,no prices,true,547,547
@@ -1329,16 +1329,16 @@ mug,cube,128,parallel,one way,true,419,54
 mug,cube,128,parallel,no prices,true,313,26
 mug,cube,128,parallel,1 candidate,true,517,51
 mug,cube,128,parallel,8 candidates,true,295,24
-heart,cube,128,overlap,full,true,477,477
-heart,cube,128,overlap,one way,true,481,481
-heart,cube,128,overlap,no prices,true,569,569
-heart,cube,128,overlap,1 candidate,true,521,521
-heart,cube,128,overlap,8 candidates,true,473,473
-heart,cube,128,parallel,full,true,543,35
-heart,cube,128,parallel,one way,true,525,38
-heart,cube,128,parallel,no prices,true,579,43
-heart,cube,128,parallel,1 candidate,true,545,44
-heart,cube,128,parallel,8 candidates,true,537,31
+heart,cube,128,overlap,full,true,715,715
+heart,cube,128,overlap,one way,true,757,757
+heart,cube,128,overlap,no prices,true,747,747
+heart,cube,128,overlap,1 candidate,true,797,797
+heart,cube,128,overlap,8 candidates,true,735,735
+heart,cube,128,parallel,full,true,763,46
+heart,cube,128,parallel,one way,true,763,46
+heart,cube,128,parallel,no prices,true,773,59
+heart,cube,128,parallel,1 candidate,true,835,62
+heart,cube,128,parallel,8 candidates,true,857,47
 hand,cube,128,overlap,full,true,549,549
 hand,cube,128,overlap,one way,true,549,549
 hand,cube,128,overlap,no prices,true,547,547
@@ -1499,26 +1499,26 @@ chair,mug,128,parallel,one way,true,1696,138
 chair,mug,128,parallel,no prices,true,1534,116
 chair,mug,128,parallel,1 candidate,true,1754,180
 chair,mug,128,parallel,8 candidates,true,1862,151
-mug,heart,128,overlap,full,true,588,588
-mug,heart,128,overlap,one way,true,588,588
-mug,heart,128,overlap,no prices,true,678,678
-mug,heart,128,overlap,1 candidate,true,676,676
-mug,heart,128,overlap,8 candidates,true,596,596
-mug,heart,128,parallel,full,true,692,41
-mug,heart,128,parallel,one way,true,692,41
-mug,heart,128,parallel,no prices,true,660,61
-mug,heart,128,parallel,1 candidate,true,730,86
-mug,heart,128,parallel,8 candidates,true,698,45
-heart,hand,128,overlap,full,true,238,238
-heart,hand,128,overlap,one way,true,238,238
-heart,hand,128,overlap,no prices,true,234,234
-heart,hand,128,overlap,1 candidate,true,256,256
-heart,hand,128,overlap,8 candidates,true,238,238
-heart,hand,128,parallel,full,true,266,19
-heart,hand,128,parallel,one way,true,266,19
-heart,hand,128,parallel,no prices,true,238,12
-heart,hand,128,parallel,1 candidate,true,278,23
-heart,hand,128,parallel,8 candidates,true,266,17
+mug,heart,128,overlap,full,true,936,936
+mug,heart,128,overlap,one way,true,936,936
+mug,heart,128,overlap,no prices,true,1058,1058
+mug,heart,128,overlap,1 candidate,true,928,928
+mug,heart,128,overlap,8 candidates,true,908,908
+mug,heart,128,parallel,full,true,1030,67
+mug,heart,128,parallel,one way,true,1030,67
+mug,heart,128,parallel,no prices,true,1220,87
+mug,heart,128,parallel,1 candidate,true,966,91
+mug,heart,128,parallel,8 candidates,true,982,68
+heart,hand,128,overlap,full,true,260,260
+heart,hand,128,overlap,one way,true,262,262
+heart,hand,128,overlap,no prices,true,246,246
+heart,hand,128,overlap,1 candidate,true,268,268
+heart,hand,128,overlap,8 candidates,true,260,260
+heart,hand,128,parallel,full,true,260,16
+heart,hand,128,parallel,one way,true,260,16
+heart,hand,128,parallel,no prices,true,260,21
+heart,hand,128,parallel,1 candidate,true,268,24
+heart,hand,128,parallel,8 candidates,true,274,24
 hand,staircase,128,overlap,full,true,660,660
 hand,staircase,128,overlap,one way,true,722,722
 hand,staircase,128,overlap,no prices,true,674,674
