@@ -167,7 +167,6 @@ Then it invents a new name: the highest term it knows plus one, and its own iden
 
 - Every open place **smells**. Each module writes for each of its faces how many steps it is from the empty cell before it to the nearest open place: one more than its neighbor says for the same side, or two more than it says itself around its own edge. If several modules look into the same cell, the smallest number counts. Farther than `3n` steps means that there is no way.
 - Whoever is not in the shape, and nobody hangs on it, goes where the smell gets stronger. After its first move it is a **traveler**: nobody may hang on it or climb over it. It sits down when it is at home, or if it has not moved for 5 ticks.
-- A lone resting module on the floor (with no resting horizontal neighbor) waits for one fresh heartbeat before lifting off the floor, so a freshly severed piece never floats before the alarm arrives.
 - If somebody blocks the short way, a traveler waits up to 4 ticks before it takes a longer one.
 
 ## 17. When it does not go on
