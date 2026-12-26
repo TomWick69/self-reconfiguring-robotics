@@ -216,6 +216,36 @@ function proportions() {
   assert(worst < 0.07 && sum / count < 0.03, `${worst} ${sum / count}`);
   return `${count} eggs from 256 to 2048 modules, off by ${((100 * sum) / count).toFixed(1)} % on average and ${(100 * worst).toFixed(1)} % at most`;
 }
+/** A few modules more or less, and nearly all cells stay the same. */
+function patched() {
+  let count = 0,
+    most = 0,
+    drift = 0;
+  for (const id of ['chair', 'heart', 'dog', 'torus', 'helix', 'hollow-sphere', 'car', 'tree'])
+    for (const base of [32, 64, 160, 400])
+      for (const n of [base - 1, base + 1, base - (base >> 4), base + (base >> 4)]) {
+        const spec = { type: 'preset', id },
+          own = new Set(makeShape(spec, base).cells.map(([x, y, z]) => [x, y, z].join())),
+          { cells } = makeShape(spec, n, { base });
+        assert.equal(new Set(cells.map(String)).size, n, `${id} for ${base} with ${n}`);
+        assert.equal(pieces(cells).length, 1);
+        assert(Math.min(...cells.map((c) => c[2])) === 0);
+        // Both stand in the middle of their own box, so the smaller one may be shifted by some cells.
+        const same = Math.max(
+            ...Array.from({ length: 125 }, (_, i) => {
+              const by = [(i % 5) - 2, (Math.floor(i / 5) % 5) - 2, Math.floor(i / 25) - 2];
+              return cells.filter((c) => own.has(c.map((x, k) => x + by[k]).join())).length;
+            }),
+          ),
+          extra = Math.min(n, base) - same;
+        most = Math.max(most, extra);
+        drift += extra;
+        count++;
+      }
+  assert(drift / count < 1, 'on average ' + drift / count + ' cells move');
+  assert.throws(() => makeShape({ type: 'preset', id: 'cube' }, 64, { base: 9 }), /modules/);
+  return `${count} shapes with a few modules more or less: on average ${round(drift / count)} other cells change, at most ${most}`;
+}
 function hollow() {
   const lines = [];
   for (const id of ['cube', 'sphere', 'cylinder', 'heart', 'torus', 'thin-bridge']) {
@@ -753,6 +783,7 @@ const groups = {
   hollow,
   rounded,
   proportions,
+  patched,
   drawings,
   pictures,
   meshes,

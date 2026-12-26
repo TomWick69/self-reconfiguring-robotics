@@ -4,14 +4,14 @@
 'use strict';
 const { makeShape } = require('../../shaping/src/shapes'),
   { DIR, STEP, CARPETS, MOST, drawing, pack } = require('./places'),
-  { HEAD, FAR, habits } = require('./module'),
+  { HEAD, FAR, habits, drawn } = require('./module'),
   { World } = require('./world'),
   { Auditor } = require('../tests/audit'),
   { Story, modules } = require('./story');
 
 /** What a module is doing, as a number. */
 const ROLES =
-    'loose counting reported head home leaving traveling helping closing falling early shaking moving'.split(
+    'loose counting reported head home leaving traveling helping closing falling early shaking moving dead'.split(
       ' ',
     ),
   code = Object.fromEntries(ROLES.map((name, i) => [name, i])),
@@ -20,11 +20,11 @@ const ROLES =
   /** Something breaks every so many ticks if there is a storm. */
   STORM = 40;
 
-/** The cells of a shape, or null if the shape maker refuses this number of modules. */
-function shapeOf(shape, n) {
+/** The cells of a shape, or null if the shape maker refuses this number of modules. base: see the drawings. */
+function shapeOf(shape, n, base = n) {
   try {
-    return makeShape(shape, n, { ground: true, hollow: Boolean(shape.hollow), metrics: false })
-      .cells;
+    const hollow = Boolean(shape.hollow);
+    return makeShape(shape, n, { ground: true, hollow, metrics: false, base }).cells;
   } catch {
     return null;
   }
@@ -113,21 +113,43 @@ class Live {
 
   /** Do something to the swarm, exactly between two ticks. Returns what has changed. */
   act(job) {
-    const { world } = this,
-      /** Where the modules were before, for those that break off. */
-      places = new Map(world.units.map((u) => [u.id, u.cell]));
+    /** Where the modules were before, for those that break off. */
+    const places = new Map(this.all().map((u) => [u.id, u.cell]));
     this[job.do](job);
     return this.report(this.follow(), places);
   }
+  /** All modules, dead or alive, in the order of their numbers. */
+  all() {
+    const { units, dead } = this.world;
+    return dead.size ? [...units, ...dead.values()].sort((a, b) => a.id - b.id) : units;
+  }
+  /** Everybody within the reach of a blow. */
+  near(id, radius) {
+    const all = this.all(),
+      hit = all.find((u) => u.id === id);
+    return hit
+      ? all.filter((u) => Math.hypot(...u.cell.map((x, k) => x - hit.cell[k])) <= radius)
+      : [];
+  }
   smash({ id, radius }) {
     const { world } = this,
-      hit = world.units.find((u) => u.id === id);
-    if (!hit) return;
-    const ids = world.units
-        .filter((u) => Math.hypot(...u.cell.map((x, k) => x - hit.cell[k])) <= radius)
-        .map((u) => u.id),
-      lost = world.remove(ids);
+      list = this.near(id, radius);
+    if (!list.length) return;
+    const lost = world.remove(list.map((u) => u.id));
     this.story.begin(world.time, 'damage', `${modules(lost.length)} broken off`, this.now());
+  }
+  /** Some modules die where they are. They hold on to their neighbors, but never move or answer again. */
+  kill({ id, radius }) {
+    const { world } = this,
+      list = this.near(id, radius).filter((u) => world.units.includes(u));
+    if (!list.length) return;
+    world.kill(list.map((u) => u.id));
+    this.story.begin(
+      world.time,
+      'damage',
+      list.length === 1 ? `Module ${list[0].id} dies` : `${modules(list.length)} die`,
+      { ...this.now(), silent: true },
+    );
   }
   /** Pull some modules away to one side, as far as needed. */
   cut({ ids, way }) {
@@ -135,7 +157,8 @@ class Live {
       own = new Set(ids),
       part = world.units.filter(
         (u) =>
-          own.has(u.path ? u.hold[0] : u.id) && !(u.path && own.has(u.hold[0]) !== own.has(u.hold[1])),
+          own.has(u.path ? u.hold[0] : u.id) &&
+          !(u.path && own.has(u.hold[0]) !== own.has(u.hold[1])),
       );
     if (!part.length || part.length === world.units.length) return;
     const robots = world.parts(),
@@ -169,7 +192,7 @@ class Live {
       far = by[0] * STEP[0] + by[1] * STEP[2];
     return part.every((u) =>
       [0, ...STEP].every((step) => {
-        const other = this.world.cells.get(u.key + far + step);
+        const other = this.world.there(u.key + far + step);
         return !other || own.has(other);
       }),
     );
@@ -193,11 +216,12 @@ class Live {
   /** Put new modules around a free cell. */
   feed({ cell, count }) {
     const { world } = this,
-      room = Math.min(count, MOST - world.units.length, SERIALS - world.next),
+      all = this.all(),
+      room = Math.min(count, MOST - all.length, SERIALS - world.next),
       list = heap(
         cell,
         room,
-        world.units.flatMap((u) => [u.cell, ...(u.path ?? [])]),
+        all.flatMap((u) => [u.cell, ...(u.path ?? [])]),
       );
     if (world.next >= SERIALS) throw Error('All serial numbers are used up. Please start again.');
     if (room <= 0) throw Error(`${MOST} modules are the most.`);
@@ -270,13 +294,14 @@ class Live {
 
   tick() {
     const { world } = this,
-      places = new Map(world.units.map((u) => [u.id, u.cell]));
+      cells = () => new Map(this.all().map((u) => [u.id, u.cell])),
+      places = cells();
     let blown = [];
     if (this.storm && world.time && world.time % STORM === 0) {
       this.blow();
       blown = this.follow();
     }
-    const before = world.units.map((u) => u.cell);
+    const before = cells();
     if (this.rounds) world.tape = [];
     world.tick();
     const film = world.tape?.[0];
@@ -300,16 +325,19 @@ class Live {
   /**
    * Everything about the tick that has just gone by, or about this moment if there was none.
    * @param {any[]} entries @param {Map<number, number[]>} places
-   * @param {number[][]} [before] where all modules were when the tick began
+   * @param {Map<number, number[]>} [before] where all modules were when the tick began
    */
   report(entries, places, before) {
     const { world, story, auditor } = this,
-      { units, count } = world,
-      n = units.length,
+      { units, count, dead } = world,
+      all = this.all(),
+      n = all.length,
       frame = {
         /** The tick, or the moment if nothing moves. */
         t: before ? world.time - 1 : world.time,
         n,
+        /** So many of them are dead. */
+        dead: dead.size,
         id: new Uint32Array(n),
         cell: new Int16Array(3 * n),
         /** Direction of the motion in this tick, or -1, and whether it ends for good. */
@@ -324,14 +352,30 @@ class Live {
         rank: new Uint16Array(n),
       },
       parts = world.parts();
+    /** What has fallen at the end of this tick is shown before the fall. @type {Map<number, number>} */
+    const fallen = new Map();
+    if (before)
+      for (const { t, what, ids, by } of entries)
+        if (what === 'fall' && t === world.time)
+          for (const id of ids) fallen.set(id, (fallen.get(id) ?? 0) + by[2]);
     const newest = new Map();
     for (const u of units)
       if (u.m.go) newest.set(u.m.name, Math.max(newest.get(u.m.name) ?? 0, u.m.beat));
-    units.forEach((u, i) => {
-      const { m } = u,
-        from = before?.[i] ?? u.cell,
-        way = DIR.findIndex((d) => d.every((x, k) => from[k] + x === u.cell[k]));
+    all.forEach((u, i) => {
+      const [x, y, z] = u.cell,
+        cell = [x, y, z - (fallen.get(u.id) ?? 0)];
       frame.id[i] = u.id;
+      if (dead.get(u.key) === u) {
+        frame.cell.set(cell, 3 * i);
+        frame.role[i] = code.dead;
+        frame.up[i] = 7;
+        frame.name[i] = -1;
+        frame.smell[i] = FAR;
+        return;
+      }
+      const { m } = u,
+        from = before?.get(u.id) ?? cell,
+        way = DIR.findIndex((d) => d.every((v, k) => from[k] + v === cell[k]));
       frame.cell.set(from, 3 * i);
       frame.way[i] = way;
       frame.stop[i] = way >= 0 && !u.path && this.home(u) ? 1 : 0;
@@ -358,6 +402,8 @@ class Live {
           what,
           ids,
           by,
+          /** It falls while the others go on working. */
+          quick: Boolean(before) && what === 'fall',
           cells: what === 'remove' ? ids.map((id) => places.get(id) ?? null) : null,
         })),
       /** Who has noticed in this tick that something is missing. */
@@ -400,11 +446,15 @@ class Live {
           ? 'counting'
           : plan.wild
             ? 'shaking'
-            : world.done(part)
-              ? 'whole'
-              : plan.on
-                ? 'walking'
-                : 'working';
+            : plan.hang
+              ? world.done(part)
+                ? 'stranded'
+                : 'descending'
+              : world.done(part)
+                ? 'whole'
+                : plan.on
+                  ? 'walking'
+                  : 'working';
     return {
       n: part.length,
       state,
@@ -413,13 +463,20 @@ class Live {
       first: part[0].id,
       home: part.filter((u) => !u.path && u.m.go && u.m.set).length,
       carpet: CARPETS.includes(plan?.shape),
+      /** Places of the shape that dead modules fill. */
+      filled: state === 'whole' ? plan.size - plan.n : 0,
       goal: Boolean(this.flag && plan && !plan.wild && !plan.on),
       /** The drawing on which they have agreed, and where it stands. */
       plan:
         plan && !plan.wild
           ? {
-              key: JSON.stringify(plan.shape) + ' ' + plan.n,
-              shape: plan.shape,
+              key: [
+                plan.hang ? 'rope ' + plan.side : JSON.stringify(plan.shape),
+                plan.hang ? plan.n : plan.size,
+                plan.base,
+                ...(CARPETS.includes(plan.shape) ? plan.holes : []),
+              ].join(' '),
+              made: plan,
               n: plan.n,
               at: ['x', 'y', 'z'].map((k, i) => plan[k] - head.m[k] + head.cell[i]),
             }
@@ -431,11 +488,16 @@ class Live {
     const list = {};
     for (const { plan } of robots) {
       if (!plan) continue;
-      const { key, shape, n } = plan;
-      delete plan.shape;
+      const { key, made } = plan;
+      delete plan.made;
       if (this.drawn.has(key)) continue;
       this.drawn.add(key);
-      list[key] = drawing(shape, n).cells;
+      // Dead modules inside the shape belong to its outline.
+      list[key] = (
+        made.hang || CARPETS.includes(made.shape)
+          ? drawn(made)
+          : drawing(made.shape, made.size, made.base)
+      ).cells;
     }
     return list;
   }

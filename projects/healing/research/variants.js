@@ -75,10 +75,7 @@ const safety = {
   },
   foot: {
     rule: 'The head stands on the floor',
-    change: [
-      ['  if (m.z !== plan.z) return;\n', ''],
-      ['pack(m.x - plan.x, m.y - plan.y, 0)', 'pack(m.x - plan.x, m.y - plan.y, m.z - plan.z)'],
-    ],
+    change: [['  if (plan.hang ? !m.foot : m.z !== plan.z) return;\n', '']],
   },
   missed: {
     rule: 'Nobody goes while a former holder still counts on it',
@@ -87,10 +84,7 @@ const safety = {
   goodbye: {
     rule: 'Nobody goes without a goodbye',
     change: [
-      [
-        'if (m.sure && recent(holder, start) && holder.bye[m.up ^ 1] === m.want.e)',
-        'if (m.sure)',
-      ],
+      ['if (m.sure && recent(holder, start) && holder.bye[m.up ^ 1] === m.want.e)', 'if (m.sure)'],
     ],
   },
   contact: {
@@ -116,8 +110,8 @@ const helpful = {
     rule: 'Vote on where the shape stands',
     change: [
       [
-        '  let i = votes.indexOf(Math.max(...votes)),',
-        '  let i = Math.max(0, votes.findIndex(Boolean)),',
+        '  let i = votes.indexOf(Math.max(...votes));',
+        '  let i = Math.max(0, votes.findIndex(Boolean));',
       ],
     ],
   },

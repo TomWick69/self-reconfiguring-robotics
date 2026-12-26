@@ -133,10 +133,10 @@ function receive(answer) {
   scene.learn(answer.outlines);
   if (answer.story) chapters = answer.story;
   answer.story = null;
-  const still = answer.robots.every(({ state }) => state === 'whole' || state === 'loose');
+  const still = answer.robots.every(({ state }) => ['whole', 'loose', 'stranded'].includes(state));
   quiet = still ? quiet + 1 : 0;
   if (!answer.audit.ok) notice('The auditor has found a mistake. ' + answer.audit.fault.message);
-  else if (!answer.frame.n && answer.events.length)
+  else if (!answer.robots.length && answer.events.length)
     notice('Nobody is left. Choose Feed and click on the floor to begin anew.', 8);
 }
 async function tick() {
@@ -370,7 +370,7 @@ function draw(seconds = 0) {
 /** What all robots together are doing. */
 function state(answer) {
   const { robots, frame } = answer,
-    n = frame.n,
+    n = frame.n - frame.dead,
     home = robots.reduce((sum, robot) => sum + robot.home, 0),
     count = (name) => robots.filter((robot) => robot.state === name).length,
     whole = count('whole'),
@@ -385,6 +385,8 @@ function state(answer) {
       counting: 'Counting',
       shaking: 'Shaking itself loose',
       walking: 'Walking to the flag',
+      descending: 'Climbing down',
+      stranded: 'Cannot get down',
       whole: 'Some are at work',
       working: chapter?.kind === 'damage' ? 'Healing' : 'Growing together',
     }[big.state];
@@ -393,7 +395,8 @@ function state(answer) {
   $('size').textContent =
     format(n) +
     (n === 1 ? ' module' : ' modules') +
-    (robots.length > 1 ? ` in ${format(robots.length)} pieces` : '');
+    (robots.length > 1 ? ` in ${format(robots.length)} pieces` : '') +
+    (frame.dead ? `, ${format(frame.dead)} dead` : '');
   $('placed').textContent = n ? `${format(home)} in place` : '';
 }
 function scores(answer) {
@@ -429,6 +432,7 @@ function legend(answer, talk) {
   const moving = f.way.filter((way) => way >= 0).length,
     /** In slow motion they talk first. */
     moves = talk && !talk.moves ? 'Will move' : 'Moving';
+  if (f.dead) list.push(['var(--dead)', 'Dead', f.dead]);
   if (mode === 'motion') {
     list.push(['var(--move)', moves, moving]);
     if (answer.alarms.length) list.push(['var(--erase)', 'Miss a neighbor', answer.alarms.length]);
@@ -452,7 +456,7 @@ function legend(answer, talk) {
   }
   if (mode === 'names') {
     const sums = new Map();
-    for (const name of names) sums.set(name, (sums.get(name) ?? 0) + 1);
+    for (const name of names) if (name >= 0) sums.set(name, (sums.get(name) ?? 0) + 1);
     const order = [...sums].sort((a, b) => b[1] - a[1]),
       limit = narrow() ? 3 : 6;
     for (const [name, sum] of order.slice(0, limit))
@@ -561,6 +565,13 @@ const amounts = {
     now: 2,
     say: (x) => (x < 2 ? 'Small' : x < 3.5 ? 'Medium' : 'Large'),
   },
+  kill: {
+    least: 0,
+    most: 3,
+    step: 1,
+    now: 0,
+    say: (x) => ['One', 'Few', 'Some', 'Many'][x],
+  },
   feed: { least: 1, most: 48, now: 8, say: (x) => String(x) },
 };
 tools = createTools({
@@ -593,11 +604,12 @@ tools = createTools({
   say: notice,
 });
 const marksOnly = (_, value) => (value instanceof Set ? [...value] : value);
+const TOOLS = ['look', 'smash', 'kill', 'cut', 'carry', 'feed', 'flag'];
 function choose(name) {
   tools.choose(name);
   for (const button of all('#dock [data-tool]'))
     button.setAttribute('aria-pressed', String(button.dataset.tool === name));
-  $('grid').classList.remove('look', 'smash', 'cut', 'carry', 'feed', 'flag');
+  $('grid').classList.remove(...TOOLS);
   $('grid').classList.add(name);
   const amount = amounts[name];
   $('amount').hidden = !amount;
@@ -783,11 +795,7 @@ createAsk({
       const [first, ...rest] = list.map((answer) => wishOf(answer.name, answer.spec));
       become(first);
       queue = rest;
-      return said(
-        'One after the other: ',
-        list.map((answer) => answer.name).join(', then '),
-        [],
-      );
+      return said('One after the other: ', list.map((answer) => answer.name).join(', then '), []);
     }
     become(wishOf(name, spec));
     if (how !== 'name')
@@ -911,14 +919,14 @@ $('guide').onclick = () =>
   dialog(
     'A swarm without a brain',
     '<div class="help"><p><b>The idea.</b> Nobody in this swarm knows how the whole robot looks. Every module runs the same small program. It feels its six sides, reads what its neighbors have written on their boards, and decides for itself. Out of that comes a robot that takes a shape, heals, splits and walks.</p>' +
-      '<p><b>Try it.</b> <i>Smash</i> breaks a piece out. <i>Cut</i>: draw a line right through the robot, and both halves become whole robots. <i>Carry</i> one to the other, and they are one again. <i>Feed</i> gives them new modules. <i>Flag</i> calls everybody to a place. Click the flag to take it away.</p>' +
+      '<p><b>Try it.</b> <i>Smash</i> breaks a piece out. <i>Switch off</i> kills a module: it stays where it is, holds on to its neighbors and never answers again. The others build around it. <i>Cut</i>: draw a line right through the robot, and both halves become whole robots. <i>Carry</i> one to the other, and they are one again. <i>Feed</i> gives them new modules. <i>Flag</i> calls everybody to a place. Click the flag to take it away.</p>' +
       '<p><b>A heartbeat.</b> One module becomes the head. It gives no orders. It stands still and beats like a heart, and the beat runs from module to module. Whoever loses the one that holds it raises the alarm. Then all are counted again and choose a new head.</p>' +
       '<p><b>A smell.</b> An open place of the shape smells, and the smell gets weaker with every step. Whoever sits in a wrong place follows it over the others.</p>' +
       '<p><b>A handshake.</b> Before anybody moves, the neighbors promise to stay, and one module decides who gets the empty cell. So nobody ever crashes, even if messages get lost.</p>' +
       '<p><b>Look closer.</b> <i>Every round</i> shows all messages in slow motion. The list at the lower left shows whom they follow, who holds whom, or the smell. With <i>Look</i> you can read the mind of one module. Drag the bar at the bottom to go back in time.</p>' +
       '<p><b>The audit.</b> A second program, written apart from the first, replays every move and every finished shape.</p>' +
       '<p><b>Limits.</b> This is a model. No such robot was built here. All modules share one clock and one orientation, a push has no force, and their sense of touch never fails. Messages may fail.</p>' +
-      '<p><b>Keys.</b> 1 to 6 choose a tool, / goes to the field, Space plays, the arrow keys step. B breaks off a fifth, X cuts, G adds modules, E skips to the end, T shows every round. C changes the colors, 0 fits the view, + and − zoom, F hides the controls, R starts over.</p>' +
+      '<p><b>Keys.</b> 1 to 7 choose a tool, / goes to the field, Space plays, the arrow keys step. B breaks off a fifth, X cuts, G adds modules, E skips to the end, T shows every round. C changes the colors, 0 fits the view, + and − zoom, F hides the controls, R starts over.</p>' +
       '<p><b>Read on.</b> <a href="guides/guide-healing.pdf" target="_blank" rel="noopener">The guide</a> explains everything in easy words. <a href="papers/healing.pdf" target="_blank" rel="noopener">The paper</a> has the rules, the proofs and the results.</p></div>',
   );
 shortcuts({
@@ -926,9 +934,7 @@ shortcuts({
   arrowright: 'next',
   arrowleft: 'back',
   '/': () => $('wish').focus(),
-  ...Object.fromEntries(
-    ['look', 'smash', 'cut', 'carry', 'feed', 'flag'].map((name, i) => [i + 1, () => choose(name)]),
-  ),
+  ...Object.fromEntries(TOOLS.map((name, i) => [i + 1, () => choose(name)])),
   b: 'doSmash',
   x: 'doCut',
   g: 'doFeed',

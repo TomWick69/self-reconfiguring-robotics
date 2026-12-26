@@ -30,7 +30,7 @@ export const settling = debris;
  *   role: Uint8Array, up: Uint8Array, name: Float64Array, smell: Uint16Array, lag: Uint16Array,
  *   rank: Uint16Array, begin?: Float32Array, end?: Float32Array, leave?: Float32Array | null }} Frame
  * @typedef {{ t: number, what: string, ids: number[], by: number[] | null, cells: number[][] | null,
- *   extra: number }} Blow
+ *   extra: number, quick?: boolean }} Blow
  */
 
 /** A number between 0 and 1 that belongs to a module, always the same one. */
@@ -162,7 +162,7 @@ export function createFilm(most = 1800, spoken = 60) {
       moment = frame.t + u,
       before = shots[frame.t - 1 - first]?.frame,
       leave = speeds(answer),
-      shifts = offsets(moment),
+      shifts = offsets(moment, frame.t),
       born = arrivals(moment);
     for (let i = 0; i < frame.n; i++) {
       const id = frame.id[i],
@@ -231,12 +231,12 @@ export function createFilm(most = 1800, spoken = 60) {
   }
   const since = (blow, moment) => moment - blow.t + blow.extra;
   /** How far modules still are from where a fall or a hand has brought them. */
-  function offsets(moment) {
+  function offsets(moment, tick) {
     let list = null;
     for (const blow of blows) {
-      if (!blow.by) continue;
+      if (!blow.by || blow.t > tick) continue;
       const far = Math.hypot(...blow.by),
-        long = blow.what === 'fall' ? 0.55 * Math.sqrt(far) + 0.15 : 1.1,
+        long = blow.what === 'fall' ? (0.55 * Math.sqrt(far) + 0.15) * (blow.quick ? 0.3 : 1) : 1.1,
         u = since(blow, moment) / long;
       if (u < 0 || u >= 1) continue;
       // Things fall faster and faster. A hand moves gently.

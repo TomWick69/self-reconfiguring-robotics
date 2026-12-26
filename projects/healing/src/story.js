@@ -9,8 +9,9 @@ const count = (n, one, many = one + 's') => `${n.toLocaleString('en-US')} ${n ==
 /**
  * What the story needs to know about one robot after a tick.
  * @typedef {{ n: number, state: string, head: number, name: number, home: number, carpet: boolean,
- *   goal: boolean }} Robot
- * @typedef {{ t: number, kind: string, text: string, lines: { t: number, text: string }[] }} Chapter
+ *   goal: boolean, filled?: number }} Robot
+ * @typedef {{ t: number, kind: string, text: string, silent?: boolean,
+ *   lines: { t: number, text: string }[] }} Chapter
  */
 class Story {
   constructor(most = 60) {
@@ -28,10 +29,17 @@ class Story {
   /**
    * Something comes from outside.
    * @param {number} t @param {string} kind damage, wish, flag, gift or start
-   * @param {string} text @param {{ steps?: number, robots?: number, names?: number[] }} [now]
+   * @param {string} text
+   * @param {{ steps?: number, robots?: number, names?: number[], silent?: boolean }} [now] silent: whoever is
+   *   missing is still there, but does not answer any more
    */
-  begin(t, kind, text, { steps = this.steps, robots = this.robots, names = [] } = {}) {
-    this.chapters.push({ t, kind, text, lines: [] });
+  begin(
+    t,
+    kind,
+    text,
+    { steps = this.steps, robots = this.robots, names = [], silent = false } = {},
+  ) {
+    this.chapters.push({ t, kind, text, silent, lines: [] });
     if (this.chapters.length > this.most) this.chapters.shift();
     this.version++;
     this.told.clear();
@@ -60,14 +68,19 @@ class Story {
         .reduce((sum, { ids }) => sum + ids.length, 0),
       single = robots.length === 1;
     if (!chapter) return;
-    if (fallen) this.line(t, 'fall', `${modules(fallen)} without a foot on the floor fall down.`);
+    if (fallen)
+      this.line(
+        t,
+        'fall',
+        `${modules(fallen)} without a foot on the floor ${fallen === 1 ? 'falls' : 'fall'} down.`,
+      );
     if (noticed && chapter.kind === 'damage')
       this.line(
         t,
         'noticed',
-        noticed === 1
-          ? 'One module notices that a neighbor is gone.'
-          : `${modules(noticed)} notice that a neighbor is gone.`,
+        `${noticed === 1 ? 'One module notices' : `${modules(noticed)} notice`} that a neighbor ${
+          chapter.silent ? 'does not answer any more' : 'is gone'
+        }.`,
       );
     if (robots.length < this.robots) {
       const lost = this.robots - robots.length;
@@ -90,6 +103,12 @@ class Story {
           'shaking ' + n,
           `${single ? 'The' : `In the robot of ${n} the`} head no longer believes in the plan. All shake themselves loose with random moves.`,
         );
+      if (state === 'descending')
+        this.line(
+          t,
+          'rope ' + n,
+          `${single ? 'They have' : `The robot of ${n} has`} no foot on the floor any more, only a dead module to hold on to. From there ${single ? 'they let themselves' : 'it lets itself'} down as a rope.`,
+        );
       if (['working', 'walking', 'whole'].includes(state) && n > 1)
         this.line(
           t,
@@ -111,6 +130,14 @@ class Story {
           `${single ? 'Whole' : `The robot of ${n} is whole`}${chapter.kind === 'damage' ? ' again' : ''}${
             robot.goal ? ' and at the flag' : ''
           } after ${ticks(t - chapter.t)}${single ? ` and ${count(steps - this.steps, 'step')}` : ''}.`,
+        );
+      if (state === 'whole' && robot.filled)
+        this.line(
+          t,
+          'filled ' + n,
+          robot.filled === 1
+            ? 'The dead one fills a place of the shape, so nobody has to take it.'
+            : `${robot.filled} dead ones fill places of the shape, so nobody has to take them.`,
         );
     }
   }

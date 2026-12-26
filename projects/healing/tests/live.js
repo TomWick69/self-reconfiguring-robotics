@@ -73,8 +73,15 @@ function watch(reel, from, to) {
           `Module ${id} jumps at ${now}.`,
         );
     });
+    /** A hand may lift somebody over others, and whoever falls in the middle of the work may brush against them. */
+    const lifted = new Set(
+      reel.blows
+        .filter((b) => (b.quick || b.what === 'push') && now >= b.t && now - b.t < 1.2)
+        .flatMap((b) => b.ids),
+    );
     // Only neighbors in space can touch, so sort them into large cells first.
     for (const [id, p] of here) {
+      if (lifted.has(id)) continue;
       const key = p.map((v) => Math.floor(v / 2));
       for (let a = -1; a < 2; a++)
         for (let b = -1; b < 2; b++)
@@ -176,6 +183,35 @@ const tests = {
     life.until();
     const moments = watch(life.reel, 0, life.reel.end);
     return `${life.reel.end} ticks, ${moments} moments of the film`;
+  },
+  'Dead modules': () => {
+    const life = play({ n: 64, shape: preset('chair'), title: 'Chair' });
+    let answer = life.until();
+    // The end of a leg dies. It stays there and still counts as a foot.
+    const foot = life.live.world.units.find((u) => !u.cell[2] && u.m.rank > 1);
+    answer = life.act({ do: 'kill', id: foot.id, radius: 0 });
+    assert.deepEqual([answer.frame.n, answer.frame.dead], [64, 1]);
+    assert.equal(ROLES[answer.frame.role[answer.frame.id.indexOf(foot.id)]], 'dead');
+    answer = life.until();
+    says(life, /Module \d+ dies/, /does not answer any more/, /Whole again/);
+    // Whoever is dead can neither be killed again nor carried away, but it can be smashed.
+    const { steps } = answer;
+    assert.equal(life.act({ do: 'kill', id: foot.id, radius: 0 }).steps, steps);
+    life.act({ do: 'carry', id: foot.id, by: [5, 0] });
+    assert.equal(life.live.world.dead.size, 1);
+    life.act({ do: 'become', shape: preset('cube'), title: 'Cube' });
+    answer = life.until();
+    says(life, /Whole/);
+    life.act({ do: 'smash', id: foot.id, radius: 0 });
+    answer = life.until();
+    assert.deepEqual([answer.frame.dead, life.live.world.dead.size], [0, 0]);
+    life.act({ do: 'kill', id: life.live.world.units[5].id, radius: 1 });
+    answer = life.until();
+    assert(answer.frame.dead > 3);
+    life.act({ do: 'goal', at: [14, 4] });
+    answer = life.until();
+    says(life, /at the flag/);
+    watch(life.reel, 0, life.reel.end);
   },
   'Nobody left, and a new beginning': () => {
     const life = play({ n: 24 });

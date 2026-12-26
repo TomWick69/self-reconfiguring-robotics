@@ -1,18 +1,19 @@
 /* What a person can do to the swarm with the pointer: look at a module, smash, cut, carry, feed, and put up a
  * flag. A tool shows what would happen before anything happens. */
 import { $ } from '../../shaping/src/shell.js';
-import { heap } from './kernel.mjs';
+import { heap, ROLES } from './kernel.mjs';
 import { find } from './film.js';
 import { beside } from './scene.js';
 
-/** Everything that hangs together with a module, as places in the frame. */
+const DEAD = ROLES.indexOf('dead');
+/** Everything alive that hangs together with a module, as places in the frame. */
 export function partOf(frame, start) {
   const list = [start],
     seen = new Set(list);
   for (const i of list)
     for (let way = 0; way < 6; way++) {
       const next = beside(frame, i, way);
-      if (next < 0 || seen.has(next)) continue;
+      if (next < 0 || seen.has(next) || frame.role[next] === DEAD) continue;
       seen.add(next);
       list.push(next);
     }
@@ -75,6 +76,7 @@ export function createTools({ scene, frame, act, pick, show, hold, size, flag, s
     for (const start of left) {
       const part = partOf(f, start);
       for (const i of part) left.delete(i);
+      if (f.role[start] === DEAD) continue;
       const halves = [part.filter((i) => side[i] > 0), part.filter((i) => side[i] <= 0)];
       // The stroke has to go through this robot, not just past it.
       const crossed = part.some((i) => Math.abs(side[i]) < 30 && along[i] > 0 && along[i] < long);
@@ -112,6 +114,22 @@ export function createTools({ scene, frame, act, pick, show, hold, size, flag, s
         show({});
         if (id < 0) return say('Click on a robot to break a piece out of it.', 3);
         act({ do: 'smash', id, radius: size('smash') });
+      },
+    },
+    kill: {
+      ...none,
+      hover(e) {
+        const { id } = scene().hit(e);
+        show({ hot: id >= 0 ? near(id, size('kill')) : null });
+      },
+      tap(e) {
+        const { id } = scene().hit(e);
+        show({});
+        if (id < 0) return say('Click on a module to switch it off for good.', 3);
+        const f = frame(),
+          alive = [...near(id, size('kill'))].some((one) => f.role[find(f, one)] !== DEAD);
+        if (alive) act({ do: 'kill', id, radius: size('kill') });
+        else say('It is dead already. Only Smash takes it away.', 3);
       },
     },
     cut: {
@@ -155,8 +173,12 @@ export function createTools({ scene, frame, act, pick, show, hold, size, flag, s
       claim(e, pan) {
         const { id } = pan ? { id: -1 } : scene().hit(e);
         if (id < 0) return null;
+        const f = frame();
+        if (f.role[find(f, id)] === DEAD) {
+          say('A dead module holds on to its neighbors and cannot be carried.', 4);
+          return null;
+        }
         const ids = hand(id),
-          f = frame(),
           list = [...ids].map((module) => cellOf(f, find(f, module))),
           // The point that was taken stays under the pointer.
           i = find(f, id),

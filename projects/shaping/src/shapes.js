@@ -1125,13 +1125,21 @@ function explain({ best, notes }, n, options) {
     out.push(n + ' modules are very few for this shape. It is only hinted at.');
   return out;
 }
-/** Build a shape with exactly n cells. */
-function makeShape(spec, n, options = {}) {
-  const o = { hollow: false, ground: true, metrics: true, ...options };
-  if (!Number.isInteger(n) || n < LEAST || n > MOST)
-    throw Error('Choose a whole number of modules from ' + LEAST + ' to ' + MOST + '.');
-  if (!spec || typeof spec !== 'object') throw Error('No shape was given.');
-  let made;
+/** Take a few of the least visible cells away from a finished shape, or add some. */
+function patched(best, n) {
+  const { draft, fix } = best,
+    { data } = draft.block;
+  for (const i of fix.changed) data[i] = fix.adds ? 1 : 0;
+  const raw = data.slice();
+  return {
+    ...best,
+    raw,
+    links: { bridged: [], pruned: [], islands: 0 },
+    fix: settle(draft, n) ?? force(draft, n),
+  };
+}
+/** Build a design, a drawing, a text or a model with exactly n cells. */
+function realize(spec, n, o) {
   if (spec.type === 'preset') {
     const design = designs.get(spec.id);
     if (!design) throw Error('There is no shape called "' + spec.id + '".');
@@ -1140,34 +1148,50 @@ function makeShape(spec, n, options = {}) {
     const round_ = bodies[spec.id],
       picture = design.picture ?? (n < design.few?.below ? design.few.picture : null);
     if (n >= round_?.from)
-      made = { name: design.name, best: choose(sizes(round_, n, o.hollow), n), notes: [] };
-    else if (picture) {
-      const volume = volumeOf(design, picture, bodyOf(design, n));
-      made = { ...fromVolume(volume, n, o, design.name, { detail: DETAIL }), notes: [] };
-    } else made = fromDesign(design, n, o);
-  } else if (spec.type === 'text') made = fromText(spec.text, n, o);
-  else if (spec.type === 'mask' && spec.how === 'revolve')
-    made = fromVolume(fromTurning(spec.mask, 'The drawing'), n, o, spec.name || 'Turned drawing');
-  else if (spec.type === 'mask' && spec.how === 'sculpt')
-    made = fromVolume(
+      return { name: design.name, best: choose(sizes(round_, n, o.hollow), n), notes: [] };
+    if (!picture) return fromDesign(design, n, o);
+    const volume = volumeOf(design, picture, bodyOf(design, n));
+    return { ...fromVolume(volume, n, o, design.name, { detail: DETAIL }), notes: [] };
+  }
+  if (spec.type === 'text') return fromText(spec.text, n, o);
+  if (spec.type === 'mask' && spec.how === 'revolve')
+    return fromVolume(fromTurning(spec.mask, 'The drawing'), n, o, spec.name || 'Turned drawing');
+  if (spec.type === 'mask' && spec.how === 'sculpt')
+    return fromVolume(
       fromSculpted(spec.mask, 'The drawing'),
       n,
       o,
       spec.name || 'Sculpted drawing',
     );
-  else if (spec.type === 'mask')
-    made = fromVolume(fromMask(spec.mask), n, o, spec.name || 'Drawing', {
+  if (spec.type === 'mask')
+    return fromVolume(fromMask(spec.mask), n, o, spec.name || 'Drawing', {
       depth: checkDepth(spec.depth, n),
       detail: DETAIL,
     });
-  else if (spec.type === 'hull')
-    made = fromVolume(fromOutlines(spec.front, spec.side), n, o, spec.name || 'Two outlines');
-  else if (spec.type === 'voxels')
-    made = fromVoxels(checkCells(spec.cells), n, o, spec.name || 'Sculpture');
-  else if (spec.type === 'mesh') {
+  if (spec.type === 'hull')
+    return fromVolume(fromOutlines(spec.front, spec.side), n, o, spec.name || 'Two outlines');
+  if (spec.type === 'voxels')
+    return fromVoxels(checkCells(spec.cells), n, o, spec.name || 'Sculpture');
+  if (spec.type === 'mesh') {
     const { volume, notes } = fromMesh(spec.triangles, spec.up);
-    made = fromVolume(volume, n, o, spec.name || '3D model', { notes });
-  } else throw Error('This kind of shape is unknown.');
+    return fromVolume(volume, n, o, spec.name || '3D model', { notes });
+  }
+  throw Error('This kind of shape is unknown.');
+}
+/**
+ * Build a shape with exactly n cells. With base it is the shape for that many cells, but with a few of the
+ * least visible ones taken away or added until there are n. So it differs from it as little as possible.
+ * @param {any} spec @param {number} n
+ * @param {{ hollow?: boolean, ground?: boolean, metrics?: boolean, base?: number }} [options]
+ */
+function makeShape(spec, n, options = {}) {
+  const o = { hollow: false, ground: true, metrics: true, base: n, ...options };
+  for (const count of [n, o.base])
+    if (!Number.isInteger(count) || count < LEAST || count > MOST)
+      throw Error('Choose a whole number of modules from ' + LEAST + ' to ' + MOST + '.');
+  if (!spec || typeof spec !== 'object') throw Error('No shape was given.');
+  const made = realize(spec, o.base, o);
+  if (o.base !== n) made.best = patched(made.best, n);
   const { best } = made,
     { block } = best.draft,
     { size } = block,

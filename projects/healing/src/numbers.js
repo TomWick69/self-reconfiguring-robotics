@@ -34,7 +34,7 @@ export function createNumbers({ film, seek, format }) {
       list.map(([a, b], i) => (i ? 'L' : 'M') + a.toFixed(1) + ' ' + b.toFixed(1)).join('');
   function chart() {
     points = film.curve((answer) => [
-      answer.frame.n,
+      answer.frame.n - answer.frame.dead,
       answer.robots.reduce((sum, robot) => sum + robot.home, 0),
     ]);
     if (!points.length) return;
@@ -146,7 +146,7 @@ export function createNumbers({ film, seek, format }) {
                 .map((n) => format(n))
                 .join(', ') +
               (robots.length > 8 ? ' and smaller ones.' : '.')
-            : `All ${format(frame.n)} modules hang together.`,
+            : `All ${format(frame.n - frame.dead)} modules hang together.`,
         ],
       ]);
     },

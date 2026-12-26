@@ -9,7 +9,8 @@ const root = resolve(__dirname, '..'),
   python = process.env.PYTHON || 'python',
   split = (n, ...args) => Array.from({ length: n }, (_, i) => [...args, `${i}/${n}`]);
 
-const lives = 'small goals feeding wishes walking large quiet locked'.split(' ');
+const lives = 'small goals feeding wishes walking large quiet locked'.split(' '),
+  dead = 'one work thin walk box drawings'.split(' ');
 /** @type {string[][]} the slow ones first */
 const checks = process.argv.includes('--browser')
   ? ['tools', 'wishes', 'views'].map((part) => [python, '-Bu', 'tests/browser.py', part])
@@ -21,7 +22,9 @@ const checks = process.argv.includes('--browser')
       ...split(2, node, 'tests/lives.js', 'march'),
       ...split(2, node, 'tests/lives.js', 'meeting'),
       ...split(2, node, 'tests/lives.js', 'healing'),
+      ...split(2, node, 'tests/dead.js', 'many'),
       ...lives.map((group) => [node, 'tests/lives.js', group]),
+      ...dead.map((group) => [node, 'tests/dead.js', group]),
       [node, 'tests/audit-cases.js'],
       [node, 'tests/places.js'],
       [node, 'tests/live.js'],

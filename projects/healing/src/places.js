@@ -27,13 +27,22 @@ const drawings = new Map();
 
 /** The cells of a shape around the point [0, 0, 0], which is the middle of its lowest layer. */
 class Drawing {
-  /** @param {number[][]} cells */
-  constructor(cells) {
+  /**
+   * @param {number[][]} cells
+   * @param {number[][] | null} [dead] cells with dead modules. Then the shape is in its place already, and it is
+   *   not shifted
+   */
+  constructor(cells, dead = null) {
     this.plain = false;
     const n = cells.length,
-      middle = [0, 1].map((k) => Math.round(cells.reduce((sum, cell) => sum + cell[k], 0) / n)),
-      low = Math.min(...cells.map((cell) => cell[2]));
+      middle = dead
+        ? [0, 0]
+        : [0, 1].map((k) => Math.round(cells.reduce((sum, cell) => sum + cell[k], 0) / n)),
+      low = dead ? 0 : Math.min(...cells.map((cell) => cell[2]));
     this.n = n;
+    this.dead = dead ?? [];
+    /** Can the living build it? This is worked out only if somebody dead is around. @type {boolean | undefined} */
+    this.possible = undefined;
     this.cells = cells.map(([x, y, z]) => [x - middle[0], y - middle[1], z - low]);
     this.index = new Map(this.cells.map(([x, y, z], i) => [pack(x, y, z), i]));
     this.orders = new Map();
@@ -64,6 +73,14 @@ class Drawing {
       if (!cell[2] && (best < 0 || this.off[i] < this.off[best])) best = i;
     });
     return this.cells[best];
+  }
+  /** All places in the lowest layer, the ones closest to the middle first. */
+  feet() {
+    return this.cells
+      .map((cell, i) => ({ cell, off: this.off[i] }))
+      .filter(({ cell }) => !cell[2])
+      .sort((a, b) => a.off - b.off)
+      .map(({ cell }) => cell);
   }
   /**
    * In which order to fill the shape if the head sits in the cell with this number. Every place touches
@@ -108,9 +125,12 @@ class Drawing {
       gh = high[2] - low[2] + 1,
       glayer = gw * gd,
       gsteps = [1, -1, gw, -gw, glayer, -glayer],
-      // 0 = empty, 1 = occupied, 2 = outside air
+      // 0 = empty, 1 = occupied, 2 = outside air, 3 = a dead module, which is always in the way
       grid = new Uint8Array(gw * gd * gh),
       at = new Int32Array(n);
+    for (const cell of this.dead)
+      if (cell.every((v, k) => v >= low[k] && v <= high[k]))
+        grid[cell[0] - low[0] + gw * (cell[1] - low[1] + gd * (cell[2] - low[2]))] = 3;
     for (let u = 0; u < n; u++) {
       const [x, y, z] = cells[u],
         g = x - low[0] + gw * (y - low[1] + gd * (z - low[2]));
@@ -133,10 +153,11 @@ class Drawing {
           if (y > 0 && !grid[p - gw]) ((grid[p - gw] = 2), (aqueue[at_++] = p - gw));
           if (y + 1 < gd && !grid[p + gw]) ((grid[p + gw] = 2), (aqueue[at_++] = p + gw));
           if (z > 0 && !grid[p - glayer]) ((grid[p - glayer] = 2), (aqueue[at_++] = p - glayer));
-          if (z + 1 < gh && !grid[p + glayer]) ((grid[p + glayer] = 2), (aqueue[at_++] = p + glayer));
+          if (z + 1 < gh && !grid[p + glayer])
+            ((grid[p + glayer] = 2), (aqueue[at_++] = p + glayer));
         }
       };
-    flow(0);
+    flow(grid.findIndex((x) => !x));
     // Candidates sorted in exact preference order: furthest from head, then largest packed key.
     const cand = Array.from({ length: n }, (_, u) => u)
       .filter((u) => u !== head)
@@ -341,22 +362,155 @@ function carpet(n, way) {
   });
 }
 
-/** The drawing of a shape for n modules. If the shape maker refuses it, it is a plain block. */
-function drawing(shape, n) {
-  const key = JSON.stringify(shape) + ' ' + n;
+/**
+ * A robot that has lost or found a few modules keeps its old drawing for `base` modules. Only the least visible
+ * places are dropped or added. So nearly everybody can stay where it is.
+ */
+const PATCH = 16,
+  patches = (n, base) =>
+    n >= LEAST && base >= LEAST && base <= MOST && PATCH * Math.abs(n - base) <= base;
+
+/**
+ * The drawing of a shape for n modules. If the shape maker refuses it, it is a plain block.
+ * @param {any} shape @param {number} n @param {number} [base] see `patches`
+ * @param {number[][]} [dead] cells with dead modules, as seen from the drawing. Those inside the shape count as
+ *   filled, so the drawing has fewer places for the living. A carpet flows around them and always has n
+ */
+function drawing(shape, n, base = n, dead = NOBODY) {
+  const key =
+    JSON.stringify(shape) + ' ' + n + ' ' + base + (dead.length ? ' ' + dead.join(';') : '');
   let draw = drawings.get(key);
   if (draw) return draw;
-  let cells = CARPETS.includes(shape) ? carpet(n, CARPETS.indexOf(shape)) : null;
-  if (shape && !cells && n >= LEAST && n <= MOST)
-    try {
-      cells = makeShape(shape, n, { ground: true, hollow: Boolean(shape.hollow), metrics: false })
-        .cells;
-    } catch {}
-  draw = new Drawing(cells ?? block(n));
-  draw.plain = !cells;
+  if (dead.length) draw = around(shape, n, base, dead);
+  else {
+    let cells = CARPETS.includes(shape) ? carpet(n, CARPETS.indexOf(shape)) : null;
+    if (shape && !cells && n >= LEAST && n <= MOST)
+      try {
+        ({ cells } = makeShape(shape, n, {
+          ground: true,
+          hollow: Boolean(shape.hollow),
+          metrics: false,
+          base,
+        }));
+      } catch {}
+    draw = new Drawing(cells ?? block(n));
+    draw.plain = !cells;
+  }
   if (drawings.size > 400) drawings.delete(drawings.keys().next().value);
   drawings.set(key, draw);
   return draw;
 }
+/** @type {number[][]} */
+const NOBODY = [];
 
-module.exports = { DIR, STEP, SPAN, HALF, LEAST, MOST, CARPETS, drawing, Drawing, holders, pack };
+/** The places that are left to the living. */
+function around(shape, n, base, dead) {
+  const taken = new Set(dead.map(([x, y, z]) => pack(x, y, z))),
+    { cells, plain } = drawing(shape, n, base),
+    left = CARPETS.includes(shape)
+      ? flood(cells, taken)
+      : cells.filter(([x, y, z]) => !taken.has(pack(x, y, z))),
+    draw = new Drawing(left, dead);
+  draw.plain = plain;
+  return draw;
+}
+/**
+ * Pour a carpet out like water. It begins in the middle and always takes the cell that belongs to it most: first
+ * the cells of the carpet, then those beside it, the nearest ones first. So it flows around whatever is in the way.
+ */
+function flood(cells, taken) {
+  const [low, high] = [Math.min, Math.max].map((most) =>
+      [0, 1].map((k) => most(...cells.map((cell) => cell[k]))),
+    ),
+    out = ([x, y]) => Math.max(low[0] - x, x - high[0], 0) + Math.max(low[1] - y, y - high[1], 0),
+    /** The cells that wait, sorted by how far they are outside. @type {number[][][]} */
+    edge = [],
+    seen = new Set(taken),
+    list = [];
+  const reach = (cell) => {
+    const key = pack(cell[0], cell[1], 0);
+    if (seen.has(key)) return;
+    seen.add(key);
+    (edge[out(cell)] ??= []).push(cell);
+  };
+  const [first] = cells
+    .filter(([x, y]) => !taken.has(pack(x, y, 0)))
+    .sort((a, b) => Math.hypot(...a) - Math.hypot(...b));
+  // Everything is taken. Then the robot begins beside it.
+  reach(first ?? [high[0] + 1, 0, 0]);
+  while (list.length < cells.length) {
+    const cell = /** @type {number[][]} */ (edge.find((row) => row?.length)).shift();
+    list.push(cell);
+    for (const [x, y] of DIR.slice(0, 4)) reach([cell[0] + x, cell[1] + y, 0]);
+  }
+  return list;
+}
+/**
+ * The drawing with exactly n places for the living at this place, or null if there is none that they can build: they
+ * have to hang together without the dead, one of them has to stand on the floor, and no place may be walled in.
+ */
+function fit(shape, n, base, dead) {
+  if (!dead.length) return { draw: drawing(shape, n, base), size: n, base };
+  const taken = new Set(dead.map(([x, y, z]) => pack(x, y, z)));
+  for (let size = n, tries = 0; tries < 8 && size <= n + dead.length; tries++) {
+    const old = patches(size, base) ? base : size,
+      full = drawing(shape, size, old),
+      inside = CARPETS.includes(shape) ? 0 : dead.filter(([x, y, z]) => full.has(x, y, z)).length;
+    if (size - inside === n) {
+      const draw = drawing(shape, size, old, dead);
+      draw.possible ??= possible(draw, taken);
+      return draw.possible ? { draw, size, base: old } : null;
+    }
+    size = n + inside;
+  }
+  return null;
+}
+function possible({ cells, index }, taken) {
+  if (!cells.some((cell) => !cell[2])) return false;
+  const seen = new Set([index.keys().next().value]);
+  for (const c of seen) for (const step of STEP) if (index.has(c + step)) seen.add(c + step);
+  return (
+    seen.size === cells.length &&
+    cells.every(([x, y, z]) =>
+      DIR.some(([a, b, c]) => z + c >= 0 && !taken.has(pack(x + a, y + b, z + c))),
+    )
+  );
+}
+
+/**
+ * A robot that stands only on dead modules lets itself down as a rope. It hangs on the module that holds on to the
+ * dead one, goes one step to the side if there is no room below, and then straight down.
+ * @param {number} n @param {number} side a horizontal direction, or -1 if it can go straight down
+ */
+function rope(n, side) {
+  const key = 'rope ' + n + ' ' + side,
+    known = drawings.get(key);
+  if (known) return known;
+  const draw = new Drawing(
+    Array.from({ length: n }, (_, i) =>
+      side < 0
+        ? [0, 0, n - 1 - i]
+        : [i ? DIR[side][0] : 0, i ? DIR[side][1] : 0, n - 1 - Math.max(0, i - 1)],
+    ),
+    NOBODY,
+  );
+  drawings.set(key, draw);
+  return draw;
+}
+
+module.exports = {
+  DIR,
+  STEP,
+  SPAN,
+  HALF,
+  LEAST,
+  MOST,
+  CARPETS,
+  drawing,
+  fit,
+  rope,
+  patches,
+  Drawing,
+  holders,
+  pack,
+};

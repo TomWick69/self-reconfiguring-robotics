@@ -15,6 +15,7 @@ const EMPTY = 0,
   REST = 1,
   PASS = 2,
   WALL = 3,
+  DEAD = 4,
   OPPOSITE = [1, 0, 3, 2, 5, 4],
   FACES = [0, 1, 2, 3, 4, 5];
 
@@ -41,11 +42,11 @@ function bare(file) {
 }
 
 const plus = (a, b) => a.map((x, k) => x + b[k]),
-  outside = new Set('add wish remove push fall done'.split(' '));
+  outside = new Set('add wish remove dead push fall done'.split(' '));
 
 /**
  * @param {{ log: any[], tape: any[], ticks: number, talk: number, seed: number }} life
- * @param {(shape: any, n: number) => number[][] | null} shapeOf
+ * @param {(shape: any, n: number, base?: number) => number[][] | null} shapeOf
  * @param {any} mind the program of a module, loaded with `bare`
  */
 function inspect({ log, tape, ticks, talk, seed }, shapeOf, mind) {
@@ -72,10 +73,13 @@ function inspect({ log, tape, ticks, talk, seed }, shapeOf, mind) {
         if (!boxes.has(id)) boxes.set(id, open(mind, id, seed));
         boxes.get(id).m.wish = { version, shape, goal };
       }
-    for (const id of boxes.keys()) if (!auditor.modules.has(id)) boxes.delete(id);
+    for (const id of boxes.keys()) {
+      const module = auditor.modules.get(id);
+      if (!module || module.dead) boxes.delete(id);
+    }
     const { cells, modules } = auditor,
       there = (cell) => cells.get(String(cell)),
-      resting = [...modules.values()].filter(({ move }) => !move);
+      resting = [...modules.values()].filter(({ move, dead }) => !move && !dead);
     if (film.felt.length !== resting.length)
       fail('sense', `${film.felt.length} modules feel something, but ${resting.length} rest.`);
     const felt = new Map(film.felt.map((entry) => [entry.id, entry])),
@@ -86,7 +90,7 @@ function inspect({ log, tape, ticks, talk, seed }, shapeOf, mind) {
         faces = SIDES.map((side) => plus(cell, side)),
         who = new Array(42).fill(-1);
       if (!tale) return fail('sense', `Module ${id} rests, but has felt nothing.`, id);
-      const sees = (other) => (other ? (other.move ? PASS : REST) : EMPTY);
+      const sees = (other) => (other ? (other.dead ? DEAD : other.move ? PASS : REST) : EMPTY);
       for (const f of FACES) {
         const other = there(faces[f]),
           truth = other ? sees(other) : f === 5 && !cell[2] ? WALL : EMPTY;
@@ -98,7 +102,7 @@ function inspect({ log, tape, ticks, talk, seed }, shapeOf, mind) {
             truth === EMPTY && g !== OPPOSITE[f] ? there(plus(faces[f], SIDES[g])) : null;
           if (tale.look[f * 6 + g] !== sees(behind))
             fail('sense', `Module ${id} sees something wrong across side ${f}.`, id);
-          if (behind && !behind.move) who[6 + f * 6 + g] = behind.id;
+          if (behind && !behind.move && !behind.dead) who[6 + f * 6 + g] = behind.id;
         }
       }
       if (!boxes.has(id)) boxes.set(id, open(mind, id, seed));
@@ -170,7 +174,7 @@ function inspect({ log, tape, ticks, talk, seed }, shapeOf, mind) {
     // Which modules arrive at the end of this tick? They wake up in a new place.
     const before = new Set(resting);
     for (const { module } of auditor.starts) before.delete(module);
-    const under = [...modules.values()].filter((module) => !before.has(module));
+    const under = [...modules.values()].filter((module) => !before.has(module) && !module.dead);
     auditor.tick();
     for (const { id, cell, move } of under) {
       if (move) continue;

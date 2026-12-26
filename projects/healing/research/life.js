@@ -29,10 +29,10 @@ const level = (...ids) =>
 
 const preset = (id) => ({ type: 'preset', id });
 /** The cells of a shape, or null if the shape maker refuses this number of modules. */
-function shapeOf(shape, n) {
+function shapeOf(shape, n, base = n) {
   try {
-    return makeShape(shape, n, { ground: true, hollow: Boolean(shape.hollow), metrics: false })
-      .cells;
+    const hollow = Boolean(shape.hollow);
+    return makeShape(shape, n, { ground: true, hollow, metrics: false, base }).cells;
   } catch {
     return null;
   }
@@ -186,7 +186,8 @@ function trouble(mind, seed) {
     check(world);
     return null;
   } catch (error) {
-    if (['apart', 'floor'].includes(error.code) && cut.get(error.moment)?.has(error.id)) return 'cut';
+    if (['apart', 'floor'].includes(error.code) && cut.get(error.moment)?.has(error.id))
+      return 'cut';
     if (error.code) return error.code;
     // An impossible move, or a changed program that no longer knows what to do
     if (error instanceof TypeError || /carr|block|same cell|Two modules/.test(error.message))

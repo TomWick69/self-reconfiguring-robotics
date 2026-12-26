@@ -14,7 +14,7 @@ const SIDES = [
   [0, 0, 1],
   [0, 0, -1],
 ];
-const KINDS = new Set('add wish remove push fall move alarm done'.split(' '));
+const KINDS = new Set('add wish remove dead push fall move alarm done'.split(' '));
 
 /** Says which rule is broken (`code`, see RULES.md, section 9), when, and by which module. */
 class AuditError extends Error {
@@ -40,14 +40,14 @@ const add = (a, b) => [a[0] + b[0], a[1] + b[1], a[2] + b[2]],
   isCell = (c) => Array.isArray(c) && c.length === 3 && c.every(Number.isSafeInteger);
 
 /**
- * @typedef {{ id: number, cell: number[], move: Move | null }} Module a module at the current moment. In
- *   the middle of a wrap, `cell` is the corner cell.
+ * @typedef {{ id: number, cell: number[], move: Move | null, dead: boolean }} Module a module at the current
+ *   moment. In the middle of a wrap, `cell` is the corner cell.
  * @typedef {{ from: number[], to: number[], via: number[] | null, begin: number, end: number,
  *   pivot: number }} Move
  */
 
 class Auditor {
-  /** @param {(shape: any, n: number) => number[][] | null} shapeOf the shape maker, or null if it refuses */
+  /** @param {(shape: any, n: number, base?: number) => number[][] | null} shapeOf the shape maker, or null if it refuses */
   constructor(shapeOf) {
     this.shapeOf = shapeOf;
     /** @type {Map<number, Module>} */
@@ -64,6 +64,7 @@ class Auditor {
     this.numbers = {
       added: 0,
       removed: 0,
+      dead: 0,
       moves: 0,
       slides: 0,
       wraps: 0,
@@ -131,7 +132,7 @@ class Auditor {
       if (cell[2] < 0) this.fail('room', `Module ${id} is put below the floor.`, id);
       if (this.cells.has(key) || booked.has(key))
         this.fail('room', `Module ${id} is put into ${title(cell)}, which is taken.`, id);
-      const module = { id, cell, move: null };
+      const module = { id, cell, move: null, dead: false };
       this.known.add(id);
       this.modules.set(id, module);
       this.cells.set(key, module);
@@ -162,6 +163,15 @@ class Auditor {
       this.modules.delete(module.id);
       this.cells.delete(String(module.cell));
       this.numbers.removed++;
+    }
+  }
+  /** Modules die where they are. Whoever is dead rests forever. */
+  dead({ ids }) {
+    for (const module of this.group(ids, 'A death')) {
+      if (module.dead) this.fail('input', `Module ${module.id} dies twice.`, module.id);
+      module.dead = true;
+      module.move = null;
+      this.numbers.dead++;
     }
   }
   /** Move some modules by whole cells. */
@@ -199,7 +209,7 @@ class Auditor {
     const list = this.group(ids, 'A fall');
     if (!isCell(by) || by[0] || by[1] || by[2] >= 0)
       this.fail('input', 'A fall goes straight down by whole cells.');
-    const piece = this.pieces().find((part) => part.includes(list[0])),
+    const piece = this.pieces(true).find((part) => part.includes(list[0])),
       pieceSet = piece && new Set(piece);
     if (!pieceSet || pieceSet.size !== list.length || !list.every((module) => pieceSet.has(module)))
       this.fail('fall', 'Only a whole piece can fall.');
@@ -213,23 +223,56 @@ class Auditor {
       if (lands()) this.fail('fall', 'A piece falls although something is below it.');
       this.shift(list, SIDES[5]);
     }
-    if (!lands()) this.fail('fall', 'A piece stops falling in the air.');
+    if (!lands() && !this.waits(list)) this.fail('fall', 'A piece stops falling in the air.');
     this.numbers.falls++;
   }
+  /**
+   * Is somebody on the move below these modules, or on the way there? Or would one of their own that still moves hit
+   * something? Then they cannot fall yet.
+   */
+  waits(list) {
+    const own = new Set(list),
+      moves = [...this.modules.values()].filter(({ move }) => move),
+      paths = new Set(
+        moves
+          .filter((module) => !own.has(module))
+          .flatMap(({ cell, move }) => [String(cell), String(move?.to)]),
+      ),
+      below = (cell) => String(add(cell, SIDES[5]));
+    return (
+      list.some(({ cell }) => paths.has(below(cell))) ||
+      moves.some(
+        (module) =>
+          own.has(module) &&
+          [module.cell, /** @type {Move} */ (module.move).to].some((cell) => {
+            const other = this.cells.get(below(cell));
+            return !cell[2] || paths.has(below(cell)) || (other && !own.has(other));
+          }),
+      )
+    );
+  }
   alarm({ id }) {
+    if (this.find(id, 'An alarm').dead) this.fail('input', `Module ${id} is dead.`, id);
     if (this.find(id, 'An alarm').move)
       this.fail('input', `Module ${id} raises an alarm while it moves.`, id);
     this.numbers.alarms++;
   }
-  done({ ids, shape }) {
+  done({ ids, shape, dead = [], base = ids.length + dead.length }) {
     const list = this.group(ids, 'A finished piece'),
       piece = this.pieces().find((part) => part.includes(list[0])),
       pieceSet = piece && new Set(piece);
     if (!pieceSet || pieceSet.size !== list.length || !list.every((module) => pieceSet.has(module)))
       this.fail('shape', 'These modules are not a whole piece.');
     if (list.some(({ move }) => move)) this.fail('shape', 'Somebody still moves.');
-    const wanted = goal(this.shapeOf, shape, list.length),
-      cells = pack(list.map(({ cell }) => cell)),
+    // Dead modules that fill a place of the shape count as filled.
+    const filled = dead.length ? this.group(dead, 'A finished piece') : [];
+    if (filled.some((module) => !module.dead)) this.fail('shape', 'One of the dead is alive.');
+    const n = list.length + filled.length;
+    // An old drawing is good for as long as at most one in sixteen of its places is missing or new.
+    if (base !== n && !(Number.isInteger(base) && base <= 2048 && 16 * Math.abs(n - base) <= base))
+      this.fail('shape', `The drawing for ${base} modules is not meant for ${n}.`);
+    const wanted = goal(this.shapeOf, shape, n, base),
+      cells = pack([...list, ...filled].map(({ cell }) => cell)),
       missing = [...pack(wanted)].filter((cell) => !cells.has(cell));
     if (missing.length)
       this.fail(
@@ -246,6 +289,7 @@ class Auditor {
   move({ id, from, to, via }) {
     const module = this.find(id, 'A move'),
       what = `Module ${id}`;
+    if (module.dead) this.fail('teleport', `${what} is dead.`, id);
     if (!isCell(from) || !isCell(to) || (via !== null && !isCell(via)))
       this.fail('input', `${what} moves without proper cells.`, id);
     if (module.move || this.starting.has(module))
@@ -272,18 +316,21 @@ class Auditor {
     });
   }
 
-  /** All that rests at this moment, piece by piece, together with those that hang on them while they move. */
-  pieces() {
+  /**
+   * All that rests at this moment, piece by piece, together with those that hang on them while they move. The dead
+   * belong to no piece, but they hold on to whatever they touch: `held` gives everything that hangs together.
+   */
+  pieces(held = false) {
     const seen = new Map(),
       list = [];
     for (const first of this.modules.values()) {
-      if (first.move || seen.has(first)) continue;
+      if (first.move || seen.has(first) || (first.dead && !held)) continue;
       const part = [first];
       seen.set(first, part);
       for (const { cell } of part)
         for (const side of SIDES) {
           const other = this.cells.get(String(add(cell, side)));
-          if (!other || other.move || seen.has(other)) continue;
+          if (!other || other.move || seen.has(other) || (other.dead && !held)) continue;
           seen.set(other, part);
           part.push(other);
         }
@@ -304,7 +351,7 @@ class Auditor {
       if (!move) continue;
       const pivot = this.modules.get(move.pivot),
         place = less(add(move.from, move.to), /** @type {number[]} */ (move.via));
-      if (!pivot || pivot.move || String(pivot.cell) !== String(place))
+      if (!pivot || pivot.move || pivot.dead || String(pivot.cell) !== String(place))
         this.fail('carrier', `Module ${id} has lost its pivot in the middle of a wrap.`, id);
       if (move.to[2] < 0) this.fail('floor', `Module ${id} is on its way below the floor.`, id);
       const key = String(move.to),
@@ -317,11 +364,10 @@ class Auditor {
         );
       booked.set(key, this.modules.get(id));
     }
-    const pieces = this.pieces();
-    for (const part of pieces)
-      if (!part.some(({ cell, move }) => !move && cell[2] === 0))
+    for (const part of this.pieces(true))
+      if (!part.some(({ cell, move }) => !move && cell[2] === 0) && !this.waits(part))
         this.fail('fall', `A piece of ${part.length} modules hangs in the air.`, part[0].id);
-    return pieces;
+    return this.pieces();
   }
 
   /** One tick: all moves together, and then one moment on. */
@@ -330,7 +376,7 @@ class Auditor {
       movers = new Set(this.starts.map(({ module }) => module)),
       rests = (cell) => {
         const module = this.cells.get(String(cell));
-        return module && !module.move && !movers.has(module) ? module : null;
+        return module && !module.move && !module.dead && !movers.has(module) ? module : null;
       };
     // Who books which cell in this tick?
     /** @type {Map<string, Module>} */
@@ -342,7 +388,7 @@ class Auditor {
       if (cell[2] < 0) this.fail('floor', `${name}, which is below the floor.`, module.id);
       // Its first cell and the corner cell in which it is now are its own.
       if (!own && there && there !== module) {
-        if (rests(cell))
+        if (rests(cell) || there.dead)
           this.fail('clearance', `${name}, but module ${there.id} rests there.`, module.id);
         this.fail(
           'collision',
@@ -425,7 +471,11 @@ class Auditor {
             `Only ${reached.size} of ${rest.length} resting modules hang together.`,
             rest[0].id,
           );
-        if (!rest.some(({ cell }) => cell[2] === 0))
+        // Who had no foot on the floor before stands on somebody dead and has to hold on to it.
+        const stands = part.some(({ cell, move }) => !move && cell[2] === 0)
+          ? ({ cell }) => cell[2] === 0
+          : ({ cell }) => SIDES.some((side) => this.cells.get(String(add(cell, side)))?.dead);
+        if (!rest.some(stands))
           this.fail(
             'floor',
             `A piece of ${part.length} modules loses touch with the floor.`,
@@ -464,8 +514,8 @@ class Auditor {
 }
 
 /** The cells of a finished piece (RULES.md, section 7). */
-function goal(shapeOf, shape, n) {
-  const cells = shape && n >= 16 && n <= 2048 ? shapeOf(shape, n) : null;
+function goal(shapeOf, shape, n, base) {
+  const cells = shape && n >= 16 && n <= 2048 ? shapeOf(shape, n, base) : null;
   if (cells) {
     if (cells.length !== n) throw Error('The shape maker gives the wrong number of cells.');
     return cells;
@@ -483,7 +533,7 @@ function pack(cells) {
 /**
  * Replay a whole diary and throw an AuditError at the first broken rule.
  * @param {{ log: any[], ticks: number }} diary
- * @param {(shape: any, n: number) => number[][] | null} shapeOf
+ * @param {(shape: any, n: number, base?: number) => number[][] | null} shapeOf
  */
 const audit = (diary, shapeOf) => new Auditor(shapeOf).take(diary.log, diary.ticks).report();
 

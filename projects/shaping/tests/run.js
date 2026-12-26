@@ -11,7 +11,7 @@ const root = resolve(__dirname, '..'),
 
 const planner = 'lattice ticks input shapes hard lockedBodies pairs chain balance'.split(' '),
   shapes =
-    'grids hollow rounded proportions drawings pictures meshes sculptures words refusals'.split(
+    'grids hollow rounded proportions patched drawings pictures meshes sculptures words refusals'.split(
       ' ',
     );
 /** @type {string[][]} the slow ones first */

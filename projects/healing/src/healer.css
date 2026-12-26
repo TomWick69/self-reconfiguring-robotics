@@ -2,6 +2,7 @@
 :root {
   --rest: #5c5e63;
   --pale: #b9bdc4;
+  --dead: #17181b;
   --head: #ee7fac;
   --move: #f2a600;
   --leave: #6a4ce2;
@@ -32,6 +33,7 @@
 [data-theme="dark"] {
   --rest: #64666c;
   --pale: #8b9099;
+  --dead: #08090a;
   --head: #e24d8b;
   --move: #d28e05;
   --leave: #9887ef;
@@ -138,6 +140,7 @@
   stroke-dasharray: 1 7;
 }
 #grid.smash,
+#grid.kill,
 #grid.feed,
 #grid.flag {
   cursor: pointer;
@@ -291,8 +294,16 @@
   font-weight: 400;
   font-size: 9px;
 }
-#net .rests {
+#net .rests,
+#net .silent {
   cursor: pointer;
+}
+#net .silent rect {
+  fill: var(--dead);
+  stroke: var(--line);
+}
+#net .silent text {
+  fill: #fff;
 }
 #net .rests rect {
   fill: var(--track);

@@ -65,6 +65,46 @@ passes('a fall', [
 ]);
 passes('a push', [row, { t: 0, what: 'push', ids: [0, 3], by: [-1, 0, 0] }]);
 passes('somebody new in the cell that a wrap has left', [row, wrap, add([[0, 0, 1]], 1, 9)]);
+const dead = (t, ...ids) => ({ t, what: 'dead', ids });
+passes('somebody dies and holds on', [row, dead(1, 0)]);
+passes('a robot on top of a dead module', [
+  add([
+    [0, 0, 0],
+    [0, 0, 1],
+    [0, 0, 2],
+  ]),
+  dead(0, 0),
+  move(0, 2, [0, 0, 2], [1, 0, 1], [1, 0, 2]),
+]);
+passes('somebody dies in the middle of a wrap and falls', [
+  row,
+  wrap,
+  dead(1, 3),
+  { t: 1, what: 'fall', ids: [3], by: [0, 0, -1] },
+]);
+passes('a dead module waits until nobody is below', [
+  add([
+    [0, 0, 0],
+    [1, 0, 0],
+    [2, 0, 0],
+    [2, 0, 1],
+    [1, 0, 1],
+    [0, 0, 1],
+    [1, 0, 2],
+  ]),
+  { t: 0, what: 'dead', ids: [6] },
+  move(1, 4, [1, 0, 1], [1, 1, 0], [1, 1, 1]),
+  { t: 2, what: 'fall', ids: [6], by: [0, 0, -1] },
+]);
+passes('a dead module fills a place of the shape', [
+  add([
+    [0, 0, 0],
+    [1, 0, 0],
+    [0, 1, 0],
+  ]),
+  dead(0, 2),
+  { t: 0, what: 'done', ids: [0, 1], shape: cube, dead: [2] },
+]);
 passes('a finished block', [
   add([
     [0, 0, 0],
@@ -254,6 +294,54 @@ fails('apart', 'two who hold a third one together leave', [
   ]),
   move(0, 1, [1, 0, 0], [0, 0, 1], [1, 0, 1]),
   move(0, 4, [1, 1, 0], [0, 1, 1], [1, 1, 1]),
+]);
+
+/* The dead */
+fails('teleport', 'a dead module moves', [row, dead(0, 3), slide]);
+fails('input', 'dead twice', [row, dead(0, 3), dead(1, 3)]);
+fails('input', 'a dead module raises an alarm', [row, dead(0, 3), { t: 0, what: 'alarm', id: 3 }]);
+fails('carrier', 'around a dead pivot', [row, dead(0, 0), wrap]);
+fails('carrier', 'over a dead module', [row, dead(0, 1), slide]);
+fails('clearance', 'into a dead module', [
+  add([
+    [0, 0, 0],
+    [1, 0, 0],
+    [0, 0, 1],
+    [1, 0, 1],
+  ]),
+  dead(0, 3),
+  move(0, 2, [0, 0, 1], [1, 0, 1]),
+]);
+fails('fall', 'a dead module hangs in the air', [
+  add([
+    [0, 0, 0],
+    [0, 0, 1],
+  ]),
+  dead(0, 1),
+  { t: 1, what: 'remove', ids: [0] },
+]);
+fails('floor', 'a robot lets go of the dead module that carries it', [
+  add([
+    [0, 0, 0],
+    [0, 0, 1],
+    [0, 0, 2],
+    [1, 0, 2],
+    [2, 0, 2],
+  ]),
+  dead(0, 0),
+  move(0, 1, [0, 0, 1], [1, 0, 1]),
+]);
+fails('shape', 'one of the dead is alive', [
+  add([
+    [0, 0, 0],
+    [1, 0, 0],
+    [0, 1, 0],
+  ]),
+  { t: 0, what: 'done', ids: [0, 1], shape: cube, dead: [2] },
+]);
+fails('shape', 'an old drawing that is far too large', [
+  add([...Array(27)].map((_, i) => [i % 3, Math.floor(i / 3) % 3, Math.floor(i / 9)])),
+  { t: 0, what: 'done', ids: [...Array(27).keys()], shape: cube, base: 30 },
 ]);
 
 /* Floor and falling */

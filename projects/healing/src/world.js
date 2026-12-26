@@ -1,9 +1,9 @@
 /* The world. It moves the modules, lets them feel and read, and refuses everything that a real cube
  * could not do. It never tells a module anything that this module could not feel or read by itself. */
 'use strict';
-const { DIR, STEP, pack } = require('./places'),
+const { DIR, STEP, drawing, pack } = require('./places'),
   program = require('./module');
-const { EMPTY, REST, PASS, WALL, Board } = program;
+const { EMPTY, REST, PASS, WALL, DEAD, Board } = program;
 
 /** @typedef {{ id: number, m: any, cell: number[], key: number, path: number[][] | null, eyes: any,
  *   from: Int32Array, slots: number[], hold: number[], pair: any[], views: any[], due: number, air: number }} Unit
@@ -38,6 +38,8 @@ class World {
     this.units = [];
     /** @type {Map<number, Unit>} */
     this.cells = new Map();
+    /** Modules that neither move nor answer any more, by their cells. @type {Map<number, Unit>} */
+    this.dead = new Map();
     /** @type {any[]} */
     this.boards = [];
     this.next = 0;
@@ -65,10 +67,7 @@ class World {
   add(cells) {
     const booked = new Set(this.units.flatMap((u) => (u.path ?? []).map(at))),
       keys = cells.map(at);
-    if (
-      new Set(keys).size < keys.length ||
-      keys.some((key) => this.cells.has(key) || booked.has(key))
-    )
+    if (new Set(keys).size < keys.length || keys.some((key) => this.there(key) || booked.has(key)))
       throw Error('There is no room for the new modules.');
     if (cells.some((cell) => cell[2] < 0)) throw Error('A module cannot be below the floor.');
     const ids = cells.map((cell, i) => {
@@ -118,15 +117,40 @@ class World {
     this.note('wish', { id, ...m.wish });
     return this.version;
   }
+  /** Who is in this cell, dead or alive? */
+  there(key) {
+    return this.cells.get(key) ?? this.dead.get(key);
+  }
   /** Modules break off. Whoever is on the move and loses its support is lost, too. */
   remove(ids) {
     const gone = new Set(ids);
     if (!gone.size) return [];
     for (const u of this.units) if (u.path && u.hold.some((id) => gone.has(id))) gone.add(u.id);
     for (const u of this.units) if (gone.has(u.id)) this.cells.delete(u.key);
+    for (const u of this.dead.values()) if (gone.has(u.id)) this.dead.delete(u.key);
     this.units = this.units.filter((u) => !gone.has(u.id));
     this.note('remove', { ids: [...gone] });
     return [...gone, ...this.settle()];
+  }
+  /**
+   * Modules die. They stay where they are and hold on to whatever they touch, but they never move, think or answer
+   * again. Whoever is just carried by one of them breaks off.
+   */
+  kill(ids) {
+    const gone = new Set(ids),
+      list = this.units.filter((u) => gone.has(u.id));
+    if (!list.length) return [];
+    const lost = this.units.filter(
+      (u) => u.path && !gone.has(u.id) && u.hold.some((id) => gone.has(id)),
+    );
+    if (lost.length) this.remove(lost.map((u) => u.id));
+    for (const u of list) {
+      this.cells.delete(u.key);
+      this.dead.set(u.key, Object.assign(u, { path: null, hold: [] }));
+    }
+    this.units = this.units.filter((u) => !gone.has(u.id));
+    this.note('dead', { ids: list.map((u) => u.id) });
+    return [...lost.map((u) => u.id), ...this.settle()];
   }
   /** Take some modules and move them, for example to cut a robot in two or to bring two together. */
   push(ids, [x, y, z]) {
@@ -135,7 +159,8 @@ class World {
       torn = this.units.filter((u) => u.path && own.has(u.hold[0]) !== own.has(u.hold[1])),
       tornSet = new Set(torn),
       part = this.units.filter((u) => !tornSet.has(u) && own.has(u.path ? u.hold[0] : u.id));
-    if (!this.fits(part, [x, y, z], tornSet)) throw Error('There is no room to move these modules.');
+    if (!this.fits(part, [x, y, z], tornSet))
+      throw Error('There is no room to move these modules.');
     const lost = torn.length ? this.remove(torn.map((u) => u.id)) : [];
     this.shift(part, [x, y, z], 'push');
     return [...lost, ...this.settle()];
@@ -145,36 +170,31 @@ class World {
     const own = new Set(part),
       step = x * STEP[0] + y * STEP[2] + z * STEP[4];
     return part.every((u) => {
-      const other = this.cells.get(u.key + step);
+      const other = this.there(u.key + step);
       return u.cell[2] + z >= 0 && (!other || own.has(other) || ignore?.has(other));
     });
   }
   /** @param {Unit[]} part @param {number[]} by @param {string} what */
   shift(part, by, what) {
-    const move = (cell) => cell.map((v, k) => v + by[k]);
-    for (const u of part) this.cells.delete(u.key);
-    for (const u of part) {
+    const move = (cell) => cell.map((v, k) => v + by[k]),
+      homes = part.map((u) => (this.dead.get(u.key) === u ? this.dead : this.cells));
+    part.forEach((u, i) => homes[i].delete(u.key));
+    part.forEach((u, i) => {
       u.cell = move(u.cell);
       u.key = at(u.cell);
       if (u.path) u.path = u.path.map(move);
-      this.cells.set(u.key, u);
-    }
+      homes[i].set(u.key, u);
+    });
     this.note(what, { ids: part.map((u) => u.id), by });
   }
   /** After every blow: what hangs in the air falls down, and whoever is on the move and blocked breaks off. */
   settle() {
-    // The lowest piece first, so nobody falls through somebody else.
-    const [loose] = this.parts()
-      .map((part) => ({
-        part,
-        height: Math.min(...part.map((u) => (u.path ? Infinity : u.cell[2]))),
-      }))
-      .filter(({ height }) => height > 0)
-      .sort((a, b) => a.height - b.height);
+    // The lowest one first, so nobody falls through somebody else.
+    const [loose] = this.loose();
     if (loose) {
       const { part, height } = loose,
         own = new Set(part),
-        below = (u, k) => this.cells.get(u.key + k * STEP[5]),
+        below = (u, k) => this.there(u.key + k * STEP[5]),
         meets = (k) =>
           part.some((u) => !u.path && below(u, k) && !own.has(below(u, k)) && !below(u, k).path);
       let by = 1;
@@ -196,25 +216,64 @@ class World {
     for (const u of this.units) {
       if (!u.path) continue;
       const keys = u.path.map(at);
-      if (keys.some((key, i) => u.path[i][2] < 0 || this.cells.has(key) || booked.has(key)))
+      if (keys.some((key, i) => u.path[i][2] < 0 || this.there(key) || booked.has(key)))
         lost.push(u.id);
       else for (const key of keys) booked.add(key);
     }
     return lost.length ? this.remove(lost) : [];
   }
-  /** The connected pieces. Somebody on the move belongs to whoever holds it. @returns {Unit[][]} */
-  parts() {
+  /** Whatever has lost its hold in the middle of the work falls, but only as far as nobody on the move is below. */
+  drop() {
+    const booked = new Set();
+    for (const u of this.units)
+      if (u.path) for (const cell of [u.cell, ...u.path]) booked.add(at(cell));
+    for (const { part, height } of this.loose()) {
+      const own = new Set(part),
+        // Whoever hangs on it on the move comes along.
+        cells = part.flatMap((u) => [u.cell, ...(u.path ?? [])]),
+        mine = new Set(cells.map(at)),
+        free = (k) =>
+          cells.every((cell) => {
+            const next = at(cell) + k * STEP[5],
+              other = this.there(next);
+            return (
+              cell[2] >= k && (mine.has(next) || (!booked.has(next) && (!other || own.has(other))))
+            );
+          });
+      let by = 0;
+      while (by < height && free(by + 1)) by++;
+      if (!by) continue;
+      this.shift(part, [0, 0, -by], 'fall');
+      return this.drop();
+    }
+  }
+  /** Everything that does not stand on the floor, the lowest one first. The dead hold on to whatever they touch. */
+  loose() {
+    return this.parts(true)
+      .map((part) => ({
+        part,
+        height: Math.min(...part.map((u) => (u.path ? Infinity : u.cell[2]))),
+      }))
+      .filter(({ height }) => height > 0)
+      .sort((a, b) => a.height - b.height);
+  }
+  /**
+   * The connected pieces. Somebody on the move belongs to whoever holds it.
+   * @param {boolean} [dead] together with the dead, which hold on to them
+   * @returns {Unit[][]}
+   */
+  parts(dead = false) {
     const seen = new Set(),
       home = new Map(),
       list = [];
-    for (const start of this.units) {
+    for (const start of dead ? [...this.units, ...this.dead.values()] : this.units) {
       if (start.path || seen.has(start)) continue;
       const part = [start];
       seen.add(start);
       for (const u of part) {
         home.set(u.id, part);
         for (const step of STEP) {
-          const other = this.cells.get(u.key + step);
+          const other = dead ? this.there(u.key + step) : this.cells.get(u.key + step);
           if (other && !other.path && !seen.has(other)) {
             seen.add(other);
             part.push(other);
@@ -258,6 +317,7 @@ class World {
       if (!u.path.length) this.arrive(u);
     }
     this.time++;
+    if (this.dead.size) this.drop();
   }
   /** All rounds of a tick, if readings can fail or somebody films them. Then old boards are still needed. */
   carefully(list, film) {
@@ -350,6 +410,7 @@ class World {
   }
   /** What does every face feel, and who can be seen across an empty cell? @param {Unit[]} list */
   feel(list) {
+    const { dead } = this;
     for (const u of list) {
       const { eyes, from, key, cell } = u;
       u.slots = [];
@@ -366,12 +427,26 @@ class World {
       };
       for (let f = 0; f < 6; f++) {
         const other = this.cells.get(key + STEP[f]);
-        eyes.face[f] = other ? (other.path ? PASS : REST) : f === 5 && !cell[2] ? WALL : EMPTY;
+        eyes.face[f] = other
+          ? other.path
+            ? PASS
+            : REST
+          : f === 5 && !cell[2]
+            ? WALL
+            : dead.has(key + STEP[f])
+              ? DEAD
+              : EMPTY;
         link(f, eyes.face[f] === REST ? other : null);
         for (let g = 0; g < 6; g++) {
-          const seen =
-            eyes.face[f] === EMPTY && g !== (f ^ 1) && this.cells.get(key + STEP[f] + STEP[g]);
-          eyes.look[f * 6 + g] = seen ? (seen.path ? PASS : REST) : EMPTY;
+          const open = eyes.face[f] === EMPTY && g !== (f ^ 1),
+            seen = open && this.cells.get(key + STEP[f] + STEP[g]);
+          eyes.look[f * 6 + g] = seen
+            ? seen.path
+              ? PASS
+              : REST
+            : open && dead.size && dead.has(key + STEP[f] + STEP[g])
+              ? DEAD
+              : EMPTY;
           link(6 + f * 6 + g, seen && !seen.path ? seen : null);
         }
       }
@@ -394,7 +469,7 @@ class World {
     if (!a || !b) stop('nobody carries it');
     for (const cell of path) {
       const k = at(cell);
-      if (this.cells.has(k) || cell[2] < 0) stop('the way is blocked');
+      if (this.there(k) || cell[2] < 0) stop('the way is blocked');
       if (booked.has(k)) stop('somebody else wants the same cell');
     }
     for (const cell of path) booked.add(at(cell));
@@ -429,21 +504,52 @@ class World {
 
   /* For whoever watches */
 
-  /** A piece is done if everybody rests in the right place. @param {Unit[]} part */
+  /**
+   * A piece is done if everybody rests in the right place. A rope that has reached nobody has nothing better to
+   * do either.
+   * @param {Unit[]} part
+   */
   done(part) {
     const { plan } = part[0].m;
     return (
       plan !== null &&
       !plan.on &&
       plan.n === part.length &&
-      part.every((u) => !u.path && u.m.go && u.m.set && u.m.plan.n === plan.n)
+      part.every((u) => !u.path && u.m.go && u.m.set && u.m.plan.n === plan.n) &&
+      this.filled(part[0]) !== null
     );
+  }
+  /** The dead modules that fill a place in the shape of this robot, or null if one of them is not there any more. */
+  filled({ cell, m }) {
+    const { plan } = m,
+      list = [];
+    if (plan.hang || plan.size === plan.n) return list;
+    for (const [x, y, z] of drawing(plan.shape, plan.size, plan.base).cells) {
+      const key = pack(
+        x + plan.x - m.x + cell[0],
+        y + plan.y - m.y + cell[1],
+        z + plan.z - m.z + cell[2],
+      );
+      if (this.cells.has(key)) continue;
+      const other = this.dead.get(key);
+      if (!other) return null;
+      list.push(other.id);
+    }
+    return list;
   }
   /** Write down that these pieces claim to be done, for the auditor. */
   claim() {
-    const list = this.parts().filter((part) => this.done(part));
-    for (const part of list)
-      this.note('done', { ids: part.map((u) => u.id), shape: part[0].m.plan.shape });
+    const list = this.parts().filter((part) => this.done(part) && !part[0].m.plan.hang);
+    for (const part of list) {
+      const { plan } = part[0].m,
+        dead = this.filled(part[0]);
+      this.note('done', {
+        ids: part.map((u) => u.id),
+        shape: plan.shape,
+        base: plan.base,
+        ...(dead?.length && { dead }),
+      });
+    }
     return list.length;
   }
 }

@@ -59,8 +59,10 @@ export const PAINT = {
   early: 'pale',
   shaking: 'shake',
   moving: 'move',
+  dead: 'dead',
 };
 const PAINTS = ROLES.map((name) => PAINT[name]),
+  DEAD = ROLES.indexOf('dead'),
   NAMES = Array.from({ length: 8 }, (_, i) => 's' + (i + 1)),
   COLORS = [
     ...new Set([
@@ -452,7 +454,7 @@ export function createScene({ tool, moved }) {
           .multiplyScalar(0.97 + 0.06 * ((f.id[i] * 0.61803) % 1));
       };
     if (mode === 'names') {
-      const colorOf = nameColors(words.name);
+      const colorOf = nameColors(words.name.filter((name) => name >= 0));
       return (i) => {
         const k = index(i);
         return shade
@@ -545,7 +547,8 @@ export function createScene({ tool, moved }) {
           spots.set([x, y, s.z], 3 * s.i);
           state.array[2 * k + 1] = field;
           // While all are still talking, nobody moves.
-          colorOf(s.i, f.way[s.i] >= 0 && !(talk && !talk.moves));
+          if (f.role[s.i] === DEAD) shade.copy(colors.dead).multiplyScalar(grain(s.id));
+          else colorOf(s.i, f.way[s.i] >= 0 && !(talk && !talk.moves));
           if (hot?.has(s.id)) shade.lerp(colors.erase, 0.85);
           else if (cold?.has(s.id)) shade.lerp(colors.marked, 0.7);
           else if (s.id === selected) shade.copy(colors.marked);

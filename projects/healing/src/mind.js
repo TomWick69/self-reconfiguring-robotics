@@ -53,6 +53,10 @@ export const ROLE = {
     'The plan did not work out in time. Now everybody makes random moves, and then they try again.',
   ],
   moving: ['Is moving', 'Its neighbors have promised to stay where they are until it has arrived.'],
+  dead: [
+    'Is dead',
+    'It does not move, think or answer any more, but it still holds on to its neighbors. Nobody can climb on it. If it is in a place of the shape, it counts as filled.',
+  ],
 };
 const SIDE = ['right', 'left', 'back', 'front', 'up', 'down'],
   /** Where the sides stand on the unfolded cube, in fields. */
@@ -125,7 +129,11 @@ export function createMind({ choose, format }) {
       /** What each side touches: a module (with its number), the floor, or nothing. */
       faces: SIDE.map((_, way) => {
         const next = beside(f, i, way);
-        if (next >= 0) return { kind: f.way[next] >= 0 ? 'passes' : 'rests', id: f.id[next] };
+        if (next >= 0)
+          return {
+            kind: ROLES[f.role[next]] === 'dead' ? 'silent' : f.way[next] >= 0 ? 'passes' : 'rests',
+            id: f.id[next],
+          };
         return { kind: way === 5 && !f.cell[3 * i + 2] ? 'floor' : 'empty', id: -1 };
       }),
     };
@@ -145,16 +153,20 @@ export function createMind({ choose, format }) {
         what = /** @type {SVGTextElement} */ (g.lastElementChild);
       g.setAttribute('class', kind + (id >= 0 && id === m.holder ? ' holds' : ''));
       what.textContent = id < 0 ? kind : String(id);
-      if (kind === 'rests') {
+      if (kind === 'rests' || kind === 'silent') {
         g.dataset.id = String(id);
         g.setAttribute('role', 'button');
         g.setAttribute('tabindex', '0');
-        g.setAttribute('aria-label', SIDE[f] + ': module ' + id);
+        g.setAttribute(
+          'aria-label',
+          SIDE[f] + ': module ' + id + (kind === 'silent' ? ', dead' : ''),
+        );
       } else {
         delete g.dataset.id;
         for (const a of ['role', 'tabindex', 'aria-label']) g.removeAttribute(a);
       }
     });
+    $('knows').parentElement.hidden = m.role === 'dead';
     $('knows').replaceChildren(
       row('Follows', 'Module ' + m.caller + ', call ' + format(m.term)),
       row(
