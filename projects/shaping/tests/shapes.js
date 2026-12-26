@@ -12,7 +12,7 @@ const assert = require('node:assert/strict'),
   { parseMesh, maskFromImage } = require('../src/shapes'),
   { identifyText, identifyMask, identifyCells, signs } = require('../src/identify'),
   { sketch, outline, subjects, unknown, SAME } = require('../research/sketches'),
-  { dice, kinds } = require('../research/bodies'),
+  { dice, kinds, egg } = require('../research/bodies'),
   { bodies } = require('../src/bodies');
 
 const { PI, sin, cos, abs, max, min, hypot, round } = Math,
@@ -173,20 +173,6 @@ function rounded() {
   assert.notEqual(size(bodies.dog.from - 1), size(bodies.dog.from));
   return `${all.length} round bodies in three sizes each, IoU at least ${least.toFixed(2)}`;
 }
-/** The surface of an egg with these half axes, as plain triangles. */
-function eggMesh([rx, ry, rz], m = 24) {
-  const point = (i, j) => {
-      const [a, b] = [(PI * i) / m, (PI * j) / m];
-      return [rx * sin(a) * cos(b), ry * sin(a) * sin(b), rz * cos(a)];
-    },
-    list = [];
-  for (let i = 0; i < m; i++)
-    for (let j = 0; j < 2 * m; j++) {
-      const [a, b, c, d] = [point(i, j), point(i + 1, j), point(i + 1, j + 1), point(i, j + 1)];
-      list.push(a, b, c, a, c, d);
-    }
-  return Float64Array.from(list.flat());
-}
 /** A model keeps its proportions, however many modules there are. Measured by how far its cells spread. */
 function proportions() {
   const spread = (cells, k) => {
@@ -205,7 +191,7 @@ function proportions() {
     [2.6, 1, 1],
   ])
     for (const n of [256, 512, 1024, 2048]) {
-      const { cells } = makeShape({ type: 'mesh', triangles: eggMesh(half) }, n),
+      const { cells } = makeShape({ type: 'mesh', triangles: egg(half) }, n),
         logs = half.map((v, k) => Math.log(spread(cells, k) / v)),
         mean = (logs[0] + logs[1] + logs[2]) / 3,
         off = max(...logs.map((v) => abs(v - mean)));

@@ -372,11 +372,14 @@
     overflow-x: auto;
   }
   #dock button {
-    flex: 1 0 44px;
+    flex: 1 1 34px;
+    min-width: 0;
+    padding-right: 0;
+    padding-left: 0;
   }
   #amount {
     display: grid;
-    flex: 0 0 64px;
+    flex: 0 0 58px;
     margin: 0;
     padding: 2px 6px 0;
     border: 0;
@@ -392,5 +395,10 @@
   }
   #axes {
     display: none;
+  }
+}
+@media (max-width: 380px) {
+  .bar {
+    gap: 6px 7px;
   }
 }

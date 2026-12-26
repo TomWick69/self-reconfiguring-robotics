@@ -41,7 +41,7 @@ const table = Object.fromEntries(names.map((name) => [name, read(name)])),
   count = (rows, test) => rows.filter(test).length;
 
 // Every shape was finished, only with very many lost messages the time was up before.
-for (const name of ['pairs', 'healing', 'talk', 'library', 'hard', 'habits'])
+for (const name of ['pairs', 'healing', 'dead', 'talk', 'library', 'hard', 'habits'])
   for (const row of table[name])
     assert.equal(row.solved, 'true', name + ': ' + JSON.stringify(row));
 for (const row of table.noise)
@@ -50,6 +50,7 @@ for (const row of table.noise)
 for (const name of ['pairs', 'noise', 'talk', 'library', 'hard', 'rules', 'habits'])
   for (const row of table[name]) assert.equal(row.alarms, '0', name + ': ' + JSON.stringify(row));
 for (const row of table.healing) assert.equal(row.noticed, '1', JSON.stringify(row));
+for (const row of table.dead) assert.equal(row.noticed, 'true', JSON.stringify(row));
 // Nobody gets lost when two robots become one.
 for (const row of table.meeting) assert.equal(row.left, row.n);
 for (const row of table.boxes) assert.equal(row.same, 'true');

@@ -1,4 +1,4 @@
-/* Nine kinds of damage. When is it noticed, and when is everything whole again? A planner that sees everything
+/* Eleven kinds of damage. When is it noticed, and when is everything whole again? A planner that sees everything
  * gets the same pieces for comparison. */
 'use strict';
 const { build, whole, until, hurt, check, finish, brain, shapes } = require('../life');
@@ -13,6 +13,8 @@ const blows = [
   ['slice', 0],
   ['layer', 0],
   ['head', 0],
+  ['one', 0],
+  ['five', 0],
 ];
 module.exports = {
   jobs: () => [

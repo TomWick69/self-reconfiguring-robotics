@@ -14,7 +14,7 @@ module.exports = {
     ),
     ...[27, 64, 125].flatMap((n) =>
       walkers.flatMap((id) =>
-        [6, 12, 24, 48].flatMap((cells) =>
+        [6, 9, 12, 16, 24, 48].flatMap((cells) =>
           ['never', 'always'].map((rule) => ({ id, n, cells, rule, cost: n * n * cells })),
         ),
       ),

@@ -8,6 +8,7 @@ const { Live, ROLES, heap, buffers } = require('../src/live');
 /** The film is written for the browser. */
 const { outputFiles } = esbuild.buildSync({
     entryPoints: [path.join(__dirname, '../src/film.js')],
+    bundle: true,
     format: 'cjs',
     write: false,
   }),

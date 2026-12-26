@@ -5,7 +5,8 @@
  * node research/study.js --draft pairs  the same, but into results/draft/, to try something
  *
  * pairs      the 54 pairs of shapes of the shaping study, with 32 to 512 modules
- * healing    nine kinds of damage: when is it noticed, and when is everything whole again?
+ * healing    eleven kinds of damage: when is it noticed, and when is everything whole again?
+ * dead       modules die and stay in the way, up to every tenth
  * noise      up to 90 % of all readings fail
  * talk       fewer or more rounds of messages in every tick
  * library    all shapes that the shape maker knows
@@ -32,7 +33,7 @@ const fs = require('node:fs'),
 
 const root = path.resolve(__dirname, '..'),
   names =
-    'pairs healing noise talk library hard walking meeting turnover rules safety habits letters boxes timeline'.split(
+    'pairs healing dead noise talk library hard walking meeting turnover rules safety habits letters boxes timeline'.split(
       ' ',
     ),
   part = (name) => require('./parts/' + name);

@@ -99,4 +99,20 @@ function pair(random, kind, low, high, floor) {
   return { start, target: shape.map((c) => plus(c, [right - left + gap, 0, 0])) };
 }
 
-module.exports = { dice, kinds, pair };
+/** An egg as triangles, from the lengths of its half axes. */
+function egg([rx, ry, rz], m = 24) {
+  const { PI, sin, cos } = Math,
+    point = (i, j) => {
+      const [a, b] = [(PI * i) / m, (PI * j) / m];
+      return [rx * sin(a) * cos(b), ry * sin(a) * sin(b), rz * cos(a)];
+    },
+    list = [];
+  for (let i = 0; i < m; i++)
+    for (let j = 0; j < 2 * m; j++) {
+      const [a, b, c, d] = [point(i, j), point(i + 1, j), point(i + 1, j + 1), point(i, j + 1)];
+      list.push(a, b, c, a, c, d);
+    }
+  return Float64Array.from(list.flat());
+}
+
+module.exports = { dice, kinds, pair, egg };

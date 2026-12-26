@@ -3,7 +3,7 @@
  * node research/study.js             everything, about half an hour. Nothing else should run meanwhile
  * node research/study.js matrix      only this part, to try something. It writes to results/draft/
  *
- * matrix       54 pairs of shapes in 3 sizes with all planners, more sizes for two of them. Timed.
+ * matrix       54 pairs of shapes in 3 sizes with all planners, more sizes up to 2048 for two of them. Timed.
  * limits       what no plan can beat, for the same pairs
  * random       random bodies, also thin ones, closed ones and pairs that do not touch
  * locked       bodies in which every module that one can see holds others
@@ -13,6 +13,9 @@
  * balance      the same pairs on a floor where nothing may tip over
  * waves        how many modules move in every tick of a few plans
  * shapes       how well the shapes look with few and with many modules
+ * proportions  how far 3D models of eggs get out of shape
+ * loads        what the modules of every shape have to carry
+ * colors       plans in which modules go where their color is needed
  * recognition  how often a sketch is recognized
  * wishes       which words of three public lists the robots understand
  * mutants      changes every line of the auditor and looks whether its tests notice
@@ -27,6 +30,8 @@ const fs = require('node:fs'),
   { isMainThread } = require('node:worker_threads'),
   planner = require('../src/planner'),
   { makeShape, presets } = require('../src/shapes'),
+  { loads } = require('../src/loads'),
+  { dye } = require('../src/hues'),
   { audit } = require('../tests/audit'),
   tiny = require('./tiny'),
   bodies = require('./bodies'),
@@ -108,6 +113,13 @@ const parts = {
       ...['sphere', 'heart', 'chair', 'hollow-sphere'].flatMap((id) =>
         ['overlap', 'parallel'].map((mode) => ({ pair: ['cube', id], n: 512, mode })),
       ),
+      ...[1024, 2048].flatMap((n) =>
+        ['sphere', 'heart', 'chair', 'hollow-sphere'].map((id) => ({
+          pair: ['cube', id],
+          n,
+          mode: 'parallel',
+        })),
+      ),
     ],
     work({ pair, n, mode }) {
       const { start, target } = job(pair, n),
@@ -115,7 +127,7 @@ const parts = {
         // The first run warms up the caches and does not count.
         plan = run(),
         times = [];
-      for (let sum = 0; times.length < 3 || (times.length < 9 && sum < 400); )
+      for (let sum = 0; times.length < (n > 512 ? 1 : 3) || (times.length < 9 && sum < 400); )
         sum += times[times.push(run().info.planMs) - 1];
       const { overlapKept, moduleSteps, ticks, peakMoving, latches, lift } = plan.metrics,
         { iou, repairedVoxels, hasInternalVoids } = shape(pair[1], n).metrics,
@@ -380,6 +392,101 @@ const parts = {
     },
   },
 
+  proportions: {
+    jobs: () =>
+      ['1 1 1', '1 1 1.37', '1.73 1.13 0.91', '2.6 1 1'].flatMap((half) =>
+        [64, 128, 256, 512, 1024, 2048].map((n) => ({ half, n, cost: n })),
+      ),
+    work({ half, n }) {
+      const axes = half.split(' ').map(Number),
+        { cells, metrics } = makeShape({ type: 'mesh', triangles: bodies.egg(axes) }, n),
+        // How far the cells spread along every axis, compared with a full egg
+        logs = axes.map((v, k) => {
+          const middle = cells.reduce((sum, c) => sum + c[k], 0) / n,
+            square = cells.reduce((sum, c) => sum + (c[k] - middle) ** 2, 0) / n;
+          return Math.log(Math.sqrt(square + 1 / 12) / v);
+        }),
+        mean = (logs[0] + logs[1] + logs[2]) / 3;
+      return [
+        {
+          half,
+          n,
+          size: metrics.size.join('x'),
+          off: Math.max(...logs.map((v) => Math.abs(v - mean))),
+          likeness: metrics.likeness,
+        },
+      ];
+    },
+  },
+
+  loads: {
+    jobs: () =>
+      presets.flatMap(({ id }) =>
+        [64, 256, 1024].flatMap((n) =>
+          [false, true].map((hollow) => ({ id, n, hollow, cost: n * n })),
+        ),
+      ),
+    work({ id, n, hollow }) {
+      const { cells } = shape(id, n, hollow),
+        { most, pull, push, bend, robots } = loads(cells),
+        [{ glued, margin, floor }] = robots;
+      if (Math.abs(floor - n) > 1e-4 * n) throw Error(id + ': the floor does not carry everything');
+      return [{ shape: id, hollow, n, tips: glued, margin, pull, push, bend, most }];
+    },
+  },
+
+  colors: {
+    jobs: () =>
+      [
+        ['rocket', 'mushroom'],
+        ['mushroom', 'rocket'],
+        ['cat', 'fish'],
+        ['house', 'car'],
+        ['tree', 'cactus'],
+        ['tree', 'flower'],
+        ['flower', 'cactus'],
+        ['castle', 'chair'],
+        ['guitar', 'chair'],
+        ['heart', 'car'],
+        ['heart', 'mushroom'],
+        ['duck', 'star'],
+      ].flatMap((pair) =>
+        [64, 128, 256, 512].flatMap((n) => [false, true].map((match) => ({ pair, n, match }))),
+      ),
+    work({ pair, n, match }) {
+      const { start, target } = job(pair, n),
+        [own, want] = [start, target].map((cells, i) =>
+          dye({ type: 'preset', id: pair[i] }, cells),
+        ),
+        alike = (i, j) =>
+          Math.hypot(...[0, 1, 2].map((k) => own[3 * i + k] - want[3 * j + k])) < 60,
+        plan = planner.plan({ start, target, paint: match ? { own, want } : null }),
+        verdict = check(plan),
+        places = new Map(target.map((c, j) => [String(c), j])),
+        last = planner.settle(plan),
+        // The best that any plan could do: pair every module with a place of its color.
+        free = new Set(places.values());
+      let possible = 0;
+      for (let i = 0; i < n; i++) {
+        const j = [...free].find((k) => alike(i, k));
+        if (j !== undefined && free.delete(j)) possible++;
+      }
+      if (!verdict.ok) throw Error(pair + ': ' + verdict.error);
+      return [
+        {
+          start: pair[0],
+          target: pair[1],
+          n,
+          match,
+          same: last.filter((c, i) => alike(i, places.get(String(c)))).length,
+          possible,
+          moduleSteps: plan.metrics.moduleSteps,
+          ticks: plan.metrics.ticks,
+        },
+      ];
+    },
+  },
+
   recognition: {
     jobs: () => require('./sketches').jobs(),
     work: (task) => require('./sketches').work(task),
@@ -407,9 +514,9 @@ function summary(rows) {
     lines.push(
       '',
       title,
-      '  n  planner     solved     steps (median)  ticks (median)  most moving  planning ms',
+      '   n  planner     solved     steps (median)  ticks (median)  most moving  planning ms',
     );
-    for (const n of [32, 64, 128, 256, 512])
+    for (const n of [32, 64, 128, 256, 512, 1024, 2048])
       for (const mode of modes) {
         const all = rows.filter(
             (r) => r.n === n && r.mode === mode && level(r.start, r.target) === name,
@@ -418,7 +525,7 @@ function summary(rows) {
           mid = (key) => (done.length ? String(Math.round(median(done.map((r) => r[key])))) : '-');
         if (all.length)
           lines.push(
-            String(n).padStart(3) +
+            String(n).padStart(4) +
               '  ' +
               mode.padEnd(10) +
               `${done.length} of ${all.length}`.padStart(9) +

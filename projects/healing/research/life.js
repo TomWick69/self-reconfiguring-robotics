@@ -91,6 +91,18 @@ const blows = {
       middle = Math.round((low + high) / 2);
     return world.units.filter((u) => u.cell[2] === middle);
   },
+  /** A single module, but not the head. */
+  one: (world) => [
+    pick(
+      world,
+      world.units.filter((u) => u.m.rank !== 1),
+    ),
+  ],
+  /** Five single modules at once. */
+  five(world) {
+    const rest = world.units.slice();
+    return Array.from({ length: 5 }, () => rest.splice(rest.indexOf(pick(world, rest)), 1)[0]);
+  },
   /** Only the head. */
   head: (world) => world.units.filter((u) => u.m.go && u.m.plan && u.m.rank === 1),
 };
