@@ -907,6 +907,7 @@ function looks() {
       add(match, design.picture(), 0);
       continue;
     }
+    if (design.few) add(match, design.few.picture(), 0);
     const views = VIEWS[design.id] ?? ['front'],
       seen = new Set();
     for (const modules of [300, 1200, 4000]) {

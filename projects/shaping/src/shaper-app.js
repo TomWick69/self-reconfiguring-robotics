@@ -674,13 +674,17 @@ for (const [id, act] of /** @type {const} */ ([
   $(id).onchange = () => {
     const wish = find($(id).value);
     if (!wish) return;
-    if (act === 'target') return become(wish);
+    if (act === 'target') {
+      speak();
+      return become(wish);
+    }
     o.start = wish;
     startOver();
   };
 for (const button of all('[data-hollow]'))
   button.onclick = () => {
     const hollow = button.dataset.hollow === '1';
+    spoken = false;
     if (hollow === o.hollow) return;
     o.hollow = hollow;
     refreshForm();
@@ -702,6 +706,7 @@ $('support').onchange = () => {
 };
 $('reset').onclick = () => {
   o = fresh();
+  spoken = false;
   $('colors').value = 'motion';
   refreshForm();
   scene.select(-1);
@@ -838,16 +843,20 @@ const wishOf = (name, spec) =>
   spec.type === 'preset'
     ? preset(spec.id)
     : { key: spec.type === 'text' ? 'text ' + spec.text : 'own ' + ++made, name, spec };
+/** Has somebody asked for a hollow shape in words? Then this holds for that wish and not for the next one. */
+let spoken = false;
+function speak(hollow = false) {
+  if (hollow === o.hollow || (!hollow && !spoken)) return;
+  o.hollow = spoken = hollow;
+  refreshForm();
+}
 createAsk({
   shapes: [...shapes.values()],
   groups: { ...groups, library: 'Many more things. Emoji work too' },
   identify: identifyText,
   picture: (id) => picture({ type: 'preset', id }),
   choose({ spec, name, how, hollow, list, text, matches }) {
-    if (hollow && !o.hollow) {
-      o.hollow = true;
-      refreshForm();
-    }
+    speak(hollow);
     if (list?.length > 1) {
       become(...list.map((answer) => wishOf(answer.name, answer.spec)));
       understood('name', list.map((answer) => answer.name).join(', then '), text, []);
@@ -880,8 +889,9 @@ const sketch = createSketch({
   parse: parseMesh,
   size: () => o.n,
   preview,
-  done({ name, spec, hollow = o.hollow }) {
+  done({ name, spec, hollow = o.hollow && !spoken }) {
     o.hollow = hollow;
+    spoken = false;
     refreshForm();
     become(wishOf(name, spec));
   },
@@ -898,6 +908,7 @@ sculptor = createSculptor({
     draw();
   },
   done({ name, spec, n = o.n }) {
+    speak();
     const wish = wishOf(name, spec);
     if (n === o.n) return become(wish);
     remember(wish);
@@ -1054,6 +1065,7 @@ async function load(chosen) {
     if (mine === ticket) planning();
   }
   for (const { from, to } of saved.stages) [from, to].forEach(remember);
+  spoken = false;
   Object.assign(o, saved.options, {
     start: saved.stages[0].from,
     target: saved.stages.at(-1).to,

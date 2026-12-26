@@ -21,18 +21,30 @@ const { min, max, abs, floor, ceil, round } = Math;
 
 const LEAST = 16,
   MOST = 2048,
-  /** Bounded cache of fine volumes for preset pictures, so changing n reuses the volume. */
+  /** From so many modules on, a picture that suits it is turned around its middle or sculpted. */
+  TURN_FROM = 256,
+  SCULPT_FROM = 384,
+  /** The more detail, the wider and the thinner a flat piece gets. */
+  DETAIL = 90,
+  /** Fine volumes of the last pictures, so that another number of modules can use them again. */
   volumes = new Map();
-function volumeOf(design) {
-  if (volumes.has(design.id)) return volumes.get(design.id);
-  const mask = design.picture(),
-    volume = design.turn
-      ? fromTurning(mask, design.name)
-      : design.sculpt
-        ? fromSculpted(mask, design.name)
-        : fromMask(mask, design.name);
+/**
+ * What becomes of a picture with n modules? A body needs many of them for its depth. With too few its front
+ * view is rougher than a flat piece, so then it stays flat.
+ */
+const bodyOf = ({ turn, sculpt }, n) =>
+  turn === 'always' || (turn && n >= TURN_FROM)
+    ? 'turned'
+    : sculpt && n >= SCULPT_FROM
+      ? 'sculpted'
+      : 'flat';
+function volumeOf({ id, name }, picture, body) {
+  const key = id + ' ' + body,
+    known = volumes.get(key);
+  if (known) return known;
+  const volume = { turned: fromTurning, sculpted: fromSculpted, flat: fromMask }[body](picture(), name);
   if (volumes.size >= 64) volumes.delete(volumes.keys().next().value);
-  volumes.set(design.id, volume);
+  volumes.set(key, volume);
   return volume;
 }
 const facts = ({ id, name, group, words, hollow, weak, signs }) => ({
@@ -1088,8 +1100,11 @@ function makeShape(spec, n, options = {}) {
   if (spec.type === 'preset') {
     const design = designs.get(spec.id);
     if (!design) throw Error('There is no shape called "' + spec.id + '".');
-    if (design.picture) {
-      made = { ...fromVolume(volumeOf(design), n, o, design.name, { detail: 200 }), notes: [] };
+    // A few recipes have a picture for robots that are too small for them.
+    const picture = design.picture ?? (n < design.few?.below ? design.few.picture : null);
+    if (picture) {
+      const volume = volumeOf(design, picture, bodyOf(design, n));
+      made = { ...fromVolume(volume, n, o, design.name, { detail: DETAIL }), notes: [] };
     } else made = fromDesign(design, n, o);
   } else if (spec.type === 'text') made = fromText(spec.text, n, o);
   else if (spec.type === 'mask' && spec.how === 'revolve')
@@ -1099,7 +1114,7 @@ function makeShape(spec, n, options = {}) {
   else if (spec.type === 'mask')
     made = fromVolume(fromMask(spec.mask), n, o, spec.name || 'Drawing', {
       depth: checkDepth(spec.depth, n),
-      detail: 140,
+      detail: DETAIL,
     });
   else if (spec.type === 'hull')
     made = fromVolume(fromOutlines(spec.front, spec.side), n, o, spec.name || 'Two outlines');

@@ -196,7 +196,8 @@ add(
   'heart',
   'Heart',
   'love,valentine',
-  (k) => ({ w: k, h: 0.94 * k, d: max(1, 0.44 * k) }),
+  // A small heart is a plate. A larger one has room for round sides.
+  (k) => ({ w: k, h: 0.94 * k, d: k < 11 ? max(1, 0.27 * k) : 0.44 * k }),
   ({ w, d, h }) => {
     if (abs(h - 0.94 * w) > max(1.2, 0.14 * w)) return null;
     const r = 0.275 * w,
@@ -213,7 +214,7 @@ add(
           side = max(tip, (w / 2) * (1 - (1 - u) ** 1.32));
         return min(top - z, side - a, z);
       };
-    if (d <= 2) return plate(w, d, h, face);
+    if (d < 5) return plate(w, d, h, face);
     return solid(w, d, h, (x, y, z) => {
       const s = face(x, z);
       if (s <= 0) return s;
@@ -506,7 +507,8 @@ add(
   (k) => ({ w: k, h: 0.95 * k, d: max(1, 0.22 * k) }),
   ({ w, h, d }) => {
     const f = fan(w + 0.6, h + 0.6, 5, 0.47);
-    if (d <= 2) return plate(w, d, h, (x, z) => f(x, z + 0.3) + 0.12);
+    // With fewer than five layers the slopes would only be a bump in the middle.
+    if (d < 5) return plate(w, d, h, (x, z) => f(x, z + 0.3) + 0.12);
     const maxs = max(1, 0.28 * w);
     return solid(w, d, h, (x, y, z) => {
       const s = f(x, z + 0.3) + 0.12;
@@ -1037,7 +1039,7 @@ add(
   'butterfly',
   'Butterfly',
   'moth,wings,insect',
-  (k) => ({ w: 1.18 * k, h: 0.92 * k, d: max(1, 0.2 * k) }),
+  (k) => ({ w: 1.18 * k, h: 0.92 * k, d: k < 15 ? 1 : 0.2 * k }),
   ({ w, h, d }) => {
     const b = odd(w) ? 0.5 : 1,
       wing2d = (x, z) => {
@@ -1060,7 +1062,7 @@ add(
       const u = abs(x) / (w / 2),
         wy = -sweep / 2 + sweep * u,
         wing = min(wing2d(x, z), grip(wt, sweep, w / 2) - abs(y - wy)),
-        br = max(b, 0.08 * w),
+        br = max(b, 0.055 * w),
         body = min(br - hypot(x, y + sweep / 2), z - h * 0.12, h * 0.88 - z);
       return max(wing, body);
     });
@@ -1404,6 +1406,21 @@ add(
         return max(torso, tail, nk, skull, hinge, jaw, thigh, shin, foot, arms);
       },
     };
+  },
+  // The side view alone tells more as long as there are too few modules for a body.
+  {
+    few: {
+      below: 200,
+      picture: () =>
+        maskOf({
+          id: 'dinosaur',
+          parts: [
+            'p 52,4 92,4 96,22 72,26 72,30 88,30 88,36 66,38 64,58 52,72 34,72 14,60 0,38 26,50 44,42 50,24',
+            'l 6 62,46 78,50 78,56',
+            'p 36,66 58,62 58,82 50,84 50,94 62,94 62,100 40,100 40,82',
+          ],
+        }),
+    },
   },
 );
 

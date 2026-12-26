@@ -576,7 +576,7 @@ function filled(code) {
 }
 /** Axially symmetric silhouettes that turn cleanly into round 3D bodies. */
 const TURNED = new Set(
-  'tin-can,cocktail,cupcake,pudding,peach,strawberry,tomato,pumpkin,drum,lantern,trash-can,desk-bell,circus-tent,oil-drum,christmas-tree,honey-pot'.split(
+  'tin-can,cocktail,cupcake,pudding,peach,strawberry,tomato,pumpkin,lantern,trash-can,desk-bell,circus-tent,oil-drum,christmas-tree,honey-pot'.split(
     ',',
   ),
 );
@@ -596,7 +596,8 @@ const SCULPTED = new Set(
 );
 for (const row of rows) {
   const [id, name, emoji, words, weak, turn, code] = row.split('|');
-  const turned = turn === 'turn' || TURNED.has(id);
+  // Some have always been turned, the others only if there are enough modules.
+  const turned = turn === 'turn' ? 'always' : TURNED.has(id);
   add(id, name, words, {
     signs: emoji.split(' ').filter(Boolean),
     weak: weak.split(',').filter(Boolean),

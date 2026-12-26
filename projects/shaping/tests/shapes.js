@@ -182,6 +182,13 @@ const blank = (width, height, inside) => ({
   ),
 });
 function drawings() {
+  // A picture becomes a body only if there are enough modules for it. With fewer it stays flat.
+  const depthOf = (id, n) => makeShape({ type: 'preset', id }, n).metrics.size[1];
+  for (const id of ['elephant', 'rabbit', 'dragon', 'cow'])
+    assert(depthOf(id, 256) <= 2 && depthOf(id, 384) >= 3, id);
+  for (const id of ['lamp', 'candle', 'pumpkin', 'christmas-tree'])
+    assert(depthOf(id, 128) <= 2 && depthOf(id, 256) >= 5, id);
+  assert(depthOf('egg', 64) > 2 && depthOf('dinosaur', 128) <= 2 && depthOf('dinosaur', 256) >= 5);
   const random = dice(11);
   // A filled rectangle of 3 by 2 becomes a plate of that proportion.
   const plate = makeShape({ type: 'mask', mask: blank(90, 60, () => true), depth: 2 }, 192);

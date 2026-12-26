@@ -161,6 +161,10 @@ with sync_playwright() as pw, tempfile.TemporaryDirectory() as folder:
                            ('letter R', 'Letter R'), ('kangoroo', 'Kangaroo'), ('🦀', 'Crab'), ('🧊➡️🐸', 'Frog')]:
             assert ask(p, text) == name, (text, target(p))
             assert p.inner_text('#auditNow') == 'PASS' and p.input_value('#wish') == ''
+        # Whoever asks for something hollow gets it, and the next wish is solid again.
+        for text, hollow in [('hollow heart', True), ('empty cube', False), ('hollow chair', True), ('chair', False)]:
+            ask(p, text)
+            assert p.evaluate('o.hollow') == hollow, text
         assert 'HI' in ask(p, 'HI') and 'spell' in p.inner_text('#answer')
         # Suggestions appear while typing, and the keys choose among them.
         p.fill('#wish', '')
