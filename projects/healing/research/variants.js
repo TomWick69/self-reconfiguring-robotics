@@ -37,14 +37,14 @@ const safety = {
   },
   pivot: {
     rule: 'A pivot rests for two ticks',
-    change: [['promise(b, turn ? 2 : 1,', 'promise(b, 1,']],
+    change: [['promise(m, b, now + (turn ? 2 : 1))', 'promise(m, b, now + 1)']],
   },
   leaf: {
     rule: 'Nobody leaves while others hang on it',
     change: [
       [
-        'if (!recent(b) || b.name !== m.name || b.up === (f ^ 1)) return false;',
-        'if (!recent(b) || b.name !== m.name) return false;',
+        'if (!recent(b, start) || b.name !== m.name || b.up === (f ^ 1)) return false;',
+        'if (!recent(b, start) || b.name !== m.name) return false;',
       ],
       ['  if (m.kids) {\n', '  if (false) {\n'],
     ],
@@ -53,7 +53,7 @@ const safety = {
     rule: 'Only fresh boards count in the agreement',
     change: [
       [
-        'const recent = (b) => b !== null && b.stamp >= start;',
+        'const recent = (b, start) => b !== null && b.stamp >= start;',
         'const recent = (b) => b !== null;',
       ],
     ],
@@ -62,8 +62,8 @@ const safety = {
     rule: 'Nobody leaves beside a different name',
     change: [
       [
-        'if (!recent(b) || b.name !== m.name || b.up === (f ^ 1)) return false;',
-        'if (!recent(b) || b.up === (f ^ 1)) return false;',
+        'if (!recent(b, start) || b.name !== m.name || b.up === (f ^ 1)) return false;',
+        'if (!recent(b, start) || b.up === (f ^ 1)) return false;',
       ],
     ],
   },
@@ -86,7 +86,12 @@ const safety = {
   },
   goodbye: {
     rule: 'Nobody goes without a goodbye',
-    change: [['if (m.sure && recent(holder) && holder.bye[m.up ^ 1] === m.want.e)', 'if (m.sure)']],
+    change: [
+      [
+        'if (m.sure && recent(holder, start) && holder.bye[m.up ^ 1] === m.want.e)',
+        'if (m.sure)',
+      ],
+    ],
   },
   contact: {
     rule: 'An interrupted contact counts as a loss',
@@ -105,7 +110,7 @@ const safety = {
 const helpful = {
   order: {
     rule: 'Fill the places in order',
-    change: [['    if (!other || other >= k) return true;', '    if (g !== (f ^ 1)) return true;']],
+    change: [['    if (!other || other >= k) continue;', '    if (g !== (f ^ 1)) continue;']],
   },
   vote: {
     rule: 'Vote on where the shape stands',

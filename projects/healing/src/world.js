@@ -3,10 +3,12 @@
 'use strict';
 const { DIR, STEP, pack } = require('./places'),
   program = require('./module');
-const { EMPTY, REST, PASS, WALL } = program;
+const { EMPTY, REST, PASS, WALL, Board } = program;
 
 /** @typedef {{ id: number, m: any, cell: number[], key: number, path: number[][] | null, eyes: any,
- *   from: Int32Array, slots: number[], hold: number[] }} Unit */
+ *   from: Int32Array, slots: number[], hold: number[], pair: any[], views: any[], due: number, air: number }} Unit
+ * pair: two boards that take turns. views: what is read from either of them. due: the last round in which
+ * something can change. air: the same for distances alone. */
 
 const at = (cell) => pack(cell[0], cell[1], cell[2]);
 
@@ -89,6 +91,13 @@ class World {
           from: new Int32Array(42).fill(-1),
           slots: [],
           hold: [],
+          pair: [new Board(), new Board()],
+          views: [0, 1].map(() => ({
+            touch: new Array(6).fill(null),
+            across: new Array(36).fill(null),
+          })),
+          due: 0,
+          air: 0,
         };
       this.units.push(unit);
       this.cells.set(unit.key, unit);
@@ -221,7 +230,7 @@ class World {
   /* Time */
 
   tick() {
-    const { time, loss, talk, mind } = this,
+    const { time, loss, mind } = this,
       list = this.units.filter((u) => !u.path);
     this.feel(list);
     const film = this.tape && { t: time, felt: list.map(sense), rounds: [] };
@@ -232,6 +241,27 @@ class World {
       this.count.alarms++;
       this.note('alarm', { id: u.id });
     }
+    if (loss || film) this.carefully(list, film);
+    else this.quickly(list);
+    if (film) this.tape.push(film);
+    const booked = new Set();
+    for (const u of this.units) if (u.path) for (const c of u.path) booked.add(at(c));
+    for (const u of list) if (u.m.off) this.go(u, booked);
+    const movers = this.units.filter((u) => u.path);
+    this.count.peak = Math.max(this.count.peak, movers.length);
+    for (const u of movers) this.cells.delete(u.key);
+    for (const u of movers) {
+      u.cell = u.path.shift();
+      u.key = at(u.cell);
+      if (this.cells.has(u.key)) throw Error(`Two modules in cell ${u.cell} at ${time}`);
+      this.cells.set(u.key, u);
+      if (!u.path.length) this.arrive(u);
+    }
+    this.time++;
+  }
+  /** All rounds of a tick, if readings can fail or somebody films them. Then old boards are still needed. */
+  carefully(list, film) {
+    const { time, loss, talk, mind } = this;
     for (let r = 0; r < talk + mind.SHAKE; r++) {
       const read = [];
       for (const { id, eyes, from, slots } of list)
@@ -249,21 +279,74 @@ class World {
       this.boards = boards;
       if (film) film.rounds.push({ read, boards: [...boards] });
     }
-    if (film) this.tape.push(film);
-    const booked = new Set();
-    for (const u of this.units) if (u.path) for (const c of u.path) booked.add(at(c));
-    for (const u of list) if (u.m.off) this.go(u, booked);
-    const movers = this.units.filter((u) => u.path);
-    this.count.peak = Math.max(this.count.peak, movers.length);
-    for (const u of movers) this.cells.delete(u.key);
-    for (const u of movers) {
-      u.cell = u.path.shift();
-      u.key = at(u.cell);
-      if (this.cells.has(u.key)) throw Error(`Two modules in cell ${u.cell} at ${time}`);
-      this.cells.set(u.key, u);
-      if (!u.path.length) this.arrive(u);
+  }
+  /**
+   * The same if every reading works. It saves work in two ways, and nobody can tell the difference.
+   *
+   * Nobody needs a board any more that is two rounds old. So every module has two boards that take turns, and
+   * who reads what is settled once for the whole tick.
+   *
+   * A module that has changed nothing in a round, waits for no moment and reads the same as before would
+   * change nothing in the next round either. So it is not asked again until something around it changes. Mostly
+   * these are only the distances to open places, and then it only has to smell.
+   */
+  quickly(list) {
+    const { time, talk, mind, boards, count } = this,
+      rounds = talk + mind.SHAKE,
+      /** @type {Unit[]} */
+      units = [];
+    for (const u of list) {
+      units[u.id] = u;
+      // The board that can still be read is written last.
+      if (u.pair[0] === boards[u.id]) u.pair.reverse();
+      count.reads += (rounds - 1) * u.slots.length;
     }
-    this.time++;
+    /** Where to read the boards of one side. In the first round there are still those of the last tick. */
+    const view = ({ views, slots, from }, side, old) => {
+      const { touch, across } = views[side];
+      touch.fill(null);
+      across.fill(null);
+      for (const k of slots) {
+        const board = old ? boards[from[k]] : units[from[k]].pair[side];
+        if (!board) continue;
+        if (k < 6) touch[k] = board;
+        else across[k - 6] = board;
+        if (old) count.reads++;
+      }
+    };
+    for (let r = 0; r < rounds; r++) {
+      const side = r % 2,
+        // At the start and when the agreement begins, everybody is asked.
+        all = r < 3 || (r >= talk && r < talk + 3);
+      for (const u of list) {
+        if (r < 3) view(u, 1 - side, !r);
+        const full = all || u.due >= r;
+        if (!full && u.air < r) continue;
+        const { m, eyes, pair, slots, from } = u;
+        eyes.touch = u.views[1 - side].touch;
+        eyes.across = u.views[1 - side].across;
+        const last = pair[1 - side],
+          board = full
+            ? mind.think(m, eyes, r, talk, time, pair[side])
+            : mind.sniff(m, eyes, pair[side]);
+        if (r < 2) continue;
+        // Whoever can be read can also read.
+        if (full && !board.same(last)) {
+          u.due = r + 1;
+          for (const k of slots) units[from[k]].due = r + 1;
+        } else {
+          if (m.want || m.held > m.shown) u.due = r + 1;
+          if (board.smells(last)) continue;
+          u.air = r + 1;
+          for (const k of slots) units[from[k]].air = r + 1;
+        }
+      }
+    }
+    this.boards = [];
+    for (const u of list) {
+      u.due = u.air = 0;
+      this.boards[u.id] = u.pair[(rounds - 1) % 2];
+    }
   }
   /** What does every face feel, and who can be seen across an empty cell? @param {Unit[]} list */
   feel(list) {
@@ -323,6 +406,10 @@ class World {
     });
     u.path = path;
     u.hold = [b.id, a.id];
+    // It remembers what it has read last.
+    const { touch, across } = u.eyes;
+    u.eyes.touch = touch.map((board) => board && { ...board });
+    u.eyes.across = across.map((board) => board && { ...board });
     this.count.steps += path.length;
     this.count[turn ? 'wraps' : 'slides']++;
   }

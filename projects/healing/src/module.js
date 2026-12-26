@@ -26,7 +26,8 @@ const FACES = [0, 1, 2, 3, 4, 5],
   key = (name) => Math.floor(name / KEY) % 1024;
 
 const NONE = [-1, -1, -1, -1, -1, -1],
-  NOWHERE = [FAR, FAR, FAR, FAR, FAR, FAR];
+  /** A list with one number for every face. */
+  six = () => [FAR, FAR, FAR, FAR, FAR, FAR];
 
 /** How patient a module is, in ticks if nothing else is said. */
 const habits = {
@@ -92,8 +93,8 @@ const born = (id, seed) => ({
   set: false,
   leave: false,
   drop: false,
-  own: NOWHERE,
-  way: NOWHERE,
+  own: six(),
+  way: six(),
   cry: FAR,
   idle: 0,
   lost: 0,
@@ -117,40 +118,88 @@ const born = (id, seed) => ({
 });
 
 /** What everybody can read on a module. It is written anew in every round. */
-const board = (m) => ({
-  id: m.id,
-  stamp: m.stamp,
-  name: m.name,
-  up: m.up,
-  beat: m.shown,
-  go: m.go,
-  x: m.x,
-  y: m.y,
-  z: m.z,
-  stage: m.stage,
-  ready: m.ready,
-  ask: m.ask,
-  sum: m.sum,
-  counted: m.counted,
-  wish: m.wish,
-  plan: m.plan,
-  home: m.home,
-  walk: m.walk,
-  set: m.set,
-  rank: m.rank,
-  drop: m.drop,
-  own: m.own,
-  way: m.way,
-  cry: m.cry,
-  want: m.want,
-  sure: m.sure,
-  kids: m.kids,
-  bye: m.bye,
-  yes: m.yes,
-  give: m.give,
-  relay: m.relay,
-  got: m.got,
-});
+class Board {
+  constructor() {
+    this.own = six();
+    this.way = six();
+  }
+  write(m) {
+    this.id = m.id;
+    this.stamp = m.stamp;
+    this.name = m.name;
+    this.up = m.up;
+    this.beat = m.shown;
+    this.go = m.go;
+    this.x = m.x;
+    this.y = m.y;
+    this.z = m.z;
+    this.stage = m.stage;
+    this.ready = m.ready;
+    this.ask = m.ask;
+    this.sum = m.sum;
+    this.counted = m.counted;
+    this.wish = m.wish;
+    this.plan = m.plan;
+    this.home = m.home;
+    this.walk = m.walk;
+    this.set = m.set;
+    this.rank = m.rank;
+    this.drop = m.drop;
+    this.cry = m.cry;
+    this.want = m.want;
+    this.sure = m.sure;
+    this.kids = m.kids;
+    this.bye = m.bye;
+    this.yes = m.yes;
+    this.give = m.give;
+    this.relay = m.relay;
+    this.got = m.got;
+    copy(m.own, this.own);
+    copy(m.way, this.way);
+    return this;
+  }
+  /** Does the other board tell the same distances? */
+  smells({ own, way }) {
+    for (let f = 0; f < 6; f++) if (own[f] !== this.own[f] || way[f] !== this.way[f]) return false;
+    return true;
+  }
+  /** Does it say the same in everything else? When it was written does not matter. */
+  same(b) {
+    return (
+      this.name === b.name &&
+      this.up === b.up &&
+      this.beat === b.beat &&
+      this.go === b.go &&
+      this.x === b.x &&
+      this.y === b.y &&
+      this.z === b.z &&
+      this.stage === b.stage &&
+      this.ready === b.ready &&
+      this.ask === b.ask &&
+      this.sum === b.sum &&
+      this.counted === b.counted &&
+      this.wish === b.wish &&
+      this.plan === b.plan &&
+      this.home === b.home &&
+      this.walk === b.walk &&
+      this.set === b.set &&
+      this.rank === b.rank &&
+      this.drop === b.drop &&
+      this.cry === b.cry &&
+      this.want === b.want &&
+      this.sure === b.sure &&
+      this.kids === b.kids &&
+      this.bye === b.bye &&
+      this.yes === b.yes &&
+      this.give === b.give &&
+      this.relay === b.relay &&
+      this.got === b.got
+    );
+  }
+}
+const copy = (list, to) => {
+  for (let f = 0; f < 6; f++) to[f] = list[f];
+};
 
 /** A die of its own for every module. */
 const roll = (m, sides) => {
@@ -191,8 +240,12 @@ function wake(m, eyes, now) {
   if (hurt) alarm(m);
 }
 
-/** One round: read the boards, think, and write the own board anew. */
-function think(m, eyes, round, talk, now) {
+/**
+ * One round: read the boards, think, and write the own board anew.
+ * @param {any} m @param {any} eyes @param {number} round @param {number} talk @param {number} now
+ * @param {Board} [old] a board that nobody reads any more
+ */
+function think(m, eyes, round, talk, now, old) {
   const clock = now * (talk + SHAKE) + round;
   if (round < talk) listen(m, eyes, round, clock);
   if (!m.go) gather(m, eyes, now);
@@ -205,7 +258,15 @@ function think(m, eyes, round, talk, now) {
   if (round === talk) wantAway(m, eyes, now);
   else if (round > talk) agree(m, eyes, round - talk, clock - round + talk, now);
   m.stamp = clock;
-  return board(m);
+  return (old ?? new Board()).write(m);
+}
+
+/** What is left of a round if nothing but distances has changed since the last one. */
+function sniff(m, eyes, old) {
+  if (m.go && m.draw) smell(m, eyes);
+  copy(m.own, old.own);
+  copy(m.way, old.way);
+  return old;
 }
 
 /* The tree: who holds whom */
@@ -225,7 +286,8 @@ function forget(m, stage) {
   m.go = m.ready = m.walk = m.set = m.leave = m.drop = m.wild = false;
   m.ask = m.sum = m.from = m.draw = m.order = null;
   m.rank = m.idle = m.lost = m.heard = m.gap = m.counted = m.home = 0;
-  m.own = m.way = NOWHERE;
+  m.own.fill(FAR);
+  m.way.fill(FAR);
   m.cry = FAR;
   m.left = -1;
 }
@@ -234,12 +296,11 @@ function forget(m, stage) {
 function listen(m, eyes, round, clock) {
   let best = null,
     face = -1;
-  for (const f of FACES) {
+  for (let f = 0; f < 6; f++) {
     const b = eyes.touch[f];
     if (!b) continue;
-    const [x, y] = DIR[f];
     if (b.wish && (!m.wish || b.wish.version > m.wish.version))
-      m.wish = shifted(b.wish, m.x + x - b.x, m.y + y - b.y);
+      m.wish = shifted(b.wish, m.x + DIR[f][0] - b.x, m.y + DIR[f][1] - b.y);
     // Nobody hangs on a traveler.
     if (b.walk) continue;
     if (b.name === m.name && b.go && !m.go && f === m.up) {
@@ -492,7 +553,7 @@ function settle(m, eyes) {
   const { rank, near } = m;
   let below = rank === 1,
     all = true;
-  for (const f of FACES) {
+  for (let f = 0; f < 6; f++) {
     if (!near[f] || near[f] >= rank) continue;
     const b = eyes.touch[f];
     if (b && b.set && b.name === m.name) below = true;
@@ -509,45 +570,49 @@ function settle(m, eyes) {
 function open(m, eyes, f) {
   const k = m.near[f];
   if (!k || eyes.face[f] !== EMPTY) return false;
-  return FACES.every((g) => {
+  for (let g = 0; g < 6; g++) {
     const other = m.around[f * 6 + g];
-    if (!other || other >= k) return true;
+    if (!other || other >= k) continue;
     const b = g === (f ^ 1) ? m : eyes.across[f * 6 + g];
-    return b !== null && b.set && b.name === m.name;
-  });
+    if (b === null || !b.set || b.name !== m.name) return false;
+  }
+  return true;
 }
 
+const own = six(),
+  way = six();
 /** For every face: how many steps is it from the cell before it to the nearest open place? */
 function smell(m, eyes) {
-  const own = new Array(6).fill(FAR),
-    way = new Array(6).fill(FAR);
-  for (const f of FACES) {
-    const feel = eyes.face[f];
-    if (m.walk || feel === WALL || (feel === REST && firm(eyes.touch[f]))) continue;
+  const { face, look, touch, across } = eyes;
+  for (let f = 0; f < 6; f++) {
+    const feel = face[f];
+    own[f] = way[f] = FAR;
+    if (m.walk || feel === WALL || (feel === REST && firm(touch[f]))) continue;
     let least = open(m, eyes, f) ? 0 : FAR;
-    for (const e of SIDE[f]) {
-      if (eyes.face[e] === WALL) continue;
-      const b = eyes.touch[e];
+    for (let e = 0; e < 6; e++) {
+      if (e >> 1 === f >> 1 || face[e] === WALL) continue;
+      const k = f * 6 + e;
       // Whoever stands before this face hides what is behind it. Then the last look counts.
-      if (feel === EMPTY)
-        m.solid[f * 6 + e] = eyes.look[f * 6 + e] === REST && firm(eyes.across[f * 6 + e]) ? 1 : 0;
-      if (eyes.face[e] === REST && firm(b)) least = Math.min(least, b.way[f] + 1);
-      else if (!m.solid[f * 6 + e]) least = Math.min(least, m.way[e] + 2);
+      if (feel === EMPTY) m.solid[k] = look[k] === REST && firm(across[k]) ? 1 : 0;
+      if (face[e] === REST && firm(touch[e])) least = Math.min(least, touch[e].way[f] + 1);
+      else if (!m.solid[k]) least = Math.min(least, m.way[e] + 2);
     }
-    own[f] = way[f] = least > 3 * m.plan.n ? FAR : least;
-    for (const g of FACES) {
-      const b = eyes.across[f * 6 + g];
-      if (firm(b)) way[f] = Math.min(way[f], b.own[g ^ 1]);
+    if (least > 3 * m.plan.n) least = FAR;
+    own[f] = least;
+    for (let g = 0; g < 6; g++) {
+      const b = across[f * 6 + g];
+      if (firm(b)) least = Math.min(least, b.own[g ^ 1]);
     }
+    way[f] = least;
   }
-  m.own = own;
-  m.way = way;
+  copy(own, m.own);
+  copy(way, m.way);
 }
 
 /** How far away is the next one who has no way to go? */
 function hear(m, eyes) {
   let least = !m.rank && m.lost >= habits.lost ? 0 : FAR;
-  for (const f of FACES) {
+  for (let f = 0; f < 6; f++) {
     const b = eyes.touch[f];
     if (b && b.name === m.name) least = Math.min(least, b.cry + 1);
   }
@@ -557,7 +622,7 @@ function hear(m, eyes) {
 /** How many are at home on my branch of the tree? The head learns from this how far we are. */
 function report(m, eyes) {
   m.home = Number(m.set && !m.leave);
-  for (const f of FACES) {
+  for (let f = 0; f < 6; f++) {
     const b = eyes.touch[f];
     if (b && b.up === (f ^ 1) && b.name === m.name) m.home += b.home;
   }
@@ -666,71 +731,76 @@ function watch(m, now) {
 /** Is the first request more urgent than the second? */
 const before = (urge, id, other, who) => urge > other || (urge === other && id < who);
 
+/** Has this board been written since the agreement began? */
+const recent = (b, start) => b !== null && b.stamp >= start;
+/** I promise to stay where I am. A more urgent request makes me give up my own. */
+function promise(m, b, until) {
+  if (m.yes.includes(b.id)) return false;
+  if (m.walk || m.off || b.name !== m.name) return null;
+  if (m.want && before(m.want.urge, m.id, b.want.urge, b.id)) return null;
+  m.want = null;
+  m.sure = false;
+  m.busy = Math.max(m.busy, until);
+  m.yes = [...m.yes, b.id];
+  return true;
+}
 /** Ask, promise, and go only if everybody has agreed. Nobody hangs on a new parent meanwhile. */
 function agree(m, eyes, round, start, now) {
-  const recent = (b) => b !== null && b.stamp >= start;
-  /** I promise to stay where I am. A more urgent request makes me give up my own. */
-  const promise = (b, ticks, due = null) => {
-    if (m.yes.includes(b.id)) return true;
-    if (m.walk || m.off || b.name !== m.name) return false;
-    if (m.want && before(m.want.urge, m.id, b.want.urge, b.id)) return false;
-    m.want = null;
-    m.sure = false;
-    m.busy = Math.max(m.busy, now + ticks);
-    m.yes = [...m.yes, b.id];
-    if (due) m.due.push(due);
-    return true;
-  };
+  const { face, touch, across } = eyes;
   m.kids = 0;
-  for (const f of FACES) {
-    const b = eyes.touch[f];
+  for (let f = 0; f < 6; f++) {
+    const b = touch[f];
     if (b?.up === (f ^ 1)) m.kids |= 1 << f;
-    if (!recent(b) || !b.want) continue;
+    if (!recent(b, start) || !b.want) continue;
     const { d, e, turn, urge } = b.want;
     if (d !== (f ^ 1)) continue;
     // It wants me to carry it. If it turns around me, I will hold it afterwards.
-    if (!promise(b, turn ? 2 : 1, turn ? { at: now + 2, face: e, from: f } : null) || !turn)
-      continue;
+    const news = promise(m, b, now + (turn ? 2 : 1));
+    if (news === null || !turn) continue;
+    if (news) m.due.push({ at: now + 2, face: e, from: f });
     // I pass its request on to whoever looks after the cell around the corner.
     const other = m.relay[e];
     if (!other || before(urge, b.id, other.urge, other.id))
       m.relay = Object.assign([], m.relay, { [e]: { id: b.id, urge } });
   }
-  for (const f of FACES) {
-    if (eyes.face[f] !== EMPTY) continue;
+  for (let f = 0; f < 6; f++) {
+    if (face[f] !== EMPTY) continue;
     let id = -1,
       urge = -1;
-    const claim = (who, how) => {
-      if (id < 0 || before(how, who, urge, id)) [id, urge] = [who, how];
-    };
-    for (const g of FACES) {
+    for (let g = 0; g < 6; g++) {
       const k = f * 6 + g,
-        b = g === (f ^ 1) ? m : eyes.across[k];
-      if (b !== m && !recent(b)) continue;
-      if (b.want?.e === (g ^ 1)) {
+        b = g === (f ^ 1) ? m : across[k];
+      if (b !== m && !recent(b, start)) continue;
+      const { want } = b;
+      if (want !== null && want.e === (g ^ 1)) {
         // It wants to slide in here and hang on me.
-        if (b !== m && b.want.d === (f ^ 1) && !b.want.turn)
-          promise(b, 1, { at: now + 1, face: f, from: 6 + k });
-        claim(b.id, b.want.urge);
+        if (b !== m && want.d === (f ^ 1) && !want.turn && promise(m, b, now + 1))
+          m.due.push({ at: now + 1, face: f, from: 6 + k });
+        if (id < 0 || before(want.urge, b.id, urge, id)) [id, urge] = [b.id, want.urge];
       }
       const passed = b.relay[g ^ 1];
-      if (passed) claim(passed.id, passed.urge);
+      if (passed && (id < 0 || before(passed.urge, passed.id, urge, id)))
+        [id, urge] = [passed.id, passed.urge];
     }
     if (round >= 2 && m.give[f] < 0 && id >= 0 && guards(eyes, f)) m.give = m.give.with(f, id);
   }
-  m.relay.forEach((ask, e) => {
-    if (!m.got.includes(ask.id) && granted(m, eyes, e, ask.id, recent)) m.got = [...m.got, ask.id];
-  });
-  // Whoever has everything asks its holder to let it go.
-  for (const f of FACES) {
-    const b = eyes.touch[f];
-    if (m.kids & (1 << f) && m.bye[f] < 0 && recent(b) && b.want && b.sure)
-      m.bye = m.bye.with(f, b.want.e);
+  for (let e = 0; e < m.relay.length; e++) {
+    const ask = m.relay[e];
+    if (ask && !m.got.includes(ask.id) && granted(m, eyes, e, ask.id, start))
+      m.got = [...m.got, ask.id];
   }
+  // Whoever has everything asks its holder to let it go.
+  if (m.kids)
+    for (let f = 0; f < 6; f++) {
+      const b = touch[f];
+      if (m.kids & (1 << f) && m.bye[f] < 0 && recent(b, start) && b.want && b.sure)
+        m.bye = m.bye.with(f, b.want.e);
+    }
   if (!m.want || m.off) return;
-  m.sure ||= agreed(m, eyes, recent);
-  const holder = eyes.touch[m.up];
-  if (m.sure && recent(holder) && holder.bye[m.up ^ 1] === m.want.e) m.off = m.want.turn ? 2 : 1;
+  m.sure ||= agreed(m, eyes, start);
+  const holder = touch[m.up];
+  if (m.sure && recent(holder, start) && holder.bye[m.up ^ 1] === m.want.e)
+    m.off = m.want.turn ? 2 : 1;
 }
 /**
  * Do I decide who gets the empty cell before this face? Of all modules that rest around it, the first one
@@ -742,26 +812,26 @@ const guards = (eyes, f) =>
     return seen !== PASS && (seen !== REST || g > (f ^ 1));
   });
 /** Has the guard of the cell before this face given it to that module? */
-const granted = (m, eyes, f, id, recent) =>
+const granted = (m, eyes, f, id, start) =>
   m.give[f] === id ||
   FACES.some((g) => {
     const b = eyes.across[f * 6 + g];
-    return recent(b) && b.give[g ^ 1] === id;
+    return recent(b, start) && b.give[g ^ 1] === id;
   });
 /** Do I have everything? Nobody hangs on me or expects me to, my carriers stay, and the cells are mine. */
-function agreed(m, eyes, recent) {
+function agreed(m, eyes, start) {
   const { d, e, turn } = m.want,
-    says = (b) => recent(b) && b.name === m.name && b.yes.includes(m.id);
+    says = (b) => recent(b, start) && b.name === m.name && b.yes.includes(m.id);
   for (const f of FACES) {
     if (eyes.face[f] !== REST) continue;
     const b = eyes.touch[f];
-    if (!recent(b) || b.name !== m.name || b.up === (f ^ 1)) return false;
+    if (!recent(b, start) || b.name !== m.name || b.up === (f ^ 1)) return false;
     // It still thinks that I hang on it, so it would miss me.
     if (f !== m.up && b.kids & (1 << (f ^ 1))) return false;
   }
   return (
     says(eyes.touch[d]) &&
-    granted(m, eyes, e, m.id, recent) &&
+    granted(m, eyes, e, m.id, start) &&
     (turn ? eyes.touch[d].got.includes(m.id) : says(eyes.across[e * 6 + d]))
   );
 }
@@ -781,7 +851,8 @@ function land(m, eyes) {
   m.walk = !m.plan.wild;
   m.set = m.leave = false;
   m.idle = m.lost = m.heard = m.gap = 0;
-  m.own = m.way = NOWHERE;
+  m.own.fill(FAR);
+  m.way.fill(FAR);
   m.cry = FAR;
   m.solid.fill(1);
   m.want = null;
@@ -801,7 +872,8 @@ module.exports = {
   alarm,
   wake,
   think,
+  sniff,
   land,
-  board,
+  Board,
   habits,
 };
