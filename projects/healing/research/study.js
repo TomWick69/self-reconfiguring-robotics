@@ -14,7 +14,7 @@
  * meeting    robots are cut in two, become whole, and become one again
  * turnover   modules are lost all the time, and new ones come
  * rules      the helpful rules switched off, one by one
- * safety     the safety rules switched off, one by one, and a thousand storms with all of them
+ * safety     the safety rules switched off, one by one, and two thousand storms with all of them
  * habits     every waiting time halved and doubled
  * letters    how many bits the modules write
  * boxes      modules alone in a box, fed with a tape

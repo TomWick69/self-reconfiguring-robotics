@@ -7,9 +7,9 @@ $40n=2{,}560$ ticks.
 \figc{noise.pdf}{\textbf{Lost messages cost time, not safety.} Ticks until the shape is whole against the share of
 readings that fail, for 54 pairs with 64 modules at every level.}
 
-Up to a loss of 40\,\% the median stays between 43 and 49 ticks, about the same as with perfect messages. At 50\,\% it is 57.5 ticks, at 60\,\% 83.5, and at 70\,\% 196. All of these 432 runs reach their shape. At 80\,\% the median of the runs that finish jumps to 1,040 ticks, 30 of the 54 robots start to shake on the way, and 49 of 54 are finished in time. At 90\,\% none of the 54 is finished within 2,560 ticks.
+Up to a loss of 40\,\% the median stays between 43 and 51 ticks, about the same as with perfect messages. At 50\,\% it is 58 ticks, at 60\,\% 84.5, and at 70\,\% 199.5. All of these 432 runs reach their shape. At 80\,\% the median of the runs that finish jumps to 1,068 ticks, 29 of the 54 robots start to shake on the way, and 51 of 54 are finished in time. At 90\,\% none of the 54 is finished within 2,560 ticks.
 
-The number of steps tells why. It hardly changes: 347 with perfect messages, 341.5 at a loss of 50\,\% and 390 at 70\,\%. The modules do not walk wrong ways. They stand and wait, because an agreement needs fresh boards from all neighbors within twelve rounds. At 90\,\% the median robot makes only about 83 steps in 2,560 ticks.
+The number of steps tells why. It hardly changes: 343 with perfect messages, 342.5 at a loss of 50\,\% and 385 at 70\,\%. The modules do not walk wrong ways. They stand and wait, because an agreement needs fresh boards from all neighbors within twelve rounds. At 90\,\% the median robot makes only about 85 steps in 2,560 ticks.
 
 \begin{tab}{Lost messages, 54 pairs with 64 modules at each level. Ticks and steps are medians over the
 finished runs.}\TabNoise\end{tab}
@@ -26,11 +26,11 @@ choice, so we tried ten values from 2 to 96 with the same 54 pairs. All 540 runs
 \figc{talk.pdf}{\textbf{A few rounds are enough.} More talk in a tick saves ticks, but not rounds. Rounds in all
 include the twelve handshake rounds of every tick.}
 
-With only two rounds of talk the median is 61 ticks, with 24 rounds 47.5 ticks and with 96 rounds 45 ticks. News
+With only two rounds of talk the median is 60.5 ticks, with 24 rounds 47.5 ticks and with 96 rounds 45 ticks. News
 that needs many rounds simply spreads over several ticks. What suffers most is the count: with two rounds the start
-signal comes after 18 ticks, with 24 rounds after 3. If a robot needs far more time for a move than for a message,
+signal comes after 18.5 ticks, with 24 rounds after 3. If a robot needs far more time for a move than for a message,
 the ticks matter and more talk is better. If messages are slow, the rounds matter. The sum of all rounds is smallest
-near four rounds per tick: 824 rounds, compared with 1,710 for our choice of 24 and 4,860 for 96.
+near four rounds per tick: 832 rounds, compared with 1,710 for our choice of 24 and 4,860 for 96.
 
 \begin{tab}{Rounds of talk per tick, medians over 54 pairs with 64 modules.}\TabTalk\end{tab}
 
@@ -43,9 +43,9 @@ This goes on for 600 ticks. We measure two shares: how many modules sit at home 
 \figc{turnover.pdf}{\textbf{Always losing, always healing.} One module is lost and one new module arrives every 2 to
 64 ticks. The robot keeps most of its shape long before it has the time to complete it.}
 
-With one exchange every 24 ticks, 91\,\% of the modules are at home on average and the shape is complete in 53\,\%
+With one exchange every 24 ticks, 91\,\% of the modules are at home on average and the shape is complete in 54\,\%
 of the time. This fits the healing test, where a robot of this size needed 22 ticks after the loss of its
-head. With one exchange every 8 ticks the robot is complete in only 3\,\% of the time, but 68\,\% of its
+head. With one exchange every 8 ticks the robot is complete in only 3\,\% of the time, but 69\,\% of its
 modules are still at home. In these 600 ticks it loses 75 modules, more than the 64 that it has. With one exchange
 every 2 ticks the shape is lost: 6\,\% at home. Even then the robot stays correct. The auditor replayed all 190
 lives and found no broken rule.
@@ -61,20 +61,19 @@ their shape, and are then hit.
 tick. The first curve drops to zero after a
 blow because all modules count again before they take their new places.}
 
-The \textbf{chair} of 128 modules is complete after 122 ticks. The blow comes six ticks later: a hole takes 45 modules
-and leaves three pieces. After one more tick all 83 modules that are left are counting. The pieces do not touch, so each
-becomes a shape of its own, and all three are complete 73 ticks after the blow. Then we give them one common place. They
-walk toward each other, merge into one robot after 17 ticks, and stand as one chair of 83 modules 202 ticks after the wish.
+The \textbf{chair} of 128 modules is complete after 132 ticks. The blow comes six ticks later: a hole takes 45 modules.
+The other 83 still hang together. After one more tick all of them are counting, and 73 ticks after the blow they stand
+there as a smaller chair.
 
-The \textbf{heart} of 128 modules is complete after 57 ticks. A slice takes 22 modules and cuts it in two. The parts
-touch again after three ticks by themselves, and the smaller heart is whole 40 ticks after the blow. The \textbf{hand} of
+The \textbf{heart} of 128 modules is complete after 57 ticks. A slice takes 16 modules and cuts it in two. The parts
+touch again after four ticks by themselves, and the smaller heart is whole 44 ticks after the blow. The \textbf{hand} of
 256 modules loses 94 modules at places all over its body, leaving four pieces that merge and become a single complete hand
-136 ticks after the blow.
+141 ticks after the blow.
 
-The \textbf{bridge} of 256 modules loses nobody but is cut in two. After 66 ticks there are two complete bridges. Then
-both get one common place. They walk to each other and touch after 133 ticks, and it takes 116 more ticks until all
+The \textbf{bridge} of 256 modules loses nobody but is cut in two. After 68 ticks there are two complete bridges. Then
+both get one common place. They walk to each other and touch after 129 ticks, but it takes 322 more ticks until all
 modules stand in one bridge. Merging is the slow part: a bridge of 256 modules is larger than one of
-128, so the modules have to find new places. More than half of the 11,726 steps of this life fall into it.
+128, so the modules have to find new places. More than half of the 18,880 steps of this life fall into it.
 
 \sub{Without one rule}
 The program has many rules, and a reader may ask whether all of them are needed. We switched them off one at a time.
@@ -86,17 +85,30 @@ shape: it loses a layer, is split, loses scattered modules and gets a hole. The 
 every fourth life it is 80 percent, with only two rounds of talk.
 
 \figc{safety.pdf}{\textbf{Every safety rule is needed.} Lives out of 60 in which something went wrong after one rule
-was taken away. With all rules there is no such life.}
+was taken away. With all rules there is no such life. The one life in which a piece breaks right after a blow
+is not counted here. The text below explains it.}
 
-With all rules nothing goes wrong in 60 lives. Without any single one of the thirteen, at least one life goes wrong,
-and 372 of the 780 lives in all. Some rules show their worth at once: if modules may leave while others hang on them,
-57 of 60 lives fail, and if the pivot does not ask for the far cell of a wrap, 51 crash. Others guard against rare
-cases. If the head need not stand on the floor, only 5 lives fail, and if a module may go while a former holder still
+With all rules nothing goes wrong in 59 of the 60 lives, and we come back to the last one. Without any single one of
+the thirteen, at least one more life goes wrong, and 361 of the 780 lives in all. Some rules show their worth at once: if modules may leave while others hang on them,
+57 of 60 lives fail, and if the pivot does not ask for the far cell of a wrap, 53 crash. Others guard against rare
+cases. If the head need not stand on the floor, only 3 lives fail, and if a module may go while a former holder still
 counts on it, only one. A test with ten lives would probably have missed both. This is why we do not rely on tests
 alone and prove the rules in Section~\ref{sec:proofs}.
 
 \begin{tab}{Each safety rule switched off, 60 lives each. \emph{Trouble} counts the lives in which the auditor or the
-robot itself reported a fault.}\TabSafety\end{tab}
+robot itself reported a fault. \emph{Tree just broken} counts the lives in which a piece broke right after a blow, see
+the text.}\TabSafety\end{tab}
+
+\textbf{The gap that is left.} One of the 60 lives with all rules does break. In one tick a blow has torn the tree of
+holders in a piece, but the piece still touches itself in other places. Hardly any message gets through. A module that
+has not heard the alarm goes on with the old plan and leaves, and just this module was the last bridge between two
+parts, or the last foot on the floor. This is the limit from Section~\ref{sec:proofs}: Theorem~\ref{th:apart} ends at
+a blow and begins again with the next start signal. To see how often this happens, we let 2,000 robots with all rules
+live in a storm, in which 80 percent of all readings fail, there are only two rounds of talk in a tick, and every robot
+is hit four times. In 20 of these lives, that is one in a hundred, a piece broke in this way. Nothing else went wrong in
+any of them. In the 45 calmer lives of our test, with a loss of up to 40 percent and 24 rounds of talk, it did not
+happen, and neither did it in the 1,080 lives of the healing test. We also tried a rule against it, by which a single
+module on the floor waits for a fresh heartbeat before it lifts off. It did not help: in a separate run of the same 2,000 storms, 24 lives broke with this rule. So we left it out.
 
 The eight helpful rules got three groups of tasks: the 54 pairs, 30 random bodies and 8 tasks that start from a locked
 body. No run of this test broke a safety rule. The result is mixed, and we report it as it is.
@@ -105,13 +117,13 @@ body. No run of this test broke a safety rule. The result is mixed, and we repor
 bodies.}\TabHelpful\end{tab}
 
 Five rules can be left out here without losing a single shape: the order of the places, the vote on where the shape
-stands, the patience at a blocked short way, moving up into a gap, and the cry for a way. The vote and the cry still
-pay heavily on the locked bodies, where the median rises from 94 ticks to 363.5 without the vote and to 262 without the
-cry. For the order, the patience and the gap we see no clear gain in this test. We keep them, but we cannot call them
+stands, the patience at a blocked short way, moving up into a gap, and the cry for a way. The vote still pays heavily on
+the locked bodies, where the median rises from 94 ticks to 360.5 without it. For the order, the patience, the gap and
+the cry we see no clear gain in this test. We keep them, but we cannot call them
 necessary.
 
-The other three matter for completion. If modules that want to leave do not pass the heartbeat on later, 7 of 54 pairs,
-4 of 30 random bodies and 1 of 8 locked bodies are not finished in time. Without asking the others to go, one pair is
+The other three matter for completion. If modules that want to leave do not pass the heartbeat on later, 9 of 54 pairs
+and 2 of 30 random bodies are not finished in time. Without asking the others to go, one pair is
 not finished and the locked bodies need 735.5 ticks instead of 94. Without shaking, 3 of the 8 locked bodies are not
 finished in time.
 
@@ -119,12 +131,12 @@ finished in time.
 Eight waiting times and distances in the program were chosen by hand. If the results depended on exactly these numbers,
 that would be a bad sign. So we halved and doubled each of them, with 54 pairs for each of the 16 changes.
 
-\begin{tab}{Each habit halved and doubled, 54 pairs with 64 modules. Mean ticks, compared with 55.1 for the chosen
+\begin{tab}{Each habit halved and doubled, 54 pairs with 64 modules. Mean ticks, compared with 54.4 for the chosen
 values.}\TabHabits\end{tab}
 
-There is hardly any difference. All 864 runs reach their shape, and the mean lies between 54.3 and 56.2 ticks. The
+There is hardly any difference. All 864 runs reach their shape, and the mean lies between 53.1 and 55.3 ticks. The
 changes do reach the robots: with another delay of the heartbeat, for example, about 70\,\% of the runs take
-another number of ticks. With a delay twice as long, 16 runs get faster and 22 get slower. Only the time until the head begins to doubt changes
+another number of ticks. With a delay twice as long, 17 runs get faster and 20 get slower. Only the time until the head begins to doubt changes
 nothing at all, because none of these runs lasts long enough for a doubt. We did not search for the
 best values, and this test says that such a search would gain little.
 

@@ -53,12 +53,12 @@ for (const row of table.healing) assert.equal(row.noticed, '1', JSON.stringify(r
 // Nobody gets lost when two robots become one.
 for (const row of table.meeting) assert.equal(row.left, row.n);
 for (const row of table.boxes) assert.equal(row.same, 'true');
-// With all rules nothing goes wrong, except in a piece that has just been cut off from its head. Without any one
-// of the safety rules something does.
+// With all rules nothing goes wrong, except in a piece whose tree a blow has just broken. Without any one of the
+// safety rules something does.
 for (const name of ['none', 'storm', ...Object.keys(safety)]) {
   const rows = table.safety.filter((row) => row.off === name),
     bad = count(rows, (row) => !['', 'cut'].includes(row.trouble));
-  assert.equal(rows.length, name === 'storm' ? 1000 : 60);
+  assert.equal(rows.length, name === 'storm' ? 2000 : 60);
   assert(safety[name] ? bad : !bad, name);
 }
 for (const name of ['none', ...Object.keys(helpful)])

@@ -1,7 +1,7 @@
 'use strict';
 /* Is every safety rule needed, and do the checks notice if one is missing? Robots with a program in which
- * one rule is switched off live under hard conditions until something goes wrong. A piece that breaks right
- * after a blow has cut it off from its head does not count: no rule promises anything about it.
+ * one rule is switched off live under hard conditions until something goes wrong. A piece that breaks
+ * right after a blow has broken its tree does not count: no rule promises anything about it.
  * `node tests/mutants.js [part/parts]` */
 const assert = require('node:assert/strict'),
   { safety, helpful, load } = require('../research/variants'),

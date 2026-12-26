@@ -55,31 +55,32 @@ What is **not** promised: how long it takes, or that the way is short.
 
 ## Results
 
-15 tables with 9,031 rows. The auditor has replayed every run behind them. All values here are medians.
+15 tables with 11,049 rows. The auditor has replayed every run behind them. All values here are medians.
 
 | Forming a shape | 32 | 64 | 128 | 256 | 512 modules |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| Ticks | 26 | 46 | 71 | 118 | 171.5 |
-| Steps | 98 | 332 | 743.5 | 2,112 | 7,585 |
-| Most at the same time | 8 | 17 | 30 | 49 | 86.5 |
+| Ticks | 26 | 46 | 72 | 110.5 | 265 |
+| Steps | 98 | 332 | 808.5 | 2,069 | 5,734 |
+| Most at the same time | 8 | 17 | 30 | 49 | 86 |
 
 All 534 runs reached their shape. The largest sizes have fewer pairs of shapes, so the columns cannot be compared exactly.
 
 | Healing, 64 modules | Swarm, ticks | Swarm, steps | Planner that sees everything, ticks | Steps |
 | --- | ---: | ---: | ---: | ---: |
 | Head lost | 22 | 33 | 11 | 22 |
-| Hole, 10 % lost | 27 | 87 | 14 | 69 |
-| Hole, 30 % lost | 28 | 110 | 15 | 79 |
-| Hole, 50 % lost | 29 | 99 | 17 | 70 |
-| Scattered, 30 % lost | 32 | 113 | 14 | 72 |
-| Slice cut off | 33 | 132 | 14 | 94 |
+| Hole, 10 % lost | 26 | 81 | 14 | 63 |
+| Hole, 30 % lost | 28 | 110 | 15 | 77 |
+| Hole, 50 % lost | 30 | 99 | 18 | 71 |
+| Scattered, 30 % lost | 31 | 113 | 14 | 70 |
+| Slice cut off | 34 | 138 | 14 | 94 |
 
 - **Damage:** 1,080 of 1,080 robots became whole again. Somebody noticed it in the very next tick every time.
-- **Lost messages:** with up to 40 % lost, a shape takes 43 to 49 ticks, as without any loss. With 70 % it takes 196. With 80 %, 49 of 54 finished within 2,560 ticks, and with 90 % none.
+- **Lost messages:** with up to 40 % lost, a shape takes 43 to 51 ticks, as without any loss. With 70 % it takes 199.5. With 80 %, 51 of 54 finished within 2,560 ticks, and with 90 % none.
 - **Shapes:** all 777 shapes of the library work with 64 and with 128 modules.
 - **Cut and joined:** 57 of 57 robots became two whole ones and later one again, and nobody was lost.
 - **Walking:** 9.3 ticks for each cell with 27 modules, 15.3 with 250.
-- **Every safety rule is needed:** with all 13 rules the checks found nothing wrong in 60 lives. With any one of them switched off they did, for example in 49 of 60 lives without the promise.
+- **Every safety rule is needed:** with any one of the 13 rules switched off the checks find lives that go wrong, for example 45 of 60 without the promise.
+- **One gap is left:** right after a blow a damaged piece can break once more, if the alarm has not reached all of it yet. This happened in 20 of 2,000 storms in which 80 % of all readings failed, and nothing else went wrong in them.
 
 ## Commands
 

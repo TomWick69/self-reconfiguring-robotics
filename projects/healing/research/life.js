@@ -109,34 +109,37 @@ function split(world, by = 2) {
 }
 
 /**
- * Pieces that a blow has cut off from their head. Their modules go on with the old plan until the alarm
- * reaches them, so for a short time nobody guarantees that they hang together and stand on the floor.
+ * Pieces in which a blow has broken the tree of holders. Some of their modules go on with the old plan until
+ * the alarm reaches them, so for a short time nobody guarantees that such a piece hangs together and stands
+ * on the floor.
  * @returns {number[][]} their modules, piece by piece
  */
 function torn(world) {
+  const broken = (u) => {
+    if (u.path) return false;
+    const seen = new Set();
+    for (let at = u; at.m.up !== HEAD; ) {
+      seen.add(at);
+      const next = world.cells.get(at.key + STEP[at.m.up]);
+      // The holder is gone, or it is a stranger and the way leads back to where it began.
+      if (!next || next.path || seen.has(next)) return true;
+      // The alarm has got this far, but not yet to those who still work on the old plan.
+      if (u.m.go && next.m.name !== u.m.name) return true;
+      at = next;
+    }
+    return false;
+  };
   return world
     .parts()
-    .filter((part) =>
-      part.some((u) => {
-        if (u.path || !u.m.go) return false;
-        const seen = new Set();
-        let at = u;
-        while (at && !at.path && at.m.go && at.m.name === u.m.name && !seen.has(at)) {
-          if (at.m.up === HEAD) return false;
-          seen.add(at);
-          at = world.cells.get(at.key + STEP[at.m.up]);
-        }
-        return true;
-      }),
-    )
+    .filter((part) => part.some(broken))
     .map((part) => part.map((u) => u.id));
 }
 
 /**
  * Put a program under stress and say what goes wrong, or null. Every fourth robot lives in a storm: hardly
  * any reading arrives and there is hardly any time to talk. It need not get finished, but it must not break.
- * If a piece that has just been cut off breaks before the alarm has reached all of it, the answer is "cut".
- * No rule can exclude this as long as messages get lost.
+ * If a blow has broken the tree of a piece, and the piece breaks before the alarm has reached all of it, the
+ * answer is "cut". No rule can exclude this as long as messages get lost.
  * @param {any} mind
  * @param {number} seed
  */
@@ -145,7 +148,7 @@ function trouble(mind, seed) {
     [from, to] = [seed * 5, seed * 7 + 3].map((k) => shapes[k % shapes.length]),
     talk = storm ? 2 : 24,
     loss = storm ? 0.8 : (seed % 4) * 0.2,
-    /** Who was in a piece without a head in which tick, since the last blow. @type {Map<number, Set<number>>} */
+    /** Who was in a piece with a broken tree in which tick, since the last blow. @type {Map<number, Set<number>>} */
     cut = new Map();
   /** @type {any} */
   let world = null;

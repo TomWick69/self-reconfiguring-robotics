@@ -139,6 +139,8 @@ A module raises the **alarm** if
 
 Then it invents a new name: the highest term it knows plus one, and its own identity. That name floods the piece, and everything starts again with counting.
 
+Whoever has not heard the alarm yet goes on with the old plan. So right after a blow a damaged piece can break once more, if such a module leaves and was the last bridge between two parts or the last foot on the floor. This is rare, and no rule can exclude it as long as messages get lost.
+
 ## 12. Counting
 
 - Whoever has a new name waits until all modules that touch it have the same name, until all those that hang on it have reported, and until nobody is on the way to it anymore. Then it reports to its holder: how many we are, the sum of all `x` and of all `y`, and the lowest cell.

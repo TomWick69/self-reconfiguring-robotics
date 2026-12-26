@@ -4,7 +4,7 @@ A proof speaks about rules on paper. A program can still contain a slip. This se
 
 \sub{The program}
 
-The program of a module is one file of 824 lines, \cmd{src/module.js}. It gets what the six faces feel, the boards that it could read, and a die. It returns a new board and, once per tick, a wish to move. Two smaller files stand beside it. \cmd{src/places.js} (362 lines) turns a wish and a number of modules into an ordered list of places. \cmd{src/world.js} (371 lines) plays the world: it delivers messages or loses them, carries out moves, and lets pieces fall. The program of a module never sees the world. It has no access to its position, to the number of modules, or to anybody whose board is out of its reach.
+The program of a module is one file of 807 lines, \cmd{src/module.js}. It gets what the six faces feel, the boards that it could read, and a die. It returns a new board and, once per tick, a wish to move. Two smaller files stand beside it. \cmd{src/places.js} (362 lines) turns a wish and a number of modules into an ordered list of places. \cmd{src/world.js} (371 lines) plays the world: it delivers messages or loses them, carries out moves, and lets pieces fall. The program of a module never sees the world. It has no access to its position, to the number of modules, or to anybody whose board is out of its reach.
 
 \sub{An auditor that believes nothing}
 
@@ -33,7 +33,7 @@ Code & What is wrong\\
 \end{tabular}
 \end{tab}
 
-Every run in Section~\ref{sec:results} was replayed by this auditor. A run that breaks a rule stops the study, so no such run can hide in a table. The only exceptions are the runs in which we switch off a safety rule on purpose, to see what goes wrong.
+Every run in Section~\ref{sec:results} was replayed by this auditor. A run that breaks a rule stops the study, so no such run can hide in a table. The only exceptions are the runs in which we switch off a safety rule on purpose, to see what goes wrong, and the storms with which we measure the one gap that is left.
 
 \sub{A module alone in a box}
 
@@ -41,13 +41,13 @@ The most important claim of this paper is that there is no center. In a simulati
 
 So we test it. For some lives the world records a \emph{tape} with all that each module has felt and read, and all boards that it has written. The die of a module is a small formula that starts from its identity and one number for the whole life, so a copy can throw the same numbers again. Then we take one module, put a fresh copy of its program into an empty room, and play only its own part of the tape to it. There is no world in this room and no other module. If the copy writes the same boards, round by round, then nobody has whispered to it.
 
-We did this for all modules of 19 lives with 30 to 48 modules, with message loss of 0, 20, 40 and 60\,\%. These lives contain 4,044 moves. The copies wrote 2,178,576 boards from 6,987,652 readings. All of them were equal to the boards on the tape (\cmd{results/boxes.csv}).
+We did this for all modules of 19 lives with 30 to 48 modules, with message loss of 0, 20, 40 and 60\,\%. These lives contain 3,950 moves. The copies wrote 2,175,984 boards from 6,966,166 readings. All of them were equal to the boards on the tape (\cmd{results/boxes.csv}).
 
 \sub{Does the auditor notice anything?}
 
 An auditor that always says yes would pass all of the tests above. We therefore gave it small diaries that we had written by hand, and tapes of real lives that we had tampered with. All 11 correct ones pass. All 61 wrong ones are refused, and each one for the reason that we had planned.
 
-We also switched off single rules in the program of the modules and let the damaged swarms live under hard conditions: blows, cuts, and up to 80\,\% lost messages. There are 13 rules that the proofs in Section~\ref{sec:proofs} need for safety. For each of them the test has to find a robot that gets into trouble, and it does so for all 13. The complete program goes through the same 60 lives without any trouble. Section~\ref{sec:results} shows how often each missing rule does harm. If the lines of a rule change, the test cannot find them any more and stops. So a damaged copy can never be the same as the original by mistake.
+We also switched off single rules in the program of the modules and let the damaged swarms live under hard conditions: blows, cuts, and up to 80\,\% lost messages. There are 13 rules that the proofs in Section~\ref{sec:proofs} need for safety. For each of them the test has to find a robot that gets into trouble, and it does so for all 13. The complete program goes through the same 60 lives, and only one of them shows a break. It is the gap that Section~\ref{sec:proofs} describes: a blow has just torn the tree of a piece, and the alarm has not reached everybody yet. Section~\ref{sec:results} shows how often each missing rule does harm. If the lines of a rule change, the test cannot find them any more and stops. So a damaged copy can never be the same as the original by mistake.
 
 \sub{All other checks}
 
