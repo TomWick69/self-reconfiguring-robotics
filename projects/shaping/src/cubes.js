@@ -183,7 +183,7 @@ class Walker {
   }
 }
 
-/** Looks for ways that link all neighbors of a cell without the cell itself. */
+/** Tells whether all neighbors of a cell are linked without the cell itself, and remembers the ways. */
 class Scout {
   /** @param {Space} space */
   constructor({ volume, steps }) {
@@ -192,10 +192,25 @@ class Scout {
     this.back = new Int32Array(volume);
     this.queue = new Int32Array(volume);
     this.round = 0;
+    /** The cells of the last ways that were found around a cell. */
+    this.known = new Map();
   }
   /**
-   * The cells of such ways, or null if the neighbors fall apart without this cell. As long as one can pass all
-   * cells of the ways, nobody has to look again.
+   * As long as one can pass all cells of the known ways, and they reach every neighbor that there is now,
+   * nobody has to look again. A neighbor that came later may hang on this cell alone.
+   * @param {number} c
+   * @param {(cell: number) => boolean} pass
+   */
+  linked(c, pass) {
+    const known = this.known.get(c);
+    if (known?.every(pass) && this.steps.every((s) => known.includes(c + s) || !pass(c + s)))
+      return true;
+    const ways = this.around(c, pass);
+    if (ways) this.known.set(c, ways);
+    return ways !== null;
+  }
+  /**
+   * The cells of such ways, or null if the neighbors fall apart without this cell.
    * @param {number} c
    * @param {(cell: number) => boolean} pass
    * @returns {number[] | null}
@@ -223,7 +238,8 @@ class Scout {
     }
     if (left) return null;
     const list = new Set();
-    for (const goal of goals) for (let at = goal; at >= 0 && !list.has(at); at = back[at]) list.add(at);
+    for (const goal of goals)
+      for (let at = goal; at >= 0 && !list.has(at); at = back[at]) list.add(at);
     return [...list];
   }
 }

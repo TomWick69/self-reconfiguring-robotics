@@ -55,8 +55,6 @@ class Timetable {
     this.step = step;
     this.balance = balance;
     this.scout = new Scout(space);
-    /** For modules whose neighbors are not linked close by: ways around them that were found before. */
-    this.detours = new Map();
     /** Number of ticks in which something moves. */
     this.end = 0;
     /** Room for so many moments of every cell. Number 0 is the rest after the last tick, then come the ticks. */
@@ -115,13 +113,8 @@ class Timetable {
   }
   /** Whether a module could leave at a moment without splitting the others. */
   loose(slot, from) {
-    const { cells, room } = this,
-      pass = (c) => cells[c * room + slot] === MODULE,
-      known = this.detours.get(from);
-    if (known?.every(pass)) return true;
-    const detour = this.scout.around(from, pass);
-    if (detour) this.detours.set(from, detour);
-    return detour !== null;
+    const { cells, room } = this;
+    return this.scout.linked(from, (c) => cells[c * room + slot] === MODULE);
   }
   /**
    * Fast local sufficient test: if all neighbors of a module are linked over the 26 cells around it, the
@@ -306,7 +299,8 @@ class Timetable {
             late_ = way === ARRIVED ? when : l,
             all = late * late_ + step * (late_ - when + far[q]);
           if (!(all < limit) || when - far[q] < first) continue;
-          if ((when < room ? marks[q * room + when] : later.get(when * WIDE + q)) === round) continue;
+          if ((when < room ? marks[q * room + when] : later.get(when * WIDE + q)) === round)
+            continue;
           if (count === nodes.size) {
             nodes = this.grow();
             ({ cell, time, last, next, how, under } = nodes);
@@ -358,7 +352,8 @@ class Timetable {
       } else {
         // Of all neighbors that rest, the last one counts.
         const moment = this.slot(time[node]);
-        for (const s of steps) if (this.cells[(a + s) * this.room + moment] === MODULE) hold = a + s;
+        for (const s of steps)
+          if (this.cells[(a + s) * this.room + moment] === MODULE) hold = a + s;
       }
       legs.push({ t: time[node], from: a, to: b, corner, hold, other });
     }
@@ -474,7 +469,9 @@ class Timetable {
       // The lowest layer of the box is the wall below the floor.
       for (let c = ground; c < 2 * ground; c++)
         if (
-          this.cells[c * this.room + slot] === MODULE ? c !== trip.from : c === trip.to && t >= trip.end
+          this.cells[c * this.room + slot] === MODULE
+            ? c !== trip.from
+            : c === trip.to && t >= trip.end
         )
           feet.push(space.cell(c));
       const hull = footprint(feet);

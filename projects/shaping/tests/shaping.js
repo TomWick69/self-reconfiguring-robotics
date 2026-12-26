@@ -7,6 +7,7 @@ const cubes = require('../src/cubes'),
   { Timetable } = require('../src/timetable'),
   planner = require('../src/planner'),
   { makeShape, connected } = require('../src/shapes'),
+  bodies = require('../research/bodies'),
   { audit } = require('./audit');
 
 const say = (text) => console.log('planner · ' + text),
@@ -288,6 +289,76 @@ function balance() {
   say(`balance: smallest margin ${least.toFixed(3)}, ${careless} of 8 careless plans tip over`);
 }
 
+/** To be fast, the planner remembers departures, arrivals and ways around a module. A planner that forgets
+ * everything at once and asks again each time has to find the same plans, move by move. */
+function memory() {
+  const { departure, arrival } = Timetable.prototype,
+    { linked } = cubes.Scout.prototype,
+    forgetful = (work) => {
+      Timetable.prototype.departure = function (from) {
+        this.leaves.fill(-2);
+        return departure.call(this, from);
+      };
+      Timetable.prototype.arrival = function (to, from) {
+        this.lands.fill(-2);
+        return arrival.call(this, to, from);
+      };
+      cubes.Scout.prototype.linked = function (c, pass) {
+        return this.around(c, pass) !== null;
+      };
+      try {
+        return work();
+      } finally {
+        Object.assign(Timetable.prototype, { departure, arrival });
+        cubes.Scout.prototype.linked = linked;
+      }
+    };
+  // Bodies that change cell by cell. A new cell may hang on a single other one.
+  const random = dice(8),
+    space = new cubes.Space([
+      [0, 0, 0],
+      [4, 4, 2],
+    ]),
+    filled = new Uint8Array(space.volume),
+    inside = [];
+  for (let c = 0; c < space.volume; c++)
+    if (space.cell(c).every((x, k) => x >= 0 && x <= [4, 4, 2][k])) inside.push(c);
+  const scout = new cubes.Scout(space),
+    fresh = new cubes.Scout(space),
+    pass = (c) => filled[c] === 1;
+  let looks = 0;
+  for (let k = 0; k < 20000; k++) {
+    filled[inside[Math.floor(random() * inside.length)]] ^= 1;
+    for (let j = 0; j < 5; j++) {
+      const c = inside[Math.floor(random() * inside.length)];
+      assert.equal(
+        scout.linked(c, pass),
+        fresh.around(c, pass) !== null,
+        `cell ${c} after ${k} changes`,
+      );
+      looks++;
+    }
+  }
+  say(`${looks} remembered answers about a changing body are right`);
+  let count = 0;
+  for (const kind of Object.keys(bodies.kinds))
+    for (const floor of [true, false]) {
+      const random = bodies.dice(kind.length + (floor ? 50 : 60));
+      for (let k = 0; k < 24; k++) {
+        const { start, target } = bodies.pair(random, kind, 30, 90, floor);
+        for (const mode of ['overlap', 'parallel']) {
+          const job = () => planner.plan({ start, target, options: { mode, floor } }),
+            plan = job();
+          assert.ok(plan.ok);
+          audit(plan);
+          assert.deepEqual(plan.moves, forgetful(job).moves, `${kind} ${k} ${mode}`);
+          count++;
+        }
+      }
+    }
+  say(`${count} plans are the same if the planner remembers nothing`);
+}
+
 /** Input that makes no sense stops at once, and equal input gives an equal plan. */
 function input() {
   const row = [
@@ -314,11 +385,22 @@ function input() {
 
 if (require.main === module) {
   const only = process.argv[2],
-    groups = { lattice, ticks, input, shapes, hard, lockedBodies, pairs, chain, balance };
+    groups = { lattice, ticks, input, shapes, hard, lockedBodies, pairs, memory, chain, balance };
   if (!only) {
     require('./audit-cases').run();
     require(path.join(__dirname, 'shapes.js')).run();
   }
   for (const [name, group] of Object.entries(groups)) if (!only || only === name) group();
 }
-module.exports = { lattice, ticks, input, shapes, hard, lockedBodies, pairs, chain, balance };
+module.exports = {
+  lattice,
+  ticks,
+  input,
+  shapes,
+  hard,
+  lockedBodies,
+  pairs,
+  memory,
+  chain,
+  balance,
+};

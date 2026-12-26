@@ -206,8 +206,6 @@ class Builder {
     /** Regions of free cells. They are kept up to date as long as that is easy. */
     this.air = null;
     this.stack = new Int32Array(volume);
-    /** For cells whose sides are not linked close by: ways around them that were found before. */
-    this.detours = new Map();
     this.scout = new Scout(space);
     this.start();
   }
@@ -436,14 +434,7 @@ class Builder {
     }
     // If one can walk around the cell close by, nothing is cut off.
     if ((linked[mask] || link(mask)) > 1) {
-      const pass = (x) => !kept[x] && map[x] !== WALL,
-        known = this.detours.get(c);
-      if (known?.every(pass)) return wide;
-      const detour = this.scout.around(c, pass);
-      if (detour) {
-        this.detours.set(c, detour);
-        return wide;
-      }
+      if (this.scout.linked(c, (x) => !kept[x] && map[x] !== WALL)) return wide;
       const { side, excess } = this.rooms(
         [0, 1, 2, 3, 4, 5].filter((i) => mask & (1 << i)).map((i) => c + steps[i]),
         c,
