@@ -12,7 +12,8 @@ const assert = require('node:assert/strict'),
   { parseMesh, maskFromImage } = require('../src/shapes'),
   { identifyText, identifyMask, identifyCells, signs } = require('../src/identify'),
   { sketch, outline, subjects, unknown, SAME } = require('../research/sketches'),
-  { dice, kinds } = require('../research/bodies');
+  { dice, kinds } = require('../research/bodies'),
+  { bodies } = require('../src/bodies');
 
 const { PI, sin, cos, abs, max, min, hypot, round } = Math,
   folder = path.join(__dirname, 'fixtures');
@@ -152,6 +153,69 @@ function further(part = 0, of = 1) {
   assert(like[like.length >> 1] > 0.85, 'the median likeness is ' + like[like.length >> 1]);
   return `${count} bodies of further shapes from 16 to 512 modules, median likeness ${like[like.length >> 1].toFixed(2)} from 64 modules on`;
 }
+/** The round bodies take over at some number of modules. They are sound in every size, also when hollow. */
+function rounded() {
+  const all = Object.entries(bodies);
+  let least = 1;
+  all.forEach(([id, { from }], i) => {
+    for (const n of [from, from + 1, [777, 1024, 1500, 2048][i % 4]])
+      least = min(least, sound(makeShape({ type: 'preset', id }, n), n, id + ' ' + n).metrics.iou);
+    if (i % 3) return;
+    const empty = sound(
+      makeShape({ type: 'preset', id }, 1000, { hollow: true }),
+      1000,
+      'hollow ' + id,
+    );
+    assert(empty.metrics.isHollow, id + ' has no room inside');
+  });
+  // One module less, and it is the plain recipe or the picture again.
+  const size = (n) => makeShape({ type: 'preset', id: 'dog' }, n).metrics.size.join();
+  assert.notEqual(size(bodies.dog.from - 1), size(bodies.dog.from));
+  return `${all.length} round bodies in three sizes each, IoU at least ${least.toFixed(2)}`;
+}
+/** The surface of an egg with these half axes, as plain triangles. */
+function eggMesh([rx, ry, rz], m = 24) {
+  const point = (i, j) => {
+      const [a, b] = [(PI * i) / m, (PI * j) / m];
+      return [rx * sin(a) * cos(b), ry * sin(a) * sin(b), rz * cos(a)];
+    },
+    list = [];
+  for (let i = 0; i < m; i++)
+    for (let j = 0; j < 2 * m; j++) {
+      const [a, b, c, d] = [point(i, j), point(i + 1, j), point(i + 1, j + 1), point(i, j + 1)];
+      list.push(a, b, c, a, c, d);
+    }
+  return Float64Array.from(list.flat());
+}
+/** A model keeps its proportions, however many modules there are. Measured by how far its cells spread. */
+function proportions() {
+  const spread = (cells, k) => {
+    const middle = cells.reduce((sum, c) => sum + c[k], 0) / cells.length;
+    return Math.sqrt(
+      cells.reduce((sum, c) => sum + (c[k] - middle) ** 2, 0) / cells.length + 1 / 12,
+    );
+  };
+  let worst = 0,
+    sum = 0,
+    count = 0;
+  for (const half of [
+    [1, 1, 1],
+    [1, 1, 1.37],
+    [1.73, 1.13, 0.91],
+    [2.6, 1, 1],
+  ])
+    for (const n of [256, 512, 1024, 2048]) {
+      const { cells } = makeShape({ type: 'mesh', triangles: eggMesh(half) }, n),
+        logs = half.map((v, k) => Math.log(spread(cells, k) / v)),
+        mean = (logs[0] + logs[1] + logs[2]) / 3,
+        off = max(...logs.map((v) => abs(v - mean)));
+      worst = max(worst, off);
+      sum += off;
+      count++;
+    }
+  assert(worst < 0.07 && sum / count < 0.03, `${worst} ${sum / count}`);
+  return `${count} eggs from 256 to 2048 modules, off by ${((100 * sum) / count).toFixed(1)} % on average and ${(100 * worst).toFixed(1)} % at most`;
+}
 function hollow() {
   const lines = [];
   for (const id of ['cube', 'sphere', 'cylinder', 'heart', 'torus', 'thin-bridge']) {
@@ -230,6 +294,30 @@ function drawings() {
     sound(makeShape(spec, n, { hollow: k % 7 === 0 }), n, JSON.stringify(spec).slice(0, 60) + n);
     count++;
   }
+  // A sculpted disc is round from all sides, and its two halves are the same.
+  const wobbly = blank(700, 700, (x, y) => hypot(x - 350, y - 350) < 330 + 3 * sin(x / 9)),
+    ball = sound(
+      makeShape({ type: 'mask', mask: wobbly, how: 'sculpt' }, 512),
+      512,
+      'sculpted disc',
+    ),
+    rows = new Map();
+  assert(ball.metrics.size[1] >= 5);
+  for (const [x, y, z] of ball.raw) {
+    const key = y + ' ' + z;
+    rows.set(key, [...(rows.get(key) ?? []), x]);
+  }
+  const turns = new Set([...rows.values()].map((row) => min(...row) + max(...row)));
+  assert.equal(turns.size, 1, 'the sculpted disc leans to one side');
+  // But a stem that leans to one side is no mistake. It does not become two.
+  const pear = blank(
+      200,
+      200,
+      (x, y) => hypot(x - 100, y - 130) < 62 || (y < 90 && abs(x - 100 - (90 - y) * 0.6) < 7),
+    ),
+    fruit = makeShape({ type: 'mask', mask: pear, how: 'sculpt' }, 600),
+    tip = fruit.cells.filter((c) => c[2] === fruit.metrics.size[2] - 1).map((c) => c[0]);
+  assert(max(...tip) - min(...tip) <= 3, 'the stem has two ends');
   return `plates, turned bodies and two views, and ${count} scribbles and texts`;
 }
 /** Pixels as a browser gives them. */
@@ -663,6 +751,8 @@ const groups = {
   known,
   further,
   hollow,
+  rounded,
+  proportions,
   drawings,
   pictures,
   meshes,

@@ -6,6 +6,7 @@
 const { Block, pieces, enclosed, articulation, connected, cutCells, voids } = require('./grid');
 const { list } = require('./presets');
 const { library: more } = require('./library');
+const { bodies } = require('./bodies');
 const letters = require('./letters');
 const {
   Volume,
@@ -42,7 +43,10 @@ function volumeOf({ id, name }, picture, body) {
   const key = id + ' ' + body,
     known = volumes.get(key);
   if (known) return known;
-  const volume = { turned: fromTurning, sculpted: fromSculpted, flat: fromMask }[body](picture(), name);
+  const volume = { turned: fromTurning, sculpted: fromSculpted, flat: fromMask }[body](
+    picture(),
+    name,
+  );
   if (volumes.size >= 64) volumes.delete(volumes.keys().next().value);
   volumes.set(key, volume);
   return volume;
@@ -201,9 +205,37 @@ function versions(design, n, hollow, tries = 12) {
   }
   return out;
 }
+/** The same for a round body. Only its scale changes, so a search in halves finds the best ones. */
+function sizes({ make }, n, hollow, tries = 12) {
+  const out = [];
+  for (const odd of [1, 0]) {
+    const look = (k) => {
+      const draft = sample(make(k, odd), hollow),
+        count = draft.block.count(),
+        cost = (draft.skin && !draft.void.some(Boolean) ? FULL : 0) + (odd ? 0 : 0.01),
+        found = { draft, dims: { k, odd }, count, cost, guess: cost + abs(count - n) * CELL };
+      if (!out.some((o) => o.count === count && o.dims.odd === odd)) out.push(found);
+      return count;
+    };
+    let low = 0,
+      high = 2 * Math.cbrt(n);
+    while (look(high) < n) {
+      low = high;
+      high *= 1.5;
+    }
+    for (let i = 0; i < 11; i++) {
+      const k = (low + high) / 2;
+      if (look(k) < n) low = k;
+      else high = k;
+    }
+  }
+  return out.sort((a, b) => a.guess - b.guess).slice(0, tries);
+}
 /** Price of a length that is off by a factor, and the usual price of one changed cell. */
 const STRETCH = 40,
   CELL = 0.3,
+  /** From so many modules on, squeezing a drawing or a model costs more. */
+  STRICT = 32,
   /** A hollow body that has no room inside is hardly what somebody wanted. */
   FULL = 20,
   /** The least that a changed cell can cost. */
@@ -665,6 +697,8 @@ function drafts(volume, n, { hollow, depth, detail }) {
     axes = [0, 1, 2],
     even = axes.map((k) => mirrored(volume, k)),
     square = !flat && size[0] === size[1] && even[0] && even[1] && turned(volume),
+    // The same factor shifts more cells in a larger shape, so there it costs more.
+    strict = STRETCH * max(1, n / STRICT),
     wide = new Map();
   /** The volume with its thin parts widened. Sizes of a module within 4 % share one. */
   const widen = (module) => {
@@ -773,7 +807,7 @@ function drafts(volume, n, { hollow, depth, detail }) {
             list.push({
               lay: [a, b, c],
               mean,
-              cost: extra + STRETCH * uneven + (a.cost + b.cost + c.cost) / 2,
+              cost: extra + strict * uneven + (a.cost + b.cost + c.cost) / 2,
               off,
             });
           }
@@ -947,7 +981,8 @@ function likeness(draft, data) {
     for (let y = 0; y < block.d; y++)
       for (let x = 0; x < block.w; x++, i++) {
         const inside =
-            (!open || z >= block.rim) && (whole.flat ? y >= block.rim && y < block.rim + layers : true),
+            (!open || z >= block.rim) &&
+            (whole.flat ? y >= block.rim && y < block.rim + layers : true),
           share = inside ? shares[x + grid[0] * ((whole.flat ? 0 : y) + grid[1] * z)] : 0;
         ideal += share;
         if (data[i]) {
@@ -1100,9 +1135,13 @@ function makeShape(spec, n, options = {}) {
   if (spec.type === 'preset') {
     const design = designs.get(spec.id);
     if (!design) throw Error('There is no shape called "' + spec.id + '".');
-    // A few recipes have a picture for robots that are too small for them.
-    const picture = design.picture ?? (n < design.few?.below ? design.few.picture : null);
-    if (picture) {
+    // Many shapes have a round body for robots that are large enough, and a few recipes have a picture for
+    // robots that are too small for them.
+    const round_ = bodies[spec.id],
+      picture = design.picture ?? (n < design.few?.below ? design.few.picture : null);
+    if (n >= round_?.from)
+      made = { name: design.name, best: choose(sizes(round_, n, o.hollow), n), notes: [] };
+    else if (picture) {
       const volume = volumeOf(design, picture, bodyOf(design, n));
       made = { ...fromVolume(volume, n, o, design.name, { detail: DETAIL }), notes: [] };
     } else made = fromDesign(design, n, o);
@@ -1110,7 +1149,12 @@ function makeShape(spec, n, options = {}) {
   else if (spec.type === 'mask' && spec.how === 'revolve')
     made = fromVolume(fromTurning(spec.mask, 'The drawing'), n, o, spec.name || 'Turned drawing');
   else if (spec.type === 'mask' && spec.how === 'sculpt')
-    made = fromVolume(fromSculpted(spec.mask, 'The drawing'), n, o, spec.name || 'Sculpted drawing');
+    made = fromVolume(
+      fromSculpted(spec.mask, 'The drawing'),
+      n,
+      o,
+      spec.name || 'Sculpted drawing',
+    );
   else if (spec.type === 'mask')
     made = fromVolume(fromMask(spec.mask), n, o, spec.name || 'Drawing', {
       depth: checkDepth(spec.depth, n),

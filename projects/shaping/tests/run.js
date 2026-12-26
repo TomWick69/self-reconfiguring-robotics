@@ -10,7 +10,10 @@ const root = resolve(__dirname, '..'),
   thirds = ['0/3', '1/3', '2/3'];
 
 const planner = 'lattice ticks input shapes hard lockedBodies pairs chain balance'.split(' '),
-  shapes = 'grids hollow drawings pictures meshes sculptures words refusals'.split(' ');
+  shapes =
+    'grids hollow rounded proportions drawings pictures meshes sculptures words refusals'.split(
+      ' ',
+    );
 /** @type {string[][]} the slow ones first */
 const checks = process.argv.includes('--browser')
   ? ['inputs', 'plans', 'scene', 'views'].map((part) => [python, '-Bu', 'tests/browser.py', part])

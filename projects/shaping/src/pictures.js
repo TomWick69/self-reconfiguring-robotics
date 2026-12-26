@@ -335,32 +335,130 @@ function fromTurning(mask, name) {
   return cut;
 }
 /**
- * The outline puffed into a rounded 3D body: thin limbs stay round and slender, while broad parts
- * dome smoothly in depth. The front view stays faithful to the drawing.
+ * For every filled place of a picture the radius of the largest disc that holds it and fits into the picture.
+ * A limb gets half its width everywhere, and a round part its radius.
  */
-function fromSculpted(mask, name = 'The drawing') {
-  const flat = fromMask(mask, name),
-    [w, , h] = flat.size,
-    deep = flat.depths,
-    a = w + 2;
-  let rmax = 0;
+function thickness(w, h, inside) {
+  const out = new Float64Array(w * h),
+    discs = [];
+  for (let z = 0, i = 0; z < h; z++)
+    for (let x = 0; x < w; x++, i++) {
+      const r = inside(x, z);
+      if (r <= 0) continue;
+      // Only a disc whose neighbors do not hold it entirely can be the largest one somewhere.
+      if (
+        inside(x + 1, z) < r + 0.95 &&
+        inside(x - 1, z) < r + 0.95 &&
+        inside(x, z + 1) < r + 0.95 &&
+        inside(x, z - 1) < r + 0.95
+      )
+        discs.push([r, x, z]);
+    }
+  discs.sort((a, b) => b[0] - a[0]);
+  const used = [];
+  for (const disc of discs) {
+    const [r, cx, cz] = disc;
+    // Nothing new if it lies in a larger one, up to half a pixel.
+    if (used.some(([s, x, z]) => (x - cx) ** 2 + (z - cz) ** 2 <= (s - r + 0.5) ** 2)) continue;
+    used.push(disc);
+    for (let z = max(0, ceil(cz - r)); z <= min(h - 1, cz + r); z++)
+      for (let x = max(0, ceil(cx - r)); x <= min(w - 1, cx + r); x++) {
+        const i = x + w * z;
+        // The largest one comes first, so the first one counts.
+        if (!out[i] && (x - cx) ** 2 + (z - cz) ** 2 < r * r) out[i] = r;
+      }
+  }
+  for (let z = 0, i = 0; z < h; z++)
+    for (let x = 0; x < w; x++, i++) out[i] ||= max(0, inside(x, z));
+  return out;
+}
+/** Average over a small square, but only over places of the picture. So steps get soft and the edge stays. */
+function soften(field, w, h, reach) {
+  if (reach < 1) return field;
+  let from = field;
+  for (const [step, length, lines] of [
+    [1, w, h],
+    [w, h, w],
+  ]) {
+    const to = new Float64Array(field.length);
+    for (let l = 0; l < lines; l++) {
+      const start = step === 1 ? l * w : l;
+      let sum = 0,
+        count = 0;
+      for (let k = -reach; k < length; k++) {
+        const next = k + reach,
+          last = k - reach - 1;
+        if (next < length && from[start + next * step] > 0) {
+          sum += from[start + next * step];
+          count++;
+        }
+        if (last >= 0 && from[start + last * step] > 0) {
+          sum -= from[start + last * step];
+          count--;
+        }
+        if (k >= 0 && from[start + k * step] > 0) to[start + k * step] = sum / count;
+      }
+    }
+    from = to;
+  }
+  return from;
+}
+/**
+ * A picture that is its own mirror image but for a wobbly edge gets exactly symmetric. A part that only one side
+ * has, such as a slanted stem, is no wobble, and then the picture stays as it is.
+ */
+function mirrorMask(volume) {
+  const { size, data } = volume,
+    [w, , h] = size,
+    odd = new Uint8Array(data.length);
+  let both = 0,
+    all = 0;
   for (let z = 0; z < h; z++)
     for (let x = 0; x < w; x++) {
-      const r = deep[x + 1 + a * (z + 1)] - 0.5;
-      if (r > rmax) rmax = r;
+      const a = data[x + w * z],
+        b = data[w - 1 - x + w * z];
+      if (a || b) all++;
+      if (a && b) both++;
+      else if (a || b) odd[x + w * z] = 1;
     }
-  const long = max(w, h),
-    cap = max(1, min(rmax, 0.19 * long)),
+  if (both === all || both < 0.93 * all) return volume;
+  const deepest = new Volume(size, odd).depths.reduce((a, b) => max(a, b), 0) - 0.5;
+  if (deepest > 0.02 * max(w, h)) return volume;
+  const out = data.slice();
+  for (let z = 0; z < h; z++)
+    for (let x = 0; x < w >> 1; x++) {
+      // Of both halves the fuller one counts, so nothing thin gets lost.
+      const a = x + w * z,
+        b = w - 1 - x + w * z;
+      out[a] = out[b] = data[a] || data[b] ? 1 : 0;
+    }
+  return new Volume(size, out);
+}
+/**
+ * The outline as a rounded body: limbs become round, discs become balls, and broad parts get a flat dome. The
+ * front view stays faithful to the drawing.
+ */
+function fromSculpted(mask, name = 'The drawing') {
+  const flat = mirrorMask(fromMask(mask, name)),
+    [w, , h] = flat.size,
+    deep = flat.depths,
+    a = w + 2,
+    /** Distance to the edge. */
+    inside = (x, z) => (x < 0 || z < 0 || x >= w || z >= h ? 0 : deep[x + 1 + a * (z + 1)] - 0.5),
+    long = max(w, h),
+    cap = max(1, 0.2 * long),
+    // Soft, so that a limb grows out of a body and the steps of the picture do not count as limbs.
+    ball = soften(thickness(w, h, inside), w, h, max(1, round(0.03 * long))),
     half = new Float64Array(w * h);
   let maxHalf = 0;
   for (let z = 0, i = 0; z < h; z++)
     for (let x = 0; x < w; x++, i++) {
-      const r = deep[x + 1 + a * (z + 1)] - 0.5;
-      if (r > 0) {
-        const t = cap * Math.tanh(r / cap);
-        half[i] = t;
-        if (t > maxHalf) maxHalf = t;
-      }
+      const r = inside(x, z);
+      if (r <= 0) continue;
+      const u = min(1, r / ball[i]);
+      // Very broad parts do not get deeper and deeper.
+      half[i] = max(min(r, 1), cap * Math.tanh(ball[i] / cap) * sqrt(u * (2 - u)));
+      maxHalf = max(maxHalf, half[i]);
     }
   const depth = max(2, 2 * maxHalf),
     f = 1 / fineness(w, depth, h, 90000),
