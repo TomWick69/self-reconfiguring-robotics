@@ -14,9 +14,15 @@ const planner = 'lattice ticks input shapes hard lockedBodies pairs chain balanc
     'grids hollow rounded proportions patched drawings pictures meshes sculptures words refusals'.split(
       ' ',
     );
+const looks = 'load colors models match files clips'.split(' ');
 /** @type {string[][]} the slow ones first */
 const checks = process.argv.includes('--browser')
-  ? ['inputs', 'plans', 'scene', 'views'].map((part) => [python, '-Bu', 'tests/browser.py', part])
+  ? ['looks', 'inputs', 'plans', 'scene', 'views'].map((part) => [
+      python,
+      '-Bu',
+      'tests/browser.py',
+      part,
+    ])
   : [
       ...thirds.map((part) => [node, 'tests/shapes.js', 'known', part]),
       ...thirds.map((part) => [node, 'tests/shapes.js', 'further', part]),
@@ -27,6 +33,8 @@ const checks = process.argv.includes('--browser')
       [node, require.resolve('typescript/bin/tsc'), '--noEmit', '--checkJs'],
       [node, join(dirname(require.resolve('eslint/package.json')), 'bin/eslint.js'), '.'],
       ...shapes.map((group) => [node, 'tests/shapes.js', group]),
+      // Two of the scripts of the page are modules, and Node says so every time.
+      ...looks.map((group) => [node, '--no-warnings', 'tests/looks.js', group]),
       [node, 'tests/hashes.js'],
     ];
 

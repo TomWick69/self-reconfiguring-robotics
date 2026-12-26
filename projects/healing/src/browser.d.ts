@@ -6,10 +6,10 @@ declare const Kit: typeof import('../../shaping/src/vendor/entry.mjs');
 interface Elements {
   button:
     | 'axes' | 'back' | 'cancel' | 'close' | 'closePanel' | 'dismiss' | 'expand' | 'fit' | 'go' | 'guide'
-    | 'lapse' | 'minus' | 'next' | 'panelToggle' | 'photo' | 'play' | 'plus' | 'projection' | 'reset'
+    | 'lapse' | 'minus' | 'next' | 'panelToggle' | 'photo' | 'play' | 'plus' | 'projection' | 'record' | 'reset'
     | 'restore' | 'theme' | 'ways' | 'doSmash' | 'doCut' | 'doFeed' | 'finish' | 'other' | 'live';
   input:
-    | 'count' | 'ghost' | 'lighting' | 'loss' | 'numbered' | 'reach' | 'spin' | 'storm' | 'talk'
+    | 'count' | 'cutAt' | 'ghost' | 'lighting' | 'loss' | 'numbered' | 'reach' | 'spin' | 'storm' | 'talk'
     | 'timeline' | 'trails' | 'wish';
   select: 'colors' | 'speed' | 'startPick' | 'target' | 'view';
   canvas: 'grid';

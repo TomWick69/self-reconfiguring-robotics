@@ -13,6 +13,7 @@ import {
   aim,
   capture,
   backdrop,
+  scenery,
   sculpt,
   circle,
   outline,
@@ -26,7 +27,9 @@ import {
   buildHalos,
   buildTrails,
   buildShade,
+  loadColor,
 } from '../../shaping/src/materials.js';
+import { createCut } from '../../shaping/src/cut.js';
 import { createRig, gestures, painter, gizmo, orbit, calm } from '../../shaping/src/rig.js';
 import { surface } from '../../shaping/src/outline.js';
 import { ROLES } from './kernel.mjs';
@@ -80,26 +83,30 @@ const key = (x, y, z) => x + 2048 + 4096 * (y + 2048 + 4096 * (z + 8)),
   mix = (a, b, k) => a + (b - a) * k;
 
 /** Clear faces in one color. Those of filled cells are left out. */
-function pane(opacity) {
+function pane(opacity, cut) {
   const mesh = new T.Mesh(
     new T.BufferGeometry(),
     new T.ShaderMaterial({
       transparent: true,
       depthWrite: false,
-      uniforms: { color: { value: new T.Color() }, opacity: { value: opacity } },
+      uniforms: { color: { value: new T.Color() }, opacity: { value: opacity }, cut },
       vertexShader: `
         attribute float open;
+        uniform vec4 cut;
         varying float vOpen;
+        varying float vBeyond;
         void main() {
           vOpen = open;
+          vBeyond = dot( ( modelMatrix * vec4( position, 1.0 ) ).xyz, cut.xyz ) - cut.w;
           gl_Position = projectionMatrix * modelViewMatrix * vec4( position, 1.0 );
         }`,
       fragmentShader: `
         uniform vec3 color;
         uniform float opacity;
         varying float vOpen;
+        varying float vBeyond;
         void main() {
-          if ( vOpen < 0.5 ) discard;
+          if ( vOpen < 0.5 || vBeyond > 0.001 ) discard;
           gl_FragColor = vec4( color, opacity );
         }`,
     }),
@@ -220,8 +227,11 @@ export function tree(frame, words = frame, ids = null) {
  *   hover: (e: PointerEvent) => void, leave: () => void }} Tool
  */
 
-/** @param {{ tool: () => Tool, moved: () => void }} hooks */
-export function createScene({ tool, moved }) {
+/**
+ * @param {{ tool: () => Tool, moved: () => void,
+ *   dye: (look: string | null, cells: number[][]) => Uint8Array | null }} hooks dye knows the natural colors of a shape
+ */
+export function createScene({ tool, moved, dye }) {
   const canvas = $('grid'),
     renderer = makeRenderer(canvas),
     environment = studio(renderer),
@@ -255,7 +265,9 @@ export function createScene({ tool, moved }) {
     axes = gizmo($('axes'));
   new ResizeObserver(refresh).observe(canvas);
   let turning = false,
-    turned = 0;
+    turned = 0,
+    /** Somebody draws one picture of a video after the other. */
+    filming = false;
   function changed() {
     renderer.shadowMap.needsUpdate = true;
     refresh();
@@ -267,7 +279,7 @@ export function createScene({ tool, moved }) {
     if (stored.x !== w || stored.y !== h) renderer.setSize(w, h, false);
     for (const l of lines) l.uniforms.view.value.set(w, h);
     const time = performance.now();
-    if (turning) {
+    if (turning && !filming) {
       if (!canvas.classList.contains('grabbing'))
         rig.goal.yaw += Math.min(0.1, (time - turned) / 1000) * 0.16;
       turned = time;
@@ -279,6 +291,14 @@ export function createScene({ tool, moved }) {
     moved();
     return moving || turning || grows;
   }
+
+  /* The cut goes through the box around all robots and their drawings. */
+  const cut = createCut({
+    camera: () => rig.goal,
+    changed() {
+      if (seen) show(seen);
+    },
+  });
 
   /* The floor: a round plate under everything that happens */
   const floor = new T.Mesh(new T.BufferGeometry(), ground.material),
@@ -370,7 +390,7 @@ export function createScene({ tool, moved }) {
   const halos = buildHalos(MOST),
     trails = buildTrails(8192),
     geometry = buildModule(),
-    state = new T.InstancedBufferAttribute(new Float32Array(2 * ALL), 2),
+    state = new T.InstancedBufferAttribute(new Float32Array(3 * ALL), 3),
     swarm = new T.InstancedMesh(geometry, body.material, ALL),
     /** The number of the module that is drawn at this place, or -1 for a piece of a blow. */
     drawn = new Int32Array(ALL).fill(-1),
@@ -381,6 +401,8 @@ export function createScene({ tool, moved }) {
   swarm.frustumCulled = false;
   swarm.castShadow = swarm.receiveShadow = true;
   scene.add(trails.mesh, halos.mesh, swarm);
+  // Nobody is there yet.
+  swarm.count = 0;
 
   /** Every module keeps a field for its number, and the color that it has right now. */
   const fields = new Map(),
@@ -491,7 +513,53 @@ export function createScene({ tool, moved }) {
         return ramp('near', 'far', depth[i] / deepest).multiplyScalar(g);
       };
     }
+    if (mode === 'natural') {
+      const hues = natural(answer);
+      return (i, moving) => {
+        const at = hues.get(key(f.cell[3 * i], f.cell[3 * i + 1], f.cell[3 * i + 2])),
+          g = 1 + 0.5 * (grain(f.id[i]) - 1);
+        // On its way a module is gray. It takes on the color of its place when it arrives.
+        return (at && !moving ? shade.copy(at) : shade.copy(colors.pale)).multiplyScalar(g);
+      };
+    }
+    if (mode === 'load')
+      return (i, moving) => {
+        const value = strain.values.get(f.id[i]);
+        return moving || value === undefined
+          ? shade.copy(colors.pale)
+          : loadColor(shade, value / strain.most, isDark());
+      };
     return (i) => shade.copy(colors.rest).multiplyScalar(grain(f.id[i]));
+  }
+  /** The load on every module by its number, and the one that has the darkest color. */
+  let strain = { values: new Map(), most: 1 };
+  let painted = '',
+    /** The natural color of every cell of the drawings that the robots follow. */
+    places = new Map();
+  function natural({ robots }) {
+    const list = robots.filter((r) => r.plan?.look && hulls.has(r.plan.key)),
+      stamp = list.map(({ plan }) => plan.key + plan.at).join('|');
+    if (stamp === painted) return places;
+    painted = stamp;
+    places = new Map();
+    for (const { plan } of list) {
+      const hull = hulls.get(plan.key);
+      hull.hues ??= { list: dye(plan.look, hull.cells) };
+      const { list: rgb } = hull.hues;
+      if (rgb)
+        hull.cells.forEach(([x, y, z], i) =>
+          places.set(
+            key(x + plan.at[0], y + plan.at[1], z + plan.at[2]),
+            new T.Color().setRGB(
+              rgb[3 * i] / 255,
+              rgb[3 * i + 1] / 255,
+              rgb[3 * i + 2] / 255,
+              T.SRGBColorSpace,
+            ),
+          ),
+        );
+    }
+    return places;
   }
 
   const b = new T.Box3();
@@ -505,6 +573,7 @@ export function createScene({ tool, moved }) {
       { frame: f } = answer,
       mode = $('colors').value,
       glows = mode === 'motion',
+      sparks = glows || mode === 'natural',
       small = mode === 'tree',
       streaks = glows && $('trails').checked,
       colorOf = painterOf(seen, answer, mode),
@@ -518,6 +587,11 @@ export function createScene({ tool, moved }) {
     b.makeEmpty();
     air.clear();
     count = lamps = strips = 0;
+    if (box)
+      cut.around(
+        [box.min.x + 0.5, 0.5 - box.max.z, box.min.y],
+        [box.max.x - 0.5, -0.5 - box.min.z, box.max.y - 1],
+      );
     film.look(
       now,
       (s) => {
@@ -527,17 +601,19 @@ export function createScene({ tool, moved }) {
           x += carry.by[0];
           y += carry.by[1];
         }
-        const k = count++,
-          scale = s.size * (small && s.i >= 0 ? SMALL : 1),
+        const left = cut.left(x, y, s.z),
+          k = count++,
+          scale = Math.max(1e-4, s.size * (small && s.i >= 0 ? SMALL : 1) * left),
           up = s.z + 0.5,
           back = -y,
           heat = glows || s.i < 0 ? s.heat : 0;
         matrices.set(tumble(s.spin, scale), 16 * k);
         matrices.set([x, up, back, 1], 16 * k + 12);
-        drawn[k] = s.i < 0 ? -1 : s.id;
-        state.array[2 * k] = heat;
+        drawn[k] = s.i < 0 || left < 0.5 ? -1 : s.id;
+        state.array[3 * k] = heat;
+        state.array[3 * k + 2] = sparks ? s.flash : 0;
         if (s.i < 0) {
-          state.array[2 * k + 1] = -1;
+          state.array[3 * k + 1] = -1;
           shade.copy(colors.rest).multiplyScalar(0.8);
           shades.set([shade.r, shade.g, shade.b], 3 * k);
           if (scale > 0.5) air.fill(x, up, back);
@@ -545,7 +621,7 @@ export function createScene({ tool, moved }) {
           const field = fields.get(s.id) ?? 0,
             at = 3 * field;
           spots.set([x, y, s.z], 3 * s.i);
-          state.array[2 * k + 1] = field;
+          state.array[3 * k + 1] = field;
           // While all are still talking, nobody moves.
           if (f.role[s.i] === DEAD) shade.copy(colors.dead).multiplyScalar(grain(s.id));
           else colorOf(s.i, f.way[s.i] >= 0 && !(talk && !talk.moves));
@@ -558,12 +634,12 @@ export function createScene({ tool, moved }) {
           tints[at + 1] = mix(tints[at + 1], shade.g, quick);
           tints[at + 2] = mix(tints[at + 2], shade.b, quick);
           shades.set(tints.subarray(at, at + 3), 3 * k);
-          if (!small) air.fill(x, up, back);
+          if (!small && left > 0.5) air.fill(x, up, back);
           b.expandByPoint(V(x - 0.5, s.z, back - 0.5)).expandByPoint(
             V(x + 0.5, s.z + 1, back + 0.5),
           );
         }
-        if (heat <= 0.01) return;
+        if (heat <= 0.01 || left < 0.5) return;
         air.warm(x, up, back, heat);
         if (lamps < MOST) halos.at.set([x, up, back, heat], 4 * lamps++);
       },
@@ -607,8 +683,8 @@ export function createScene({ tool, moved }) {
   }
 
   /* Lines: the outline of the drawing, the tree, wishes, and what the tools show */
-  const edges = buildLines({ width: 1.3 }),
-    behind = buildLines({ width: 1.1, hidden: true }),
+  const edges = buildLines({ width: 1.3, cut: cut.plane }),
+    behind = buildLines({ width: 1.1, hidden: true, cut: cut.plane }),
     branches = buildLines({ width: 2 }),
     chain = buildLines({ width: 2.6 }),
     veiled = buildLines({ width: 1.6, hidden: true }),
@@ -616,8 +692,8 @@ export function createScene({ tool, moved }) {
     agrees = buildLines({ width: 3 }),
     cursor = buildLines({ width: 2 }),
     lines = [edges, behind, branches, chain, veiled, asks, agrees, cursor],
-    glass = pane(0.05),
-    gift = pane(0.16);
+    glass = pane(0.05, cut.plane),
+    gift = pane(0.16, { value: [0, 0, 0, 1] });
   scene.add(glass, gift, ...lines.map((l) => l.mesh));
   /** Outlines of all drawings so far. */
   const hulls = new Map();
@@ -764,6 +840,7 @@ export function createScene({ tool, moved }) {
     };
   }
   scene.add(banner);
+  banner.visible = false;
 
   /* Views */
   /** Corners of a box, and some floor around it. */
@@ -864,7 +941,7 @@ export function createScene({ tool, moved }) {
     glass.material.uniforms.color.value.copy(colors.edge);
     for (const l of [cursor, gift.material]) l.uniforms.color.value.copy(colors.help);
     banner.userData.build();
-    plans = '';
+    plans = painted = '';
     if (seen) {
       lights(b, true);
       show(seen);
@@ -948,7 +1025,12 @@ export function createScene({ tool, moved }) {
     fit,
     preset,
     rig,
+    cut,
     hit,
+    /** Learn the load on every module. @param {{ values: Map<number, number>, most: number }} next */
+    strain(next) {
+      strain = next;
+    },
     /** Learn the outlines of new drawings. @param {Record<string, number[][]>} list */
     learn(list) {
       for (const [name, cells] of Object.entries(list)) {
@@ -964,7 +1046,8 @@ export function createScene({ tool, moved }) {
     clear() {
       hulls.clear();
       named.clear();
-      plans = '';
+      plans = painted = '';
+      strain = { values: new Map(), most: 1 };
       box = null;
       hall = null;
       selected = -1;
@@ -1020,6 +1103,31 @@ export function createScene({ tool, moved }) {
       body.uniforms.numbered.value = Number(on);
       body.uniforms.mark.value = on ? NUMBER : look.mark;
       if (seen) show(seen);
+    },
+    /** The size of the canvas on the page. */
+    get size() {
+      rig.measure();
+      return rig.size;
+    },
+    /** Get ready for a video, or go back to normal. */
+    film(on) {
+      filming = on;
+      rig.settle();
+      turned = performance.now();
+      if (!on) paint.usual();
+    },
+    /**
+     * Put the present moment on a sheet of paper, over the background of the page.
+     * @param {CanvasRenderingContext2D} paper
+     * @param {number} seconds since the last picture
+     */
+    picture(paper, seconds) {
+      const { width, height } = paper.canvas;
+      if (turning) rig.goal.yaw += 0.16 * seconds;
+      rig.settle();
+      paint.still(width / rig.size[0]);
+      scenery(paper, tone('back-0'), tone('back-1'));
+      paper.drawImage(canvas, 0, 0, width, height);
     },
     photo() {
       rig.settle();

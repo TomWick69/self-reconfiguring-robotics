@@ -91,8 +91,8 @@ export function createNumbers({ film, seek, format }) {
   };
   svg.onclick = (e) => seek(tickAt(e));
 
-  function rows(entries) {
-    $('sums').replaceChildren(
+  function rows(box, entries) {
+    box.replaceChildren(
       ...entries.map(([name, value, text]) => {
         const row = document.createElement('div');
         for (const [tag, content] of [
@@ -126,7 +126,33 @@ export function createNumbers({ film, seek, format }) {
             ? `It has also checked every finished shape cell by cell, ${format(audit.done)} so far.`
             : '')
         : audit.fault.message + ' The broken rule is called “' + audit.fault.code + '”.';
-      rows([
+      const { loads } = frame,
+        weights = (x) =>
+          x < 0.05 ? 'None' : format(x, x < 10 ? 1 : 0) + (x === 1 ? ' weight' : ' weights');
+      rows(
+        $('burden'),
+        loads
+          ? [
+              [
+                'Strongest pull',
+                weights(loads.pull),
+                'So much the magnets of one side must hold at least. One weight is that of one module.',
+              ],
+              [
+                'Largest squeeze',
+                weights(loads.push),
+                'The largest force that presses on one side.',
+              ],
+              [
+                'Largest stress',
+                weights(loads.most),
+                'At the edge of a side, where squeezing and bending add up.' +
+                  (loads.tips ? ' One of them would tip over, so its feet were held.' : ''),
+              ],
+            ]
+          : [['', '…', '']],
+      );
+      rows($('sums'), [
         ['Time', format(answer.time) + ' ticks', 'In one tick a module slides by one cell.'],
         ['Steps', format(steps), 'Cells that all modules have passed together.'],
         [

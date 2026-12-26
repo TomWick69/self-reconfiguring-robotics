@@ -477,6 +477,8 @@ class Live {
                 ...(CARPETS.includes(plan.shape) ? plan.holes : []),
               ].join(' '),
               made: plan,
+              /** Whose colors belong to it. */
+              look: plan.hang ? null : (plan.shape.tag ?? plan.shape.id ?? null),
               n: plan.n,
               at: ['x', 'y', 'z'].map((k, i) => plan[k] - head.m[k] + head.cell[i]),
             }

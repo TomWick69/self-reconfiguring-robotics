@@ -9,6 +9,9 @@ import {
   identifyText,
   maskFromImage,
   parseMesh,
+  dye,
+  paintPicture,
+  paintMesh,
 } from './kernel.mjs';
 import { solver } from './jobs.js';
 import { trace, cooling } from './motion.js';
@@ -21,6 +24,7 @@ import { pack, unpack } from './saved.js';
 import { thumb } from './thumbs.js';
 import { some } from './words.js';
 import { calm } from './rig.js';
+import { record, sizeOf, RATE } from './video.js';
 import {
   $,
   all,
@@ -85,6 +89,8 @@ const fresh = () => ({
   mode: 'parallel',
   /** The swarm must stand by itself at every moment. */
   support: false,
+  /** Modules may make a detour to a place that has their color. */
+  match: false,
 });
 let o = fresh();
 /** Shapes that a person made here, newest first. @type {Wish[]} */
@@ -102,12 +108,16 @@ let run = null,
   rest = 0,
   fade = 1,
   animation = 0,
-  last = 0;
+  last = 0,
+  /** The pictures of a video are drawn one after the other. */
+  filming = false;
 const worker = solver(compute),
   /** Plans the way back while the first one plans the way there. */
   partner = solver(compute),
   bench = solver(compute),
-  helper = solver(compute);
+  helper = solver(compute),
+  /** Works out what the modules carry. */
+  scale = solver(compute);
 
 /** @type {ReturnType<typeof createStage>} */
 let scene;
@@ -195,9 +205,26 @@ function stop() {
 const build = (wish, hollow = false) =>
   ask({ task: 'shape', spec: wish.spec, n: o.n, options: { hollow } });
 
+/** The natural colors of all modules, in the place where they start and in the place where they end. */
+function dyes(from, to, plan) {
+  const last = settle(plan),
+    aim = dye(to.spec, plan.target),
+    slots = new Map(plan.target.map((c, i) => [c.join(), i]));
+  return {
+    from: dye(from.spec, plan.start),
+    // A planner that gave up leaves modules outside of the shape.
+    to:
+      aim &&
+      Uint8Array.from({ length: 3 * last.length }, (_, k) => {
+        const slot = slots.get(last[Math.floor(k / 3)].join());
+        return slot === undefined ? 128 : aim[3 * slot + (k % 3)];
+      }),
+  };
+}
 /** Everything about one change: the plan, the verdict, and how to draw it. */
 const change = ({ from, to, shape, identity = null, plan, audit }) =>
   scene.prepare({
+    dyes: dyes(from, to, plan),
     from,
     to,
     shape,
@@ -212,6 +239,8 @@ const change = ({ from, to, shape, identity = null, plan, audit }) =>
     rate: beat,
     pace: 1,
     lapse: 1,
+    /** The largest stress so far. It has the darkest color. */
+    heaviest: 1,
   });
 /** Choose how fast every change plays, so that nobody has to wait for minutes. */
 function tempo() {
@@ -236,8 +265,10 @@ const still = (wish, { shape }) =>
     audit: null,
   });
 async function plan(start, from, to, { shape, identity }) {
-  const { mode, support } = o,
+  const { mode, support, match } = o,
+    paint = match && { own: dye(from.spec, start), want: dye(to.spec, shape.cells) },
     answer = await solve({
+      paint: paint && paint.own && paint.want ? paint : null,
       start,
       target: shape.cells,
       options: { mode, floor: true, support },
@@ -477,6 +508,7 @@ function draw() {
   const stage = current(),
     time = now - stage.at,
     over = time >= stage.ticks;
+  weigh(stage, Math.min(stage.ticks, Math.floor(time + 1e-6)));
   if (stage !== named) {
     title();
     report();
@@ -507,6 +539,69 @@ function draw() {
   facts.show(time);
   describePick();
 }
+/**
+ * Work out what the modules carry in a tick. Those that move hang on their neighbors. The answer of a worker comes a
+ * little later. If time goes on faster than that, some ticks are left out.
+ */
+function weigh(stage, tick) {
+  const wanted = $('colors').value === 'load',
+    known = stage.loads?.get(tick);
+  if (wanted && known) {
+    stage.heaviest = Math.max(stage.heaviest, known.most);
+    scene.strain({ values: known.values, most: stage.heaviest, soft: !!animation });
+    stage.load = known;
+  }
+  if (scale.busy || filming) return;
+  // The panel tells what the finished shape carries.
+  const next = wanted && !known ? tick : stage.loads?.has(stage.ticks) ? -1 : stage.ticks;
+  if (next < 0) return;
+  ask(burden(stage, next), scale).then(
+    (answer) => {
+      learn(stage, next, answer);
+      if (run?.stages.includes(stage) && !animation) draw();
+      if (next === stage.ticks && stage === current()) facts.renew();
+    },
+    () => {},
+  );
+}
+/** The job for the scale: the modules that rest in a tick, and how many weights each one has to hold. */
+function burden({ track, ticks }, tick) {
+  const cells = [],
+    ids = [],
+    moving = [],
+    spots = new Map();
+  for (let id = 0; id < track.n; id++) {
+    const { x, y, z, moving: goes } = track.look(id, tick);
+    if (goes && tick < ticks) moving.push([x, y, z]);
+    else {
+      spots.set([x, y, z].join(), cells.length);
+      cells.push([x, y, z]);
+      ids.push(id);
+    }
+  }
+  const weights = new Float64Array(cells.length).fill(1);
+  for (const [x, y, z] of moving) {
+    const near = [
+      [x + 1, y, z],
+      [x - 1, y, z],
+      [x, y + 1, z],
+      [x, y - 1, z],
+      [x, y, z + 1],
+      [x, y, z - 1],
+    ].flatMap((c) => spots.get(c.join()) ?? []);
+    for (const i of near) weights[i] += 1 / near.length;
+  }
+  return { task: 'loads', cells, weights, ids };
+}
+function learn(stage, tick, { stress, most, pull, push, tips, ids }) {
+  const values = new Float32Array(stage.track.n).fill(NaN);
+  ids.forEach((id, i) => (values[id] = stress[i]));
+  stage.loads ??= new Map();
+  if (stage.loads.size > 400) stage.loads.delete(stage.loads.keys().next().value);
+  const entry = { values, most, pull, push, tips };
+  stage.loads.set(tick, entry);
+  return entry;
+}
 function legend(moving, waiting, stage) {
   const mode = $('colors').value,
     n = stage.track.n,
@@ -521,6 +616,11 @@ function legend(moving, waiting, stage) {
       ['moving', 'Moving', moving],
       ['waiting', 'Waiting', waiting],
       ['resting', 'In place', n - moving - waiting],
+    ],
+    natural: [['none', '', '']],
+    load: [
+      ['load', 'Little to most stress:', stage.load ? format(stage.load.most) + ' weights' : '…'],
+      ['moved', 'Moving', moving],
     ],
   }[mode];
   const box = $('legend');
@@ -546,13 +646,11 @@ function seek(at) {
   fade = 1;
   draw();
 }
-function clock(time) {
-  animation = requestAnimationFrame(clock);
-  const seconds = Math.min(0.1, (time - last) / 1000),
-    stage = current(),
+/** Let some time go by. Returns false after the last rest at the end. */
+function advance(seconds) {
+  const stage = current(),
     end = stage.at + stage.ticks,
     speed = +$('speed').value;
-  last = time;
   if (rest > 0) {
     rest -= seconds;
     if (now >= end) after += seconds * speed * stage.rate;
@@ -561,9 +659,10 @@ function clock(time) {
       after = 0;
       fade = 1;
       if (now >= run.ticks) {
-        setPlay(false);
         after = cooling * stage.pace;
-      } else if (now >= end) {
+        return false;
+      }
+      if (now >= end) {
         // On to the next change. Its outline appears before anything moves.
         now = end + 1e-6;
         fade = 0;
@@ -577,6 +676,13 @@ function clock(time) {
       rest = now >= run.ticks ? 0.4 : 0.8;
     }
   }
+  return true;
+}
+function clock(time) {
+  animation = requestAnimationFrame(clock);
+  const seconds = Math.min(0.1, (time - last) / 1000);
+  last = time;
+  if (!advance(seconds)) setPlay(false);
   draw();
 }
 /** Play from here. First the outline of the target appears. */
@@ -678,6 +784,11 @@ function refreshForm() {
     : 'The target is filled inside.';
   for (const button of all('[data-planner]'))
     button.setAttribute('aria-pressed', String(button.dataset.planner === o.mode));
+  $('match').checked = o.match;
+  $('match').disabled = !['parallel', 'overlap'].includes(o.mode);
+  $('matchHelp').textContent = o.match
+    ? 'A module goes up to 12 steps farther if its natural color fits there. Whoever is in place already stays.'
+    : 'Everybody takes the shortest way, whatever color they have.';
   $('support').checked = o.support;
   $('supportHelp').textContent = o.support
     ? 'The swarm must stand by itself in every tick. Its center of mass always has to be above its feet.'
@@ -716,6 +827,15 @@ $('count').onchange = () => {
   o.n = +$('count').value;
   refreshForm();
   startOver();
+};
+$('match').onchange = () => {
+  o.match = $('match').checked;
+  if (o.match && $('colors').value === 'motion') {
+    $('colors').value = 'natural';
+    trim();
+  }
+  refreshForm();
+  again();
 };
 $('support').onchange = () => {
   o.support = $('support').checked;
@@ -905,12 +1025,15 @@ const preview = (spec, options = { hollow: false }) =>
 const sketch = createSketch({
   toMask: maskFromImage,
   parse: parseMesh,
+  tint: { picture: paintPicture, mesh: paintMesh, dye },
   size: () => o.n,
   preview,
   done({ name, spec, hollow = o.hollow && !spoken }) {
     o.hollow = hollow;
     spoken = false;
     refreshForm();
+    // Somebody who brings colors along wants to see them.
+    if (spec.paint && $('colors').value === 'motion') $('colors').value = 'natural';
     become(wishOf(name, spec));
   },
 });
@@ -941,12 +1064,12 @@ for (const button of all('[data-way]'))
     button.dataset.way === 'sculpt' ? sculpt() : sketch.open(button.dataset.way);
 /** Files can also be dropped anywhere on the page, or pasted. */
 function receive(list) {
-  const [chosen] = list || [];
+  const [chosen] = list ? [...list] : [];
   if (!chosen || !run) return;
   if (/\.json$/i.test(chosen.name)) load(chosen);
   else {
     sculptor.close();
-    sketch.take(chosen);
+    sketch.take([...list]);
   }
 }
 window.addEventListener('dragover', (e) => e.preventDefault());
@@ -1036,11 +1159,11 @@ const slug = (name) =>
     .replace(/[^a-z0-9]+/g, '-')
     .replace(/^-+|-+$/g, '') || 'shape';
 $('save').onclick = () => {
-  const { n, mode, hollow, support } = o;
+  const { n, mode, hollow, support, match } = o;
   download(
     'shaper-' + slug(run.stages.at(-1).to.name) + '.json',
     file(
-      [JSON.stringify(pack({ options: { n, mode, hollow, support }, stages: run.stages }))],
+      [JSON.stringify(pack({ options: { n, mode, hollow, support, match }, stages: run.stages }))],
       'application/json',
     ),
   );
@@ -1093,6 +1216,67 @@ async function load(chosen) {
   if (!calm()) begin(0.5);
 }
 $('photo').onclick = () => download('shaper-' + slug(current().to.name) + '.png', scene.photo());
+/** Make a video of the whole run, from the first shape to the last one, as fast as it plays right now. */
+async function shoot() {
+  if (!run.ticks) return notice('There are no moves to show yet.', 4);
+  const { now: before, after: glow } = { now, after },
+    begin = 0.6,
+    end = 1.4,
+    speed = +$('speed').value,
+    playing = run.stages.reduce((sum, s) => sum + s.ticks / s.rate / speed, 0),
+    seconds = begin + playing + 0.4 + 1.3 * (run.stages.length - 1) + end;
+  let stopped = false;
+  setPlay(false);
+  filming = true;
+  document.body.classList.add('recording');
+  expand(true);
+  scene.film(true);
+  now = after = fade = 0;
+  rest = begin;
+  try {
+    const [w, h] = scene.size,
+      { width, height } = sizeOf(w, h),
+      film = await record({
+        width,
+        height,
+        seconds,
+        async draw(paper, second) {
+          if (second > 0) advance(1 / RATE);
+          const stage = current(),
+            tick = Math.max(0, Math.min(stage.ticks, Math.floor(now - stage.at + 1e-6)));
+          // Every tick of a video shows its own load.
+          if ($('colors').value === 'load' && !stage.loads?.has(tick))
+            learn(stage, tick, await ask(burden(stage, tick), scale));
+          draw();
+          scene.picture(paper, 1 / RATE);
+        },
+        report: (share) =>
+          planning(`Making the video, ${Math.floor(100 * share)}%`, () => (stopped = true)),
+        stopped: () => stopped,
+      });
+    if (film)
+      download(
+        'shaper-' +
+          slug(run.stages.at(-1).to.name) +
+          (film.type === 'video/mp4' ? '.mp4' : '.webm'),
+        URL.createObjectURL(film),
+      );
+  } catch (error) {
+    notice('Could not make the video. ' + error.message);
+  } finally {
+    planning();
+    filming = false;
+    document.body.classList.remove('recording');
+    expand(false);
+    scene.film(false);
+    now = before;
+    after = glow;
+    rest = 0;
+    fade = 1;
+    draw();
+  }
+}
+$('record').onclick = shoot;
 $('saveModel').onclick = () =>
   download('shaper-' + slug(current().to.name) + '.glb', URL.createObjectURL(scene.glb()));
 $('saveMotion').onclick = () =>
@@ -1111,7 +1295,7 @@ $('guide').onclick = () =>
       '<p><b>Four planners.</b> <i>All at once</i> lets many modules travel at the same time. <i>One by one</i> moves one after the other and leaves in place what fits already. <i>Over a line</i> takes a long way around that always works. <i>Nearest first</i> is simple and sometimes gets stuck.</p>' +
       '<p><b>The audit.</b> A second program, written apart from the planners, replays every plan and looks for collisions, breaks and wrong numbers.</p>' +
       '<p><b>Limits.</b> This is a model. No such robot was built here. There is no friction, no motor torque and no swaying, the magnets are ideal, and every module is a cube on a grid.</p>' +
-      '<p><b>Keys.</b> / goes to the field, Space plays, the arrow keys step. D draws, S sculpts, A adds the shape to the chain. 0 fits the view, + and − zoom, C changes the colors, F hides the controls. Click a module to see its way.</p>' +
+      '<p><b>Keys.</b> / goes to the field, Space plays, the arrow keys step. D draws, S sculpts, A adds the shape to the chain. 0 fits the view, + and − zoom, C changes the colors, I cuts the swarm open, [ and ] move the cut, F hides the controls. Click a module to see its way.</p>' +
       '<p><b>Read on.</b> <a href="guides/guide-shaping.pdf" target="_blank" rel="noopener">The guide</a> explains everything in easy words. <a href="papers/shaping.pdf" target="_blank" rel="noopener">The paper</a> has the method, the proofs and the results.</p></div>',
   );
 shortcuts({
@@ -1132,6 +1316,9 @@ shortcuts({
   '+': 'plus',
   '=': 'plus',
   '-': 'minus',
+  i: () => scene.cut.next(),
+  '[': () => scene.cut.move(-0.05),
+  ']': () => scene.cut.move(0.05),
   escape() {
     if (document.body.classList.contains('expanded')) expand(false);
     else if (!$('answer').hidden) $('answer').hidden = true;
@@ -1169,6 +1356,7 @@ function fromLink() {
   if (mode && Object.hasOwn(modes, mode)) o.mode = mode;
   o.hollow = query.get('hollow') === '1';
   o.support = query.get('support') === '1';
+  o.match = query.get('match') === '1';
   const t = query.has('t') ? Number(query.get('t')) : NaN,
     colors = query.get('colors');
   if ([...$('colors').options].some((x) => x.value === colors)) $('colors').value = colors;

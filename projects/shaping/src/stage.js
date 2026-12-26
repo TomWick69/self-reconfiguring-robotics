@@ -11,6 +11,7 @@ import {
   aim,
   capture,
   backdrop,
+  scenery,
   sculpt,
   circle,
   plate,
@@ -26,7 +27,10 @@ import {
   buildTrails,
   buildShade,
   buildSerials,
+  loadColor,
 } from './materials.js';
+import { createCut } from './cut.js';
+import { smooth } from './motion.js';
 import { createRig, gestures, painter, gizmo, orbit } from './rig.js';
 import { surface } from './outline.js';
 import { modelGLB } from './gltf.js';
@@ -91,26 +95,30 @@ const place = ([x, y, z]) => V(x, z + 0.5, -y);
  */
 
 /** Clear faces in one color. Those of filled cells are left out. */
-function pane(opacity) {
+function pane(opacity, cut) {
   return new T.Mesh(
     new T.BufferGeometry(),
     new T.ShaderMaterial({
       transparent: true,
       depthWrite: false,
-      uniforms: { color: { value: new T.Color() }, opacity: { value: opacity } },
+      uniforms: { color: { value: new T.Color() }, opacity: { value: opacity }, cut },
       vertexShader: `
         attribute float open;
+        uniform vec4 cut;
         varying float vOpen;
+        varying float vBeyond;
         void main() {
           vOpen = open;
+          vBeyond = dot( ( modelMatrix * vec4( position, 1.0 ) ).xyz, cut.xyz ) - cut.w;
           gl_Position = projectionMatrix * modelViewMatrix * vec4( position, 1.0 );
         }`,
       fragmentShader: `
         uniform vec3 color;
         uniform float opacity;
         varying float vOpen;
+        varying float vBeyond;
         void main() {
-          if ( vOpen < 0.5 ) discard;
+          if ( vOpen < 0.5 || vBeyond > 0.001 ) discard;
           gl_FragColor = vec4( color, opacity );
         }`,
     }),
@@ -130,6 +138,18 @@ function skin({ faces }) {
   geometry.setAttribute('open', new T.BufferAttribute(new Uint8Array(corners).fill(1), 1));
   geometry.setIndex(new T.BufferAttribute(index, 1));
   return geometry;
+}
+
+/** Screen colors from 0 to 255 as light, or -1 where a module has no color. */
+function linear(list, n) {
+  const out = new Float32Array(3 * n).fill(-1),
+    color = new T.Color();
+  if (list)
+    for (let i = 0; i < n; i++)
+      color
+        .setRGB(list[3 * i] / 255, list[3 * i + 1] / 255, list[3 * i + 2] / 255, T.SRGBColorSpace)
+        .toArray(out, 3 * i);
+  return out;
 }
 
 /** @param {{ picked: (id: number) => void, tool: () => Tool | null | undefined }} hooks */
@@ -186,7 +206,7 @@ export function createStage({ picked, tool }) {
       stored = renderer.getSize(new T.Vector2());
     if (stored.x !== w || stored.y !== h) renderer.setSize(w, h, false);
     for (const l of lines) l.uniforms.view.value.set(w, h);
-    if (turning) {
+    if (turning && !filming) {
       const time = performance.now();
       if (!canvas.classList.contains('grabbing'))
         rig.goal.yaw += Math.min(0.1, (time - turned) / 1000) * 0.16;
@@ -198,7 +218,19 @@ export function createStage({ picked, tool }) {
     return moving || turning;
   }
   let turning = false,
-    turned = 0;
+    turned = 0,
+    /** Somebody draws one picture of a video after the other. */
+    filming = false;
+
+  /* The cut goes through the box around the start and the target. */
+  const cut = createCut({
+    camera: () => rig.goal,
+    changed() {
+      if (!stage || work) return;
+      pose();
+      changed();
+    },
+  });
 
   /* The floor */
   const floor = new T.Mesh(new T.BufferGeometry(), ground.material),
@@ -257,13 +289,13 @@ export function createStage({ picked, tool }) {
   scene.add(trails.mesh, halos.mesh);
   function instances(most) {
     const geometry = buildModule(),
-      state = new T.InstancedBufferAttribute(new Float32Array(2 * most), 2),
+      state = new T.InstancedBufferAttribute(new Float32Array(3 * most), 3),
       mesh = new T.InstancedMesh(geometry, body.material, most);
     geometry.setAttribute('state', state);
     mesh.instanceColor = new T.InstancedBufferAttribute(new Float32Array(3 * most).fill(1), 3);
     for (let i = 0; i < most; i++) {
       mesh.instanceMatrix.array.set([1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1], 16 * i);
-      state.array[2 * i + 1] = i;
+      state.array[3 * i + 1] = i;
     }
     mesh.frustumCulled = false;
     mesh.castShadow = mesh.receiveShadow = true;
@@ -277,7 +309,28 @@ export function createStage({ picked, tool }) {
   }
   /** Every block is a little different, as if it were machined on its own. */
   const grain = (id) => 0.94 + 0.12 * ((id * 0.61803) % 1);
-  const shade = new T.Color();
+  const shade = new T.Color(),
+    second = new T.Color();
+  /** The load that every module carries, or NaN for those that move, and the one that has the darkest color. */
+  /** @type {{ values: Float32Array, most: number, soft: boolean }} */
+  let strain = { values: new Float32Array(0), most: 1, soft: false },
+    /** What is shown right now. It follows softly while time goes by. */
+    felt = new Float32Array(0);
+  /** The natural color of a module goes from that of its first place to that of its last one while it travels. */
+  function natural(id, s) {
+    const { from, to } = stage.hues,
+      ways = stage.track.ways[id],
+      a = ways.length ? ways[0].t : 0,
+      b = ways.length ? ways.at(-1).b : stage.ticks,
+      k = b > a ? smooth((clock - a) / (b - a)) : 1;
+    for (const [list, out] of /** @type {[Float32Array, any][]} */ ([
+      [from, shade],
+      [to, second],
+    ]))
+      if (list[3 * id] < 0) out.copy(colors.rest);
+      else out.fromArray(list, 3 * id);
+    return shade.lerp(second, k).multiplyScalar(1 + 0.5 * (grain(id) - 1) + (s.moving ? 0.12 : 0));
+  }
   let counts = { moving: 0, placed: 0, waiting: 0 };
   /**
    * Put every module where it belongs. After the end of a change the time goes on for a
@@ -290,6 +343,7 @@ export function createStage({ picked, tool }) {
       { array: states } = swarm.geometry.attributes.state,
       mode = $('colors').value,
       glows = mode === 'motion',
+      sparks = glows || mode === 'natural',
       streaks = glows && $('trails').checked,
       pace = stage.pace,
       long = 4 * pace;
@@ -300,17 +354,23 @@ export function createStage({ picked, tool }) {
       pieces = 0;
     open.fill(1);
     air.clear();
+    if (mode === 'load' && felt.length !== count) felt = new Float32Array(count).fill(NaN);
+    const { min, max } = stage.view.both;
+    cut.around([min.x + 0.5, 0.5 - max.z, min.y], [max.x - 0.5, -0.5 - min.z, max.y - 1]);
     for (let id = 0; id < count; id++) {
       const s = track.look(id, clock, pace),
         x = s.x,
         y = s.z + 0.5,
         z = -s.y,
-        heat = glows ? s.heat : 0;
+        heat = glows ? s.heat : 0,
+        left = cut.left(s.x, s.y, s.z);
+      matrices[16 * id] = matrices[16 * id + 5] = matrices[16 * id + 10] = Math.max(left, 1e-4);
       matrices[16 * id + 12] = x;
       matrices[16 * id + 13] = y;
       matrices[16 * id + 14] = z;
-      states[2 * id] = heat;
-      air.fill(x, y, z);
+      states[3 * id] = heat;
+      states[3 * id + 2] = sparks ? s.flash : 0;
+      if (left > 0.5) air.fill(x, y, z);
       if (s.moving) moving++;
       else {
         const slot = goal.get(s.x, s.y, s.z);
@@ -321,20 +381,27 @@ export function createStage({ picked, tool }) {
         if (s.ahead) waiting++;
       }
       if (glows) shade.copy(colors.rest).multiplyScalar(grain(id));
-      else if (mode === 'kept') shade.copy(still[id] ? colors.kept : colors.moved);
+      else if (mode === 'natural') natural(id, s);
+      else if (mode === 'load') {
+        const value = strain.values.length === count ? strain.values[id] : NaN;
+        felt[id] =
+          strain.soft && felt[id] >= 0 && value >= 0 ? felt[id] + 0.2 * (value - felt[id]) : value;
+        if (felt[id] >= 0 && !s.moving) loadColor(shade, felt[id] / strain.most, isDark());
+        else shade.copy(colors.moved);
+      } else if (mode === 'kept') shade.copy(still[id] ? colors.kept : colors.moved);
       else shade.copy(s.moving ? colors.moving : s.ahead ? colors.waiting : colors.rest);
       if (id === selected) shade.copy(colors.marked);
       tints[3 * id] = shade.r;
       tints[3 * id + 1] = shade.g;
       tints[3 * id + 2] = shade.b;
-      if (heat > 0.01) {
+      if (heat > 0.01 && left > 0.5) {
         air.warm(x, y, z, heat);
         if (lamps < 2048) {
           halos.at.set([x, y, z, heat], 4 * lamps);
           lamps++;
         }
       }
-      if (streaks && s.heat > 0.01)
+      if (streaks && s.heat > 0.01 && left > 0.5)
         track.tail(
           id,
           clock,
@@ -366,15 +433,15 @@ export function createStage({ picked, tool }) {
   }
 
   /* The shape that the swarm heads for: its outline, and a breath of glass where a cell is still open */
-  const edges = buildLines({ width: 1.3 }),
-    behind = buildLines({ width: 1.1, hidden: true }),
+  const edges = buildLines({ width: 1.3, cut: cut.plane }),
+    behind = buildLines({ width: 1.1, hidden: true, cut: cut.plane }),
     route = buildLines({ width: 2.6 }),
     /** Where the next module of a sculpture goes, and the layer that is worked on. */
     cursor = buildLines({ width: 2 }),
     sheet = buildLines({ width: 0.8 }),
     lines = [edges, behind, route, cursor, sheet],
-    glass = pane(0.05),
-    hint = pane(0.16);
+    glass = pane(0.05, cut.plane),
+    hint = pane(0.16, { value: [0, 0, 0, 1] });
   glass.renderOrder = hint.renderOrder = 1;
   glass.frustumCulled = hint.frustumCulled = hint.visible = false;
   hint.geometry = skin(surface([[0, 0, 0]]));
@@ -723,6 +790,7 @@ export function createStage({ picked, tool }) {
         keyOf = (x, y, z) => x + 4096 + 8192 * (y + 4096 + 8192 * (z + 4096)),
         by = new Map(plan.target.map(([x, y, z], i) => [keyOf(x, y, z), i]));
       return Object.assign(change, {
+        hues: { from: linear(change.dyes?.from, track.n), to: linear(change.dyes?.to, track.n) },
         hull: surface(plan.target),
         goal: {
           size: slots.size,
@@ -750,6 +818,11 @@ export function createStage({ picked, tool }) {
     preset,
     select,
     rig,
+    cut,
+    /** Learn the load on every module. @param {{ values: Float32Array, most: number, soft: boolean }} next */
+    strain(next) {
+      strain = next;
+    },
     get counts() {
       return counts;
     },
@@ -785,6 +858,31 @@ export function createStage({ picked, tool }) {
         body.uniforms.serials.value ??= buildSerials(getComputedStyle(document.body).fontFamily);
       body.uniforms.numbered.value = +on;
       refresh();
+    },
+    /** The size of the canvas on the page. */
+    get size() {
+      rig.measure();
+      return rig.size;
+    },
+    /** Get ready for a video, or go back to normal. */
+    film(on) {
+      filming = on;
+      rig.settle();
+      turned = performance.now();
+      if (!on) paint.usual();
+    },
+    /**
+     * Put the present moment on a sheet of paper, over the background of the page.
+     * @param {CanvasRenderingContext2D} paper
+     * @param {number} seconds since the last picture
+     */
+    picture(paper, seconds) {
+      const { width, height } = paper.canvas;
+      if (turning) rig.goal.yaw += 0.16 * seconds;
+      rig.settle();
+      paint.still(width / rig.size[0]);
+      scenery(paper, tone('back-0'), tone('back-1'));
+      paper.drawImage(canvas, 0, 0, width, height);
     },
     photo() {
       rig.settle();

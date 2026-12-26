@@ -65,6 +65,7 @@
   <label>Camera<select id="view"><option value="angled">3D view</option><option value="iso">Isometric</option><option value="front">Front</option><option value="side">Side</option><option value="back">Back</option><option value="top">Top</option><option value="free" disabled>Free</option></select></label>
   <div class="row"><button id="projection" aria-pressed="false">Perspective</button><button id="minus" class="icon" title="Zoom out (−)" aria-label="Zoom out"><i data-icon="minus"></i></button><button id="plus" class="icon" title="Zoom in (+)" aria-label="Zoom in"><i data-icon="plus"></i></button></div>
   <hr>
+  <div class="opened"><span>Cut open</span><div class="segments small" role="group" aria-label="Cut the swarm open"><button data-cut="" title="Show everything">Off</button><button data-cut="x" title="Cut across x, from the side that you look at (I)">X</button><button data-cut="y" title="Cut across y, from the side that you look at (I)">Y</button><button data-cut="z" title="Cut across z, from the top (I)">Z</button></div><input type="range" id="cutAt" min="0" max="1" step="0.01" aria-label="How much of the swarm is left" hidden></div>
   <!--TOGGLES-->
   <label class="switch">Shadows<input type="checkbox" id="lighting" checked></label>
   <hr>

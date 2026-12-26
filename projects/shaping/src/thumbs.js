@@ -7,9 +7,9 @@ const yaw = -0.6,
   dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
 /** The three sides that this view can see: which neighbor hides them, their corners and their tone. */
 const sides = [
-  { way: [0, 1, 0], u: [1, 0, 0], v: [0, 0, 1], tone: '#a4a8b0' },
-  { way: [0, 0, 1], u: [1, 0, 0], v: [0, 1, 0], tone: '#7b7f88' },
-  { way: [-1, 0, 0], u: [0, 0, 1], v: [0, 1, 0], tone: '#5b5f68' },
+  { way: [0, 1, 0], u: [1, 0, 0], v: [0, 0, 1], tone: '#a4a8b0', light: 1.12 },
+  { way: [0, 0, 1], u: [1, 0, 0], v: [0, 1, 0], tone: '#7b7f88', light: 0.9 },
+  { way: [-1, 0, 0], u: [0, 0, 1], v: [0, 1, 0], tone: '#5b5f68', light: 0.68 },
 ].map((side) => ({
   ...side,
   corners: [
@@ -28,16 +28,21 @@ const sides = [
  * on dark ground.
  * @param {HTMLCanvasElement} canvas
  * @param {number[][]} cells
- * @param {{ margin?: number, most?: number, foot?: number }} [options] most: largest cell in 160ths of
- *   the width, foot: share of the height that stays free for a line of text
+ * @param {{ margin?: number, most?: number, foot?: number, colors?: Uint8Array | null }} [options] most: largest
+ *   cell in 160ths of the width, foot: share of the height that stays free for a line of text, colors: red, green
+ *   and blue for every cell
  */
-export function drawCells(canvas, cells, { margin = 0.04, most = 26, foot = 0 } = {}) {
+export function drawCells(
+  canvas,
+  cells,
+  { margin = 0.04, most = 26, foot = 0, colors = null } = {},
+) {
   const ctx = canvas.getContext('2d'),
     { width, height } = canvas,
     full = new Set(cells.map(String)),
-    list = cells.map(([x, y, z]) => {
+    list = cells.map(([x, y, z], i) => {
       const p = [x, z, -y];
-      return { x, y, z, px: dot(p, right), py: -dot(p, up), depth: dot(p, near) };
+      return { x, y, z, i, px: dot(p, right), py: -dot(p, up), depth: dot(p, near) };
     });
   ctx.clearRect(0, 0, width, height);
   if (!list.length) return;
@@ -61,20 +66,22 @@ export function drawCells(canvas, cells, { margin = 0.04, most = 26, foot = 0 } 
   list.sort((a, b) => a.depth - b.depth);
   ctx.lineJoin = 'round';
   ctx.lineWidth = Math.min(1.4, scale * 0.07);
-  for (const { x, y, z, px, py } of list)
-    for (const { way, corners, tone } of sides) {
+  for (const { x, y, z, i, px, py } of list)
+    for (const { way, corners, tone, light } of sides) {
       // Scene axes have y up, cells have z up.
       if (full.has([x + way[0], y - way[2], z + way[1]].join())) continue;
       ctx.beginPath();
-      corners.forEach(([a, b], i) => {
+      corners.forEach(([a, b], k) => {
         const at = /** @type {[number, number]} */ ([ox + scale * (px + a), oy + scale * (py + b)]);
-        if (i) ctx.lineTo(...at);
+        if (k) ctx.lineTo(...at);
         else ctx.moveTo(...at);
       });
       ctx.closePath();
-      ctx.fillStyle = tone;
+      const shade = (dim) =>
+        `rgb(${Array.from(colors.subarray(3 * i, 3 * i + 3), (v) => Math.min(255, v * dim)).join()})`;
+      ctx.fillStyle = colors ? shade(light) : tone;
       ctx.fill();
-      ctx.strokeStyle = '#3f434b';
+      ctx.strokeStyle = colors ? shade(0.45) : '#3f434b';
       ctx.stroke();
     }
 }

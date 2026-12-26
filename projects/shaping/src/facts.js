@@ -175,6 +175,35 @@ export function createFacts({ seek, format }) {
       ],
       ['Weak spots', format(s.cutVertexCount), 'Modules that hold two parts together all alone.'],
     ]);
+    const { loads } = stage,
+      rested = loads?.get(stage.ticks),
+      weights = (x) =>
+        x < 0.05 ? 'None' : format(x, x < 10 ? 1 : 0) + (x === 1 ? ' weight' : ' weights');
+    rows(
+      $('loadFacts'),
+      rested
+        ? [
+            [
+              'Strongest pull',
+              weights(rested.pull),
+              'So much the magnets of one side must hold at least. One weight is that of one module.',
+            ],
+            [
+              'Largest squeeze',
+              weights(rested.push),
+              'The largest force that presses on one side.',
+            ],
+            [
+              'Largest stress',
+              weights(rested.most),
+              'At the edge of a side, where squeezing and bending add up. It has the strongest color in the load view.',
+            ],
+            ...(rested.tips
+              ? [['Balance', 'Tips over', 'These numbers hold for feet that stick to the floor.']]
+              : []),
+          ]
+        : [['Load', '…', 'Working it out']],
+    );
     $('notes').replaceChildren(
       ...shape.notes.map((note) => {
         const li = document.createElement('li');
@@ -273,6 +302,11 @@ export function createFacts({ seek, format }) {
   return {
     load(next) {
       stage = next;
+      refresh();
+    },
+    /** Something new is known about the change on the screen. */
+    renew() {
+      drawn = null;
       refresh();
     },
     show(time) {

@@ -1,9 +1,13 @@
 import shapes from './shapes.js';
+import hues from './hues.js';
+import statics from './loads.js';
 import recognition from './identify.js';
 import planner from './planner.js';
 import auditor from '../tests/audit.js';
 
 export const { presets, library, makeShape, maskFromImage, parseMesh } = shapes;
+export const { dye, paintPicture, paintMesh } = hues;
+export const { loads } = statics;
 export const { identifyText, identifyMask, identifyCells } = recognition;
 export const { modes, settle, align } = planner;
 
@@ -15,6 +19,12 @@ function inspect(plan) {
     const { message, code = null, tick = null, id = null } = error;
     return { ok: false, error: { message, code, tick, id }, report: null };
   }
+}
+
+/** The load on every module, without the long lists that only the study needs. */
+function weigh({ cells, weights, ids = null }) {
+  const { stress, most, pull, push, robots } = loads(cells, weights);
+  return { stress, most, pull, push, ids, tips: robots.some((r) => r.glued) };
 }
 
 /** The target, moved to where most modules can stay if the job wants that. */
@@ -46,11 +56,13 @@ export function compute(job, report) {
     case 'half':
       return planner.half({ ...job, target: aligned(job) }, job.back, report);
     case 'plan': {
-      const { start, options = {}, halves } = job,
-        plan = planner.plan({ start, target: aligned(job), options }, report, { halves });
+      const { start, options = {}, paint, halves } = job,
+        plan = planner.plan({ start, target: aligned(job), options, paint }, report, { halves });
       report(plan.moves.length, 'Checking every move');
       return { plan, audit: inspect(plan) };
     }
+    case 'loads':
+      return weigh(job);
     case 'audit':
       return inspect(job.plan);
     default:

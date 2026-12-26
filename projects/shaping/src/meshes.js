@@ -23,9 +23,13 @@ const plural = (n, one, many) => (n === 1 ? '1 ' + one : n + ' ' + many);
  * Read a model. data is the text of an .obj file or the content of an .stl file.
  * @param {string} name
  * @param {string | ArrayBuffer | Uint8Array} data
- * @returns {{ triangles: Float32Array, notes: string[] }}
+ * @param {{ materials?: string[], textures?: Record<string, { width: number, height: number, data: ArrayLike<number> }> }} [extra]
+ *   the text of .mtl files, and the pictures that they name, for the colors of an .obj file
+ * @returns {{ triangles: Float32Array, notes: string[],
+ *   colors: ((triangle: number, p: number, q: number) => number) | null }} colors: the color of a point, a number like
+ *   0xff8800 or -1. The point is p of the way from the first corner to the second, and q of the way to the third
  */
-function parseMesh(name, data) {
+function parseMesh(name, data, { materials = [], textures = {} } = {}) {
   const bytes = typeof data === 'string' ? null : bytesOf(data);
   if (typeof data !== 'string' && !bytes) throw Error('The file could not be read.');
   if (!(typeof data === 'string' ? data : bytes).length) throw Error('The file is empty.');
@@ -35,30 +39,64 @@ function parseMesh(name, data) {
       .pop(),
     text = () => (bytes ? new TextDecoder().decode(bytes) : /** @type {string} */ (data)),
     notes = [];
-  let corners;
+  let corners,
+    /** The look of every triangle, if the file has colors. @type {Look[]} */
+    colors = [];
   if (bytes && ending !== 'obj' && binary(bytes)) corners = readBinary(bytes, notes);
   else {
     const content = text();
     corners =
       ending === 'stl' || (ending !== 'obj' && /^\s*facet\s/m.test(content))
         ? readText(content)
-        : readObj(content, notes);
+        : readObj(content, notes, (colors = []), { library: readMaterials(materials), textures });
   }
   // Broken numbers and triangles without any area are of no use.
-  const good = [];
+  const good = [],
+    kept = [];
   let broken = 0;
   for (let i = 0; i + 8 < corners.length; i += 9) {
     let fine = true;
     for (let k = 0; k < 9; k++) if (!(abs(corners[i + k]) < 1e30)) fine = false;
     if (!fine) broken++;
-    else if (!flat(corners, i)) for (let k = 0; k < 9; k++) good.push(corners[i + k]);
+    else if (!flat(corners, i)) {
+      for (let k = 0; k < 9; k++) good.push(corners[i + k]);
+      kept.push(colors[i / 9] ?? -1);
+    }
   }
   if (broken)
     notes.push(plural(broken, 'triangle', 'triangles') + ' with broken numbers left out.');
   if (!good.length) throw Error('The file holds no triangles.');
   if (good.length > 9 * MOST)
     throw Error('The model has more than a million triangles. Make it simpler first.');
-  return { triangles: Float32Array.from(good), notes };
+  return {
+    triangles: Float32Array.from(good),
+    colors: kept.some((look) => look !== -1) ? (t, p, q) => colorAt(kept[t], p, q) : null,
+    notes,
+  };
+}
+/**
+ * One color, or something that changes from corner to corner: the colors of the corners, or a picture.
+ * @typedef {number | { tints: number[][] } | { image: any, at: number[][], plain: number }} Look
+ */
+/** @param {Look} look @param {number} p @param {number} q */
+function colorAt(look, p, q) {
+  if (typeof look === 'number') return look;
+  /** @param {number[][]} corners @param {number} k */
+  const blend = (corners, k) => {
+    const [a, b, c] = corners;
+    return a[k] + p * (b[k] - a[k]) + q * (c[k] - a[k]);
+  };
+  if ('tints' in look) return shade([0, 1, 2].map((k) => blend(look.tints, k)));
+  // A picture repeats beyond its borders.
+  const { image, at, plain } = look,
+    [u, v] = [0, 1].map((k) => {
+      const w = blend(at, k);
+      return w >= 0 && w <= 1 ? w : w - floor(w);
+    }),
+    x = min(image.width - 1, floor(u * image.width)),
+    y = min(image.height - 1, floor((1 - v) * image.height)),
+    i = 4 * (x + image.width * y);
+  return image.data[i + 3] >= 128 ? shade([0, 1, 2].map((k) => image.data[i + k] / 255)) : plain;
 }
 /** Two corners in the same place. */
 const flat = (t, i) => {
@@ -97,24 +135,77 @@ function readText(text) {
   }
   return out;
 }
-function readObj(text, notes) {
+/** Colors of materials by their names. @param {string[]} files the text of .mtl files */
+function readMaterials(files) {
+  const library = new Map();
+  let entry = null;
+  for (const line of files.join('\n').split(/\r\n|\n|\r/)) {
+    const [word, ...rest] = line.trim().split(/\s+/);
+    if (word === 'newmtl') library.set(rest.join(' '), (entry = { color: -1, texture: '' }));
+    else if (word === 'Kd' && entry && rest.length >= 3 && rest.slice(0, 3).every((v) => +v >= 0))
+      entry.color = shade(rest.map(Number));
+    else if (word === 'map_Kd' && entry) entry.texture = plainName(rest.at(-1) ?? '');
+  }
+  return library;
+}
+/** Name of a file without its folder. */
+const plainName = (path) => path.split(/[\\/]/).pop().toLowerCase();
+/** Red, green and blue from 0 to 1 as one number like 0xff8800. */
+const shade = (rgb) =>
+  [0, 1, 2].reduce((sum, k) => sum * 256 + Math.round(255 * max(0, min(1, rgb[k]))), 0);
+
+/**
+ * @param {string} text
+ * @param {string[]} notes
+ * @param {Look[]} colors gets the look of every triangle
+ * @param {{ library: Map<string, { color: number, texture: string }>, textures: Record<string, any> }} looks
+ */
+function readObj(text, notes, colors, { library, textures }) {
   const points = [],
+    /** Colors of the corners. Some programs write them behind the coordinates. */
+    tints = [],
+    places = [],
     out = [];
   let missing = 0,
-    curves = 0;
+    curves = 0,
+    material = null;
+  /** The look of a triangle: the colors of its corners, the picture on it, or the color of its material. */
+  function lookOf(corners) {
+    const own = corners.map(({ i }) => tints[i]);
+    if (own.every(Boolean)) return { tints: own };
+    const image = material && textures[material.texture],
+      at = corners.map(({ t }) => places[t]),
+      plain = material ? material.color : -1;
+    return image && at.every((place) => place?.every(Number.isFinite))
+      ? { image, at, plain }
+      : plain;
+  }
   for (const line of text.replace(/\\\r?\n/g, ' ').split(/\r\n|\n|\r/)) {
     const words = line.trim().split(/\s+/);
-    if (words[0] === 'v') points.push([Number(words[1]), Number(words[2]), Number(words[3])]);
+    if (words[0] === 'v') {
+      points.push([Number(words[1]), Number(words[2]), Number(words[3])]);
+      const tint = words.slice(4, 7).map(Number);
+      tints.push(words.length === 7 && tint.every((v) => v >= 0 && v <= 1) ? tint : null);
+    } else if (words[0] === 'vt') places.push([Number(words[1]), Number(words[2] ?? 0)]);
+    else if (words[0] === 'usemtl') material = library.get(words.slice(1).join(' ')) ?? null;
     else if (words[0] === 'f') {
       const loop = [];
       for (const word of words.slice(1)) {
         if (word.startsWith('#')) break;
-        const i = parseInt(word, 10),
-          p = points[i < 0 ? points.length + i : i - 1];
-        if (p) loop.push(p);
+        const [a, b] = word.split('/'),
+          i = parseInt(a, 10),
+          t = parseInt(b, 10),
+          at = i < 0 ? points.length + i : i - 1,
+          p = points[at];
+        if (p)
+          // The numbers of the corner and of its place on the picture go along with it.
+          loop.push(Object.assign([...p], { i: at, t: t < 0 ? places.length + t : t - 1 }));
         else missing++;
       }
-      for (const t of split(loop)) for (const p of t) out.push(p[0], p[1], p[2]);
+      for (const t of split(loop)) {
+        for (const p of t) out.push(p[0], p[1], p[2]);
+        colors.push(lookOf(t));
+      }
     } else if (words[0] === 'surf' || words[0] === 'curv') curves++;
   }
   if (missing)

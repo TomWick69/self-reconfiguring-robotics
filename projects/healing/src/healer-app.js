@@ -8,6 +8,9 @@ import {
   identifyText,
   maskFromImage,
   parseMesh,
+  dye,
+  paintPicture,
+  paintMesh,
 } from './kernel.mjs';
 import { createLink } from './link.js';
 import { createFilm, find } from './film.js';
@@ -19,6 +22,7 @@ import { createAsk } from '../../shaping/src/ask.js';
 import { createSketch } from '../../shaping/src/sketch.js';
 import { thumb } from '../../shaping/src/thumbs.js';
 import { calm } from '../../shaping/src/rig.js';
+import { record, sizeOf, RATE } from '../../shaping/src/video.js';
 import {
   $,
   all,
@@ -73,10 +77,17 @@ const fresh = () => ({
   storm: false,
 });
 /** Attach hollow shell option to a shape spec when hollow mode is active and the shape is not already hollow. */
-const specOf = (wish, hollow = o.hollow) =>
-  hollow && !(wish.spec.type === 'preset' && shapes.get(wish.spec.id)?.hollow)
-    ? { ...wish.spec, hollow: true }
-    : wish.spec;
+const specOf = (wish, hollow = o.hollow) => {
+  // The colors stay here. The swarm only gets a name for them.
+  const { paint, ...spec } = wish.spec,
+    shape = spec.type === 'preset' ? spec : { ...spec, tag: wish.key };
+  if (paint) coats.set(wish.key, wish.spec);
+  return hollow && !(spec.type === 'preset' && shapes.get(spec.id)?.hollow)
+    ? { ...shape, hollow: true }
+    : shape;
+};
+/** Uploaded shapes with colors of their own. */
+const coats = new Map();
 let o = fresh();
 /** Shapes that a person made here, newest first. @type {Wish[]} */
 const own = [];
@@ -91,7 +102,11 @@ let scene;
 /** @type {ReturnType<typeof createTools>} */
 let tools;
 try {
-  scene = createScene({ tool: () => tools.now, moved: () => {} });
+  scene = createScene({
+    tool: () => tools.now,
+    moved: () => {},
+    dye: (look, cells) => dye(coats.get(look) ?? { type: 'preset', id: look }, cells),
+  });
 } catch (error) {
   dialog(
     'Could not start the 3D view',
@@ -110,9 +125,13 @@ let now = 0,
   rush = 0,
   /** Every start is a new life. Answers from an old one are of no use. */
   life = 0,
+  /** Seconds that the world needs for one tick. */
+  lag = 0,
   /** Ticks for which nothing has changed. */
   quiet = 0,
   skipping = false,
+  /** The pictures of a video are drawn one after the other. */
+  filming = false,
   /** Everything that a tool marks. */
   shown = {},
   /** @type {any[]} */
@@ -140,10 +159,12 @@ function receive(answer) {
     notice('Nobody is left. Choose Feed and click on the floor to begin anew.', 8);
 }
 async function tick() {
-  const mine = life;
+  const mine = life,
+    asked = performance.now();
   try {
     const answer = await link.ask({ do: 'tick' });
     if (mine !== life) return;
+    lag += 0.2 * (Math.min(0.2, (performance.now() - asked) / 1000) - lag);
     receive(answer);
     film.add(answer);
   } catch (error) {
@@ -198,7 +219,7 @@ async function startOver(ahead = 0) {
 /** Do something to the swarm. It happens after the last tick that is known. */
 async function act(job) {
   const mine = life;
-  if (now < film.end - 2) now = film.end;
+  if (now < film.end - 3) now = film.end;
   quiet = 0;
   try {
     const answer = await link.ask(job);
@@ -259,6 +280,7 @@ async function finish() {
 /* Time on the screen */
 function clock(time) {
   animation = 0;
+  if (filming) return;
   const seconds = Math.min(0.1, Math.max(0, (time - last) / 1000)),
     end = film.end,
     live = playing && !skipping;
@@ -268,7 +290,10 @@ function clock(time) {
     const speed = +$('speed').value * (listening() ? TALKING : BEAT),
       pace = rush > now ? Math.max(speed, (rush - now) / 0.12, 12) : speed;
     if (!held || rush > now) now = Math.min(rush > now ? rush : end, now + seconds * pace);
-    if (!held && !asleep() && end - now < 1 + 0.12 * speed && !link.busy) tick();
+    // The next tick is there before this one begins. So everybody knows whether the way goes on, and nobody
+    // slows down in between.
+    if (!held && !asleep() && end - now < 1 + Math.max(0.12, 1.5 * lag) * speed && !link.busy)
+      tick();
     busy = now < end || !asleep();
     // The film is always a moment ahead of the picture.
     if (quiet > 7 && end - now < 3) goOn();
@@ -336,6 +361,7 @@ $('lapse').onclick = () => {
 function draw(seconds = 0) {
   if (!film.shot(now)?.answer) return;
   titled();
+  weigh();
   const answer = scene.show({ film, now, ...shown }, seconds),
     talk = film.talk(now),
     stamp = [answer.time, talk?.at, film.end, scene.selected, chapters.length].join();
@@ -366,6 +392,61 @@ function draw(seconds = 0) {
         .filter((c) => c.t > film.first && c.t < film.end)
         .map((c) => (c.t - film.first) / (film.end - film.first)),
     );
+}
+/* What the modules carry */
+/** Another worker works it out. It is only made when somebody wants to know. */
+let scale = null,
+  /** The largest stress lately. It has the darkest color and only fades slowly. */
+  heaviest = 1;
+/** The modules that rest in a tick, and how many weights each one holds. Those that move hang on their neighbors. */
+function burdenOf(frame) {
+  const cells = [],
+    ids = [],
+    moving = [],
+    spots = new Map();
+  for (let i = 0; i < frame.n; i++) {
+    const cell = [0, 1, 2].map((k) => frame.cell[3 * i + k]);
+    if (frame.way[i] >= 0) moving.push(cell);
+    else {
+      spots.set(cell.join(), cells.length);
+      cells.push(cell);
+      ids.push(frame.id[i]);
+    }
+  }
+  const weights = new Float64Array(cells.length).fill(1);
+  for (const [x, y, z] of moving) {
+    const near = [
+      [x + 1, y, z],
+      [x - 1, y, z],
+      [x, y + 1, z],
+      [x, y - 1, z],
+      [x, y, z + 1],
+      [x, y, z - 1],
+    ].flatMap((c) => spots.get(c.join()) ?? []);
+    for (const i of near) weights[i] += 1 / near.length;
+  }
+  return { do: 'loads', cells, weights, ids };
+}
+const carries = async (frame) => {
+  scale ??= createLink(serve);
+  const { stress, ids, ...rest } = await scale.ask(burdenOf(frame));
+  frame.loads = { ...rest, values: new Map(ids.map((id, i) => [id, stress[i]])) };
+};
+function weigh() {
+  const { frame } = film.shot(now).answer,
+    wanted = $('colors').value === 'load',
+    asked = !$('panel').hidden && !$('facts').hidden;
+  if (!wanted && !asked) return;
+  if (frame.loads) {
+    const { values, most } = frame.loads;
+    heaviest = Math.max(most, 1, heaviest * 0.97);
+    if (wanted) scene.strain({ values, most: heaviest });
+  } else if (!scale?.busy)
+    // The answer comes a little later. If time goes on faster than that, some ticks are left out.
+    carries(frame).then(() => {
+      told = null;
+      if (!playing && !filming) draw(0);
+    });
 }
 /** What all robots together are doing. */
 function state(answer) {
@@ -478,6 +559,12 @@ function legend(answer, talk) {
       ['var(--move)', moves, moving],
     );
   }
+  if (mode === 'load')
+    list.push(
+      ['load', 'Little to most stress:', f.loads ? format(f.loads.most) + ' weights' : '…'],
+      ['var(--pale)', moves, moving],
+    );
+  if (mode === 'natural') list.push(['var(--pale)', 'On the way', moving]);
   $('legend').replaceChildren(
     ...list.map(([color, name, value]) => {
       const span = document.createElement('span'),
@@ -487,7 +574,8 @@ function legend(answer, talk) {
         const [, from, to] = color.split(' ');
         dot.className = 'ramp';
         dot.style.background = `linear-gradient(to right,var(--${from}),var(--${to}))`;
-      } else dot.style.background = color;
+      } else if (color === 'load') dot.className = 'load';
+      else dot.style.background = color;
       number.textContent = String(value);
       span.append(...(color ? [dot] : []), name + ' ', number);
       return span;
@@ -591,7 +679,7 @@ tools = createTools({
   hold(on) {
     held = on;
     if (on) {
-      if (now < film.end - 2) {
+      if (now < film.end - 3) {
         now = film.end;
         draw(0);
       }
@@ -813,6 +901,7 @@ createAsk({
 const sketch = createSketch({
   toMask: maskFromImage,
   parse: parseMesh,
+  tint: { picture: paintPicture, mesh: paintMesh, dye },
   size: () => Math.max(LEAST, ...film.shot(film.end).answer.robots.map((r) => r.n)),
   preview: (spec, options = { hollow: false }) =>
     helper.ask({
@@ -827,6 +916,11 @@ const sketch = createSketch({
       o.hollow = hollow;
       refreshForm();
     }
+    // Somebody who brings colors along wants to see them.
+    if (spec.paint && $('colors').value === 'motion') {
+      $('colors').value = 'natural';
+      trim();
+    }
     become(wishOf(name, spec));
   },
 });
@@ -834,12 +928,12 @@ for (const button of all('[data-way]')) button.onclick = () => sketch.open(butto
 window.addEventListener('dragover', (e) => e.preventDefault());
 window.addEventListener('drop', (e) => {
   e.preventDefault();
-  if (e.dataTransfer?.files.length) sketch.take(e.dataTransfer.files[0]);
+  if (e.dataTransfer?.files.length) sketch.take([...e.dataTransfer.files]);
 });
 window.addEventListener('paste', (e) => {
   if (!e.clipboardData?.files.length) return;
   e.preventDefault();
-  sketch.take(e.clipboardData.files[0]);
+  sketch.take([...e.clipboardData.files]);
 });
 
 /* Setup */
@@ -915,6 +1009,61 @@ const slug = (name) =>
     .replace(/[^a-z0-9]+/g, '-')
     .replace(/^-+|-+$/g, '') || 'shape';
 $('photo').onclick = () => download('healer-' + slug(o.wish.name) + '.png', scene.photo());
+/** A video of what has happened since shortly before the last blow, or of the last half minute. */
+async function shoot() {
+  const longest = 45,
+    end = film.end,
+    pace = BEAT * +$('speed').value,
+    blow = film.blows.findLast(({ t, what }) => t > film.first && t < end - 1 && what !== 'fall'),
+    begin = Math.max(film.first, blow ? blow.t - 4 : end - 30 * pace);
+  if (end - begin < 2) return notice('There is nothing to show yet.', 4);
+  const speed = Math.max(pace, (end - begin) / longest);
+  let stopped = false;
+  setPlay(false);
+  filming = true;
+  document.body.classList.add('recording');
+  expand(true);
+  now = begin;
+  film.rewind(begin);
+  scene.film(true);
+  try {
+    const [w, h] = scene.size,
+      { width, height } = sizeOf(w, h),
+      clip = await record({
+        width,
+        height,
+        seconds: (end - begin) / speed + 1.2,
+        async draw(paper, second) {
+          now = Math.min(end, begin + second * speed);
+          const { frame } = film.shot(now).answer;
+          // Every tick of a video shows its own load.
+          if ($('colors').value === 'load' && !frame.loads) await carries(frame);
+          draw(second > 0 ? 1 / RATE : 0);
+          scene.picture(paper, 1 / RATE);
+        },
+        report: (share) =>
+          planning(`Making the video, ${Math.floor(100 * share)}%`, () => (stopped = true)),
+        stopped: () => stopped,
+      });
+    if (clip)
+      download(
+        'healer-' + slug(o.wish.name) + (clip.type === 'video/mp4' ? '.mp4' : '.webm'),
+        URL.createObjectURL(clip),
+      );
+  } catch (error) {
+    notice('Could not make the video. ' + error.message);
+  } finally {
+    planning();
+    filming = false;
+    document.body.classList.remove('recording');
+    expand(false);
+    scene.film(false);
+    now = rush = film.end;
+    draw(0);
+    wake();
+  }
+}
+$('record').onclick = shoot;
 $('guide').onclick = () =>
   dialog(
     'A swarm without a brain',
@@ -926,7 +1075,7 @@ $('guide').onclick = () =>
       '<p><b>Look closer.</b> <i>Every round</i> shows all messages in slow motion. The list at the lower left shows whom they follow, who holds whom, or the smell. With <i>Look</i> you can read the mind of one module. Drag the bar at the bottom to go back in time.</p>' +
       '<p><b>The audit.</b> A second program, written apart from the first, replays every move and every finished shape.</p>' +
       '<p><b>Limits.</b> This is a model. No such robot was built here. All modules share one clock and one orientation, a push has no force, and their sense of touch never fails. Messages may fail.</p>' +
-      '<p><b>Keys.</b> 1 to 7 choose a tool, / goes to the field, Space plays, the arrow keys step. B breaks off a fifth, X cuts, G adds modules, E skips to the end, T shows every round. C changes the colors, 0 fits the view, + and − zoom, F hides the controls, R starts over.</p>' +
+      '<p><b>Keys.</b> 1 to 7 choose a tool, / goes to the field, Space plays, the arrow keys step. B breaks off a fifth, X cuts, G adds modules, E skips to the end, T shows every round. C changes the colors, I opens the robots with a cut, [ and ] move it, 0 fits the view, + and − zoom, F hides the controls, R starts over.</p>' +
       '<p><b>Read on.</b> <a href="guides/guide-healing.pdf" target="_blank" rel="noopener">The guide</a> explains everything in easy words. <a href="papers/healing.pdf" target="_blank" rel="noopener">The paper</a> has the rules, the proofs and the results.</p></div>',
   );
 shortcuts({
@@ -952,6 +1101,9 @@ shortcuts({
   '+': 'plus',
   '=': 'plus',
   '-': 'minus',
+  i: () => scene.cut.next(),
+  '[': () => scene.cut.move(-0.05),
+  ']': () => scene.cut.move(0.05),
   escape() {
     if (document.body.classList.contains('expanded')) expand(false);
     else if (!$('answer').hidden) said();

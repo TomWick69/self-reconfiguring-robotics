@@ -7,10 +7,10 @@ interface Elements {
   button:
     | 'addChain' | 'adopt' | 'axes' | 'back' | 'cancel' | 'clear' | 'close' | 'closePanel' | 'compare'
     | 'dismiss' | 'done' | 'expand' | 'fit' | 'go' | 'guide' | 'lapse' | 'leave' | 'load' | 'minus' | 'mirror'
-    | 'next' | 'panelToggle' | 'photo' | 'play' | 'playChain' | 'plus' | 'plusChain' | 'projection'
+    | 'next' | 'panelToggle' | 'photo' | 'record' | 'play' | 'playChain' | 'plus' | 'plusChain' | 'projection'
     | 'redo' | 'reset' | 'restore' | 'save' | 'saveModel' | 'saveMotion' | 'theme' | 'undo' | 'ways';
   input:
-    | 'count' | 'file' | 'ghost' | 'layer' | 'lighting' | 'numbered' | 'spin' | 'support' | 'timeline'
+    | 'count' | 'cutAt' | 'file' | 'ghost' | 'layer' | 'lighting' | 'numbered' | 'spin' | 'match' | 'support' | 'timeline'
     | 'trails' | 'wish';
   select: 'colors' | 'origin' | 'speed' | 'startPick' | 'target' | 'targetPick' | 'view';
   canvas: 'grid';

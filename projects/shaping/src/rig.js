@@ -375,10 +375,15 @@ export function painter(renderer, draw) {
   }
   return {
     refresh,
-    /** Draw at once at full resolution, for a picture. */
-    still() {
-      scale(full);
+    /** Draw at once at full resolution, for a picture. @param {number} [size] pixels for a point of the page */
+    still(size = full) {
+      scale(size);
       draw();
+    },
+    /** Back to the usual resolution. */
+    usual() {
+      scale(full);
+      refresh();
     },
   };
 }

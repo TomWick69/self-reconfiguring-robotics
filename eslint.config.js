@@ -9,6 +9,7 @@ module.exports = [
           'window document CSS history HTMLElement URLSearchParams localStorage location getComputedStyle matchMedia innerWidth innerHeight ' +
           'requestAnimationFrame cancelAnimationFrame setTimeout clearTimeout Blob URL Worker self ' +
           'Option ResizeObserver IntersectionObserver devicePixelRatio TextEncoder TextDecoder navigator ' +
+          'VideoEncoder VideoFrame MediaRecorder ' +
           'Kit MorphKernel __BENCHMARK__'
         )
           .split(' ')

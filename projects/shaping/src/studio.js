@@ -337,15 +337,20 @@ export function capture(renderer, scene, camera, width, height) {
 /** Put a transparent picture on the soft background of the page. */
 export function backdrop(source, inner, outer) {
   const output = document.createElement('canvas'),
-    ctx = output.getContext('2d'),
-    w = (output.width = source.width),
-    h = (output.height = source.height),
+    ctx = output.getContext('2d');
+  output.width = source.width;
+  output.height = source.height;
+  scenery(ctx, inner, outer);
+  ctx.drawImage(source, 0, 0);
+  return output;
+}
+/** The soft background of the page. */
+export function scenery(ctx, inner, outer) {
+  const { width: w, height: h } = ctx.canvas,
     [x, y] = [w * 0.45, h * 0.4],
     sky = ctx.createRadialGradient(x, y, 0, x, y, Math.max(w, h) * 0.75);
   sky.addColorStop(0, inner);
   sky.addColorStop(1, outer);
   ctx.fillStyle = sky;
   ctx.fillRect(0, 0, w, h);
-  ctx.drawImage(source, 0, 0);
-  return output;
 }

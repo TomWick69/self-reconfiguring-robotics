@@ -3,7 +3,7 @@
 @font-face{font-family:Inter;font-weight:100 900;font-display:block;src:url(data:font/woff2;base64,/*FONT*/) format("woff2")}
 :root{
   color-scheme:light;
-  --chart:#c26a00;--moving:#f0951c;--kept:#4f9d95;--moved:#9aa0a9;--waiting:#8d83b6;--resting:#5c5e63;
+  --chart:#c26a00;--load:#f8ecd2,#f5b45f 33%,#dc4f2a 67%,#6f0f1f;--moving:#f0951c;--kept:#4f9d95;--moved:#9aa0a9;--waiting:#8d83b6;--resting:#5c5e63;
   --ink:#16171a;--sub:#62666d;--faint:#9a9ea5;--line:#16171a14;--fill:#16171a0a;--hover:#16171a12;--track:#16171a24;
   --paper:#fff;--accent:#ff5a1f;--deep:#cf3e08;--bad:#c9253f;--violet:#7a5bd0;--teal:#12958a;--blue:#2f6fde;
   --back-0:#fbfbfb;--back-1:#ebecee;
@@ -13,7 +13,7 @@
 }
 [data-theme=dark]{
   color-scheme:dark;
-  --chart:#d9870a;--moving:#f5a524;--kept:#5bb0a7;--moved:#80868f;--waiting:#988fc6;--resting:#64666c;
+  --chart:#d9870a;--load:#43363c,#a23b30 33%,#f0913f 67%,#ffe9a8;--moving:#f5a524;--kept:#5bb0a7;--moved:#80868f;--waiting:#988fc6;--resting:#64666c;
   --ink:#f0f1f3;--sub:#a0a5ae;--faint:#6b707a;--line:#ffffff17;--fill:#ffffff0d;--hover:#ffffff17;--track:#ffffff2e;
   --paper:#1d1f23;--accent:#ff6a33;--deep:#ff8a5c;--bad:#ff6b7f;--violet:#a48bf0;--teal:#35c2b4;--blue:#7aa6ff;
   --back-0:#26282d;--back-1:#131416;
@@ -179,6 +179,8 @@ header>*{pointer-events:auto}
 .keys .moved{background:var(--moved)}
 .keys .waiting{background:var(--waiting)}
 .keys .resting{background:var(--resting)}
+.keys .load{width:54px;background:linear-gradient(to right,var(--load))}
+.keys .none{display:none}
 #restore{display:none;grid-area:head;align-self:center;justify-self:end;margin-right:14px}
 
 /* Playback */
@@ -219,6 +221,9 @@ header>*{pointer-events:auto}
 .menu hr+label:not(.switch){margin-bottom:6px}
 .menu .row .icon{width:32px;height:32px}
 .menu .row button:first-child{flex:1}
+.opened{display:grid;grid-template-columns:1fr auto;align-items:center;gap:2px 8px;padding:2px 6px;color:var(--sub)}
+.opened .segments button{padding:0 10px}
+.opened input{grid-column:1/-1}
 .menu>button{justify-content:flex-start;gap:11px;width:100%;height:34px;padding:0 7px;background:none}
 .menu>button:hover{background:var(--fill)}
 .menu>button svg{color:var(--sub)}
@@ -329,6 +334,9 @@ td{padding:8px 12px 8px 0;border-top:1px solid var(--line)}
 
 .expanded :is(header,.title,.stack,.corner,#pick,.zoom,.bar,#panel){display:none}
 .expanded #restore{display:inline-flex}
+/* While a video is made, only the box that can stop it is left. The first rule has to win against #panel above. */
+.recording.expanded :is(.stack,#panel.none){display:flex}
+.recording .stack>:not(#planning),.recording.expanded #restore,.recording #dock{display:none}
 
 @media(max-width:720px){
   body{grid-template:"head" 50px "ask" auto "main" minmax(0,1fr) "bar" auto/minmax(0,1fr)}

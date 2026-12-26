@@ -69,6 +69,21 @@ function readMask(mask) {
   );
   return { width: mask.width, height: mask.height, data: Uint8Array.from(mask.data, (x) => +!!x) };
 }
+/** The colors of an uploaded picture or model. Without them the shape is still complete. */
+function readPaint(paint) {
+  if (!paint) return {};
+  need(
+    record(paint) &&
+      Array.isArray(paint.size) &&
+      paint.size.length === 3 &&
+      paint.size.every((n) => whole(n, 1, 64)) &&
+      Array.isArray(paint.data) &&
+      paint.data.length === paint.size[0] * paint.size[1] * paint.size[2] &&
+      paint.data.every((v) => whole(v, -1, 0xffffff)),
+    'The colors of a shape in it are damaged.',
+  );
+  return { paint: { size: paint.size, data: Int32Array.from(paint.data) } };
+}
 function readSpec(spec, presets) {
   need(record(spec), 'A shape in it is damaged.');
   const name = String(spec.name ?? '').slice(0, 80);
@@ -86,6 +101,7 @@ function readSpec(spec, presets) {
         how: spec.how === 'revolve' ? 'revolve' : spec.how === 'sculpt' ? 'sculpt' : 'extrude',
         depth: whole(spec.depth, 1, 64) ? spec.depth : null,
         name,
+        ...readPaint(spec.paint),
       };
     case 'hull':
       return { type: 'hull', front: readMask(spec.front), side: readMask(spec.side), name };
@@ -102,6 +118,7 @@ function readSpec(spec, presets) {
         triangles: Float32Array.from(spec.triangles),
         up: spec.up === 'y' ? 'y' : 'z',
         name,
+        ...readPaint(spec.paint),
       };
     case 'voxels':
       need(cells(spec.cells) && spec.cells.length, 'A sculpture in it is damaged.');
@@ -214,7 +231,13 @@ export function unpack(text, { modes, presets, least, most }) {
     return { from, to, shape: readShape(c.shape, n), identity: readIdentity(c.identity), plan };
   });
   return {
-    options: { n, mode, hollow: options.hollow === true, support: options.support === true },
+    options: {
+      n,
+      mode,
+      hollow: options.hollow === true,
+      support: options.support === true,
+      match: options.match === true,
+    },
     stages,
   };
 }

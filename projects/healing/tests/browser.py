@@ -1,6 +1,6 @@
 """Run with Playwright and Chrome. Do to the swarm everything that a person can do, and look at what the page
-shows. Three parts do not depend on each other. Names after the command run only some of them:
-python tests/browser.py tools wishes views"""
+shows. Four parts do not depend on each other. Names after the command run only some of them:
+python tests/browser.py tools wishes views looks"""
 import math
 import struct
 import sys
@@ -503,7 +503,7 @@ with sync_playwright() as pw, tempfile.TemporaryDirectory() as folder:
               return b.width && getComputedStyle(e).visibility === 'visible' && (b.left < -1 || b.right > innerWidth + 1);
             }).map(e => e.id || e.textContent)"""
             assert p.evaluate(outside) == []
-            for tool in ('look', 'smash', 'cut', 'carry', 'feed', 'flag'):
+            for tool in ('look', 'smash', 'kill', 'cut', 'carry', 'feed', 'flag'):
                 p.click('[data-tool=%s]' % tool)
                 assert p.evaluate(outside) == [], tool
             p.click('#panelToggle')
@@ -517,7 +517,80 @@ with sync_playwright() as pw, tempfile.TemporaryDirectory() as folder:
             p.close()
         print('It fits on phones.')
 
-    parts = {'tools': tools, 'wishes': wishes, 'views': views}
+    def looks():
+        # Switch a module off. It stays where it is, and the others build around it.
+        p = visit('?n=64&wish=cube')
+        [robot] = whole(p)
+        p.click('[data-tool=kill]')
+        front = min(robot['cells'], key=lambda c: (c[1], abs(c[0]) + abs(c[2] - 2)))
+        p.mouse.click(*spot(p, [front[0], front[1] - .5, front[2]]))
+        settle(p)
+        assert '1 dead' in p.inner_text('#size') and '63 modules' in p.inner_text('#size'), p.inner_text('#size')
+        [robot] = whole(p)
+        assert robot['n'] == 63
+        dead = """() => { const f = film.shot(film.end).answer.frame;
+          return Array.from({ length: f.n }, (_, i) => i).filter(i => SwarmKernel.ROLES[f.role[i]] === 'dead').map(i => Array.from(f.cell.subarray(3 * i, 3 * i + 3))) }"""
+        assert p.evaluate(dead) == [front]
+        p.close()
+        print('Dead modules stay, and the others build around them.')
+
+        # Natural colors, the cut and the load
+        p = visit('?n=128&wish=heart&t=8&play=0', t=8)
+        whole(p)
+        red = """() => scene.flat().filter(({ at }) => at).length && (async () => {
+          const image = new Image();
+          image.src = scene.plate({ width: 480, height: 360, span: 16 });
+          await image.decode();
+          const c = document.createElement('canvas'), g = c.getContext('2d');
+          [c.width, c.height] = [480, 360];
+          g.drawImage(image, 0, 0);
+          const { data } = g.getImageData(0, 0, 480, 360);
+          let sum = 0;
+          for (let i = 0; i < data.length; i += 4) if (data[i + 3] > 200 && data[i] > 1.6 * data[i + 1] && data[i] > 1.6 * data[i + 2]) sum++;
+          return sum;
+        })()"""
+        assert p.evaluate(red) < 50
+        p.select_option('#colors', 'natural')
+        settle(p)
+        assert p.evaluate(red) > 3000 and 'On the way' in p.inner_text('#legend')
+        shown = "() => { const f = film.shot(film.end).answer.frame; return [...f.id].filter(id => scene.where(id)).length }"
+        assert p.evaluate(shown) == 128
+        p.click('[data-cut=y]')
+        settle(p)
+        assert 20 < p.evaluate(shown) < 108
+        p.click('[data-cut=""]')
+        settle(p)
+        assert p.evaluate(shown) == 128
+        p.select_option('#colors', 'load')
+        p.wait_for_function('!!film.shot(now).answer.frame.loads')
+        settle(p)
+        p.click('[data-scroll=facts]')
+        assert 'weights' in p.inner_text('#legend') and 'Strongest pull' in p.inner_text('#burden')
+        assert p.evaluate("""() => {
+          const { values, most } = film.shot(now).answer.frame.loads, all = [...values.values()];
+          return all.length === 128 && most > 1 && all.every(v => v >= 0 && v <= most);
+        }""")
+        p.close()
+        print('Natural colors, the cut and the load work.')
+
+        # A video of the last blow
+        p = visit('?n=24&wish=cube&play=0', size=(480, 640))
+        whole(p)
+        p.keyboard.press('b')
+        whole(p)
+        with p.expect_download(timeout=200000) as saved:
+            p.click('#record')
+        assert saved.value.suggested_filename == 'healer-cube.webm'
+        saved.value.save_as(folder / 'clip.webm')
+        clip = (folder / 'clip.webm').read_bytes()
+        assert clip[:4] == b'\x1a\x45\xdf\xa3' and len(clip) > 20000
+        p.wait_for_function("!document.body.classList.contains('recording')")
+        settle(p)
+        assert p.evaluate('now === film.end') and p.is_hidden('#planning')
+        p.close()
+        print('Videos work.')
+
+    parts = {'tools': tools, 'wishes': wishes, 'views': views, 'looks': looks}
     for name in sys.argv[1:] or parts:
         parts[name]()
         assert not errors, errors

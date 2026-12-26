@@ -1,7 +1,8 @@
 """Run with Playwright and Chrome. Ask for shapes in every way the page knows, and watch them form.
 
-Four parts do not depend on each other. Names after the command run only some of them:
-python tests/browser.py scene inputs plans views"""
+Five parts do not depend on each other. Names after the command run only some of them:
+python tests/browser.py scene inputs plans views looks"""
+import base64
 import json
 import math
 import struct
@@ -61,6 +62,11 @@ TABLE = [t for part in [(0, 0, 5, 10, 6, 1), (0, 0, 0, 1, 1, 5), (9, 0, 0, 1, 1,
          for t in box(*part)]
 OBJ = '\n'.join('v %g %g %g' % v for t in TABLE for v in t) + '\n' + '\n'.join(
     'f %d %d %d' % (3 * i + 1, 3 * i + 2, 3 * i + 3) for i in range(len(TABLE)))
+# The same table with a red top and blue legs
+PAINTED = '\n'.join('v %g %g %g' % v for t in TABLE for v in t) + '\nmtllib table.mtl\n' + '\n'.join(
+    {0: 'usemtl Top\n', 12: 'usemtl Legs\n'}.get(i, '') + 'f %d %d %d' % (3 * i + 1, 3 * i + 2, 3 * i + 3)
+    for i in range(len(TABLE)))
+MTL = 'newmtl Top\nKd 0.8 0.1 0.1\nnewmtl Legs\nKd 0.1 0.2 0.9\n'
 STL = b'\0' * 80 + struct.pack('<I', len(TABLE)) + b''.join(
     struct.pack('<12fH', 0, 0, 0, *[x for v in t for x in v], 0) for t in TABLE)
 SVG = '<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 100 100">' \
@@ -557,7 +563,122 @@ with sync_playwright() as pw, tempfile.TemporaryDirectory() as folder:
             assert q.is_visible('#wish')
             q.close()
 
-    parts = {'scene': scene, 'inputs': inputs, 'plans': plans, 'views': views}
+    def looks():
+        # How many pixels of the picture are red and blue?
+        tints = """async () => {
+          const image = new Image();
+          image.src = scene.plate({ width: 480, height: 360, span: 16 });
+          await image.decode();
+          const c = document.createElement('canvas'), g = c.getContext('2d');
+          [c.width, c.height] = [480, 360];
+          g.drawImage(image, 0, 0);
+          const { data } = g.getImageData(0, 0, 480, 360), sum = { red: 0, blue: 0 };
+          for (let i = 0; i < data.length; i += 4) {
+            const [r, gr, b, a] = data.subarray(i, i + 4);
+            if (a < 200) continue;
+            if (r > 1.6 * gr && r > 1.6 * b) sum.red++;
+            if (b > 1.4 * r && b > 1.2 * gr) sum.blue++;
+          }
+          return sum;
+        }"""
+        p = visit('?from=cube&shape=heart&n=216&hollow=1&t=1000&play=0', size=(900, 640))
+        settle(p)
+        assert p.evaluate('now === run.ticks')
+        plain = p.evaluate(tints)
+        assert plain['red'] < 50, plain
+        p.select_option('#colors', 'natural')
+        settle(p)
+        assert p.evaluate(tints)['red'] > 3000, p.evaluate(tints)
+        # Cut it open. Whoever is in front of the plane is gone.
+        shown = "() => run.stages[0].plan.target.filter(c => scene.cut.left(...c) > .5).length"
+        assert p.evaluate(shown) == 216
+        p.click('[data-cut=y]')
+        settle(p)
+        assert 50 < p.evaluate(shown) < 166 and p.get_attribute('[data-cut=y]', 'aria-pressed') == 'true'
+        ends = []
+        for name in ('min', 'max'):
+            slide(p, '#cutAt', p.get_attribute('#cutAt', name))
+            settle(p)
+            ends.append(p.evaluate(shown))
+        assert max(ends) == 216 and min(ends) < 50, ends
+        p.click('[data-cut=""]')
+        settle(p)
+        assert p.evaluate(shown) == 216
+        for axis in 'xyz':
+            p.keyboard.press('i')
+            assert p.get_attribute('[data-cut=%s]' % axis, 'aria-pressed') == 'true'
+        p.keyboard.press('i')
+        assert p.evaluate(shown) == 216
+        print('Natural colors and the cut show what they should.')
+
+        # The load, at the end and on the way
+        p.select_option('#colors', 'load')
+        p.wait_for_function('run.stages[0].loads?.has(run.ticks)')
+        settle(p)
+        assert 'weights' in p.inner_text('#legend')
+        p.click('[data-scroll=facts]')
+        assert 'Strongest pull' in p.inner_text('#loadFacts')
+        slide(p, '#timeline', 9)
+        p.wait_for_function('run.stages[0].loads.has(9)')
+        assert p.evaluate("""() => {
+          const { values, most } = run.stages[0].loads.get(9), all = [...values];
+          return most > 1 && all.some(Number.isNaN) && all.every(v => Number.isNaN(v) || (v >= 0 && v <= most + 1e-3));
+        }""")
+        # Modules may go where their color is needed.
+        p.click('#match')
+        settle(p)
+        assert p.evaluate('o.match') and p.inner_text('#auditNow') == 'PASS'
+        p.click('#match')
+        settle(p)
+        print('The load is worked out for every moment.')
+
+        # A 3D file with its materials keeps its colors, also in a saved file.
+        (folder / 'table.obj').write_text(PAINTED)
+        (folder / 'table.mtl').write_text(MTL)
+        p.select_option('#colors', 'motion')
+        p.click('[data-way=file]')
+        with p.expect_file_chooser() as chooser:
+            p.click('.sketch .drop')
+        chooser.value.set_files([folder / 'table.obj', folder / 'table.mtl'])
+        seen(p)
+        p.click('.keep')
+        settle(p)
+        p.evaluate('seek(run.ticks)')
+        assert p.input_value('#colors') == 'natural' and p.evaluate('!!run.stages.at(-1).to.spec.paint')
+        found = p.evaluate(tints)
+        assert found['red'] > 1000 and found['blue'] > 300, found
+        saved = save(p, '#save')
+        ask(p, 'cube')
+        p.set_input_files('#file', saved)
+        p.wait_for_function(READY + " && run.stages.at(-1).to.name === 'table'")
+        assert p.evaluate('run.stages.at(-1).to.spec.paint.data instanceof Int32Array')
+        p.close()
+
+        # A video, and one that is stopped.
+        p = visit('?from=cube&shape=slab&n=16&play=0', size=(480, 640))
+        settle(p)
+        path = save(p, '#record')
+        clip = path.read_bytes()
+        assert path.name == 'shaper-slab.webm' and clip[:4] == b'\x1a\x45\xdf\xa3' and len(clip) > 20000
+        long = p.evaluate("""async text => {
+          const video = document.createElement('video');
+          video.src = URL.createObjectURL(new Blob([Uint8Array.from(atob(text), c => c.charCodeAt(0))], { type: 'video/webm' }));
+          await new Promise((done, stop) => { video.onloadedmetadata = done; video.onerror = () => stop(Error(video.error.message)); });
+          return [video.duration, video.videoWidth, video.videoHeight];
+        }""", base64.b64encode(clip).decode())
+        assert long[0] > 1 and long[1] % 2 == 0 and long[2] % 2 == 0, long
+        p.wait_for_function("!document.body.classList.contains('recording')")
+        assert p.is_hidden('#planning')
+        p.click('#record')
+        p.wait_for_function("document.body.classList.contains('recording') && !$('planning').hidden")
+        p.click('#cancel')
+        p.wait_for_function("!document.body.classList.contains('recording')")
+        settle(p)
+        assert p.inner_text('#auditNow') == 'PASS'
+        p.close()
+        print('Colors of 3D files survive, and videos can be watched.')
+
+    parts = {'scene': scene, 'inputs': inputs, 'plans': plans, 'views': views, 'looks': looks}
     for name in sys.argv[1:] or parts:
         parts[name]()
         assert not errors, errors

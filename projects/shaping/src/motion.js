@@ -9,8 +9,12 @@ const turning = 0.45,
   fall = 1.4,
   /** A module that waits on its way for no more than so many ticks keeps some of its glow. */
   patience = 24,
-  glimmer = 0.32;
-const smooth = (x) => (x <= 0 ? 0 : x >= 1 ? 1 : x * x * (3 - 2 * x));
+  glimmer = 0.32,
+  /** Ticks for which the couplings flash when a trip begins or ends. */
+  spark = 1;
+export const smooth = (x) => (x <= 0 ? 0 : x >= 1 ? 1 : x * x * (3 - 2 * x));
+/** How bright the couplings flash after a share of that time: up at once, then slowly down. */
+export const flashing = (u) => smooth(u / 0.15) * (1 - smooth((u - 0.15) / 0.85));
 /** One cell in one tick, with the given speeds at both ends. */
 const cell = (u, a, b) => u * (a + u * (3 - 2 * a - b + u * (a + b - 2)));
 /** How far a module is after u ticks on a straight way of d cells. */
@@ -91,6 +95,8 @@ export function trace(plan) {
     ahead: false,
     /** From 0, cold, to 1. */
     heat: 0,
+    /** The same for the couplings, which flash when they let go and when they close. */
+    flash: 0,
   };
   /**
    * @param {number} id
@@ -100,7 +106,7 @@ export function trace(plan) {
   function look(id, time, pace = 1) {
     const list = ways[id],
       i = find(list, time);
-    state.heat = 0;
+    state.heat = state.flash = 0;
     if (i < 0) {
       [state.x, state.y, state.z] = plan.start[id];
       state.moving = false;
@@ -119,6 +125,7 @@ export function trace(plan) {
       const left = way.first ? afterglow(list[way.first - 1], time, pace) : 0;
       state.heat = left + (1 - left) * smooth((time - way.a) / (rise * pace));
     } else state.heat = afterglow(way, time, pace);
+    state.flash = flashing((time - (time < way.b ? way.a : way.b)) / (spark * pace));
     return state;
   }
   /**

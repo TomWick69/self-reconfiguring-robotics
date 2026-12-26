@@ -1,9 +1,12 @@
 import shapes from '../../shaping/src/shapes.js';
 import recognition from '../../shaping/src/identify.js';
+import hues from '../../shaping/src/hues.js';
+import statics from '../../shaping/src/loads.js';
 import living from './live.js';
 
 export const { presets, library, makeShape, maskFromImage, parseMesh } = shapes;
 export const { identifyText, identifyMask, identifyCells } = recognition;
+export const { dye, paintPicture, paintMesh } = hues;
 export const { ROLES, heap } = living;
 
 /** What a shape looks like to the robots. Names and presets are known already. */
@@ -29,6 +32,10 @@ export function serve() {
       case 'shape': {
         const shape = makeShape(job.spec, job.n, job.options);
         return { shape, identity: recognize(job.spec, shape.cells) };
+      }
+      case 'loads': {
+        const { stress, most, pull, push, robots } = statics.loads(job.cells, job.weights);
+        return { stress, most, pull, push, ids: job.ids, tips: robots.some((r) => r.glued) };
       }
       default:
         if (!live) throw Error('There is no world yet.');

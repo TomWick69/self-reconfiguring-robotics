@@ -242,11 +242,11 @@ export function bodyMaterial(air) {
       .replace(
         '#include <common>',
         `#include <common>
-        attribute vec2 state;
+        attribute vec3 state;
         varying vec3 vPart;
         varying vec3 vOut;
         varying vec3 vSpot;
-        flat varying vec2 vState;`,
+        flat varying vec3 vState;`,
       )
       .replace(
         '#include <project_vertex>',
@@ -272,12 +272,24 @@ export function bodyMaterial(air) {
         varying vec3 vPart;
         varying vec3 vOut;
         varying vec3 vSpot;
-        flat varying vec2 vState;
+        flat varying vec3 vState;
         ${ember}
-        // Share of a pixel that lies within a band around a line.
+        // Share of a pixel that lies within a band around a line. A thin band never fills a large pixel.
         float band( float d, float width, float pixel ) {
-          return clamp( ( width - abs( d ) ) / pixel + 0.5, 0.0, 1.0 );
-        }`,
+          return clamp( min( ( width - abs( d ) ) / pixel + 0.5, 2.0 * width / pixel ), 0.0, 1.0 );
+        }
+        float random( vec2 p ) {
+          return fract( sin( dot( p, vec2( 12.9898, 78.233 ) ) ) * 43758.5453 );
+        }
+        // Fine scratches along one direction, as a brush leaves them on metal.
+        float brushed( vec2 p ) {
+          vec2 q = vec2( p.x * 2.5, p.y * 70.0 ), c = floor( q ), f = fract( q );
+          f = f * f * ( 3.0 - 2.0 * f );
+          return mix( mix( random( c ), random( c + vec2( 1.0, 0.0 ) ), f.x ),
+            mix( random( c + vec2( 0.0, 1.0 ) ), random( c + 1.0 ), f.x ), f.y ) - 0.5;
+        }
+        // How full a cell of the air is.
+        float full( vec3 p ) { return texture( air, ( p - airLow ) / airSize ).r; }`,
       )
       .replace(
         '#include <color_fragment>',
@@ -285,11 +297,18 @@ export function bodyMaterial(air) {
         vec3 side = abs( vOut );
         float pixel = max( length( dFdx( vPart ) ), length( dFdy( vPart ) ) ) + 1e-5,
           level = step( 0.999, max( side.x, max( side.y, side.z ) ) ),
-          clear = level * ( 1.0 - smoothstep( 0.05, 0.13, pixel ) );
+          clear = level * ( 1.0 - smoothstep( 0.1, 0.28, pixel ) );
         vec2 at = side.x > 0.9 ? vec2( -vPart.z * sign( vOut.x ), vPart.y )
           : side.y > 0.9 ? vec2( vPart.x, -vPart.z * sign( vOut.y ) )
           : vec2( vPart.x * sign( vOut.z ), vPart.y );
-        float r = length( at ), heat = vState.x,
+        // Seen from far away, a module is only some pixels wide. Then its rims get as wide as a pixel, so that
+        // every single one still catches the light.
+        float distant = level * smoothstep( 0.035, 0.11, pixel ) * ( 1.0 - smoothstep( 0.55, 1.2, pixel ) );
+        vec2 wide_ = abs( at );
+        float rimmed = distant * clamp( 1.0 - ( 0.43 - max( wide_.x, wide_.y ) ) / max( 0.07, 1.1 * pixel ), 0.0, 1.0 ),
+          one = random( vec2( vState.y, 7.0 ) ) - 0.5,
+          fine = level * ( 1.0 - smoothstep( 0.004, 0.012, pixel ) ) * brushed( at + 3.0 * vState.y );
+        float r = length( at ), heat = vState.x, flash = vState.z,
           ring = band( r - 0.195, 0.03, pixel ),
           hub = band( r, 0.05, pixel ),
           groove = max( band( r - 0.236, 0.011, pixel ), band( r - 0.158, 0.007, pixel ) );
@@ -308,7 +327,8 @@ export function bodyMaterial(air) {
         }
         ring = max( ring, hub ) * clear;
         groove = max( max( groove, 0.7 * seam ), pins ) * clear;
-        diffuseColor.rgb *= ( 1.0 + mark * ring ) * ( 1.0 - 0.55 * groove );
+        diffuseColor.rgb *= ( 1.0 + mark * ring ) * ( 1.0 - 0.55 * groove ) * ( 1.0 + 0.09 * fine )
+          * ( 1.0 + 0.5 * mark * rimmed + 0.12 * distant * one );
         // The coupling and the edges light up first, then the heat covers the graphite.
         float lit = smoothstep( 0.0, 0.5, heat ), hot = smoothstep( 0.3, 1.0, heat );
         vec3 fire = ember( heat );
@@ -316,15 +336,25 @@ export function bodyMaterial(air) {
       )
       .replace(
         '#include <roughnessmap_fragment>',
-        '#include <roughnessmap_fragment>\nroughnessFactor = mix( roughnessFactor, 0.34, ring );',
+        `#include <roughnessmap_fragment>
+        roughnessFactor = mix( roughnessFactor + 0.2 * fine + 0.14 * one, 0.34, max( ring, 0.75 * rimmed ) );`,
       )
       .replace(
         '#include <metalnessmap_fragment>',
-        '#include <metalnessmap_fragment>\nmetalnessFactor = mix( metalnessFactor, 0.55, ring ) * ( 1.0 - hot );',
+        `#include <metalnessmap_fragment>
+        metalnessFactor = mix( metalnessFactor, 0.55, max( ring, 0.5 * rimmed ) ) * ( 1.0 - hot );`,
       )
       .replace(
         '#include <normal_fragment_maps>',
         `#include <normal_fragment_maps>
+        if ( rimmed > 0.0 ) {
+          vec2 lean = wide_.x > wide_.y ? vec2( sign( at.x ), 0.0 ) : vec2( 0.0, sign( at.y ) );
+          lean *= 0.85 * rimmed;
+          vec3 tilt = side.x > 0.9 ? vec3( 0.0, lean.y, -lean.x * sign( vOut.x ) )
+            : side.y > 0.9 ? vec3( lean.x, 0.0, -lean.y * sign( vOut.y ) )
+            : vec3( lean.x * sign( vOut.z ), lean.y, 0.0 );
+          normal = normalize( normal + ( viewMatrix * vec4( tilt, 0.0 ) ).xyz );
+        }
         if ( clear > 0.0 && numbered < 0.5 ) {
           // The rims of the coupling catch the light.
           float rim = band( r - 0.226, 0.012, pixel ) - band( r - 0.166, 0.01, pixel )
@@ -342,9 +372,28 @@ export function bodyMaterial(air) {
         vec3 outward = normalize( vOut );
         vec2 close = texture( air, ( vSpot + outward * 0.5 - airLow ) / airSize ).rg,
           wide = texture( air, ( vSpot + outward * 1.45 - airLow ) / airSize ).rg;
-        float open = 1.0 - min( 0.9, 0.95 * close.r + 0.3 * wide.r );
+        // Every cell around the one before this face is a wall, one unit high. The closer a point is to it, the
+        // less light reaches the point: half of it is gone in the corner.
+        vec3 facing = side.x > side.y && side.x > side.z ? vec3( sign( vOut.x ), 0.0, 0.0 )
+          : side.y > side.z ? vec3( 0.0, sign( vOut.y ), 0.0 ) : vec3( 0.0, 0.0, sign( vOut.z ) );
+        vec3 along = abs( facing.zxy ), across = abs( facing.yzx ), front = vSpot - vPart + facing;
+        vec2 spot = vec2( dot( vPart, along ), dot( vPart, across ) );
+        vec4 wall = vec4( full( front + along ), full( front - along ), full( front + across ), full( front - across ) ),
+          gap = max( vec4( 0.5 - spot.x, 0.5 + spot.x, 0.5 - spot.y, 0.5 + spot.y ), 0.0 );
+        // The floor is a bright wall.
+        if ( front.y < 1.0 ) {
+          wall.y = max( wall.y, 0.45 * along.y );
+          wall.w = max( wall.w, 0.45 * across.y );
+        }
+        float corner = dot( wall, 0.5 * ( 1.0 - gap / sqrt( gap * gap + 1.0 ) ) + 0.2 * exp( -16.0 * gap ) ),
+          open = ( 1.0 - 0.95 * full( front ) ) * ( 1.0 - 0.3 * wide.r ) * ( 1.0 - min( 0.88, corner ) );
+        // A rounded edge looks between two faces, so it asks the air right before it.
+        open = max( mix( 1.0 - 0.95 * close.r - 0.3 * wide.r, open, level ), 0.08 );
         totalEmissiveRadiance += power * fire
           * ( hot * ( 0.3 + 0.25 * ring ) + lit * ( 0.55 * ring + 0.3 * ( 1.0 - level ) ) );
+        // The couplings flash when they let go and when they close.
+        totalEmissiveRadiance += power * flash * vec3( 1.0, 0.62, 0.22 )
+          * ( 1.5 * ring + 0.35 * rimmed + 0.5 * ( 1.0 - level ) );
         // Light from glowing neighbors.
         totalEmissiveRadiance += spill * ( 1.0 - hot ) * ( 0.06 + diffuseColor.rgb )
           * vec3( 1.0, 0.24, 0.03 ) * ( 1.6 * close.g + 0.7 * wide.g );`,
@@ -352,6 +401,7 @@ export function bodyMaterial(air) {
       .replace(
         '#include <aomap_fragment>',
         `reflectedLight.indirectDiffuse *= open;
+        reflectedLight.directDiffuse *= mix( 1.0, open, 0.4 );
         reflectedLight.indirectSpecular *= open * open;
         reflectedLight.directSpecular *= 0.4 + 0.6 * open;`,
       );
@@ -450,7 +500,28 @@ const pieces = (attributes) => {
   }`;
 
 /** Straight lines of the same width at any distance. The hidden kind shows only what is behind something. */
-export function buildLines({ hidden = false, width = 1.2 } = {}) {
+/** Colors for the load on a module, from none to the most, in the light and the dark theme. The style sheet has them too. */
+const LOAD = [
+  [0xf8ecd2, 0xf5b45f, 0xdc4f2a, 0x6f0f1f],
+  [0x43363c, 0xa23b30, 0xf0913f, 0xffe9a8],
+].map((list) => list.map((hex) => new T.Color(hex)));
+/**
+ * The color of a load. A quarter of the most is already in the middle, so that small loads can be told apart too.
+ * @param {any} out a color
+ * @param {number} share of the largest load, from 0 to 1
+ */
+export function loadColor(out, share, dark) {
+  const list = LOAD[+dark],
+    at = 3 * Math.sqrt(Math.max(0, Math.min(1, share))),
+    i = Math.min(2, Math.floor(at));
+  return out.copy(list[i]).lerp(list[i + 1], at - i);
+}
+
+/**
+ * Lines in screen space.
+ * @param {{ hidden?: boolean, width?: number, cut?: { value: any } }} options cut leaves out what lies beyond a plane
+ */
+export function buildLines({ hidden = false, width = 1.2, cut = { value: [0, 0, 0, 1] } } = {}) {
   let room = 0,
     from,
     to;
@@ -459,6 +530,7 @@ export function buildLines({ hidden = false, width = 1.2 } = {}) {
       opacity: { value: 1 },
       width: { value: width },
       view: { value: new T.Vector2(1, 1) },
+      cut,
     },
     mesh = new T.Mesh(
       new T.InstancedBufferGeometry(),
@@ -470,7 +542,10 @@ export function buildLines({ hidden = false, width = 1.2 } = {}) {
           attribute vec3 to;
           uniform float width;
           uniform vec2 view;
+          uniform vec4 cut;
+          varying float vBeyond;
           void main() {
+            vBeyond = dot( position.x < 0.5 ? from : to, cut.xyz ) - cut.w;
             vec4 a = projectionMatrix * modelViewMatrix * vec4( from, 1.0 ),
               b = projectionMatrix * modelViewMatrix * vec4( to, 1.0 ),
               p = position.x < 0.5 ? a : b;
@@ -483,8 +558,12 @@ export function buildLines({ hidden = false, width = 1.2 } = {}) {
         fragmentShader: `
           uniform vec3 color;
           uniform float opacity;
+          varying float vBeyond;
           ${screen}
-          void main() { gl_FragColor = vec4( onScreen( color ) * opacity, opacity ); }`,
+          void main() {
+            if ( vBeyond > 0.001 ) discard;
+            gl_FragColor = vec4( onScreen( color ) * opacity, opacity );
+          }`,
       }),
     );
   mesh.frustumCulled = false;

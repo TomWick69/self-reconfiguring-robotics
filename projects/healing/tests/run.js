@@ -13,7 +13,7 @@ const lives = 'small goals feeding wishes walking large quiet locked'.split(' ')
   dead = 'one work thin walk box drawings'.split(' ');
 /** @type {string[][]} the slow ones first */
 const checks = process.argv.includes('--browser')
-  ? ['tools', 'wishes', 'views'].map((part) => [python, '-Bu', 'tests/browser.py', part])
+  ? ['tools', 'wishes', 'views', 'looks'].map((part) => [python, '-Bu', 'tests/browser.py', part])
   : [
       ...split(4, node, 'tests/mutants.js'),
       ...split(2, node, 'tests/lives.js', 'war'),

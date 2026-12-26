@@ -35,7 +35,30 @@ const modes = {
   /** The center of mass has to lie at least this far inside the support area. */
   steady = 1e-9,
   /** Price of a tick and of a step in the timetable. */
-  prices = { late: 4, step: 1 };
+  prices = { late: 4, step: 1 },
+  /** With colors: so many steps farther at most may a module come from if it brings the right color. */
+  detour = 12;
+
+/**
+ * Three numbers for a color, chosen so that their distance is about as large as people see it (OKLab).
+ * @param {ArrayLike<number>} rgb red, green and blue, 0 to 255, one color after the other
+ */
+function seen(rgb) {
+  const lab = new Float32Array(rgb.length);
+  for (let i = 0; i < rgb.length; i += 3) {
+    const [r, g, b] = [0, 1, 2].map((k) => {
+        const x = rgb[i + k] / 255;
+        return x <= 0.04045 ? x / 12.92 : ((x + 0.055) / 1.055) ** 2.4;
+      }),
+      l = Math.cbrt(0.4122214708 * r + 0.5363325363 * g + 0.0514459929 * b),
+      m = Math.cbrt(0.2119034982 * r + 0.6806995451 * g + 0.1073969566 * b),
+      s = Math.cbrt(0.0883024619 * r + 0.2817188376 * g + 0.6299787005 * b);
+    lab[i] = 0.2104542553 * l + 0.793617785 * m - 0.0040720468 * s;
+    lab[i + 1] = 1.9779984951 * l - 2.428592205 * m + 0.4505937099 * s;
+    lab[i + 2] = 0.0259040371 * l + 0.7827717662 * m - 0.808675766 * s;
+  }
+  return lab;
+}
 
 /** The answer for a cell that is no door. */
 const wide = { side: null, room: 0 };
@@ -142,12 +165,12 @@ class Builder {
    * @param {number[][]} cells where the modules are, in the order of their ids
    * @param {number[][]} goal
    * @param {{ floor?: boolean, support?: boolean, room?: number[][], timed?: boolean, tries?: number,
-   *   priced?: boolean }} options room lists more cells that must fit, timed plans with a timetable
+   *   priced?: boolean, paint?: any }} options room lists more cells that must fit, timed plans with a timetable
    * @param {ReturnType<typeof journal>} log
    */
   constructor(cells, goal, options, log) {
     const { floor = false, support = false, room = [], timed = false } = options,
-      { tries = 64, priced = true } = options;
+      { tries = 64, priced = true, paint = null } = options;
     const space = (this.space = new Space([...cells, ...goal, ...room], { floor })),
       { volume } = space;
     this.options = { floor, support, timed, tries, priced };
@@ -166,6 +189,15 @@ class Builder {
       this.who[c] = id;
     });
     for (const cell of goal) this.goal[space.at(cell)] = 1;
+    /** The color of every module and the one that every place wants, or null if colors do not matter. */
+    this.tint = null;
+    if (paint) {
+      const own = seen(paint.own),
+        list = seen(paint.want),
+        want = new Float32Array(3 * volume);
+      goal.forEach((cell, i) => want.set(list.subarray(3 * i, 3 * i + 3), 3 * space.at(cell)));
+      this.tint = { own, want };
+    }
     this.fields = new Map();
     /** Cells of the goal in order. */
     this.places = goal.map((cell) => space.at(cell)).sort((a, b) => a - b);
@@ -194,6 +226,15 @@ class Builder {
       if (id >= 0) list[id] = this.space.cell(c);
     });
     return list;
+  }
+  /** So many steps a wrong color counts, if the module from one cell goes to another. */
+  clash(from, to) {
+    if (!this.tint) return 0;
+    const { own, want } = this.tint,
+      a = 3 * this.who[from],
+      b = 3 * to,
+      far = Math.hypot(own[a] - want[b], own[a + 1] - want[b + 1], own[a + 2] - want[b + 2]);
+    return Math.round(detour * Math.min(1, far / 0.3));
   }
   *modules() {
     const { map } = this;
@@ -528,6 +569,9 @@ class Builder {
           }
         }
       }
+      if (this.tint)
+        for (let i = 0; i < m; i++)
+          for (let j = 0; j < m; j++) dist[i * m + j] += this.clash(spare[i], open[j]);
       ({ u, v } = assign(m, dist));
     }
     /** As long as this holds, no pair costs less than its two prices. */
@@ -601,7 +645,8 @@ class Builder {
           if (spare && this.fair && most() === 0) continue;
           for (let i = 0; i < cells.length; i++) {
             const from = cells[i],
-              promise = values[i] + w,
+              // A wrong color costs as much as some more steps.
+              promise = values[i] + w - this.clash(from, to),
               loss = far[from] - promise;
             if (loss > most() || !own[i].faces.includes(region)) continue;
             if (!door.room || door.side[from] === door.room) use({ from, to, promise, loss });
@@ -893,6 +938,7 @@ function roll(start, goal, options, log, report) {
 }
 
 /** One attempt from a start to a goal. Returns what was decided, with a reason if it did not work out. */
+/** @param {any} set options, with paint if modules should go where their colors belong */
 function attempt(mode, start, goal, set, report) {
   const log = Object.assign(journal(), { reason: null, careful: false, fallback: false }),
     tips = 'Every way that was tried would tip the structure over.';
@@ -978,9 +1024,14 @@ function refuse(start, target, mode, { floor, support }) {
  * nothing to do.
  * @param {any} job @param {boolean} back @param {(done: number, label: string) => void} [progress]
  */
-function half({ start, target, options = {} }, back, progress = () => {}) {
+function half({ start, target, options = {}, paint = null }, back, progress = () => {}) {
   const { mode = 'parallel', floor = true, support = false } = options,
-    set = { floor: floor || support, support, timed: mode === 'parallel' },
+    set = {
+      floor: floor || support,
+      support,
+      timed: mode === 'parallel',
+      paint: paint && back ? { own: paint.want, want: paint.own } : paint,
+    },
     [a, b] = back ? [target, start] : [start, target];
   if (refuse(start, target, mode, set) !== null || (back && !both(mode))) return null;
   return attempt(mode, a, b, set, (count) => progress(count, 'Planning'));
@@ -988,19 +1039,21 @@ function half({ start, target, options = {} }, back, progress = () => {}) {
 
 /**
  * Plan how one shape turns into another.
- * @param {{ start: number[][], target: number[][], options?: { mode?: string, floor?: boolean, support?: boolean } }} job
+ * @param {{ start: number[][], target: number[][], options?: { mode?: string, floor?: boolean, support?: boolean },
+ *   paint?: { own: ArrayLike<number>, want: ArrayLike<number> } | null }} job paint: the colors of the modules, and
+ *   those of the target. Then a module may make a detour to a place that has its color
  * @param {(done: number, label: string) => void} [progress]
  * @param {{ ways?: number, tries?: number, priced?: boolean, halves?: any[] }} [tune] switches off single
  *   ideas, to measure what they are worth. halves: both directions, if somebody has planned them already
  */
 function plan(
-  { start, target, options = {} },
+  { start, target, options = {}, paint = null },
   progress = () => {},
   { ways = 2, halves, ...tune } = {},
 ) {
   const { mode = 'parallel', floor = true, support = false } = options,
     n = start.length,
-    set = { floor: floor || support, support, timed: mode === 'parallel', ...tune },
+    set = { floor: floor || support, support, timed: mode === 'parallel', paint, ...tune },
     began = performance.now(),
     trouble = refuse(start, target, mode, set);
   let log = Object.assign(journal(), { reason: trouble, careful: false, fallback: false }),
@@ -1010,8 +1063,9 @@ function plan(
     log = halves?.[0] ?? attempt(mode, start, target, set, say('Planning'));
     if (ways > 1 && both(mode)) {
       // Every plan also works backwards, so plan from the other end too and keep the shorter one.
-      const back =
-        halves?.[1] ?? attempt(mode, target, start, set, say('Planning from the other end'));
+      const turned = { ...set, paint: paint && { own: paint.want, want: paint.own } },
+        back =
+          halves?.[1] ?? attempt(mode, target, start, turned, say('Planning from the other end'));
       if (!back.reason && (log.reason || back.clock < log.clock)) {
         log = reverse(back, start, target);
         reversed = true;

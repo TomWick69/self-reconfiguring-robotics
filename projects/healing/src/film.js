@@ -2,9 +2,10 @@
  * them, also between two ticks. So one can go back and look again. All motion is a function of the moment
  * alone: slides, falls, debris, glow and trails. */
 
-const smooth = (x) => (x <= 0 ? 0 : x >= 1 ? 1 : x * x * (3 - 2 * x)),
-  /** One cell in one tick, with the given speeds at both ends. */
-  ease = (u, a, b) => u * (a + u * (3 - 2 * a - b + u * (a + b - 2)));
+import { smooth, flashing } from '../../shaping/src/motion.js';
+
+/** One cell in one tick, with the given speeds at both ends. */
+const ease = (u, a, b) => u * (a + u * (3 - 2 * a - b + u * (a + b - 2)));
 export const DIR = [
     [1, 0, 0],
     [-1, 0, 0],
@@ -20,6 +21,8 @@ export const DIR = [
   rise = 0.6,
   fall = 1.6,
   tail = 4,
+  /** Ticks for which the couplings flash when a trip begins or ends. */
+  spark = 1,
   /** Ticks for which the pieces of a blow fly. */
   debris = 9;
 /** Ticks after which nothing from a blow can be seen any more. */
@@ -149,8 +152,8 @@ export function createFilm(most = 1800, spoken = 60) {
   /**
    * Where everything is at a moment.
    * @param {number} now
-   * @param {(s: { i: number, id: number, x: number, y: number, z: number, heat: number, size: number,
-   *   gone: number, spin: number[] | null }) => void} draw gets every module. `i` is its place in the
+   * @param {(s: { i: number, id: number, x: number, y: number, z: number, heat: number, flash: number,
+   *   size: number, gone: number, spin: number[] | null }) => void} draw gets every module. `i` is its place in the
    *   frame, or -1 if it has broken off. `gone` goes from 0 to 1 while it disappears
    * @param {(from: number[], to: number[], old: number, young: number, heat: number) => void} [trail]
    */
@@ -170,7 +173,8 @@ export function createFilm(most = 1800, spoken = 60) {
       let x = frame.cell[3 * i],
         y = frame.cell[3 * i + 1],
         z = frame.cell[3 * i + 2],
-        heat;
+        heat,
+        flash;
       if (way >= 0) {
         const j = before ? find(before, id) : -1,
           last = j < 0 ? -1 : before.way[j],
@@ -186,14 +190,18 @@ export function createFilm(most = 1800, spoken = 60) {
         y += d[1] * s;
         z += d[2] * s;
         heat = smooth((moment - frame.begin[i] + 0.12) / rise);
-      } else heat = 1 - smooth((moment - frame.end[i]) / fall);
+        flash = flashing((moment - frame.begin[i]) / spark);
+      } else {
+        heat = 1 - smooth((moment - frame.end[i]) / fall);
+        flash = flashing((moment - frame.end[i]) / spark);
+      }
       const shift = shifts?.get(id);
       if (shift) {
         x += shift[0];
         y += shift[1];
         z += shift[2];
       }
-      draw({ i, id, x, y, z, heat, size: born?.get(id) ?? 1, gone: 0, spin: null });
+      draw({ i, id, x, y, z, heat, flash, size: born?.get(id) ?? 1, gone: 0, spin: null });
       if (trail && heat > 0.01) follow(frame, i, moment, u, [x, y, z], heat, trail);
     }
     for (const blow of blows) if (blow.what === 'remove') scatter(blow, moment, draw);
@@ -292,6 +300,7 @@ export function createFilm(most = 1800, spoken = 60) {
         y: cell[1] + (v[1] * slow) / 1.1,
         z: Math.max(0, cell[2] + up * t - 0.5 * gravity * t * t),
         heat: 0.9 * (1 - smooth(time * 2.2)),
+        flash: 0,
         size: 1 - gone,
         gone: Math.max(gone, 1e-3),
         spin: [6 * (chance(id, 4) - 0.5) * t, 6 * (chance(id, 5) - 0.5) * t],

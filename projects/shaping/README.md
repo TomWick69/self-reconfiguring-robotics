@@ -96,4 +96,4 @@ Run `npm ci` in the main folder first. Then, in this folder:
 
 Everything here is geometry and time. There are no forces, no friction, no motors and no batteries, and magnets hold perfectly. The balance rule asks only whether the robot tips over, not whether it breaks. Cubes fill their cells completely, and one computer plans for all. Even with up to 2,048 cubes, fine mechanical parts such as bicycle spokes remain coarse sketches, and the page knows a list of words, not a language. The paper has not been peer reviewed.
 
-Three.js (MIT), the font Inter (SIL Open Font License), outlines from Microsoft's Fluent Emoji (MIT) and words from the Unicode CLDR (Unicode License) are [part of the page](src/vendor/README.md).
+Three.js (MIT), the font Inter (SIL Open Font License), outlines and colors from Microsoft's Fluent Emoji (MIT) and words from the Unicode CLDR (Unicode License) are [part of the page](src/vendor/README.md).

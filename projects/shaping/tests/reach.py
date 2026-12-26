@@ -18,11 +18,12 @@ class Reach:
           const pane = el?.closest('[role=tabpanel]');
           return {
             menu: el?.closest('[popover]')?.id,
+            open: !!el?.closest(':popover-open'),
             panel: !!el?.closest('#panel')?.hidden,
             tab: pane?.hidden ? pane.id : null,
           }
         }""", selector)
-        if place['menu']:
+        if place['menu'] and not place['open']:
             page.click('[popovertarget=' + place['menu'] + ']')
         if place['panel']:
             page.click('#panelToggle')

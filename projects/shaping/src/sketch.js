@@ -4,6 +4,10 @@ import { $, dialog, fill, icon, tone } from './shell.js';
 import { drawCells, drawMesh } from './thumbs.js';
 import { percent, some, title } from './words.js';
 
+/** Files with a 3D model, and pictures that can lie on it. */
+const SOLID = /\.(obj|stl)$/i,
+  PICTURE = /\.(png|jpe?g|webp|bmp|gif)$/i;
+
 /** Pixels of a drawing, and of the mask that the robots get. */
 const SIZE = 512,
   FINE = 128,
@@ -293,12 +297,15 @@ async function pixels(file) {
 }
 /**
  * @param {{
- *   toMask: (image: any, options: any) => any, parse: (name: string, data: any) => any,
+ *   toMask: (image: any, options: any) => any,
+ *   parse: (name: string, data: any, extra: { materials: string[], textures: Record<string, any> }) => any,
+ *   tint: { picture: (image: any, mask: any) => any, mesh: (triangles: any, colors: any, up: any) => any,
+ *     dye: (spec: any, cells: number[][]) => Uint8Array | null },
  *   size: () => number, preview: (spec: any, options: { hollow: boolean }) => Promise<any>,
  *   done: (result: { name: string, spec: any, hollow?: boolean }) => void,
  * }} options preview builds a shape in the background, done gets the final choice
  */
-export function createSketch({ toMask, parse, size, preview, done }) {
+export function createSketch({ toMask, parse, tint, size, preview, done }) {
   const root = document.createElement('div');
   root.className = 'sketch';
   root.innerHTML = layout;
@@ -319,8 +326,9 @@ export function createSketch({ toMask, parse, size, preview, done }) {
     model = null,
     /** The file and the axis that its picture shows. */
     drawn = '',
-    /** Where a picture came from, as long as it is on the paper. */
+    /** Where a picture came from, as long as it is on the paper, and its colors. */
     source = '',
+    paint = null,
     /** A picture was changed by hand after it was read. */
     corrected = false,
     trouble = '',
@@ -338,11 +346,18 @@ export function createSketch({ toMask, parse, size, preview, done }) {
     trouble = '';
     refresh();
   }
-  /** What is on the desk right now, or null if there is nothing yet. */
+  /** What is on the desk right now, or null if there is nothing yet. @returns {any} */
   function recipe() {
     if (kind === 'file') {
       if (!model) return null;
-      return { type: 'mesh', triangles: model.triangles, up, name: model.name };
+      if (model.colors) model.paint[up] ??= tint.mesh(model.triangles, model.colors, up);
+      return {
+        type: 'mesh',
+        triangles: model.triangles,
+        up,
+        name: model.name,
+        ...(model.paint[up] ? { paint: model.paint[up] } : {}),
+      };
     }
     const mask = kind === 'picture' && !picture ? null : front.mask();
     if (!mask) return null;
@@ -350,7 +365,14 @@ export function createSketch({ toMask, parse, size, preview, done }) {
       const other = side.mask();
       return other && { type: 'hull', front: mask, side: other, name: 'My outlines' };
     }
-    return { type: 'mask', mask, how, depth: depth || null, name: source || 'My drawing' };
+    return {
+      type: 'mask',
+      mask,
+      how,
+      depth: depth || null,
+      name: source || 'My drawing',
+      ...(source && paint ? { paint } : {}),
+    };
   }
   function refresh() {
     const flat = kind === 'draw' || kind === 'picture',
@@ -379,7 +401,9 @@ export function createSketch({ toMask, parse, size, preview, done }) {
           ? 'Choose a picture'
           : 'Use another picture';
     drop.lastChild.textContent =
-      kind === 'file' ? 'or drop an .obj or .stl file here' : 'or drop a PNG, JPG or SVG file here';
+      kind === 'file'
+        ? 'or drop an .obj or .stl file here. Choose the .mtl file and the pictures of an .obj file with it, then it keeps its colors'
+        : 'or drop a PNG, JPG or SVG file here';
     // Which of the settings matter.
     const wanted = {
       how: flat && !blank,
@@ -475,11 +499,17 @@ export function createSketch({ toMask, parse, size, preview, done }) {
           }[kind],
       );
     try {
-      const wantHollow = (kind === 'file' || ((kind === 'draw' || kind === 'picture') && how !== 'extrude')) && hollow,
+      const wantHollow =
+          (kind === 'file' || ((kind === 'draw' || kind === 'picture') && how !== 'extrude')) &&
+          hollow,
         { shape: built, identity } = await preview(spec, { hollow: wantHollow });
       if (mine !== ticket) return;
       const best = identity?.best || null;
-      drawCells(shape, built.cells, { most: 40, foot: 0.1 });
+      drawCells(shape, built.cells, {
+        most: 40,
+        foot: 0.1,
+        colors: spec.paint ? tint.dye(spec, built.cells) : null,
+      });
       find('.caption').textContent =
         built.cells.length + ' modules, ' + built.metrics.size.join(' × ');
       notes([...(kind === 'file' ? model.notes : []), ...built.notes]);
@@ -508,11 +538,15 @@ export function createSketch({ toMask, parse, size, preview, done }) {
       mask = both[shared[0] < shared[1] ? 0 : 1];
     }
     source = picture.name;
+    paint = tint.picture(picture.image, mask);
     front.load(mask, remember);
   }
-  async function take(file) {
+  /** @param {File[]} list a picture, or a 3D file with the files that hold its colors */
+  async function take(list) {
+    const solid = list.find((f) => SOLID.test(f.name)),
+      file = solid ?? list.find((f) => !/\.mtl$/i.test(f.name)),
+      flat = !solid;
     if (!file) return;
-    const flat = !/\.(obj|stl)$/i.test(file.name);
     trouble = '';
     try {
       if (flat) {
@@ -523,11 +557,25 @@ export function createSketch({ toMask, parse, size, preview, done }) {
       } else {
         kind = 'file';
         if (file.size > LIMITS.model) throw Error('This file is too large. 80 MB are the most.');
-        const { triangles, notes: list } = parse(
-          file.name,
-          new Uint8Array(await file.arrayBuffer()),
-        );
-        model = { triangles, notes: list, name: title(file.name), stamp: ++files + ' ' };
+        const materials = await Promise.all(
+            list.filter((f) => /\.mtl$/i.test(f.name)).map((f) => f.text()),
+          ),
+          textures = {};
+        for (const f of list)
+          if (PICTURE.test(f.name)) textures[f.name.toLowerCase()] = await pixels(f);
+        const {
+          triangles,
+          colors,
+          notes: remarks,
+        } = parse(file.name, new Uint8Array(await file.arrayBuffer()), { materials, textures });
+        model = {
+          triangles,
+          colors,
+          notes: remarks,
+          name: title(file.name),
+          stamp: ++files + ' ',
+          paint: {},
+        };
       }
     } catch (error) {
       if (flat) picture = null;
@@ -581,11 +629,12 @@ export function createSketch({ toMask, parse, size, preview, done }) {
     refresh();
   });
   find('.drop').onclick = () => {
-    chooser.accept = kind === 'file' ? '.obj,.stl' : 'image/*,.svg';
+    chooser.accept = kind === 'file' ? '.obj,.stl,.mtl,image/*' : 'image/*,.svg';
+    chooser.multiple = kind === 'file';
     chooser.click();
   };
   chooser.onchange = () => {
-    take(chooser.files[0]);
+    take([...chooser.files]);
     chooser.value = '';
   };
   root.ondragover = (e) => e.preventDefault();
@@ -602,7 +651,8 @@ export function createSketch({ toMask, parse, size, preview, done }) {
         : best
           ? 'My ' + best.name.toLowerCase()
           : spec.name;
-    const wantHollow = kind === 'file' || ((kind === 'draw' || kind === 'picture') && how !== 'extrude');
+    const wantHollow =
+      kind === 'file' || ((kind === 'draw' || kind === 'picture') && how !== 'extrude');
     done({ name, spec: { ...spec, name }, ...(wantHollow ? { hollow } : {}) });
   }
   find('.keep').onclick = () => finish(false);
@@ -620,10 +670,10 @@ export function createSketch({ toMask, parse, size, preview, done }) {
   }
   return {
     open,
-    /** Take a file from anywhere on the page. */
-    async take(file) {
-      open(/\.(obj|stl)$/i.test(file.name) ? 'file' : 'picture');
-      await take(file);
+    /** Take files from anywhere on the page. @param {File[]} list */
+    async take(list) {
+      open(list.some((f) => SOLID.test(f.name)) ? 'file' : 'picture');
+      await take(list);
     },
   };
 }

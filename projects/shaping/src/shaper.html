@@ -40,7 +40,7 @@
 <!--SLOT TABS-->
 <button role="tab" data-scroll="config" aria-selected="true">Setup</button><button role="tab" data-scroll="queue" aria-selected="false">Chain</button><button role="tab" data-scroll="facts" aria-selected="false">Numbers</button>
 <!--SLOT TOGGLES-->
-<label>Colors<select id="colors"><option value="motion">Motion</option><option value="kept">Kept and moved</option><option value="waiting">Waiting</option></select></label>
+<label>Colors<select id="colors"><option value="motion">Motion</option><option value="kept">Kept and moved</option><option value="waiting">Waiting</option><option value="natural">Natural colors</option><option value="load">Load</option></select></label>
 <label class="switch">Outline of the target<input type="checkbox" id="ghost" checked></label>
 <label class="switch">Trails<input type="checkbox" id="trails" checked></label>
 <label class="switch">Module numbers<input type="checkbox" id="numbered"></label>
@@ -52,6 +52,7 @@
 <button id="save" data-act><i data-icon="export"></i>Export</button>
 <hr>
 <button id="photo" data-act><i data-icon="image"></i>Save picture</button>
+<button id="record" data-act><i data-icon="film"></i>Save video</button>
 <button id="saveModel" data-act><i data-icon="solid"></i>Save 3D model</button>
 <button id="saveMotion" data-act><i data-icon="film"></i>Save 3D model with motion</button>
 <!--SLOT PANEL-->
@@ -67,6 +68,8 @@
   </section>
   <section><h2>Planner</h2>
     <div id="modes" role="group" aria-label="Planner"></div>
+    <label class="switch">Match colors<input type="checkbox" id="match"></label>
+    <p id="matchHelp" class="small"></p>
   </section>
   <section><h2>Ground</h2>
     <label class="switch">Floor and balance<input type="checkbox" id="support"></label>
@@ -90,4 +93,5 @@
   </section>
   <section id="changeBox"><h2>The change</h2><dl id="changeFacts"></dl></section>
   <section><h2>The shape</h2><dl id="shapeFacts"></dl><ul id="notes"></ul></section>
+  <section id="loadBox"><h2>What it carries</h2><dl id="loadFacts"></dl></section>
 </div>
