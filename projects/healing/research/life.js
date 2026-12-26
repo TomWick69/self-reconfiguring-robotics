@@ -2,7 +2,8 @@
 'use strict';
 const { makeShape } = require('../../shaping/src/shapes'),
   planner = require('../../shaping/src/planner'),
-  { drawing } = require('../src/places'),
+  { drawing, STEP } = require('../src/places'),
+  { HEAD } = require('../src/module'),
   { World } = require('../src/world'),
   { audit } = require('../tests/audit');
 
@@ -108,8 +109,34 @@ function split(world, by = 2) {
 }
 
 /**
+ * Pieces that a blow has cut off from their head. Their modules go on with the old plan until the alarm
+ * reaches them, so for a short time nobody guarantees that they hang together and stand on the floor.
+ * @returns {number[][]} their modules, piece by piece
+ */
+function torn(world) {
+  return world
+    .parts()
+    .filter((part) =>
+      part.some((u) => {
+        if (u.path || !u.m.go) return false;
+        const seen = new Set();
+        let at = u;
+        while (at && !at.path && at.m.go && at.m.name === u.m.name && !seen.has(at)) {
+          if (at.m.up === HEAD) return false;
+          seen.add(at);
+          at = world.cells.get(at.key + STEP[at.m.up]);
+        }
+        return true;
+      }),
+    )
+    .map((part) => part.map((u) => u.id));
+}
+
+/**
  * Put a program under stress and say what goes wrong, or null. Every fourth robot lives in a storm: hardly
  * any reading arrives and there is hardly any time to talk. It need not get finished, but it must not break.
+ * If a piece that has just been cut off breaks before the alarm has reached all of it, the answer is "cut".
+ * No rule can exclude this as long as messages get lost.
  * @param {any} mind
  * @param {number} seed
  */
@@ -117,31 +144,50 @@ function trouble(mind, seed) {
   const storm = seed % 4 === 3,
     [from, to] = [seed * 5, seed * 7 + 3].map((k) => shapes[k % shapes.length]),
     talk = storm ? 2 : 24,
-    loss = storm ? 0.8 : (seed % 4) * 0.2;
+    loss = storm ? 0.8 : (seed % 4) * 0.2,
+    /** Who was in a piece without a head in which tick, since the last blow. @type {Map<number, Set<number>>} */
+    cut = new Map();
+  /** @type {any} */
+  let world = null;
+  const pass = (ticks) => {
+    while (ticks-- > 0) {
+      const before = cut.get(world.time - 1);
+      if (before) {
+        const still = torn(world).filter((ids) => ids.some((id) => before.has(id)));
+        if (still.length) cut.set(world.time, new Set(still.flat()));
+      }
+      world.tick();
+    }
+  };
   try {
-    const world = build(from, to, 40 + (seed % 3) * 12, { seed, loss, talk, mind });
+    world = build(from, to, 40 + (seed % 3) * 12, { seed, loss, talk, mind });
     for (const blow of ['layer', 'split', 'scattered', 'hole']) {
-      wait(world, storm ? 80 : 14);
+      pass(storm ? 80 : 14);
       if (blow === 'layer' && world.count.alarms) return 'false alarm';
       if (!world.units.length) break;
       const ready = world.units.every((u) => u.path || u.m.go),
         before = world.count.alarms,
         lost = blow === 'split' ? split(world) : hurt(world, blow, 0.12);
       if (!world.units.length) break;
-      wait(world, 3);
+      cut.set(world.time - 1, new Set(torn(world).flat()));
+      pass(3);
       if (ready && !storm && lost.length && world.count.alarms === before) return 'unnoticed';
     }
     // A robot that believes in a wrong number of modules needs the doubt of its head to get finished.
-    if (storm) wait(world, 100);
-    else until(world, whole, 7 * 64);
+    if (storm) pass(100);
+    else
+      for (let left = 7 * 64; !whole(world); left--) {
+        if (!left) return 'unfinished';
+        pass(1);
+      }
     check(world);
     return null;
   } catch (error) {
+    if (['apart', 'floor'].includes(error.code) && cut.get(error.moment)?.has(error.id)) return 'cut';
     if (error.code) return error.code;
     // An impossible move, or a changed program that no longer knows what to do
     if (error instanceof TypeError || /carr|block|same cell|Two modules/.test(error.message))
       return 'crash';
-    if (/Not finished/.test(error.message)) return 'unfinished';
     throw error;
   }
 }

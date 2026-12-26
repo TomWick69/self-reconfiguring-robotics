@@ -237,7 +237,8 @@ def safety():
              'apart': ('fallen apart',) * 2, 'carrier': ('without carrier',) * 2, 'floor': ('off the floor',) * 2, 'unnoticed': ('unnoticed',) * 2}
     lives = {}
     for r in table('safety'):
-        lives.setdefault(r['rule'], []).append(r['trouble'])
+        if r['off'] != 'storm':
+            lives.setdefault(r['rule'], []).append(None if r['trouble'] == 'cut' else r['trouble'])
     order = sorted(lives, key=lambda k: (k == 'All rules', -sum(t is not None for t in lives[k])))
     fig, ax = plt.subplots(figsize=(WIDE, 3.3), layout='constrained')
     for i, rule in enumerate(order):

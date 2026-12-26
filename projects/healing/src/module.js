@@ -100,7 +100,6 @@ const born = (id, seed) => ({
   heard: 0,
   gap: 0,
   left: -1,
-  foot: -1,
   // Who hangs on me, whom I have let go and where to, who may arrive, and until when I stay
   kids: 0,
   bye: NONE,
@@ -229,7 +228,6 @@ function forget(m, stage) {
   m.own = m.way = NOWHERE;
   m.cry = FAR;
   m.left = -1;
-  m.foot = -1;
 }
 
 /** Find the best neighbor to hang on. */
@@ -594,19 +592,10 @@ function wantAway(m, eyes, now) {
   for (const f of FACES) if (eyes.touch[f]?.up === (f ^ 1)) m.kids |= 1 << f;
   if (!m.go) return;
   if (m.up === HEAD) return watch(m, now);
-  // A lone foot on the floor waits for a fresh heartbeat before lifting off, in case the head is gone.
-  const sole = eyes.face[5] === WALL && !FACES.slice(0, 4).some((f) => eyes.face[f] === REST),
-    offFloor = (way) => way.e === 4 || (way.turn && way.d === 4);
-  if (!sole || m.kids) m.foot = -1;
   if (m.plan.wild) {
     // Nothing has helped. Everybody makes a random step now and then.
     if (m.kids || m.busy > now || roll(m, 8)) return;
-    let list = ways(m, eyes, true);
-    if (sole) {
-      if (m.foot < 0) m.foot = m.beat;
-      if (m.beat <= m.foot) list = list.filter((way) => !offFloor(way));
-    }
-    return choose(m, list);
+    return choose(m, ways(m, eyes, true));
   }
   // A place beside me is still open, although it comes before mine.
   const late = FACES.some((f) => m.own[f] === 0 && m.near[f] < m.rank),
@@ -622,7 +611,6 @@ function wantAway(m, eyes, now) {
   if (!m.leave) {
     m.idle = m.lost = 0;
     m.late = habits.late;
-    m.foot = -1;
     return;
   }
   m.idle++;
@@ -637,10 +625,6 @@ function wantAway(m, eyes, now) {
     return;
   }
   let list = ways(m, eyes);
-  if (sole) {
-    if (m.foot < 0) m.foot = m.beat;
-    if (m.beat <= m.foot) list = list.filter((way) => !offFloor(way));
-  }
   if (closes && !helps && !falls) list = list.filter((way) => way.cost === (way.turn ? 2 : 1));
   m.lost = list.length ? 0 : m.lost + 1;
   if (!list.length) return;
@@ -794,7 +778,6 @@ function land(m, eyes) {
   m.held = 0;
   // Whoever has left a right place to help must not go straight back.
   m.left = m.walk || !m.rank ? -1 : from;
-  m.foot = -1;
   m.walk = !m.plan.wild;
   m.set = m.leave = false;
   m.idle = m.lost = m.heard = m.gap = 0;

@@ -14,7 +14,7 @@
  * meeting    robots are cut in two, become whole, and become one again
  * turnover   modules are lost all the time, and new ones come
  * rules      the helpful rules switched off, one by one
- * safety     the safety rules switched off, one by one
+ * safety     the safety rules switched off, one by one, and a thousand storms with all of them
  * habits     every waiting time halved and doubled
  * letters    how many bits the modules write
  * boxes      modules alone in a box, fed with a tape
@@ -35,29 +35,31 @@ const root = path.resolve(__dirname, '..'),
     'pairs healing noise talk library hard walking meeting turnover rules safety habits letters boxes timeline'.split(
       ' ',
     ),
-  part = (name) => require('./parts/' + name),
-  /** All numbers depend on these files. */
-  common = [
-    ...['module', 'places', 'world'].map((name) => `src/${name}.js`),
-    'tests/audit.js',
-    'research/life.js',
-    ...['src/shapes.js', 'src/planner.js', 'research/bodies.js'].map((f) => '../shaping/' + f),
-  ],
-  own = {
-    rules: ['research/variants.js'],
-    safety: ['research/variants.js'],
-    letters: ['research/letters.js'],
-    boxes: ['tests/box.js'],
-  };
+  part = (name) => require('./parts/' + name);
+/** A file and everything that it needs, as paths from the root of this project. */
+function needs(file, all = new Set()) {
+  if (all.has(file)) return all;
+  all.add(file);
+  if (file.endsWith('.js'))
+    for (const [, name] of fs
+      .readFileSync(path.join(root, file), 'utf8')
+      .matchAll(/require(?:\.resolve)?\('(\.[^']+)'\)/g))
+      needs(
+        path
+          .relative(root, require.resolve(path.resolve(root, path.dirname(file), name)))
+          .split(path.sep)
+          .join('/'),
+        all,
+      );
+  return all;
+}
 const digest = (file) =>
   createHash('sha256')
     .update(fs.readFileSync(path.join(root, file)))
     .digest('hex');
 /** The checksums of everything that decides about one table. */
 const sources = (name) =>
-  Object.fromEntries(
-    [...common, ...(own[name] ?? []), `research/parts/${name}.js`].map((f) => [f, digest(f)]),
-  );
+  Object.fromEntries([...needs(`research/parts/${name}.js`)].sort().map((f) => [f, digest(f)]));
 const manifest = path.join(root, 'results/healing.json'),
   known = () => (fs.existsSync(manifest) ? JSON.parse(fs.readFileSync(manifest, 'utf8')) : {});
 /** Does the table belong to the present code? */

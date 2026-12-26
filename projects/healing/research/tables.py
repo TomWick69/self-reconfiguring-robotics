@@ -244,12 +244,17 @@ WRONG = {'crash': 'crash', 'collision': 'two in one cell', 'carrier': 'a carrier
 def safety():
     lines = []
     for (off,), some in groups(read('safety'), 'off').items():
-        found = Counter(r['trouble'] for r in some if r['trouble'])
+        # A piece that has just been cut off from its head is no fault of the rules.
+        cut = sum(r['trouble'] == 'cut' for r in some)
+        found = Counter(r['trouble'] for r in some if r['trouble'] not in (None, '', 'cut'))
         bad = sum(found.values())
-        lines.append([some[0]['rule'], len(some), bad, ', '.join(f'{WRONG.get(k, k)} ({v})' for k, v in found.most_common()) or 'nothing'])
         put(f'safe-{off}', bad)
+        put(f'cut-{off}', cut)
+        if off == 'storm':
+            continue
+        lines.append([some[0]['rule'], len(some), bad, cut, ', '.join(f'{WRONG.get(k, k)} ({v})' for k, v in found.most_common()) or 'nothing'])
         put('safe-lives', len(some))
-    tabular('TabSafety', r'>{\hsize=1.05\hsize}Yrr>{\hsize=.95\hsize}Y', [r'Rule that is switched off & Lives & With trouble & What goes wrong first\\'],
+    tabular('TabSafety', r'>{\hsize=1.05\hsize}Yrrr>{\hsize=.95\hsize}Y', [r'Rule that is switched off & Lives & With trouble & Just cut off & What goes wrong first\\'],
             [['None, all rules hold', *lines[0][1:]], *lines[1:]], wide=True)
 
 

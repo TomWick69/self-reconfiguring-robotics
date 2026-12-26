@@ -156,7 +156,7 @@ with sync_playwright() as pw, tempfile.TemporaryDirectory() as folder:
         p.mouse.move(x, y)
         slide(p, '#reach', 5)
         assert p.inner_text('#reachValue') == 'Large'
-        p.mouse.click(*spot(p, [-5, -6, -.5]))
+        p.mouse.click(*spot(p, [-5, -3, -.5]))
         assert 'Click on a robot' in p.inner_text('#notice') and p.evaluate(ROBOTS)[0]['n'] == 96 - hot
 
         # Cut with a stroke through the picture.
@@ -305,6 +305,15 @@ with sync_playwright() as pw, tempfile.TemporaryDirectory() as folder:
         p.press('#wish', 'Enter')
         for name in ('Star', 'Sphere', 'Cube'):
             p.wait_for_function("name => $('target').selectedOptions[0].text === name", arg=name)
+        settle(p)
+        # Whoever asks for something hollow gets it, and the next wish is solid again.
+        for text, hollow in [('hollow heart', True), ('empty cube', False), ('chair', False), ('hollow sphere', False)]:
+            ask(p, text)
+            assert p.evaluate('o.hollow') == hollow, text
+        # The switch in the setup holds for all wishes.
+        p.evaluate("document.querySelector('[data-hollow=\"1\"]').click()")
+        assert ask(p, 'chair') == 'Chair' and p.evaluate('o.hollow')
+        p.evaluate("document.querySelector('[data-hollow=\"0\"]').click()")
         settle(p)
         print('Words, signs, letters and chains work, and the title follows the time.')
 

@@ -717,6 +717,7 @@ function become(wish, later = false) {
 }
 $('target').onchange = () => {
   const key = $('target').value;
+  speak();
   become(shapes.has(key) ? preset(key) : own.find((w) => w.key === key));
 };
 let made = 0,
@@ -764,16 +765,20 @@ function picture(id) {
     );
   return pictures.get(id);
 }
+/** Has somebody asked for a hollow shape in words? Then this holds for that wish and not for the next one. */
+let spoken = false;
+function speak(hollow = false) {
+  if (hollow === o.hollow || (!hollow && !spoken)) return;
+  o.hollow = spoken = hollow;
+  refreshForm();
+}
 createAsk({
   shapes: [...shapes.values()],
   groups: { ...groups, library: 'Many more things. Emoji work too' },
   identify: identifyText,
   picture,
   choose({ spec, name, how, hollow, list, text, matches }) {
-    if (hollow && !o.hollow) {
-      o.hollow = true;
-      refreshForm();
-    }
+    speak(hollow);
     if (list?.length > 1) {
       const [first, ...rest] = list.map((answer) => wishOf(answer.name, answer.spec));
       become(first);
@@ -808,7 +813,8 @@ const sketch = createSketch({
       n: Math.max(LEAST, ...film.shot(film.end).answer.robots.map((r) => r.n)),
       options: { ground: true, hollow: Boolean(options?.hollow) },
     }),
-  done({ name, spec, hollow = o.hollow }) {
+  done({ name, spec, hollow = o.hollow && !spoken }) {
+    spoken = false;
     if (hollow !== o.hollow) {
       o.hollow = hollow;
       refreshForm();
@@ -858,6 +864,7 @@ function refreshForm() {
 for (const button of all('[data-hollow]'))
   button.onclick = () => {
     const hollow = button.dataset.hollow === '1';
+    spoken = false;
     if (hollow === o.hollow) return;
     o.hollow = hollow;
     refreshForm();
