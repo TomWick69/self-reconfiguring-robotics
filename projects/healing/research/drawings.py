@@ -11,6 +11,7 @@ from look import *
 
 WHITE, WASH, OPEN = '#ffffff', '#eef4f3', '#0b9a78'
 GUARD, HOLDER = '#257de0', '#6a4ce2'
+GONE = '#17181b'
 
 
 def paper(height):
@@ -210,7 +211,61 @@ def board():
     save(fig, 'board')
 
 
-ALL = [tick, senses, moves, handshake, board]
+def dead():
+    """Three ways in which a robot lives with modules that are dead."""
+    fig, ax = paper(2.25)
+    s = .27
+
+    def corpse(x, y):
+        cube(ax, x, y, s, GONE)
+        for a, b in ((-1, 1), (1, -1)):
+            ax.plot([x + a * .055, x + b * .055], [y - .055, y + .055], color=WHITE, lw=1.1, zorder=6)
+
+    def title(x, text):
+        words(ax, x, 2.12, text, weight='bold', fontsize=8)
+
+    # A place that counts as filled
+    title(1.0, 'It counts as filled')
+    floor(ax, .2, 1.8, .42)
+    grid = ['##...', '#x...', '#####', '#...#', '#...#']
+    for row, line in enumerate(grid):
+        for col, sign in enumerate(line):
+            x, y = .42 + col * (s + .015), .42 + s / 2 + (len(grid) - 1 - row) * (s + .015)
+            if sign == 'x':
+                corpse(x, y)
+            elif sign == '#':
+                cube(ax, x, y, s, HOLDER if (row, col) != (4, 0) else HEAD, 'head' if (row, col) == (4, 0) else '')
+    words(ax, 1.0, .19, '12 living modules and a dead one make\nthe chair for 13. Nobody has to move.', color=MUTED, fontsize=7.1, linespacing=1.2)
+
+    # A carpet from above
+    left = 2.33
+    title(3.25, 'It is a stone in the water')
+    wall = [(3, 1), (3, 2), (3, 3)]
+    flood = [(x, y) for x in range(7) for y in range(5) if (x, y) not in wall and 0 < x < 6 and (y in (1, 2, 3) or (y in (0, 4) and x in (2, 3, 4)))]
+    for x, y in flood:
+        cube(ax, left + x * (s + .015), .52 + y * (s + .015), s, MOVES if x == 5 else HELPS)
+    for x, y in wall:
+        corpse(left + x * (s + .015), .52 + y * (s + .015))
+    arrow(ax, (left + 1.80, .52 + 2 * (s + .015)), (left + 2.12, .52 + 2 * (s + .015)), color=INK, lw=1.3)
+    words(ax, 3.25, .19, 'From above: the carpet flows around a\nwall and stays in one piece.', color=MUTED, fontsize=7.1, linespacing=1.2)
+
+    # The rope
+    title(5.48, 'It is a hook for a rope')
+    floor(ax, 4.75, 6.25, .42)
+    step = s + .015
+    base = .42 + s / 2
+    for k in range(5):
+        corpse(5.05, base + k * step)
+    corpse(5.05 + step, base + 4 * step)
+    for k, color in ((4, HEAD), (3, HOLDER), (2, HOLDER), (1, HOLDER)):
+        cube(ax, 5.05 + 2 * step, base + k * step, s, color, 'head' if k == 4 else '')
+    hollow(ax, 5.05 + 2 * step, base, s, 'next')
+    arrow(ax, (5.05 + 3 * step, base + 3.6 * step), (5.05 + 3 * step, base + .2 * step), color=INK, lw=1.3)
+    words(ax, 5.48, .19, 'Without a foot on the floor the robot\nlets itself down, one below the other.', color=MUTED, fontsize=7.1, linespacing=1.2)
+    save(fig, 'dead')
+
+
+ALL = [tick, senses, moves, handshake, board, dead]
 if __name__ == '__main__':
     wanted = sys.argv[1:]
     for draw in ALL:

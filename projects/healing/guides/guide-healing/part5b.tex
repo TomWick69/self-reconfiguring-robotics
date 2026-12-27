@@ -1,0 +1,82 @@
+% Part 5b: modules that are dead and stay in the way.
+\topic{The dead ones that stay}\label{g:dead}
+Up to now a broken module was gone. That is the kind sort of damage. In real life a broken part mostly stays where it is. A motor burns out, a cable breaks, and the cube just sits there. Its magnets still hold, so it cannot even fall off. The tool \textbf{Off} on the page does exactly this.
+
+A dead module can do nothing any more. It does not move, it does not write, and it does not read. It carries nobody, because for a move the carrier has to help. For all the others it is a stone. But it is a stone in the middle of the body, and nobody can take it out.
+
+What would you do? You could stand around it and wait until somebody comes and repairs it. The swarm does something better. It makes the stone a part of the shape.
+
+\figc{dead}{Three ways to live with a dead module. Left: it counts as filled. Middle: a carpet flows around it. Right: it is the hook for a rope.}
+
+\sub{Notice it, and tell the others}
+A neighbor feels the dead module, because one of its sides suddenly gets no answer. If it has not known of it before, it raises the alarm, just as if somebody were gone. It also writes down where the dead one is and in which tick it has felt it. With the next count all these notes run to the root together with the numbers. So the root learns two things at once: how many of us are alive, and where the dead ones are. The plan takes the list back to everybody.
+
+Why does everybody need the list, and not just the neighbors? Because everybody makes the drawing alone (Section~\ref{g:vote}). If one of them did not know of the stone, it would have a different drawing.
+
+And why the tick? Suppose that a dead module is broken off later. Then one neighbor says ``there is a dead one at $(2,1,0)$'', from tick 40, and another one says ``at $(2,1,0)$ there is nobody'', from tick 90. The later note wins.
+
+\sub{It counts as filled}
+Take a robot of 100 modules in which 3 die. Then $n=97$ are left. If each of the three is in its place in the shape, the 97 do not make a shape for 97. They make the one for $97+3=100$, in which three places are filled already.
+
+\boxnote{The rule of the filled places}{If $k$ dead modules are inside the shape at some place, the living ones make the shape for $n+k$ modules there. A dead module outside the shape does not count.}
+
+Look at what this means for the most frequent case, one module that dies in a robot that is complete. Before: 100 modules, the shape for 100. After: 99 alive and one dead inside, the shape for $99+1=100$. It is the same shape! So everybody is counted, there is a vote and a new head, and then all find that they are at home. Nobody takes a single step.
+
+With this rule the vote gets more difficult, because the number $k$ depends on the place. If the stencil lies one cell further to the left, maybe only two of the three dead ones are inside. Then the drawing there is one for 99. So everybody works out for each of the 25 places which drawing belongs to it, and then votes.
+
+\sub{Where the shape cannot stand}
+Some places are out of the question, although they would get many votes. Three things are forbidden:
+\begin{itemize}
+\item \textbf{The dead ones hold it together.} Suppose that a chair stands so that its back is joined to the seat only by a dead module. The two living parts would not touch each other. They could not even talk. So they would be two robots.
+\item \textbf{Only dead ones stand on the floor.} At least one living module has to be there, for the head.
+\item \textbf{A place is walled in.} If a cell of the shape has dead modules on all sides, nobody will ever get in.
+\end{itemize}
+Everybody can check this alone, from the list and the drawing. So nobody votes for such a place, and there is no quarrel about it.
+
+\sub{A carpet flows like water}
+A robot walks to a flag, and in its way lies a wall of dead modules. A carpet is a rectangle, and a rectangle cannot go through a wall. So the carpet becomes water. Everybody plays the following game in its mind.
+
+\boxnote{The game of the water}{Begin with the middle of the carpet. Then take one cell after the other, always one that touches the water. Cells of the old rectangle come first, and after them the ones that are closest to it. Cells with dead modules stay dry. Stop when there are $n$ cells.}
+
+\textbf{Example.} A carpet of 9 modules is a square of $3\times3$. On its right column lie three dead modules, marked with a cross. We take the neighbors of each cell in the order right, left, back, front.
+\begin{tab}{The game of the water with nine modules. Left the carpet without a wall. Right with a wall of three dead modules. The numbers say in which order the cells get wet.}
+\begin{tabular}{ccc@{\hspace{50pt}}cccc}
+\toprule
+ & & & $\cdot$ & $\cdot$ & 8 & $\cdot$\\
+$\square$ & $\square$ & $\square$ & $\cdot$ & 5 & 3 & $\times$\\
+$\square$ & $\square$ & $\square$ & 7 & 2 & \textbf{1} & $\times$\\
+$\square$ & $\square$ & $\square$ & $\cdot$ & 6 & 4 & $\times$\\
+ & & & $\cdot$ & $\cdot$ & 9 & $\cdot$\\
+\bottomrule
+\end{tabular}
+\end{tab}
+The middle is number 1. To its right there is a stone, so the first neighbor is the one on the left, number 2, and then the ones at the back and in front, 3 and 4. Now it is the turn of the neighbors of 2, and they give 5 and 6. The old rectangle is full, but three modules are still without a place. So the water runs over the edge, and 7, 8 and 9 are the first cells outside.
+
+Whatever the wall looks like, the wet cells always hang together, because every new one touches an old one. That is all that a robot needs. The next step moves the middle on by a few cells, the water flows around the wall, and on the other side it becomes a rectangle again.
+
+\sub{Caught between the dead}
+Now it gets nasty. Imagine a living module in a corner between dead ones. To slide, it needs two living carriers side by side, and there are none. To wrap, it needs one living pivot with a free edge, and there is none either. It is caught. The shape stands somewhere else, and the robot can never finish.
+
+This one time the swarm lets a few decide for all. If a module has wanted to leave for $2n$ ticks and has not got anywhere, it calls itself \emph{trapped}. With the next vote its answers go into a second list. The root looks at this second list first: \emph{at which places would most of the trapped ones be a part of the shape?} Only if several places are equal there, the usual votes count. If the trapped one cannot go to the shape, the shape comes to the trapped one.
+
+\textbf{Example.} A robot has 60 modules, and two of them are trapped. The place in the middle gets 41 votes, but none from the trapped ones. Two cells to the left there are only 25 votes, but both trapped ones are in the shape. The shape moves to the left. This costs more steps, but it can be finished, and the other one could not.
+
+\sub{The rope}
+There is one more way to be in trouble. A tall dead tower stands on the floor, and a few living modules hang on it high up. Nobody of them touches the floor. But the rule for the head says: it must stand on the floor.
+
+So this robot makes itself a rope. The lowest module that touches a dead one becomes the head and holds on. All others want to get below it, one under the other. If the dead tower is right below the head, the rope first goes one cell to the side. As soon as somebody feels the floor, there is an alarm, and with the next count the robot has a real foot again. Then it goes on as always.
+
+\textbf{Example.} Five modules sit on top of a dead tower that is 3 cells high. The head stays in height 3, because the heights begin with 0. The second one goes beside it, in height 3 as well. Below it hang the third one in height 2, the fourth one in height 1, and the fifth one in height 0, on the floor. So five modules are just enough. With four of them the rope would end in height 1. Nobody would feel the floor, and the robot would hang there until somebody feeds it or takes the tower away. We cannot do anything about this, and we do not hide it.
+
+%STUDY%
+
+\tryit{Choose \textbf{Off} and click a finished heart. What does the page say in \emph{Story}? Does anybody move? Now switch off a whole group with the largest slider. Then plant a flag behind it. At last use \textbf{Smash} on the dead ones. What do the living ones do as soon as the stones are gone?}
+
+\begin{questions}
+\item A robot of 80 modules is complete. Four modules die in their places. For how many modules is the new drawing, and how many modules are counted?
+\item A robot of 30 modules walks past a single dead module. It lies outside the shape at all 25 places. What changes in the drawing?
+\item Play the game of the water: a carpet of 4 modules, $2\times2$, begins in its upper right cell. The upper left cell is dead. Which cells get wet, if the order is right, left, back, front?
+\item Seven modules sit on top of a dead tower that is 4 cells high. Is the rope long enough?
+\item Why does a dead module not count as a carrier, although its magnets still hold?
+\end{questions}
+\answers{1. The count says 76. The drawing is for $76+4=80$, so it is the old one. 2. Nothing in the shape itself, because $k=0$. But if it has to walk as a carpet, the carpet flows around it. 3. First the upper right one. Its neighbor on the right is outside, the left one is dead, the one at the back is outside, the one in front is the lower right cell. It is the only one in the rectangle, so it is number 2. From there the left neighbor, the lower left cell, is number 3. Now the rectangle is full. The first cell that has waited outside is the one to the right of number 1, and it becomes number 4. 4. Yes. The head stays in height 4, and one goes beside it. The others can hang in the heights 3, 2, 1 and 0, so six are enough. 5. A carrier has to let go of the mover on one side and catch it on the other, just at the right time. A dead module cannot do anything any more. Its magnets hold what they have held before, and that is all.}

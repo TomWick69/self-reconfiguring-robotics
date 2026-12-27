@@ -112,6 +112,26 @@ def benchmark():
     for mode in ('overlap', 'parallel'):
         put('power-' + mode, median([statistics.linear_regression(
             [math.log(n) for n in SIZES[:4]], [math.log(by[a, b, n, mode]['planMs']) for n in SIZES[:4]]).slope for a, b in ways]), 1)
+    # The largest robots: from the cube to four shapes, all at once.
+    big = [b for a, b, n, mode in by if a == 'cube' and n == 2048 and mode == 'parallel']
+    lines = []
+    for b in big:
+        for n in (512, 1024, 2048):
+            r = by['cube', b, n, 'parallel']
+            assert r['ok']
+            lines.append([names()[b] if n == 512 else '', number(n), number(r['moduleSteps']), number(r['ticks']), number(r['peakMoving']),
+                          number(r['planMs'] / 1000, 1)])
+        lines.append(r'\addlinespace[3pt]')
+    tabular('Large', 'lrrrrr', [r'Cube to \dots & $n$ & steps & ticks & most & seconds to plan\\'], lines[:-1])
+    for n in (512, 1024, 2048):
+        own = [by['cube', b, n, 'parallel'] for b in big]
+        put(f'large-{n}-short', min(r['planMs'] for r in own) / 1000, 1)
+        put(f'large-{n}-long', max(r['planMs'] for r in own) / 1000, 1)
+        put(f'large-{n}-least', min(r['moduleSteps'] for r in own))
+        put(f'large-{n}-most', max(r['moduleSteps'] for r in own))
+        put(f'large-{n}-ticks-least', min(r['ticks'] for r in own))
+        put(f'large-{n}-ticks-most', max(r['ticks'] for r in own))
+        put(f'large-{n}-peak', max(r['peakMoving'] for r in own))
     put('peak-512', max(r['peakMoving'] for r in rows if r['n'] == 512))
     put('peak-256', max(r['peakMoving'] for r in rows if r['n'] == 256))
     put('least-iou', min(r['targetIoU'] for r in rows), 2)
@@ -346,6 +366,77 @@ def shapes():
     put('hollow-voids', sum(r['hasInternalVoids'] for r in rows if r['hollow'] and r['n'] == 512))
 
 
+def proportions():
+    """How far 3D models of eggs come out of shape."""
+    rows = table('proportions')
+    put('off-mean', 100 * statistics.fmean(r['off'] for r in rows), 1)
+    put('off-most', 100 * max(r['off'] for r in rows), 1)
+    counts = ask("""const { bodies } = require('./src/bodies'), from = Object.values(bodies).map((b) => b.from);
+        return { by: Object.fromEntries(Object.entries(bodies).map(([id, b]) => [id, b.from])), round: from.length, first: Math.min(...from), last: Math.max(...from),
+                 strict: Number(require('fs').readFileSync('src/shapes.js', 'utf8').match(/STRICT = (\\d+)/)[1]) }""")
+    put('round', counts['round'])
+    put('round-first', counts['first'])
+    put('round-last', counts['last'])
+    put('strict', counts['strict'])
+    for shape in ('dog', 'car', 'boat'):
+        put('round-' + shape, counts['by'][shape])
+
+
+def loads():
+    """What the joints of a resting robot have to hold."""
+    rows, lines = table('loads'), []
+    for hollow, title in ((False, 'Solid'), (True, 'Hollow')):
+        for n in (64, 256, 1024):
+            own = [r for r in rows if r['hollow'] == hollow and r['n'] == n]
+            stand = [r for r in own if not r['tips']]
+            pulls = sorted(r['pull'] for r in stand)
+            most = pulls[math.ceil(.9 * len(pulls)) - 1]
+            name = f"{n}{'-hollow' if hollow else ''}"
+            # A magnet of 10 N/cm2 on a tenth of every face of a cube of water: F/G is 1 / edge in meters.
+            holds = sum(x <= 100 for x in pulls)
+            lines.append([title if n == 64 else '', number(n), len(own) - len(stand), number(median(pulls), 1), number(most),
+                          number(median([r['push'] for r in stand])), number(median([r['most'] for r in stand])), percent(holds, len(stand)) + r'\,\%'])
+            put(f'loads-{name}-tips', len(own) - len(stand))
+            put(f'loads-{name}-pull', median(pulls), 1)
+            put(f'loads-{name}-pull-ninety', most)
+            put(f'loads-{name}-push', median([r['push'] for r in stand]))
+            put(f'loads-{name}-stress', median([r['most'] for r in stand]))
+            put(f'loads-{name}-holds', 100 * holds / len(stand))
+        lines.append(r'\addlinespace[3pt]')
+    tabular('Loads', 'lrrrrrrr', [r' & & & \multicolumn{2}{c}{Strongest pull} & Largest & Largest & Would hold\\\cmidrule(lr){4-5}',
+                                 r' & $n$ & tips over & median & nine of ten & squeeze & stress & with 1\,cm\\'], lines[:-1])
+    for r in rows:
+        if r['n'] == 256 and not r['hollow'] and r['shape'] in ('chair', 'bridge', 'tree', 'dinosaur', 'arch', 'heart', 'hand', 'cube', 'table'):
+            put('load-' + r['shape'], r['pull'], 0)
+            put('edge-' + r['shape'], 100 / max(r['pull'], .01), 1)
+
+
+def matched():
+    """What it is worth to send modules to places that have their color."""
+    rows, lines = table('colors'), []
+    by = {(r['start'], r['target'], r['n'], r['match']): r for r in rows}
+    pairs = list(dict.fromkeys((r['start'], r['target']) for r in rows))
+    for n in (64, 128, 256, 512):
+        plain, match = ([by[(*p, n, m)] for p in pairs] for m in (False, True))
+        share = lambda list_, key: 100 * sum(r[key] for r in list_) / (n * len(list_))
+        more = lambda key: 100 * (statistics.geometric_mean([b[key] / a[key] for a, b in zip(plain, match)]) - 1)
+        lines.append([number(n), *[number(share(list_, key)) + r'\,\%' for list_, key in ((plain, 'same'), (match, 'same'), (match, 'possible'))],
+                      number(more('moduleSteps'), 1) + r'\,\%', number(more('ticks'), 1) + r'\,\%'])
+    tabular('Colors', 'rrrrrr', [r' & \multicolumn{3}{c}{In a place of its color} & \multicolumn{2}{c}{More with the extra price}\\\cmidrule(lr){2-4}\cmidrule(l){5-6}',
+                                r'$n$ & as always & with the extra price & possible & steps & ticks\\'], lines)
+    share = lambda match, key: 100 * statistics.fmean(r[key] / r['n'] for r in rows if r['match'] == match)
+    put('same-plain', share(False, 'same'))
+    put('same-match', share(True, 'same'))
+    put('same-possible', share(True, 'possible'))
+    for key, name in (('moduleSteps', 'match-steps'), ('ticks', 'match-ticks')):
+        put(name, 100 * (statistics.geometric_mean([by[(*p, n, True)][key] / by[(*p, n, False)][key] for p in pairs for n in (64, 128, 256, 512)]) - 1))
+    said = subprocess.run(['node', '--no-warnings', 'tests/looks.js', 'load'], cwd=ROOT, capture_output=True, text=True, check=True).stdout
+    bodies = re.search(r'(\d+) random bodies', said)
+    joints = re.search(r'([\d,]+) couplings', said)
+    put('load-bodies', int(bodies.group(1)))
+    put('load-joints', int(joints.group(1).replace(',', '')))
+
+
 def mutants():
     if not (RESULTS / 'mutants.csv').exists():
         return
@@ -424,7 +515,7 @@ def atlas():
 
 def write():
     level({'start': 'cube', 'target': 'cube'})
-    for part in (benchmark, stuck, walks, random, locked, exact, ablation, balance, recognition, wishes, shapes, mutants, auditor, machine, atlas):
+    for part in (benchmark, stuck, walks, random, locked, exact, ablation, balance, recognition, wishes, shapes, proportions, loads, matched, mutants, auditor, machine, atlas):
         part()
     lines = ['% Made by research/tables.py from results/. Do not change it by hand.',
              r'\newcommand{\val}[1]{\ifcsname val@#1\endcsname\csname val@#1\endcsname\else\errmessage{There is no number called #1}\fi}']

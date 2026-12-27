@@ -121,6 +121,34 @@ def growth(titles=MODES, file='growth'):
     save(fig, file)
 
 
+def large():
+    """The time to plan and the ticks for robots with up to 2,048 modules, from the cube to four shapes."""
+    rows = [r for r in table('shaping', start='cube', mode='parallel') if r['ok']]
+    shapes = [r['target'] for r in rows if r['n'] == 2048]
+    sizes = [32, 64, 128, 256, 512, 1024, 2048]
+    hues = dict(zip(shapes, ('#d95f02', '#0b9a78', '#5a3fd0', '#257de0')))
+    fig, axes = plt.subplots(1, 2, figsize=(WIDE, 2.5))
+    fig.subplots_adjust(left=.07, right=.875, top=.9, bottom=.155, wspace=.42)
+    for ax, (key, title, places, by, gap) in zip(axes, (('planMs', 'Time to plan, in seconds', [.01, .1, 1, 10], 1000, .28),
+                                                        ('ticks', 'Ticks of the change', [20, 50, 100, 200, 500], 1, .09))):
+        ax.set_xscale('log')
+        ax.set_yscale('log')
+        ends = []
+        for shape in shapes:
+            points = [(n, r[key] / by) for n in sizes for r in rows if r['target'] == shape and r['n'] == n]
+            dots(ax, points, hues[shape], ms=4.2)
+            ends.append((names()[shape], points[-1]))
+        scale(ax.xaxis, sizes, lambda n, _: f'{n:,.0f}')
+        scale(ax.yaxis, places, lambda y, _: f'{y:g}')
+        ax.set_xlim(28, 2400)
+        ax.set_xlabel('Modules')
+        ax.set_title(title, fontsize=8)
+        for (text, (x, y)), at in zip(ends, spread([math.log10(y) for _, (_, y) in ends], gap)):
+            ax.plot([x * 1.07, 2650], [y, 10 ** at], color=FAINT, lw=.6, clip_on=False)
+            ax.text(2800, 10 ** at, text, va='center', fontsize=7.5, clip_on=False)
+    save(fig, 'large')
+
+
 def spoken():
     """The two charts of the guide with the names from the simulator."""
     steps(SPOKEN, 'steps-spoken')
@@ -405,7 +433,7 @@ def lanes():
     save(fig, 'lanes')
 
 
-groups = {f.__name__: f for f in (steps, ticks, growth, spoken, waves, ablation, likeness, gantt, drawing, sketches, balance, lanes)}
+groups = {f.__name__: f for f in (steps, ticks, growth, large, spoken, waves, ablation, likeness, gantt, drawing, sketches, balance, lanes)}
 if __name__ == '__main__':
     for name in sys.argv[1:] or groups:
         groups[name]()

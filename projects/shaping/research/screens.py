@@ -134,7 +134,24 @@ def numbers(s):
     s.page.set_viewport_size({'width': 1366, 'height': 850})
 
 
-light = {f.__name__: f for f in (main, draw, outlines, file, sculpt, words, gallery, numbers)}
+def natural(s):
+    """Every module in its natural color. Those that fit go to a place of their color."""
+    s.do("() => { o.match = true; $('colors').value = 'natural'; }")
+    middle(s, 'rocket', 'mushroom', n=512, stage=0, part=.8)
+    keep(s.shot(), 'natural', 1500)
+    s.do("() => { o.match = false; $('colors').value = 'motion'; }")
+
+
+def cut(s):
+    """A look inside while a cube turns into a hollow ball."""
+    middle(s, 'cube', 'hollow-sphere', n=512, stage=0, part=.62)
+    s.page.keyboard.press('i')
+    s.page.wait_for_timeout(700)
+    keep(s.shot(), 'cut', 1500)
+    s.do("() => document.querySelector('[data-cut=\"\"]').click()")
+
+
+light = {f.__name__: f for f in (main, draw, outlines, file, sculpt, words, gallery, numbers, natural, cut)}
 
 
 def dark(s):

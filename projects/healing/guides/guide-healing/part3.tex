@@ -2,7 +2,7 @@
 The count is done. The module at the root of the tree knows that the robot has, say, 128 modules, where its middle is, and where its lowest module stands. Now the robot needs one answer that everybody shares: \emph{where exactly shall the chair stand?} If two modules had different ideas about that, they would build two halves of two chairs.
 
 \sub{Everybody draws alone}
-You might expect that the root now sends a long list of 128 cells through the robot. It does not. Every module carries the same little drawing program. If you tell it ``chair'' and ``128'' (and whether it should be solid or hollow), it works out the drawing by itself, and because the program and the inputs are the same, all 128 drawings are the same. So a word and a number are enough. For fewer than 16 or more than 2{,}048 modules, and if the shape maker refuses a wish, the drawing is a plain block.
+You might expect that the root now sends a long list of 128 cells through the robot. It does not. Every module carries the same little drawing program. If you tell it ``chair'' and ``128'' (and whether it should be solid or hollow), it works out the drawing by itself, and because the program and the inputs are the same, all 128 drawings are the same. So a word and a number are enough. For fewer than 16 or more than 2{,}048 modules, and if the shape maker refuses a wish, the drawing is a plain block. There are two cases in which the root names one or two more things in its question: after a small loss it says ``take the old drawing'' (Section~\ref{g:heal}), and if there are dead modules, it says where they are (Section~\ref{g:dead}).
 
 What is still missing is the \emph{place} of the drawing. A drawing is like a stencil that you can push around on the floor. To say where it lies, two numbers are enough.
 
@@ -214,7 +214,7 @@ This is no luck. In the game, the middle can only be removed after one can see i
 There is one limit, and it is an honest one. The game promises this for a robot in which all smaller numbers are filled \emph{and nothing else is in the way}. At the beginning a lot is in the way: the heap from which the shape is made. That is why the robot also needs a nose for the shortest way, and somebody who listens if one gets stuck. The nose comes in the next section, the listening in Section~\ref{g:stuck}.
 
 \sub{And after a blow?}
-The game costs a little time to play, but the robot rarely has to play it. If a hole is torn into the shape, there is a new count, a new drawing for fewer modules and maybe a new head. Everybody plays the game once and has a new list. Most modules find that they stand in a place of the new shape and touch somebody who is at home. They are at home at once and do not move at all. Only the others have to go.
+The game costs a little time to play, but the robot rarely has to play it. If a hole is torn into the shape, there is a new count, maybe a new drawing and maybe a new head. Everybody plays the game once and has a new list. Most modules find that they stand in a place of the new shape and touch somebody who is at home. They are at home at once and do not move at all. Only the others have to go.
 
 \tryit{Draw a letter of seven to ten squares on squared paper, for example a T or an F. Choose a head in the lowest row. Count the distances to the head, then take the letter apart with the rule from above and write down the numbers. Then mark with colors which places are open in the first wave, in the second wave and so on.}
 

@@ -25,7 +25,7 @@ Nobody has such cubes on the desk yet. But a large part of the trick has nothing
 There are three questions, and this guide follows them.
 \begin{enumerate}
 \item \textbf{What do you mean?} You give a word, a scribble or a file. The cubes need an exact list of cells. Sections \ref{wish} and \ref{see} are about this.
-\item \textbf{Who goes where, and when?} This is the long part, from Section \ref{cube} to Section \ref{feet}.
+\item \textbf{Who goes where, and when?} This is the long part, from Section \ref{cube} to Section \ref{feet}. Section \ref{loads} asks whether the joints could hold all this.
 \item \textbf{Why should you believe it?} A program can be wrong. Sections \ref{audit} and \ref{works} show how one finds out.
 \end{enumerate}
 School arithmetic is enough. Whatever is proved here is proved in small steps. If you want every detail, read \topaper{the paper} afterwards.
@@ -57,7 +57,7 @@ At the top is the field \emph{What should they become?}
 \item \textbf{Or send an emoji.} About \val{emoji} of them have a meaning. A row of emoji is a chain, like a tiny film.
 \item \textbf{Pick it.} Click into the field, and pictures of all shapes open below it.
 \item \textbf{Draw it.} The pencil opens a sheet. An outline is enough. You see at once what the cubes will make of it, and what they take it for.
-\item \textbf{Give a picture or a 3D file.} A drawing on paper, photographed, is fine. So is a model in the formats OBJ and STL.
+\item \textbf{Give a picture or a 3D file.} A drawing on paper, photographed, is fine. So is a model in the formats OBJ and STL. Their colors come along if you want.
 \item \textbf{Draw two outlines}, one from the front and one from the side.
 \item \textbf{Sculpt it}, cube by cube.
 \end{itemize}
@@ -102,15 +102,26 @@ Weak spots & Modules on which others hang\\\bottomrule
 Space & Play or pause & \cmd{+} \cmd{-} & Zoom\\
 Arrows & One tick on or back & \cmd{C} & Other colors\\
 \cmd{D} & Draw & \cmd{F} & Hide the controls\\
-\cmd{S} & Sculpt & \cmd{A} & Add the shape to the chain\\\bottomrule
+\cmd{S} & Sculpt & \cmd{A} & Add the shape to the chain\\
+\cmd{I} & Cut the swarm open & \cmd{[} \cmd{]} & Move the cut\\\bottomrule
 \end{tabularx}}\vspace{6pt}
 
 {\sffamily\bfseries\large\color{teal}Colors}
 
-The menu with the eye has three ways to color the swarm.\par\vspace{2pt}
+The menu with the eye has five ways to color the swarm. Here are three of them.\par\vspace{2pt}
 \shot{.32}{colors-motion.jpg}{\textbf{Motion.} Who moves is orange and leaves a trail.}\hfill\shot{.32}{colors-kept.jpg}{\textbf{Kept and moved.} The green ones never move at all.}\hfill\shot{.32}{colors-waiting.jpg}{\textbf{Waiting.} The violet ones still have to go.}
 \end{minipage}
 \end{plate}
+
+\sub{Natural colors, and a look inside}
+\begin{plate}
+\shot{.492}{page-natural.jpg}{\textbf{Natural colors.} A rocket becomes a mushroom. With \emph{Match colors} the red modules look for places in the red cap.}\hfill\shot{.492}{page-cut.jpg}{\textbf{Cut open.} A cube becomes a hollow ball. The orange modules are on their way out of it.}
+\end{plate}
+With \textbf{Natural colors} a tree is green and brown, a picture keeps the colors of its pixels, and a 3D file those of its materials. The fifth way, \textbf{Load}, shows how hard every joint has to work. It has its own section, Section \ref{loads}.
+
+A swarm is a heap, and the most interesting things happen inside. So the same menu can \textbf{cut it open} along each of the three axes. The modules on one side of the plane vanish from the picture, but not from the plan. Try it with a hollow sphere: the last modules slip in through a door, and then the door is closed.
+
+If you want to show the change to somebody, choose \textbf{Save video} in the menu with the three dots. The page then renders every single picture of the film, puts them together and gives you a file. This takes a while, but nothing leaves your computer.
 
 \tryit{Click a module. A line shows its whole way. Then open the settings at the upper right and change the number of modules. Everything is planned again from the start.}
 
@@ -199,7 +210,11 @@ You think of a dog. The cubes need a list of exactly 128 cells, all in one piece
 \sub{A word: recipes and pictures}
 Fifty-one of the named shapes are \emph{recipes}. A chair is a seat, a back and four legs, each with a length, a width and a height, while a heart, hand or dinosaur is sculpted in 3D from smooth formulas. The recipe says how these parts belong together for any number of modules, up to 2{,}048. The program tries whole numbers around the ideal ones until the sum fits. Many other shapes are small pictures.
 
-A picture shows only the front. What about the sides? There are three answers. A key or a letter just gets a depth, like a cookie. A bell is turned around its middle line. A rabbit is sculpted: in the middle of its belly it is thick, and toward its outline it gets thinner and thinner. But depth costs cubes. Take 256 cubes. As a flat piece that is two cubes thick, a rabbit has 128 cubes for its front view, enough for two ears. With a belly of six layers it gets far fewer, and the ears are only stumps. So the program turns pictures only from 256 cubes on and sculpts them only from 384 on. With fewer it makes the flat piece. Try it: ask for a rabbit with 256 cubes and then with 512. The first one is two cubes thick and the second one seven.
+\val{round} of the shapes are even drawn twice. With few modules a dog is a picture or a few simple blocks, because nothing else can be recognized. With many modules it is a real body: an egg for the trunk, a ball for the head, tubes for the legs, and all of them flow into each other like clay. Each shape has its own number at which it changes from one to the other. For the car it is \val{round-car}, for the dog \val{round-dog} and for the boat \val{round-boat}. Below this number the round body would look like a potato.
+
+A picture shows only the front. What about the sides? There are three answers. A key or a letter just gets a depth, like a cookie. A bell is turned around its middle line. A mouse is sculpted, and this is how. For every point of the picture the program asks: \emph{what is the largest disc that fits into the picture and holds this point?} The radius of this disc tells how thick the body is there. In the middle of the belly the disc is large, so the belly is thick. In the tail it is small, so the tail is thin and round. From a circle you get a ball, and from a long strip a sausage. This is how your eye does it, too, when it sees a drawing.
+
+But depth costs cubes. Take 256 cubes. As a flat piece that is two cubes thick, a mouse has 128 cubes for its front view, enough for two ears. With a belly of six layers it gets far fewer, and the ears are only stumps. So the program turns pictures only from 256 cubes on and sculpts them only from 384 on. With fewer it makes the flat piece. Try it: ask for a mouse with 256 cubes and then with 512. The first one is two cubes thick and the second one five.
 
 \begin{plate}
 \shot{.158}{size-hand-16.jpg}{\textbf{16}: \val{likeness-hand-16}\,\%}\hfill\shot{.158}{size-hand-32.jpg}{\textbf{32}: \val{likeness-hand-32}\,\%}\hfill\shot{.158}{size-hand-64.jpg}{\textbf{64}: \val{likeness-hand-64}\,\%}\hfill\shot{.158}{size-hand-128.jpg}{\textbf{128}: \val{likeness-hand-128}\,\%}\hfill\shot{.158}{size-hand-256.jpg}{\textbf{256}: \val{likeness-hand-256}\,\%}\hfill\shot{.158}{size-hand-512.jpg}{\textbf{512}: \val{likeness-hand-512}\,\%}
@@ -253,8 +268,12 @@ First make a table. At every corner of the grid write how many dark squares lie 
 
 The table is made once, and from then on every frame costs four look-ups, however large it is. In space it is the same with the eight corners of a box.
 
-\sub{Exactly 128}
-Hardly any draft has exactly the right number of cells. Suppose that three are missing. Any three will do, but which ones show the least? The program gives every possible change a price. A cell is cheap if it was nearly half full anyway, or if it makes a leg a little longer. It is expensive if it sits there as a bump all alone, or if it makes a face crooked. Cells that mirror each other are taken in pairs, so that a face keeps two equal ears.
+\sub{Do not squash it}
+One more thing can go wrong. Suppose that you want a ball with exactly 512 modules. The best round one on the grid may have 520 or 495. The program can take a few single cells away, or it can squash the ball a little, until the number fits. With 64 modules squashing is a good idea, because a single missing cell would leave a hole that everybody sees. With 512 it is a bad one. A few missing cells are lost in the crowd, but a ball that is 11 cells wide and only 8 high looks like a bun.
+
+This is what our program did at first. Now squashing has a price that grows with the number of modules, and the ball of 512 is 9 by 9 by 11. To check this we gave it 3D files of eggs, long and flat ones, with up to 2{,}048 modules. Their proportions are off by \val{off-mean}\,\% on average and by \val{off-most}\,\% at most.
+
+\sub{Exactly 128}Hardly any draft has exactly the right number of cells. Suppose that three are missing. Any three will do, but which ones show the least? The program gives every possible change a price. A cell is cheap if it was nearly half full anyway, or if it makes a leg a little longer. It is expensive if it sits there as a bump all alone, or if it makes a face crooked. Cells that mirror each other are taken in pairs, so that a face keeps two equal ears.
 
 \sub{In one piece, and perhaps hollow}
 The dot of an ``i'' floats in the air. A robot cannot do that. So loose pieces are joined by the cheapest bridge. If a speck is so small that the bridge would be larger than the speck, it is left out. All this is written in the report below the picture.
@@ -403,6 +422,13 @@ Together & 8 steps & 6 steps\\\bottomrule
 \end{tabular}
 \end{center}
 So the planner does not trust the distances alone. For the best 64 pairs it looks for the real way, with all modules where they are now. Then it takes the trip with the smallest real loss.
+
+\sub{If they have colors}
+In natural colors the modules are not all the same any more. If a rocket becomes a mushroom, it would be nice if its red modules went into the red cap. How does one tell this to a planner that knows only steps?
+
+With a price, of course. A place of the wrong color costs extra, as if it were up to 12 steps farther away. For a slightly different red it is only one or two steps, and for green instead of red all twelve. Everything else stays as it is: the pairs, the prices $a$ and $b$, and the losses. A module now makes a detour for its color, but not a crazy one.
+
+How much does it help? Less than one would hope. In twelve changes between colorful shapes \val{same-plain}\,\% of the modules ended in a place of their color by chance, and \val{same-match}\,\% with the extra price. Even the best pairing in the world reaches only \val{same-possible}\,\%, because two shapes hardly ever have the same amount of each color. And whoever is in place already stays there, whatever its color. You find the switch in the settings, under \textbf{Match colors}.
 
 \sub{How good can it get?}
 The cheapest pairs tell you something else. Compute them once more, but now with the straight distances on the grid, as if nobody were in the way. Then no plan in the world can need fewer steps than these pairs, for in the end every cell has somebody, and nobody gets there on less than the straight way. This makes it possible to judge a plan without knowing the best one. With 128 modules our plans need, in the middle, \val{overlap-easy-over} to \val{overlap-everyday-over} times as many steps as this limit. The best plan lies somewhere in between.
@@ -604,8 +630,105 @@ Without the rule \val{balance-parallel-falls} of \val{balance-pairs} changes wou
 \end{questions}
 \answers{1. Ten. The mast then has 118 modules, and $10^2<118$. For eleven the mast would have 117, but $11^2=121$. 2. Always. The two arms balance each other. 3. No, but it is close. From now on the foot is the convex hull of the three remaining $1\times1$ leg squares (a clipped triangle, not just a triangle of points), and the middle of the table lies near its long diagonal edge, about $0.7$ cells inside it.}
 
+\topic{What the joints have to hold}\label{loads}
+Our robot does not fall over any more. But could it break? Think of a table out of toy bricks, with a large top and four thin legs. It does not tip over. But if you lean on it, a leg snaps off, and always at the same place, right below the top. In this section you learn why, and how a computer finds such places for any shape.
+
+We measure all forces in one simple unit: the weight of a module. If a joint has to hold 20, it has to hold as much as 20 modules weigh.
+
+\sub{A chain that hangs down}
+The easiest case first. Under a ceiling hangs a chain of $k$ modules. The uppermost joint holds all of them, so it pulls with $k$. The next one holds $k-1$, and so on. The strongest pull is $k$.
+
+\sub{An arm that sticks out}
+Now the same modules stick out to the side, like a diving board. All of them weigh $k$ together. You may think of this weight as hanging in the middle of the arm, and that is $\frac k2$ away from the wall. If the arm breaks off, it tips around the lower edge of the first joint. The joint is one cell high, so its middle lies only $\frac12$ above this edge.
+
+This is a seesaw with one very long and one very short side. On the long side we have the weight $k$ at the distance $\frac k2$, on the short side the pull $p$ at the distance $\frac12$. They balance if
+\[p\cdot\frac12=k\cdot\frac k2,\qquad\text{so}\qquad p=k^2 .\]
+There is the square again that you know from the mast. A chain of eight modules pulls with 8. An arm of the same eight pulls with 64.
+
+\figc{lever.pdf}{Left: the weight has a long lever and the joint a short one. Middle and right: with several layers, the upper joints pull (orange) and the lower ones push (violet).}
+
+\sub{A thicker arm}
+Is an arm of two layers twice as strong? Let us compute it, for an arm of $b$ layers. The answer surprised us.
+
+When the arm sinks a little, its whole left end turns by a small angle $\kappa$. The joints above the middle open, and those below it are squeezed. A joint that lies $h$ above the middle opens by $\kappa h$. Our couplings are like short springs, and we choose the unit so that a spring pulls with 1 if it is stretched by 1. So this joint pulls with $\kappa h$. It is also bent itself, and against this it holds with a moment of $\frac\kappa{12}$. (This is what a square beam does.)
+
+All joints together have to carry the weight $b\cdot k$ at the distance $\frac k2$. A pull $\kappa h$ at the height $h$ helps with $\kappa h\cdot h$. So
+\[\sum\Bigl(\kappa h^2+\frac\kappa{12}\Bigr)=\frac{b\,k^2}2 .\]
+The sum on the left looks bad, but it is harmless. The area under the parabola $x^2$ from $h-\frac12$ to $h+\frac12$ is just $h^2+\frac1{12}$. (Try it.) The layers lie side by side, so all areas together are the area from $-\frac b2$ to $\frac b2$, and that is $\frac{b^3}{12}$. Therefore
+\[\kappa\,\frac{b^3}{12}=\frac{b\,k^2}2\qquad\Longrightarrow\qquad\kappa=\frac{6k^2}{b^2}.\]
+The uppermost joint has the hardest job. It lies $\frac{b-1}2$ above the middle. It has to hold its pull $\kappa\frac{b-1}2$, and its own bending counts twice, because there the lever is $\frac12$ again:
+\[p=\kappa\,\frac{b-1}2+2\cdot\frac\kappa{12}=\kappa\,\frac{3b-2}6=k^2\cdot\frac{3b-2}{b^2}.\]
+\begin{center}\small\sffamily
+\begin{tabular}{@{}lrrrrrr@{}}\toprule
+Layers $b$ & 1 & 2 & 3 & 4 & 6 & 8\\\midrule
+$(3b-2)/b^2$ & 1 & 1 & 0.78 & 0.63 & 0.44 & 0.34\\
+Pull for $k=8$ & 64 & 64 & 49.8 & 40 & 28.4 & 22\\
+The simulator says & 64.0 & 63.9 & 51.4 & 43.3 & & \\\bottomrule
+\end{tabular}
+\end{center}
+So a second layer does not help \emph{at all}. It makes the lever longer, but it brings its own weight along, and the two cancel. Only from three layers on does it get better, and slowly. For many layers the pull is about $3k^2/b$. If the arm is to be twice as long, it has to be four times as thick.
+
+The simulator computes this without the formula. Its numbers are a bit higher for thick arms, because its wall is made of cubes as well and gives way a little.
+
+\sub{A beam and an arch}
+An arm is the worst thing that one can build. Here is the same gap of nine cells, crossed in three ways with two layers of modules.
+
+\figc{spans.pdf}{Pale modules carry little, and dark ones much. All three use the same scale. The numbers are the strongest pulls that the simulator computes.}
+
+The beam lies on both sides. It hangs through in the middle and bends the other way at its ends, and so it needs only about a sixth of the pull. The arch is better still. In an arch nearly every module just presses on the next one, and pressing is easy: no magnet has to hold anything. This is why people could build bridges from loose stones two thousand years ago, without any mortar.
+
+\sub{How to find the forces in any shape}
+A dinosaur is neither an arm nor an arch. There is no formula for it. But there is a rule that is always true: \emph{whatever rests is in balance}. All forces on a module add up to nothing.
+
+Here is a tiny example that one can solve on paper. Three modules hang one below the other, and the chain is fixed at the ceiling \emph{and} at the floor. Who holds how much? Let $x_1,x_2,x_3$ be how far each of them sinks. A joint pulls with the difference of the two sides. The first module hangs on the ceiling with $x_1$, it is pulled down by its neighbor with $x_2-x_1$, and it weighs 1:
+\[x_1=(x_2-x_1)+1,\qquad x_2-x_1=(x_3-x_2)+1,\qquad x_3-x_2=-x_3+1 .\]
+These are three equations with three unknowns. In the solution $x_1=1.5$, $x_2=2$ and $x_3=1.5$. So the joint at the ceiling pulls with $1.5$, the next one with $0.5$, the one below it pushes with $0.5$ and the lowest one with $1.5$. Ceiling and floor share the weight, as they should.
+
+You can also solve them by patience. Each equation says: \emph{a module lies half a unit lower than the middle between its neighbors}. So begin with zero, let every module go where its neighbors want it, and do it again and again.
+\begin{center}\small\sffamily
+\begin{tabular}{@{}lrrrrrr@{}}\toprule
+Round & 0 & 1 & 2 & 3 & 4 & \dots\\\midrule
+$x_1$ and $x_3$ & 0 & 0.5 & 0.75 & 1 & 1.125 & 1.5\\
+$x_2$ & 0 & 0.5 & 1 & 1.25 & 1.5 & 2\\\bottomrule
+\end{tabular}
+\end{center}
+The simulator does the same with more unknowns. A module can shift in three directions and turn around three axes. That makes six unknowns, so there are 12{,}288 for 2{,}048 modules. And it is less patient. In every round it looks at which direction the error falls fastest, and it first moves whole blocks of modules at once, because news travels only one module per round otherwise. The method is called \emph{conjugate gradients} and is from 1952.
+
+One thing is special: the floor. It can push but not pull, for our robot is not glued to it. So if a corner of a foot would have to pull, the program lets it go and computes everything again.
+
+\sub{What it finds}
+\begin{plate}
+\shot{.242}{load-chair.jpg}{Chair: \val{load-chair}}\hfill\shot{.242}{load-bridge.jpg}{Bridge: \val{load-bridge}}\hfill\shot{.242}{load-tree.jpg}{Tree: \val{load-tree}}\hfill\shot{.242}{load-dinosaur.jpg}{Dinosaur: \val{load-dinosaur}}
+\par\vspace{7pt}\captext{Four robots of 256 modules and their strongest pulls. Each picture has its own scale.}
+\end{plate}
+The bridge and the tree have an easy life. In the chair the darkest modules are those where a leg meets the seat. But the strongest \emph{pull} is somewhere else, in the middle of the edge of the seat. The seat is only one module thick, and between the legs it hangs through like the beam above. The dinosaur has a problem with its ankles. Each leg is a single module wide there and carries half of the animal. The body does not stand exactly above it, and so it bends the ankle to the side. The pull comes from this bending: the joint is pressed together by almost 60 weights, and at its outer edge it still opens.
+
+\begin{tab}{All \val{shapes} shapes, solid and hollow. The numbers are medians over the shapes that stand. ``Nine of ten'' is the pull that nine of ten of them do not exceed.}
+\TabLoads
+\end{tab}
+Look at the first columns. A larger robot of the same shape needs \emph{stronger} joints. With eight times as many modules every arm is twice as long and twice as thick, so $p\approx3k^2/b$ doubles. And hollow robots do not have an easier life, although they weigh less: they also have fewer joints.
+
+\sub{And with real magnets?}
+These are rough numbers for a feeling, and not measurements. A flat magnet holds about 10 newtons for each square centimeter. Suppose that a tenth of every face is magnet. Let the cubes have an edge of $a$ meters, and let them be as heavy as water. Then one joint holds
+\[F=0.1\cdot100{,}000\cdot a^2=10{,}000\,a^2\ \text{newtons},\]
+and one cube weighs $G=1000\cdot9.8\cdot a^3\approx10{,}000\,a^3$ newtons. So a joint can hold $\frac FG=\frac1a$ weights of a module, and a robot with the strongest pull $p$ holds if
+\[p\le\frac1a,\qquad\text{that is}\qquad a\le\frac1p\ \text{meters}.\]
+Cubes of 5\,cm can hold $1/0.05=20$. They could hang in a chain of 20 or stick out in an arm of four. Cubes of 5\,mm can hold 200, which makes a chain of 200 or an arm of fourteen. Both chains are \emph{one meter} long. The smaller the cubes, the more of them can hang on one another. This is the same reason why an ant can carry far more than its own weight, and an elephant cannot.
+
+The chair of the picture needs cubes of at most \val{edge-chair}\,cm, and the dinosaur needs cubes of at most \val{edge-dinosaur}\,cm. So the microbots of the film have to be small, and that they are.
+
+\tryit{Click the eye and choose \textbf{Load} under \emph{Colors}. Build a chair and look for the dark places. Then type \emph{table}, \emph{arch} and \emph{dinosaur}. Under \emph{Numbers} you find the strongest pull and the largest squeeze. During the film every module that moves presses on those that carry it. Can you find a tick in which the pull is larger than at the end?}
+
+\begin{questions}
+\item Cubes of 1\,cm with the magnets from above shall form an arm of one layer. How long can it be?
+\item How many layers does an arm need so that its strongest pull is less than half of that of a single layer?
+\item Four modules hang between ceiling and floor like the three above. How strongly does the uppermost joint pull?
+\item Show that $h^2+\frac1{12}$ is the area under the parabola between $h-\frac12$ and $h+\frac12$.
+\end{questions}
+\answers{1. Such a joint holds $1/0.01=100$, and $k^2\le100$ gives ten cubes. 2. Six. For five layers $13/25=0.52$ is still too much, and for six it is $16/36=0.44$. 3. Two. Ceiling and floor share the four weights. 4. The area is $\frac13\bigl((h+\frac12)^3-(h-\frac12)^3\bigr)=\frac13\bigl(3h^2+\frac14\bigr)=h^2+\frac1{12}$.}
+
 \topic{A second program checks everything}\label{audit}
-The planner is a program of about 1{,}500 lines. Programs of that length hardly ever come without mistakes. So no plan counts before a second program has accepted it. We call this program the \emph{auditor}. It was written from the rules alone, and it shares no line of code with the planner. Why so strict? Whoever copies the homework of a friend copies the mistakes too.
+The planner is a program of about 1{,}700 lines. Programs of that length hardly ever come without mistakes. So no plan counts before a second program has accepted it. We call this program the \emph{auditor}. It was written from the rules alone, and it shares no line of code with the planner. Why so strict? Whoever copies the homework of a friend copies the mistakes too.
 
 \sub{Hard to find, easy to check}
 Think of a Sudoku. It may take you half an hour to solve it. But to check a solution takes only a minute. You look at every row, every column and every box, and that is all.
@@ -649,6 +772,17 @@ You need not trust ours. The one below has about fifty lines of Python, and you 
 \tryit{The program is in the folder \cmd{guides}. Make a plan in the simulator and choose \textbf{Export} in the menu with the three dots. Then type \cmd{python small_auditor.py shaper-heart.json}, with the name of your file. It should say ``All fine.'' Now open the file with a text editor, change a single number somewhere in the moves, and try again.}
 
 Among the tests of this project is one in which the small auditor and the big one judge the same 12{,}000 plans. Two thirds of these are damaged in some place. The two have never disagreed.
+
+\sub{A true story}
+Does this ever happen, that the auditor says no? It did, while we were writing this very page. We had made the planner several times faster. One of the tricks was to remember things. If a module wants to leave, the planner looks for a way around it that still links its neighbors. Such a search takes time. So it wrote the way down, and as long as all modules on it were still there, it did not search again.
+
+Do you see the mistake? Take your time.
+
+Later a \emph{new} module may arrive and hold on to the one that wants to leave, and to nobody else. The old way around is still there, and it still links the old neighbors. But the new one hangs in the air as soon as its only friend leaves. All our tests went well, and 160 long plans were exactly the same as before. Then the big contest ran again, with thousands of random robots, and the auditor wrote: \emph{``The backbone falls apart in tick 3: only 56 of 57 resting modules hang together.''}
+
+Four of 2{,}400 plans were wrong. That is one in 600, and we would never have seen it by looking. Now the planner also asks whether the old way reaches every neighbor that is there today. And a new test changes a robot cell by cell, 20{,}000 times, and compares each remembered answer with a fresh one. With the old mistake it fails after ten changes.
+
+There are two lessons. Whoever remembers something has to know what would make it wrong. And whoever makes a program faster should have somebody at hand who does not believe him.
 
 \sub{Who checks the checker?}
 But what if the auditor itself has a mistake and lets something pass? How would anybody notice? We turned the question around. A program puts mistakes \emph{into} the auditor on purpose, one at a time. Once a $<$ becomes a $\le$, once a 1 becomes a 2, once a line is missing. Each of these damaged auditors has to pass all tests. If a test fails, the mistake would have been found. If none fails, our tests are blind in this place.
@@ -748,6 +882,7 @@ Shapes with names are tidy. So there were also \val{random-pairs} pairs of rando
 \topic{What it cannot do}\label{limits}
 \begin{itemize}
 \item \textbf{Nobody has built it.} Everything here happens in the computer. There are no motors, no batteries, no dust and no broken modules.
+\item \textbf{The planner does not ask how strong the joints are.} The page can compute what they have to hold (Section \ref{loads}). But the planner does not look at these numbers. It would send a module out onto an arm that breaks.
 \item \textbf{Cubes fit too well here.} When a cube slides, it fills its cells completely. Real ones need a little air, or rounded edges.
 \item \textbf{One brain knows everything.} The film has one too, by the way. But a real swarm would be safer if the modules could decide for themselves and talk only to their neighbors.
 \item \textbf{It knows its list and nothing else.} If you type ``something to sit on'', it does not think of a chair. The list is long, with \val{named} shapes: from \val{asked-coco} everyday objects that a program for photos has to know, it knew \val{known-coco} at once. But it is a list, and behind the words there is no understanding. Everything else you have to draw, sculpt or load.
@@ -755,27 +890,6 @@ Shapes with names are tidy. So there were also \val{random-pairs} pairs of rando
 \item \textbf{With balance there is no promise.} Then the planner may give up although there is a way.
 \item \textbf{The plans are good, but not the best.} To find the best one is hard for every program in the world, as others have proved.
 \end{itemize}
-
-\sub{How strong would it have to be?}
-Our cubes never let go of each other. Real magnets do, if the load is too heavy. Let us estimate this. These are rough numbers for a feeling, and not measurements.
-
-A flat magnet holds about 10 newtons for each square centimeter. Suppose that a tenth of every face is magnet. Let the cubes have an edge of $a$ meters, and let them be as heavy as water. Then one joint holds
-\[F=0.1\cdot100{,}000\cdot a^2=10{,}000\,a^2\ \text{newtons},\]
-and one cube weighs $G=1000\cdot9.8\cdot a^3\approx10{,}000\,a^3$ newtons.
-
-\textbf{A chain that hangs down.} The uppermost joint carries all $k$ cubes. It holds if $kG\le F$, so
-\[k\le\frac{F}{G}=\frac1a .\]
-Cubes of 5\,cm can form a chain of 20, and cubes of 5\,mm one of 200. In both cases the chain is \emph{one meter} long. The smaller the cubes, the more of them can hang on one another. This is the same reason why an ant can carry far more than its own weight, and an elephant cannot.
-
-\textbf{An arm that sticks out.} This is harder, because the weight works like a lever. The center of the arm is $\frac{ka}2$ away from the wall. If it tips, it turns around the lower edge of the joint, and the magnets pull $\frac a2$ above this edge in the middle. So the arm holds at best if
-\[kG\cdot\frac{ka}2\le F\cdot\frac a2,\qquad\text{that is}\qquad k^2\le\frac FG=\frac1a .\]
-Of the cubes with 5\,cm only four can stick out, and of those with 5\,mm fourteen. There is the square again that you know from the mast. It is the reason why bridges have thick beams and arches.
-
-Our simulator does not check this. If somebody builds such a swarm, this rule has to come first.
-
-\begin{plate}
-\begin{minipage}[c]{.2\linewidth}\includegraphics[width=\linewidth]{figures/shape-bridge.jpg}\end{minipage}\hfill\begin{minipage}[c]{.77\linewidth}Would this bridge hold? Its beam is several cubes thick, and that helps. A beam of $b$ layers has $b$ joints at the wall, and the upper ones have a longer lever. At best it may be $\sqrt b$ times as long as a thin one. If you want it twice as long, make it four times as thick.\end{minipage}
-\end{plate}
 
 \sub{And real cubes?}
 They exist, as small groups in a lab. M-Blocks from MIT have a flywheel inside. When it stops all of a sudden, the cube flips over an edge. ElectroVoxels do this with electromagnets. EM-Cubes slide past each other, though only in a plane as far as we know. The \topaper{paper} has the sources.
@@ -827,11 +941,12 @@ File & What is in it & Section\\\midrule
 \cmd{RULES.md} & The rules, word for word & 1\\
 \cmd{src/cubes.js} & Cells, slides, wraps, weak spots & \ref{cube}, \ref{whole}\\
 \cmd{src/shapes.js} & From a wish to exactly $n$ cells & \ref{wish}\\
-\cmd{src/presets.js}, \cmd{src/drawings.js} & All shapes that have a name & \ref{wish}\\
+\cmd{src/presets.js}, \cmd{src/bodies.js}, \cmd{src/drawings.js} & All shapes that have a name & \ref{wish}\\
 \cmd{src/pictures.js}, \cmd{src/meshes.js} & Reading pictures and 3D files & \ref{wish}\\
 \cmd{src/identify.js} & What a drawing looks like & \ref{see}\\
 \cmd{src/planner.js} & The four planners, pairs, prices and doors & \ref{who} to \ref{parallel}\\
 \cmd{src/timetable.js} & The timetable and the balance & \ref{parallel}, \ref{feet}\\
+\cmd{src/loads.js} & What the joints have to hold & \ref{loads}\\
 \cmd{tests/audit.js} & The auditor & \ref{audit}\\\bottomrule
 \end{tabularx}
 \end{tab}
@@ -854,6 +969,7 @@ Core & A small part of the target that is in place and grows when nothing else w
 Lane & A line of modules that walk one behind the other.\\
 Foot & The smallest area without dents that covers all modules on the floor.\\
 Margin & How far the center of mass is inside the foot.\\
+Pull & How strongly a joint has to hold, in weights of a module.\\
 Auditor & The second program. It replays every plan and believes nothing.\\
 \end{tabularx}\endgroup\end{plate}
 
@@ -874,9 +990,10 @@ $n^{2/3}$ & How the ticks grow if all go at once, and also how many times faster
 $6s^2-12s+8$ & Modules on the outside of a cube with the edge $s\ge2$\\
 $k^2<h$ & A mast of $h$ modules stands with an arm of $k$\\
 $(h-k^2)/(2(h+k))$ & Its margin\\
+$k^2(3b-2)/b^2$ & The strongest pull in an arm of $k$ modules with $b$ layers\\
 pivot $=$ from $+$ to $-$ corner & The module around which a wrap goes\\
 $3/N$ & If $N$ random tests go well, most likely fewer cases than this share go wrong\\
-$k\le1/a$ and $k^2\le1/a$ & Rough limits for a hanging chain and for an arm of cubes with the edge $a$, in meters\\\bottomrule
+$p\le1/a$ & Rough limit for the strongest pull $p$ if the cubes have an edge of $a$ meters\\\bottomrule
 \end{tabularx}\endgroup\end{plate}
 
 \sub{Where to read on}

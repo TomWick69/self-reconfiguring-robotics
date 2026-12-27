@@ -123,6 +123,15 @@ def colors(s):
         shoot(s, 'colors-' + mode, tick=9, colors=mode, pace=1)
 
 
+def loads(s):
+    """What the modules of a resting robot carry. Each picture has its own scale."""
+    for shape in ('chair', 'bridge', 'tree', 'dinosaur'):
+        s.change(shape, shape, n=256)
+        s.do("$('colors').value = 'load'; seek(run.ticks)")
+        s.page.wait_for_function('current().loads?.has(current().ticks)')
+        shoot(s, 'load-' + shape, (400, 380), colors='load', ghost=False)
+
+
 def sizes(s):
     """The same shape with more and more modules."""
     for shape in ('hand', 'chair'):
@@ -159,7 +168,7 @@ def wall(s):
     keep(sheet, 'wall')
 
 
-groups = {f.__name__: f for f in (hero, opening, cover, chain, modes, line, balance, drawing, colors, sizes, gallery, atlas, wall)}
+groups = {f.__name__: f for f in (hero, opening, cover, chain, modes, line, balance, drawing, colors, loads, sizes, gallery, atlas, wall)}
 if __name__ == '__main__':
     with Stage() as stage:
         for name in sys.argv[1:] or groups:

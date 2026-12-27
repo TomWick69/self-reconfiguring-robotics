@@ -16,6 +16,7 @@ This guide is about a robot that is more like the sponge. It is made of many equ
 \item they agree on where the heart shall stand,
 \item they crawl to their places without crashing and without falling apart,
 \item they notice when a piece is missing, and make a smaller heart that is complete,
+\item they build around modules that are dead and cannot be moved any more,
 \item they become two hearts when you cut them in two, and one big heart when the halves meet,
 \item they walk over the floor to a flag.
 \end{itemize}
@@ -29,7 +30,7 @@ Imagine a hundred people in a dark hall. Everybody can only talk to those whose 
 \item \textbf{Where shall it stand?} All must mean the same star in the same place. (Section~\ref{g:vote})
 \item \textbf{Who goes where, and when?} Those who are in the way must not lock others in. (Sections~\ref{g:order} and~\ref{g:smell})
 \item \textbf{How do we avoid crashes?} Two people may want the same spot. (Section~\ref{g:hand})
-\item \textbf{How do we notice trouble?} Somebody who is gone cannot say goodbye. (Sections~\ref{g:heart} and~\ref{g:heal})
+\item \textbf{How do we notice trouble?} Somebody who is gone cannot say goodbye. (Sections~\ref{g:heart}, \ref{g:heal} and~\ref{g:dead})
 \item \textbf{What if we do not hear each other well?} Some words get lost. (Section~\ref{g:noise})
 \end{enumerate}
 
@@ -58,22 +59,28 @@ Open \cmd{Healer.html}. A heap of modules lies on the floor, and after a moment 
 \sub{Tell them what to become}
 Choose a shape from the list, or type a word such as ``chair'' or ``dinosaur'', or a number. A chain works too: ``heart then star''. The small signs next to the text field are other ways: draw the shape, use a picture, draw it from two sides, or open a 3D file. The important point is what happens then: your wish goes to \emph{one} module. It tells its neighbors, they tell theirs, and so on.
 
-\sub{Six tools}
-The tools stand at the left edge. The number keys 1 to 6 choose them.
+\sub{Seven tools}
+The tools stand at the left edge. The number keys 1 to 7 choose them.
 
 \begin{itemize}
 \item \textbf{Look} (1). Click a module, and the side \emph{Module} shows what it feels, what it knows, and why it does what it does.
 \item \textbf{Smash} (2). Break a piece out. The slider below the tools says how big the blow is.
-\item \textbf{Cut} (3). Draw a line through a robot. Now there are two, and they do not know it yet.
-\item \textbf{Carry} (4). Drag a robot along the floor, for example back to its other half.
-\item \textbf{Feed} (5). Put new modules somewhere. When they touch the robot, it takes them in and grows.
-\item \textbf{Flag} (6). Click on the floor. The swarm walks there and takes its shape again at the flag.
+\item \textbf{Off} (3). Switch modules off for good. They turn black, stay where they are and are in the way from now on.
+\item \textbf{Cut} (4). Draw a line through a robot. Now there are two, and they do not know it yet.
+\item \textbf{Carry} (5). Drag a robot along the floor, for example back to its other half.
+\item \textbf{Feed} (6). Put new modules somewhere. When they touch the robot, it takes them in and grows.
+\item \textbf{Flag} (7). Click on the floor. The swarm walks there and takes its shape again at the flag.
 \end{itemize}
 
 Three keys are for the quick way: \cmd{B} breaks off a fifth, \cmd{X} cuts the robot in two, and \cmd{G} adds 16 modules. \cmd{E} skips to the end, when everything is done. \cmd{R} starts over from a heap, \cmd{C} changes the colors, and the arrow keys go one step forward or back.
 
-\sub{Five ways to color them}
+\sub{Seven ways to color them}
 The list \emph{Show} changes what the colors mean. \emph{Movement} shows who is on the way. \emph{What each one does} shows the head, those on the move, those who want to leave, and those who help. \emph{Whom they follow} gives each name its own color, so you see a new name flood the robot like ink. \emph{Who holds whom} draws the tree of the heartbeat. \emph{The way to open places} shows the smell that travelers follow. Do not worry if these words mean nothing to you yet. Each one gets its section.
+
+The last two have nothing to do with the minds of the modules. \emph{Natural colors} paints a tree green and brown, and if you bring your own picture or 3D file, the robot gets the colors from there. \emph{The load on each one} is the view of an engineer: blue modules have an easy life, red ones carry a lot. In \emph{Numbers} you then read the strongest pull between two modules, the largest squeeze, and whether the robot would tip over. The modules do not know any of this. The page works it out from outside.
+
+\sub{Look inside, and take a film with you}
+The key \cmd{I} cuts the robots open with a plane, and \cmd{[} and \cmd{]} move the plane. Press \cmd{I} again to cut in another direction. In this way you can watch the work in the middle of a thick body. In \emph{Numbers} there are two buttons to keep something: one saves a picture, the other one makes a video of the last healing, from shortly before the blow until now.
 
 \begin{plate}
 \shot{.492}{page-mind.jpg}{Look into one module. The six sides are unfolded like a paper cube.}\hfill\shot{.492}{page-rounds.jpg}{Slow motion. One tick is cut into its rounds of messages.}
@@ -155,7 +162,7 @@ The second law is the hard one. Many modules may move at the same time, but the 
 \textbf{Example.} Five modules lie in a row, $(0,0,0)$ to $(4,0,0)$. May the middle one leave? No, the row would break into two pairs. May both ends leave at once? Yes, the three in the middle still hang together. Now picture a ring of eight modules around an empty cell. Each single one may leave, because the other seven are still a chain. But if two that do not touch leave at the same time, the ring breaks into two parts. Each of them alone did nothing wrong. This is why the modules have to talk before they move.
 
 \sub{Falling}
-If you break a robot, some pieces may be left without a foot on the floor. They fall straight down until they land on the floor or on somebody else. In our world they do not tip over and do not break. A real piece would do both, and this is one of the points where our world is kinder than the real one.
+If you break a robot, some pieces may be left without a foot on the floor. They fall straight down until they land on the floor or on somebody else. What hangs together falls together, and that includes dead modules, because their magnets still hold. In our world they do not tip over and do not break. A real piece would do both, and this is one of the points where our world is kinder than the real one.
 
 \sub{Ticks and rounds}
 \figc{tick.pdf}{One tick. First everybody feels, then they talk for many short rounds, then all moves start together.}
@@ -175,12 +182,13 @@ Talking is cheap, and moving is slow. A message takes a tiny part of a second, b
 \sub{What a module feels}
 \figc{senses.pdf}{What the sides of a module feel. It can also reach the boards of those who look into the same empty cell.}
 
-A module has no eyes. Each of its six sides only feels the cell right in front of it. There are four answers:
+A module has no eyes. Each of its six sides only feels the cell right in front of it. There are five answers:
 
 \begin{itemize}
 \item \textbf{Empty.} Nobody is there. Then the side also feels which of the other sides of that empty cell are taken, like a hand that you hold into a box.
 \item \textbf{Somebody who rests.} This is the best carrier.
 \item \textbf{Somebody who passes.} A module is on its way through this cell.
+\item \textbf{Somebody who does not answer.} This module is dead. It still sits there, and its magnets still hold, but it will never do anything again.
 \item \textbf{The floor.}
 \end{itemize}
 

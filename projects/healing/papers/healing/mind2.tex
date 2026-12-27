@@ -76,8 +76,26 @@ If the wish has a goal, the swarm votes on other places. Instead of 25 places ar
 
 Nobody waits until a step is finished. If $k$ modules can stay, $n-k$ have to move. As soon as at most a quarter of these are still missing, the head has everybody counted again for the next step, which begins where the last one was meant to end.
 
-Many shapes walk badly. A shape walks well if at least a third of its cells, at least one of them on the floor, stay in the shape when it moves on. This has to hold along $x$ and along $y$, for one cell and for every distance up to a third of the side of the plain block, rounded up. A robot with any other shape, and every robot that has more than 20 cells to go, walks as a \emph{carpet}: one module thick, about as long as wide, with its rows along the way. The modules at the back climb over it to the front. The carpet goes to where the foot of the shape shall stand, and there it becomes the shape. The head decides this once, at the beginning of the way.
+Many shapes walk badly. A shape walks well if at least a third of its cells, at least one of them on the floor, stay in the shape when it moves on. This has to hold along $x$ and along $y$, for one cell and for every distance up to a third of the side of the plain block, rounded up. A robot with any other shape, and every robot that has at least 12 cells to go, walks as a \emph{carpet}: one module thick, about as long as wide, with its rows along the way. The modules at the back climb over it to the front. The carpet goes to where the foot of the shape shall stand, and there it becomes the shape. The head decides this once, at the beginning of the way.
 \figc{carpet}{Walking as a carpet. The rows lie along the way, the modules at the back climb over the others to the front, and the shape is formed at the flag.}
+
+\sub{Living with the dead}
+A dead module cannot be told to go away, and nobody can lift it. The others have to notice it, remember it and build around it. Seven rules do this.
+
+\step{Notes.} Whoever feels a dead module at a face, or behind an empty cell, notes down its cell and the tick. If it has not known of it, it raises the alarm. The same happens if a dead module is gone. With the next count all notes run to the root. If two notes contradict each other, the later one is right. The start signal takes the whole list to everybody. So a module also knows of dead ones that it has never touched.
+
+\step{Filled places.} In the vote every module works out for each of the 25 places which dead modules would lie inside the shape there. If there are $k$ of them, they count as filled, and the drawing is made for $n+k$ modules. If the only thing that has changed is that somebody has died in its place, the old drawing still fits, everybody else is at home, and nobody has to move at all.
+
+\step{Impossible places.} A place is out of the question if the living modules would not hang together without the dead ones there, if none of them would stand on the floor, or if a cell of the shape were walled in by dead modules. All modules find this out by themselves from the list, so nobody has to vote for or against it. If the goal of a walk is such a place, the closest possible one is taken.
+
+\step{Walls.} Dead modules carry nobody. In the order of the places and for the smell they are walls. A traveler goes around them.
+
+\step{Water.} Every robot that knows of a dead module walks as a carpet, and the carpet flows around the dead like water. It begins in its middle and always takes the cell next to it that belongs to it most: first those inside its rectangle, then the closest ones outside. So it stays in one piece.
+
+\step{The trapped ones decide.} Between dead modules a living one can be caught, because it finds no carrier for any move. If it has wanted to leave for $2n$ ticks without getting anywhere, it says so in the next vote. Then the shape is put where most of the trapped ones are in place already. If they cannot go to the shape, the shape comes to them.
+
+\step{The rope.} It can happen that a robot has no foot on the floor and only holds on to a dead module above it. Then the lowest module that touches a dead one becomes the head. From there the robot lets itself down: one step to the side if the dead module is below it, and then straight down, one module below the other. As soon as somebody feels the floor or touches another robot, there is an alarm, and everything goes on as usual. If the rope is too short, the robot tries another side now and then. One to three modules may be too few to get down at all. They stay where they are.
+\figc{dead}{\textbf{Living with the dead.} Left: a dead module in a place of the shape counts as filled, so nobody has to move. Middle: a carpet flows around a wall of dead modules. Right: a robot that hangs on a dead module lets itself down to the floor like a rope.}
 
 \sub{What stands on a board}
 The board is all that others ever learn about a module. It has 32 fields. The next table lists them by what they are for.
@@ -86,7 +104,7 @@ The board is all that others ever learn about a module. It has 32 fields. The ne
 Part & Fields & What the others learn\\\midrule
 Who and where & \cmd{id}, \cmd{stamp}, \cmd{name}, \cmd{x}, \cmd{y}, \cmd{z} & Who writes, when, for which robot, and from which place\\
 Tree & \cmd{up}, \cmd{beat}, \cmd{kids}, \cmd{home} & The holder, the heartbeat, who hangs here, how many of the branch are at home\\
-Counting & \cmd{stage}, \cmd{ready}, \cmd{ask}, \cmd{sum}, \cmd{counted}, \cmd{go} & The question, the answer of the branch, the start signal\\
+Counting & \cmd{stage}, \cmd{ready}, \cmd{ask}, \cmd{sum}, \cmd{counted}, \cmd{go} & The question, the answer of the branch with the dead modules that it knows of, the start signal\\
 Plan & \cmd{wish}, \cmd{plan} & What was asked for, and where the shape shall stand\\
 State & \cmd{walk}, \cmd{set}, \cmd{rank}, \cmd{drop} & Traveling, at home, which place, asking others to leave\\
 Ways & \cmd{own}, \cmd{way}, \cmd{cry} & The smell at each face, and the distance to a cry\\
@@ -109,7 +127,7 @@ Habit & Value & Unit & Meaning\\\midrule
 \cmd{gap} & 6 & ticks & A gap that stays open longer than this is closed by a neighbor\\
 \cmd{stuck} & 24 & ticks & After this time a module asks those that hang on it to leave\\
 \cmd{stride} & 0.25 & share & The next step begins when only this part of the moves is left\\
-\cmd{march} & 20 & cells & For a longer way every shape becomes a carpet\\
+\cmd{march} & 12 & cells & From this distance on every shape becomes a carpet\\
 \cmd{doubt} & 8 & ticks & After this time per module the head stops believing in the plan\\\bottomrule
 \end{tabularx}
 \end{tab}

@@ -80,7 +80,7 @@ A piece of `n` modules that knows a wish is **done** if nobody moves and its cel
 
 Two things may be different from that:
 
-- **An old drawing.** After a small loss or gift the shape may be the one for `base` modules instead, of which the shape maker has taken away the least visible places, or added some, until `n` are left. This is allowed as long as `16 · |n − base| ≤ base`.
+- **An old drawing.** After a small loss or gift the shape may be the one for `base` modules instead, of which the shape maker has taken away the places on the outside that are missed least, or added some, until `n` are left. This is allowed as long as `16 · |n − base| ≤ base`.
 - **Dead modules.** A dead module in a place of the shape counts as filled. If `k` of them fill a place, the shape is the one for `n + k` modules.
 
 ## 8. The diary
@@ -158,7 +158,7 @@ Whoever has not heard the alarm yet goes on with the old plan. So right after a 
 - Whoever has a new name waits until all modules that touch it have the same name, until all those that hang on it have reported, and until nobody is on the way to it anymore. Then it reports to its holder: how many we are, the sum of all `x` and of all `y`, the lowest cell, the last drawing that they have worked on, and all dead modules that they know of.
 - When the reports have reached the root, it knows how many modules the piece has, exactly.
 - Now it asks a second question: *where shall the shape stand?* It sends out the shape, the number `n` and the middle of the piece. Every module makes the drawing by itself and says for 25 places around the middle whether it would be part of the shape there. The place with the most votes wins, as long as one of the voters stands on the floor. If there is no such place, the shape is put with its foot on the lowest module.
-- Which drawing? If the robot has worked on a drawing for `base` modules under the same wish, and `n` differs from `base` by at most one sixteenth, it keeps the old drawing without its least visible places, or with some more (section 7). So after a small wound nearly everybody can stay where it is. Otherwise it takes the drawing for `n`.
+- Which drawing? If the robot has worked on a drawing for `base` modules under the same wish, and `n` differs from `base` by at most one sixteenth, it keeps the old drawing without the places that are missed least, or with some more (section 7). So after a small wound nearly everybody can stay where it is. Otherwise it takes the drawing for `n`.
 
 ## 13. The head
 

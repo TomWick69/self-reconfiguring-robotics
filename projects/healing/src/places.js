@@ -363,8 +363,8 @@ function carpet(n, way) {
 }
 
 /**
- * A robot that has lost or found a few modules keeps its old drawing for `base` modules. Only the least visible
- * places are dropped or added. So nearly everybody can stay where it is.
+ * A robot that has lost or found a few modules keeps its old drawing for `base` modules. Only the places that are
+ * missed least are dropped or added. So nearly everybody can stay where it is.
  */
 const PATCH = 16,
   patches = (n, base) =>

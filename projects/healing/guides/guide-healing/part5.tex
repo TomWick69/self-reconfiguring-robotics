@@ -11,6 +11,7 @@ A blow comes between two ticks. At the beginning of the next tick, every module 
 \item \textbf{The holder is gone.} The face on which I hang is empty. My way to the head is cut.
 \item \textbf{A child is gone.} Somebody hung on me and has not said goodbye. Or I let it go, and I cannot feel it where it wanted to be.
 \item \textbf{A guest is missing.} I have promised to catch somebody who wraps around an edge, and it does not arrive.
+\item \textbf{Somebody has died.} A neighbor does not answer any more, although I can still feel it. Section~\ref{g:dead} is about this.
 \end{itemize}
 Is it possible that nobody notices? Not if all messages arrive. Think of the tree in which everybody hangs on a holder. If a module disappears, it was either somebody's child or it was the head, and then somebody hung on it. In both cases a neighbor feels the gap. Only a robot of which nobody is left has nobody who notices. In our study we broke 1,080 robots, and \emph{every single time} the alarm came in the first tick after the blow.
 
@@ -27,7 +28,7 @@ Both beat the old name, because the term is compared first. So the old plan is d
 
 \begin{plate}\shot{.24}{rounds-0.jpg}{Right after the blow. All still have the old name.}\hfill\shot{.24}{rounds-1.jpg}{Several modules have noticed it. Each color is a name.}\hfill\shot{.24}{rounds-2.jpg}{The higher names push the lower ones away.}\hfill\shot{.24}{rounds-3.jpg}{One name is left, and one tree.}\end{plate}
 
-\step{The first count.} The reports run back to module 52. It learns: we are 45. It also learns the middle of the robot and its lowest cell. Nobody told it that 19 are missing, and nobody has to. The robot does not repair the \emph{old} heart. It asks what a heart of 45 modules looks like, and becomes this one.
+\step{The first count.} The reports run back to module 52. It learns: we are 45. It also learns the middle of the robot and its lowest cell. Nobody told it that 19 are missing, and nobody has to. The robot does not repair the \emph{old} heart. It asks what a heart of 45 modules looks like, and becomes this one. (After a \emph{small} loss it does something smarter. This comes below.)
 
 \step{The vote.} Module 52 sends out the question: where shall a heart of 45 stand? Everybody draws this heart in its mind and votes for the 25 places around the middle. The place where the most modules are in the heart already wins. So most of them can stay.
 
@@ -41,6 +42,21 @@ Both beat the old name, because the term is compared first. So the old plan is d
 Count the trips through the tree: the name goes out, the reports come back, the question goes out, the votes come back, the plan goes out, the second count comes back, the start signal goes out. That is seven trips. If the farthest module is 8 neighbors away from the root, each trip takes about 8 rounds:
 \[7\cdot 8=56\text{ rounds}.\]
 A tick has 24 rounds of talk and 12 rounds for the handshake. So 56 rounds are about two to three ticks. In most lives of the study the start signal came after 2 to 5 ticks.
+
+\sub{A small wound: keep the drawing}
+Now think of a robot of 128 modules that loses a single one. Does it have to build a new heart for 127? It could, and the first version of our program did. It was a poor idea. The drawing for 127 modules is made from scratch, and it does not know what the drawing for 128 looked like. A row here, a layer there: many cells are different, and dozens of modules have to climb around because one of them is gone.
+
+What would you do with a wall in which one stone is missing? You would take a stone from a corner where nobody misses it, and put it into the hole. The swarm does the same. Together with its number, every module reports for how many modules the last drawing was made. We call this number $b$, the \textbf{base}. If the robot now has $n$ modules, the root compares:
+
+\boxnote{The rule of the small wound}{If $16\cdot|n-b|\le b$ and the wish is still the same, keep the drawing for $b$ modules. If there are fewer modules than that, leave out $b-n$ cells on the outside, those that are missed least and that hold nobody. If there are more, add $n-b$ cells in the same way.}
+
+\textbf{Example.} A heart was drawn for $b=128$ modules. It loses 5, so $n=123$. Then $16\cdot5=80\le128$, and the old drawing stays. Five cells are crossed out, for example at the rounded edges, where the heart only just reaches into the cell. The five modules that sit there have nothing to do any more. They climb into the holes that the blow has made, and all the others stay where they are.
+
+\textbf{Example.} The same heart loses 9 modules. Then $16\cdot9=144>128$. Now the swarm makes a new drawing for 119.
+
+\textbf{Example.} It loses 5 modules, heals, and then loses 5 more. How does the second count end? The drawing still has the base 128, not 123. So it is $16\cdot10=160>128$, and a new drawing is due. This matters. If every small wound counted on its own, a robot could lose one module after the other, and after a hundred of them it would still have the first drawing, with a hundred holes in it.
+
+Who chooses which cells are left out? Everybody, each for itself! It is the same trick as with the drawing: the rule leaves no choice, so all get the same answer without a word.
 
 \sub{How long does it take?}
 The table shows the middle values for robots of 64 modules, from the study. In brackets you see the planner that knows everything.
@@ -66,7 +82,7 @@ Two things are surprising. First, it hardly matters \emph{how much} is broken of
 \item A robot of 64 loses 10 percent. Why does it not simply fill the hole and stay as it is otherwise?
 \item The farthest module is 12 neighbors away from the root. Estimate how many ticks pass until the start signal.
 \end{questions}
-\answers{1. $8\,|\,0\,|\,30$. All three have term 8 and a zero in the middle, so the largest number wins. 2. Nobody can bring the lost modules back. If only the hole were filled, modules would be missing somewhere else. The shape for the smaller number has slightly different cells everywhere. 3. $7\cdot12=84$ rounds, and with 24 to 36 useful rounds in a tick that makes about 3 to 4 ticks.}
+\answers{1. $8\,|\,0\,|\,30$. All three have term 8 and a zero in the middle, so the largest number wins. 2. Ten percent are 6 modules, and $16\cdot6=96$ is more than 64. The old drawing would have 6 cells too many, and this is too much to hide them somewhere. So the robot makes a new, smaller drawing. 3. $7\cdot12=84$ rounds, and with 24 to 36 useful rounds in a tick that makes about 3 to 4 ticks.}
 
 \topic{Cut in two, and one again}\label{g:cut}
 What happens if you cut a robot in half? A robot with a brain would have one half with a brain and one dead half. Our swarm becomes \emph{two robots}. Each of them is complete, only smaller.
@@ -122,7 +138,7 @@ The robot does not wait until the last one has arrived. As soon as only a quarte
 \sub{The carpet}
 Now flatten the same 64 modules into a square: 8 long, 8 wide, 1 high. If it moves on by $d$ cells, $(8-d)\cdot 8$ modules can stay. For $d=5$ these are 24, which is more than $21.3$. For $d=6$ they are 16, which is too few. So the flat robot takes steps of \textbf{five} cells where the cube takes steps of two. For each step both of them need one count and one vote, so the flat one gets along faster.
 
-We call this flat shape a \emph{carpet}. The modules at the back climb over the others to the front, as if the carpet rolled over the floor. A robot becomes a carpet if its shape walks badly, or if it has more than 20 cells to go. When it is close to the flag, it becomes its shape again, exactly at the place that you have shown.
+We call this flat shape a \emph{carpet}. The modules at the back climb over the others to the front, as if the carpet rolled over the floor. A robot becomes a carpet if its shape walks badly, or if it has at least 12 cells to go. When it is close to the flag, it becomes its shape again, exactly at the place that you have shown.
 
 \figc{carpet.pdf}{A small carpet moves on by two cells. The rows in the middle stay, the two rows at the back climb over them to the front.}
 

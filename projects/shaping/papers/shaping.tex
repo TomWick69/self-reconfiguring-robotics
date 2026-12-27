@@ -23,7 +23,7 @@ In the film \emph{Big Hero 6} thousands of small robots become whatever their ow
 
 That such cubes can turn any shape into any other is known for free space. We prove that it also holds on a floor that carries nobody and that nobody may pass below. We confirm the key step by trying all 9.6 million bodies of up to ten modules on the floor. We also give two bodies in which no module that one can see may leave without breaking the robot: one of 63 modules in free space and one of 45 on a floor.
 
-Four planners are compared on \val{plans} plans with up to 512 modules and on \val{random-pairs} pairs of random bodies. The simple one, which always sends the nearest module, solves only \val{greedy-solved} of \val{greedy-asked} benchmark pairs, mostly because it closes doors too early. The other three solve every pair, and we prove that they always do as long as the robot need not keep its balance. The best one lets many modules move at once and enters their trips in a timetable. With 128 modules this makes a change \val{gain-128} times faster at the median, and with 512 modules \val{gain-512} times. An auditor that shares no code with the planners replays every plan. To test the auditor itself, we planted \val{mutants} mistakes into it, and its tests found \val{mutants-share}\,\% of them. The others turned out to be harmless. The simulator is a single web page.
+Four planners are compared on \val{plans} plans with up to 2{,}048 modules and on \val{random-pairs} pairs of random bodies. The simple one, which always sends the nearest module, solves only \val{greedy-solved} of \val{greedy-asked} benchmark pairs, mostly because it closes doors too early. The other three solve every pair, and we prove that they always do as long as the robot need not keep its balance. The best one lets many modules move at once and enters their trips in a timetable. With 128 modules this makes a change \val{gain-128} times faster at the median, and with 512 modules \val{gain-512} times. A plan for 1{,}024 modules is found in \val{large-1024-short} to \val{large-1024-long} seconds. For every shape the program also computes what each joint has to carry. An auditor that shares no code with the planners replays every plan. To test the auditor itself, we planted \val{mutants} mistakes into it, and its tests found \val{mutants-share}\,\% of them. The others turned out to be harmless. The simulator is a single web page.
 
 \boxnote{In short}{Keep what already fits. Send the others along the surface of those that rest. Never close a door behind which something is still missing. And let a second program check it all.}
 
@@ -56,7 +56,8 @@ Three things make this harder than it looks.
 \item A proof that the two moves suffice on a floor that carries nobody, checked by exhaustion for small bodies, and explicit locked bodies (Section \ref{theory}).
 \item A planner that keeps what fits, never closes a door too early and enters all trips in a timetable, so that many modules move at once. It is complete as well (Section \ref{planners}).
 \item An auditor that was written from the rules alone and shares no code with the planner, and a test that plants mistakes into this auditor to see whether they are noticed (Section \ref{auditor}).
-\item Measurements on 54 pairs of shapes with up to 512 modules, 3,600 random pairs, tiny robots with known best plans, and tests that switch off single ideas (Section \ref{tests}).
+\item A way to compute the force in every joint of a robot at rest, checked against a second program, and what it says about \val{shapes} shapes (Section \ref{loads}).
+\item Measurements on 54 pairs of shapes, some of them with up to 2{,}048 modules, 3,600 random pairs, tiny robots with known best plans, and tests that switch off single ideas (Section \ref{tests}).
 \end{itemize}
 
 \sub{What it does not claim}
@@ -124,7 +125,7 @@ Given are two connected sets of $n$ cells, the start and the target. Modules are
 \item \textbf{A drawing}, filled or only as an outline. It becomes a flat shape of any thickness, is sculpted smoothly into rounded 3D relief, or is turned around its middle line like a vase on a potter's wheel (solid or hollow).
 \item \textbf{A picture} from a file. What is transparent is the background. In other pictures the brightness decides, split where the two groups of pixels differ most.
 \item \textbf{Two outlines}, from the front and from the side. The shape is everything that fits into both, the visual hull of the two views \cite{laurentini1994visual}.
-\item \textbf{A 3D file} in the formats OBJ or STL.
+\item \textbf{A 3D file} in the formats OBJ (with its materials) or STL.
 \item \textbf{A sculpture}, set cell by cell in the 3D view.
 \end{itemize}
 
@@ -134,17 +135,20 @@ Given are two connected sets of $n$ cells, the start and the target. Modules are
 \end{plate}
 
 \sub{One format}
-The \val{shapes} shapes that this study works with are our own. Fifty-one of them are recipes: formulas for a solid with a few lengths or smooth signed distances, such as the seat, the legs and the back of a chair, or a sculpted heart, hand and dinosaur. The other 75 are pictures made of a few spots, corners and strokes. For the names, \val{drawn-too} more shapes of these two kinds were added, and the outlines of \val{pictures} emoji pictures from a free library \cite{fluentemoji}. Some of the words come from the emoji notes of the Unicode project \cite{cldr}. Everything that is not a recipe becomes a \emph{volume} of up to about 220{,}000 small voxels, or a single layer of them if it is flat.
+The \val{shapes} shapes that this study works with are our own. Fifty-one of them are recipes: formulas for a solid with a few lengths or smooth signed distances, such as the seat, the legs and the back of a chair, or a sculpted heart, hand and dinosaur. The other 75 are pictures made of a few spots, corners and strokes. For \val{round} of all these shapes, among them the dog, the car and the castle, there is also a drawing in space: a body of eggs and limbs that flow into each other. It is used as soon as there are enough modules for it, between \val{round-first} and \val{round-last} depending on the shape. For the names, \val{drawn-too} more shapes of these two kinds were added, and the outlines of \val{pictures} emoji pictures from a free library \cite{fluentemoji}. Some of the words come from the emoji notes of the Unicode project \cite{cldr}. Everything that is not a recipe becomes a \emph{volume} of up to about 220{,}000 small voxels, or a single layer of them if it is flat.
 
 A 3D file is a heap of triangles, and many files have holes or triangles that face the wrong way. We send lines through all voxels along each of the three axes and count where they enter and leave the body. A voxel is inside if at least two of the three directions say so. This follows Nooruddin and Turk \cite{nooruddin2003simplification}. Before that, overlapping parts are turned so that they add up. Sheets that are thinner than a voxel are found with the test for triangles and boxes \cite{akenine2001fast}. There are sturdier ways to tell the inside of a broken model \cite{jacobson2013robust}, but for shapes that end up as a few hundred cubes the votes are good enough. If most of the surface is open, there is no inside, and the program builds a skin and says so.
 
 \sub{Where to put the grid}
-A small shift of the grid changes a lot. A table loses its legs if each of them falls between two columns of cells, and a face loses its symmetry. So the program tries a few hundred sizes and positions, best those whose cell borders fall on many faces of the shape. A table of sums tells for any box how much of the volume it holds, with eight look-ups. All cells that are at least half full are filled. Each draft gets a price for what is lost, for cells that are not quite cubic, and for single cells that stick out. Parts that are thinner than a module are widened to one module first, and the report says so.
+A small shift of the grid changes a lot. A table loses its legs if each of them falls between two columns of cells, and a face loses its symmetry. So the program tries a few hundred sizes and positions, best those whose cell borders fall on many faces of the shape. A table of sums tells for any box how much of the volume it holds, with eight look-ups. All cells that are at least half full are filled. Each draft gets a price for what is lost, for a grid that is not quite cubic, and for single cells that stick out. Parts that are thinner than a module are widened to one module first, and the report says so.
 
 A recipe tells for every size which lengths it would like to have. The program tries the whole numbers around them, and every length that is off has a price.
 
+\sub{Proportions}
+To squeeze a shape a little along one axis is a cheap way to the right number of cells, and with few modules it is a good one. A ball of 64 modules that is a tenth too flat looks better than a round one with a bump. With many modules the opposite is true. The same tenth now moves whole layers, everybody sees it, and a few single cells would have done as well. So from \val{strict} modules on, the price of squeezing grows with the number of modules. We checked this with 3D files of four eggs of different proportions and 64 to 2{,}048 modules each. The spread of the cells along the three axes is off from the proportions of the egg by \val{off-mean}\,\% on average and by \val{off-most}\,\% at most.
+
 \sub{Flat or round?}
-A picture shows only the front. The program has a list of pictures that may become a body. Round things such as a bell or a lamp are \emph{turned} around their middle line. Animals, fruit and clouds are \emph{sculpted}: the farther a point of the picture is from its outline, the thicker the body is there. All others stay flat, because a round letter or a round key would help nobody.
+A picture shows only the front. The program has a list of pictures that may become a body. Round things such as a bell or a lamp are \emph{turned} around their middle line. Animals, fruit and clouds are \emph{sculpted}: they become as thick as they are wide. For every point of the picture the program looks for the largest disc that fits into the picture and holds the point. Its radius tells how thick the body is there, and toward the outline the surface falls off like that of a ball. So a disc becomes a ball and a line becomes a round limb, however large they are. Very broad parts get a flat dome. A picture that is its own mirror image but for a shaky edge is made exactly symmetric first. All others stay flat, because a round letter or a round key would help nobody.
 
 A body costs modules. If the modules are spread over five layers and not over one or two, only a part of them is left for the front view, and ears, legs and handles get lost. So the program waits until there are enough: it turns a picture from 256 modules on and sculpts it from 384 modules on. Below that the same picture is a clean flat piece. With 128 modules it is mostly one module thick, and with 256 mostly two. A few pictures, such as a glass or an egg, are nothing without their round form and are turned at every size. The recipes for a heart, a star, a butterfly and a dinosaur follow the same idea and are flat if they are small. Whoever draws a picture chooses the way, and then it is kept at every size.
 
@@ -153,6 +157,9 @@ Hardly any draft has exactly $n$ cells. Suppose that a few are missing. Which ne
 
 \sub{In one piece}
 The dot of an ``i'' floats in the air, but a robot has to hang together. Separate pieces are joined by the cheapest bridge, which prefers cells that belong to the shape in part. Specks are left out if the bridge to them would be longer than they are. If a shape is wanted hollow, only those cells stay that share a face or an edge with the outside. Faces alone would not do, because the skin of a staircase would fall apart.
+
+\sub{In which colors?}
+A robot can show the colors of the thing that it plays. A picture brings them along, and so does an OBJ file with materials, textures or colors at its corners. Every module gets the average color of its cell. The outlines from the emoji library take the colors of their pictures. For our own shapes there are short rules such as ``green, and brown in the lower third near the middle'' for a tree. A color says nothing about where a module may go, and nothing in the rules changes. But Section \ref{planners} uses it to send a green module to a green place.
 
 \sub{What the person is told}
 Nothing is changed in silence. The page lists every repair in words and shows it in color. It also reports how much the final cells $A$ and the wanted cells $B$ have in common,
@@ -344,6 +351,19 @@ With balance switched on, a new trip is also checked against the support area of
 \sub{From both ends}
 By Lemma \ref{back} a plan from the target to the start, played backwards, is as good as any other. So \cmd{overlap} and \cmd{parallel} always plan both ways and keep the shorter plan. A shape can be easy to take apart and hard to build.
 
+\sub{What makes it fast}
+Between 1{,}024 modules in one shape and 1{,}024 in another, about a thousand trips have to be entered into the timetable one after the other. For each of them there are up to 64 candidates in every round, and each candidate asks the same three questions: from when on can the others do without this module, from when on is this cell free for good, and which way lies in between? Four things keep this cheap. None of them may change a single move. We compared 26{,}380 plans with those of the version before, for random bodies and for the shapes of Section \ref{tests}, and all of them were the same, move by move.
+\begin{itemize}
+\item \textbf{Answers are kept until something changes.} A trip changes the timetable only along its way. The departures and arrivals of modules far away from it stay valid and are not asked for again.
+\item \textbf{Ways around are kept, too.} A module may leave if its neighbors are linked without it. Mostly a look at the 26 cells around it settles this. If not, the program searches for a way around and remembers its cells. As long as all of them are still filled, and as long as they reach every neighbor that the module has now, the answer stays yes. The same is done with free cells for the question whether a new wall cuts a room in two.
+\item \textbf{What is used together lies together.} A search looks at few cells but at many moments. So the timetable is one block of memory that holds all moments of the first cell, then all moments of the second one, and so on.
+\item \textbf{Two at once.} The plan from the start to the target and the one from the target to the start do not depend on each other. From 128 modules on the page has two workers plan them side by side.
+\end{itemize}
+The half sentence about the neighbors was missing at first. A module that had come later could then hang on a single other one, and the planner still believed the old answer and sent that one away. This happened in 4 of 2{,}400 plans, all of them for thin random bodies on a floor. Our own tests did not notice it. The auditor did, when we repeated the study, and it named the tick and the module. Now one test changes a body cell by cell and compares every remembered answer with a fresh one, and another one lets the planner forget everything and expects the same plans.
+
+\sub{Colors that fit}
+All modules are alike for the planner, so it never asks which of them ends where. If they have colors, this matters: when a rocket becomes a mushroom, the red modules of its nose could form the cap. If a person asks for it, every pair of a module and a cell gets an extra price. It is zero for equal colors, grows with the difference and ends at 12 steps. The difference is measured in the color space OKLab, in which equal distances look about equally large \cite{ottosson2020oklab}. So a module may make a detour of up to twelve steps for a place that has its color, but no more. Nothing else changes: the prices $a_i$ and $b_j$ come from the cheapest pairing with these costs, and all proofs stay valid, because they never use the costs. Section \ref{tests} shows how much this helps. A module that stays has the color that it has, and this is why a perfect picture is seldom possible.
+
 \begin{plate}
 \begingroup\setlength{\fboxsep}{9pt}\noindent\colorbox{wash}{\parbox{\dimexpr\linewidth-2\fboxsep}{\small
 \textcolor{teal}{\sffamily\bfseries The planner in short}\par\vspace{3pt}
@@ -402,6 +422,41 @@ The tests notice \val{mutants-found} of them, \val{mutants-share}\,\%. We looked
 \item 1 would matter only for a margin of exactly $10^{-9}$ cells.
 \end{itemize}
 
+\topic{What a robot has to carry}\label{loads}
+The rules of Section \ref{rules} know no weight. A real module does. How strongly would the joints of a chair have to hold? This can be computed for a robot at rest, and other groups have done it for other lattice robots \cite{holobut2017distributed,piranda2021distributed}. We use the simplest model that knows bending.
+
+\sub{The model}
+Every module is a rigid cube with weight 1 and edge 1. Two neighbors are joined by a coupling that gives a little, like a short square beam of an elastic material. If the two cubes shift and turn against each other, the coupling answers with a force $N$ along its axis, a force across it, a bending moment $M$ and a twist. The stiffnesses are those of a cube with modulus 1 that gets thinner by 0.3 of what it gets longer: $1$ along the axis, $\frac56\cdot\frac1{2.6}$ across it, $\frac1{12}$ for bending and $0.054$ for twisting. How soft the material is makes no difference for the forces. Only the ratios of these four numbers count.
+
+A module has six unknowns, three for its shift and three for its turn. In balance, all forces and moments on it add up to its weight. This gives $6n$ linear equations $Kx=f$ with a symmetric positive matrix that holds only the couplings. The floor is different, because it can push but not pull. Each foot rests on four springs, one at each corner of its lower face. A corner that would pull lets go, one that would sink in presses again, and the equations are solved anew until nothing changes any more. A robot whose center of mass is not above its feet would never come to rest. It is marked, and its feet are held.
+
+From the forces we take three numbers in units of one module's weight.
+\begin{itemize}
+\item \textbf{The strongest pull} $p$, the largest $N+2M$ of all couplings. A coupling opens around one edge of its face. There the bending has half a cell as its lever, so this is how strongly it has to hold at least, if it holds in the middle of the face.
+\item \textbf{The largest squeeze}, the largest force that presses on a face.
+\item \textbf{The stress} of a module, the largest $|N|+6M$ of its faces. This is the stress at the edge of a square face, and the page shows it as a color.
+\end{itemize}
+The first number answers the question from above. If a coupling can hold the force $F$ and a module weighs $G$, the robot holds as long as $p\le F/G$.
+
+\sub{Solving and checking}
+The equations are solved with conjugate gradients \cite{hestenes1952methods} until the forces on every module are in balance to eight digits. A good first guess in every step makes this short. It has two parts: every module by itself, and blocks of up to $4^3$ modules that move as if they were one. For 16 shapes with 2{,}048 modules, solid and hollow, this took less than half a second in half of the cases and ten seconds in the worst one, a thin helix. A worker does it while the page goes on.
+
+Two tests keep the program honest. For \val{load-bodies} random bodies a second program, written in another way, builds the full matrix with all \val{load-joints} couplings and solves it by elimination. Both agree in every force. And the textbook knows some answers. A column of $h$ modules presses with $h$ on its foot. An arm of $k$ modules that sticks out of a heavy block pulls at its joint with $N=0$ and $M=k\cdot\frac k2$, so $p=k^2$. The program gives exactly these numbers.
+
+\begin{plate}
+\shot{.242}{load-chair.jpg}{Chair}\hfill\shot{.242}{load-bridge.jpg}{Bridge}\hfill\shot{.242}{load-tree.jpg}{Tree}\hfill\shot{.242}{load-dinosaur.jpg}{Dinosaur}
+\par\vspace{7pt}\captext{The stress in four robots of 256 modules, from low (pale) to high (dark red). Each picture has its own scale. The strongest pulls are \val{load-chair}, \val{load-bridge}, \val{load-tree} and \val{load-dinosaur} weights of a module.}
+\end{plate}
+
+\sub{What it says about our shapes}
+\begin{tab}{Table 4. The load in the \val{shapes} shapes, solid and as hollow shells. ``Tips over'' counts the robots whose center of mass is not above their feet. The other columns are medians over those that stand, and ``nine of ten'' is the pull that nine of ten of them do not exceed. The last column says which share would hold if the cubes had an edge of 1\,cm, were as heavy as water and had a magnet of 10\,N/cm$^2$ on a tenth of every face.}
+\TabLoads
+\end{tab}
+
+The table has three messages. First, bending counts, not weight. The strongest pull is far larger than the number of modules that hang below any joint, because an arm works as a lever. Second, large robots need stronger couplings than small ones of the same shape, and hollow ones do not save much: they are lighter, but there are fewer joints to share the load. Third, size matters. The holding force of a magnet grows with the area of a face and the weight of a cube with its volume. With the numbers in the caption, $F/G$ is 1 divided by the edge in meters. So a robot with the strongest pull $p$ holds if its cubes are smaller than $1/p$ meters. For the chair above this is \val{edge-chair}\,cm, and for the dinosaur \val{edge-dinosaur}\,cm.
+
+This says nothing about the moments while modules move, about shocks, or about how a coupling is built. It also comes after the plan: the planner does not know the loads and does not avoid a pose in which they are high. A planner that does is the obvious next step.
+
 \topic{The simulator}\label{page}
 Everything runs in a single web page, \cmd{Shaper.html}. It needs no server and no network, and a double click opens it. The planner works in the background, so that the picture stays smooth and a long search can be canceled.
 
@@ -410,10 +465,13 @@ Everything runs in a single web page, \cmd{Shaper.html}. It needs no server and 
 \captext{The simulator in the middle of a change. At the top one says what the swarm should become. The timeline at the bottom covers the whole chain, and one can go to any tick. To its right stand the numbers of the plan and the verdict of the auditor.}
 \end{plate}
 
-One can type a wish, pick from the pictures of all shapes, draw, load a file or build a shape cell by cell in the 3D view. New wishes can come at any time. The swarm then starts from the cells where it is at that moment, or the wish joins the end of the chain. The modules in motion glow and leave short trails. Other colors show which modules never move or which ones still wait. Pictures, the 3D model of the shape and the whole session can be saved.
+One can type a wish, pick from the pictures of all shapes, draw, load a file or build a shape cell by cell in the 3D view. New wishes can come at any time. The swarm then starts from the cells where it is at that moment, or the wish joins the end of the chain. The modules in motion glow and leave short trails. Other colors show which modules never move, which ones still wait, the natural colors of the shape, or the load on every module (Section \ref{loads}). A plane can cut the swarm open along each of the three axes, so that one sees how a hollow body is filled or a door is closed. Pictures, a video of the whole change, the 3D model of the shape and the session can be saved, all of it without a server.
 
 \begin{plate}
 \shot{.492}{page-draw.jpg}{A drawing. The program shows at once what 128 modules make of it, and it says what it recognizes.}\hfill\shot{.492}{page-file.jpg}{A 3D file. The report below the picture names every change that was needed.}
+\end{plate}
+\begin{plate}
+\shot{.492}{page-natural.jpg}{Natural colors. A rocket becomes a mushroom, and red modules go to the cap.}\hfill\shot{.492}{page-cut.jpg}{Cut open. A cube becomes a hollow ball, and the orange modules leave its inside.}
 \end{plate}
 \begin{plate}
 \shot{.492}{page-outlines.jpg}{Two outlines, from the front and from the side.}\hfill\shot{.492}{page-sculpt.jpg}{Sculpting, cell by cell. The outline shows where the next module goes.}
@@ -430,10 +488,10 @@ The benchmark has nineteen shapes in three classes. \emph{Easy} are the cube, th
 \par\vspace{7pt}\captext{The nineteen shapes of the benchmark with 128 modules each.}
 \end{plate}
 
-All four planners got all pairs with 32, 64 and 128 modules. The two smart ones also got 256 modules for the way from the cube to every shape, and 512 modules for four of these. Every plan was computed once to warm up and then at least three more times, one after another on one core (\val{cpu}, Node \val{node}). We report the median time. All \val{plans} plans were replayed by the auditor, and it accepted all of them.
+All four planners got all pairs with 32, 64 and 128 modules. The two smart ones also got 256 modules for the way from the cube to every shape, and 512 modules for four of these. \cmd{parallel} also got these four with 1{,}024 and 2{,}048 modules. Every plan was computed once to warm up and then at least three more times (once for the two largest sizes), one after another on one core (\val{cpu}, Node \val{node}). We report the median time. It covers both directions, which the page plans at the same time. All \val{plans} plans were replayed by the auditor, and it accepted all of them.
 
 \sub{Who arrives?}
-\begin{tab}{Table 4. Solved pairs and the median of the steps and ticks over the solved ones. For all planners but \cmd{parallel}, ticks and steps are the same. ``Most'' is the largest number of modules that move in the same tick, again as a median.}
+\begin{tab}{Table 5. Solved pairs and the median of the steps and ticks over the solved ones. For all planners but \cmd{parallel}, ticks and steps are the same. ``Most'' is the largest number of modules that move in the same tick, again as a median.}
 \TabClasses
 \end{tab}
 
@@ -457,12 +515,18 @@ Why not faster? At the start and at the end only a few modules can move, because
 \sub{How long does the planning take?}
 \figc{growth.pdf}{Medians over all pairs that start from the cube, by class. Both axes are logarithmic. The baseline is shown for the pairs that it solves, which are the easier ones.}
 
-With 128 modules a plan for many at once takes \val{parallel-everyday-128-ms}~ms for an everyday pair at the median, and \val{parallel-longest-128}~s in the worst case. With 512 modules it takes between \val{parallel-shortest-512} and \val{parallel-longest-512} seconds. Between 32 and 256 modules the time grows with the size to the power of \val{power-parallel}, again at the median. Much of it goes into the comparison of 64 pairs in every round.
+With 128 modules a plan for many at once takes \val{parallel-everyday-128-ms}~ms for an everyday pair at the median, and \val{parallel-longest-128}~s in the worst case. With 512 modules it takes between \val{parallel-shortest-512} and \val{parallel-longest-512} seconds. Between 32 and 256 modules the time grows with the size to the power of \val{power-parallel}, again at the median. Most of it goes into the comparison of 64 pairs in every round. With 2{,}048 modules a plan has between \val{large-2048-least} and \val{large-2048-most} steps and is found in \val{large-2048-short} to \val{large-2048-long} seconds. A ball is the easiest, and a hollow one the hardest, because its inside has to be emptied through a door.
+
+\figc{large.pdf}{From the cube to four shapes with up to 2{,}048 modules, all at once. Left: the time to plan both directions on one core. Right: the ticks of the change. Both axes are logarithmic.}
+
+\begin{tab}{Table 6. The large robots. ``Most'' is the largest number of modules that move in the same tick.}
+\TabLarge
+\end{tab}
 
 \sub{Random bodies}
-Shapes with names are tidy. So we also made \val{random-pairs} pairs of random bodies with 4 to 90 modules, in six kinds, half of them with a floor and half without (Table 5). The three complete planners solve them all, and the auditor accepts all plans.
+Shapes with names are tidy. So we also made \val{random-pairs} pairs of random bodies with 4 to 90 modules, in six kinds, half of them with a floor and half without (Table 7). The three complete planners solve them all, and the auditor accepts all plans.
 
-\begin{tab}{Table 5. Random pairs. The last two columns count how often \cmd{overlap} had to go back to a growing core, and how often it had to go over the line.}
+\begin{tab}{Table 7. Random pairs. The last two columns count how often \cmd{overlap} had to go back to a growing core, and how often it had to go over the line.}
 \TabRandom
 \end{tab}
 
@@ -471,14 +535,14 @@ The table shows how rarely the emergency plans are needed. If the two bodies sha
 \sub{Locked bodies}
 So is that lemma of any use? For the two bodies of Section \ref{locked} it is. The baseline cannot make a single move to get out of them, and it cannot build them either. \cmd{overlap} and \cmd{parallel} get out without the lemma as well, because they plan from the other end too: they build the locked body from a plain block and play the film backwards. \cmd{canonical} has to unroll the body itself, and it frees one module from within.
 
-\begin{tab}{Table 6. From the two locked bodies to a block and back.}
+\begin{tab}{Table 8. From the two locked bodies to a block and back.}
 \TabLocked
 \end{tab}
 
 \sub{Tiny robots}
 For four to six modules one can find the best plan by trying everything. We did so for 60 random pairs of each size on a floor.
 
-\begin{tab}{Table 7. Compared with the best plans there are. For three pairs with six modules the search for the fewest ticks was too large.}
+\begin{tab}{Table 9. Compared with the best plans there are. For three pairs with six modules the search for the fewest ticks was too large.}
 \TabExact
 \end{tab}
 
@@ -489,16 +553,16 @@ We switched off one idea at a time and planned all pairs again.
 
 \figc{ablation.pdf}{The same pairs with one idea less, for 128 modules. Each dot is a pair. To the right of the line the plan has become longer.}
 
-\begin{tab}{Table 8. How much longer the plans become without one idea: the geometric mean over all \val{balance-pairs} pairs, for 32, 64 and 128 modules.}
+\begin{tab}{Table 10. How much longer the plans become without one idea: the geometric mean over all \val{balance-pairs} pairs, for 32, 64 and 128 modules.}
 \TabAblation
 \end{tab}
 
 To compare many pairs matters most, above all if many modules move at once: whoever takes the first pair that fits needs \val{1-candidate-parallel-128} times as many ticks. Prices and planning from both ends help on average, but not always. For \val{lucky} of the \val{balance-pairs} pairs one of the simpler variants happens to find a shorter parallel plan. Trying all variants and keeping the best would save \val{lucky-gain}\,\% of the ticks and cost several times the time, so the page does not do it.
 
 \sub{On its own feet}
-With the balance rule switched on, the robot must not tip over in any tick (Table 9, 64 modules).
+With the balance rule switched on, the robot must not tip over in any tick (Table 11, 64 modules).
 
-\begin{tab}{Table 9. The \val{balance-pairs} pairs with and without the balance rule. ``As fast as without'' counts the pairs for which the rule costs not a single tick, and ``would fall'' the plans that would tip over on their way.}
+\begin{tab}{Table 11. The \val{balance-pairs} pairs with and without the balance rule. ``As fast as without'' counts the pairs for which the rule costs not a single tick, and ``would fall'' the plans that would tip over on their way.}
 \TabBalance
 \end{tab}
 
@@ -511,13 +575,22 @@ Without the rule, \val{balance-parallel-falls} of the \val{balance-pairs} parall
 \captext{From a cube to a bridge with 64 modules, both times in tick 24. Left: without the rule only one pier stands yet, and the robot would fall over it. Middle: with the rule a large part of the cube stays as a counterweight until the second pier has reached the floor. Right: how far the center of mass stays inside the support area.}
 \end{plate}
 
+\sub{Colors that fit}
+Twelve pairs of colorful shapes were planned with 64 to 512 modules, once as always and once with the extra price for a wrong color (Table 12). A module counts as right if it ends in a place of about its color.
+
+\begin{tab}{Table 12. Modules that end in a place of their color, over twelve pairs of shapes. ``Possible'' pairs every module with a free place of its color, wherever that is.}
+\TabColors
+\end{tab}
+
+The gain is real but small. Without any effort \val{same-plain}\,\% of the modules end in a place of their color, with the extra price \val{same-match}\,\%, and more than \val{same-possible}\,\% is not possible for these pairs. A higher price does not help. Most modules never move because they are in place already, and those that stay keep a wrong color, too. The price is \val{match-ticks}\,\% more ticks.
+
 \sub{Shapes from few cubes}
 The likeness in Section \ref{wish} was measured for our \val{shapes} own shapes in six sizes. At the median it rises from \val{likeness-16}\,\% with 16 modules over \val{likeness-64}\,\% with 64 to \val{likeness-512}\,\% with 512. Thin and slanted things such as a bicycle stay hard. The exact count costs little: with 64 modules and more, at least half of all shapes needed no change at all.
 
 \sub{Which words does it know?}
 A long list of names is easy to praise and hard to judge. So we typed three public lists into the program, word for word: the \val{asked-quickdraw} things that people drew for the game Quick, Draw! \cite{ha2018neural}, the \val{asked-ogden} things that Basic English calls picturable \cite{ogden1930basic}, and the \val{asked-coco} kinds of objects that computers look for in the COCO photos \cite{lin2014microsoft}. The first two lists also helped us to find gaps, so they only tell how full our own list is. The third was read for the first time when everything else was done.
 
-\begin{tab}{Table 10. What the program makes of the words of three public lists. ``Dog house'' would be known in part if only the house were known. A vague guess is a word with other letters or a loose meaning.}
+\begin{tab}{Table 13. What the program makes of the words of three public lists. ``Dog house'' would be known in part if only the house were known. A vague guess is a word with other letters or a loose meaning.}
 \TabWishes
 \end{tab}
 
@@ -530,14 +603,14 @@ The program names filled drawings well, outlines less well and heavily distorted
 
 \figc{sketches.pdf}{Some of the test drawings and what the program takes them for. Green frames mark right answers.}
 
-\begin{tab}{Table 11. Ten inputs of each kind for each of \val{seen-shapes} of the \val{shapes} shapes (all except the hollow cube and hollow sphere), and \val{seen-nothing} scribbles that show nothing.}
+\begin{tab}{Table 14. Ten inputs of each kind for each of \val{seen-shapes} of the \val{shapes} shapes (all except the hollow cube and hollow sphere), and \val{seen-nothing} scribbles that show nothing.}
 \TabRecognition
 \end{tab}
 
 \topic{Limits}\label{limits}
 \begin{itemize}
-\item \textbf{No hardware.} Everything here is geometry and time. There are no forces, no friction, no motors, no batteries and no broken parts. Magnets that hold perfectly and let go at once do not exist.
-\item \textbf{No strength.} The balance rule only asks whether the robot tips over. A long arm of cubes could break off, or bend so far that nothing fits anymore. Real modules would need limits for this \cite{holobut2017distributed,piranda2021distributed}.
+\item \textbf{No hardware.} The plans are geometry and time. They know no friction, no motors, no batteries and no broken parts. Magnets that hold perfectly and let go at once do not exist.
+\item \textbf{The planner does not know the loads.} Section \ref{loads} computes the forces in a robot at rest. But the planner does not ask for them, and nobody has checked them on the way. A long arm of cubes could break off in the middle of a change, or bend so far that nothing fits any more. Real modules would need limits for this in every tick \cite{holobut2017distributed,piranda2021distributed}.
 \item \textbf{Tight cells.} A cube that slides fills its cells completely. Real ones need gaps, rounded edges or more room \cite{brunner2024realistic}.
 \item \textbf{One brain.} One computer knows everything and plans for all. Modules that decide for themselves, with messages to their neighbors, are a different problem.
 \item \textbf{Balance is not complete.} With the balance rule our proof does not hold, and the planner can give up although a plan exists.
@@ -551,7 +624,7 @@ Cubes that can only slide and wrap are enough for the trick from the film, at le
 
 What we would trust least in such a program is the program itself. So the plan is not the last word. A second program that knows only the rules replays every move, and its own tests have been tested as well. For machines that move by themselves this habit seems more important to us than any single number in this paper.
 
-The next steps are clear. Forces would come first: which bodies hold their own weight, and which moves can a motor make? Then modules that plan for themselves. And in the end somebody has to build them.
+The next steps are clear. Forces would come first. We can say which bodies hold their own weight, but not yet plan in such a way that every pose on the way does, or say which moves a motor can make. Modules that decide for themselves are the topic of a second paper in this repository, on a swarm without a brain. And in the end somebody has to build them.
 
 
 \clearpage
@@ -559,13 +632,14 @@ The next steps are clear. Forces would come first: which bodies hold their own w
 \topic{How to repeat everything}
 The project is in the folder \cmd{projects/shaping}. It needs Node 22 or newer. The pictures and this text also need Python with matplotlib and Playwright, and pdfLaTeX.
 
-\begin{tab}{Table 12. Files and commands behind this paper. The file \cmd{results/shaping.json} holds the checksum of every table and of every source file that made them, and the tests compare them.}
+\begin{tab}{Table 15. Files and commands behind this paper. The file \cmd{results/shaping.json} holds the checksum of every table and of every source file that made them, and the tests compare them.}
 \begin{tabularx}{\linewidth}{@{}lY@{}}\toprule
 Rules & \cmd{RULES.md}\\
 Lattice, planners, timetable & \cmd{src/cubes.js}, \cmd{src/planner.js}, \cmd{src/timetable.js}\\
 From a wish to cells & \cmd{src/shapes.js}, \cmd{src/pictures.js}, \cmd{src/meshes.js}, \cmd{src/identify.js}\\
-Shapes that have a name & \cmd{src/presets.js}, \cmd{src/drawings.js}, \cmd{src/library.js}, \cmd{src/things.js}\\
-Outlines of the emoji pictures & \cmd{python research/library.py}\\
+Shapes that have a name & \cmd{src/presets.js}, \cmd{src/bodies.js}, \cmd{src/drawings.js}, \cmd{src/library.js}, \cmd{src/things.js}\\
+Loads, and natural colors & \cmd{src/loads.js}, \cmd{src/hues.js}, \cmd{tests/looks.js}\\
+Outlines and colors of the emoji pictures & \cmd{python research/library.py}, \cmd{python research/hues.py}\\
 Auditor and its tests & \cmd{tests/audit.js}, \cmd{tests/audit-cases.js}, \cmd{node research/study.js mutants}\\
 A short auditor to read and try & \cmd{guides/small_auditor.py}\\
 All tests & \cmd{npm test}, \cmd{npm run test:browser}\\
@@ -586,15 +660,15 @@ This text & \cmd{python research/build_docs.py shaping}\\\bottomrule
 
 \clearpage
 \topic{All pairs with 128 modules}
-\begin{tab}{Table 13. From the cube to every shape and back. ``Kept'' modules never move in \cmd{overlap}. ``Least'' is the lower bound that no plan can beat. For the baseline, ``stuck'' means that it gave up. ``Lift'' counts the steps that lead up.}
+\begin{tab}{Table 16. From the cube to every shape and back. ``Kept'' modules never move in \cmd{overlap}. ``Least'' is the lower bound that no plan can beat. For the baseline, ``stuck'' means that it gave up. ``Lift'' counts the steps that lead up.}
 \footnotesize\TabShapes
 \end{tab}
 
-\begin{tab}{Table 14. From every shape to the next one in the list, with the same columns.}
+\begin{tab}{Table 17. From every shape to the next one in the list, with the same columns.}
 \footnotesize\TabTour
 \end{tab}
 
-\begin{tab}{Table 15. Time to plan in milliseconds, as medians over the pairs of each class. The baseline and the line were run up to 128 modules.}
+\begin{tab}{Table 18. Time to plan in milliseconds, as medians over the pairs of each class. The baseline and the line were run up to 128 modules.}
 \TabTimes
 \end{tab}
 
@@ -681,6 +755,8 @@ This text & \cmd{python research/build_docs.py shaping}\\\bottomrule
 \bibitem{hopcroft1973algorithm} J. Hopcroft and R. Tarjan. Algorithm 447: efficient algorithms for graph manipulation. \emph{Communications of the ACM} 16(6), 372--378, 1973. \doi{10.1145/362248.362272}
 \bibitem{kuhn1955hungarian} H. W. Kuhn. The Hungarian method for the assignment problem. \emph{Naval Research Logistics Quarterly} 2(1--2), 83--97, 1955. \doi{10.1002/nav.3800020109}
 \bibitem{jonker1987shortest} R. Jonker and A. Volgenant. A shortest augmenting path algorithm for dense and sparse linear assignment problems. \emph{Computing} 38(4), 325--340, 1987. \doi{10.1007/BF02278710}
+\bibitem{hestenes1952methods} M. R. Hestenes and E. Stiefel. Methods of conjugate gradients for solving linear systems. \emph{Journal of Research of the National Bureau of Standards} 49(6), 409--436, 1952. \doi{10.6028/jres.049.044}
+\bibitem{ottosson2020oklab} B. Ottosson. A perceptual color space for image processing. 2020. \href{https://bottosson.github.io/posts/oklab/}{bottosson.github.io/posts/oklab}
 \bibitem{pamecha1997useful} A. Pamecha, I. Ebert-Uphoff and G. S. Chirikjian. Useful metrics for modular robot motion planning. \emph{IEEE Transactions on Robotics and Automation} 13(4), 531--545, 1997. \doi{10.1109/70.611311}
 \end{thebibliography}
 \end{document}

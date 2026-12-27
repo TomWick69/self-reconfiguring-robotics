@@ -1,5 +1,5 @@
-/* The cut. It takes away the modules on one side of a plane, so that one can look inside. A module
- * shrinks while the plane goes through it, so what is left are always whole cubes and never half ones. */
+/* The cut. It takes away the modules on one side of a plane, so that one can look inside. The plane always lies
+ * between two layers of cells. A module that moves through it shrinks or grows, so nobody ever sees half a cube. */
 import { all, $, fill } from './shell.js';
 import { smooth } from './motion.js';
 
@@ -18,10 +18,9 @@ export function createCut({ camera, changed }) {
     high = [0, 0, 0];
   /** The same plane for shaders: a point stays if its product with the first three numbers is no more than the last. */
   const plane = { value: [0, 0, 0, 1] };
-  const at = () => {
-    const length = high[axis] - low[axis] + 1;
-    return side > 0 ? low[axis] - 0.5 + part * length : high[axis] + 0.5 - part * length;
-  };
+  const length = () => high[axis] - low[axis] + 1,
+    layers = () => Math.round(part * length()),
+    at = () => (side > 0 ? low[axis] - 0.5 + layers() : high[axis] + 0.5 - layers());
   function settle() {
     if (axis < 0) plane.value = [0, 0, 0, 1];
     else {
@@ -85,6 +84,7 @@ export function createCut({ camera, changed }) {
     },
     /** To the next axis, and in the end back to the whole swarm. */
     next: () => choose(axis === 2 ? -1 : axis + 1),
-    move: (by) => axis >= 0 && move(part + by),
+    /** One layer more or less. */
+    move: (by) => axis >= 0 && move((layers() + Math.sign(by)) / length()),
   };
 }

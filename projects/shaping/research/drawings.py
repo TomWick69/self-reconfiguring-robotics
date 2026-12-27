@@ -12,6 +12,8 @@ from figstyle import *
 
 WHITE, WASH = '#ffffff', '#eef4f3'
 BAD = '#c23b3b'
+# The colors of the load view on the page, from low to high.
+LOAD = ['#f8ecd2', '#f5b45f', '#dc4f2a', '#6f0f1f']
 
 
 def cross(ax, x, y, r=.2, lw=2):
@@ -500,7 +502,85 @@ def mast():
     save(fig, 'mast')
 
 
-groups = {f.__name__: f for f in (moves, edge, parity, free, line, rooms, timetable, locked, lockedfree, walk, cuts, sums, rays, pairs, mast)}
+def pull(ax, at, by, color=INK, **more):
+    arrow(ax, at, (at[0] + by[0], at[1] + by[1]), color=color, **more)
+
+
+def lever():
+    """Why an arm of k modules pulls with k squared at its first joint, and what more layers do."""
+    fig, ax = canvas(WIDE, 1.95)
+
+    def wall(x0, low, high):
+        squares(ax, [(x0 + x, z) for x in (0, 1) for z in range(low, high)], color=shade(REST, .45))
+    # One layer: four weights, one lever, and the pull at the joint.
+    wall(0, 0, 4)
+    squares(ax, [(2 + i, 2) for i in range(4)])
+    for i in range(4):
+        pull(ax, (2 + i, 1.45), (0, -.72), color=MUTED, lw=1.1, head=6)
+    ax.plot(1.5, 1.5, marker='o', ms=5.5, color='white', mec=BAD, mew=1.5, zorder=9)
+    pull(ax, (1.62, 2), (-1.05, 0), color=MOVING, lw=2.2, head=10)
+    ax.plot([1.5, 3.5], [.42, .42], color=INK, lw=.9, zorder=8)
+    for x in (1.5, 3.5):
+        ax.plot([x, x], [.28, .56], color=INK, lw=.9, zorder=8)
+    pull(ax, (3.5, .42), (0, -.85), lw=1.8, head=9)
+    words(ax, 2.5, .12, 'k/2', fontsize=8)
+    words(ax, 3.8, -.25, 'all k weights', ha='left', fontsize=7.5)
+    words(ax, 4.0, 3.0, 'pull p', fontsize=8, color=INK, ha='right')
+    ax.plot([2.85, .95], [2.92, 2.12], color=FAINT, lw=.8, zorder=7)
+    words(ax, -.5, 4.55, 'One layer', ha='left', weight='bold', fontsize=8.5)
+    # Layers: the joints pull above the middle and push below it.
+    for x0, b in ((10.4, 2), (19.6, 4)):
+        low = 2 - b // 2
+        wall(x0, 0, 4)
+        squares(ax, [(x0 + 2 + i, low + j) for i in range(4) for j in range(b)])
+        mid = low + (b - 1) / 2
+        ax.plot([x0 + 1.5, x0 + 5.7], [mid, mid], color='white', lw=.8, ls=(0, (3, 2)), zorder=8)
+        for j in range(b):
+            z = low + j
+            size = 1.45 * (z - mid) / ((b - 1) / 2)
+            pull(ax, (x0 + 1.5 + (.08 if size > 0 else -.08 - abs(size)), z), (-size if size > 0 else abs(size), 0),
+                 color=MOVING if size > 0 else HUES['canonical'], lw=2.2, head=10)
+        words(ax, x0 - .5, 4.55, {2: 'Two layers', 4: 'Four layers'}[b], ha='left', weight='bold', fontsize=8.5)
+        words(ax, x0 + 1.6, -1.3, {2: 'twice the weight,\nthe same pull', 4: 'four times the weight,\n5/8 of the pull'}[b], ha='center', fontsize=7.5,
+              color=MUTED, linespacing=1.25)
+    words(ax, 1.6, -1.3, 'the joint tips around\nits lower edge', fontsize=7.5, color=MUTED, linespacing=1.25)
+    ax.set_xlim(-.8, 26.4)
+    ax.set_ylim(-2.0, 5.0)
+    save(fig, 'lever')
+
+
+def spans():
+    """The same gap crossed in three ways, colored by the stress that the program computes."""
+    found = ask("""const { loads } = require('./src/loads'),
+        box = (a, b, c, d) => Array.from({ length: (b - a) * (d - c) }, (_, i) => [a + (i % (b - a)), 0, c + Math.floor(i / (b - a))]),
+        bodies = {
+          arm: [...box(-6, 0, 0, 9), ...box(0, 9, 5, 7)],
+          beam: [...box(-2, 0, 0, 7), ...box(9, 11, 0, 7), ...box(0, 9, 5, 7)],
+          arch: box(-2, 11, 0, 8).filter(([x, , z]) => { const d = Math.hypot(x - 4, z); return d <= 6.6 && d > 4.6; }) };
+        return Object.fromEntries(Object.entries(bodies).map(([name, cells]) => {
+          const l = loads(cells);
+          return [name, { cells, stress: [...l.stress], pull: l.pull, push: l.push, glued: l.robots.map((r) => r.glued), pieces: l.robots.length }];
+        }));""")
+    ramp = LinearSegmentedColormap.from_list('load', LOAD)
+    most = max(max(f['stress']) for f in found.values())
+    fig, ax = canvas(WIDE, 2.2)
+    for x0, (name, f), title in zip((0, 15.2, 30.2), found.items(), ('An arm', 'A beam on two feet', 'An arch')):
+        assert f['pieces'] == 1 and not f['glued'][0], name
+        colors = {(x0 + c[0], c[2]): ramp(math.sqrt(s / most)) for c, s in zip(f['cells'], f['stress'])}
+        squares(ax, list(colors), color=lambda c: colors[c])
+        left, right = min(c[0] for c in f['cells']), max(c[0] for c in f['cells'])
+        ax.plot([x0 + left - 1, x0 + 11.4], [-.56, -.56], color=FAINT, lw=1, zorder=1)
+        ax.annotate('', (x0 - .5, -1.15), (x0 + 8.5, -1.15), arrowprops=dict(arrowstyle='<->', color=MUTED, lw=.8, shrinkA=0, shrinkB=0))
+        words(ax, x0 + 4, -1.75, 'a gap of 9', fontsize=7.2, color=MUTED)
+        words(ax, x0 + left - .5, 11.1, title, ha='left', weight='bold', fontsize=8.5)
+        words(ax, x0 + left - .5, 10.0, f"strongest pull {f['pull']:.1f}", ha='left', fontsize=8)
+    print({k: (round(f['pull'], 2), round(f['push'], 2), len(f['cells'])) for k, f in found.items()})
+    ax.set_xlim(-7.6, 42)
+    ax.set_ylim(-2.4, 11.8)
+    save(fig, 'spans')
+
+
+groups = {f.__name__: f for f in (moves, edge, parity, free, line, rooms, timetable, locked, lockedfree, walk, cuts, sums, rays, pairs, mast, lever, spans)}
 if __name__ == '__main__':
     for name in sys.argv[1:] or groups:
         groups[name]()
