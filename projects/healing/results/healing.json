@@ -4,7 +4,7 @@
     "rows": 534,
     "made": "2026-12-27",
     "node": "v22.24.0",
-    "minutes": 1.5,
+    "minutes": 0.6,
     "sources": {
       "../shaping/src/bodies.js": "213b6423fcb9f1b2054b8d75a57f8ca2965c4ccbf1546b3a95e1de8521055b6c",
       "../shaping/src/cubes.js": "8883480694a225f3324be1f37aa04d7aeadb74540d7c32ea4aa669563da2d89f",
@@ -22,8 +22,8 @@
       "../shaping/src/vendor/silhouettes.js": "5d3eb6d3e6d58728bab14012152c7c07f423725893f9ef3229ec49b09b0b0987",
       "research/life.js": "d223778e5827a469359ab29b8122a507e06830f28df331f1e3e917a8646892a7",
       "research/parts/pairs.js": "6a87ee6769a08facb87e0f77766993b062b3f124b4e3a7212e82b5df975051e8",
-      "src/module.js": "1acdb58a04afe82f3c5f0db298fbd8c14f8dd57ab50390b7839192f90c1a9296",
-      "src/places.js": "532c05d122089e7767e7b64f9c095d87ffe934b60c7df2b87dfdcd6738b12626",
+      "src/module.js": "ff2aa2d7f1f9f5570928c861e4e268102864a5fe4740761d105ae519f0dd1690",
+      "src/places.js": "fc31330ad212400712e32dabd79024de1510fd246c36825293621ce6de6bef8e",
       "src/world.js": "88dea8773d58d339edc9ef41203fe7f6d3c604c4fa5cec66103882be8ea670b7",
       "tests/audit.js": "2057efaf724ea2fa5f055211fa0615c6948644e9e6dee44bf20b9927059fca37"
     }
@@ -33,7 +33,7 @@
     "rows": 1308,
     "made": "2026-12-27",
     "node": "v22.24.0",
-    "minutes": 2.2,
+    "minutes": 0.9,
     "sources": {
       "../shaping/src/bodies.js": "213b6423fcb9f1b2054b8d75a57f8ca2965c4ccbf1546b3a95e1de8521055b6c",
       "../shaping/src/cubes.js": "8883480694a225f3324be1f37aa04d7aeadb74540d7c32ea4aa669563da2d89f",
@@ -51,18 +51,18 @@
       "../shaping/src/vendor/silhouettes.js": "5d3eb6d3e6d58728bab14012152c7c07f423725893f9ef3229ec49b09b0b0987",
       "research/life.js": "d223778e5827a469359ab29b8122a507e06830f28df331f1e3e917a8646892a7",
       "research/parts/healing.js": "ef40aae6a3bab329f5c642084d3aae58e7025d65a0c129c0f709ef88bfe403e2",
-      "src/module.js": "1acdb58a04afe82f3c5f0db298fbd8c14f8dd57ab50390b7839192f90c1a9296",
-      "src/places.js": "532c05d122089e7767e7b64f9c095d87ffe934b60c7df2b87dfdcd6738b12626",
+      "src/module.js": "ff2aa2d7f1f9f5570928c861e4e268102864a5fe4740761d105ae519f0dd1690",
+      "src/places.js": "fc31330ad212400712e32dabd79024de1510fd246c36825293621ce6de6bef8e",
       "src/world.js": "88dea8773d58d339edc9ef41203fe7f6d3c604c4fa5cec66103882be8ea670b7",
       "tests/audit.js": "2057efaf724ea2fa5f055211fa0615c6948644e9e6dee44bf20b9927059fca37"
     }
   },
   "dead": {
-    "table": "ef1b5439d0202d96480cb9161bb66d048b9ff43ca18ab909600942e424479b96",
+    "table": "4dc7a350b62584c1222903b7bf8278f94982d291a3b8249d8551b174ec1098fb",
     "rows": 570,
     "made": "2026-12-27",
     "node": "v22.24.0",
-    "minutes": 2.1,
+    "minutes": 0.7,
     "sources": {
       "../shaping/src/bodies.js": "213b6423fcb9f1b2054b8d75a57f8ca2965c4ccbf1546b3a95e1de8521055b6c",
       "../shaping/src/cubes.js": "8883480694a225f3324be1f37aa04d7aeadb74540d7c32ea4aa669563da2d89f",
@@ -80,8 +80,8 @@
       "../shaping/src/vendor/silhouettes.js": "5d3eb6d3e6d58728bab14012152c7c07f423725893f9ef3229ec49b09b0b0987",
       "research/life.js": "d223778e5827a469359ab29b8122a507e06830f28df331f1e3e917a8646892a7",
       "research/parts/dead.js": "c345f9a9da87acb5a2ab332adfbc6d59059be85a1692ed4036954b9751f5e80f",
-      "src/module.js": "1acdb58a04afe82f3c5f0db298fbd8c14f8dd57ab50390b7839192f90c1a9296",
-      "src/places.js": "532c05d122089e7767e7b64f9c095d87ffe934b60c7df2b87dfdcd6738b12626",
+      "src/module.js": "ff2aa2d7f1f9f5570928c861e4e268102864a5fe4740761d105ae519f0dd1690",
+      "src/places.js": "fc31330ad212400712e32dabd79024de1510fd246c36825293621ce6de6bef8e",
       "src/world.js": "88dea8773d58d339edc9ef41203fe7f6d3c604c4fa5cec66103882be8ea670b7",
       "tests/audit.js": "2057efaf724ea2fa5f055211fa0615c6948644e9e6dee44bf20b9927059fca37"
     }
@@ -89,64 +89,6 @@
   "noise": {
     "table": "7fbb39f451811f7fcc79702509ec7c8d83aaca270f132891c0e1afd926e05fb6",
     "rows": 540,
-    "made": "2026-12-27",
-    "node": "v22.24.0",
-    "minutes": 5,
-    "sources": {
-      "../shaping/src/bodies.js": "213b6423fcb9f1b2054b8d75a57f8ca2965c4ccbf1546b3a95e1de8521055b6c",
-      "../shaping/src/cubes.js": "8883480694a225f3324be1f37aa04d7aeadb74540d7c32ea4aa669563da2d89f",
-      "../shaping/src/drawings.js": "4d57086d9eeaace6490683d62bc4ae690cb18629d3f4db482e5b39d2acf833b0",
-      "../shaping/src/grid.js": "baa38d9437c992fa94cdb62ab80ea346f493f060ea775f50a94d18d38da4f836",
-      "../shaping/src/letters.js": "1b1a3c1675f2d3e3e37b450817275b713834214b757e3c16f6d353a43f2a944b",
-      "../shaping/src/library.js": "4e679af590790e43deb88450628769c879b215d6c69de52f93830b1f84484f69",
-      "../shaping/src/meshes.js": "82d29e193f04917e962d694ddc3253b945d323d463dfebeea809854bed7b6623",
-      "../shaping/src/pictures.js": "5362157f6f62ed51819e35ea01d5d3054b0f7a59e0075033a640a0c6d5828602",
-      "../shaping/src/planner.js": "96c495efc3e4455cb030a7163cbec8cda1c9b3f30f494c62a95a5dda227ca943",
-      "../shaping/src/presets.js": "ad38444ae45b1545a36c9469a7b02000af7971a5b40cb5b54616ca0048dbcae8",
-      "../shaping/src/shapes.js": "547dd04dfa3777a2999689400652d19b5a0b5429995a189f0a9eb0cab383257f",
-      "../shaping/src/things.js": "d5a88c1279483bde1ecb78a91b318b89b9050bc2fde5a0f2fc29438b6d0516cd",
-      "../shaping/src/timetable.js": "a64c46c7c381b5727fcd41bcc897fa6f89083c656ffc31ed2ec146280fe4792f",
-      "../shaping/src/vendor/silhouettes.js": "5d3eb6d3e6d58728bab14012152c7c07f423725893f9ef3229ec49b09b0b0987",
-      "research/life.js": "d223778e5827a469359ab29b8122a507e06830f28df331f1e3e917a8646892a7",
-      "research/parts/noise.js": "00e1e729c111b0cab4742632585337fb030b19e7fa2473c12f4fe506413c9c34",
-      "src/module.js": "1acdb58a04afe82f3c5f0db298fbd8c14f8dd57ab50390b7839192f90c1a9296",
-      "src/places.js": "532c05d122089e7767e7b64f9c095d87ffe934b60c7df2b87dfdcd6738b12626",
-      "src/world.js": "88dea8773d58d339edc9ef41203fe7f6d3c604c4fa5cec66103882be8ea670b7",
-      "tests/audit.js": "2057efaf724ea2fa5f055211fa0615c6948644e9e6dee44bf20b9927059fca37"
-    }
-  },
-  "talk": {
-    "table": "33432dc3d5a6d0a2ffcb40980cf021ddb43fbacbd5f2d7719c3f13739b503e95",
-    "rows": 540,
-    "made": "2026-12-27",
-    "node": "v22.24.0",
-    "minutes": 0.3,
-    "sources": {
-      "../shaping/src/bodies.js": "213b6423fcb9f1b2054b8d75a57f8ca2965c4ccbf1546b3a95e1de8521055b6c",
-      "../shaping/src/cubes.js": "8883480694a225f3324be1f37aa04d7aeadb74540d7c32ea4aa669563da2d89f",
-      "../shaping/src/drawings.js": "4d57086d9eeaace6490683d62bc4ae690cb18629d3f4db482e5b39d2acf833b0",
-      "../shaping/src/grid.js": "baa38d9437c992fa94cdb62ab80ea346f493f060ea775f50a94d18d38da4f836",
-      "../shaping/src/letters.js": "1b1a3c1675f2d3e3e37b450817275b713834214b757e3c16f6d353a43f2a944b",
-      "../shaping/src/library.js": "4e679af590790e43deb88450628769c879b215d6c69de52f93830b1f84484f69",
-      "../shaping/src/meshes.js": "82d29e193f04917e962d694ddc3253b945d323d463dfebeea809854bed7b6623",
-      "../shaping/src/pictures.js": "5362157f6f62ed51819e35ea01d5d3054b0f7a59e0075033a640a0c6d5828602",
-      "../shaping/src/planner.js": "96c495efc3e4455cb030a7163cbec8cda1c9b3f30f494c62a95a5dda227ca943",
-      "../shaping/src/presets.js": "ad38444ae45b1545a36c9469a7b02000af7971a5b40cb5b54616ca0048dbcae8",
-      "../shaping/src/shapes.js": "547dd04dfa3777a2999689400652d19b5a0b5429995a189f0a9eb0cab383257f",
-      "../shaping/src/things.js": "d5a88c1279483bde1ecb78a91b318b89b9050bc2fde5a0f2fc29438b6d0516cd",
-      "../shaping/src/timetable.js": "a64c46c7c381b5727fcd41bcc897fa6f89083c656ffc31ed2ec146280fe4792f",
-      "../shaping/src/vendor/silhouettes.js": "5d3eb6d3e6d58728bab14012152c7c07f423725893f9ef3229ec49b09b0b0987",
-      "research/life.js": "d223778e5827a469359ab29b8122a507e06830f28df331f1e3e917a8646892a7",
-      "research/parts/talk.js": "2cc44c8d64e773c6f6943de1fe954c979ce89186b85854b2a8f0981c2f5117ec",
-      "src/module.js": "1acdb58a04afe82f3c5f0db298fbd8c14f8dd57ab50390b7839192f90c1a9296",
-      "src/places.js": "532c05d122089e7767e7b64f9c095d87ffe934b60c7df2b87dfdcd6738b12626",
-      "src/world.js": "88dea8773d58d339edc9ef41203fe7f6d3c604c4fa5cec66103882be8ea670b7",
-      "tests/audit.js": "2057efaf724ea2fa5f055211fa0615c6948644e9e6dee44bf20b9927059fca37"
-    }
-  },
-  "library": {
-    "table": "430f72cdf8c7672848e9ff3d3dd06e369652c84882972604486df4b8c16e9c13",
-    "rows": 1554,
     "made": "2026-12-27",
     "node": "v22.24.0",
     "minutes": 2.3,
@@ -166,9 +108,67 @@
       "../shaping/src/timetable.js": "a64c46c7c381b5727fcd41bcc897fa6f89083c656ffc31ed2ec146280fe4792f",
       "../shaping/src/vendor/silhouettes.js": "5d3eb6d3e6d58728bab14012152c7c07f423725893f9ef3229ec49b09b0b0987",
       "research/life.js": "d223778e5827a469359ab29b8122a507e06830f28df331f1e3e917a8646892a7",
+      "research/parts/noise.js": "00e1e729c111b0cab4742632585337fb030b19e7fa2473c12f4fe506413c9c34",
+      "src/module.js": "ff2aa2d7f1f9f5570928c861e4e268102864a5fe4740761d105ae519f0dd1690",
+      "src/places.js": "fc31330ad212400712e32dabd79024de1510fd246c36825293621ce6de6bef8e",
+      "src/world.js": "88dea8773d58d339edc9ef41203fe7f6d3c604c4fa5cec66103882be8ea670b7",
+      "tests/audit.js": "2057efaf724ea2fa5f055211fa0615c6948644e9e6dee44bf20b9927059fca37"
+    }
+  },
+  "talk": {
+    "table": "33432dc3d5a6d0a2ffcb40980cf021ddb43fbacbd5f2d7719c3f13739b503e95",
+    "rows": 540,
+    "made": "2026-12-27",
+    "node": "v22.24.0",
+    "minutes": 0.2,
+    "sources": {
+      "../shaping/src/bodies.js": "213b6423fcb9f1b2054b8d75a57f8ca2965c4ccbf1546b3a95e1de8521055b6c",
+      "../shaping/src/cubes.js": "8883480694a225f3324be1f37aa04d7aeadb74540d7c32ea4aa669563da2d89f",
+      "../shaping/src/drawings.js": "4d57086d9eeaace6490683d62bc4ae690cb18629d3f4db482e5b39d2acf833b0",
+      "../shaping/src/grid.js": "baa38d9437c992fa94cdb62ab80ea346f493f060ea775f50a94d18d38da4f836",
+      "../shaping/src/letters.js": "1b1a3c1675f2d3e3e37b450817275b713834214b757e3c16f6d353a43f2a944b",
+      "../shaping/src/library.js": "4e679af590790e43deb88450628769c879b215d6c69de52f93830b1f84484f69",
+      "../shaping/src/meshes.js": "82d29e193f04917e962d694ddc3253b945d323d463dfebeea809854bed7b6623",
+      "../shaping/src/pictures.js": "5362157f6f62ed51819e35ea01d5d3054b0f7a59e0075033a640a0c6d5828602",
+      "../shaping/src/planner.js": "96c495efc3e4455cb030a7163cbec8cda1c9b3f30f494c62a95a5dda227ca943",
+      "../shaping/src/presets.js": "ad38444ae45b1545a36c9469a7b02000af7971a5b40cb5b54616ca0048dbcae8",
+      "../shaping/src/shapes.js": "547dd04dfa3777a2999689400652d19b5a0b5429995a189f0a9eb0cab383257f",
+      "../shaping/src/things.js": "d5a88c1279483bde1ecb78a91b318b89b9050bc2fde5a0f2fc29438b6d0516cd",
+      "../shaping/src/timetable.js": "a64c46c7c381b5727fcd41bcc897fa6f89083c656ffc31ed2ec146280fe4792f",
+      "../shaping/src/vendor/silhouettes.js": "5d3eb6d3e6d58728bab14012152c7c07f423725893f9ef3229ec49b09b0b0987",
+      "research/life.js": "d223778e5827a469359ab29b8122a507e06830f28df331f1e3e917a8646892a7",
+      "research/parts/talk.js": "2cc44c8d64e773c6f6943de1fe954c979ce89186b85854b2a8f0981c2f5117ec",
+      "src/module.js": "ff2aa2d7f1f9f5570928c861e4e268102864a5fe4740761d105ae519f0dd1690",
+      "src/places.js": "fc31330ad212400712e32dabd79024de1510fd246c36825293621ce6de6bef8e",
+      "src/world.js": "88dea8773d58d339edc9ef41203fe7f6d3c604c4fa5cec66103882be8ea670b7",
+      "tests/audit.js": "2057efaf724ea2fa5f055211fa0615c6948644e9e6dee44bf20b9927059fca37"
+    }
+  },
+  "library": {
+    "table": "430f72cdf8c7672848e9ff3d3dd06e369652c84882972604486df4b8c16e9c13",
+    "rows": 1554,
+    "made": "2026-12-27",
+    "node": "v22.24.0",
+    "minutes": 2,
+    "sources": {
+      "../shaping/src/bodies.js": "213b6423fcb9f1b2054b8d75a57f8ca2965c4ccbf1546b3a95e1de8521055b6c",
+      "../shaping/src/cubes.js": "8883480694a225f3324be1f37aa04d7aeadb74540d7c32ea4aa669563da2d89f",
+      "../shaping/src/drawings.js": "4d57086d9eeaace6490683d62bc4ae690cb18629d3f4db482e5b39d2acf833b0",
+      "../shaping/src/grid.js": "baa38d9437c992fa94cdb62ab80ea346f493f060ea775f50a94d18d38da4f836",
+      "../shaping/src/letters.js": "1b1a3c1675f2d3e3e37b450817275b713834214b757e3c16f6d353a43f2a944b",
+      "../shaping/src/library.js": "4e679af590790e43deb88450628769c879b215d6c69de52f93830b1f84484f69",
+      "../shaping/src/meshes.js": "82d29e193f04917e962d694ddc3253b945d323d463dfebeea809854bed7b6623",
+      "../shaping/src/pictures.js": "5362157f6f62ed51819e35ea01d5d3054b0f7a59e0075033a640a0c6d5828602",
+      "../shaping/src/planner.js": "96c495efc3e4455cb030a7163cbec8cda1c9b3f30f494c62a95a5dda227ca943",
+      "../shaping/src/presets.js": "ad38444ae45b1545a36c9469a7b02000af7971a5b40cb5b54616ca0048dbcae8",
+      "../shaping/src/shapes.js": "547dd04dfa3777a2999689400652d19b5a0b5429995a189f0a9eb0cab383257f",
+      "../shaping/src/things.js": "d5a88c1279483bde1ecb78a91b318b89b9050bc2fde5a0f2fc29438b6d0516cd",
+      "../shaping/src/timetable.js": "a64c46c7c381b5727fcd41bcc897fa6f89083c656ffc31ed2ec146280fe4792f",
+      "../shaping/src/vendor/silhouettes.js": "5d3eb6d3e6d58728bab14012152c7c07f423725893f9ef3229ec49b09b0b0987",
+      "research/life.js": "d223778e5827a469359ab29b8122a507e06830f28df331f1e3e917a8646892a7",
       "research/parts/library.js": "66796bcf393ba42ff8a358f9be7125a613d05145463541a5550ae65a26f1b4e3",
-      "src/module.js": "1acdb58a04afe82f3c5f0db298fbd8c14f8dd57ab50390b7839192f90c1a9296",
-      "src/places.js": "532c05d122089e7767e7b64f9c095d87ffe934b60c7df2b87dfdcd6738b12626",
+      "src/module.js": "ff2aa2d7f1f9f5570928c861e4e268102864a5fe4740761d105ae519f0dd1690",
+      "src/places.js": "fc31330ad212400712e32dabd79024de1510fd246c36825293621ce6de6bef8e",
       "src/world.js": "88dea8773d58d339edc9ef41203fe7f6d3c604c4fa5cec66103882be8ea670b7",
       "tests/audit.js": "2057efaf724ea2fa5f055211fa0615c6948644e9e6dee44bf20b9927059fca37"
     }
@@ -198,8 +198,8 @@
       "../shaping/tests/fixtures/locked.json": "deb034cd9c9e2ef9f08008f4cc69c03b2ef8a8d3eee912c88480f17e7aef9e79",
       "research/life.js": "d223778e5827a469359ab29b8122a507e06830f28df331f1e3e917a8646892a7",
       "research/parts/hard.js": "d2ee4e2e99cf0c0a9a3496b7c42e6508f8d6dbd394cb4fc051884cecb5ef2272",
-      "src/module.js": "1acdb58a04afe82f3c5f0db298fbd8c14f8dd57ab50390b7839192f90c1a9296",
-      "src/places.js": "532c05d122089e7767e7b64f9c095d87ffe934b60c7df2b87dfdcd6738b12626",
+      "src/module.js": "ff2aa2d7f1f9f5570928c861e4e268102864a5fe4740761d105ae519f0dd1690",
+      "src/places.js": "fc31330ad212400712e32dabd79024de1510fd246c36825293621ce6de6bef8e",
       "src/world.js": "88dea8773d58d339edc9ef41203fe7f6d3c604c4fa5cec66103882be8ea670b7",
       "tests/audit.js": "2057efaf724ea2fa5f055211fa0615c6948644e9e6dee44bf20b9927059fca37"
     }
@@ -209,7 +209,7 @@
     "rows": 292,
     "made": "2026-12-27",
     "node": "v22.24.0",
-    "minutes": 0.9,
+    "minutes": 0.7,
     "sources": {
       "../shaping/src/bodies.js": "213b6423fcb9f1b2054b8d75a57f8ca2965c4ccbf1546b3a95e1de8521055b6c",
       "../shaping/src/cubes.js": "8883480694a225f3324be1f37aa04d7aeadb74540d7c32ea4aa669563da2d89f",
@@ -227,8 +227,8 @@
       "../shaping/src/vendor/silhouettes.js": "5d3eb6d3e6d58728bab14012152c7c07f423725893f9ef3229ec49b09b0b0987",
       "research/life.js": "d223778e5827a469359ab29b8122a507e06830f28df331f1e3e917a8646892a7",
       "research/parts/walking.js": "b501834a07c7065878a1a92d1074ea930909989443c16360b9027eadf5e6ad59",
-      "src/module.js": "1acdb58a04afe82f3c5f0db298fbd8c14f8dd57ab50390b7839192f90c1a9296",
-      "src/places.js": "532c05d122089e7767e7b64f9c095d87ffe934b60c7df2b87dfdcd6738b12626",
+      "src/module.js": "ff2aa2d7f1f9f5570928c861e4e268102864a5fe4740761d105ae519f0dd1690",
+      "src/places.js": "fc31330ad212400712e32dabd79024de1510fd246c36825293621ce6de6bef8e",
       "src/world.js": "88dea8773d58d339edc9ef41203fe7f6d3c604c4fa5cec66103882be8ea670b7",
       "tests/audit.js": "2057efaf724ea2fa5f055211fa0615c6948644e9e6dee44bf20b9927059fca37"
     }
@@ -238,7 +238,7 @@
     "rows": 57,
     "made": "2026-12-27",
     "node": "v22.24.0",
-    "minutes": 0.2,
+    "minutes": 0.1,
     "sources": {
       "../shaping/src/bodies.js": "213b6423fcb9f1b2054b8d75a57f8ca2965c4ccbf1546b3a95e1de8521055b6c",
       "../shaping/src/cubes.js": "8883480694a225f3324be1f37aa04d7aeadb74540d7c32ea4aa669563da2d89f",
@@ -256,8 +256,8 @@
       "../shaping/src/vendor/silhouettes.js": "5d3eb6d3e6d58728bab14012152c7c07f423725893f9ef3229ec49b09b0b0987",
       "research/life.js": "d223778e5827a469359ab29b8122a507e06830f28df331f1e3e917a8646892a7",
       "research/parts/meeting.js": "4b818389dde8118b31f5822626e1b37dba4a28b56716fdb9d91a230c02782b70",
-      "src/module.js": "1acdb58a04afe82f3c5f0db298fbd8c14f8dd57ab50390b7839192f90c1a9296",
-      "src/places.js": "532c05d122089e7767e7b64f9c095d87ffe934b60c7df2b87dfdcd6738b12626",
+      "src/module.js": "ff2aa2d7f1f9f5570928c861e4e268102864a5fe4740761d105ae519f0dd1690",
+      "src/places.js": "fc31330ad212400712e32dabd79024de1510fd246c36825293621ce6de6bef8e",
       "src/world.js": "88dea8773d58d339edc9ef41203fe7f6d3c604c4fa5cec66103882be8ea670b7",
       "tests/audit.js": "2057efaf724ea2fa5f055211fa0615c6948644e9e6dee44bf20b9927059fca37"
     }
@@ -285,8 +285,8 @@
       "../shaping/src/vendor/silhouettes.js": "5d3eb6d3e6d58728bab14012152c7c07f423725893f9ef3229ec49b09b0b0987",
       "research/life.js": "d223778e5827a469359ab29b8122a507e06830f28df331f1e3e917a8646892a7",
       "research/parts/turnover.js": "18d2770832caafdaf08228e685aee87f6948d4b6ac567789ea846f91e7274065",
-      "src/module.js": "1acdb58a04afe82f3c5f0db298fbd8c14f8dd57ab50390b7839192f90c1a9296",
-      "src/places.js": "532c05d122089e7767e7b64f9c095d87ffe934b60c7df2b87dfdcd6738b12626",
+      "src/module.js": "ff2aa2d7f1f9f5570928c861e4e268102864a5fe4740761d105ae519f0dd1690",
+      "src/places.js": "fc31330ad212400712e32dabd79024de1510fd246c36825293621ce6de6bef8e",
       "src/world.js": "88dea8773d58d339edc9ef41203fe7f6d3c604c4fa5cec66103882be8ea670b7",
       "tests/audit.js": "2057efaf724ea2fa5f055211fa0615c6948644e9e6dee44bf20b9927059fca37"
     }
@@ -296,7 +296,7 @@
     "rows": 828,
     "made": "2026-12-27",
     "node": "v22.24.0",
-    "minutes": 1.3,
+    "minutes": 1.6,
     "sources": {
       "../shaping/research/bodies.js": "780b30b77cb2744b9fa975d92becfd6d43d90d4a48840f8b42bec05299932919",
       "../shaping/src/bodies.js": "213b6423fcb9f1b2054b8d75a57f8ca2965c4ccbf1546b3a95e1de8521055b6c",
@@ -317,8 +317,8 @@
       "research/life.js": "d223778e5827a469359ab29b8122a507e06830f28df331f1e3e917a8646892a7",
       "research/parts/rules.js": "d1bfa50072ce9986180a04979b85b7c76e2b48d789d410d6e95bcb56101959bf",
       "research/variants.js": "9a4b1a302aff2d861bee1284d89b670749a6a32d997e34f598576ea7bb9d7f53",
-      "src/module.js": "1acdb58a04afe82f3c5f0db298fbd8c14f8dd57ab50390b7839192f90c1a9296",
-      "src/places.js": "532c05d122089e7767e7b64f9c095d87ffe934b60c7df2b87dfdcd6738b12626",
+      "src/module.js": "ff2aa2d7f1f9f5570928c861e4e268102864a5fe4740761d105ae519f0dd1690",
+      "src/places.js": "fc31330ad212400712e32dabd79024de1510fd246c36825293621ce6de6bef8e",
       "src/world.js": "88dea8773d58d339edc9ef41203fe7f6d3c604c4fa5cec66103882be8ea670b7",
       "tests/audit.js": "2057efaf724ea2fa5f055211fa0615c6948644e9e6dee44bf20b9927059fca37"
     }
@@ -328,7 +328,7 @@
     "rows": 2840,
     "made": "2026-12-27",
     "node": "v22.24.0",
-    "minutes": 8.3,
+    "minutes": 4.7,
     "sources": {
       "../shaping/src/bodies.js": "213b6423fcb9f1b2054b8d75a57f8ca2965c4ccbf1546b3a95e1de8521055b6c",
       "../shaping/src/cubes.js": "8883480694a225f3324be1f37aa04d7aeadb74540d7c32ea4aa669563da2d89f",
@@ -347,8 +347,8 @@
       "research/life.js": "d223778e5827a469359ab29b8122a507e06830f28df331f1e3e917a8646892a7",
       "research/parts/safety.js": "6ddc4fc3eb5edcc9f146a92f66b2a1139faa83b502ed03fd2978473fe726be2e",
       "research/variants.js": "9a4b1a302aff2d861bee1284d89b670749a6a32d997e34f598576ea7bb9d7f53",
-      "src/module.js": "1acdb58a04afe82f3c5f0db298fbd8c14f8dd57ab50390b7839192f90c1a9296",
-      "src/places.js": "532c05d122089e7767e7b64f9c095d87ffe934b60c7df2b87dfdcd6738b12626",
+      "src/module.js": "ff2aa2d7f1f9f5570928c861e4e268102864a5fe4740761d105ae519f0dd1690",
+      "src/places.js": "fc31330ad212400712e32dabd79024de1510fd246c36825293621ce6de6bef8e",
       "src/world.js": "88dea8773d58d339edc9ef41203fe7f6d3c604c4fa5cec66103882be8ea670b7",
       "tests/audit.js": "2057efaf724ea2fa5f055211fa0615c6948644e9e6dee44bf20b9927059fca37"
     }
@@ -358,7 +358,7 @@
     "rows": 918,
     "made": "2026-12-27",
     "node": "v22.24.0",
-    "minutes": 0.3,
+    "minutes": 0.4,
     "sources": {
       "../shaping/src/bodies.js": "213b6423fcb9f1b2054b8d75a57f8ca2965c4ccbf1546b3a95e1de8521055b6c",
       "../shaping/src/cubes.js": "8883480694a225f3324be1f37aa04d7aeadb74540d7c32ea4aa669563da2d89f",
@@ -376,8 +376,8 @@
       "../shaping/src/vendor/silhouettes.js": "5d3eb6d3e6d58728bab14012152c7c07f423725893f9ef3229ec49b09b0b0987",
       "research/life.js": "d223778e5827a469359ab29b8122a507e06830f28df331f1e3e917a8646892a7",
       "research/parts/habits.js": "724157719ceb09d1e11cc5c03b1a82c5c15ea1ce7a6a9dc5e1ad1e959dc77b7c",
-      "src/module.js": "1acdb58a04afe82f3c5f0db298fbd8c14f8dd57ab50390b7839192f90c1a9296",
-      "src/places.js": "532c05d122089e7767e7b64f9c095d87ffe934b60c7df2b87dfdcd6738b12626",
+      "src/module.js": "ff2aa2d7f1f9f5570928c861e4e268102864a5fe4740761d105ae519f0dd1690",
+      "src/places.js": "fc31330ad212400712e32dabd79024de1510fd246c36825293621ce6de6bef8e",
       "src/world.js": "88dea8773d58d339edc9ef41203fe7f6d3c604c4fa5cec66103882be8ea670b7",
       "tests/audit.js": "2057efaf724ea2fa5f055211fa0615c6948644e9e6dee44bf20b9927059fca37"
     }
@@ -406,8 +406,8 @@
       "research/letters.js": "4b32c028d1de5fe568544321446134bf2b52fd400c5af7254e17b4ce2c2f52ec",
       "research/life.js": "d223778e5827a469359ab29b8122a507e06830f28df331f1e3e917a8646892a7",
       "research/parts/letters.js": "dd36706d3fff2734e491f4211c4987660697880cedc4b361d763efac3cd1ec04",
-      "src/module.js": "1acdb58a04afe82f3c5f0db298fbd8c14f8dd57ab50390b7839192f90c1a9296",
-      "src/places.js": "532c05d122089e7767e7b64f9c095d87ffe934b60c7df2b87dfdcd6738b12626",
+      "src/module.js": "ff2aa2d7f1f9f5570928c861e4e268102864a5fe4740761d105ae519f0dd1690",
+      "src/places.js": "fc31330ad212400712e32dabd79024de1510fd246c36825293621ce6de6bef8e",
       "src/world.js": "88dea8773d58d339edc9ef41203fe7f6d3c604c4fa5cec66103882be8ea670b7",
       "tests/audit.js": "2057efaf724ea2fa5f055211fa0615c6948644e9e6dee44bf20b9927059fca37"
     }
@@ -435,8 +435,8 @@
       "../shaping/src/vendor/silhouettes.js": "5d3eb6d3e6d58728bab14012152c7c07f423725893f9ef3229ec49b09b0b0987",
       "research/life.js": "d223778e5827a469359ab29b8122a507e06830f28df331f1e3e917a8646892a7",
       "research/parts/boxes.js": "8a01ffd6a1564d8569b8ba5a23f84ed548bebfa9c9ca748402ffe3184904c15a",
-      "src/module.js": "1acdb58a04afe82f3c5f0db298fbd8c14f8dd57ab50390b7839192f90c1a9296",
-      "src/places.js": "532c05d122089e7767e7b64f9c095d87ffe934b60c7df2b87dfdcd6738b12626",
+      "src/module.js": "ff2aa2d7f1f9f5570928c861e4e268102864a5fe4740761d105ae519f0dd1690",
+      "src/places.js": "fc31330ad212400712e32dabd79024de1510fd246c36825293621ce6de6bef8e",
       "src/world.js": "88dea8773d58d339edc9ef41203fe7f6d3c604c4fa5cec66103882be8ea670b7",
       "tests/audit.js": "2057efaf724ea2fa5f055211fa0615c6948644e9e6dee44bf20b9927059fca37",
       "tests/box.js": "1a9180c0ae173a8f65ce7fa5a66014c9b5aa986b1f6c8ce728dfbd800d962821"
@@ -465,8 +465,8 @@
       "../shaping/src/vendor/silhouettes.js": "5d3eb6d3e6d58728bab14012152c7c07f423725893f9ef3229ec49b09b0b0987",
       "research/life.js": "d223778e5827a469359ab29b8122a507e06830f28df331f1e3e917a8646892a7",
       "research/parts/timeline.js": "9b6eb1106100a06e999bd0e7ea6cc2ca0590e4c5d2d568f54449c7de05862599",
-      "src/module.js": "1acdb58a04afe82f3c5f0db298fbd8c14f8dd57ab50390b7839192f90c1a9296",
-      "src/places.js": "532c05d122089e7767e7b64f9c095d87ffe934b60c7df2b87dfdcd6738b12626",
+      "src/module.js": "ff2aa2d7f1f9f5570928c861e4e268102864a5fe4740761d105ae519f0dd1690",
+      "src/places.js": "fc31330ad212400712e32dabd79024de1510fd246c36825293621ce6de6bef8e",
       "src/world.js": "88dea8773d58d339edc9ef41203fe7f6d3c604c4fa5cec66103882be8ea670b7",
       "tests/audit.js": "2057efaf724ea2fa5f055211fa0615c6948644e9e6dee44bf20b9927059fca37"
     }
