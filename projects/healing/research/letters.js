@@ -9,7 +9,11 @@ const NAME = 16,
   COUNT = 12,
   WAY = 13,
   PLACE = 41,
-  list = (size) => (value) => 3 + size * value.filter((x) => x !== undefined).length;
+  list = (size) => (value) => 3 + size * value.filter((x) => x !== undefined).length,
+  /** Places of dead modules, and for a note also who has seen it last and whether it is still there. */
+  many = (dead, size) => (dead?.length ? 1 + COUNT + size * dead.length : 1),
+  notes = (dead) => many(dead, PLACE + 16 + 1),
+  votes = (all) => (all ? 1 + 2 * COUNT * all.length : 1);
 
 /** @type {Record<string, number | ((value: any) => number)>} */
 const sizes = {
@@ -25,13 +29,40 @@ const sizes = {
   z: 13,
   stage: 2,
   ready: 1,
-  // Number of the wish, count, middle, goal, carpet
-  ask: (ask) => (ask ? 1 + 16 + COUNT + PLACE + 29 + 1 : 1),
-  sum: (sum) => (sum ? 1 + COUNT + 48 + PLACE + 2 * COUNT * (sum.votes?.length ?? 0) : 1),
+  // Number of the wish, count, size of the drawing, middle, goal, carpet, and the dead
+  ask: (ask) => (ask ? 1 + 16 + 2 * COUNT + PLACE + 29 + 1 + many(ask.dead, PLACE) : 1),
+  // Count, sums, lowest module, lowest one that stands on a dead one, floor, old drawing, the dead, and votes
+  sum: (sum) =>
+    sum
+      ? 1 +
+        COUNT +
+        48 +
+        PLACE +
+        (sum.hook ? 2 + PLACE : 1) +
+        1 +
+        (sum.old ? 1 + 16 + COUNT : 1) +
+        notes(sum.dead) +
+        votes(sum.votes) +
+        votes(sum.pleas)
+      : 1,
   counted: 6,
   wish: (wish) => (wish ? 1 + 16 + 29 : 1),
-  // Number of the wish, kind of shape, count, place, head, how many can stay, and what the others are for
-  plan: (plan) => (plan ? 1 + 16 + 2 + COUNT + 2 * PLACE + COUNT + 2 : 1),
+  // Number of the wish, kind of shape, count, place, head, how many can stay, what the others are for, size of
+  // the drawing with and without its patches, side of a rope, places that the dead fill, and all that are known
+  plan: (plan) =>
+    plan
+      ? 1 +
+        16 +
+        2 +
+        COUNT +
+        2 * PLACE +
+        COUNT +
+        2 +
+        2 * COUNT +
+        4 +
+        many(plan.holes, PLACE) +
+        notes(plan.dead)
+      : 1,
   home: COUNT,
   walk: 1,
   set: 1,

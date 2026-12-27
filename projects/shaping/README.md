@@ -16,17 +16,23 @@ A swarm of equal cubes becomes whatever you ask for, in the spirit of the microb
 | **Type** | 777 shapes have a name, and about 4,000 words lead to them, also with typing mistakes. "Cube, then heart, then dog" is a chain. Unknown words are built as letters. |
 | **Emoji** | More than 1,100 of them have a shape. Several in a row are a chain. |
 | **Pick** | Click into the field to see pictures of all shapes. |
-| **Draw** | An outline is enough. The page fills it, says what it looks like, and gives it depth, sculpts it in 3D, or turns it around its middle line (solid or hollow). Named shapes become round by themselves if there are enough modules, from 256 or 384 on. |
+| **Draw** | An outline is enough. The page fills it, says what it looks like, and gives it depth, sculpts it in 3D, or turns it around its middle line (solid or hollow). Named shapes become round by themselves if there are enough modules. |
 | **Picture** | PNG, JPG, SVG and others, also a photo of a drawing. |
 | **Two outlines** | One from the front and one from the side. The swarm takes the largest body that fits both. |
-| **3D file** | `.obj` or `.stl`, up to 80 MB, solid or hollow. Meshes with small holes work too. |
+| **3D file** | `.obj` (with its `.mtl` and textures if you select them together) or `.stl`, up to 80 MB, solid or hollow. Meshes with small holes work too. |
 | **Sculpt** | Add and erase cubes directly in the 3D view, layer by layer if you like. |
 
 Every shape gets exactly the chosen number of modules, 16 to 2,048, and is in one piece. Bridges, removed specks and widened lines are listed under **Numbers**. Nothing is changed silently.
 
-A new wish can come at any time. The swarm starts from the cells where it is at that moment. With `+` a shape joins the end of the chain. The menu with the three dots compares the planners and saves pictures, 3D models (GLB, also with motion) and the whole session.
+A new wish can come at any time. The swarm starts from the cells where it is at that moment. With `+` a shape joins the end of the chain. The menu with the three dots compares the planners and saves pictures, videos (WebM), 3D models (GLB, also with motion) and the whole session.
 
-Keys: `/` field, `Space` play, arrows step, `D` draw, `S` sculpt, `A` add to the chain, `C` colors, `F` hide the controls, `0` fit the view. A link can open a certain change, such as `Shaper.html?from=cube&shape=heart&n=128&mode=overlap`. The other parameters are `text`, `hollow=1`, `support=1`, `colors`, `t` and `play=0`.
+The menu with the eye changes the view:
+
+- **Natural colors** show a tree in green and brown, a picture in the colors of its pixels and a 3D file in those of its materials. With **Match colors** in the settings, modules make a small detour to a place that has their color.
+- **Load** shows how hard every joint has to work. The strongest pull and the largest squeeze are listed under **Numbers**, in weights of one module.
+- **Cut open** takes away one side of the swarm along x, y or z, so that one can look inside.
+
+Keys: `/` field, `Space` play, arrows step, `D` draw, `S` sculpt, `A` add to the chain, `C` colors, `I` cut open, `[` `]` move the cut, `F` hide the controls, `0` fit the view. A link can open a certain change, such as `Shaper.html?from=cube&shape=heart&n=128&mode=overlap`. The other parameters are `text`, `hollow=1`, `support=1`, `match=1`, `colors`, `cut` (such as `cut=x:0.4`), `t` and `play=0`.
 
 ## Four planners
 
@@ -85,15 +91,16 @@ Run `npm ci` in the main folder first. Then, in this folder:
 | --- | --- |
 | [`src/cubes.js`](src/cubes.js), [`src/planner.js`](src/planner.js), [`src/timetable.js`](src/timetable.js) | The lattice, the four planners, the timetable and the balance |
 | [`src/shapes.js`](src/shapes.js), `letters.js`, `pictures.js`, `meshes.js`, `outline.js` | From a wish to exactly *n* cells |
-| [`src/presets.js`](src/presets.js), `drawings.js`, `library.js`, `things.js` | All shapes that have a name. [`research/library.py`](research/library.py) makes the outlines of the emoji pictures |
+| [`src/presets.js`](src/presets.js), `bodies.js`, `drawings.js`, `library.js`, `things.js` | All shapes that have a name. [`research/library.py`](research/library.py) makes the outlines of the emoji pictures |
+| [`src/loads.js`](src/loads.js), [`src/hues.js`](src/hues.js) | What the joints have to hold, and natural colors |
 | [`src/identify.js`](src/identify.js) | What a word, a drawing or a model looks like |
-| `src/shaper-app.js`, `stage.js`, `sketch.js`, `sculptor.js`, … | The page |
+| `src/shaper-app.js`, `stage.js`, `sketch.js`, `sculptor.js`, `cut.js`, `video.js`, … | The page |
 | [`tests/audit.js`](tests/audit.js) | The auditor, written from `RULES.md` alone |
 | [`research/`](research/) | Studies, chart scripts and pictures |
 | [`results/`](results/) | One table per experiment |
 
 ## Limits
 
-Everything here is geometry and time. There are no forces, no friction, no motors and no batteries, and magnets hold perfectly. The balance rule asks only whether the robot tips over, not whether it breaks. Cubes fill their cells completely, and one computer plans for all. Even with up to 2,048 cubes, fine mechanical parts such as bicycle spokes remain coarse sketches, and the page knows a list of words, not a language. The paper has not been peer reviewed.
+The plans are geometry and time. They know no friction, no motors and no batteries, and magnets hold perfectly. The page can show the forces in a robot at rest, but the planner does not avoid a pose that would break it. The balance rule asks only whether the robot tips over. Cubes fill their cells completely, and one computer plans for all. Even with up to 2,048 cubes, fine mechanical parts such as bicycle spokes remain coarse sketches, and the page knows a list of words, not a language. The paper has not been peer reviewed.
 
 Three.js (MIT), the font Inter (SIL Open Font License), outlines and colors from Microsoft's Fluent Emoji (MIT) and words from the Unicode CLDR (Unicode License) are [part of the page](src/vendor/README.md).

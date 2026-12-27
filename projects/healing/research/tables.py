@@ -112,7 +112,7 @@ def pairs():
         put(f'pairs-longer-{n}', middle(some, 'steps') / middle(same, 'moduleSteps'), 1)
 
 
-BLOWS = {'head': 'The head', 'hole': 'A hole', 'layer': 'A layer', 'scattered': 'Scattered', 'slice': 'A slice'}
+BLOWS = {'head': 'The head', 'one': 'One module', 'five': 'Five modules', 'hole': 'A hole', 'layer': 'A layer', 'scattered': 'Scattered', 'slice': 'A slice'}
 
 
 def healing():
@@ -150,6 +150,32 @@ def healing():
         if some:
             put(f'heal-third-{n}', middle(some, 'ticks'))
             put(f'heal-third-plan-{n}', middle(some, 'plannerTicks'))
+
+
+WHEN = {'whole': 'All at once, when it is whole', 'working': 'One after the other, while it works'}
+
+
+def dead():
+    """Modules that die and stay in the way."""
+    rows, lines = read('dead'), []
+    for n in sorted({r['n'] for r in rows}):
+        lines += [r'\addlinespace'] if lines else []
+        first = True
+        for (when, count), some in sorted(groups([r for r in rows if r['n'] == n], 'when', 'dead').items()):
+            lines.append([number(n) if first else '', WHEN[when], number(count), len(some), solved(some), number(sum(r['noticed'] for r in some)),
+                          short(middle(some, 'ticks')), short(high(some, 'ticks')), short(middle(some, 'steps')), number(sum(not r['moved'] for r in some)),
+                          number(sum(r['pieces'] > 1 for r in some))])
+            put(f'dead-{when}-{int(n)}-{int(count)}', middle(some, 'ticks'))
+            put(f'dead-{when}-{int(n)}-{int(count)}-still', sum(not r['moved'] for r in some))
+            first = False
+    tabular('TabDead', 'rlrrrrrrrrr', [r'$n$ & When & Dead & Runs & Solved & Noticed & Ticks & 90\% & Steps & Still & Broken\\'], lines)
+    put('dead-runs', len(rows))
+    put('dead-solved', solved(rows))
+    put('dead-noticed', sum(r['noticed'] for r in rows))
+    put('dead-longest', max(r['ticks'] for r in rows if r['ticks'] is not None))
+    put('dead-shaken', sum(r['shaken'] for r in rows))
+    put('dead-broken', sum(r['pieces'] > 1 for r in rows))
+    put('dead-still', sum(not r['moved'] for r in rows))
 
 
 def noise():
@@ -343,7 +369,7 @@ def board():
     tabular('TabBoard', r'l>{\hsize=.8\hsize}Y>{\hsize=1.2\hsize}Yr', [r'Part & Fields & Meaning & Bits\\'], lines, wide=True)
 
 
-for make in (pairs, healing, noise, talk, hard, walking, turnover, safety, helpful, habits, letters, board):
+for make in (pairs, healing, dead, noise, talk, hard, walking, turnover, safety, helpful, habits, letters, board):
     make()
 if sys.argv[1:] == ['show']:
     for name, value in sorted(values.items()):

@@ -856,7 +856,15 @@ Does that fit? From 32 to 256 modules, which is eight times as many, the gain gr
 \sub{How long does it think?}
 \figc{growth-spoken.pdf}{Above: how long the planning takes, in thousandths of a second. Below: how long the film is. Upward, each line means ten times as much, and sideways each mark means twice as many modules.}
 
-A chart like this is easy to read once you know the trick. Whatever grows like $n^k$ forms a straight line, and the larger $k$ is, the steeper the line. For ``all at once'' $k$ is about \val{power-parallel}. So twice as many modules need $2^{2.5}\approx5.7$ times as long. With 128 modules an everyday task takes about a seventh of a second, and with 512 modules between \val{parallel-shortest-512} and \val{parallel-longest-512} seconds.
+A chart like this is easy to read once you know the trick. Whatever grows like $n^k$ forms a straight line, and the larger $k$ is, the steeper the line. For ``all at once'' $k$ is about \val{power-parallel}. So twice as many modules need about \val{double-parallel} times as long. With 128 modules an everyday task takes about \val{parallel-everyday-128-ms} thousandths of a second, and with 512 modules between \val{parallel-shortest-512} and \val{parallel-longest-512} seconds.
+
+And with 2{,}048? We asked ``all at once'' for four large ones.
+
+\begin{tab}{From the cube to four shapes, with up to 2{,}048 modules. ``Most'' is the largest number of modules that move in the same tick.}
+\TabLarge
+\end{tab}
+
+These numbers are for one processor that plans both directions, one after the other. The page uses two at once. You still have to wait a little for the largest swarms, but not long. There is no magic in it, only four habits of good housekeeping: do not ask twice what has not changed, look close by before you look far away, keep together what is used together, and share the work. The story in Section \ref{audit} tells what happens if one is careless with the first of them.
 
 \sub{What is each idea worth?}
 You have met four ideas: compare many pairs, use prices, plan from both ends, and let many go at once. How do you find out what an idea is worth? Take it out and look at how much worse things get.
@@ -874,10 +882,10 @@ Shapes with names are tidy. So there were also \val{random-pairs} pairs of rando
 
 \begin{questions}
 \item Five plans take 10, 12, 13, 15 and 100 ticks. What are the average and the median? Which one tells you more?
-\item The planning takes 8.2 seconds for 512 modules. How long would it take for 1{,}024, if it goes on like this?
+\item A plan for 256 modules takes 0.2 seconds. How long would it take for 1{,}024, if it goes on as in the picture?
 \item A new idea makes one film three times as long and another one a third as long. What does the geometric mean say?
 \end{questions}
-\answers{1. The average is 30, though four of the five plans are far shorter. The median is 13. 2. About $6\cdot8.2\approx50$ seconds. 3. It is 1, so there is no gain and no loss.}
+\answers{1. The average is 30, though four of the five plans are far shorter. The median is 13. 2. That is twice as many, and then twice as many again. So it takes about $\val{double-parallel}\cdot\val{double-parallel}\cdot0.2\approx\val{double-twice}$ seconds. 3. It is 1, so there is no gain and no loss.}
 
 \topic{What it cannot do}\label{limits}
 \begin{itemize}

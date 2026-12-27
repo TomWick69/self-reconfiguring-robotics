@@ -14,14 +14,17 @@ Choose what they shall become, in the title or in the field below. Words, emoji,
 | --- | --- | --- |
 | `1` | **Look** | Click a module. The tab **Module** shows what it feels, what it knows, and why it does what it does. |
 | `2` | **Smash** | Breaks a piece out. The slider sets how much. |
-| `3` | **Cut** | Draw a line through a robot. It falls into two, and each half becomes a whole shape of its own. |
-| `4` | **Carry** | Drag a robot along the floor. Two that touch become one again. |
-| `5` | **Feed** | Puts new modules somewhere. They join and find a place. |
-| `6` | **Flag** | Calls the robot to a place on the floor. Most shapes go there flat, like a carpet, and build themselves again. |
+| `3` | **Off** | Switches a module off. It stays where it is and says nothing any more. The others notice it, build around it and draw it into their shape if they can. |
+| `4` | **Cut** | Draw a line through a robot. It falls into two, and each half becomes a whole shape of its own. |
+| `5` | **Carry** | Drag a robot along the floor. Two that touch become one again. |
+| `6` | **Feed** | Puts new modules somewhere. They join and find a place. |
+| `7` | **Flag** | Calls the robot to a place on the floor. Most shapes go there flat, like a carpet, and build themselves again. |
 
-More keys: `/` field, `Space` play, arrows step, `B` break off a fifth, `X` cut in two, `G` add 16 modules, `E` skip to the end, `T` show every round of messages, `C` colors, `D` draw a shape, `0` fit the view, `+` and `-` zoom, `F` hide the controls, `R` start over.
+More keys: `/` field, `Space` play, arrows step, `B` break off a fifth, `X` cut in two, `G` add 16 modules, `E` skip to the end, `T` show every round of messages, `C` colors, `I` cut open, `[` `]` move the cut, `D` draw a shape, `0` fit the view, `+` and `-` zoom, `F` hide the controls, `R` start over.
 
-**Colors.** Movement, what each one does, whom they follow, who holds whom, and the way to open places.
+**Colors.** Movement, natural colors, what each one does, whom they follow, who holds whom, the way to open places, and the load on every joint. **Cut open** takes away one side, so that one can look inside.
+
+**Take it with you.** The tab **Numbers** has buttons that save a picture or a video (WebM).
 
 **Setup** has the number of modules (16 to 2,048), Solid or Hollow filling, lost messages (up to 80 %), the rounds of messages in a tick, and a storm: every 40 ticks some modules break off, and as many new ones arrive.
 
@@ -34,10 +37,11 @@ More keys: `/` field, `Space` play, arrows step, `B` break off a fifth, `X` cut 
 3. **Agree on a name.** The highest name floods the robot. Whoever takes it holds on to the neighbor it came from, so the holders form a tree.
 4. **Count.** Along the tree the numbers run back to the root. Now it knows how many they are.
 5. **Vote.** Where shall the shape stand? Every module says for 25 places whether it would be part of the shape there. The place with the most votes wins, so that as many as possible can stay where they are.
-6. **Build.** Open places give off a smell that gets weaker with every step. Loose modules follow it over the others.
+6. **Build.** Open places give off a smell that gets weaker with every step. Loose modules follow it over the others. If only a few modules are missing, the drawing stays as it is and only leaves out the places that matter least.
 7. **Shake hands.** Nobody moves without a promise from those that carry it, and only one module may have an empty cell.
 8. **Raise the alarm.** If a neighbor is suddenly gone, a module invents a higher name. It floods the robot, and everything starts again with counting.
-9. **Doubt.** If the shape is not finished after a long time, the modules take a new name. A die decides whether they only count again or first shake themselves loose.
+9. **Live with the dead.** A module that feels somebody who never answers takes this side for a wall. A dead one inside the drawing counts as a filled place. The robot moves around all others, and a flat one flows around them like water.
+10. **Doubt.** If the shape is not finished after a long time, the modules take a new name. A die decides whether they only count again or first shake themselves loose.
 
 [`RULES.md`](RULES.md) has every rule, and [`src/module.js`](src/module.js) is the whole program of a module.
 
@@ -111,4 +115,4 @@ Run `npm ci` in the main folder first. Then, in this folder:
 
 ## Limits
 
-Everything here is geometry and messages. There are no forces, no friction and no batteries, and magnets hold perfectly. All modules talk in step, point the same way, have a number of their own, and never feel wrongly. A broken module drops out instead of lying or getting in the way. Pieces fall straight down and do not tip over. The page and the auditor use the same shapes as the [shaping project](../shaping/README.md). The paper has not been peer reviewed.
+Everything here is geometry and messages. The page can show the load on every joint, but no module knows it. There is no friction and there are no batteries, and magnets hold perfectly. All modules talk in step, point the same way, have a number of their own, and never feel wrongly. A broken module falls silent. It never lies, and its magnets go on holding. Pieces fall straight down and do not tip over. The page and the auditor use the same shapes as the [shaping project](../shaping/README.md). The paper has not been peer reviewed.

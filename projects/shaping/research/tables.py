@@ -112,6 +112,9 @@ def benchmark():
     for mode in ('overlap', 'parallel'):
         put('power-' + mode, median([statistics.linear_regression(
             [math.log(n) for n in SIZES[:4]], [math.log(by[a, b, n, mode]['planMs']) for n in SIZES[:4]]).slope for a, b in ways]), 1)
+    double = round(2 ** float(values['power-parallel']), 1)
+    put('double-parallel', double, 1)
+    put('double-twice', double * double * .2, 1)
     # The largest robots: from the cube to four shapes, all at once.
     big = [b for a, b, n, mode in by if a == 'cube' and n == 2048 and mode == 'parallel']
     lines = []
