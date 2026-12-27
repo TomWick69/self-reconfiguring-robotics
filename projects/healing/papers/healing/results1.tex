@@ -32,7 +32,7 @@ The slowest lives of all with 128~modules were a helix that became an hourglass 
 
 \sub{The whole library}
 
-Then every one of the 777~shapes was built from another shape of the library, once with 64 and once with 128~modules. All 1,554~lives were solved, without a false alarm and without shaking. The median is 48~ticks and 330~steps with 64~modules, and 76~ticks and 1,013~steps with 128. In 80\,\% of the lives the time lies between 32 and 88~ticks, and between 51 and 131~ticks. The slowest were a pair of headphones that became a moustache (193~ticks with 64~modules) and a bicycle that became a helix (346~ticks with 128).
+Then every one of the 777~shapes was built from another shape of the library, once with 64 and once with 128~modules. All 1,554~lives were solved, without a false alarm and without shaking. The median is 49~ticks and 343~steps with 64~modules, and 76~ticks and 1,042~steps with 128. In 80\,\% of the lives the time lies between 32 and 87~ticks, and between 51 and 130~ticks. The slowest were a pair of headphones that became a moustache (200~ticks with 64~modules) and a bicycle that became a helix (346~ticks with 128).
 
 \sub{Random and locked bodies}
 
@@ -44,7 +44,7 @@ All 360~random and all 114~locked bodies were solved. Among the random ones, thi
 
 \sub{Damage}
 
-Now something breaks. We let 19~shapes with 64 and 128~modules become whole, and then hit them in nine ways: a hole of 10, 30 or 50\,\% of the body, the same shares of modules lost at random places, an upright slice through the middle, one whole floor of the body, so that the part above falls down, and the head alone. With three seeds, and with holes of 30\,\% also for 32, 256 and 512~modules, this gives 1,080~lives.
+Now something breaks. We let 19~shapes with 64 and 128~modules become whole, and then hit them in eleven ways: one module at a random place, the head alone, five modules, a hole of 10, 30 or 50\,\% of the body, the same shares of modules lost at random places, an upright slice through the middle, and one whole floor of the body, so that the part above falls down. With three seeds, and with holes of 30\,\% also for 32, 256 and 512~modules, this gives 1,308~lives.
 
 \begin{plate}
 \shot{0.24}{heal-0}{Whole}\hfill
@@ -54,17 +54,29 @@ Now something breaks. We let 19~shapes with 64 and 128~modules become whole, and
 \par\vspace{4pt}\captext{A heart loses a part of its body. The rest notices it in the next tick, counts itself, and forms the same heart in a smaller size.}
 \end{plate}
 
-Every damage was noticed after one tick, as Theorem~\ref{th:alarm} says. All 1,080~robots became whole again, in the size that fits the modules that were left. No life needed shaking. In 352~lives the blow broke the robot into several pieces, once into ten. Then every piece became a complete robot of its own, or a plain block if it had fewer than 16~modules.
+Every damage was noticed after one tick, as Theorem~\ref{th:alarm} says. All 1,308~robots became whole again, in the size that fits the modules that were left. No life needed shaking. In 369~lives the blow broke the robot into several pieces, once into ten. Then every piece became a complete robot of its own, or a plain block if it had fewer than 16~modules.
 
-\begin{tab}{Healing after nine kinds of damage, medians in ticks. The planner sees every piece as a whole and plans its way to the new shape.}\TabHealing\end{tab}
+\begin{tab}{Healing after eleven kinds of damage, medians in ticks. The planner sees every piece as a whole and plans its way to the new shape.}\TabHealing\end{tab}
 
-Healing takes 20 to 34~ticks with 64~modules and 34 to 50~ticks with 128. It hardly matters how much is missing. With 128~modules a hole of 10\,\% takes 43~ticks, one of 30\,\% takes 44, and one of 50\,\% takes 42. The swarm always counts again and plans the whole shape anew for the modules that are left, and in the smaller shape many places lie elsewhere. Even the loss of one single module, the head, costs 34~ticks, though the modules make only 36~steps in that time. This is a real weakness. A robot that has lost one module hardly looks damaged, but our swarm starts again from the count.
+\textbf{Small wounds} heal quickly. If a single module is missing somewhere, the robot is whole again after 14~ticks, with 64 and with 128~modules, and only 10 or 11~steps are made. The swarm keeps its drawing and only patches it, as Section~\ref{sec:mind} describes. If the one that is lost is the head, it takes 18 and 26~ticks, because a new head has to be found first. This is the reward for a rule that we added late. An earlier version of our program made a new drawing after every loss, so that nearly all places moved. It needed 22 and 34~ticks for the loss of the head. The limit of the rule can be seen in the table as well. Five modules are less than one sixteenth of 128, so the drawing is patched and 55~steps are enough. They are more than one sixteenth of 64, so the drawing is made anew, and the smaller robot has to make 87~steps.
 
-\figc{healing}{Time to heal after nine kinds of damage, for 64 and 128~modules. The bars hold the middle 80\,\% of the lives, the diamonds are the medians of the planner.}
+\textbf{Large wounds} take 20 to 34~ticks with 64~modules and 35 to 50~ticks with 128. Here it hardly matters how much is missing. With 128~modules a hole of 10\,\% takes 43~ticks, one of 30\,\% takes 44, and one of 50\,\% takes 42. The swarm plans the whole shape anew for the modules that are left, and in the smaller shape many places lie elsewhere. So a robot that loses a tenth of its body works nearly as long as one that loses half of it.
 
-The planner needs about half of the time. The ratio of the two medians lies between 1.6 and 2.5 for almost all kinds and both sizes. It is 2.8 if a robot of 128~modules loses only its head, because the swarm still counts again before it moves. Holes have the lowest ratios, from 1.6 to 1.9.
+\figc{healing}{Time to heal after eleven kinds of damage, for 64 and 128~modules. The bars hold the middle 80\,\% of the lives, the diamonds are the medians of the planner.}
+
+The planner needs about half of the time. The ratio of the two medians lies between 1.3 and 2.6 for all kinds and both sizes. It is lowest for the loss of one module, 1.3 and 1.4. For holes it is 1.6 to 1.9, and for modules that are lost at random places 2.0 to 2.5. The planner does not patch, it goes to a new drawing each time. This is why it makes more steps than the swarm after the smallest wounds, for example 25 against 11 with 64~modules.
 
 The time grows slowly with the size. After a hole of 30\,\%, robots that had 32, 64, 128, 256 and 512~modules need 19, 28, 44, 78 and 110~ticks. The planner needs 12, 15, 27, 36 and 78. The slowest life was a helix with 512~modules. It took 453~ticks, about four times the median of its size.
+
+\sub{Living with the dead}
+
+A module can also fail without getting lost. It dies, stays where it is, and nobody can move it. We let such modules die in all 19~shapes, with 24 to 192~modules and three seeds. In a finished robot either one module died or a tenth of all, at random places and all at once. In a second test a tenth died one after the other, five ticks apart, while the robot was on its way from one shape to another. That makes 570~lives.
+
+\begin{tab}{Modules that die and stay in the way. Medians in ticks after the last death. \emph{Still} counts the lives in which nobody had to move, \emph{Broken} those in which the living were in several pieces at the end.}\TabDead\end{tab}
+
+Every robot noticed the deaths, and all 570 finished their shape. In 201 of the 228~lives with one dead module nobody had to move at all: the dead one stands in its place, the old drawing still fits, and the robot only counts itself again. This takes 3~ticks at the median. In the other 27 the dead module was the only bridge between two parts of the living, so each part went on as a robot of its own. If a tenth of a finished robot dies, the median is still only 4~ticks, and in 162 of these 228~lives nobody moved. While the robot is working, dead modules cost more, because they lie where no place is planned, and the shape has to be put around them. The median is 32~ticks with 48~modules and 56 with 96.
+
+The slowest lives are less friendly. In 569 of the 570~lives the robot was finished within 434~ticks. A mug of 192~modules needed 7,615. Its 19~dead modules had left several parts and a heap on the floor, the living ones closed off a gap that they still had to fill, and the robot shook for a long time before it got free. We also tried more than the table shows. In 171~further lives a fifth of all modules died during the work, one every three ticks, and 10 of these robots were not finished after 40~ticks per module. The dead lay between the teeth of a comb, or around a small rest that could not get out. With a tenth, all of 171~such lives were finished.
 
 \sub{Cut in two, and one again}
 
@@ -79,7 +91,7 @@ A robot of 96~modules is cut into two halves and one half is carried away, 16~ce
 \par\vspace{4pt}\captext{One robot becomes two, and two become one. No module is lost or added on the way.}
 \end{plate}
 
-In all 57~lives both halves became whole, met, and became one robot of 96~modules. Nobody was lost. The halves are whole 35~ticks after the cut. When they are sent to the same goal, they touch after 92~ticks, and after 155~ticks they stand there as one complete robot. In 80\,\% of the lives this last number lies between 123 and 295~ticks.
+In all 57~lives both halves became whole, met, and became one robot of 96~modules. Nobody was lost. The halves are whole 35~ticks after the cut. When they are sent to the same goal, they touch after 85~ticks, and after 154~ticks they stand there as one complete robot. In 80\,\% of the lives this last number lies between 122 and 295~ticks.
 
 \figc{meeting}{From two halves to one robot. The first time counts from the cut, the other two count from the order to meet.}
 
@@ -105,4 +117,4 @@ A robot of 27~modules needs 279~ticks, which is 9.3~ticks per cell. With 64, 125
 
 \figc{walking}{Ticks for one cell on ways of 6 to 48~cells, for six compact shapes, as they are and as a carpet.}
 
-Is the carpet worth it? We asked six compact shapes to do both. All of them can walk as they are, except the sphere of 64~modules, which goes as a carpet in either case. For 6~cells the answer depends on the size. With 27~modules the carpet takes 69.5~ticks and the own shape 79.5, but with 125~modules it is 138.5 against 118. From 12~cells on, the carpet is always the better choice, and for 48~cells it saves between 28 and 39\,\% of the time: 418.5 against 621.5~ticks with 27~modules, 466 against 651 with 64, and 506 against 829.5 with 125. The swarm changes to a carpet if the way is longer than 20~cells. The measured numbers say that it could do so earlier, at about 12~cells.
+Is the carpet worth it? We asked six compact shapes to do both, over ways of 6 to 48~cells. For 6~cells the carpet is faster in only 5 of 18 cases. With 27~modules it takes 69.5~ticks and the own shape 79.5, but with 125~modules it is 138.5 against 118. At 9~cells both need about the same time. From 12~cells on, the carpet is the better choice for all three sizes. There it is faster in 16 of 18 cases and saves between 7 and 15\,\% of the time, and for 48~cells between 28 and 39\,\%: 418.5 against 621.5~ticks with 27~modules, 466 against 651 with 64, and 506 against 829.5 with 125. Only slabs of 27 and 64~modules gain nothing, because they are almost carpets already. This is why a swarm changes to a carpet if the way is 12~cells or longer. An earlier version of our program did so only from 20~cells on, and this table is the reason why we changed it.

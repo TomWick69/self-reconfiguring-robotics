@@ -45,6 +45,8 @@ After each finished shape the robot can always make a step of at least one cell.
 
 \emph{Example.} The goal is 30 cells away. Then about 60 plans are always enough. Normally the robot takes longer steps, and there are far fewer.
 
+\textbf{And with dead modules?} Promises 1 to 3 hold with them, too: nobody crashes, a whole robot does not fall apart by itself, and there is no false alarm. Promises 5 and 6 do not. Dead modules carry nobody, so they can close the only way for good, and no die can open it again.
+
 \boxnote{What is a proof worth?}{A proof holds for \emph{all} robots and all blows, also for those that nobody has tried. But it holds only for the world in which we have proved it, and only for the rules as they are written. Whether the \emph{program} really does what the rules say, a proof on paper cannot tell. Therefore we also need tests.}
 
 \sub{A second program that believes nothing}
@@ -59,12 +61,12 @@ The right one wraps up to $(1,0,1)$ & fine & The middle one is the pivot, and tw
 \end{tabularx}
 \end{tab}
 
-And who checks the auditor? We gave it 72 diaries. Eleven are right, and 61 have a planted mistake, such as a module that jumps or a robot that hangs in the air. It let all the right ones pass and refused all the wrong ones.
+And who checks the auditor? We gave it 87 diaries. Sixteen are right, and 71 have a planted mistake, such as a module that jumps or a robot that hangs in the air. It let all the right ones pass and refused all the wrong ones.
 
 \sub{Alone in a box}
 Does our swarm really have no brain? A program could cheat: somewhere a module could look at the whole robot, and nobody would see it in the film. To find out, we do what a teacher does at an exam. The world keeps a \emph{tape} of all that each module has felt and read. Then we take a fresh copy of the module and put it alone into an empty box. There is no world in it, no neighbors, no clock and no files. The module only gets its own share of the tape, round by round.
 
-If it writes exactly the same boards and makes the same moves as before, then it needed nothing else. If somebody had whispered to it, it would now write something different. We did this for the modules of 19 lives, with 2,175,984 boards and 6,966,166 readings. All boards were the same.
+If it writes exactly the same boards and makes the same moves as before, then it needed nothing else. If somebody had whispered to it, it would now write something different. We did this for the modules of 19 lives, with 2,175,840 boards and 6,965,463 readings. All boards were the same.
 
 \sub{What if a rule were missing?}
 Are all these rules needed? The best way to find out is to switch one of them off. We took 13 rules that keep the robot safe. For each we made a program without it, and let 60 robots live with it under hard conditions: with lost messages and many blows. With all rules, 59 of 60 lives went well. In the last one a piece broke right after a blow, in the second gap from above. We do not count such lives here. The table below shows the rest.
@@ -76,14 +78,14 @@ Nobody leaves while others hang on it & 57 & false alarm\\
 The pivot asks for the far cell & 53 & crash\\
 A pivot rests for two ticks & 49 & false alarm\\
 No cell is given away beside somebody who turns & 48 & crash\\
-Carriers promise to rest & 45 & crash\\
+Carriers promise to rest & 46 & crash\\
 One guard for every empty cell & 29 & crash\\
-Nobody changes its holder during the agreement & 26 & false alarm\\
+Nobody changes its holder during the agreement & 27 & false alarm\\
 Nobody goes without a goodbye & 22 & false alarm\\
-Nobody leaves beside a different name & 13 & falls apart\\
+Nobody leaves beside a different name & 12 & falls apart\\
 Only fresh boards count in the agreement & 12 & false alarm\\
 An interrupted contact counts as a loss & 3 & not noticed\\
-The head stands on the floor & 3 & floor\\
+The head stands on the floor & 4 & floor\\
 Nobody goes while a former holder still counts on it & 1 & false alarm\\\midrule
 None, all rules are there & 0 & \\\bottomrule
 \end{tabularx}
@@ -93,7 +95,7 @@ Look at the last rules. Without them things go well almost always. Such a mistak
 \[1-\left(\tfrac{59}{60}\right)^{60}\approx1-0.36=0.64 .\]
 So in more than one of three such tests you would see nothing at all, and believe that all is well. The other way round there is a handy rule: if $N$ tests go well, then most likely fewer than $3/N$ of all cases go wrong. For 60 lives this is $3/60=5\,\%$. Tests alone never get you to zero. This is why we have the proofs, too.
 
-We learned this ourselves. At first we had only run 60 lives, and none of them went wrong. We wrote that our checks find nothing. Then we let 2,000 robots live through a storm, and there it was, the second gap: 20 lives. With the program of today even one of the 60 lives shows it, but before that we had simply been lucky. A fault that shows up in one of 100 storms easily hides in the 15 storms among 60 lives. The chance for that is $0.99^{15}\approx0.86$.
+We learned this ourselves. At first we had only run 60 lives, and none of them went wrong. We wrote that our checks find nothing. Then we let 2,000 robots live through a storm, and there it was, the second gap. With the program of today it shows up in 24 of them. Today even one of the 60 lives shows it, but before that we had simply been lucky. A fault that shows up in one of 80 storms easily hides in the 15 storms among 60 lives. The chance for that is $0.9875^{15}\approx0.83$.
 
 \begin{questions}
 \item Around an empty cell rest modules on the sides $+z$, $-z$ and $+y$. Who is the guard? Who is it when this one is gone?
@@ -132,18 +134,18 @@ At once & 8 & 17 & 30 & 49 & 86\\\bottomrule
 
 \sub{Healing}
 \figc{healing}{How long healing takes after different blows. An orange dot is the median of the swarm, and its line holds the middle 80\,\% of all robots. The gray diamonds belong to a planner that sees everything.}
-We hit 1,080 robots: the head was taken away, a hole was made, single modules were knocked out everywhere, a layer or a slice was cut out. \emph{All} of them healed, and all of them noticed the blow in the very next tick.
+We hit 1,308 robots: one module was taken away, or the head, or five, a hole was made, single modules were knocked out everywhere, a layer or a slice was cut out. \emph{All} of them healed, and all of them noticed the blow in the very next tick.
 
 \begin{tab}{64 modules: ticks until the robot is whole again, medians. A percentage says how many modules were lost.}
-\begin{tabular}{@{}lrrrrrrrrr@{}}\toprule
- & & \multicolumn{3}{c}{Hole} & \multicolumn{3}{c}{Scattered} & & \\
- & Head & 10\,\% & 30\,\% & 50\,\% & 10\,\% & 30\,\% & 50\,\% & Layer & Slice\\\midrule
-Swarm & 22 & 26 & 28 & 30 & 29 & 31 & 30 & 20 & 34\\
-Planner & 11 & 14 & 15 & 18 & 13 & 14 & 12 & 10.5 & 14\\\bottomrule
+\begin{tabular}{@{}lrrrrrrrrrrr@{}}\toprule
+ & & & & \multicolumn{3}{c}{Hole} & \multicolumn{3}{c}{Scattered} & & \\
+ & One & Head & Five & 10\,\% & 30\,\% & 50\,\% & 10\,\% & 30\,\% & 50\,\% & Layer & Slice\\\midrule
+Swarm & 14 & 18 & 31 & 26 & 28 & 30 & 26 & 31 & 30 & 20.5 & 34\\
+Planner & 11 & 11 & 12 & 14 & 15 & 18 & 13 & 14 & 12 & 10.5 & 14\\\bottomrule
 \end{tabular}
 \end{tab}
 
-\emph{How to read it.} Did you expect that a large hole takes much longer than a small one? It does not: 26, 28 and 30 ticks. The reason is that a swarm does not wait for spare parts. If half of the modules are gone, the rest makes the same shape \emph{smaller}. There is more to change, but there are also fewer modules, and the ways are shorter. And the head? It is the most important module of all, and if you take it away, the robot needs 22 ticks. That is less than for a small hole. For a robot with a real brain this blow would be the end.
+\emph{How to read it.} Did you expect that a large hole takes much longer than a small one? It does not: 26, 28 and 30 ticks. The reason is that a swarm does not wait for spare parts. If half of the modules are gone, the rest makes the same shape \emph{smaller}. There is more to change, but there are also fewer modules, and the ways are shorter. Only the smallest wounds are different. One missing module costs 14 ticks, because the old drawing is patched and nearly everybody stays (Section~\ref{g:heal}). And the head? It is the most important module of all, and if you take it away, the robot needs 18 ticks. For a robot with a real brain this blow would be the end.
 
 \sub{When it never stops}
 \figc{turnover}{One module is lost and a new one is added, again and again. The upper curve says how many modules are at home, the lower one for how much of the time the shape is complete.}
@@ -152,8 +154,8 @@ In real life blows do not come one by one. So every $k$ ticks we took one module
 \begin{tab}{Constant change, medians for 64 modules. The last row says for how much of the time the shape was complete.}
 \begin{tabular}{@{}lrrrrrrrrrr@{}}\toprule
 A blow every \dots{} ticks & 2 & 4 & 6 & 8 & 12 & 16 & 24 & 32 & 48 & 64\\\midrule
-At home (\%) & 6 & 27 & 54 & 69 & 81 & 86 & 91 & 93 & 96 & 97\\
-Shape complete (\%) & 0 & 1 & 1 & 3 & 17 & 31 & 54 & 64 & 77 & 82\\\bottomrule
+At home (\%) & 5 & 26 & 56 & 69 & 81 & 86 & 91 & 93 & 96 & 97\\
+Shape complete (\%) & 0 & 1 & 1 & 3 & 16 & 31 & 54 & 64 & 77 & 82\\\bottomrule
 \end{tabular}
 \end{tab}
 
@@ -171,6 +173,7 @@ Every drop to zero is a new count. A blow is one reason. It also happens when tw
 \begin{itemize}
 \item \textbf{Noise.} As long as at most 40\,\% of all readings fail, one hardly notices it: 43 to 51 ticks for 64 modules. With 70\,\% it takes 199.5 ticks. With 80\,\% only 51 of 54 robots were ready within 2,560 ticks, and these took 1,068. With 90\,\% not one of them was. But even then nobody crashed, and there was no false alarm.
 \item \textbf{Walking.} For 48 cells a robot of 64 modules needs 9.7 ticks per cell as a carpet and 13.6 if it keeps its shape.
+\item \textbf{The dead.} In 570 robots modules died and stayed in the way. All robots finished their shape. In a finished robot the middle value is 2 to 5 ticks, and mostly nobody has to move.
 \item \textbf{Cut and joined.} 57 robots were cut in two, and the parts were taken away from each other. In all 57 cases they became one whole robot again, and nobody was lost.
 \end{itemize}
 
@@ -187,17 +190,18 @@ Every drop to zero is a new count. A blow is one reason. It also happens when tw
 \item \textbf{All talk in step.} The rounds begin for everybody at the same moment. Real modules have clocks that run a little fast or slow. They would first have to agree on a common beat.
 \item \textbf{Feeling never fails.} Messages may get lost, but what a face feels is always true. A real sensor is wrong at times, and then Promise 1 does not hold any more.
 \item \textbf{A damaged piece can break once more.} If nearly all messages get lost, the alarm comes too late for some. Section \ref{g:proof} tells the story of module 8.
-\item \textbf{A broken module is gone.} It does not lie in the way, and it does not tell lies. A module that writes nonsense on its board could confuse the whole robot.
+\item \textbf{A broken module is silent.} It is gone, or it is dead and lies in the way. But it never tells lies. A module that writes nonsense on its board could confuse the whole robot.
+\item \textbf{Too many dead ones are too much.} If a fifth of all modules die during the work, some robots get stuck between them. In our test this happened to 10 of 171.
 \item \textbf{All look in the same direction.} Everybody knows where $+x$ is and where up is. Also, every module has a number of its own.
 \item \textbf{Faces see a little.} A face that looks into an empty cell knows which sides of this cell are taken. A real module needs a sensor for this.
-\item \textbf{There are no forces.} The magnets hold everything, and a mast never tips over. Pieces fall straight down and land softly. The guide on taking shapes estimates how strong magnets would have to be.
+\item \textbf{The modules know no forces.} For them the magnets hold everything, and a mast never tips over. Pieces fall straight down and land softly. The page can show the load on each module, but no module knows about it. How this load is worked out, and how strong magnets would have to be, stands in the guide on taking shapes.
 \item \textbf{Nobody feels that it is carried.} If you carry a part away, it believes that its goal has moved along.
 \item \textbf{The simulator supports up to 2{,}048 modules}, and our benchmark study measured up to 512, all as cubes on a grid.
 \end{itemize}
 
 \sub{How much would they have to talk?}
-Let us estimate this for a real module. A board has at most 1,240 bits, and a tick has $24+12=36$ rounds. So a face has to send at most
-\[36\cdot1{,}240=44{,}640\ \text{bits per tick}.\]
+Let us estimate this for a real module. A board has at most 1,259 bits, and a tick has $24+12=36$ rounds. So a face has to send at most
+\[36\cdot1{,}259=45{,}324\ \text{bits per tick}.\]
 Suppose that a slide takes one second. Then this is about 45 kilobits per second. A telephone line of the 1990s carried 64. So the talking is not the problem, even with small and cheap parts. The hard things are the motors, the magnets and the energy.
 
 \sub{Ideas for projects of your own}
@@ -217,9 +221,11 @@ Suppose that a slide takes one second. Then this is about 45 kilobits per second
 Alarm & A module has noticed that something is missing. It invents a new name, and all count again.\\
 At home & In a place of the shape, and in touch with somebody at home in an earlier place.\\
 Auditor & The second program. It replays the diary and believes nothing.\\
+Base & The number of modules for which the present drawing was made. After a small wound it stays the same.\\
 Board & What a module writes for its neighbors. Only they can read it.\\
 Carpet & A flat robot, one module thick, for long ways.\\
 Cry & The call of a module that finds no way. It gets weaker from module to module.\\
+Dead module & It stays in its cell, holds on, and never answers again. Nobody can use it as a carrier.\\
 Diary & The list of all moves and blows of a life.\\
 Goodbye & What a holder writes before somebody who hangs on it may leave.\\
 Guard & The one resting module that decides who may enter an empty cell.\\
@@ -236,6 +242,7 @@ Module & One cube of the robot, with a small computer of its own.\\
 Name & A number that all modules of one robot share. The highest name wins.\\
 Open place & An empty place that may be filled now, because all earlier neighbors are at home.\\
 Pivot & The resting module around which another one wraps.\\
+Rope & A robot that hangs on a dead module lets itself down to the floor, one below the other.\\
 Round & One time reading, thinking and writing. There are 36 in a tick.\\
 Shaking & Random moves of everybody, if nothing else helps.\\
 Slide, wrap & The two moves: straight on in one tick, around an edge in two.\\
@@ -280,4 +287,4 @@ From easy to hard, and from all sections. The answers are below.
 \end{enumerate}}
 
 \sub{Where to read on}
-All proofs in full, all measurements and the work of others are in \topaper{the paper}. The rules, word for word, are in the file \cmd{RULES.md}, and the program of a module is in \cmd{src/module.js}. It has about 800 lines. That is all that a module knows.
+All proofs in full, all measurements and the work of others are in \topaper{the paper}. The rules, word for word, are in the file \cmd{RULES.md}, and the program of a module is in \cmd{src/module.js}. It has about 1,000 lines. That is all that a module knows.

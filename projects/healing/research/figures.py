@@ -100,11 +100,11 @@ def pairs():
 
 
 def healing():
-    kinds = [('hole', .1, 'Hole, 10 %'), ('hole', .3, 'Hole, 30 %'), ('hole', .5, 'Hole, 50 %'),
+    kinds = [('one', 0, 'One module'), ('head', 0, 'Only the head'), ('five', 0, 'Five modules'), ('hole', .1, 'Hole, 10 %'), ('hole', .3, 'Hole, 30 %'), ('hole', .5, 'Hole, 50 %'),
              ('scattered', .1, 'Scattered, 10 %'), ('scattered', .3, 'Scattered, 30 %'), ('scattered', .5, 'Scattered, 50 %'),
-             ('layer', 0, 'A layer'), ('slice', 0, 'A slice'), ('head', 0, 'Only the head')]
+             ('layer', 0, 'A layer'), ('slice', 0, 'A slice')]
     rows = table('healing')
-    fig, axes = plt.subplots(1, 2, figsize=(WIDE, 2.75), sharey=True, sharex=True, layout='constrained')
+    fig, axes = plt.subplots(1, 2, figsize=(WIDE, 3.2), sharey=True, sharex=True, layout='constrained')
     for ax, n in zip(axes, (64, 128)):
         for i, (blow, share, _) in enumerate(kinds):
             part = [r for r in rows if r['n'] == n and r['blow'] == blow and r['share'] == share]
@@ -215,7 +215,7 @@ def timeline():
 
 def walking():
     rows = table('walking')
-    ways = [6, 12, 24, 48]
+    ways = [6, 9, 12, 16, 24, 48]
     fig, axes = plt.subplots(1, 3, figsize=(WIDE, 2.35), sharey=True, layout='constrained')
     for ax, n in zip(axes, (27, 64, 125)):
         for rule, color, name in (('never', PLAIN, 'as it is'), ('always', SWARM, 'as a carpet')):

@@ -89,6 +89,7 @@ A dead module cannot be told to go away, and nobody can lift it. The others have
 \step{Impossible places.} A place is out of the question if the living modules would not hang together without the dead ones there, if none of them would stand on the floor, or if a cell of the shape were walled in by dead modules. All modules find this out by themselves from the list, so nobody has to vote for or against it. If the goal of a walk is such a place, the closest possible one is taken.
 
 \step{Cells that nobody can enter.} The dead are in the way and carry nobody. So there can be cells of the shape that no slide and no wrap leads into, even if all other cells are taken. Such a cell does no harm if somebody stands in it already. The modules that do so say it with their vote. The place with the fewest empty cells of this kind wins, and only among equal ones the number of votes decides. Without this rule we saw a hollow sphere of 43 modules that tried for ever to fill its last cell. With it, the same robot was finished after 60 ticks.
+\figc{shut}{\textbf{A cell that nobody can enter.} Green is alive, black is dead. The first three pictures show the floor from above, the last one shows the cell from the side.}
 
 \step{Walls.} Dead modules carry nobody. In the order of the places and for the smell they are walls. A traveler goes around them.
 
@@ -113,7 +114,7 @@ Ways & \cmd{own}, \cmd{way}, \cmd{cry} & The smell at each face, and the distanc
 Handshake & \cmd{want}, \cmd{sure}, \cmd{yes}, \cmd{give}, \cmd{relay}, \cmd{got}, \cmd{bye} & Wishes, promises, cells given, goodbyes\\\bottomrule
 \end{tabularx}
 \end{tab}
-We have measured how long these letters are. While the swarm works, a full board takes about 670 bits on average. While it counts, boards with votes are longer, up to 1{,}240 bits. Most of a board stays the same from one round to the next. If a module sends only what has changed, 57 to 62 bits per round are enough on average while the swarm works, depending on the shape and the size.
+We have measured how long these letters are. While the swarm works, a full board takes about 710 bits on average. While it counts, boards with votes are longer, up to 1{,}259 bits. Each dead module that is known adds 58 bits to the answer of a branch and to the plan. Most of a board stays the same from one round to the next. If a module sends only what has changed, 57 to 62 bits per round are enough on average while the swarm works, depending on the shape and the size.
 \figc{board}{The board of one module. This is all that its neighbors can read.}
 
 \sub{All habits}

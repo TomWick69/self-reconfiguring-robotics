@@ -112,7 +112,7 @@ def pairs():
         put(f'pairs-longer-{n}', middle(some, 'steps') / middle(same, 'moduleSteps'), 1)
 
 
-BLOWS = {'head': 'The head', 'one': 'One module', 'five': 'Five modules', 'hole': 'A hole', 'layer': 'A layer', 'scattered': 'Scattered', 'slice': 'A slice'}
+BLOWS = {'one': 'One module', 'head': 'The head', 'five': 'Five modules', 'hole': 'A hole', 'scattered': 'Scattered', 'layer': 'A layer', 'slice': 'A slice'}
 
 
 def healing():
@@ -121,7 +121,7 @@ def healing():
         if lines:
             lines.append(r'\addlinespace')
         lines.append(r'\multicolumn{10}{@{}l}{\textbf{%d modules}}\\' % n)
-        for (blow, share), some in sorted(groups([r for r in rows if r['n'] == n], 'blow', 'share').items(), key=lambda x: (x[0][0], x[0][1] or 0)):
+        for (blow, share), some in sorted(groups([r for r in rows if r['n'] == n], 'blow', 'share').items(), key=lambda x: (list(BLOWS).index(x[0][0]), x[0][1] or 0)):
             word = BLOWS.get(blow, blow.capitalize()) + (r', %d\%%' % round(100 * share) if share and blow in ('hole', 'scattered') else '')
             lines.append([word, f'{solved(some)} of {len(some)}', short(middle(some, 'lost')), short(middle(some, 'pieces')), number(max(r['noticed'] for r in some)),
                           short(middle(some, 'counted')), short(middle(some, 'ticks')), short(high(some, 'ticks')), short(middle(some, 'steps')), short(middle(some, 'plannerTicks'))])
@@ -152,7 +152,7 @@ def healing():
             put(f'heal-third-plan-{n}', middle(some, 'plannerTicks'))
 
 
-WHEN = {'whole': 'All at once, when it is whole', 'working': 'One after the other, while it works'}
+WHEN = {'whole': 'At once, when it is whole', 'working': 'One by one, at work'}
 
 
 def dead():

@@ -265,7 +265,51 @@ def dead():
     save(fig, 'dead')
 
 
-ALL = [tick, senses, moves, handshake, board, dead]
+def shut():
+    """A cell that nobody can enter, because the dead carry nobody."""
+    fig, ax = paper(1.95)
+    s = .3
+    step = s + .015
+
+    def corpse(x, y):
+        cube(ax, x, y, s, GONE)
+        for a, b in ((-1, 1), (1, -1)):
+            ax.plot([x + a * .06, x + b * .06], [y - .06, y + .06], color=WHITE, lw=1.1, zorder=6)
+
+    def mover(x, y):
+        card(ax, x - s / 2, y - s / 2, s, s, face=shade(MOVES, .75), edge=MOVES, r=.12 * s, lw=1, zorder=2.6)
+
+    def way(a, b, **more):
+        arrow(ax, a, b, color=MOVES, lw=1.5, **more)
+
+    tries = (('Slide from the side', 'Two living carriers are\nneeded. One is dead.'), ('Slide from the front', 'There is no wall\nbeside the way.'),
+             ('Wrap around the edge', 'The start is taken\nby a dead module.'), ('Come from above', 'A dead one\nlies there, too.'))
+    for k, (name, why) in enumerate(tries):
+        x, y = .81 + 1.61 * k, .8 if k == 3 else 1.05
+        words(ax, x, 1.83, name, weight='bold', fontsize=8)
+        words(ax, x, .27, why, color=MUTED, fontsize=7.1, linespacing=1.2)
+        hollow(ax, x, y, s, '?')
+        if k == 3:
+            floor(ax, x - .55, x + .55, y - s / 2 - .01)
+            corpse(x, y + step)
+            mover(x, y + 2 * step)
+            way((x + .02 + s / 2, y + 2 * step), (x + s / 2 + .02, y + .02), bend=-.5)
+            continue
+        cube(ax, x, y + step, s, HELPS, 'L')
+        for side in (-1, 1):
+            corpse(x + side * step, y + step)
+        if k == 0:
+            mover(x - step, y)
+            way((x - step + .04, y), (x - .09, y))
+        elif k == 1:
+            mover(x, y - step)
+            way((x, y - step + .04), (x, y - .09))
+        else:
+            way((x - step - .02, y + step - s / 2 + .02), (x - s / 2 - .01, y - .06), bend=.55)
+    save(fig, 'shut')
+
+
+ALL = [tick, senses, moves, handshake, board, dead, shut]
 if __name__ == '__main__':
     wanted = sys.argv[1:]
     for draw in ALL:

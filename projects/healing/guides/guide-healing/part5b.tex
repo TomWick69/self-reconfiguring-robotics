@@ -35,15 +35,9 @@ Everybody can check this alone, from the list and the drawing. So nobody votes f
 
 There is a fourth case, and it is more cunning. A cell can be open to the air and still nobody gets in. Remember that every move needs a carrier, and the dead carry nobody.
 
-\textbf{Example.} Look at the cell with the question mark. It lies on the floor. Behind it stands a living module (L), and next to that one two dead ones (X). Another dead module lies on top of the question mark.
-\begin{center}
-\begin{tabular}{ccc@{\hspace{50pt}}ccc}
-X & L & X & $\cdot$ & $\cdot$ & $\cdot$\\
-$\cdot$ & ? & $\cdot$ & $\cdot$ & X & $\cdot$\\[3pt]
-\multicolumn{3}{c}{\small the floor, seen from above} & \multicolumn{3}{c}{\small one level higher}
-\end{tabular}
-\end{center}
-Could somebody slide in from the left? Then the wall beside the way has to consist of two living modules, one beside the old cell and one beside the new one. The wall is X and L. Only one of them is alive, so it does not work. From the right it is the same. Could somebody wrap around the edge of L? Then it would have to start at the side of L, and there lie the dead. From above? There is a dead one, too. So the cell stays empty for ever.
+\textbf{Example.} Look at the cell with the question mark. It lies on the floor. Behind it stands a living module L, and next to that one two dead ones. Another dead module lies on top of the question mark.
+\figc{shut.pdf}{Four ways into a cell, and none of them works. Green is alive, black is dead. The first three pictures show the floor from above, the last one shows the cell from the side.}
+Could somebody slide in from the left? Then the wall beside the way has to consist of two living modules, one beside the old cell and one beside the new one. The wall is a dead module and L. Only one of them is alive, so it does not work. From the right it is the same. Could somebody wrap around the edge of L? Then it would have to start at the side of L, and there lie the dead. From above? There is a dead one, too. And from the front there is no wall beside the way at all. So the cell stays empty for ever.
 
 For somebody who stands in this cell already it is no problem at all. So the cell is not forbidden, but it counts: whoever stands in such a cell says so when it votes. The place with the fewest \emph{empty} cells of this kind wins, and only then the number of votes decides. We found this rule late. In our first version a hollow sphere of 43 modules had filled all cells but one, and that one was of this kind. It tried for ever. With the new rule the same robot is finished after 60 ticks.
 
@@ -82,7 +76,30 @@ So this robot makes itself a rope. The lowest module that touches a dead one bec
 
 \textbf{Example.} Five modules sit on top of a dead tower that is 3 cells high. The head stays in height 3, because the heights begin with 0. The second one goes beside it, in height 3 as well. Below it hang the third one in height 2, the fourth one in height 1, and the fifth one in height 0, on the floor. So five modules are just enough. With four of them the rope would end in height 1. Nobody would feel the floor, and the robot would hang there until somebody feeds it or takes the tower away. We cannot do anything about this, and we do not hide it.
 
-%STUDY%
+\sub{What the study found}
+We let modules die in 570 robots of 24 to 192 modules, in 19 shapes. In a finished robot either one died or a tenth of all, at the same moment. In a third test a tenth died one after the other, while the robot was still at work. All 570 robots finished their shape.
+
+\begin{tab}{Dead modules. Ticks after the last death, middle values. The last column says in how many of the 57 robots nobody took a single step.}
+\begin{tabular}{rlrrr}\toprule
+Modules & Who dies & Ticks & Steps & Nobody moved\\\midrule
+48 & one, in a finished robot & 3 & 0 & 47 of 57\\
+48 & five at once, in a finished robot & 3 & 0 & 40 of 57\\
+48 & five one after the other, during the work & 32 & 236 & 3 of 57\\\midrule
+96 & one, in a finished robot & 4 & 0 & 51 of 57\\
+96 & ten at once, in a finished robot & 4 & 0 & 40 of 57\\
+96 & ten one after the other, during the work & 56 & 620 & 3 of 57\\\bottomrule
+\end{tabular}\end{tab}
+
+\emph{How to read it.} In a finished robot death is cheap. The dead stand in their places, the drawing still fits, and three ticks are just what one count takes. Whenever the living still hung together after the death of one module, nobody moved. The others were robots that had been torn into two parts, because the dead one was the only bridge. During the work it is more expensive, because then the dead lie somewhere in the way.
+
+And the middle value hides the bad days, as always. One mug of 192 modules needed 7,615 ticks. If we let a \emph{fifth} of all modules die during the work, 10 of 171 robots were still not finished after a very long time. So the rules of this section help nearly always, but not always.
+
+\sub{A mistake that we found by asking why}
+When we looked at the first table of this kind, one thing was strange. With ten dead modules of 96 the middle value was 46 ticks and 214 steps. Why so many steps, if the old drawing should still fit? We took one robot and followed it. All dead ones were at home. Everybody hung together. And still half of the robot went for a walk.
+
+The reason was a small thing. To find the number $k$ of dead modules inside the shape, the program began with $k=0$, looked at the drawing for $n$ modules, counted the dead ones in it, and tried again with this number. But the drawing for a few modules less may lie one cell further to the side. There it counted other dead ones, was content, and never looked at the old drawing at all. Now it begins at the other end, with all dead ones inside. If they died at home, the first try is the right one. The same ten dead modules now cost 4 ticks and no step.
+
+Remember this: the program had passed all tests. No robot crashed, and all were finished. The mistake only showed because the number did not fit the explanation.
 
 \tryit{Choose \textbf{Off} and click a finished heart. What does the page say in \emph{Story}? Does anybody move? Now switch off a whole group with the largest slider. Then plant a flag behind it. At last use \textbf{Smash} on the dead ones. What do the living ones do as soon as the stones are gone?}
 
@@ -92,5 +109,6 @@ So this robot makes itself a rope. The lowest module that touches a dead one bec
 \item Play the game of the water: a carpet of 4 modules, $2\times2$, begins in its upper right cell. The upper left cell is dead. Which cells get wet, if the order is right, left, back, front?
 \item Seven modules sit on top of a dead tower that is 4 cells high. Is the rope long enough?
 \item Why does a dead module not count as a carrier, although its magnets still hold?
+\item A cell on the floor has a living module on its left and a living module on its right, and a dead one on top. Can somebody slide in from the front? Look at the walls beside the way.
 \end{questions}
-\answers{1. The count says 76. The drawing is for $76+4=80$, so it is the old one. 2. Nothing in the shape itself, because $k=0$. But if it has to walk as a carpet, the carpet flows around it. 3. First the upper right one. Its neighbor on the right is outside, the left one is dead, the one at the back is outside, the one in front is the lower right cell. It is the only one in the rectangle, so it is number 2. From there the left neighbor, the lower left cell, is number 3. Now the rectangle is full. The first cell that has waited outside is the one to the right of number 1, and it becomes number 4. 4. Yes. The head stays in height 4, and one goes beside it. The others can hang in the heights 3, 2, 1 and 0, so six are enough. 5. A carrier has to let go of the mover on one side and catch it on the other, just at the right time. A dead module cannot do anything any more. Its magnets hold what they have held before, and that is all.}
+\answers{1. The count says 76. The drawing is for $76+4=80$, so it is the old one. 2. Nothing in the shape itself, because $k=0$. But if it has to walk as a carpet, the carpet flows around it. 3. First the upper right one. Its neighbor on the right is outside, the left one is dead, the one at the back is outside, the one in front is the lower right cell. It is the only one in the rectangle, so it is number 2. From there the left neighbor, the lower left cell, is number 3. Now the rectangle is full. The first cell that has waited outside is the one to the right of number 1, and it becomes number 4. 4. Yes. The head stays in height 4, and one goes beside it. The others can hang in the heights 3, 2, 1 and 0, so six are enough. 5. A carrier has to let go of the mover on one side and catch it on the other, just at the right time. A dead module cannot do anything any more. Its magnets hold what they have held before, and that is all. 6. Only if there is also a living module beside the cell from which it comes, on the same side. If not, there is still another way in: it starts in front of the left module and wraps around its edge into the cell. For this it needs only the left module as a carrier, and the cell in front has to be free.}

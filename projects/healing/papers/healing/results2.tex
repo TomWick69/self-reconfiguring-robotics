@@ -44,10 +44,10 @@ This goes on for 600 ticks. We measure two shares: how many modules sit at home 
 64 ticks. The robot keeps most of its shape long before it has the time to complete it.}
 
 With one exchange every 24 ticks, 91\,\% of the modules are at home on average and the shape is complete in 54\,\%
-of the time. This fits the healing test, where a robot of this size needed 22 ticks after the loss of its
-head. With one exchange every 8 ticks the robot is complete in only 3\,\% of the time, but 69\,\% of its
+of the time. This fits the healing test, where a robot of this size needed 14 ticks after the loss of a
+single module. With one exchange every 8 ticks the robot is complete in only 3\,\% of the time, but 69\,\% of its
 modules are still at home. In these 600 ticks it loses 75 modules, more than the 64 that it has. With one exchange
-every 2 ticks the shape is lost: 6\,\% at home. Even then the robot stays correct. The auditor replayed all 190
+every 2 ticks the shape is lost: 5\,\% at home. Even then the robot stays correct. The auditor replayed all 190
 lives and found no broken rule.
 
 \begin{tab}{One module lost and one new module every few ticks, for 600 ticks. 64 modules, medians over 19
@@ -68,12 +68,12 @@ there as a smaller chair.
 The \textbf{heart} of 128 modules is complete after 57 ticks. A slice takes 16 modules and cuts it in two. The parts
 touch again after four ticks by themselves, and the smaller heart is whole 44 ticks after the blow. The \textbf{hand} of
 256 modules loses 94 modules at places all over its body, leaving four pieces that merge and become a single complete hand
-141 ticks after the blow.
+139 ticks after the blow.
 
 The \textbf{bridge} of 256 modules loses nobody but is cut in two. After 68 ticks there are two complete bridges. Then
-both get one common place. They walk to each other and touch after 129 ticks, but it takes 322 more ticks until all
+both get one common place. They walk to each other and touch after 126 ticks, but it takes 208 more ticks until all
 modules stand in one bridge. Merging is the slow part: a bridge of 256 modules is larger than one of
-128, so the modules have to find new places. More than half of the 18,880 steps of this life fall into it.
+128, so the modules have to find new places. About a third of the 15,246 steps of this life fall into it.
 
 \sub{Without one rule}
 The program has many rules, and a reader may ask whether all of them are needed. We switched them off one at a time.
@@ -89,9 +89,9 @@ was taken away. With all rules there is no such life. The one life in which a pi
 is not counted here. The text below explains it.}
 
 With all rules nothing goes wrong in 59 of the 60 lives, and we come back to the last one. Without any single one of
-the thirteen, at least one more life goes wrong, and 361 of the 780 lives in all. Some rules show their worth at once: if modules may leave while others hang on them,
+the thirteen, at least one more life goes wrong, and 363 of the 780 lives in all. Some rules show their worth at once: if modules may leave while others hang on them,
 57 of 60 lives fail, and if the pivot does not ask for the far cell of a wrap, 53 crash. Others guard against rare
-cases. If the head need not stand on the floor, only 3 lives fail, and if a module may go while a former holder still
+cases. If the head need not stand on the floor, only 4 lives fail, and if a module may go while a former holder still
 counts on it, only one. A test with ten lives would probably have missed both. This is why we do not rely on tests
 alone and prove the rules in Section~\ref{sec:proofs}.
 
@@ -105,10 +105,10 @@ has not heard the alarm goes on with the old plan and leaves, and just this modu
 parts, or the last foot on the floor. This is the limit from Section~\ref{sec:proofs}: Theorem~\ref{th:apart} ends at
 a blow and begins again with the next start signal. To see how often this happens, we let 2,000 robots with all rules
 live in a storm, in which 80 percent of all readings fail, there are only two rounds of talk in a tick, and every robot
-is hit four times. In 20 of these lives, that is one in a hundred, a piece broke in this way. Nothing else went wrong in
+is hit four times. In 24 of these lives, that is about one in eighty, a piece broke in this way. Nothing else went wrong in
 any of them. In the 45 calmer lives of our test, with a loss of up to 40 percent and 24 rounds of talk, it did not
-happen, and neither did it in the 1,080 lives of the healing test. We also tried a rule against it, by which a single
-module on the floor waits for a fresh heartbeat before it lifts off. It did not help: in a separate run of the same 2,000 storms, 24 lives broke with this rule. So we left it out.
+happen, and neither did it in the 1,308 lives of the healing test. We also tried a rule against it, by which a single
+module on the floor waits for a fresh heartbeat before it lifts off. It did not help: with an earlier version of the program, 24 of the 2,000 lives broke with this rule and 20 without it. So we left it out.
 
 The eight helpful rules got three groups of tasks: the 54 pairs, 30 random bodies and 8 tasks that start from a locked
 body. No run of this test broke a safety rule. The result is mixed, and we report it as it is.
@@ -146,8 +146,8 @@ bits on all boards while a cube turned into a sphere, a chair and a helix with 3
 
 \begin{tab}{Bits on a board, mean and maximum, and bits that changed since the last round.}\TabLetters\end{tab}
 
-While the modules work, a board has about 670 bits, or 84 bytes. While they count it has 705 to 814 bits, and never
-more than 1,240. The size does not grow with the robot: while they work, the means for 32 and for 256 modules differ by
+While the modules work, a board has about 707 bits, or 88 bytes. While they count it has 726 to 832 bits, and never
+more than 1,259. No module dies in this test. Each dead module that is known makes the answer of a branch and the plan 58~bits longer. The size does not grow with the robot: while they work, the means for 32 and for 256 modules differ by
 less than two bits. Most of a board stays as it was in the last round. If a module sends only what is new, 57 to 62
 bits per round are enough while it works. A tick has 36 rounds, so this is about 2,100 bits per module and tick, or a
 quarter of a kilobyte. This counts only the content. Real messages also need an address, a checksum and a clock, and

@@ -13,7 +13,7 @@ A blow comes between two ticks. At the beginning of the next tick, every module 
 \item \textbf{A guest is missing.} I have promised to catch somebody who wraps around an edge, and it does not arrive.
 \item \textbf{Somebody has died.} A neighbor does not answer any more, although I can still feel it. Section~\ref{g:dead} is about this.
 \end{itemize}
-Is it possible that nobody notices? Not if all messages arrive. Think of the tree in which everybody hangs on a holder. If a module disappears, it was either somebody's child or it was the head, and then somebody hung on it. In both cases a neighbor feels the gap. Only a robot of which nobody is left has nobody who notices. In our study we broke 1,080 robots, and \emph{every single time} the alarm came in the first tick after the blow.
+Is it possible that nobody notices? Not if all messages arrive. Think of the tree in which everybody hangs on a holder. If a module disappears, it was either somebody's child or it was the head, and then somebody hung on it. In both cases a neighbor feels the gap. Only a robot of which nobody is left has nobody who notices. In our study we broke 1,308 robots, and \emph{every single time} the alarm came in the first tick after the blow.
 
 \sub{Tick by tick}
 Let us follow one robot from the study. It is a heart of 64 modules. A blow takes a hole of 30 percent out of it: 19 modules are gone, 45 are left.
@@ -64,16 +64,23 @@ The table shows the middle values for robots of 64 modules, from the study. In b
 \begin{tab}{Ticks from the blow until the robot is whole again, for 64 modules. In brackets: a planner that sees everything.}
 \begin{tabular}{lr@{\hspace{26pt}}lr}\toprule
 Blow&Ticks&Blow&Ticks\\\midrule
-Only the head is gone&22 (11)&Scattered, 10\,\%&29 (13)\\
-A hole of 10\,\%&26 (14)&Scattered, 30\,\%&31 (14)\\
-A hole of 30\,\%&28 (15)&Scattered, 50\,\%&30 (12)\\
-A hole of 50\,\%&30 (18)&A slice in the middle&34 (14)\\
-A layer&21 (10.5)&&\\\bottomrule
+One module is gone&14 (11)&Scattered, 10\,\%&26 (13)\\
+Only the head is gone&18 (11)&Scattered, 30\,\%&31 (14)\\
+Five modules are gone&31 (12)&Scattered, 50\,\%&30 (12)\\
+A hole of 10\,\%&26 (14)&A layer&20.5 (10.5)\\
+A hole of 30\,\%&28 (15)&A slice in the middle&34 (14)\\
+A hole of 50\,\%&30 (18)&&\\\bottomrule
 \end{tabular}\end{tab}
 
-Two things are surprising. First, it hardly matters \emph{how much} is broken off. A small wound also needs a new count, a new vote and a new head. Second, it is no catastrophe to lose the head. In a robot with a brain, this blow would be the end. Here it is one of the easiest, because anybody can take over.
+Three things are worth a second look.
 
-\figc{healing.pdf}{Healing in the study. All 1,080 robots became whole again. The swarm needs about twice as long as a planner that sees everything, because its modules only know what is next to them.}
+\textbf{There is a step in the table.} One module costs 14 ticks and five modules cost 31, more than twice as much. This is the rule of the small wound at work. Five times 16 is 80, more than 64, so a robot of 64 makes a new drawing. A robot of 128 does not: there the same wound is healed with 55 steps, and a hole of 13 modules takes 277.
+
+\textbf{Above this step it hardly matters how much is broken off.} A hole of 10\,\% takes 26 ticks, one of 50\,\% takes 30. As soon as there is a new drawing, nearly everybody has to look for a new place.
+
+\textbf{It is no catastrophe to lose the head.} In a robot with a brain, this blow would be the end. Here it is one of the easiest, because anybody can take over. It takes four ticks more than the loss of any other module.
+
+\figc{healing.pdf}{Healing in the study. All 1,308 robots became whole again. After a large blow the swarm needs about twice as long as a planner that sees everything, because its modules only know what is next to them.}
 
 \tryit{Open \cmd{Healer.html}, choose \textbf{Smash} and click the heart. Then switch \textbf{Show} to \emph{Whom they follow} and let the film run slowly. You can see the new names spread like ink in water. Now find the head with \emph{What each one does}, and smash exactly this one.}
 
@@ -97,7 +104,7 @@ Now the names spread. But a name can only run from neighbor to neighbor, and the
 \boxnote{The same idea in nature}{If you cut a small water animal called hydra in half, both halves grow into a complete hydra. There, too, no part has the plan alone. The cells tell each other with chemical signals where the head is, and if no signal comes, a new head grows.}
 
 \sub{A worked example}
-In one life of the study a bridge of 256 modules is cut in two, and the halves are moved apart. Nobody is lost. After the cut, each half counts itself and builds a smaller bridge of its own. 68 ticks later there are two complete bridges. Then a flag is planted between them. They walk toward it and touch after 129 ticks. From this moment on they are one robot, and it wants to be one large bridge again. This takes another 322 ticks, because all have to find new places, and the way leads over a narrow bridge. In the end all 256 modules stand where they should. Nobody told them how to do so. The flag only made them meet.
+In one life of the study a bridge of 256 modules is cut in two, and the halves are moved apart. Nobody is lost. After the cut, each half counts itself and builds a smaller bridge of its own. 68 ticks later there are two complete bridges. Then a flag is planted between them. They walk toward it and touch after 126 ticks. From this moment on they are one robot, and it wants to be one large bridge again. This takes another 208 ticks, because all have to find new places, and the way leads over a narrow bridge. In the end all 256 modules stand where they should. Nobody told them how to do so. The flag only made them meet.
 
 \sub{How two robots become one}
 Suppose that robot A has the name $7\,|\,950\,|\,12$ and robot B has the name $9\,|\,820\,|\,44$. Both are done. Now a module of A touches a module of B. It reads on the board of its new neighbor: a higher name, and the start signal is out. This means that a complete robot is standing next to me, and neither of the two numbers is right any more. So it raises the alarm and takes a term that is higher than both:
@@ -145,7 +152,14 @@ We call this flat shape a \emph{carpet}. The modules at the back climb over the 
 \begin{plate}\shot{.24}{walk-0.jpg}{A chair gets a flag.}\hfill\shot{.24}{walk-1.jpg}{It becomes a carpet.}\hfill\shot{.24}{walk-2.jpg}{The carpet rolls on.}\hfill\shot{.24}{walk-3.jpg}{A chair again, at the flag.}\end{plate}
 
 \sub{Does it pay?}
-Becoming flat and standing up again costs time. So a carpet only pays if the way is long. The study tried both, with 64 modules. For 6 cells, robots that keep their shape need 95 ticks and carpets $103.5$. For 48 cells it is $651$ against $466$. The carpet saves more than a quarter of the time. That is why the limit lies between the two, at 20 cells.
+Becoming flat and standing up again costs time. So a carpet only pays if the way is long. The study tried both. Here are the ticks for robots of 64 modules:
+\begin{tab}{Six compact shapes of 64 modules walk, as they are and as a carpet. Ticks for the whole way, middle values.}
+\begin{tabular}{lrrrrrr}\toprule
+Cells to go & 6 & 9 & 12 & 16 & 24 & 48\\\midrule
+In its own shape & 95 & 134.5 & 172.5 & 228 & 336 & 651\\
+As a carpet & 103.5 & 131 & 160 & 193.5 & 263.5 & 466\\\bottomrule
+\end{tabular}\end{tab}
+For 6 cells the carpet is slower. At 9 cells it makes no difference. For 48 cells it saves more than a quarter of the time. So the limit should lie a little above 9, and we have put it at 12. In the first version it was 20. Then we measured more ways, and the numbers told us that we had been too careful.
 
 \sub{How fast is that?}
 On a way of 30 cells the study found these middle values:
