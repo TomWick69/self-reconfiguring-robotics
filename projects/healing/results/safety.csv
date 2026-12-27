@@ -65,12 +65,12 @@ promise,Carriers promise to rest,3,
 promise,Carriers promise to rest,4,crash
 promise,Carriers promise to rest,5,crash
 promise,Carriers promise to rest,6,crash
-promise,Carriers promise to rest,7,crash
+promise,Carriers promise to rest,7,
 promise,Carriers promise to rest,8,
 promise,Carriers promise to rest,9,crash
 promise,Carriers promise to rest,10,crash
 promise,Carriers promise to rest,11,
-promise,Carriers promise to rest,12,
+promise,Carriers promise to rest,12,crash
 promise,Carriers promise to rest,13,crash
 promise,Carriers promise to rest,14,crash
 promise,Carriers promise to rest,15,
@@ -101,7 +101,7 @@ promise,Carriers promise to rest,39,
 promise,Carriers promise to rest,40,crash
 promise,Carriers promise to rest,41,crash
 promise,Carriers promise to rest,42,crash
-promise,Carriers promise to rest,43,
+promise,Carriers promise to rest,43,crash
 promise,Carriers promise to rest,44,crash
 promise,Carriers promise to rest,45,crash
 promise,Carriers promise to rest,46,
@@ -185,7 +185,7 @@ turning,No cell is given away beside somebody who turns,3,
 turning,No cell is given away beside somebody who turns,4,crash
 turning,No cell is given away beside somebody who turns,5,crash
 turning,No cell is given away beside somebody who turns,6,crash
-turning,No cell is given away beside somebody who turns,7,collision
+turning,No cell is given away beside somebody who turns,7,crash
 turning,No cell is given away beside somebody who turns,8,
 turning,No cell is given away beside somebody who turns,9,crash
 turning,No cell is given away beside somebody who turns,10,crash
@@ -519,7 +519,7 @@ names,Nobody leaves beside a different name,37,apart
 names,Nobody leaves beside a different name,38,apart
 names,Nobody leaves beside a different name,39,
 names,Nobody leaves beside a different name,40,
-names,Nobody leaves beside a different name,41,apart
+names,Nobody leaves beside a different name,41,
 names,Nobody leaves beside a different name,42,
 names,Nobody leaves beside a different name,43,
 names,Nobody leaves beside a different name,44,
@@ -545,7 +545,7 @@ still,Nobody changes its holder during the agreement,3,
 still,Nobody changes its holder during the agreement,4,crash
 still,Nobody changes its holder during the agreement,5,false alarm
 still,Nobody changes its holder during the agreement,6,
-still,Nobody changes its holder during the agreement,7,
+still,Nobody changes its holder during the agreement,7,crash
 still,Nobody changes its holder during the agreement,8,
 still,Nobody changes its holder during the agreement,9,
 still,Nobody changes its holder during the agreement,10,
@@ -605,7 +605,7 @@ foot,The head stands on the floor,3,
 foot,The head stands on the floor,4,
 foot,The head stands on the floor,5,
 foot,The head stands on the floor,6,
-foot,The head stands on the floor,7,
+foot,The head stands on the floor,7,floor
 foot,The head stands on the floor,8,
 foot,The head stands on the floor,9,
 foot,The head stands on the floor,10,
@@ -1315,7 +1315,7 @@ storm,"All rules, only storms",1891,
 storm,"All rules, only storms",1895,
 storm,"All rules, only storms",1899,
 storm,"All rules, only storms",1903,
-storm,"All rules, only storms",1907,
+storm,"All rules, only storms",1907,cut
 storm,"All rules, only storms",1911,
 storm,"All rules, only storms",1915,
 storm,"All rules, only storms",1919,
@@ -1353,7 +1353,7 @@ storm,"All rules, only storms",2043,
 storm,"All rules, only storms",2047,
 storm,"All rules, only storms",2051,
 storm,"All rules, only storms",2055,
-storm,"All rules, only storms",2059,
+storm,"All rules, only storms",2059,cut
 storm,"All rules, only storms",2063,
 storm,"All rules, only storms",2067,
 storm,"All rules, only storms",2071,
@@ -1533,7 +1533,7 @@ storm,"All rules, only storms",2763,
 storm,"All rules, only storms",2767,
 storm,"All rules, only storms",2771,
 storm,"All rules, only storms",2775,
-storm,"All rules, only storms",2779,
+storm,"All rules, only storms",2779,cut
 storm,"All rules, only storms",2783,
 storm,"All rules, only storms",2787,
 storm,"All rules, only storms",2791,
@@ -2586,7 +2586,7 @@ storm,"All rules, only storms",6975,
 storm,"All rules, only storms",6979,
 storm,"All rules, only storms",6983,
 storm,"All rules, only storms",6987,
-storm,"All rules, only storms",6991,
+storm,"All rules, only storms",6991,cut
 storm,"All rules, only storms",6995,
 storm,"All rules, only storms",6999,
 storm,"All rules, only storms",7003,
