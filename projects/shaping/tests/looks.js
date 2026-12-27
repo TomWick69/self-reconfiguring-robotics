@@ -213,6 +213,19 @@ function load() {
     fast.stress.forEach((s, i) => close(s, slow.stress[i], 'stress', 1e-5));
     compared++;
   }
+  // Shapes in which it is hard to say which corners of the feet press on the floor. The floor has to carry
+  // everything, and no foot pulls.
+  for (const [id, n, hollow] of [
+    ['mug', 256, false],
+    ['helix', 256, false],
+    ['lamp', 1024, true],
+    ['chair', 64, false],
+  ]) {
+    const { cells } = makeShape({ type: 'preset', id }, n, { ground: true, hollow }),
+      [robot] = loads(cells).robots;
+    close(robot.floor, n, 'the floor under the ' + id, 1e-4);
+    assert(robot.rest < 1e-8 && robot.rounds < 60, id + ' does not come to rest');
+  }
   // Who hangs over too far would tip, and two robots do not know of each other.
   const crane = [...column(4), ...[1, 2, 3].map((x) => [x, 0, 3])];
   assert(loads(crane).robots[0].glued);

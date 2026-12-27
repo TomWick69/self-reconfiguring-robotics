@@ -3,6 +3,7 @@
 'use strict';
 const { list } = require('./presets');
 const { library } = require('./library');
+const { bodies: rounded } = require('./bodies');
 const letters = require('./letters');
 const { voids } = require('./grid');
 const { fromTurning, fromSculpted } = require('./pictures');
@@ -840,6 +841,14 @@ function clear(design, modules) {
   }
   return best;
 }
+/** The round body of a shape with at least so many modules. */
+function plump(own, modules) {
+  for (let k = 3; ; k *= 1.08) {
+    const solid = own.make(k, 1),
+      { data } = points(solid, max(...solid.size));
+    if (data.reduce((a, b) => a + b, 0) >= modules) return solid;
+  }
+}
 /** A solid as a block of points. */
 function points(solid, most) {
   const f = most / max(...solid.size),
@@ -903,6 +912,12 @@ function looks() {
   };
   for (const design of list) {
     const match = { id: design.id, name: design.name, spec: { type: 'preset', id: design.id } };
+    // Large robots become a round body, which looks a little different from the picture.
+    if (rounded[design.id])
+      for (const modules of [rounded[design.id].from, 1200]) {
+        const block = points(plump(rounded[design.id], modules), 40);
+        for (const view of VIEWS[design.id] ?? ['front']) add(match, shadow(block, view), 0);
+      }
     if (design.picture) {
       add(match, design.picture(), 0);
       continue;
@@ -1261,22 +1276,22 @@ function solids() {
   bodies = [];
   for (const design of list) {
     if (design.hollow) continue;
-    const { size, data } = design.picture
-        ? design.turn
-          ? sampleVolume(fromTurning(design.picture(), design.name))
-          : design.sculpt
-            ? sampleVolume(fromSculpted(design.picture(), design.name))
-            : board(design.picture())
-        : points(clear(design, 2500), 24),
-      cells = [];
-    for (let z = 0, i = 0; z < size[2]; z++)
-      for (let y = 0; y < size[1]; y++)
-        for (let x = 0; x < size[0]; x++, i++) if (data[i]) cells.push([x, y, z]);
-    bodies.push({
-      flat: Boolean(design.picture && !design.turn && !design.sculpt),
-      match: { id: design.id, name: design.name, spec: { type: 'preset', id: design.id } },
-      ...body(cells, (c) => c),
-    });
+    const add = ({ size, data }, flat) => {
+      const cells = [];
+      for (let z = 0, i = 0; z < size[2]; z++)
+        for (let y = 0; y < size[1]; y++)
+          for (let x = 0; x < size[0]; x++, i++) if (data[i]) cells.push([x, y, z]);
+      bodies.push({
+        flat,
+        match: { id: design.id, name: design.name, spec: { type: 'preset', id: design.id } },
+        ...body(cells, (c) => c),
+      });
+    };
+    if (rounded[design.id]) add(points(plump(rounded[design.id], 1200), 24), false);
+    if (!design.picture) add(points(clear(design, 2500), 24), false);
+    else if (design.turn) add(sampleVolume(fromTurning(design.picture(), design.name)), false);
+    else if (design.sculpt) add(sampleVolume(fromSculpted(design.picture(), design.name)), false);
+    else add(board(design.picture()), true);
   }
   return bodies;
 }

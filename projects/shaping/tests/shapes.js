@@ -719,6 +719,20 @@ function recognition(part = 0, of = 1) {
   assert(models >= 0.9 * count, 'models ' + models + ' of ' + count);
   for (const id of ['hollow-cube', 'hollow-sphere'])
     assert.equal(identifyCells(makeShape({ type: 'preset', id }, 128).cells).matches[0].id, id);
+  // Many shapes are drawn from a picture when they are small and from a round body when they are large. The robots
+  // have to know both looks. A sketch shows one or the other, because it begins with a random number of modules.
+  const round_ = Object.keys(bodies).filter((_, i) => i % of === part),
+    found = round_.map(
+      (id) =>
+        [1, 2, 3, 4, 5, 6].filter(
+          (seed) => identifyMask(sketch(id, seed, { pen: true })).matches[0]?.id === id,
+        ).length,
+    ),
+    all = found.reduce((a, b) => a + b, 0);
+  assert(
+    all >= 0.7 * 6 * round_.length,
+    `round bodies: ${round_.map((id, i) => id + ' ' + found[i])}`,
+  );
   assert.deepEqual(identifyMask(blank(20, 20, () => false)), { matches: [], best: null });
   return (
     `${count} shapes recognized among the first three guesses: outlines ${share(clean)} %, ` +

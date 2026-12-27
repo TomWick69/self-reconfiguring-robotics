@@ -274,7 +274,8 @@ def mask(m):
 
 
 def place(solid, raw):
-    """Where the grid lay when the cells were filled: the step and the corner of the first cell, by trying."""
+    """Where the grid lay when the cells were filled: the step and the corner of the first cell, by trying.
+    Thin parts were widened, so a few cells may be full although the picture covers less than half of them."""
     h, w = solid.shape
     sums = np.pad(solid[::-1].astype(float).cumsum(0).cumsum(1), ((1, 0), (1, 0)))
     nx, nz = raw.shape
@@ -285,6 +286,7 @@ def place(solid, raw):
         i, j = np.minimum(z.astype(int), h - 1), np.minimum(x.astype(int), w - 1)
         u, v = z - i, x - j
         return (1 - u) * ((1 - v) * sums[i, j] + v * sums[i, j + 1]) + u * ((1 - v) * sums[i + 1, j] + v * sums[i + 1, j + 1])
+    best = None
     for stretch in np.arange(0, .13, .01):
         for sign in (1, -1):
             for other in np.arange(-.1, .11, .02):
@@ -295,9 +297,15 @@ def place(solid, raw):
                         x, z = p * a + a * np.arange(nx + 1), q * b + b * np.arange(nz + 1)
                         grid = at(z[:, None], x[None, :])
                         share = (grid[1:, 1:] - grid[:-1, 1:] - grid[1:, :-1] + grid[:-1, :-1]).T / (a * b)
-                        if ((share >= .5) == raw).all():
-                            return a, b, x[0], z[0], share
-    raise ValueError('No grid gives these cells')
+                        off = np.where(raw, share < .5, 40 * (share >= .5)).sum()
+                        if best is None or off < best[0]:
+                            best = off, a, b, x[0], z[0], share
+                        if not off:
+                            return best[1:]
+    if best[0] > .1 * raw.sum():
+        raise ValueError('No grid gives these cells')
+    print(best[0], 'cells were widened')
+    return best[1:]
 
 
 def drawing():

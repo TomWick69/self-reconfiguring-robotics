@@ -452,17 +452,21 @@ function flood(cells, taken) {
 function fit(shape, n, base, dead) {
   if (!dead.length) return { draw: drawing(shape, n, base), size: n, base };
   const taken = new Set(dead.map(([x, y, z]) => pack(x, y, z)));
-  for (let size = n, tries = 0; tries < 8 && size <= n + dead.length; tries++) {
-    const old = patches(size, base) ? base : size,
-      full = drawing(shape, size, old),
-      inside = CARPETS.includes(shape) ? 0 : dead.filter(([x, y, z]) => full.has(x, y, z)).length;
-    if (size - inside === n) {
-      const draw = drawing(shape, size, old, dead);
-      draw.possible ??= possible(draw, taken);
-      return draw.possible ? { draw, size, base: old } : null;
+  // At first all of the dead count as filled places. If they died at home, this is the old drawing. Without an
+  // answer from there the search begins once more with none of them.
+  for (const first of CARPETS.includes(shape) ? [n] : [n + dead.length, n])
+    for (let size = first, tries = 0; tries < 8; tries++) {
+      const old = patches(size, base) ? base : size,
+        full = drawing(shape, size, old),
+        inside = CARPETS.includes(shape) ? 0 : dead.filter(([x, y, z]) => full.has(x, y, z)).length;
+      if (size - inside === n) {
+        const draw = drawing(shape, size, old, dead);
+        draw.possible ??= possible(draw, taken);
+        if (draw.possible) return { draw, size, base: old };
+        break;
+      }
+      size = n + inside;
     }
-    size = n + inside;
-  }
   return null;
 }
 function possible({ cells, index }, taken) {

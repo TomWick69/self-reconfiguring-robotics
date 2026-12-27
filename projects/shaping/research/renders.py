@@ -132,6 +132,17 @@ def loads(s):
         shoot(s, 'load-' + shape, (400, 380), colors='load', ghost=False)
 
 
+def bodies(s):
+    """Shapes that are round bodies if there are enough modules, in their natural colors."""
+    names = ('dog', 'elephant', 'duck', 'penguin', 'turtle', 'car', 'castle', 'rocket', 'tree', 'giraffe')
+    sheet = Image.new('RGB', (5 * 480, 2 * 440), 'white')
+    for i, shape in enumerate(names):
+        s.change(shape, shape, n=1024)
+        image = s.plate(1, colors='natural', ghost=False, **s.fit(960, 880, -.6, .28, 1.12))
+        sheet.paste(shrink(image, (480, 440)), (i % 5 * 480, i // 5 * 440))
+    keep(sheet, 'bodies')
+
+
 def sizes(s):
     """The same shape with more and more modules."""
     for shape in ('hand', 'chair'):
@@ -168,7 +179,7 @@ def wall(s):
     keep(sheet, 'wall')
 
 
-groups = {f.__name__: f for f in (hero, opening, cover, chain, modes, line, balance, drawing, colors, loads, sizes, gallery, atlas, wall)}
+groups = {f.__name__: f for f in (hero, opening, cover, chain, modes, line, balance, drawing, colors, loads, bodies, sizes, gallery, atlas, wall)}
 if __name__ == '__main__':
     with Stage() as stage:
         for name in sys.argv[1:] or groups:

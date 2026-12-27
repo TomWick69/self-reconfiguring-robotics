@@ -25,7 +25,7 @@ const mind = bare(require.resolve('../src/module')),
     inspect({ log, tape: /** @type {any[]} */ (tape), ticks: time, talk, seed }, shapeOf, mind);
 
 const groups = {
-  /** One module dies in a finished robot. If its place still fits, nobody has to move. */
+  /** One module dies in a finished robot. If the others still hang together, nobody has to move. */
   one() {
     const ticks = [];
     let still = 0;
@@ -34,11 +34,13 @@ const groups = {
         const world = build(id, id, 64, { seed: 10 * seed + i, loss: seed === 3 ? 0.3 : 0 });
         until(world, whole);
         const steps = world.count.steps,
-          [lost] = [world.kill([pick(world, world.units).id])];
+          [lost] = [world.kill([pick(world, world.units).id])],
+          together = world.parts().length === 1 && !lost.length;
         assert.equal(world.dead.size, 1);
         wait(world, 2);
         assert(world.count.alarms > 0, 'nobody has noticed the death');
         ticks.push(2 + ends(world, 64));
+        if (together) assert.equal(world.count.steps, steps, id + ' moves without need');
         if (!lost.length && world.count.steps === steps) still++;
       }
     say(

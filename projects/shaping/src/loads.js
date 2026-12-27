@@ -136,6 +136,8 @@ function robot(cells, weights) {
     axis = Uint8Array.from(pairs, (p) => p[2]),
     /** Which corners of the feet press on the floor. */
     held = new Uint8Array(4 * feet.length).fill(1),
+    /** Which feet cannot slip, because they press. */
+    firm = new Uint8Array(feet.length).fill(1),
     size = 6 * n;
 
   /** out = K x: the forces that belong to these shifts and turns. */
@@ -168,7 +170,6 @@ function robot(cells, weights) {
     }
     for (let f = 0; f < feet.length; f++) {
       const i = 6 * feet[f];
-      let on = 0;
       for (let k = 0; k < 4; k++) {
         if (!held[4 * f + k]) continue;
         const rx = k & 1 ? 0.5 : -0.5,
@@ -177,9 +178,8 @@ function robot(cells, weights) {
         out[i + 2] += force;
         out[i + 3] += force * ry;
         out[i + 4] -= force * rx;
-        on = 1;
       }
-      if (!on) continue;
+      if (!firm[f]) continue;
       // Where a foot presses on the floor, it does not slip.
       const sx = 2 * SHIFT * (x[i] - 0.5 * x[i + 4]),
         sy = 2 * SHIFT * (x[i + 1] + 0.5 * x[i + 3]);
@@ -315,21 +315,18 @@ function robot(cells, weights) {
       both(BEND, [[3 + c, -1]], [[3 + c, 1]]);
     }
     feet.forEach((i, f) => {
-      let on = false;
       const one = (k, list) => {
         ends = [[i, row(list)]];
         spring(k);
       };
       for (let k = 0; k < 4; k++)
-        if (held[4 * f + k]) {
-          on = true;
+        if (held[4 * f + k])
           one(FLOOR / 4, [
             [2, 1],
             [3, k & 2 ? 0.5 : -0.5],
             [4, k & 1 ? -0.5 : 0.5],
           ]);
-        }
-      if (!on) return;
+      if (!firm[f]) return;
       one(2 * SHIFT, [
         [0, 1],
         [4, -0.5],
@@ -394,26 +391,87 @@ function robot(cells, weights) {
       steps++;
     }
   }
-  const lift = (f, k) => {
+  const lift = (f, k, at = x) => {
     const i = 6 * feet[f];
-    return x[i + 2] + x[i + 3] * (k & 2 ? 0.5 : -0.5) - x[i + 4] * (k & 1 ? 0.5 : -0.5);
+    return at[i + 2] + at[i + 3] * (k & 2 ? 0.5 : -0.5) - at[i + 4] * (k & 1 ? 0.5 : -0.5);
   };
+  /** Three corners that press and do not lie in a line are enough to stand on. */
+  function stands() {
+    const spots = feet.flatMap((i, f) =>
+      [0, 1, 2, 3]
+        .filter((k) => held[4 * f + k])
+        .map((k) => [cells[i][0] + (k & 1), cells[i][1] + (k >> 1)]),
+    );
+    const [a] = spots,
+      b = spots.find((s) => s[0] !== a[0] || s[1] !== a[1]);
+    return (
+      b !== undefined &&
+      spots.some((s) => (b[0] - a[0]) * (s[1] - a[1]) !== (b[1] - a[1]) * (s[0] - a[0]))
+    );
+  }
+  /**
+   * How far to go from one state towards x. The energy of all springs together with the height of all weights is
+   * lowest where everything is in balance. Its slope along the way only grows, so one looks for the place where
+   * the slope is zero. A corner presses only as long as it is below the floor.
+   */
+  function reach(from) {
+    const way = p;
+    for (let i = 0; i < size; i++) way[i] = x[i] - from[i];
+    const was = held.slice();
+    held.fill(0);
+    apply(from, q);
+    let slope = dot(way, q);
+    for (let i = 0; i < n; i++) slope += weights[i] * way[6 * i + 2];
+    apply(way, q);
+    const more = dot(way, q),
+      corners = Array.from(held, (_, c) => [lift(c >> 2, c & 3, from), lift(c >> 2, c & 3, way)]),
+      steep = (t) =>
+        corners.reduce(
+          (sum, [l, m]) => sum + (FLOOR / 4) * Math.min(l + t * m, 0) * m,
+          slope + t * more,
+        );
+    held.set(was);
+    if (steep(1) <= 0) return 1;
+    let low = 0,
+      high = 1;
+    for (let k = 0; k < 50; k++) {
+      const t = (low + high) / 2;
+      if (steep(t) < 0) low = t;
+      else high = t;
+    }
+    return high;
+  }
+  const from = new Float64Array(size),
+    /** How often a foot has got its hold back. After a few times it may slip. */
+    again = new Uint8Array(feet.length);
   let rounds = 0;
-  for (; rounds < 40; rounds++) {
+  for (; rounds < 100; rounds++) {
+    // Without three corners there is no answer. Then all of them show the way.
+    if (!stands()) held.fill(1);
+    from.set(x);
     prepare();
     balanceForces();
     if (glued) break;
     // A corner that would pull at the floor lets go, and one that would sink into it presses again.
     let same = true;
-    for (let f = 0; f < feet.length; f++)
-      for (let k = 0; k < 4; k++) {
-        const now = +(lift(f, k) < (held[4 * f + k] ? 1e-9 : -1e-9));
-        if (now !== held[4 * f + k]) {
-          held[4 * f + k] = now;
-          same = false;
-        }
-      }
+    for (let c = 0; c < held.length && same; c++)
+      same = +(lift(c >> 2, c & 3) < (held[c] ? 1e-9 : -1e-9)) === held[c];
+    if (!same) {
+      // Whoever lets all of them change at once may go round in circles. So go only as far as it helps.
+      const t = reach(from);
+      for (let i = 0; i < size; i++) x[i] = from[i] + t * (x[i] - from[i]);
+      for (let c = 0; c < held.length; c++) held[c] = +(lift(c >> 2, c & 3) < 0);
+      continue;
+    }
+    // A foot in the air cannot hold on to the floor, and one that presses does not slip.
+    for (let f = 0; f < feet.length; f++) {
+      const on = +(held[4 * f] || held[4 * f + 1] || held[4 * f + 2] || held[4 * f + 3]);
+      if (on === firm[f] || (on && again[f]++ > 2)) continue;
+      firm[f] = on;
+      same = false;
+    }
     if (same) break;
+    if (!firm.includes(1)) firm.fill(1);
   }
 
   /* What every face carries */

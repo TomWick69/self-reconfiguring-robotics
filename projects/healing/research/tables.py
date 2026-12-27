@@ -236,7 +236,7 @@ def walking():
     for (rule, cells, n), some in rows.items():
         put(f'walk-{rule}-{int(cells)}-{int(n)}', middle(some, 'perCell'), 1)
     sizes, lines = (27, 64, 125, 250), []
-    for word, rule, ways in (('Always a carpet', 'always', (6, 12, 24, 48)), ('Its own shape, if it can', 'never', (6, 12, 24, 48)), ('Its own choice', 'free', (30,))):
+    for word, rule, ways in (('Always a carpet', 'always', (6, 9, 12, 16, 24, 48)), ('Its own shape, if it can', 'never', (6, 9, 12, 16, 24, 48)), ('Its own choice', 'free', (30,))):
         lines += [r'\addlinespace'] if lines else []
         for i, cells in enumerate(ways):
             line = [rows.get((rule, float(cells), float(n))) for n in sizes]
