@@ -1,158 +1,349 @@
 % Written by research/tables.py from results/. Do not change it by hand.
 \newcommand{\val}[1]{\ifcsname val@#1\endcsname\csname val@#1\endcsname\else\textbf{?#1?}\typeout{MISSING number #1}\fi}
-\expandafter\def\csname val@bits-counting-128\endcsname{726}
-\expandafter\def\csname val@bits-counting-256\endcsname{753}
-\expandafter\def\csname val@bits-counting-32\endcsname{832}
-\expandafter\def\csname val@bits-counting-64\endcsname{726}
-\expandafter\def\csname val@bits-done-128\endcsname{703}
-\expandafter\def\csname val@bits-done-256\endcsname{703}
-\expandafter\def\csname val@bits-done-32\endcsname{703}
-\expandafter\def\csname val@bits-done-64\endcsname{703}
-\expandafter\def\csname val@bits-most\endcsname{1{,}259}
-\expandafter\def\csname val@bits-new-counting-128\endcsname{77}
-\expandafter\def\csname val@bits-new-counting-256\endcsname{68}
-\expandafter\def\csname val@bits-new-counting-32\endcsname{85}
-\expandafter\def\csname val@bits-new-counting-64\endcsname{78}
-\expandafter\def\csname val@bits-new-done-128\endcsname{117}
-\expandafter\def\csname val@bits-new-done-256\endcsname{107}
-\expandafter\def\csname val@bits-new-done-32\endcsname{126}
-\expandafter\def\csname val@bits-new-done-64\endcsname{130}
-\expandafter\def\csname val@bits-new-working-128\endcsname{62}
-\expandafter\def\csname val@bits-new-working-256\endcsname{57}
-\expandafter\def\csname val@bits-new-working-32\endcsname{58}
-\expandafter\def\csname val@bits-new-working-64\endcsname{57}
-\expandafter\def\csname val@bits-working-128\endcsname{708}
-\expandafter\def\csname val@bits-working-256\endcsname{706}
-\expandafter\def\csname val@bits-working-32\endcsname{707}
-\expandafter\def\csname val@bits-working-64\endcsname{706}
-\expandafter\def\csname val@boxes-boards\endcsname{2{,}175{,}840}
+\expandafter\def\csname val@bits-counting-128\endcsname{731}
+\expandafter\def\csname val@bits-counting-256\endcsname{757}
+\expandafter\def\csname val@bits-counting-32\endcsname{831}
+\expandafter\def\csname val@bits-counting-64\endcsname{730}
+\expandafter\def\csname val@bits-counting-64-3\endcsname{990}
+\expandafter\def\csname val@bits-counting-64-6\endcsname{1{,}095}
+\expandafter\def\csname val@bits-counting-high\endcsname{831}
+\expandafter\def\csname val@bits-counting-low\endcsname{730}
+\expandafter\def\csname val@bits-dead-high\endcsname{218}
+\expandafter\def\csname val@bits-dead-low\endcsname{61}
+\expandafter\def\csname val@bits-dead-most\endcsname{2{,}237}
+\expandafter\def\csname val@bits-done-128\endcsname{775}
+\expandafter\def\csname val@bits-done-256\endcsname{780}
+\expandafter\def\csname val@bits-done-32\endcsname{764}
+\expandafter\def\csname val@bits-done-64\endcsname{774}
+\expandafter\def\csname val@bits-done-64-3\endcsname{1{,}428}
+\expandafter\def\csname val@bits-done-64-6\endcsname{1{,}761}
+\expandafter\def\csname val@bits-done-high\endcsname{780}
+\expandafter\def\csname val@bits-done-low\endcsname{764}
+\expandafter\def\csname val@bits-fading-128\endcsname{773}
+\expandafter\def\csname val@bits-fading-256\endcsname{777}
+\expandafter\def\csname val@bits-fading-32\endcsname{764}
+\expandafter\def\csname val@bits-fading-64\endcsname{773}
+\expandafter\def\csname val@bits-fading-64-3\endcsname{1{,}428}
+\expandafter\def\csname val@bits-fading-64-6\endcsname{1{,}759}
+\expandafter\def\csname val@bits-fading-high\endcsname{777}
+\expandafter\def\csname val@bits-fading-low\endcsname{764}
+\expandafter\def\csname val@bits-most\endcsname{1{,}243}
+\expandafter\def\csname val@bits-most-letters\endcsname{155}
+\expandafter\def\csname val@bits-most-tick\endcsname{44{,}748}
+\expandafter\def\csname val@bits-new-counting-128\endcsname{95}
+\expandafter\def\csname val@bits-new-counting-256\endcsname{87}
+\expandafter\def\csname val@bits-new-counting-32\endcsname{104}
+\expandafter\def\csname val@bits-new-counting-64\endcsname{97}
+\expandafter\def\csname val@bits-new-counting-64-3\endcsname{89}
+\expandafter\def\csname val@bits-new-counting-64-6\endcsname{97}
+\expandafter\def\csname val@bits-new-counting-high\endcsname{104}
+\expandafter\def\csname val@bits-new-counting-low\endcsname{87}
+\expandafter\def\csname val@bits-new-done-128\endcsname{77}
+\expandafter\def\csname val@bits-new-done-256\endcsname{72}
+\expandafter\def\csname val@bits-new-done-32\endcsname{70}
+\expandafter\def\csname val@bits-new-done-64\endcsname{72}
+\expandafter\def\csname val@bits-new-done-64-3\endcsname{72}
+\expandafter\def\csname val@bits-new-done-64-6\endcsname{72}
+\expandafter\def\csname val@bits-new-done-high\endcsname{77}
+\expandafter\def\csname val@bits-new-done-low\endcsname{70}
+\expandafter\def\csname val@bits-new-fading-128\endcsname{139}
+\expandafter\def\csname val@bits-new-fading-256\endcsname{128}
+\expandafter\def\csname val@bits-new-fading-32\endcsname{124}
+\expandafter\def\csname val@bits-new-fading-64\endcsname{134}
+\expandafter\def\csname val@bits-new-fading-64-3\endcsname{130}
+\expandafter\def\csname val@bits-new-fading-64-6\endcsname{125}
+\expandafter\def\csname val@bits-new-fading-high\endcsname{139}
+\expandafter\def\csname val@bits-new-fading-low\endcsname{124}
+\expandafter\def\csname val@bits-new-working-128\endcsname{88}
+\expandafter\def\csname val@bits-new-working-256\endcsname{78}
+\expandafter\def\csname val@bits-new-working-32\endcsname{79}
+\expandafter\def\csname val@bits-new-working-64\endcsname{80}
+\expandafter\def\csname val@bits-new-working-64-3\endcsname{80}
+\expandafter\def\csname val@bits-new-working-64-6\endcsname{82}
+\expandafter\def\csname val@bits-new-working-high\endcsname{88}
+\expandafter\def\csname val@bits-new-working-low\endcsname{78}
+\expandafter\def\csname val@bits-tick\endcsname{2{,}900}
+\expandafter\def\csname val@bits-working-128\endcsname{768}
+\expandafter\def\csname val@bits-working-256\endcsname{770}
+\expandafter\def\csname val@bits-working-32\endcsname{751}
+\expandafter\def\csname val@bits-working-64\endcsname{761}
+\expandafter\def\csname val@bits-working-64-3\endcsname{1{,}390}
+\expandafter\def\csname val@bits-working-64-6\endcsname{1{,}696}
+\expandafter\def\csname val@bits-working-high\endcsname{770}
+\expandafter\def\csname val@bits-working-low\endcsname{751}
+\expandafter\def\csname val@boxes-boards\endcsname{2{,}178{,}288}
 \expandafter\def\csname val@boxes-lives\endcsname{19}
-\expandafter\def\csname val@boxes-moves\endcsname{3{,}966}
-\expandafter\def\csname val@boxes-reads\endcsname{6{,}965{,}463}
-\expandafter\def\csname val@cut-contact\endcsname{1}
+\expandafter\def\csname val@boxes-moves\endcsname{3{,}924}
+\expandafter\def\csname val@boxes-reads\endcsname{6{,}995{,}279}
+\expandafter\def\csname val@bytes-working\endcsname{95}
+\expandafter\def\csname val@cases-all\endcsname{95}
+\expandafter\def\csname val@cases-right\endcsname{19}
+\expandafter\def\csname val@cases-wrong\endcsname{76}
+\expandafter\def\csname val@cut-contact\endcsname{0}
 \expandafter\def\csname val@cut-corner\endcsname{0}
 \expandafter\def\csname val@cut-foot\endcsname{0}
 \expandafter\def\csname val@cut-fresh\endcsname{0}
 \expandafter\def\csname val@cut-goodbye\endcsname{0}
 \expandafter\def\csname val@cut-guard\endcsname{0}
 \expandafter\def\csname val@cut-leaf\endcsname{0}
-\expandafter\def\csname val@cut-missed\endcsname{1}
-\expandafter\def\csname val@cut-names\endcsname{3}
-\expandafter\def\csname val@cut-none\endcsname{1}
-\expandafter\def\csname val@cut-pivot\endcsname{1}
+\expandafter\def\csname val@cut-missed\endcsname{0}
+\expandafter\def\csname val@cut-names\endcsname{0}
+\expandafter\def\csname val@cut-none\endcsname{0}
+\expandafter\def\csname val@cut-pivot\endcsname{2}
 \expandafter\def\csname val@cut-promise\endcsname{0}
 \expandafter\def\csname val@cut-still\endcsname{0}
-\expandafter\def\csname val@cut-storm\endcsname{24}
+\expandafter\def\csname val@cut-storm\endcsname{29}
+\expandafter\def\csname val@cut-strict\endcsname{0}
 \expandafter\def\csname val@cut-turning\endcsname{0}
-\expandafter\def\csname val@dead-broken\endcsname{57}
-\expandafter\def\csname val@dead-longest\endcsname{7{,}615}
+\expandafter\def\csname val@dead-broken\endcsname{63}
+\expandafter\def\csname val@dead-hurry-24-2\endcsname{26}
+\expandafter\def\csname val@dead-hurry-24-2-steps\endcsname{81}
+\expandafter\def\csname val@dead-hurry-24-2-still\endcsname{5}
+\expandafter\def\csname val@dead-hurry-24-5\endcsname{25}
+\expandafter\def\csname val@dead-hurry-24-5-steps\endcsname{86}
+\expandafter\def\csname val@dead-hurry-24-5-still\endcsname{3}
+\expandafter\def\csname val@dead-hurry-48-10\endcsname{55}
+\expandafter\def\csname val@dead-hurry-48-10-steps\endcsname{252}
+\expandafter\def\csname val@dead-hurry-48-10-still\endcsname{3}
+\expandafter\def\csname val@dead-hurry-48-5\endcsname{37}
+\expandafter\def\csname val@dead-hurry-48-5-steps\endcsname{214}
+\expandafter\def\csname val@dead-hurry-48-5-still\endcsname{3}
+\expandafter\def\csname val@dead-hurry-96-10\endcsname{71}
+\expandafter\def\csname val@dead-hurry-96-10-steps\endcsname{594}
+\expandafter\def\csname val@dead-hurry-96-10-still\endcsname{3}
+\expandafter\def\csname val@dead-hurry-96-19\endcsname{104}
+\expandafter\def\csname val@dead-hurry-96-19-steps\endcsname{727.5}
+\expandafter\def\csname val@dead-hurry-96-19-still\endcsname{2}
+\expandafter\def\csname val@dead-longest\endcsname{3{,}489}
+\expandafter\def\csname val@dead-longest-dead\endcsname{nineteen}
+\expandafter\def\csname val@dead-longest-n\endcsname{192}
+\expandafter\def\csname val@dead-longest-shape\endcsname{a mug}
+\expandafter\def\csname val@dead-lost\endcsname{0}
+\expandafter\def\csname val@dead-lost-of\endcsname{none of the 570}
+\expandafter\def\csname val@dead-lost-word\endcsname{no}
 \expandafter\def\csname val@dead-noticed\endcsname{570}
+\expandafter\def\csname val@dead-noticed-of\endcsname{all 570}
+\expandafter\def\csname val@dead-noticed-word\endcsname{every}
+\expandafter\def\csname val@dead-one-broken\endcsname{15}
+\expandafter\def\csname val@dead-one-moved\endcsname{27}
+\expandafter\def\csname val@dead-one-runs\endcsname{228}
+\expandafter\def\csname val@dead-one-still\endcsname{201}
+\expandafter\def\csname val@dead-one-ticks\endcsname{3}
 \expandafter\def\csname val@dead-runs\endcsname{570}
-\expandafter\def\csname val@dead-shaken\endcsname{2}
-\expandafter\def\csname val@dead-solved\endcsname{570}
-\expandafter\def\csname val@dead-still\endcsname{369}
+\expandafter\def\csname val@dead-second\endcsname{271}
+\expandafter\def\csname val@dead-shaken\endcsname{4}
+\expandafter\def\csname val@dead-solved\endcsname{554}
+\expandafter\def\csname val@dead-solved-of\endcsname{554 of the 570}
+\expandafter\def\csname val@dead-solved-word\endcsname{554 of 570}
+\expandafter\def\csname val@dead-stranded\endcsname{16}
+\expandafter\def\csname val@dead-stranded-most\endcsname{one}
+\expandafter\def\csname val@dead-tenth-broken\endcsname{26}
+\expandafter\def\csname val@dead-tenth-moved\endcsname{66}
+\expandafter\def\csname val@dead-tenth-runs\endcsname{228}
+\expandafter\def\csname val@dead-tenth-still\endcsname{162}
+\expandafter\def\csname val@dead-tenth-ticks\endcsname{4}
 \expandafter\def\csname val@dead-whole-192-1\endcsname{4}
+\expandafter\def\csname val@dead-whole-192-1-steps\endcsname{0}
 \expandafter\def\csname val@dead-whole-192-1-still\endcsname{55}
 \expandafter\def\csname val@dead-whole-192-19\endcsname{5}
+\expandafter\def\csname val@dead-whole-192-19-steps\endcsname{0}
 \expandafter\def\csname val@dead-whole-192-19-still\endcsname{41}
 \expandafter\def\csname val@dead-whole-24-1\endcsname{2}
+\expandafter\def\csname val@dead-whole-24-1-steps\endcsname{0}
 \expandafter\def\csname val@dead-whole-24-1-still\endcsname{48}
 \expandafter\def\csname val@dead-whole-24-2\endcsname{3}
+\expandafter\def\csname val@dead-whole-24-2-steps\endcsname{0}
 \expandafter\def\csname val@dead-whole-24-2-still\endcsname{41}
 \expandafter\def\csname val@dead-whole-48-1\endcsname{3}
+\expandafter\def\csname val@dead-whole-48-1-steps\endcsname{0}
 \expandafter\def\csname val@dead-whole-48-1-still\endcsname{47}
 \expandafter\def\csname val@dead-whole-48-5\endcsname{3}
+\expandafter\def\csname val@dead-whole-48-5-steps\endcsname{0}
 \expandafter\def\csname val@dead-whole-48-5-still\endcsname{40}
 \expandafter\def\csname val@dead-whole-96-1\endcsname{4}
+\expandafter\def\csname val@dead-whole-96-1-steps\endcsname{0}
 \expandafter\def\csname val@dead-whole-96-1-still\endcsname{51}
 \expandafter\def\csname val@dead-whole-96-10\endcsname{4}
+\expandafter\def\csname val@dead-whole-96-10-steps\endcsname{0}
 \expandafter\def\csname val@dead-whole-96-10-still\endcsname{40}
-\expandafter\def\csname val@dead-working-48-5\endcsname{32}
+\expandafter\def\csname val@dead-working-48-5\endcsname{33}
+\expandafter\def\csname val@dead-working-48-5-steps\endcsname{257}
 \expandafter\def\csname val@dead-working-48-5-still\endcsname{3}
-\expandafter\def\csname val@dead-working-96-10\endcsname{56}
+\expandafter\def\csname val@dead-working-96-10\endcsname{48}
+\expandafter\def\csname val@dead-working-96-10-steps\endcsname{614}
 \expandafter\def\csname val@dead-working-96-10-still\endcsname{3}
-\expandafter\def\csname val@habits-most\endcsname{1.2}
+\expandafter\def\csname val@habits-changed-runs\endcsname{864}
+\expandafter\def\csname val@habits-count\endcsname{eight}
+\expandafter\def\csname val@habits-doubt\endcsname{0}
+\expandafter\def\csname val@habits-doubt-of\endcsname{none of the 108}
+\expandafter\def\csname val@habits-doubt-word\endcsname{no}
+\expandafter\def\csname val@habits-high\endcsname{55.6}
+\expandafter\def\csname val@habits-late-faster\endcsname{15}
+\expandafter\def\csname val@habits-late-other\endcsname{69}
+\expandafter\def\csname val@habits-late-slower\endcsname{19}
+\expandafter\def\csname val@habits-low\endcsname{53.8}
+\expandafter\def\csname val@habits-most\endcsname{1.4}
 \expandafter\def\csname val@habits-runs\endcsname{918}
-\expandafter\def\csname val@habits-usual\endcsname{54.4}
-\expandafter\def\csname val@hard-apart-max\endcsname{204}
+\expandafter\def\csname val@habits-solved\endcsname{864}
+\expandafter\def\csname val@habits-solved-of\endcsname{all 864}
+\expandafter\def\csname val@habits-solved-word\endcsname{every}
+\expandafter\def\csname val@habits-usual\endcsname{54.2}
+\expandafter\def\csname val@hard-apart-max\endcsname{200}
 \expandafter\def\csname val@hard-apart-runs\endcsname{60}
 \expandafter\def\csname val@hard-apart-shaken\endcsname{0}
-\expandafter\def\csname val@hard-apart-ticks\endcsname{44}
-\expandafter\def\csname val@hard-closed-max\endcsname{131}
+\expandafter\def\csname val@hard-apart-solved\endcsname{60}
+\expandafter\def\csname val@hard-apart-solved-of\endcsname{all 60}
+\expandafter\def\csname val@hard-apart-solved-word\endcsname{every}
+\expandafter\def\csname val@hard-apart-ticks\endcsname{47.5}
+\expandafter\def\csname val@hard-closed-max\endcsname{128}
 \expandafter\def\csname val@hard-closed-runs\endcsname{60}
 \expandafter\def\csname val@hard-closed-shaken\endcsname{0}
-\expandafter\def\csname val@hard-closed-ticks\endcsname{44.5}
-\expandafter\def\csname val@hard-dense-max\endcsname{116}
+\expandafter\def\csname val@hard-closed-solved\endcsname{60}
+\expandafter\def\csname val@hard-closed-solved-of\endcsname{all 60}
+\expandafter\def\csname val@hard-closed-solved-word\endcsname{every}
+\expandafter\def\csname val@hard-closed-ticks\endcsname{46.5}
+\expandafter\def\csname val@hard-dense-max\endcsname{121}
 \expandafter\def\csname val@hard-dense-runs\endcsname{60}
 \expandafter\def\csname val@hard-dense-shaken\endcsname{0}
-\expandafter\def\csname val@hard-dense-ticks\endcsname{35}
-\expandafter\def\csname val@hard-locked-floor-max\endcsname{1{,}630}
+\expandafter\def\csname val@hard-dense-solved\endcsname{60}
+\expandafter\def\csname val@hard-dense-solved-of\endcsname{all 60}
+\expandafter\def\csname val@hard-dense-solved-word\endcsname{every}
+\expandafter\def\csname val@hard-dense-ticks\endcsname{34}
+\expandafter\def\csname val@hard-fifth\endcsname{171}
+\expandafter\def\csname val@hard-fifth-lost\endcsname{13}
+\expandafter\def\csname val@hard-fifth-lost-of\endcsname{13 of the 171}
+\expandafter\def\csname val@hard-fifth-lost-word\endcsname{13 of 171}
+\expandafter\def\csname val@hard-lives\endcsname{342}
+\expandafter\def\csname val@hard-locked-floor-max\endcsname{1{,}657}
 \expandafter\def\csname val@hard-locked-floor-runs\endcsname{57}
 \expandafter\def\csname val@hard-locked-floor-shaken\endcsname{6}
-\expandafter\def\csname val@hard-locked-floor-ticks\endcsname{71}
-\expandafter\def\csname val@hard-locked-free-max\endcsname{2{,}347}
+\expandafter\def\csname val@hard-locked-floor-solved\endcsname{57}
+\expandafter\def\csname val@hard-locked-floor-solved-of\endcsname{all 57}
+\expandafter\def\csname val@hard-locked-floor-solved-word\endcsname{every}
+\expandafter\def\csname val@hard-locked-floor-ticks\endcsname{72}
+\expandafter\def\csname val@hard-locked-free-max\endcsname{2{,}359}
 \expandafter\def\csname val@hard-locked-free-runs\endcsname{57}
 \expandafter\def\csname val@hard-locked-free-shaken\endcsname{12}
-\expandafter\def\csname val@hard-locked-free-ticks\endcsname{89}
-\expandafter\def\csname val@hard-loose-max\endcsname{179}
+\expandafter\def\csname val@hard-locked-free-solved\endcsname{57}
+\expandafter\def\csname val@hard-locked-free-solved-of\endcsname{all 57}
+\expandafter\def\csname val@hard-locked-free-solved-word\endcsname{every}
+\expandafter\def\csname val@hard-locked-free-ticks\endcsname{90}
+\expandafter\def\csname val@hard-loose-max\endcsname{182}
 \expandafter\def\csname val@hard-loose-runs\endcsname{60}
 \expandafter\def\csname val@hard-loose-shaken\endcsname{0}
-\expandafter\def\csname val@hard-loose-ticks\endcsname{44.5}
+\expandafter\def\csname val@hard-loose-solved\endcsname{60}
+\expandafter\def\csname val@hard-loose-solved-of\endcsname{all 60}
+\expandafter\def\csname val@hard-loose-solved-word\endcsname{every}
+\expandafter\def\csname val@hard-loose-ticks\endcsname{43.5}
+\expandafter\def\csname val@hard-lost\endcsname{13}
 \expandafter\def\csname val@hard-runs\endcsname{474}
 \expandafter\def\csname val@hard-solved\endcsname{474}
-\expandafter\def\csname val@hard-strand-max\endcsname{218}
+\expandafter\def\csname val@hard-strand-max\endcsname{215}
 \expandafter\def\csname val@hard-strand-runs\endcsname{60}
 \expandafter\def\csname val@hard-strand-shaken\endcsname{0}
-\expandafter\def\csname val@hard-strand-ticks\endcsname{92}
-\expandafter\def\csname val@hard-thin-max\endcsname{249}
+\expandafter\def\csname val@hard-strand-solved\endcsname{60}
+\expandafter\def\csname val@hard-strand-solved-of\endcsname{all 60}
+\expandafter\def\csname val@hard-strand-solved-word\endcsname{every}
+\expandafter\def\csname val@hard-strand-ticks\endcsname{95}
+\expandafter\def\csname val@hard-stranded\endcsname{41}
+\expandafter\def\csname val@hard-stranded-most\endcsname{four}
+\expandafter\def\csname val@hard-tenth\endcsname{171}
+\expandafter\def\csname val@hard-tenth-lost\endcsname{0}
+\expandafter\def\csname val@hard-tenth-lost-of\endcsname{none of the 171}
+\expandafter\def\csname val@hard-tenth-lost-word\endcsname{no}
+\expandafter\def\csname val@hard-thin-max\endcsname{275}
 \expandafter\def\csname val@hard-thin-runs\endcsname{60}
 \expandafter\def\csname val@hard-thin-shaken\endcsname{0}
-\expandafter\def\csname val@hard-thin-ticks\endcsname{58.5}
+\expandafter\def\csname val@hard-thin-solved\endcsname{60}
+\expandafter\def\csname val@hard-thin-solved-of\endcsname{all 60}
+\expandafter\def\csname val@hard-thin-solved-word\endcsname{every}
+\expandafter\def\csname val@hard-thin-ticks\endcsname{60.5}
+\expandafter\def\csname val@heal-any-high\endcsname{2.6}
+\expandafter\def\csname val@heal-any-low\endcsname{1.3}
+\expandafter\def\csname val@heal-broken\endcsname{369}
 \expandafter\def\csname val@heal-five-128\endcsname{29}
 \expandafter\def\csname val@heal-five-64\endcsname{31}
 \expandafter\def\csname val@heal-five-lost-128\endcsname{5}
 \expandafter\def\csname val@heal-five-lost-64\endcsname{5}
-\expandafter\def\csname val@heal-five-plan-128\endcsname{16}
+\expandafter\def\csname val@heal-five-plan-128\endcsname{15}
 \expandafter\def\csname val@heal-five-plan-64\endcsname{12}
+\expandafter\def\csname val@heal-five-plan-steps-128\endcsname{124}
+\expandafter\def\csname val@heal-five-plan-steps-64\endcsname{57}
+\expandafter\def\csname val@heal-five-steps-128\endcsname{55}
+\expandafter\def\csname val@heal-five-steps-64\endcsname{87}
 \expandafter\def\csname val@heal-head-128\endcsname{26}
 \expandafter\def\csname val@heal-head-64\endcsname{18}
 \expandafter\def\csname val@heal-head-lost-128\endcsname{1}
 \expandafter\def\csname val@heal-head-lost-64\endcsname{1}
 \expandafter\def\csname val@heal-head-plan-128\endcsname{12}
 \expandafter\def\csname val@heal-head-plan-64\endcsname{11}
-\expandafter\def\csname val@heal-high-128\endcsname{94}
-\expandafter\def\csname val@heal-high-64\endcsname{55}
+\expandafter\def\csname val@heal-head-plan-steps-128\endcsname{16}
+\expandafter\def\csname val@heal-head-plan-steps-64\endcsname{22}
+\expandafter\def\csname val@heal-head-steps-128\endcsname{19}
+\expandafter\def\csname val@heal-head-steps-64\endcsname{12}
+\expandafter\def\csname val@heal-high-128\endcsname{92}
+\expandafter\def\csname val@heal-high-64\endcsname{57}
 \expandafter\def\csname val@heal-hole-10-128\endcsname{43}
 \expandafter\def\csname val@heal-hole-10-64\endcsname{26}
 \expandafter\def\csname val@heal-hole-10-lost-128\endcsname{13}
 \expandafter\def\csname val@heal-hole-10-lost-64\endcsname{6}
 \expandafter\def\csname val@heal-hole-10-plan-128\endcsname{23}
 \expandafter\def\csname val@heal-hole-10-plan-64\endcsname{14}
-\expandafter\def\csname val@heal-hole-30-128\endcsname{44}
-\expandafter\def\csname val@heal-hole-30-64\endcsname{28}
+\expandafter\def\csname val@heal-hole-10-plan-steps-128\endcsname{226}
+\expandafter\def\csname val@heal-hole-10-plan-steps-64\endcsname{63}
+\expandafter\def\csname val@heal-hole-10-steps-128\endcsname{277}
+\expandafter\def\csname val@heal-hole-10-steps-64\endcsname{80}
+\expandafter\def\csname val@heal-hole-30-128\endcsname{47}
+\expandafter\def\csname val@heal-hole-30-64\endcsname{27}
 \expandafter\def\csname val@heal-hole-30-lost-128\endcsname{38}
 \expandafter\def\csname val@heal-hole-30-lost-64\endcsname{19}
 \expandafter\def\csname val@heal-hole-30-plan-128\endcsname{27}
 \expandafter\def\csname val@heal-hole-30-plan-64\endcsname{15}
-\expandafter\def\csname val@heal-hole-50-128\endcsname{42}
+\expandafter\def\csname val@heal-hole-30-plan-steps-128\endcsname{217}
+\expandafter\def\csname val@heal-hole-30-plan-steps-64\endcsname{77}
+\expandafter\def\csname val@heal-hole-30-steps-128\endcsname{307}
+\expandafter\def\csname val@heal-hole-30-steps-64\endcsname{107}
+\expandafter\def\csname val@heal-hole-50-128\endcsname{43}
 \expandafter\def\csname val@heal-hole-50-64\endcsname{30}
 \expandafter\def\csname val@heal-hole-50-lost-128\endcsname{64}
 \expandafter\def\csname val@heal-hole-50-lost-64\endcsname{32}
 \expandafter\def\csname val@heal-hole-50-plan-128\endcsname{27}
 \expandafter\def\csname val@heal-hole-50-plan-64\endcsname{18}
+\expandafter\def\csname val@heal-hole-50-plan-steps-128\endcsname{222}
+\expandafter\def\csname val@heal-hole-50-plan-steps-64\endcsname{71}
+\expandafter\def\csname val@heal-hole-50-steps-128\endcsname{295}
+\expandafter\def\csname val@heal-hole-50-steps-64\endcsname{99}
+\expandafter\def\csname val@heal-hole-high\endcsname{1.9}
+\expandafter\def\csname val@heal-hole-low\endcsname{1.6}
+\expandafter\def\csname val@heal-large-128-high\endcsname{54}
+\expandafter\def\csname val@heal-large-128-low\endcsname{35}
+\expandafter\def\csname val@heal-large-64-high\endcsname{33}
+\expandafter\def\csname val@heal-large-64-low\endcsname{20.5}
 \expandafter\def\csname val@heal-layer-128\endcsname{35}
 \expandafter\def\csname val@heal-layer-64\endcsname{20.5}
 \expandafter\def\csname val@heal-layer-lost-128\endcsname{21}
 \expandafter\def\csname val@heal-layer-lost-64\endcsname{12}
 \expandafter\def\csname val@heal-layer-plan-128\endcsname{15}
 \expandafter\def\csname val@heal-layer-plan-64\endcsname{10.5}
+\expandafter\def\csname val@heal-layer-plan-steps-128\endcsname{117}
+\expandafter\def\csname val@heal-layer-plan-steps-64\endcsname{49.5}
+\expandafter\def\csname val@heal-layer-steps-128\endcsname{163}
+\expandafter\def\csname val@heal-layer-steps-64\endcsname{73}
+\expandafter\def\csname val@heal-most-pieces\endcsname{ten}
 \expandafter\def\csname val@heal-noticed\endcsname{1}
 \expandafter\def\csname val@heal-one-128\endcsname{14}
 \expandafter\def\csname val@heal-one-64\endcsname{14}
+\expandafter\def\csname val@heal-one-high\endcsname{1.4}
 \expandafter\def\csname val@heal-one-lost-128\endcsname{1}
 \expandafter\def\csname val@heal-one-lost-64\endcsname{1}
+\expandafter\def\csname val@heal-one-low\endcsname{1.3}
 \expandafter\def\csname val@heal-one-plan-128\endcsname{10}
 \expandafter\def\csname val@heal-one-plan-64\endcsname{11}
+\expandafter\def\csname val@heal-one-plan-steps-128\endcsname{12}
+\expandafter\def\csname val@heal-one-plan-steps-64\endcsname{25}
+\expandafter\def\csname val@heal-one-ratio\endcsname{1.3}
+\expandafter\def\csname val@heal-one-steps-128\endcsname{10}
+\expandafter\def\csname val@heal-one-steps-64\endcsname{11}
 \expandafter\def\csname val@heal-runs\endcsname{1{,}308}
 \expandafter\def\csname val@heal-scattered-10-128\endcsname{45}
 \expandafter\def\csname val@heal-scattered-10-64\endcsname{26}
@@ -160,32 +351,57 @@
 \expandafter\def\csname val@heal-scattered-10-lost-64\endcsname{7}
 \expandafter\def\csname val@heal-scattered-10-plan-128\endcsname{19}
 \expandafter\def\csname val@heal-scattered-10-plan-64\endcsname{13}
-\expandafter\def\csname val@heal-scattered-30-128\endcsname{50}
-\expandafter\def\csname val@heal-scattered-30-64\endcsname{31}
+\expandafter\def\csname val@heal-scattered-10-plan-steps-128\endcsname{174}
+\expandafter\def\csname val@heal-scattered-10-plan-steps-64\endcsname{56}
+\expandafter\def\csname val@heal-scattered-10-steps-128\endcsname{258}
+\expandafter\def\csname val@heal-scattered-10-steps-64\endcsname{60}
+\expandafter\def\csname val@heal-scattered-30-128\endcsname{54}
+\expandafter\def\csname val@heal-scattered-30-64\endcsname{32}
 \expandafter\def\csname val@heal-scattered-30-lost-128\endcsname{37}
 \expandafter\def\csname val@heal-scattered-30-lost-64\endcsname{19}
 \expandafter\def\csname val@heal-scattered-30-plan-128\endcsname{22}
 \expandafter\def\csname val@heal-scattered-30-plan-64\endcsname{14}
+\expandafter\def\csname val@heal-scattered-30-plan-steps-128\endcsname{195}
+\expandafter\def\csname val@heal-scattered-30-plan-steps-64\endcsname{70}
+\expandafter\def\csname val@heal-scattered-30-steps-128\endcsname{311}
+\expandafter\def\csname val@heal-scattered-30-steps-64\endcsname{113}
 \expandafter\def\csname val@heal-scattered-50-128\endcsname{48}
-\expandafter\def\csname val@heal-scattered-50-64\endcsname{30}
+\expandafter\def\csname val@heal-scattered-50-64\endcsname{29}
 \expandafter\def\csname val@heal-scattered-50-lost-128\endcsname{64}
 \expandafter\def\csname val@heal-scattered-50-lost-64\endcsname{32}
-\expandafter\def\csname val@heal-scattered-50-plan-128\endcsname{22}
+\expandafter\def\csname val@heal-scattered-50-plan-128\endcsname{23}
 \expandafter\def\csname val@heal-scattered-50-plan-64\endcsname{12}
+\expandafter\def\csname val@heal-scattered-50-plan-steps-128\endcsname{159}
+\expandafter\def\csname val@heal-scattered-50-plan-steps-64\endcsname{57}
+\expandafter\def\csname val@heal-scattered-50-steps-128\endcsname{260}
+\expandafter\def\csname val@heal-scattered-50-steps-64\endcsname{87}
+\expandafter\def\csname val@heal-scattered-high\endcsname{2.5}
+\expandafter\def\csname val@heal-scattered-low\endcsname{2.0}
 \expandafter\def\csname val@heal-shaken\endcsname{0}
+\expandafter\def\csname val@heal-shaken-of\endcsname{none of the 1{,}308}
+\expandafter\def\csname val@heal-shaken-word\endcsname{no}
 \expandafter\def\csname val@heal-shapes\endcsname{19}
-\expandafter\def\csname val@heal-slice-128\endcsname{50}
-\expandafter\def\csname val@heal-slice-64\endcsname{34}
+\expandafter\def\csname val@heal-slice-128\endcsname{49}
+\expandafter\def\csname val@heal-slice-64\endcsname{33}
 \expandafter\def\csname val@heal-slice-lost-128\endcsname{18}
 \expandafter\def\csname val@heal-slice-lost-64\endcsname{12}
 \expandafter\def\csname val@heal-slice-plan-128\endcsname{26}
 \expandafter\def\csname val@heal-slice-plan-64\endcsname{14}
+\expandafter\def\csname val@heal-slice-plan-steps-128\endcsname{288}
+\expandafter\def\csname val@heal-slice-plan-steps-64\endcsname{92}
+\expandafter\def\csname val@heal-slice-steps-128\endcsname{366}
+\expandafter\def\csname val@heal-slice-steps-64\endcsname{136}
+\expandafter\def\csname val@heal-slowest\endcsname{452}
+\expandafter\def\csname val@heal-slowest-n\endcsname{512}
+\expandafter\def\csname val@heal-slowest-shape\endcsname{a helix}
 \expandafter\def\csname val@heal-solved\endcsname{1{,}308}
-\expandafter\def\csname val@heal-third-128\endcsname{44}
-\expandafter\def\csname val@heal-third-256\endcsname{78}
+\expandafter\def\csname val@heal-solved-of\endcsname{all 1{,}308}
+\expandafter\def\csname val@heal-solved-word\endcsname{every}
+\expandafter\def\csname val@heal-third-128\endcsname{47}
+\expandafter\def\csname val@heal-third-256\endcsname{67}
 \expandafter\def\csname val@heal-third-32\endcsname{19}
-\expandafter\def\csname val@heal-third-512\endcsname{110}
-\expandafter\def\csname val@heal-third-64\endcsname{28}
+\expandafter\def\csname val@heal-third-512\endcsname{104}
+\expandafter\def\csname val@heal-third-64\endcsname{27}
 \expandafter\def\csname val@heal-third-plan-128\endcsname{27}
 \expandafter\def\csname val@heal-third-plan-256\endcsname{36}
 \expandafter\def\csname val@heal-third-plan-32\endcsname{12}
@@ -193,205 +409,558 @@
 \expandafter\def\csname val@heal-third-plan-64\endcsname{15}
 \expandafter\def\csname val@heal-ticks-128\endcsname{41}
 \expandafter\def\csname val@heal-ticks-64\endcsname{26}
+\expandafter\def\csname val@heal-worse-high\endcsname{2.5}
+\expandafter\def\csname val@heal-worse-low\endcsname{1.6}
 \expandafter\def\csname val@help-cry-locked\endcsname{8}
-\expandafter\def\csname val@help-cry-locked-ticks\endcsname{94}
+\expandafter\def\csname val@help-cry-locked-ticks\endcsname{94.5}
 \expandafter\def\csname val@help-cry-pair\endcsname{54}
-\expandafter\def\csname val@help-cry-pair-ticks\endcsname{49}
+\expandafter\def\csname val@help-cry-pair-ticks\endcsname{45.5}
 \expandafter\def\csname val@help-cry-random\endcsname{30}
 \expandafter\def\csname val@help-cry-random-ticks\endcsname{60}
-\expandafter\def\csname val@help-drop-locked\endcsname{8}
-\expandafter\def\csname val@help-drop-locked-ticks\endcsname{735.5}
-\expandafter\def\csname val@help-drop-pair\endcsname{53}
-\expandafter\def\csname val@help-drop-pair-ticks\endcsname{47.5}
+\expandafter\def\csname val@help-drop-locked\endcsname{7}
+\expandafter\def\csname val@help-drop-locked-ticks\endcsname{726}
+\expandafter\def\csname val@help-drop-pair\endcsname{54}
+\expandafter\def\csname val@help-drop-pair-ticks\endcsname{44.5}
 \expandafter\def\csname val@help-drop-random\endcsname{30}
 \expandafter\def\csname val@help-drop-random-ticks\endcsname{60}
 \expandafter\def\csname val@help-gap-locked\endcsname{8}
-\expandafter\def\csname val@help-gap-locked-ticks\endcsname{91}
+\expandafter\def\csname val@help-gap-locked-ticks\endcsname{96}
 \expandafter\def\csname val@help-gap-pair\endcsname{54}
-\expandafter\def\csname val@help-gap-pair-ticks\endcsname{49}
+\expandafter\def\csname val@help-gap-pair-ticks\endcsname{48}
 \expandafter\def\csname val@help-gap-random\endcsname{30}
 \expandafter\def\csname val@help-gap-random-ticks\endcsname{60}
-\expandafter\def\csname val@help-late-locked\endcsname{8}
+\expandafter\def\csname val@help-late-locked\endcsname{6}
 \expandafter\def\csname val@help-late-locked-ticks\endcsname{82.5}
-\expandafter\def\csname val@help-late-pair\endcsname{45}
+\expandafter\def\csname val@help-late-pair\endcsname{47}
 \expandafter\def\csname val@help-late-pair-ticks\endcsname{53.5}
 \expandafter\def\csname val@help-late-random\endcsname{28}
 \expandafter\def\csname val@help-late-random-ticks\endcsname{66.5}
 \expandafter\def\csname val@help-none-locked\endcsname{8}
-\expandafter\def\csname val@help-none-locked-ticks\endcsname{94}
+\expandafter\def\csname val@help-none-locked-ticks\endcsname{94.5}
 \expandafter\def\csname val@help-none-pair\endcsname{54}
-\expandafter\def\csname val@help-none-pair-ticks\endcsname{47.5}
+\expandafter\def\csname val@help-none-pair-ticks\endcsname{44.5}
 \expandafter\def\csname val@help-none-random\endcsname{30}
 \expandafter\def\csname val@help-none-random-ticks\endcsname{60}
 \expandafter\def\csname val@help-order-locked\endcsname{8}
-\expandafter\def\csname val@help-order-locked-ticks\endcsname{94.5}
+\expandafter\def\csname val@help-order-locked-ticks\endcsname{90.5}
 \expandafter\def\csname val@help-order-pair\endcsname{54}
-\expandafter\def\csname val@help-order-pair-ticks\endcsname{44}
+\expandafter\def\csname val@help-order-pair-ticks\endcsname{47}
 \expandafter\def\csname val@help-order-random\endcsname{30}
-\expandafter\def\csname val@help-order-random-ticks\endcsname{56.5}
+\expandafter\def\csname val@help-order-random-ticks\endcsname{55.5}
 \expandafter\def\csname val@help-patience-locked\endcsname{8}
-\expandafter\def\csname val@help-patience-locked-ticks\endcsname{95.5}
+\expandafter\def\csname val@help-patience-locked-ticks\endcsname{91.5}
 \expandafter\def\csname val@help-patience-pair\endcsname{54}
-\expandafter\def\csname val@help-patience-pair-ticks\endcsname{46}
+\expandafter\def\csname val@help-patience-pair-ticks\endcsname{45}
 \expandafter\def\csname val@help-patience-random\endcsname{30}
-\expandafter\def\csname val@help-patience-random-ticks\endcsname{57}
+\expandafter\def\csname val@help-patience-random-ticks\endcsname{60.5}
 \expandafter\def\csname val@help-shake-locked\endcsname{5}
-\expandafter\def\csname val@help-shake-locked-ticks\endcsname{94}
+\expandafter\def\csname val@help-shake-locked-ticks\endcsname{94.5}
 \expandafter\def\csname val@help-shake-pair\endcsname{54}
-\expandafter\def\csname val@help-shake-pair-ticks\endcsname{47.5}
+\expandafter\def\csname val@help-shake-pair-ticks\endcsname{44.5}
 \expandafter\def\csname val@help-shake-random\endcsname{30}
 \expandafter\def\csname val@help-shake-random-ticks\endcsname{60}
 \expandafter\def\csname val@help-vote-locked\endcsname{8}
-\expandafter\def\csname val@help-vote-locked-ticks\endcsname{360.5}
+\expandafter\def\csname val@help-vote-locked-ticks\endcsname{369}
 \expandafter\def\csname val@help-vote-pair\endcsname{54}
-\expandafter\def\csname val@help-vote-pair-ticks\endcsname{47.5}
+\expandafter\def\csname val@help-vote-pair-ticks\endcsname{44.5}
 \expandafter\def\csname val@help-vote-random\endcsname{30}
-\expandafter\def\csname val@help-vote-random-ticks\endcsname{59}
-\expandafter\def\csname val@library-max-128\endcsname{346}
-\expandafter\def\csname val@library-max-64\endcsname{200}
+\expandafter\def\csname val@help-vote-random-ticks\endcsname{58}
+\expandafter\def\csname val@library-max-128\endcsname{359}
+\expandafter\def\csname val@library-max-64\endcsname{199}
 \expandafter\def\csname val@library-runs\endcsname{1{,}554}
+\expandafter\def\csname val@library-shaken\endcsname{0}
+\expandafter\def\csname val@library-shaken-of\endcsname{none of the 1{,}554}
+\expandafter\def\csname val@library-shaken-word\endcsname{no}
 \expandafter\def\csname val@library-shapes\endcsname{777}
+\expandafter\def\csname val@library-slowest-128\endcsname{a bicycle that became a helix}
+\expandafter\def\csname val@library-slowest-64\endcsname{a pair of headphones that became a moustache}
 \expandafter\def\csname val@library-solved\endcsname{1{,}554}
+\expandafter\def\csname val@library-solved-of\endcsname{all 1{,}554}
+\expandafter\def\csname val@library-solved-word\endcsname{every}
+\expandafter\def\csname val@library-steps-128\endcsname{1{,}032}
+\expandafter\def\csname val@library-steps-64\endcsname{342}
 \expandafter\def\csname val@library-ticks-128\endcsname{76}
+\expandafter\def\csname val@library-ticks-128-high\endcsname{131}
+\expandafter\def\csname val@library-ticks-128-low\endcsname{51}
 \expandafter\def\csname val@library-ticks-64\endcsname{49}
-\expandafter\def\csname val@meet-alone\endcsname{35}
+\expandafter\def\csname val@library-ticks-64-high\endcsname{86}
+\expandafter\def\csname val@library-ticks-64-low\endcsname{33}
+\expandafter\def\csname val@life-bridge-counting\endcsname{1}
+\expandafter\def\csname val@life-bridge-end\endcsname{246}
+\expandafter\def\csname val@life-bridge-healed\endcsname{66}
+\expandafter\def\csname val@life-bridge-left\endcsname{256}
+\expandafter\def\csname val@life-bridge-lost\endcsname{0}
+\expandafter\def\csname val@life-bridge-merging\endcsname{33}
+\expandafter\def\csname val@life-bridge-n\endcsname{256}
+\expandafter\def\csname val@life-bridge-parts\endcsname{two}
+\expandafter\def\csname val@life-bridge-pieces\endcsname{two}
+\expandafter\def\csname val@life-bridge-steps\endcsname{16{,}578}
+\expandafter\def\csname val@life-bridge-touch\endcsname{134}
+\expandafter\def\csname val@life-bridge-whole\endcsname{128}
+\expandafter\def\csname val@life-chair-counting\endcsname{80}
+\expandafter\def\csname val@life-chair-end\endcsname{163}
+\expandafter\def\csname val@life-chair-healed\endcsname{67}
+\expandafter\def\csname val@life-chair-left\endcsname{83}
+\expandafter\def\csname val@life-chair-lost\endcsname{45}
+\expandafter\def\csname val@life-chair-merging\endcsname{48}
+\expandafter\def\csname val@life-chair-n\endcsname{128}
+\expandafter\def\csname val@life-chair-parts\endcsname{two}
+\expandafter\def\csname val@life-chair-pieces\endcsname{two}
+\expandafter\def\csname val@life-chair-steps\endcsname{5{,}217}
+\expandafter\def\csname val@life-chair-touch\endcsname{6}
+\expandafter\def\csname val@life-chair-whole\endcsname{120}
+\expandafter\def\csname val@life-hand-counting\endcsname{25}
+\expandafter\def\csname val@life-hand-healed\endcsname{88}
+\expandafter\def\csname val@life-hand-joined\endcsname{23}
+\expandafter\def\csname val@life-hand-left\endcsname{162}
+\expandafter\def\csname val@life-hand-lost\endcsname{94}
+\expandafter\def\csname val@life-hand-n\endcsname{256}
+\expandafter\def\csname val@life-hand-parts\endcsname{one}
+\expandafter\def\csname val@life-hand-pieces\endcsname{four}
+\expandafter\def\csname val@life-hand-whole\endcsname{86}
+\expandafter\def\csname val@life-heart-back\endcsname{73}
+\expandafter\def\csname val@life-heart-back-home\endcsname{56}
+\expandafter\def\csname val@life-heart-counting\endcsname{1}
+\expandafter\def\csname val@life-heart-healed\endcsname{36}
+\expandafter\def\csname val@life-heart-joined\endcsname{4}
+\expandafter\def\csname val@life-heart-last\endcsname{101}
+\expandafter\def\csname val@life-heart-left\endcsname{112}
+\expandafter\def\csname val@life-heart-lost\endcsname{16}
+\expandafter\def\csname val@life-heart-n\endcsname{128}
+\expandafter\def\csname val@life-heart-parts\endcsname{one}
+\expandafter\def\csname val@life-heart-pieces\endcsname{two}
+\expandafter\def\csname val@life-heart-whole\endcsname{59}
+\expandafter\def\csname val@lines-audit\endcsname{598}
+\expandafter\def\csname val@lines-audit-round\endcsname{600}
+\expandafter\def\csname val@lines-module\endcsname{1{,}248}
+\expandafter\def\csname val@lines-module-round\endcsname{1{,}200}
+\expandafter\def\csname val@lines-places\endcsname{626}
+\expandafter\def\csname val@lines-places-round\endcsname{600}
+\expandafter\def\csname val@lines-world\endcsname{600}
+\expandafter\def\csname val@lines-world-round\endcsname{600}
+\expandafter\def\csname val@locked-runs\endcsname{114}
+\expandafter\def\csname val@locked-solved\endcsname{114}
+\expandafter\def\csname val@locked-solved-of\endcsname{all 114}
+\expandafter\def\csname val@locked-solved-word\endcsname{every}
+\expandafter\def\csname val@meet-alone\endcsname{36}
+\expandafter\def\csname val@meet-alone-high\endcsname{69}
+\expandafter\def\csname val@meet-alone-low\endcsname{22}
 \expandafter\def\csname val@meet-runs\endcsname{57}
-\expandafter\def\csname val@meet-together\endcsname{154}
-\expandafter\def\csname val@meet-touched\endcsname{85}
+\expandafter\def\csname val@meet-slowest\endcsname{bridge on thin legs}
+\expandafter\def\csname val@meet-slowest-ticks\endcsname{282, 477, 495}
+\expandafter\def\csname val@meet-together\endcsname{153}
+\expandafter\def\csname val@meet-together-high\endcsname{278}
+\expandafter\def\csname val@meet-together-low\endcsname{125}
+\expandafter\def\csname val@meet-touched\endcsname{82}
+\expandafter\def\csname val@meet-touched-high\endcsname{117}
+\expandafter\def\csname val@meet-touched-low\endcsname{63}
 \expandafter\def\csname val@meet-whole\endcsname{57}
+\expandafter\def\csname val@meet-whole-of\endcsname{all 57}
+\expandafter\def\csname val@meet-whole-word\endcsname{every}
+\expandafter\def\csname val@nine-all\endcsname{57}
+\expandafter\def\csname val@nine-fastest\endcsname{15}
+\expandafter\def\csname val@nine-list\endcsname{15,\ 18,\ 24,\ 17,\ 27,\ 23,\ 48,\ 38,\ 27}
+\expandafter\def\csname val@nine-mean\endcsname{26}
+\expandafter\def\csname val@nine-median\endcsname{24}
+\expandafter\def\csname val@nine-slowest\endcsname{91}
+\expandafter\def\csname val@nine-sorted\endcsname{15, 17, 18, 23, \mathbf{24}, 27, 27, 38, 48}
+\expandafter\def\csname val@nine-sum\endcsname{237}
 \expandafter\def\csname val@noise-alarms\endcsname{0}
+\expandafter\def\csname val@noise-alarms-of\endcsname{none of the 540}
+\expandafter\def\csname val@noise-alarms-word\endcsname{no}
+\expandafter\def\csname val@noise-all-steps-0\endcsname{341}
+\expandafter\def\csname val@noise-all-steps-10\endcsname{324}
+\expandafter\def\csname val@noise-all-steps-20\endcsname{330.5}
+\expandafter\def\csname val@noise-all-steps-30\endcsname{334}
+\expandafter\def\csname val@noise-all-steps-40\endcsname{333}
+\expandafter\def\csname val@noise-all-steps-50\endcsname{331.5}
+\expandafter\def\csname val@noise-all-steps-60\endcsname{341}
+\expandafter\def\csname val@noise-all-steps-70\endcsname{349}
+\expandafter\def\csname val@noise-all-steps-80\endcsname{448.5}
+\expandafter\def\csname val@noise-all-steps-90\endcsname{87}
+\expandafter\def\csname val@noise-calm-high\endcsname{52}
+\expandafter\def\csname val@noise-calm-low\endcsname{43}
+\expandafter\def\csname val@noise-lost-0\endcsname{0}
+\expandafter\def\csname val@noise-lost-10\endcsname{0}
+\expandafter\def\csname val@noise-lost-20\endcsname{0}
+\expandafter\def\csname val@noise-lost-30\endcsname{0}
+\expandafter\def\csname val@noise-lost-40\endcsname{0}
+\expandafter\def\csname val@noise-lost-50\endcsname{0}
+\expandafter\def\csname val@noise-lost-60\endcsname{0}
+\expandafter\def\csname val@noise-lost-70\endcsname{0}
+\expandafter\def\csname val@noise-lost-80\endcsname{5}
+\expandafter\def\csname val@noise-lost-90\endcsname{54}
 \expandafter\def\csname val@noise-runs\endcsname{540}
+\expandafter\def\csname val@noise-shaken-0\endcsname{0}
+\expandafter\def\csname val@noise-shaken-10\endcsname{0}
+\expandafter\def\csname val@noise-shaken-20\endcsname{0}
+\expandafter\def\csname val@noise-shaken-30\endcsname{0}
+\expandafter\def\csname val@noise-shaken-40\endcsname{0}
+\expandafter\def\csname val@noise-shaken-50\endcsname{0}
+\expandafter\def\csname val@noise-shaken-60\endcsname{0}
+\expandafter\def\csname val@noise-shaken-70\endcsname{0}
+\expandafter\def\csname val@noise-shaken-80\endcsname{27}
+\expandafter\def\csname val@noise-shaken-90\endcsname{52}
 \expandafter\def\csname val@noise-solved-0\endcsname{54}
+\expandafter\def\csname val@noise-solved-0-of\endcsname{all 54}
+\expandafter\def\csname val@noise-solved-0-word\endcsname{every}
 \expandafter\def\csname val@noise-solved-10\endcsname{54}
+\expandafter\def\csname val@noise-solved-10-of\endcsname{all 54}
+\expandafter\def\csname val@noise-solved-10-word\endcsname{every}
 \expandafter\def\csname val@noise-solved-20\endcsname{54}
+\expandafter\def\csname val@noise-solved-20-of\endcsname{all 54}
+\expandafter\def\csname val@noise-solved-20-word\endcsname{every}
 \expandafter\def\csname val@noise-solved-30\endcsname{54}
+\expandafter\def\csname val@noise-solved-30-of\endcsname{all 54}
+\expandafter\def\csname val@noise-solved-30-word\endcsname{every}
 \expandafter\def\csname val@noise-solved-40\endcsname{54}
+\expandafter\def\csname val@noise-solved-40-of\endcsname{all 54}
+\expandafter\def\csname val@noise-solved-40-word\endcsname{every}
 \expandafter\def\csname val@noise-solved-50\endcsname{54}
+\expandafter\def\csname val@noise-solved-50-of\endcsname{all 54}
+\expandafter\def\csname val@noise-solved-50-word\endcsname{every}
 \expandafter\def\csname val@noise-solved-60\endcsname{54}
+\expandafter\def\csname val@noise-solved-60-of\endcsname{all 54}
+\expandafter\def\csname val@noise-solved-60-word\endcsname{every}
 \expandafter\def\csname val@noise-solved-70\endcsname{54}
-\expandafter\def\csname val@noise-solved-80\endcsname{51}
+\expandafter\def\csname val@noise-solved-70-of\endcsname{all 54}
+\expandafter\def\csname val@noise-solved-70-word\endcsname{every}
+\expandafter\def\csname val@noise-solved-80\endcsname{49}
+\expandafter\def\csname val@noise-solved-80-of\endcsname{49 of the 54}
+\expandafter\def\csname val@noise-solved-80-word\endcsname{49 of 54}
 \expandafter\def\csname val@noise-solved-90\endcsname{0}
-\expandafter\def\csname val@noise-ticks-0\endcsname{47.5}
-\expandafter\def\csname val@noise-ticks-10\endcsname{48}
+\expandafter\def\csname val@noise-solved-90-of\endcsname{none of the 54}
+\expandafter\def\csname val@noise-solved-90-word\endcsname{no}
+\expandafter\def\csname val@noise-steps-0\endcsname{341}
+\expandafter\def\csname val@noise-steps-10\endcsname{324}
+\expandafter\def\csname val@noise-steps-20\endcsname{330.5}
+\expandafter\def\csname val@noise-steps-30\endcsname{334}
+\expandafter\def\csname val@noise-steps-40\endcsname{333}
+\expandafter\def\csname val@noise-steps-50\endcsname{331.5}
+\expandafter\def\csname val@noise-steps-60\endcsname{341}
+\expandafter\def\csname val@noise-steps-70\endcsname{349}
+\expandafter\def\csname val@noise-steps-80\endcsname{426}
+\expandafter\def\csname val@noise-steps-90\endcsname{--}
+\expandafter\def\csname val@noise-ticks-0\endcsname{44.5}
+\expandafter\def\csname val@noise-ticks-10\endcsname{45}
 \expandafter\def\csname val@noise-ticks-20\endcsname{43}
-\expandafter\def\csname val@noise-ticks-30\endcsname{47.5}
-\expandafter\def\csname val@noise-ticks-40\endcsname{51}
-\expandafter\def\csname val@noise-ticks-50\endcsname{58}
-\expandafter\def\csname val@noise-ticks-60\endcsname{84.5}
-\expandafter\def\csname val@noise-ticks-70\endcsname{199.5}
-\expandafter\def\csname val@noise-ticks-80\endcsname{1{,}068}
+\expandafter\def\csname val@noise-ticks-30\endcsname{48.5}
+\expandafter\def\csname val@noise-ticks-40\endcsname{52}
+\expandafter\def\csname val@noise-ticks-50\endcsname{62}
+\expandafter\def\csname val@noise-ticks-60\endcsname{91}
+\expandafter\def\csname val@noise-ticks-70\endcsname{178}
+\expandafter\def\csname val@noise-ticks-80\endcsname{996}
 \expandafter\def\csname val@noise-ticks-90\endcsname{--}
-\expandafter\def\csname val@pairs-adversarial-128\endcsname{142}
-\expandafter\def\csname val@pairs-adversarial-256\endcsname{198}
+\expandafter\def\csname val@pairs-adversarial-128\endcsname{140}
+\expandafter\def\csname val@pairs-adversarial-256\endcsname{200.5}
 \expandafter\def\csname val@pairs-adversarial-32\endcsname{28}
-\expandafter\def\csname val@pairs-adversarial-512\endcsname{430}
+\expandafter\def\csname val@pairs-adversarial-512\endcsname{336}
 \expandafter\def\csname val@pairs-adversarial-64\endcsname{78}
 \expandafter\def\csname val@pairs-alarms\endcsname{0}
+\expandafter\def\csname val@pairs-alarms-of\endcsname{none of the 534}
+\expandafter\def\csname val@pairs-alarms-word\endcsname{no}
+\expandafter\def\csname val@pairs-best-n\endcsname{512}
+\expandafter\def\csname val@pairs-best-plan\endcsname{564}
+\expandafter\def\csname val@pairs-best-start\endcsname{a cube}
+\expandafter\def\csname val@pairs-best-swarm\endcsname{465}
+\expandafter\def\csname val@pairs-best-target\endcsname{a chair}
+\expandafter\def\csname val@pairs-close-n\endcsname{128}
+\expandafter\def\csname val@pairs-close-plan\endcsname{447}
+\expandafter\def\csname val@pairs-close-start\endcsname{a helix}
+\expandafter\def\csname val@pairs-close-swarm\endcsname{440}
+\expandafter\def\csname val@pairs-close-target\endcsname{an hourglass}
 \expandafter\def\csname val@pairs-counted-128\endcsname{4}
 \expandafter\def\csname val@pairs-counted-256\endcsname{4}
 \expandafter\def\csname val@pairs-counted-32\endcsname{2}
 \expandafter\def\csname val@pairs-counted-512\endcsname{5}
 \expandafter\def\csname val@pairs-counted-64\endcsname{3}
-\expandafter\def\csname val@pairs-easy-128\endcsname{44.5}
-\expandafter\def\csname val@pairs-easy-256\endcsname{44.5}
+\expandafter\def\csname val@pairs-easy-128\endcsname{44}
+\expandafter\def\csname val@pairs-easy-256\endcsname{42.5}
 \expandafter\def\csname val@pairs-easy-32\endcsname{20.5}
-\expandafter\def\csname val@pairs-easy-512\endcsname{70}
-\expandafter\def\csname val@pairs-easy-64\endcsname{28}
-\expandafter\def\csname val@pairs-everyday-128\endcsname{66}
-\expandafter\def\csname val@pairs-everyday-256\endcsname{93.5}
+\expandafter\def\csname val@pairs-easy-512\endcsname{68}
+\expandafter\def\csname val@pairs-easy-64\endcsname{30}
+\expandafter\def\csname val@pairs-everyday-128\endcsname{64}
+\expandafter\def\csname val@pairs-everyday-256\endcsname{112.5}
 \expandafter\def\csname val@pairs-everyday-32\endcsname{29}
-\expandafter\def\csname val@pairs-everyday-512\endcsname{268.5}
-\expandafter\def\csname val@pairs-everyday-64\endcsname{46}
+\expandafter\def\csname val@pairs-everyday-512\endcsname{274}
+\expandafter\def\csname val@pairs-everyday-64\endcsname{45}
+\expandafter\def\csname val@pairs-faster\endcsname{four}
+\expandafter\def\csname val@pairs-faster-least\endcsname{128}
+\expandafter\def\csname val@pairs-growth\endcsname{2.8}
 \expandafter\def\csname val@pairs-high-128\endcsname{166}
-\expandafter\def\csname val@pairs-high-256\endcsname{219}
-\expandafter\def\csname val@pairs-high-32\endcsname{50}
-\expandafter\def\csname val@pairs-high-512\endcsname{493}
-\expandafter\def\csname val@pairs-high-64\endcsname{99}
+\expandafter\def\csname val@pairs-high-256\endcsname{244}
+\expandafter\def\csname val@pairs-high-32\endcsname{51}
+\expandafter\def\csname val@pairs-high-512\endcsname{525}
+\expandafter\def\csname val@pairs-high-64\endcsname{101}
 \expandafter\def\csname val@pairs-longer-128\endcsname{1.3}
 \expandafter\def\csname val@pairs-longer-256\endcsname{1.3}
 \expandafter\def\csname val@pairs-longer-32\endcsname{1.2}
 \expandafter\def\csname val@pairs-longer-512\endcsname{1.5}
-\expandafter\def\csname val@pairs-longer-64\endcsname{1.3}
+\expandafter\def\csname val@pairs-longer-64\endcsname{1.2}
+\expandafter\def\csname val@pairs-middle-128\endcsname{1.44}
+\expandafter\def\csname val@pairs-middle-128-high\endcsname{2.53}
+\expandafter\def\csname val@pairs-middle-128-low\endcsname{1.16}
+\expandafter\def\csname val@pairs-middle-256\endcsname{1.62}
+\expandafter\def\csname val@pairs-middle-256-high\endcsname{2.92}
+\expandafter\def\csname val@pairs-middle-256-low\endcsname{1.03}
+\expandafter\def\csname val@pairs-middle-32\endcsname{1.91}
+\expandafter\def\csname val@pairs-middle-32-high\endcsname{2.55}
+\expandafter\def\csname val@pairs-middle-32-low\endcsname{1.26}
+\expandafter\def\csname val@pairs-middle-512\endcsname{1.44}
+\expandafter\def\csname val@pairs-middle-512-high\endcsname{2.13}
+\expandafter\def\csname val@pairs-middle-512-low\endcsname{0.97}
+\expandafter\def\csname val@pairs-middle-64\endcsname{1.74}
+\expandafter\def\csname val@pairs-middle-64-high\endcsname{2.57}
+\expandafter\def\csname val@pairs-middle-64-low\endcsname{1.28}
+\expandafter\def\csname val@pairs-more-steps\endcsname{57}
+\expandafter\def\csname val@pairs-more-ticks\endcsname{8}
 \expandafter\def\csname val@pairs-most-128\endcsname{30}
-\expandafter\def\csname val@pairs-most-256\endcsname{49}
+\expandafter\def\csname val@pairs-most-256\endcsname{48}
 \expandafter\def\csname val@pairs-most-32\endcsname{8}
 \expandafter\def\csname val@pairs-most-512\endcsname{86}
 \expandafter\def\csname val@pairs-most-64\endcsname{17}
 \expandafter\def\csname val@pairs-pairs\endcsname{54}
-\expandafter\def\csname val@pairs-ratio-128\endcsname{1.7}
-\expandafter\def\csname val@pairs-ratio-256\endcsname{1.7}
+\expandafter\def\csname val@pairs-pairs-128\endcsname{54}
+\expandafter\def\csname val@pairs-pairs-256\endcsname{18}
+\expandafter\def\csname val@pairs-pairs-32\endcsname{54}
+\expandafter\def\csname val@pairs-pairs-512\endcsname{4}
+\expandafter\def\csname val@pairs-pairs-64\endcsname{54}
+\expandafter\def\csname val@pairs-ratio-128\endcsname{1.8}
+\expandafter\def\csname val@pairs-ratio-256\endcsname{1.9}
 \expandafter\def\csname val@pairs-ratio-32\endcsname{1.7}
-\expandafter\def\csname val@pairs-ratio-512\endcsname{2.9}
+\expandafter\def\csname val@pairs-ratio-512\endcsname{1.9}
 \expandafter\def\csname val@pairs-ratio-64\endcsname{1.5}
 \expandafter\def\csname val@pairs-runs\endcsname{534}
+\expandafter\def\csname val@pairs-runs-128\endcsname{162}
+\expandafter\def\csname val@pairs-runs-256\endcsname{36}
+\expandafter\def\csname val@pairs-runs-32\endcsname{162}
+\expandafter\def\csname val@pairs-runs-512\endcsname{12}
+\expandafter\def\csname val@pairs-runs-64\endcsname{162}
 \expandafter\def\csname val@pairs-shaken\endcsname{0}
+\expandafter\def\csname val@pairs-shaken-of\endcsname{none of the 534}
+\expandafter\def\csname val@pairs-shaken-word\endcsname{no}
+\expandafter\def\csname val@pairs-slowest\endcsname{422, 440, 444}
+\expandafter\def\csname val@pairs-slowest-start\endcsname{a helix}
+\expandafter\def\csname val@pairs-slowest-target\endcsname{an hourglass}
 \expandafter\def\csname val@pairs-solved\endcsname{534}
-\expandafter\def\csname val@pairs-steps-128\endcsname{808.5}
-\expandafter\def\csname val@pairs-steps-256\endcsname{2{,}069}
+\expandafter\def\csname val@pairs-solved-of\endcsname{all 534}
+\expandafter\def\csname val@pairs-solved-word\endcsname{every}
+\expandafter\def\csname val@pairs-steps-128\endcsname{790.5}
+\expandafter\def\csname val@pairs-steps-256\endcsname{2{,}103}
 \expandafter\def\csname val@pairs-steps-32\endcsname{98}
-\expandafter\def\csname val@pairs-steps-512\endcsname{5{,}734}
-\expandafter\def\csname val@pairs-steps-64\endcsname{332}
+\expandafter\def\csname val@pairs-steps-512\endcsname{5{,}543}
+\expandafter\def\csname val@pairs-steps-64\endcsname{319.5}
 \expandafter\def\csname val@pairs-ticks-128\endcsname{72}
-\expandafter\def\csname val@pairs-ticks-256\endcsname{110.5}
+\expandafter\def\csname val@pairs-ticks-256\endcsname{123.5}
 \expandafter\def\csname val@pairs-ticks-32\endcsname{26}
-\expandafter\def\csname val@pairs-ticks-512\endcsname{265}
-\expandafter\def\csname val@pairs-ticks-64\endcsname{46}
-\expandafter\def\csname val@plan-adversarial-128\endcsname{74}
-\expandafter\def\csname val@plan-adversarial-256\endcsname{116}
+\expandafter\def\csname val@pairs-ticks-512\endcsname{207}
+\expandafter\def\csname val@pairs-ticks-64\endcsname{45}
+\expandafter\def\csname val@pairs-walks-128\endcsname{1.30}
+\expandafter\def\csname val@pairs-walks-128-high\endcsname{2.08}
+\expandafter\def\csname val@pairs-walks-128-low\endcsname{1.06}
+\expandafter\def\csname val@pairs-walks-256\endcsname{1.42}
+\expandafter\def\csname val@pairs-walks-256-high\endcsname{2.52}
+\expandafter\def\csname val@pairs-walks-256-low\endcsname{1.19}
+\expandafter\def\csname val@pairs-walks-32\endcsname{1.27}
+\expandafter\def\csname val@pairs-walks-32-high\endcsname{1.66}
+\expandafter\def\csname val@pairs-walks-32-low\endcsname{1.04}
+\expandafter\def\csname val@pairs-walks-512\endcsname{1.45}
+\expandafter\def\csname val@pairs-walks-512-high\endcsname{1.67}
+\expandafter\def\csname val@pairs-walks-512-low\endcsname{1.22}
+\expandafter\def\csname val@pairs-walks-64\endcsname{1.30}
+\expandafter\def\csname val@pairs-walks-64-high\endcsname{2.12}
+\expandafter\def\csname val@pairs-walks-64-low\endcsname{1.07}
+\expandafter\def\csname val@pairs-worst-128-plan\endcsname{21}
+\expandafter\def\csname val@pairs-worst-128-plan-steps\endcsname{243}
+\expandafter\def\csname val@pairs-worst-128-ratio\endcsname{7.9}
+\expandafter\def\csname val@pairs-worst-128-start\endcsname{a cube}
+\expandafter\def\csname val@pairs-worst-128-steps\endcsname{453}
+\expandafter\def\csname val@pairs-worst-128-swarm\endcsname{166}
+\expandafter\def\csname val@pairs-worst-128-target\endcsname{a hollow sphere}
+\expandafter\def\csname val@pairs-worst-256-plan\endcsname{36}
+\expandafter\def\csname val@pairs-worst-256-plan-steps\endcsname{913}
+\expandafter\def\csname val@pairs-worst-256-ratio\endcsname{6.5}
+\expandafter\def\csname val@pairs-worst-256-start\endcsname{a cube}
+\expandafter\def\csname val@pairs-worst-256-steps\endcsname{1{,}718}
+\expandafter\def\csname val@pairs-worst-256-swarm\endcsname{233.5}
+\expandafter\def\csname val@pairs-worst-256-target\endcsname{a hollow sphere}
+\expandafter\def\csname val@pairs-worst-32-plan\endcsname{8}
+\expandafter\def\csname val@pairs-worst-32-plan-steps\endcsname{36}
+\expandafter\def\csname val@pairs-worst-32-ratio\endcsname{5.0}
+\expandafter\def\csname val@pairs-worst-32-start\endcsname{a staircase}
+\expandafter\def\csname val@pairs-worst-32-steps\endcsname{60}
+\expandafter\def\csname val@pairs-worst-32-swarm\endcsname{40}
+\expandafter\def\csname val@pairs-worst-32-target\endcsname{a dome}
+\expandafter\def\csname val@pairs-worst-512-plan\endcsname{142}
+\expandafter\def\csname val@pairs-worst-512-plan-steps\endcsname{3{,}996}
+\expandafter\def\csname val@pairs-worst-512-ratio\endcsname{2.4}
+\expandafter\def\csname val@pairs-worst-512-start\endcsname{a cube}
+\expandafter\def\csname val@pairs-worst-512-steps\endcsname{6{,}806}
+\expandafter\def\csname val@pairs-worst-512-swarm\endcsname{336}
+\expandafter\def\csname val@pairs-worst-512-target\endcsname{a hollow sphere}
+\expandafter\def\csname val@pairs-worst-64-plan\endcsname{12}
+\expandafter\def\csname val@pairs-worst-64-plan-steps\endcsname{108}
+\expandafter\def\csname val@pairs-worst-64-ratio\endcsname{3.6}
+\expandafter\def\csname val@pairs-worst-64-start\endcsname{a cube}
+\expandafter\def\csname val@pairs-worst-64-steps\endcsname{204}
+\expandafter\def\csname val@pairs-worst-64-swarm\endcsname{43}
+\expandafter\def\csname val@pairs-worst-64-target\endcsname{a mug}
+\expandafter\def\csname val@patch-new-five-128-steps\endcsname{164}
+\expandafter\def\csname val@patch-new-five-128-ticks\endcsname{35}
+\expandafter\def\csname val@patch-new-five-64-steps\endcsname{87}
+\expandafter\def\csname val@patch-new-five-64-ticks\endcsname{31}
+\expandafter\def\csname val@patch-new-head-128-steps\endcsname{35}
+\expandafter\def\csname val@patch-new-head-128-ticks\endcsname{34}
+\expandafter\def\csname val@patch-new-head-64-steps\endcsname{33}
+\expandafter\def\csname val@patch-new-head-64-ticks\endcsname{22}
+\expandafter\def\csname val@patch-new-one-128-steps\endcsname{30}
+\expandafter\def\csname val@patch-new-one-128-ticks\endcsname{27}
+\expandafter\def\csname val@patch-new-one-64-steps\endcsname{39}
+\expandafter\def\csname val@patch-new-one-64-ticks\endcsname{24}
+\expandafter\def\csname val@patch-old-five-128-steps\endcsname{55}
+\expandafter\def\csname val@patch-old-five-128-ticks\endcsname{29}
+\expandafter\def\csname val@patch-old-five-64-steps\endcsname{87}
+\expandafter\def\csname val@patch-old-five-64-ticks\endcsname{31}
+\expandafter\def\csname val@patch-old-head-128-steps\endcsname{19}
+\expandafter\def\csname val@patch-old-head-128-ticks\endcsname{26}
+\expandafter\def\csname val@patch-old-head-64-steps\endcsname{12}
+\expandafter\def\csname val@patch-old-head-64-ticks\endcsname{18}
+\expandafter\def\csname val@patch-old-one-128-steps\endcsname{10}
+\expandafter\def\csname val@patch-old-one-128-ticks\endcsname{14}
+\expandafter\def\csname val@patch-old-one-64-steps\endcsname{11}
+\expandafter\def\csname val@patch-old-one-64-ticks\endcsname{14}
+\expandafter\def\csname val@plan-adversarial-128\endcsname{72}
+\expandafter\def\csname val@plan-adversarial-256\endcsname{117.5}
 \expandafter\def\csname val@plan-adversarial-32\endcsname{16}
-\expandafter\def\csname val@plan-adversarial-512\endcsname{103}
-\expandafter\def\csname val@plan-adversarial-64\endcsname{42}
-\expandafter\def\csname val@plan-easy-128\endcsname{28}
+\expandafter\def\csname val@plan-adversarial-512\endcsname{142}
+\expandafter\def\csname val@plan-adversarial-64\endcsname{39}
+\expandafter\def\csname val@plan-easy-128\endcsname{29}
 \expandafter\def\csname val@plan-easy-256\endcsname{26}
 \expandafter\def\csname val@plan-easy-32\endcsname{12}
-\expandafter\def\csname val@plan-easy-512\endcsname{53}
-\expandafter\def\csname val@plan-easy-64\endcsname{17}
+\expandafter\def\csname val@plan-easy-512\endcsname{52}
+\expandafter\def\csname val@plan-easy-64\endcsname{18.5}
 \expandafter\def\csname val@plan-everyday-128\endcsname{41}
-\expandafter\def\csname val@plan-everyday-256\endcsname{69}
+\expandafter\def\csname val@plan-everyday-256\endcsname{70}
 \expandafter\def\csname val@plan-everyday-32\endcsname{14}
-\expandafter\def\csname val@plan-everyday-512\endcsname{341.5}
-\expandafter\def\csname val@plan-everyday-64\endcsname{29}
-\expandafter\def\csname val@plan-steps-128\endcsname{618.5}
-\expandafter\def\csname val@plan-steps-256\endcsname{1{,}630}
+\expandafter\def\csname val@plan-everyday-512\endcsname{318}
+\expandafter\def\csname val@plan-everyday-64\endcsname{28}
+\expandafter\def\csname val@plan-steps-128\endcsname{614}
+\expandafter\def\csname val@plan-steps-256\endcsname{1{,}607}
 \expandafter\def\csname val@plan-steps-32\endcsname{82}
-\expandafter\def\csname val@plan-steps-512\endcsname{3{,}787}
-\expandafter\def\csname val@plan-steps-64\endcsname{264}
-\expandafter\def\csname val@plan-ticks-128\endcsname{42}
-\expandafter\def\csname val@plan-ticks-256\endcsname{64.5}
+\expandafter\def\csname val@plan-steps-512\endcsname{3{,}715}
+\expandafter\def\csname val@plan-steps-64\endcsname{259}
+\expandafter\def\csname val@plan-ticks-128\endcsname{41}
+\expandafter\def\csname val@plan-ticks-256\endcsname{65}
 \expandafter\def\csname val@plan-ticks-32\endcsname{15}
-\expandafter\def\csname val@plan-ticks-512\endcsname{90.5}
+\expandafter\def\csname val@plan-ticks-512\endcsname{107}
 \expandafter\def\csname val@plan-ticks-64\endcsname{30}
-\expandafter\def\csname val@safe-contact\endcsname{3}
-\expandafter\def\csname val@safe-corner\endcsname{53}
-\expandafter\def\csname val@safe-foot\endcsname{4}
+\expandafter\def\csname val@random-runs\endcsname{360}
+\expandafter\def\csname val@random-shaken\endcsname{0}
+\expandafter\def\csname val@random-shaken-of\endcsname{none of the 360}
+\expandafter\def\csname val@random-shaken-word\endcsname{no}
+\expandafter\def\csname val@random-solved\endcsname{360}
+\expandafter\def\csname val@random-solved-of\endcsname{all 360}
+\expandafter\def\csname val@random-solved-word\endcsname{every}
+\expandafter\def\csname val@rows\endcsname{17{,}800}
+\expandafter\def\csname val@safe-all\endcsname{780}
+\expandafter\def\csname val@safe-contact\endcsname{4}
+\expandafter\def\csname val@safe-corner\endcsname{52}
+\expandafter\def\csname val@safe-foot\endcsname{2}
 \expandafter\def\csname val@safe-fresh\endcsname{12}
 \expandafter\def\csname val@safe-goodbye\endcsname{22}
-\expandafter\def\csname val@safe-guard\endcsname{29}
+\expandafter\def\csname val@safe-guard\endcsname{32}
 \expandafter\def\csname val@safe-leaf\endcsname{57}
+\expandafter\def\csname val@safe-least\endcsname{two}
 \expandafter\def\csname val@safe-lives\endcsname{60}
-\expandafter\def\csname val@safe-missed\endcsname{1}
-\expandafter\def\csname val@safe-names\endcsname{12}
+\expandafter\def\csname val@safe-missed\endcsname{0}
+\expandafter\def\csname val@safe-names\endcsname{14}
 \expandafter\def\csname val@safe-none\endcsname{0}
-\expandafter\def\csname val@safe-pivot\endcsname{49}
-\expandafter\def\csname val@safe-promise\endcsname{46}
-\expandafter\def\csname val@safe-still\endcsname{27}
+\expandafter\def\csname val@safe-pivot\endcsname{48}
+\expandafter\def\csname val@safe-promise\endcsname{45}
+\expandafter\def\csname val@safe-rare\endcsname{8}
+\expandafter\def\csname val@safe-rare-lives\endcsname{2{,}000}
+\expandafter\def\csname val@safe-rules\endcsname{13}
+\expandafter\def\csname val@safe-still\endcsname{32}
 \expandafter\def\csname val@safe-storm\endcsname{0}
+\expandafter\def\csname val@safe-strict\endcsname{0}
 \expandafter\def\csname val@safe-turning\endcsname{48}
+\expandafter\def\csname val@safe-wrong\endcsname{368}
+\expandafter\def\csname val@storm-broken-storm\endcsname{29}
+\expandafter\def\csname val@storm-broken-strict\endcsname{0}
+\expandafter\def\csname val@storms\endcsname{2{,}000}
+\expandafter\def\csname val@strict-128-24-0\endcsname{137.5}
+\expandafter\def\csname val@strict-128-24-0-solved\endcsname{30}
+\expandafter\def\csname val@strict-128-96-0\endcsname{60.5}
+\expandafter\def\csname val@strict-128-96-0-solved\endcsname{48}
+\expandafter\def\csname val@strict-32-24-0\endcsname{25}
+\expandafter\def\csname val@strict-32-24-0-solved\endcsname{45}
+\expandafter\def\csname val@strict-64-24-0\endcsname{44.5}
+\expandafter\def\csname val@strict-64-24-0-solved\endcsname{35}
+\expandafter\def\csname val@strict-64-24-30\endcsname{46.5}
+\expandafter\def\csname val@strict-64-24-30-solved\endcsname{36}
+\expandafter\def\csname val@strict-64-24-60\endcsname{116}
+\expandafter\def\csname val@strict-64-24-60-solved\endcsname{33}
+\expandafter\def\csname val@strict-64-96-0\endcsname{44}
+\expandafter\def\csname val@strict-64-96-0-solved\endcsname{51}
+\expandafter\def\csname val@strict-limit\endcsname{12}
+\expandafter\def\csname val@strict-pairs\endcsname{54}
+\expandafter\def\csname val@tables\endcsname{19}
+\expandafter\def\csname val@tale-counted\endcsname{3}
+\expandafter\def\csname val@tale-plan\endcsname{12}
+\expandafter\def\csname val@tale-plan-steps\endcsname{50}
+\expandafter\def\csname val@tale-steps\endcsname{72}
+\expandafter\def\csname val@tale-ticks\endcsname{22}
+\expandafter\def\csname val@talk-all-12\endcsname{1{,}164}
+\expandafter\def\csname val@talk-all-16\endcsname{1{,}190}
+\expandafter\def\csname val@talk-all-2\endcsname{917}
+\expandafter\def\csname val@talk-all-24\endcsname{1{,}602}
+\expandafter\def\csname val@talk-all-32\endcsname{1{,}936}
+\expandafter\def\csname val@talk-all-4\endcsname{888}
+\expandafter\def\csname val@talk-all-48\endcsname{2{,}640}
+\expandafter\def\csname val@talk-all-64\endcsname{3{,}116}
+\expandafter\def\csname val@talk-all-8\endcsname{940}
+\expandafter\def\csname val@talk-all-96\endcsname{4{,}806}
+\expandafter\def\csname val@talk-best\endcsname{four}
+\expandafter\def\csname val@talk-best-all\endcsname{888}
+\expandafter\def\csname val@talk-counted-12\endcsname{5}
+\expandafter\def\csname val@talk-counted-16\endcsname{4}
+\expandafter\def\csname val@talk-counted-2\endcsname{18.5}
+\expandafter\def\csname val@talk-counted-24\endcsname{3}
+\expandafter\def\csname val@talk-counted-32\endcsname{2}
+\expandafter\def\csname val@talk-counted-4\endcsname{10.5}
+\expandafter\def\csname val@talk-counted-48\endcsname{2}
+\expandafter\def\csname val@talk-counted-64\endcsname{2}
+\expandafter\def\csname val@talk-counted-8\endcsname{6}
+\expandafter\def\csname val@talk-counted-96\endcsname{1}
 \expandafter\def\csname val@talk-runs\endcsname{540}
-\expandafter\def\csname val@talk-ticks-12\endcsname{46}
-\expandafter\def\csname val@talk-ticks-16\endcsname{46}
-\expandafter\def\csname val@talk-ticks-2\endcsname{60.5}
-\expandafter\def\csname val@talk-ticks-24\endcsname{47.5}
-\expandafter\def\csname val@talk-ticks-32\endcsname{41}
-\expandafter\def\csname val@talk-ticks-4\endcsname{52}
-\expandafter\def\csname val@talk-ticks-48\endcsname{44.5}
-\expandafter\def\csname val@talk-ticks-64\endcsname{44.5}
-\expandafter\def\csname val@talk-ticks-8\endcsname{48.5}
-\expandafter\def\csname val@talk-ticks-96\endcsname{45}
-\expandafter\def\csname val@turn-complete-12\endcsname{16}
+\expandafter\def\csname val@talk-solved\endcsname{540}
+\expandafter\def\csname val@talk-solved-of\endcsname{all 540}
+\expandafter\def\csname val@talk-solved-word\endcsname{every}
+\expandafter\def\csname val@talk-ticks-12\endcsname{48.5}
+\expandafter\def\csname val@talk-ticks-16\endcsname{42.5}
+\expandafter\def\csname val@talk-ticks-2\endcsname{65.5}
+\expandafter\def\csname val@talk-ticks-24\endcsname{44.5}
+\expandafter\def\csname val@talk-ticks-32\endcsname{44}
+\expandafter\def\csname val@talk-ticks-4\endcsname{55.5}
+\expandafter\def\csname val@talk-ticks-48\endcsname{44}
+\expandafter\def\csname val@talk-ticks-64\endcsname{41}
+\expandafter\def\csname val@talk-ticks-8\endcsname{47}
+\expandafter\def\csname val@talk-ticks-96\endcsname{44.5}
+\expandafter\def\csname val@test-groups\endcsname{40}
+\expandafter\def\csname val@turn-blows-12\endcsname{50}
+\expandafter\def\csname val@turn-blows-16\endcsname{37}
+\expandafter\def\csname val@turn-blows-2\endcsname{300}
+\expandafter\def\csname val@turn-blows-24\endcsname{25}
+\expandafter\def\csname val@turn-blows-32\endcsname{18}
+\expandafter\def\csname val@turn-blows-4\endcsname{150}
+\expandafter\def\csname val@turn-blows-48\endcsname{12}
+\expandafter\def\csname val@turn-blows-6\endcsname{100}
+\expandafter\def\csname val@turn-blows-64\endcsname{9}
+\expandafter\def\csname val@turn-blows-8\endcsname{75}
+\expandafter\def\csname val@turn-complete-12\endcsname{17}
 \expandafter\def\csname val@turn-complete-16\endcsname{31}
 \expandafter\def\csname val@turn-complete-2\endcsname{0}
-\expandafter\def\csname val@turn-complete-24\endcsname{54}
+\expandafter\def\csname val@turn-complete-24\endcsname{53}
 \expandafter\def\csname val@turn-complete-32\endcsname{64}
 \expandafter\def\csname val@turn-complete-4\endcsname{1}
 \expandafter\def\csname val@turn-complete-48\endcsname{77}
@@ -409,68 +978,160 @@
 \expandafter\def\csname val@turn-home-64\endcsname{97}
 \expandafter\def\csname val@turn-home-8\endcsname{69}
 \expandafter\def\csname val@turn-runs\endcsname{190}
-\expandafter\def\csname val@walk-always-12-125\endcsname{16.0}
-\expandafter\def\csname val@walk-always-12-27\endcsname{10.8}
-\expandafter\def\csname val@walk-always-12-64\endcsname{13.3}
-\expandafter\def\csname val@walk-always-16-125\endcsname{14.8}
-\expandafter\def\csname val@walk-always-16-27\endcsname{10.2}
-\expandafter\def\csname val@walk-always-16-64\endcsname{12.1}
-\expandafter\def\csname val@walk-always-24-125\endcsname{12.5}
-\expandafter\def\csname val@walk-always-24-27\endcsname{9.5}
-\expandafter\def\csname val@walk-always-24-64\endcsname{11.0}
-\expandafter\def\csname val@walk-always-48-125\endcsname{10.5}
-\expandafter\def\csname val@walk-always-48-27\endcsname{8.7}
+\expandafter\def\csname val@usual-128-24-0\endcsname{69}
+\expandafter\def\csname val@usual-128-24-0-solved\endcsname{54}
+\expandafter\def\csname val@usual-128-96-0\endcsname{64}
+\expandafter\def\csname val@usual-128-96-0-solved\endcsname{54}
+\expandafter\def\csname val@usual-32-24-0\endcsname{26}
+\expandafter\def\csname val@usual-32-24-0-solved\endcsname{54}
+\expandafter\def\csname val@usual-64-24-0\endcsname{44.5}
+\expandafter\def\csname val@usual-64-24-0-solved\endcsname{54}
+\expandafter\def\csname val@usual-64-24-30\endcsname{48.5}
+\expandafter\def\csname val@usual-64-24-30-solved\endcsname{54}
+\expandafter\def\csname val@usual-64-24-60\endcsname{91}
+\expandafter\def\csname val@usual-64-24-60-solved\endcsname{54}
+\expandafter\def\csname val@usual-64-96-0\endcsname{44.5}
+\expandafter\def\csname val@usual-64-96-0-solved\endcsname{54}
+\expandafter\def\csname val@walk-90\endcsname{950}
+\expandafter\def\csname val@walk-always-12-125\endcsname{16.1}
+\expandafter\def\csname val@walk-always-12-125-ticks\endcsname{193.5}
+\expandafter\def\csname val@walk-always-12-27\endcsname{10.4}
+\expandafter\def\csname val@walk-always-12-27-ticks\endcsname{124.5}
+\expandafter\def\csname val@walk-always-12-64\endcsname{13.5}
+\expandafter\def\csname val@walk-always-12-64-ticks\endcsname{161.5}
+\expandafter\def\csname val@walk-always-16-125\endcsname{14.6}
+\expandafter\def\csname val@walk-always-16-125-ticks\endcsname{233}
+\expandafter\def\csname val@walk-always-16-27\endcsname{9.8}
+\expandafter\def\csname val@walk-always-16-27-ticks\endcsname{157}
+\expandafter\def\csname val@walk-always-16-64\endcsname{12.2}
+\expandafter\def\csname val@walk-always-16-64-ticks\endcsname{195}
+\expandafter\def\csname val@walk-always-24-125\endcsname{12.3}
+\expandafter\def\csname val@walk-always-24-125-ticks\endcsname{294.5}
+\expandafter\def\csname val@walk-always-24-27\endcsname{9.3}
+\expandafter\def\csname val@walk-always-24-27-ticks\endcsname{222.5}
+\expandafter\def\csname val@walk-always-24-64\endcsname{11.2}
+\expandafter\def\csname val@walk-always-24-64-ticks\endcsname{268}
+\expandafter\def\csname val@walk-always-48-125\endcsname{10.6}
+\expandafter\def\csname val@walk-always-48-125-ticks\endcsname{507}
+\expandafter\def\csname val@walk-always-48-27\endcsname{8.8}
+\expandafter\def\csname val@walk-always-48-27-ticks\endcsname{421.5}
 \expandafter\def\csname val@walk-always-48-64\endcsname{9.7}
-\expandafter\def\csname val@walk-always-6-125\endcsname{23.1}
-\expandafter\def\csname val@walk-always-6-27\endcsname{11.6}
-\expandafter\def\csname val@walk-always-6-64\endcsname{17.3}
-\expandafter\def\csname val@walk-always-9-125\endcsname{19.3}
-\expandafter\def\csname val@walk-always-9-27\endcsname{11.6}
-\expandafter\def\csname val@walk-always-9-64\endcsname{14.6}
+\expandafter\def\csname val@walk-always-48-64-ticks\endcsname{467}
+\expandafter\def\csname val@walk-always-6-125\endcsname{23.8}
+\expandafter\def\csname val@walk-always-6-125-ticks\endcsname{143}
+\expandafter\def\csname val@walk-always-6-27\endcsname{12.8}
+\expandafter\def\csname val@walk-always-6-27-ticks\endcsname{76.5}
+\expandafter\def\csname val@walk-always-6-64\endcsname{17.8}
+\expandafter\def\csname val@walk-always-6-64-ticks\endcsname{106.5}
+\expandafter\def\csname val@walk-always-9-125\endcsname{19.1}
+\expandafter\def\csname val@walk-always-9-125-ticks\endcsname{171.5}
+\expandafter\def\csname val@walk-always-9-27\endcsname{11.4}
+\expandafter\def\csname val@walk-always-9-27-ticks\endcsname{102.5}
+\expandafter\def\csname val@walk-always-9-64\endcsname{14.8}
+\expandafter\def\csname val@walk-always-9-64-ticks\endcsname{133}
+\expandafter\def\csname val@walk-better-12\endcsname{16}
+\expandafter\def\csname val@walk-better-16\endcsname{16}
+\expandafter\def\csname val@walk-better-24\endcsname{16}
+\expandafter\def\csname val@walk-better-48\endcsname{16}
+\expandafter\def\csname val@walk-better-6\endcsname{4}
+\expandafter\def\csname val@walk-better-9\endcsname{13}
+\expandafter\def\csname val@walk-cases-12\endcsname{18}
+\expandafter\def\csname val@walk-cases-16\endcsname{18}
+\expandafter\def\csname val@walk-cases-24\endcsname{18}
+\expandafter\def\csname val@walk-cases-48\endcsname{18}
+\expandafter\def\csname val@walk-cases-6\endcsname{18}
+\expandafter\def\csname val@walk-cases-9\endcsname{18}
 \expandafter\def\csname val@walk-free-30-125\endcsname{12.3}
-\expandafter\def\csname val@walk-free-30-250\endcsname{15.3}
+\expandafter\def\csname val@walk-free-30-125-ticks\endcsname{369}
+\expandafter\def\csname val@walk-free-30-250\endcsname{15.5}
+\expandafter\def\csname val@walk-free-30-250-ticks\endcsname{464}
 \expandafter\def\csname val@walk-free-30-27\endcsname{9.3}
+\expandafter\def\csname val@walk-free-30-27-ticks\endcsname{278}
 \expandafter\def\csname val@walk-free-30-64\endcsname{10.6}
-\expandafter\def\csname val@walk-never-12-125\endcsname{18.7}
-\expandafter\def\csname val@walk-never-12-27\endcsname{12.5}
-\expandafter\def\csname val@walk-never-12-64\endcsname{14.4}
-\expandafter\def\csname val@walk-never-16-125\endcsname{18.0}
-\expandafter\def\csname val@walk-never-16-27\endcsname{12.3}
-\expandafter\def\csname val@walk-never-16-64\endcsname{14.3}
+\expandafter\def\csname val@walk-free-30-64-ticks\endcsname{317}
+\expandafter\def\csname val@walk-free-carpet\endcsname{76}
+\expandafter\def\csname val@walk-free-carpet-of\endcsname{all 76}
+\expandafter\def\csname val@walk-free-carpet-word\endcsname{every}
+\expandafter\def\csname val@walk-free-runs\endcsname{76}
+\expandafter\def\csname val@walk-gain-12-high\endcsname{18}
+\expandafter\def\csname val@walk-gain-12-low\endcsname{9}
+\expandafter\def\csname val@walk-gain-16-high\endcsname{22}
+\expandafter\def\csname val@walk-gain-16-low\endcsname{16}
+\expandafter\def\csname val@walk-gain-24-high\endcsname{32}
+\expandafter\def\csname val@walk-gain-24-low\endcsname{21}
+\expandafter\def\csname val@walk-gain-48-high\endcsname{40}
+\expandafter\def\csname val@walk-gain-48-low\endcsname{29}
+\expandafter\def\csname val@walk-gain-6-high\endcsname{3}
+\expandafter\def\csname val@walk-gain-6-low\endcsname{-19}
+\expandafter\def\csname val@walk-gain-9-high\endcsname{13}
+\expandafter\def\csname val@walk-gain-9-low\endcsname{2}
+\expandafter\def\csname val@walk-never-12-125\endcsname{18.9}
+\expandafter\def\csname val@walk-never-12-125-ticks\endcsname{226.5}
+\expandafter\def\csname val@walk-never-12-27\endcsname{12.6}
+\expandafter\def\csname val@walk-never-12-27-ticks\endcsname{151.5}
+\expandafter\def\csname val@walk-never-12-64\endcsname{14.8}
+\expandafter\def\csname val@walk-never-12-64-ticks\endcsname{177.5}
+\expandafter\def\csname val@walk-never-16-125\endcsname{18.2}
+\expandafter\def\csname val@walk-never-16-125-ticks\endcsname{291.5}
+\expandafter\def\csname val@walk-never-16-27\endcsname{12.5}
+\expandafter\def\csname val@walk-never-16-27-ticks\endcsname{200}
+\expandafter\def\csname val@walk-never-16-64\endcsname{14.5}
+\expandafter\def\csname val@walk-never-16-64-ticks\endcsname{231.5}
 \expandafter\def\csname val@walk-never-24-125\endcsname{17.9}
+\expandafter\def\csname val@walk-never-24-125-ticks\endcsname{430}
 \expandafter\def\csname val@walk-never-24-27\endcsname{12.7}
-\expandafter\def\csname val@walk-never-24-64\endcsname{14.0}
-\expandafter\def\csname val@walk-never-48-125\endcsname{17.3}
-\expandafter\def\csname val@walk-never-48-27\endcsname{12.9}
+\expandafter\def\csname val@walk-never-24-27-ticks\endcsname{304.5}
+\expandafter\def\csname val@walk-never-24-64\endcsname{14.1}
+\expandafter\def\csname val@walk-never-24-64-ticks\endcsname{338}
+\expandafter\def\csname val@walk-never-48-125\endcsname{17.5}
+\expandafter\def\csname val@walk-never-48-125-ticks\endcsname{840.5}
+\expandafter\def\csname val@walk-never-48-27\endcsname{12.7}
+\expandafter\def\csname val@walk-never-48-27-ticks\endcsname{609}
 \expandafter\def\csname val@walk-never-48-64\endcsname{13.6}
-\expandafter\def\csname val@walk-never-6-125\endcsname{19.7}
-\expandafter\def\csname val@walk-never-6-27\endcsname{13.3}
-\expandafter\def\csname val@walk-never-6-64\endcsname{15.8}
-\expandafter\def\csname val@walk-never-9-125\endcsname{19.2}
-\expandafter\def\csname val@walk-never-9-27\endcsname{12.7}
-\expandafter\def\csname val@walk-never-9-64\endcsname{14.9}
+\expandafter\def\csname val@walk-never-48-64-ticks\endcsname{654}
+\expandafter\def\csname val@walk-never-6-125\endcsname{20.1}
+\expandafter\def\csname val@walk-never-6-125-ticks\endcsname{120.5}
+\expandafter\def\csname val@walk-never-6-27\endcsname{13.2}
+\expandafter\def\csname val@walk-never-6-27-ticks\endcsname{79}
+\expandafter\def\csname val@walk-never-6-64\endcsname{15.5}
+\expandafter\def\csname val@walk-never-6-64-ticks\endcsname{93}
+\expandafter\def\csname val@walk-never-9-125\endcsname{19.5}
+\expandafter\def\csname val@walk-never-9-125-ticks\endcsname{175.5}
+\expandafter\def\csname val@walk-never-9-27\endcsname{13.1}
+\expandafter\def\csname val@walk-never-9-27-ticks\endcsname{118}
+\expandafter\def\csname val@walk-never-9-64\endcsname{15.2}
+\expandafter\def\csname val@walk-never-9-64-ticks\endcsname{137}
+\expandafter\def\csname val@walk-slowest\endcsname{825}
+\expandafter\def\csname val@walk-slowest-n\endcsname{125}
+\expandafter\def\csname val@walk-slowest-shape\endcsname{a helix}
+\expandafter\def\csname val@walk-worse-12\endcsname{a slab of 27 and a slab of 64}
+\expandafter\def\csname val@walk-worse-16\endcsname{a slab of 27 and a slab of 64}
+\expandafter\def\csname val@walk-worse-24\endcsname{a slab of 27 and a slab of 64}
+\expandafter\def\csname val@walk-worse-48\endcsname{a slab of 27 and a slab of 64}
+\expandafter\def\csname val@walk-worse-6\endcsname{a slab of 27 and a hollow cube of 27 and a cube of 64 and a sphere of 64 and a slab of 64 and a dome of 64 and a hollow cube of 64 and a staircase of 64 and a cube of 125 and a sphere of 125 and a slab of 125 and a dome of 125 and a hollow cube of 125 and a staircase of 125}
+\expandafter\def\csname val@walk-worse-9\endcsname{a slab of 27 and a slab of 64 and a staircase of 64 and a cube of 125 and a sphere of 125}
 \newcommand{\TabPairs}{%
 \begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrrrrrrrr@{}}\toprule
 & & & & \multicolumn{5}{c}{Swarm without a brain} & \multicolumn{2}{c}{Planner}\\\cmidrule(lr){5-9}\cmidrule(l){10-11}
 Pairs & $n$ & Runs & Solved & Counted & Ticks & 90\% & Steps & Most & Ticks & Steps\\
 \midrule
 Easy & 32 & 24 & 24 & 2 & 20.5 & 26 & 75 & 8.5 & 12 & 61\\
- & 64 & 24 & 24 & 3 & 28 & 46 & 205 & 14 & 17 & 176\\
- & 128 & 24 & 24 & 3 & 44.5 & 56 & 431 & 21 & 28 & 374\\
- & 256 & 6 & 6 & 4 & 44.5 & 97 & 481 & 31 & 26 & 388\\
- & 512 & 3 & 3 & 5 & 70 & 77 & 1{,}981 & 61 & 53 & 1{,}649\\
+ & 64 & 24 & 24 & 3 & 30 & 46 & 206 & 14 & 18.5 & 174\\
+ & 128 & 24 & 24 & 3 & 44 & 58 & 431 & 21 & 29 & 377\\
+ & 256 & 6 & 6 & 4 & 42.5 & 91 & 479 & 31.5 & 26 & 388\\
+ & 512 & 3 & 3 & 5 & 68 & 73 & 1{,}963 & 59 & 52 & 1{,}671\\
 \addlinespace
 Everyday & 32 & 81 & 81 & 2 & 29 & 49 & 120 & 9 & 14 & 93\\
- & 64 & 81 & 81 & 3 & 46 & 67 & 374 & 18 & 29 & 274\\
- & 128 & 81 & 81 & 4 & 66 & 134 & 810 & 31 & 41 & 603\\
- & 256 & 18 & 18 & 4 & 93.5 & 219 & 2{,}069 & 50.5 & 69 & 1{,}568\\
- & 512 & 6 & 6 & 5 & 268.5 & 552 & 14{,}399 & 92.5 & 341.5 & 10{,}496\\
+ & 64 & 81 & 81 & 3 & 45 & 70 & 360 & 17 & 28 & 274\\
+ & 128 & 81 & 81 & 4 & 64 & 132 & 806 & 31 & 41 & 603\\
+ & 256 & 18 & 18 & 4 & 112.5 & 213 & 2{,}175 & 50 & 70 & 1{,}570\\
+ & 512 & 6 & 6 & 5 & 274 & 544 & 15{,}875 & 95.5 & 318 & 10{,}431\\
 \addlinespace
-Adversarial & 32 & 57 & 57 & 2 & 28 & 66 & 94 & 8 & 16 & 72\\
- & 64 & 57 & 57 & 3 & 78 & 116 & 406 & 16 & 42 & 269\\
- & 128 & 57 & 57 & 4 & 142 & 336 & 2{,}277 & 30 & 74 & 1{,}239\\
- & 256 & 12 & 12 & 4 & 198 & 231 & 4{,}873 & 54 & 116 & 2{,}138\\
- & 512 & 3 & 3 & 5 & 430 & 484 & 7{,}212 & 87 & 103 & 4{,}064\\
+Adversarial & 32 & 57 & 57 & 2 & 28 & 63 & 94 & 8 & 16 & 72\\
+ & 64 & 57 & 57 & 3 & 78 & 117 & 415 & 16 & 39 & 275\\
+ & 128 & 57 & 57 & 4 & 140 & 334 & 2{,}293 & 30 & 72 & 1{,}227\\
+ & 256 & 12 & 12 & 4 & 200.5 & 249 & 4{,}477 & 53 & 117.5 & 1{,}991\\
+ & 512 & 3 & 3 & 5 & 336 & 525 & 6{,}806 & 91 & 142 & 3{,}996\\
 \bottomrule
 \end{tabular*}}
 \newcommand{\TabHealing}{%
@@ -478,103 +1139,137 @@ Adversarial & 32 & 57 & 57 & 2 & 28 & 66 & 94 & 8 & 16 & 72\\
 Damage & Healed & Lost & Pieces & Noticed & Counted & Ticks & 90\% & Steps & Planner\\
 \midrule
 \multicolumn{10}{@{}l}{\textbf{64 modules}}\\
-One module & 57 of 57 & 1 & 1 & 1 & 3 & 14 & 33 & 11 & 11\\
+One module & 57 of 57 & 1 & 1 & 1 & 3 & 14 & 37 & 11 & 11\\
 The head & 57 of 57 & 1 & 1 & 1 & 3 & 18 & 25 & 12 & 11\\
-Five modules & 57 of 57 & 5 & 1 & 1 & 3 & 31 & 50 & 87 & 12\\
-A hole, 10\% & 57 of 57 & 6 & 1 & 1 & 3 & 26 & 83 & 81 & 14\\
-A hole, 30\% & 57 of 57 & 19 & 1 & 1 & 3 & 28 & 55 & 110 & 15\\
+Five modules & 57 of 57 & 5 & 1 & 1 & 3 & 31 & 53 & 87 & 12\\
+A hole, 10\% & 57 of 57 & 6 & 1 & 1 & 3 & 26 & 78 & 80 & 14\\
+A hole, 30\% & 57 of 57 & 19 & 1 & 1 & 3 & 27 & 59 & 107 & 15\\
 A hole, 50\% & 57 of 57 & 32 & 1 & 1 & 3 & 30 & 49 & 99 & 18\\
 Scattered, 10\% & 57 of 57 & 7 & 1 & 1 & 3 & 26 & 74 & 60 & 13\\
-Scattered, 30\% & 57 of 57 & 19 & 2 & 1 & 4 & 31 & 62 & 113 & 14\\
-Scattered, 50\% & 57 of 57 & 32 & 2 & 1 & 3 & 30 & 51 & 87 & 12\\
+Scattered, 30\% & 57 of 57 & 19 & 2 & 1 & 4 & 32 & 64 & 113 & 14\\
+Scattered, 50\% & 57 of 57 & 32 & 2 & 1 & 3 & 29 & 57 & 87 & 12\\
 A layer & 54 of 54 & 12 & 1 & 1 & 3 & 20.5 & 68 & 73 & 10.5\\
-A slice & 57 of 57 & 12 & 2 & 1 & 3 & 34 & 57 & 138 & 14\\
+A slice & 57 of 57 & 12 & 2 & 1 & 3 & 33 & 60 & 136 & 14\\
 \addlinespace
 \multicolumn{10}{@{}l}{\textbf{128 modules}}\\
 One module & 57 of 57 & 1 & 1 & 1 & 4 & 14 & 35 & 10 & 10\\
-The head & 57 of 57 & 1 & 1 & 1 & 4 & 26 & 43 & 19 & 12\\
-Five modules & 57 of 57 & 5 & 1 & 1 & 4 & 29 & 78 & 55 & 16\\
-A hole, 10\% & 57 of 57 & 13 & 1 & 1 & 4 & 43 & 129 & 277 & 23\\
-A hole, 30\% & 57 of 57 & 38 & 1 & 1 & 4 & 44 & 129 & 301 & 27\\
-A hole, 50\% & 57 of 57 & 64 & 1 & 1 & 4 & 42 & 88 & 295 & 27\\
-Scattered, 10\% & 57 of 57 & 13 & 1 & 1 & 4 & 45 & 110 & 264 & 19\\
-Scattered, 30\% & 57 of 57 & 37 & 1 & 1 & 4 & 50 & 103 & 309 & 22\\
-Scattered, 50\% & 57 of 57 & 64 & 3 & 1 & 5 & 48 & 87 & 260 & 22\\
-A layer & 57 of 57 & 21 & 1 & 1 & 4 & 35 & 120 & 163 & 15\\
-A slice & 57 of 57 & 18 & 2 & 1 & 3 & 50 & 90 & 363 & 26\\
+The head & 57 of 57 & 1 & 1 & 1 & 4 & 26 & 56 & 19 & 12\\
+Five modules & 57 of 57 & 5 & 1 & 1 & 4 & 29 & 80 & 55 & 15\\
+A hole, 10\% & 57 of 57 & 13 & 1 & 1 & 4 & 43 & 127 & 277 & 23\\
+A hole, 30\% & 57 of 57 & 38 & 1 & 1 & 4 & 47 & 129 & 307 & 27\\
+A hole, 50\% & 57 of 57 & 64 & 1 & 1 & 4 & 43 & 88 & 295 & 27\\
+Scattered, 10\% & 57 of 57 & 13 & 1 & 1 & 4 & 45 & 116 & 258 & 19\\
+Scattered, 30\% & 57 of 57 & 37 & 1 & 1 & 4 & 54 & 88 & 311 & 22\\
+Scattered, 50\% & 57 of 57 & 64 & 3 & 1 & 5 & 48 & 89 & 260 & 23\\
+A layer & 57 of 57 & 21 & 1 & 1 & 4 & 35 & 123 & 163 & 15\\
+A slice & 57 of 57 & 18 & 2 & 1 & 3 & 49 & 88 & 366 & 26\\
 \addlinespace
 \multicolumn{10}{@{}l}{\textbf{A hole, 30\%, in other sizes}}\\
 32 modules & 19 of 19 & 10 & 1 & 1 & 2 & 19 & 35 & 45 & 12\\
-256 modules & 19 of 19 & 77 & 1 & 1 & 5 & 78 & 141 & 862 & 36\\
-512 modules & 19 of 19 & 154 & 1 & 1 & 7 & 110 & 204 & 2{,}476 & 78\\
+256 modules & 19 of 19 & 77 & 1 & 1 & 5 & 67 & 159 & 872 & 36\\
+512 modules & 19 of 19 & 154 & 1 & 1 & 7 & 104 & 210 & 2{,}428 & 78\\
 \bottomrule
 \end{tabular*}}
 \newcommand{\TabDead}{%
-\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}rlrrrrrrrrr@{}}\toprule
-$n$ & When & Dead & Runs & Solved & Noticed & Ticks & 90\% & Steps & Still & Broken\\
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}rrrrrrrrrr@{}}\toprule
+$n$ & Dead & Runs & Finished & Stranded & Still & Broken & Ticks & 90\% & Steps\\
 \midrule
-24 & At once, when it is whole & 1 & 57 & 57 & 57 & 2 & 29 & 0 & 48 & 6\\
- & At once, when it is whole & 2 & 57 & 57 & 57 & 3 & 38 & 0 & 41 & 7\\
+\multicolumn{10}{@{}l}{\textbf{At once, when it is whole}}\\
+24 & 1 & 57 & 56 & 1 & 48 & 6 & 2 & 30 & 0\\
+24 & 2 & 57 & 55 & 2 & 41 & 7 & 3 & 37 & 0\\
+48 & 1 & 57 & 55 & 2 & 47 & 4 & 3 & 62 & 0\\
+48 & 5 & 57 & 55 & 2 & 40 & 6 & 3 & 77 & 0\\
+96 & 1 & 57 & 57 & 0 & 51 & 3 & 4 & 51 & 0\\
+96 & 10 & 57 & 56 & 1 & 40 & 7 & 4 & 170 & 0\\
+192 & 1 & 57 & 57 & 0 & 55 & 2 & 4 & 11 & 0\\
+192 & 19 & 57 & 57 & 0 & 41 & 6 & 5 & 163 & 0\\
+\addlinespace\multicolumn{10}{@{}l}{\textbf{One by one, at work}}\\
+48 & 5 & 57 & 54 & 3 & 3 & 9 & 33 & 79 & 257\\
+96 & 10 & 57 & 52 & 5 & 3 & 13 & 48 & 153 & 614\\
+\addlinespace\multicolumn{10}{@{}l}{\textbf{In quick succession}}\\
+24 & 2 & 57 & 56 & 1 & 5 & 6 & 26 & 52 & 81\\
+24 & 5 & 57 & 44 & 11 & 3 & 23 & 25 & 68 & 86\\
+48 & 5 & 57 & 54 & 3 & 3 & 11 & 37 & 85 & 214\\
+48 & 10 & 57 & 45 & 6 & 3 & 18 & 55 & -- & 252\\
+96 & 10 & 57 & 49 & 8 & 3 & 14 & 71 & 186 & 594\\
+96 & 19 & 57 & 40 & 12 & 2 & 21 & 104 & 2{,}563 & 727.5\\
+\bottomrule
+\end{tabular*}}
+\newcommand{\TabStrict}{%
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}rrrrrrr@{}}\toprule
+& & & \multicolumn{2}{c}{Usual rule} & \multicolumn{2}{c}{Strict rule}\\\cmidrule(lr){4-5}\cmidrule(l){6-7}
+$n$ & Talk rounds & Lost & Solved & Ticks & Solved & Ticks\\
+\midrule
+32 & 24 & 0\% & 54 of 54 & 26 & 45 of 54 & 25\\
+64 & 24 & 0\% & 54 of 54 & 44.5 & 35 of 54 & 44.5\\
+128 & 24 & 0\% & 54 of 54 & 69 & 30 of 54 & 137.5\\
+64 & 24 & 30\% & 54 of 54 & 48.5 & 36 of 54 & 46.5\\
+64 & 24 & 60\% & 54 of 54 & 91 & 33 of 54 & 116\\
+64 & 96 & 0\% & 54 of 54 & 44.5 & 51 of 54 & 44\\
+128 & 96 & 0\% & 54 of 54 & 64 & 48 of 54 & 60.5\\
+\bottomrule
+\end{tabular*}}
+\newcommand{\TabPatches}{%
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}rlrrrrr@{}}\toprule
+& & & \multicolumn{2}{c}{Old drawing, patched} & \multicolumn{2}{c}{New drawing}\\\cmidrule(lr){4-5}\cmidrule(l){6-7}
+$n$ & Lost & Runs & Ticks & Steps & Ticks & Steps\\
+\midrule
+64 & One module & 57 & 14 & 11 & 24 & 39\\
+ & The head & 57 & 18 & 12 & 22 & 33\\
+ & Five modules & 57 & 31 & 87 & 31 & 87\\
 \addlinespace
-48 & At once, when it is whole & 1 & 57 & 57 & 57 & 3 & 66 & 0 & 47 & 3\\
- & At once, when it is whole & 5 & 57 & 57 & 57 & 3 & 75 & 0 & 40 & 6\\
- & One by one, at work & 5 & 57 & 57 & 57 & 32 & 75 & 236 & 3 & 8\\
-\addlinespace
-96 & At once, when it is whole & 1 & 57 & 57 & 57 & 4 & 53 & 0 & 51 & 3\\
- & At once, when it is whole & 10 & 57 & 57 & 57 & 4 & 152 & 0 & 40 & 6\\
- & One by one, at work & 10 & 57 & 57 & 57 & 56 & 157 & 620 & 3 & 10\\
-\addlinespace
-192 & At once, when it is whole & 1 & 57 & 57 & 57 & 4 & 11 & 0 & 55 & 2\\
- & At once, when it is whole & 19 & 57 & 57 & 57 & 5 & 220 & 0 & 41 & 6\\
+128 & One module & 57 & 14 & 10 & 27 & 30\\
+ & The head & 57 & 26 & 19 & 34 & 35\\
+ & Five modules & 57 & 29 & 55 & 35 & 164\\
 \bottomrule
 \end{tabular*}}
 \newcommand{\TabNoise}{%
 \begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}rrrrrrrrr@{}}\toprule
 Lost messages & Runs & Solved & Counted & Ticks & 90\% & Steps & Shaken & False alarms\\
 \midrule
-0\% & 54 & 54 & 3 & 47.5 & 103 & 343 & 0 & 0\\
-10\% & 54 & 54 & 3 & 48 & 99 & 337.5 & 0 & 0\\
-20\% & 54 & 54 & 3.5 & 43 & 102 & 333 & 0 & 0\\
-30\% & 54 & 54 & 4 & 47.5 & 107 & 339 & 0 & 0\\
-40\% & 54 & 54 & 4 & 51 & 118 & 342 & 0 & 0\\
-50\% & 54 & 54 & 5 & 58 & 125 & 342.5 & 0 & 0\\
-60\% & 54 & 54 & 6 & 84.5 & 175 & 342 & 0 & 0\\
-70\% & 54 & 54 & 8.5 & 199.5 & 343 & 385 & 0 & 0\\
-80\% & 54 & 51 & 12 & 1{,}068 & 1{,}888 & 484 & 29 & 0\\
-90\% & 54 & 0 & -- & -- & -- & -- & 51 & 0\\
+0\% & 54 & 54 & 3 & 44.5 & 100 & 341 & 0 & 0\\
+10\% & 54 & 54 & 3 & 45 & 104 & 324 & 0 & 0\\
+20\% & 54 & 54 & 3.5 & 43 & 106 & 330.5 & 0 & 0\\
+30\% & 54 & 54 & 4 & 48.5 & 107 & 334 & 0 & 0\\
+40\% & 54 & 54 & 4 & 52 & 116 & 333 & 0 & 0\\
+50\% & 54 & 54 & 5 & 62 & 126 & 331.5 & 0 & 0\\
+60\% & 54 & 54 & 6 & 91 & 167 & 341 & 0 & 0\\
+70\% & 54 & 54 & 8.5 & 178 & 338 & 349 & 0 & 0\\
+80\% & 54 & 49 & 13 & 996 & 2{,}500 & 426 & 27 & 0\\
+90\% & 54 & 0 & -- & -- & -- & -- & 52 & 0\\
 \bottomrule
 \end{tabular*}}
 \newcommand{\TabTalk}{%
 \begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}rrrrrrrrr@{}}\toprule
 Talk & Rounds a tick & Runs & Solved & Counted & Ticks & 90\% & Steps & Rounds in all\\
 \midrule
-2 & 14 & 54 & 54 & 18.5 & 60.5 & 140 & 342.5 & 847\\
-4 & 16 & 54 & 54 & 10.5 & 52 & 130 & 356 & 832\\
-8 & 20 & 54 & 54 & 6 & 48.5 & 113 & 351 & 970\\
-12 & 24 & 54 & 54 & 5 & 46 & 105 & 344 & 1{,}104\\
-16 & 28 & 54 & 54 & 4 & 46 & 107 & 332 & 1{,}288\\
-24 & 36 & 54 & 54 & 3 & 47.5 & 103 & 343 & 1{,}710\\
-32 & 44 & 54 & 54 & 2 & 41 & 102 & 361 & 1{,}804\\
-48 & 60 & 54 & 54 & 2 & 44.5 & 95 & 345 & 2{,}670\\
-64 & 76 & 54 & 54 & 2 & 44.5 & 97 & 314.5 & 3{,}382\\
-96 & 108 & 54 & 54 & 1 & 45 & 95 & 337 & 4{,}860\\
+2 & 14 & 54 & 54 & 18.5 & 65.5 & 140 & 336.5 & 917\\
+4 & 16 & 54 & 54 & 10.5 & 55.5 & 127 & 349.5 & 888\\
+8 & 20 & 54 & 54 & 6 & 47 & 112 & 347 & 940\\
+12 & 24 & 54 & 54 & 5 & 48.5 & 108 & 343 & 1{,}164\\
+16 & 28 & 54 & 54 & 4 & 42.5 & 106 & 330 & 1{,}190\\
+24 & 36 & 54 & 54 & 3 & 44.5 & 100 & 341 & 1{,}602\\
+32 & 44 & 54 & 54 & 2 & 44 & 98 & 357 & 1{,}936\\
+48 & 60 & 54 & 54 & 2 & 44 & 99 & 341 & 2{,}640\\
+64 & 76 & 54 & 54 & 2 & 41 & 99 & 315.5 & 3{,}116\\
+96 & 108 & 54 & 54 & 1 & 44.5 & 95 & 345 & 4{,}806\\
 \bottomrule
 \end{tabular*}}
 \newcommand{\TabHard}{%
 \begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrrrrrr@{}}\toprule
 Start and target & $n$ & Runs & Solved & Shaken & Ticks & 90\% & Longest & Steps\\
 \midrule
-Loose heaps & 24 to 94 & 60 & 60 & 0 & 44.5 & 71 & 179 & 333\\
-Thin bodies & 24 to 96 & 60 & 60 & 0 & 58.5 & 116 & 249 & 503\\
-Long strands & 25 to 96 & 60 & 60 & 0 & 92 & 154 & 218 & 720.5\\
-Dense bodies & 24 to 95 & 60 & 60 & 0 & 35 & 59 & 116 & 185\\
-Bodies with closed caves & 24 to 94 & 60 & 60 & 0 & 44.5 & 87 & 131 & 283\\
-Start and target apart & 30 to 96 & 60 & 60 & 0 & 44 & 103 & 204 & 350.5\\
-Locked, made for free space & 63 & 57 & 57 & 12 & 89 & 1{,}170 & 2{,}347 & 358\\
-Locked, made for the floor & 45 & 57 & 57 & 6 & 71 & 475 & 1{,}630 & 201\\
+Loose heaps & 24 to 94 & 60 & 60 & 0 & 43.5 & 73 & 182 & 342\\
+Thin bodies & 24 to 96 & 60 & 60 & 0 & 60.5 & 116 & 275 & 501\\
+Long strands & 25 to 96 & 60 & 60 & 0 & 95 & 153 & 215 & 683\\
+Dense bodies & 24 to 95 & 60 & 60 & 0 & 34 & 65 & 121 & 188\\
+Bodies with closed caves & 24 to 94 & 60 & 60 & 0 & 46.5 & 88 & 128 & 281\\
+Start and target apart & 30 to 96 & 60 & 60 & 0 & 47.5 & 94 & 200 & 360\\
+Locked, made for free space & 63 & 57 & 57 & 12 & 90 & 1{,}330 & 2{,}359 & 361\\
+Locked, made for the floor & 45 & 57 & 57 & 6 & 72 & 466 & 1{,}657 & 201\\
 \addlinespace
-Library, 777 shapes & 64 & 777 & 777 & 0 & 49 & 87 & 200 & 343\\
-Library, 777 shapes & 128 & 777 & 777 & 0 & 76 & 130 & 346 & 1{,}042\\
+Library, 777 shapes & 64 & 777 & 777 & 0 & 49 & 86 & 199 & 342\\
+Library, 777 shapes & 128 & 777 & 777 & 0 & 76 & 132 & 359 & 1{,}032\\
 \bottomrule
 \end{tabular*}}
 \newcommand{\TabWalking}{%
@@ -582,21 +1277,21 @@ Library, 777 shapes & 128 & 777 & 777 & 0 & 76 & 130 & 346 & 1{,}042\\
 & & & \multicolumn{4}{c}{Ticks for one cell, modules}\\\cmidrule(l){4-7}
 Rule & Cells & Runs & 27 & 64 & 125 & 250\\
 \midrule
-Always a carpet & 6 & 18 & 11.6 & 17.3 & 23.1 & --\\
- & 9 & 18 & 11.6 & 14.6 & 19.3 & --\\
- & 12 & 18 & 10.8 & 13.3 & 16.0 & --\\
- & 16 & 18 & 10.2 & 12.1 & 14.8 & --\\
- & 24 & 18 & 9.5 & 11.0 & 12.5 & --\\
- & 48 & 18 & 8.7 & 9.7 & 10.5 & --\\
+Always a carpet & 6 & 18 & 12.8 & 17.8 & 23.8 & --\\
+ & 9 & 18 & 11.4 & 14.8 & 19.1 & --\\
+ & 12 & 18 & 10.4 & 13.5 & 16.1 & --\\
+ & 16 & 18 & 9.8 & 12.2 & 14.6 & --\\
+ & 24 & 18 & 9.3 & 11.2 & 12.3 & --\\
+ & 48 & 18 & 8.8 & 9.7 & 10.6 & --\\
 \addlinespace
-Its own shape, if it can & 6 & 18 & 13.3 & 15.8 & 19.7 & --\\
- & 9 & 18 & 12.7 & 14.9 & 19.2 & --\\
- & 12 & 18 & 12.5 & 14.4 & 18.7 & --\\
- & 16 & 18 & 12.3 & 14.3 & 18.0 & --\\
- & 24 & 18 & 12.7 & 14.0 & 17.9 & --\\
- & 48 & 18 & 12.9 & 13.6 & 17.3 & --\\
+Its own shape, if it can & 6 & 18 & 13.2 & 15.5 & 20.1 & --\\
+ & 9 & 18 & 13.1 & 15.2 & 19.5 & --\\
+ & 12 & 18 & 12.6 & 14.8 & 18.9 & --\\
+ & 16 & 18 & 12.5 & 14.5 & 18.2 & --\\
+ & 24 & 18 & 12.7 & 14.1 & 17.9 & --\\
+ & 48 & 18 & 12.7 & 13.6 & 17.5 & --\\
 \addlinespace
-Its own choice & 30 & 76 & 9.3 & 10.6 & 12.3 & 15.3\\
+Its own choice & 30 & 76 & 9.3 & 10.6 & 12.3 & 15.5\\
 \bottomrule
 \end{tabular*}}
 \newcommand{\TabTurnover}{%
@@ -605,35 +1300,35 @@ Its own choice & 30 & 76 & 9.3 & 10.6 & 12.3 & 15.3\\
 Ticks between two losses & Runs & 64 lost after & Median & Lowest & Median & Lowest & Highest\\
 \midrule
 2 & 19 & 128 & 5\% & 2\% & 0\% & 0\% & 0\%\\
-4 & 19 & 256 & 26\% & 7\% & 1\% & 1\% & 1\%\\
-6 & 19 & 384 & 56\% & 13\% & 1\% & 1\% & 2\%\\
-8 & 19 & 512 & 69\% & 17\% & 3\% & 1\% & 12\%\\
-12 & 19 & 768 & 81\% & 29\% & 16\% & 2\% & 26\%\\
-16 & 19 & 1{,}024 & 86\% & 50\% & 31\% & 3\% & 44\%\\
-24 & 19 & 1{,}536 & 91\% & 46\% & 54\% & 7\% & 63\%\\
-32 & 19 & 2{,}048 & 93\% & 67\% & 64\% & 13\% & 75\%\\
-48 & 19 & 3{,}072 & 96\% & 60\% & 77\% & 35\% & 83\%\\
-64 & 19 & 4{,}096 & 97\% & 74\% & 82\% & 38\% & 88\%\\
+4 & 19 & 256 & 26\% & 6\% & 1\% & 1\% & 2\%\\
+6 & 19 & 384 & 56\% & 17\% & 1\% & 1\% & 2\%\\
+8 & 19 & 512 & 69\% & 25\% & 3\% & 1\% & 12\%\\
+12 & 19 & 768 & 81\% & 29\% & 17\% & 2\% & 26\%\\
+16 & 19 & 1{,}024 & 86\% & 47\% & 31\% & 3\% & 44\%\\
+24 & 19 & 1{,}536 & 91\% & 46\% & 53\% & 8\% & 63\%\\
+32 & 19 & 2{,}048 & 93\% & 61\% & 64\% & 20\% & 75\%\\
+48 & 19 & 3{,}072 & 96\% & 69\% & 77\% & 27\% & 83\%\\
+64 & 19 & 4{,}096 & 97\% & 75\% & 82\% & 33\% & 88\%\\
 \bottomrule
 \end{tabular*}}
 \newcommand{\TabSafety}{%
 \begin{tabularx}{\linewidth}{@{}>{\hsize=1.05\hsize}Yrrr>{\hsize=.95\hsize}Y@{}}\toprule
 Rule that is switched off & Lives & With trouble & Tree just broken & What goes wrong first\\
 \midrule
-None, all rules hold & 60 & 0 & 1 & nothing\\
-Carriers promise to rest & 60 & 46 & 0 & crash (46)\\
-One guard for every empty cell & 60 & 29 & 0 & crash (29)\\
-No cell is given away beside somebody who turns & 60 & 48 & 0 & crash (47), two in one cell (1)\\
-The pivot asks for the far cell & 60 & 53 & 0 & crash (53)\\
-A pivot rests for two ticks & 60 & 49 & 1 & false alarm (39), a carrier left (10)\\
+None, all rules hold & 60 & 0 & 0 & nothing\\
+Carriers promise to rest & 60 & 45 & 0 & crash (45)\\
+One guard for every empty cell & 60 & 32 & 0 & crash (32)\\
+No cell is given away beside somebody who turns & 60 & 48 & 0 & crash (48)\\
+The pivot asks for the far cell & 60 & 52 & 0 & crash (52)\\
+A pivot rests for two ticks & 60 & 48 & 2 & false alarm (38), a carrier left (10)\\
 Nobody leaves while others hang on it & 60 & 57 & 0 & false alarm (54), the robot falls apart (3)\\
 Only fresh boards count in the agreement & 60 & 12 & 0 & false alarm (11), crash (1)\\
-Nobody leaves beside a different name & 60 & 12 & 3 & the robot falls apart (12)\\
-Nobody changes its holder during the agreement & 60 & 27 & 0 & false alarm (17), crash (10)\\
-The head stands on the floor & 60 & 4 & 0 & no foot on the floor (4)\\
-Nobody goes while a former holder still counts on it & 60 & 1 & 1 & false alarm (1)\\
+Nobody leaves beside a different name & 60 & 14 & 0 & the robot falls apart (14)\\
+Nobody changes its holder during the agreement & 60 & 32 & 0 & false alarm (17), crash (15)\\
+The head stands on the floor & 60 & 2 & 0 & no foot on the floor (2)\\
+Nobody goes while a former holder still counts on it & 60 & 0 & 0 & nothing\\
 Nobody goes without a goodbye & 60 & 22 & 0 & false alarm (22)\\
-An interrupted contact counts as a loss & 60 & 3 & 1 & damage not noticed (3)\\
+An interrupted contact counts as a loss & 60 & 4 & 0 & damage not noticed (4)\\
 \bottomrule
 \end{tabularx}}
 \newcommand{\TabHelpful}{%
@@ -641,15 +1336,15 @@ An interrupted contact counts as a loss & 60 & 3 & 1 & damage not noticed (3)\\
 & \multicolumn{2}{c}{Pairs of shapes} & \multicolumn{2}{c}{Random bodies} & \multicolumn{2}{c}{Locked bodies}\\\cmidrule(lr){2-3}\cmidrule(lr){4-5}\cmidrule(l){6-7}
 Rule that is switched off & Solved & Ticks & Solved & Ticks & Solved & Ticks\\
 \midrule
-None, all rules hold & 54 of 54 & 47.5 & 30 of 30 & 60 & 8 of 8 & 94\\
-Fill the places in order & 54 of 54 & 44 & 30 of 30 & 56.5 & 8 of 8 & 94.5\\
-Vote on where the shape stands & 54 of 54 & 47.5 & 30 of 30 & 59 & 8 of 8 & 360.5\\
-Whoever wants to leave passes the heartbeat on later & 45 of 54 & 53.5 & 28 of 30 & 66.5 & 8 of 8 & 82.5\\
-Wait a little if the short way is blocked & 54 of 54 & 46 & 30 of 30 & 57 & 8 of 8 & 95.5\\
-Cry if there is no way & 54 of 54 & 49 & 30 of 30 & 60 & 8 of 8 & 94\\
-Move up into a gap & 54 of 54 & 49 & 30 of 30 & 60 & 8 of 8 & 91\\
-Ask the others to go, too & 53 of 54 & 47.5 & 30 of 30 & 60 & 8 of 8 & 735.5\\
-Shake if nothing helps & 54 of 54 & 47.5 & 30 of 30 & 60 & 5 of 8 & 94\\
+None, all rules hold & 54 of 54 & 44.5 & 30 of 30 & 60 & 8 of 8 & 94.5\\
+Fill the places in order & 54 of 54 & 47 & 30 of 30 & 55.5 & 8 of 8 & 90.5\\
+Vote on where the shape stands & 54 of 54 & 44.5 & 30 of 30 & 58 & 8 of 8 & 369\\
+Whoever wants to leave passes the heartbeat on later & 47 of 54 & 53.5 & 28 of 30 & 66.5 & 6 of 8 & 82.5\\
+Wait a little if the short way is blocked & 54 of 54 & 45 & 30 of 30 & 60.5 & 8 of 8 & 91.5\\
+Cry if there is no way & 54 of 54 & 45.5 & 30 of 30 & 60 & 8 of 8 & 94.5\\
+Move up into a gap & 54 of 54 & 48 & 30 of 30 & 60 & 8 of 8 & 96\\
+Ask the others to go, too & 54 of 54 & 44.5 & 30 of 30 & 60 & 7 of 8 & 726\\
+Shake if nothing helps & 54 of 54 & 44.5 & 30 of 30 & 60 & 5 of 8 & 94.5\\
 \bottomrule
 \end{tabularx}}
 \newcommand{\TabHabits}{%
@@ -657,52 +1352,87 @@ Shake if nothing helps & 54 of 54 & 47.5 & 30 of 30 & 60 & 5 of 8 & 94\\
 & & \multicolumn{2}{c}{Mean ticks} & \multicolumn{2}{c}{Mean steps}\\\cmidrule(lr){3-4}\cmidrule(l){5-6}
 Habit & Value & Halved & Doubled & Halved & Doubled\\
 \midrule
-All as they are &  & 54.4 & 54.4 & 400 & 400\\
-Rounds for which a leaver holds the heartbeat back & 4 & 53.9 & 54.6 & 395 & 401\\
-Ticks a traveler waits for the short way & 4 & 55.0 & 53.1 & 415 & 398\\
-Ticks after which a traveler sits down & 5 & 53.9 & 54.5 & 409 & 400\\
-Ticks without a way before a cry & 6 & 54.3 & 54.4 & 401 & 401\\
-Ticks a helper waits per module in between & 3 & 54.7 & 54.4 & 401 & 400\\
-Ticks before a gap is closed from the side & 6 & 54.7 & 55.3 & 402 & 401\\
-Ticks before others are asked to go, too & 24 & 54.2 & 55.3 & 401 & 400\\
-Ticks per module before the head doubts & 8 & 54.4 & 54.4 & 400 & 400\\
+All as they are &  & 54.2 & 54.2 & 397 & 397\\
+Rounds for which a leaver holds the heartbeat back & 4 & 54.2 & 54.4 & 397 & 399\\
+Ticks a traveler waits for the short way & 4 & 54.7 & 53.8 & 409 & 394\\
+Ticks after which a traveler sits down & 5 & 55.6 & 53.9 & 416 & 398\\
+Ticks without a way before a cry & 6 & 54.4 & 54.3 & 398 & 397\\
+Ticks a helper waits per module in between & 3 & 54.6 & 54.2 & 398 & 397\\
+Ticks before a gap is closed from the side & 6 & 54.0 & 54.9 & 398 & 398\\
+Ticks before others are asked to go, too & 24 & 54.2 & 54.7 & 399 & 396\\
+Ticks per module before the head doubts & 8 & 54.2 & 54.2 & 397 & 397\\
 \bottomrule
 \end{tabularx}}
 \newcommand{\TabLetters}{%
-\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}rlrrrrr@{}}\toprule
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}llrrrrr@{}}\toprule
 & & & \multicolumn{2}{c}{Whole board, bits} & \multicolumn{2}{c}{Only changes, bits}\\\cmidrule(lr){4-5}\cmidrule(l){6-7}
 $n$ & Phase & Boards & Mean & Most & Mean & Most\\
 \midrule
-32 & Counting & 4{,}916 & 832 & 1{,}259 & 85.4 & 871\\
- & Working & 71{,}260 & 707 & 853 & 57.9 & 703\\
- & Done & 10{,}368 & 703 & 703 & 125.9 & 226\\
+32 & Counting & 4{,}916 & 831 & 1{,}243 & 104.1 & 871\\
+ & Working & 68{,}128 & 751 & 898 & 78.6 & 716\\
+ & Fading & 20{,}736 & 764 & 764 & 124.3 & 306\\
+ & Done & 10{,}368 & 764 & 764 & 69.9 & 136\\
 \addlinespace
-64 & Counting & 13{,}077 & 726 & 1{,}259 & 78.1 & 871\\
- & Working & 374{,}931 & 706 & 885 & 57.0 & 703\\
- & Done & 20{,}736 & 703 & 703 & 130.2 & 226\\
+64 & Counting & 13{,}077 & 730 & 1{,}243 & 96.9 & 871\\
+ & Working & 355{,}851 & 761 & 914 & 79.8 & 716\\
+ & Fading & 76{,}032 & 773 & 780 & 133.6 & 323\\
+ & Done & 20{,}736 & 774 & 780 & 72.3 & 139\\
 \addlinespace
-128 & Counting & 28{,}739 & 726 & 1{,}259 & 76.5 & 871\\
- & Working & 2{,}147{,}065 & 708 & 885 & 61.9 & 703\\
- & Done & 41{,}472 & 703 & 703 & 116.8 & 232\\
+128 & Counting & 28{,}739 & 731 & 1{,}243 & 95.3 & 871\\
+ & Working & 2{,}053{,}969 & 768 & 962 & 88.5 & 716\\
+ & Fading & 304{,}128 & 773 & 780 & 139.4 & 326\\
+ & Done & 41{,}472 & 775 & 780 & 77.2 & 139\\
 \addlinespace
-256 & Counting & 87{,}486 & 753 & 1{,}259 & 68.0 & 871\\
- & Working & 4{,}201{,}842 & 706 & 885 & 56.9 & 703\\
- & Done & 82{,}944 & 703 & 703 & 107.5 & 235\\
+256 & Counting & 87{,}486 & 757 & 1{,}243 & 86.9 & 871\\
+ & Working & 4{,}453{,}626 & 770 & 962 & 78.1 & 716\\
+ & Fading & 1{,}188{,}864 & 777 & 780 & 128.1 & 326\\
+ & Done & 82{,}944 & 780 & 780 & 72.1 & 156\\
+\addlinespace
+64, 3 dead & Counting & 78{,}878 & 990 & 1{,}807 & 88.8 & 1{,}353\\
+ & Working & 373{,}030 & 1{,}390 & 1{,}667 & 80.1 & 1{,}478\\
+ & Fading & 72{,}468 & 1{,}428 & 1{,}584 & 130.5 & 309\\
+ & Done & 19{,}764 & 1{,}428 & 1{,}584 & 72.3 & 153\\
+\addlinespace
+64, 6 dead & Counting & 125{,}073 & 1{,}095 & 2{,}237 & 96.8 & 1{,}681\\
+ & Working & 354{,}015 & 1{,}696 & 2{,}233 & 81.6 & 2{,}102\\
+ & Fading & 68{,}904 & 1{,}759 & 2{,}226 & 125.0 & 323\\
+ & Done & 18{,}792 & 1{,}761 & 2{,}226 & 72.1 & 139\\
 \bottomrule
 \end{tabular*}}
 \newcommand{\TabBoard}{%
-\begin{tabularx}{\linewidth}{@{}l>{\hsize=.8\hsize}Y>{\hsize=1.2\hsize}Yr@{}}\toprule
-Part & Fields & Meaning & Bits\\
+\begin{tabularx}{\linewidth}{@{}l>{\hsize=.8\hsize}Y>{\hsize=1.2\hsize}Yrr@{}}\toprule
+Part & Fields & Meaning & Bits & One dead\\
 \midrule
-Who I am & \texttt{\footnotesize id, stamp} & own number, number of the round & 32\\
-Name & \texttt{\footnotesize name, up, beat, go} & highest name heard, side of the holder, heartbeat, whether the whole robot has this name & 72\\
-Where I am & \texttt{\footnotesize x, y, z} & own cell on the common map & 41\\
-Counting & \texttt{\footnotesize stage, ready, ask, sum, counted} & question of the head, answer of the whole branch, votes on 25 places & 11 to 830\\
-Wish & \texttt{\footnotesize wish} & number of the newest wish and its flag & 1 to 46\\
-Plan & \texttt{\footnotesize plan} & shape, version, count, place, head, how many can stay & 1 to 157\\
-Work & \texttt{\footnotesize home, walk, set, rank, drop} & taken place, traveling, settled, turn to leave, please go & 27\\
-Smell & \texttt{\footnotesize own, way, cry} & distance to an open place through every face, call for a way & 169\\
-Agreement & \texttt{\footnotesize want, sure, kids, bye} & the move I want, all have agreed, who hangs on me, goodbye & 26 to 49\\
-Promises & \texttt{\footnotesize yes, give, relay, got} & whom I carry, who gets which cell, news for the far cell of a wrap & 15 to 513\\
+Who I am & \texttt{\footnotesize id, stamp} & own number, number of the round & 48 & \\
+Name & \texttt{\footnotesize name, up, beat, go} & highest name heard, side of the holder, heartbeat, whether the whole robot has this name & 88 & \\
+Where I am & \texttt{\footnotesize x, y, z} & own cell on the common map & 42 & \\
+Counting & \texttt{\footnotesize stage, ready, ask, sum, counted} & question of the head, answer of the whole branch, votes on up to 26 places & 11 to 891 & 2{,}364\\
+Wish & \texttt{\footnotesize wish} & number of the newest wish and its flag & 1 to 46 & \\
+Plan & \texttt{\footnotesize plan} & shape, version, count, place, head, how many can stay & 1 to 161 & 303\\
+Work & \texttt{\footnotesize tally, walk, set, rank, drop} & how many were at home at the same moment, traveling, settled, own place, please go & 19 to 83 & \\
+Smell & \texttt{\footnotesize own, way, cry} & distance to an open place through every face, call for a way & 169 & \\
+Agreement & \texttt{\footnotesize want, sure, kids, bye} & the move I want, all have agreed, who hangs on me, goodbye & 26 to 49 & \\
+Promises & \texttt{\footnotesize yes, give, relay, got} & whom I carry, who gets which cell, news for the far cell of a wrap & 21 to 519 & \\
+\bottomrule
+\end{tabularx}}
+\newcommand{\TabMissing}{%
+\begin{tabularx}{\linewidth}{@{}Yrl@{}}\toprule
+Rule that is missing & Lives with trouble & Mostly\\
+\midrule
+Nobody leaves while others hang on it & 57 & false alarm\\
+The pivot asks for the far cell & 52 & crash\\
+No cell is given away beside somebody who turns & 48 & crash\\
+A pivot rests for two ticks & 48 & false alarm\\
+Carriers promise to rest & 45 & crash\\
+One guard for every empty cell & 32 & crash\\
+Nobody changes its holder during the agreement & 32 & false alarm\\
+Nobody goes without a goodbye & 22 & false alarm\\
+Nobody leaves beside a different name & 14 & the robot falls apart\\
+Only fresh boards count in the agreement & 12 & false alarm\\
+An interrupted contact counts as a loss & 4 & damage not noticed\\
+The head stands on the floor & 2 & no foot on the floor\\
+Nobody goes while a former holder still counts on it & 0 & nothing in 60 lives\\
+\midrule
+None, all rules are there & 0 & \\
 \bottomrule
 \end{tabularx}}

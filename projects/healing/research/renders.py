@@ -124,7 +124,7 @@ def rounds(s):
     begin, end = blow(s, .25)
     print('rounds', begin, end)
     # The messages take the first 80 % of a tick: 24 rounds of talk and 12 of the handshake.
-    for k, (tick, r) in enumerate(((1, 8), (1, 13), (1, 21), (2, 16))):
+    for k, (tick, r) in enumerate(((1, 2), (1, 6), (1, 15), (2, 16))):
         shoot(s, f'rounds-{k}', begin + tick + .8 * (r + .5) / 36, camera, colors='names')
 
 

@@ -3,7 +3,8 @@
 const assert = require('node:assert/strict'),
   path = require('node:path'),
   esbuild = require('esbuild');
-const { Live, ROLES, heap, buffers } = require('../src/live');
+const { Live, ROLES, heap, buffers } = require('../src/live'),
+  { connected } = require('../../shaping/src/shapes');
 
 /** The film is written for the browser. */
 const { outputFiles } = esbuild.buildSync({
@@ -121,7 +122,12 @@ const tests = {
     assert.equal(answer.robots.length, 1);
     assert.deepEqual([answer.robots[0].n, answer.robots[0].home], [96, 96]);
 
-    const hit = answer.frame.id[40];
+    // Somewhere where all others still hang together afterwards
+    const hit = [...answer.frame.id].find((id) => {
+      const gone = life.live.near(id, 2),
+        rest = life.live.world.units.filter((u) => !gone.includes(u));
+      return gone.length > 5 && connected(rest.map((u) => u.cell));
+    });
     answer = life.act({ do: 'smash', id: hit, radius: 2 });
     const lost = 96 - answer.frame.n;
     assert.ok(lost > 5 && !answer.frame.id.includes(hit));
@@ -143,16 +149,16 @@ const tests = {
     says(life, /Cut in two/, /robot of \d+ is whole again/);
 
     // Bring the right one back until both touch.
-    const [a, b] = answer.robots,
-      frame = answer.frame,
-      hand = life.live.world.parts().find((part) => part[0].id === b.first),
-      near = Math.min(...hand.map((u) => u.cell[0])),
+    const { frame, robots } = answer,
+      left = (part) => Math.min(...part.map((u) => u.cell[0])),
+      hand = life.live.world.parts().toSorted((a, b) => left(b) - left(a))[0],
+      near = left(hand),
       edge = Math.max(
         ...life.live.world.units.filter((u) => !hand.includes(u)).map((u) => u.cell[0]),
       );
-    assert.ok(near > edge + 1 && a.n + b.n === frame.n);
+    assert.ok(near > edge + 1 && robots[0].n + robots[1].n === frame.n);
     for (let gap = near - edge - 1; answer.robots.length > 1; gap = 1)
-      answer = life.act({ do: 'carry', id: b.first, by: [-gap, 0] });
+      answer = life.act({ do: 'carry', id: hand[0].id, by: [-gap, 0] });
     says(life, /carried away/);
     answer = life.until();
     assert.equal(answer.robots.length, 1);

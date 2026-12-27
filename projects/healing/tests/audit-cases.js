@@ -386,6 +386,81 @@ fails('fall', 'only half of a piece falls', [
   { t: 0, what: 'fall', ids: [0], by: [0, 0, -1] },
 ]);
 
+/* The dead */
+const pillar = add([
+    [0, 0, 0],
+    [0, 0, 1],
+    [0, 0, 2],
+    [1, 0, 2],
+    [1, 0, 1],
+    [2, 0, 1],
+    [3, 0, 1],
+  ]),
+  gone = { t: 0, what: 'dead', ids: [0, 1, 6] };
+passes('a robot lets go of a dead module that hangs on it, but not of the dead column', [
+  pillar,
+  gone,
+  { t: 0, what: 'move', id: 5, from: [2, 0, 1], to: [1, 0, 0], via: [2, 0, 0] },
+  { t: 1, what: 'fall', ids: [6], by: [0, 0, -1] },
+]);
+fails('floor', 'a robot lets go of the dead column and keeps only what hangs on it', [
+  add([
+    [0, 0, 0],
+    [0, 0, 1],
+    [1, 0, 1],
+    [1, 0, 2],
+    [2, 0, 1],
+    [3, 0, 1],
+    [2, 0, 2],
+  ]),
+  { t: 0, what: 'dead', ids: [0, 1, 5] },
+  { t: 0, what: 'move', id: 2, from: [1, 0, 1], to: [2, 0, 0], via: [1, 0, 0] },
+]);
+/** A robot on the floor, a dead module on top of it, and another robot that hangs on the dead one. */
+const tower = [
+  add([
+    [0, 0, 0],
+    [1, 0, 0],
+    [0, 0, 1],
+    [0, 0, 2],
+    [0, 0, 3],
+    [1, 0, 3],
+  ]),
+  { t: 0, what: 'dead', ids: [3] },
+];
+passes('a robot goes away and does not know who hangs on the dead module above it', [
+  ...tower,
+  move(0, 2, [0, 0, 1], [1, 0, 1]),
+  { t: 1, what: 'fall', ids: [3, 4, 5], by: [0, 0, -1] },
+]);
+fails('floor', 'a robot lets go of the dead module that another robot holds', [
+  ...tower,
+  move(0, 4, [0, 0, 3], [1, 0, 4], [0, 0, 4]),
+]);
+passes('a module that hangs on somebody dead is stranded', [
+  add([
+    [0, 0, 0],
+    [0, 0, 1],
+    [1, 0, 1],
+  ]),
+  { t: 0, what: 'dead', ids: [0, 1] },
+  { t: 3, what: 'stranded', ids: [2] },
+]);
+fails('floor', 'whoever stands on the floor is not stranded', [
+  row,
+  { t: 0, what: 'stranded', ids: [0, 1, 2, 3] },
+]);
+fails('shape', 'only half of a stranded piece', [
+  add([
+    [0, 0, 0],
+    [0, 0, 1],
+    [1, 0, 1],
+    [2, 0, 1],
+  ]),
+  { t: 0, what: 'dead', ids: [0, 1] },
+  { t: 0, what: 'stranded', ids: [2] },
+]);
+
 /* The shape */
 fails('shape', 'a row is no cube', [
   add([...Array(27)].map((_, i) => [i, 0, 0])),
@@ -437,6 +512,9 @@ tampers('sense', 'a look around the corner', ({ tape }) => {
 tampers('sense', 'a contact that was not interrupted', ({ tape }) => {
   const { swap } = tape[6].felt.find(({ swap }) => !swap.every(Boolean));
   swap[swap.indexOf(0)] = 1;
+});
+tampers('sense', 'a dead module that seems to stand on the floor', ({ tape }) => {
+  tape[5].felt[0].wire[0] = 1;
 });
 tampers('reach', 'a letter from far away', ({ tape }) => {
   const { read } = tape[4].rounds[3],

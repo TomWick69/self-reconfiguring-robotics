@@ -45,7 +45,14 @@ function build(from, to, n, options = {}) {
   return world;
 }
 
-const whole = (world) => world.parts().every((part) => world.done(part));
+/** Has everybody found a place? A piece that hangs on somebody dead and does not reach the floor can do no more. */
+const whole = (world) => world.parts().every((part) => world.done(part) || world.stranded(part));
+/** How many modules are left hanging? */
+const stranded = (world) =>
+  world
+    .parts()
+    .filter((part) => world.stranded(part))
+    .reduce((sum, part) => sum + part.length, 0);
 /** Let time pass until something is true. Returns the number of ticks. */
 function until(world, test, limit = 4000) {
   const begin = world.time;
@@ -151,7 +158,7 @@ function torn(world) {
  * Put a program under stress and say what goes wrong, or null. Every fourth robot lives in a storm: hardly
  * any reading arrives and there is hardly any time to talk. It need not get finished, but it must not break.
  * If a blow has broken the tree of a piece, and the piece breaks before the alarm has reached all of it, the
- * answer is "cut". No rule can exclude this as long as messages get lost.
+ * answer is "cut". The program accepts this. Only the strict rule in variants.js excludes it, and it costs a lot.
  * @param {any} mind
  * @param {number} seed
  */
@@ -176,17 +183,34 @@ function trouble(mind, seed) {
   };
   try {
     world = build(from, to, 40 + (seed % 3) * 12, { seed, loss, talk, mind });
-    for (const blow of ['layer', 'split', 'scattered', 'hole']) {
+    for (const blow of ['layer', 'split', 'scattered', 'hole', 'dead']) {
       pass(storm ? 80 : 14);
       if (blow === 'layer' && world.count.alarms) return 'false alarm';
       if (!world.units.length) break;
       const ready = world.units.every((u) => u.path || u.m.go),
         before = world.count.alarms,
-        lost = blow === 'split' ? split(world) : hurt(world, blow, 0.12);
+        beside = new Map(
+          world.units.map(({ id, key }) => [
+            id,
+            STEP.flatMap((step) => world.cells.get(key + step) ?? []).filter((u) => !u.path),
+          ]),
+        );
+      let lost;
+      if (blow === 'dead') {
+        const { id } = pick(world, world.units);
+        lost = [id, ...world.kill([id])];
+      } else lost = blow === 'split' ? split(world) : hurt(world, blow, 0.12);
+      // If a whole piece is gone, there is nobody left to notice it.
+      const felt =
+        blow === 'split'
+          ? lost.length
+          : world.units.some(
+              (u) => !u.path && beside.get(u.id).some(({ id }) => lost.includes(id)),
+            );
       if (!world.units.length) break;
       cut.set(world.time - 1, new Set(torn(world).flat()));
       pass(3);
-      if (ready && !storm && lost.length && world.count.alarms === before) return 'unnoticed';
+      if (ready && !storm && felt && world.count.alarms === before) return 'unnoticed';
     }
     // A robot that believes in a wrong number of modules needs the doubt of its head to get finished.
     if (storm) pass(100);
@@ -293,6 +317,7 @@ module.exports = {
   shapeOf,
   build,
   whole,
+  stranded,
   until,
   wait,
   pick,

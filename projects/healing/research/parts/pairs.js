@@ -1,4 +1,5 @@
-/* From shape to shape: the same 54 pairs as in the study of the shaping project, so both can be compared. */
+/* From shape to shape: the pairs of the shaping project and the ways back to the cube, so that both can be compared.
+ * For a swarm the way back is a task of its own, because it does not plan from both ends. */
 'use strict';
 const { pairs, level, run } = require('../life');
 

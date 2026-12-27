@@ -40,10 +40,13 @@ const read = (name) => {
 const table = Object.fromEntries(names.map((name) => [name, read(name)])),
   count = (rows, test) => rows.filter(test).length;
 
-// Every shape was finished, only with very many lost messages the time was up before.
-for (const name of ['pairs', 'healing', 'dead', 'talk', 'library', 'hard', 'habits'])
+// Every shape was finished. Only with very many lost messages, or with a fifth of all modules dead in the middle of
+// the work, the time was up before.
+for (const name of ['pairs', 'healing', 'patches', 'talk', 'library', 'hard', 'habits'])
   for (const row of table[name])
     assert.equal(row.solved, 'true', name + ': ' + JSON.stringify(row));
+for (const row of table.dead)
+  if (row.when !== 'hurry') assert.equal(row.solved, 'true', JSON.stringify(row));
 for (const row of table.noise)
   if (Number(row.loss) <= 0.7) assert.equal(row.solved, 'true', JSON.stringify(row));
 // No false alarm, whatever gets lost. Every damage is noticed in the next tick.
@@ -55,13 +58,20 @@ for (const row of table.dead) assert.equal(row.noticed, 'true', JSON.stringify(r
 for (const row of table.meeting) assert.equal(row.left, row.n);
 for (const row of table.boxes) assert.equal(row.same, 'true');
 // With all rules nothing goes wrong, except in a piece whose tree a blow has just broken. Without any one of the
-// safety rules something does.
-for (const name of ['none', 'storm', ...Object.keys(safety)]) {
-  const rows = table.safety.filter((row) => row.off === name),
-    bad = count(rows, (row) => !['', 'cut'].includes(row.trouble));
-  assert.equal(rows.length, name === 'storm' ? 2000 : 60);
-  assert(safety[name] ? bad : !bad, name);
+// safety rules something does. One of them matters so rarely that this takes more than 60 lives.
+const wrong = (row) => !['', 'cut'].includes(row.trouble);
+for (const name of ['none', 'storm', 'strict', ...Object.keys(safety)]) {
+  const rows = table.safety.filter((row) => row.off === name);
+  assert.equal(rows.length, name === 'storm' || name === 'strict' ? 2000 : 60);
+  if (!safety[name]) assert.equal(count(rows, wrong), 0, name);
+  else assert(count(name === 'missed' ? table.rare : rows, wrong), name);
 }
+assert.equal(table.rare.length, 2000);
+// The strict rule closes the gap after a blow.
+assert.equal(
+  count(table.safety, (row) => row.off === 'strict' && row.trouble !== ''),
+  0,
+);
 for (const name of ['none', ...Object.keys(helpful)])
   assert.equal(
     count(table.rules, (row) => row.off === name),

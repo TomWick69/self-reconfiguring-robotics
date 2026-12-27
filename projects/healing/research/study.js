@@ -1,12 +1,13 @@
 /* The study: what can a swarm without a brain do, and what does it cost?
  *
- * node research/study.js                everything that is not up to date, more than an hour for all of it
+ * node research/study.js                everything that is not up to date, three quarters of an hour for all of it on four cores
  * node research/study.js pairs noise    only these parts
  * node research/study.js --draft pairs  the same, but into results/draft/, to try something
  *
- * pairs      the 54 pairs of shapes of the shaping study, with 32 to 512 modules
+ * pairs      54 pairs of shapes, those of the shaping study and the ways back to the cube, with 32 to 512 modules
  * healing    eleven kinds of damage: when is it noticed, and when is everything whole again?
- * dead       modules die and stay in the way, up to every tenth
+ * patches    small wounds with and without the rule that keeps the old drawing
+ * dead       modules die and stay in the way, up to every fifth
  * noise      up to 90 % of all readings fail
  * talk       fewer or more rounds of messages in every tick
  * library    all shapes that the shape maker knows
@@ -15,7 +16,9 @@
  * meeting    robots are cut in two, become whole, and become one again
  * turnover   modules are lost all the time, and new ones come
  * rules      the helpful rules switched off, one by one
- * safety     the safety rules switched off, one by one, and two thousand storms with all of them
+ * safety     the safety rules switched off, one by one, and two thousand storms with all of them and with one more
+ * rare       two thousand lives without the one safety rule that matters most rarely
+ * strict     what this one more rule costs, by which nothing can ever break
  * habits     every waiting time halved and doubled
  * letters    how many bits the modules write
  * boxes      modules alone in a box, fed with a tape
@@ -33,7 +36,7 @@ const fs = require('node:fs'),
 
 const root = path.resolve(__dirname, '..'),
   names =
-    'pairs healing dead noise talk library hard walking meeting turnover rules safety habits letters boxes timeline'.split(
+    'pairs healing patches dead noise talk library hard walking meeting turnover rules safety rare strict habits letters boxes timeline'.split(
       ' ',
     ),
   part = (name) => require('./parts/' + name);

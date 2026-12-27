@@ -7,11 +7,14 @@ The tree has to get out of the way of those that want to leave, because a module
 \item Every other module keeps it to itself for \cmd{late} $=4$ rounds.
 \item If others still hang on a module that wants to go, it doubles this time in every tick, up to $2n$ rounds.
 \end{itemize}
-So the neighbors of a module in a hurry read the new beat somewhere else first, and hang on there. The tree bends around those that want to leave, and after a few ticks they are leaves. Along the same tree every module reports how many modules on its branch are at home. The head adds this up and knows how far the work is.
+Only the rounds of talk count for this time. In the handshake no beat gets on, so waiting there would help nobody.
+So the neighbors of a module in a hurry read the new beat somewhere else first, and hang on there. The tree bends around those that want to leave, and after a few ticks they are leaves. 
+
+Along the same tree the head learns how far the work is. This needs some care, because the tree changes all the time. If everybody simply reported its latest number, a branch that has just found another holder would be counted twice for a while. So in the third round of every tick all modules take a \emph{census}: each one notes down whether it is at home, and on whom it hangs at this moment. After that it adds up the numbers of those who hung on it \emph{at the same moment}, and tells only its own holder of that moment. So nobody is counted twice, and the head never believes in more modules at home than there were. Numbers that do not arrive before the next census are only missing. For deep trees and bad reception there are three more notes of the same kind, which last for 4, 16 and 64 ticks, and the head believes in the largest of the four sums.
 \figc{tree}{The heartbeat tree. Modules that stay pass the beat on at once. A module that wants to leave holds it back, so its neighbors find another holder and it becomes a leaf.}
 
 \sub{In which order the places are filled}
-All modules know the shape, the number $n$ and the place of the head. From this each of them works out the same list of places. In its mind it takes the finished shape apart: again and again it removes the place that is farthest from the head, counted in steps through the shape, among those that can be seen from outside and that hold no others. The list is this order backwards. The head has place 1. Two words follow from the list:
+All modules know the shape, the number $n$ and the place of the head. From this each of them works out the same list of places. In its mind it takes the finished shape apart: again and again it removes the place that is farthest from the head, counted in steps through the shape, among those that can be reached from outside and that hold no others. The list is this order backwards. The head has place 1. Two words follow from the list:
 \begin{itemize}
 \item A module is \textbf{at home} if it sits in a place of the shape and touches a module at home whose place comes earlier. The head is always at home. So a chain of filled places leads from everybody at home to the head.
 \item An empty place is \textbf{open} if all its neighbors that come earlier in the list are filled by modules at home. Only open places attract anybody.
@@ -42,7 +45,7 @@ Four rules help when the simple ones are not enough. Each of them needs only a c
 
 \step{Drop.} Sometimes a module has to leave, but others hang on it that can hang on nobody else. After 24 ticks it asks them to leave too. It only asks if each of them is either in a place of the shape without being at home, or is asking the same of others already. Whoever is asked, and has somebody hanging on it, passes the question on at once.
 
-\step{Doubt and shaking.} If not everybody is at home $8n$ ticks after the start signal, the head stops believing in the plan. A die decides between two answers with equal chances. Either all are counted again and a new place and a new head are chosen, or the swarm \emph{shakes}. For shaking a head is drawn by lot among the modules on the lowest level. Everybody else holds the beat back for a random time of up to $2n$ rounds, and in every tick a module on which nobody hangs asks with probability $1/8$ for any move that is allowed. With probability $1/n$ per tick the head ends the phase, and the die is thrown again: shake once more, or count and plan. In the 534 lives of our benchmark no swarm ever shook. Among the locked bodies of Section~\ref{sec:results}, on which every module is stuck at first, 6 of 57 lives from the body of 45 modules and 12 of 57 from the body of 63 modules needed it. We keep the rule because Theorem~\ref{th:stuck} rests on it.
+\step{Doubt and shaking.} If the head has not heard within $8n$ ticks after the start signal that everybody is at home, it stops believing in the plan. A die decides between two answers with equal chances. Either all are counted again and a new place and a new head are chosen, or the swarm \emph{shakes}. For shaking a head is drawn by lot among the modules on the lowest level. Everybody else holds the beat back for a random time of up to $2n$ rounds, and in every tick a module on which nobody hangs asks with probability $1/8$ for any move that is allowed. With probability $1/n$ per tick the head ends the phase, and the die is thrown again: shake once more, or count and plan. In the \val{pairs-runs} lives of our benchmark \val{pairs-shaken-word} swarm shook. Among the locked bodies of Section~\ref{sec:results}, on which every module that one can see is stuck at first, \val{hard-locked-floor-shaken} of \val{hard-locked-floor-runs} lives from the body of 45 modules and \val{hard-locked-free-shaken} of \val{hard-locked-free-runs} from the body of 63 modules needed it. We keep the rule because Theorem~\ref{th:stuck} rests on it.
 
 \sub{The handshake}
 A move changes who touches whom, so it must not be a surprise. The last 12 rounds of a tick are kept for the agreement. In these rounds nobody changes its holder, and boards count only if they were written in the same 12 rounds. Four parts are played:
@@ -76,28 +79,36 @@ If the wish has a goal, the swarm votes on other places. Instead of 25 places ar
 
 Nobody waits until a step is finished. If $k$ modules can stay, $n-k$ have to move. As soon as at most a quarter of these are still missing, the head has everybody counted again for the next step, which begins where the last one was meant to end.
 
-Many shapes walk badly. A shape walks well if at least a third of its cells, at least one of them on the floor, stay in the shape when it moves on. This has to hold along $x$ and along $y$, for one cell and for every distance up to a third of the side of the plain block, rounded up. A robot with any other shape, and every robot that has at least 12 cells to go, walks as a \emph{carpet}: one module thick, about as long as wide, with its rows along the way. The modules at the back climb over it to the front. The carpet goes to where the foot of the shape shall stand, and there it becomes the shape. The head decides this once, at the beginning of the way.
+Many shapes walk badly. A shape walks well if at least a third of its cells, at least one of them on the floor, stay in the shape when it moves on. This has to hold along $x$ and along $y$, for one cell and for every distance up to a third of the side of the plain block, rounded up. A robot with any other shape, and every robot that has at least 12 cells to go as the crow flies, walks as a \emph{carpet}: one module thick, about as long as wide, with its rows along the way. The modules at the back climb over it to the front. The carpet goes to where the foot of the shape shall stand, and there it becomes the shape. The head decides this once, at the beginning of the way.
 \figc{carpet}{Walking as a carpet. The rows lie along the way, the modules at the back climb over the others to the front, and the shape is formed at the flag.}
 
 \sub{Living with the dead}
-A dead module cannot be told to go away, and nobody can lift it. The others have to notice it, remember it and build around it. Eight rules do this.
+A dead module cannot be told to go away, and nobody can lift it. The others have to notice it, remember it and build around it. Eleven rules do this.
 
-\step{Notes.} Whoever feels a dead module at a face, or behind an empty cell, notes down its cell and the tick. If it has not known of it, it raises the alarm. The same happens if a dead module is gone. With the next count all notes run to the root. If two notes contradict each other, the later one is right. The start signal takes the whole list to everybody. So a module also knows of dead ones that it has never touched.
+\step{Notes.} Whoever feels a dead module at a face, or behind an empty cell, notes down its cell and the tick. If it has not known of it, it raises the alarm. The same happens if a dead module is gone. With the next count all notes run to the root. If two notes contradict each other, the later one is right. The start signal takes the whole list to everybody. So a module also knows of dead ones that it has never touched. A place where a dead module has gone is forgotten with the next start signal.
+
+Notes can also become wrong. Whoever loses a contact cannot know whether somebody has gone or whether it has been carried away itself. In the second case all old notes are wrong for the whole piece. So after a lost contact only those dead modules count that somebody has seen since. The others are noted again as soon as somebody meets them.
 
 \step{Filled places.} In the vote every module works out for each of the 25 places which dead modules would lie inside the shape there. If there are $k$ of them, they count as filled, and the drawing is made for $n+k$ modules. If the only thing that has changed is that somebody has died in its place, the old drawing still fits, everybody else is at home, and nobody has to move at all.
 
-\step{Impossible places.} A place is out of the question if the living modules would not hang together without the dead ones there, if none of them would stand on the floor, or if a cell of the shape were walled in by dead modules. All modules find this out by themselves from the list, so nobody has to vote for or against it. If the goal of a walk is such a place, the closest possible one is taken.
+\step{Impossible places.} A place is out of the question if the living modules would not hang together without the dead ones there, or if none of them would stand on the floor. All modules find this out by themselves from the list, so nobody has to vote for or against it. If the goal of a walk is such a place, the closest possible one is taken.
 
-\step{Cells that nobody can enter.} The dead are in the way and carry nobody. So there can be cells of the shape that no slide and no wrap leads into, even if all other cells are taken. Such a cell does no harm if somebody stands in it already. The modules that do so say it with their vote. The place with the fewest empty cells of this kind wins, and only among equal ones the number of votes decides. Without this rule we saw a hollow sphere of 43 modules that tried for ever to fill its last cell. With it, the same robot was finished after 60 ticks.
+\step{Cells that nobody can enter.} The dead are in the way and carry nobody. So there can be cells of the shape that no slide and no wrap from outside leads into, in whatever order the others are taken. Such a cell does no harm if somebody stands in it already. The modules that do so say it with their vote. The place with the fewest empty cells of this kind wins, and only among equal ones the number of votes decides. If every place has some, the foot of the shape is put on the lowest module in a way that leaves none, and if this is not possible either, the robot goes somewhere else. Without this rule we saw a hollow sphere of 43 modules that tried for ever to fill its last cell. A test makes sure that this does not come back.
 \figc{shut}{\textbf{A cell that nobody can enter.} Green is alive, black is dead. The first three pictures show the floor from above, the last one shows the cell from the side.}
+
+\step{Bad places.} This test cannot see everything, because it depends on the order of the work. If an open place beside a module stays empty for more than $2n$ ticks, nobody gets there. The module notes the place down as a bad one, like a dead module, and raises the alarm. From then on the place counts as a cell that nobody can enter, until somebody stands in it.
 
 \step{Walls.} Dead modules carry nobody. In the order of the places and for the smell they are walls. A traveler goes around them.
 
 \step{Water.} Every robot that knows of a dead module walks as a carpet, and the carpet flows around the dead like water. It begins in its middle and always takes the cell next to it that belongs to it most: first those inside its rectangle, then the closest ones outside. So it stays in one piece.
 
+\step{The heap.} If the shape fits nowhere near the lowest module, everybody comes together in a heap first. These are the $n$ cells around this module that are closest and that one can get to. From there the robot goes on.
+
 \step{The trapped ones decide.} Between dead modules a living one can be caught, because it finds no carrier for any move. If it has wanted to leave for $2n$ ticks without getting anywhere, it says so in the next vote. Then the shape is put where most of the trapped ones are in place already. If they cannot go to the shape, the shape comes to them.
 
-\step{The rope.} It can happen that a robot has no foot on the floor and only holds on to a dead module above it. Then the lowest module that touches a dead one becomes the head. From there the robot lets itself down: one step to the side if the dead module is below it, and then straight down, one module below the other. As soon as somebody feels the floor or touches another robot, there is an alarm, and everything goes on as usual. If the rope is too short, the robot tries another side now and then. One to three modules may be too few to get down at all. They stay where they are.
+\step{The rope.} It can happen that a robot has no foot on the floor and only holds on to a dead module above it. Then one of the modules that do so becomes the head. It is one that holds on to a dead module with a chain down to the floor, if there is any, then one with a free way down, and then the lowest one. From there the robot lets itself down: one step to the side if something is below it, and then straight down, one module below the other. As soon as somebody feels the floor or touches another robot, there is an alarm, and everything goes on as usual. If the rope is finished and has reached nobody, the robot tries another side now and then. A small robot can be too short to get down at all. Then it is stranded (Section~\ref{sec:world}).
+
+\step{Who holds whom?} If none of the dead modules that a robot touches has a chain down to the floor, the robot cannot tell which of them carries it and which just hangs on it. Then nobody who touches a dead module leaves it.
 \figc{dead}{\textbf{Living with the dead.} Left: a dead module in a place of the shape counts as filled, so nobody has to move. Middle: a carpet flows around a wall of dead modules. Right: a robot that hangs on a dead module lets itself down to the floor like a rope.}
 
 \sub{What stands on a board}
@@ -106,7 +117,7 @@ The board is all that others ever learn about a module. It has 32 fields. The ne
 \begin{tabularx}{\linewidth}{@{}lp{.40\linewidth}Y@{}}\toprule
 Part & Fields & What the others learn\\\midrule
 Who and where & \cmd{id}, \cmd{stamp}, \cmd{name}, \cmd{x}, \cmd{y}, \cmd{z} & Who writes, when, for which robot, and from which place\\
-Tree & \cmd{up}, \cmd{beat}, \cmd{kids}, \cmd{home} & The holder, the heartbeat, who hangs here, how many of the branch are at home\\
+Tree & \cmd{up}, \cmd{beat}, \cmd{kids}, \cmd{tally} & The holder, the heartbeat, who hangs here, and four notes: how many of the branch were at home at the same moment\\
 Counting & \cmd{stage}, \cmd{ready}, \cmd{ask}, \cmd{sum}, \cmd{counted}, \cmd{go} & The question, the answer of the branch with the dead modules that it knows of, the start signal\\
 Plan & \cmd{wish}, \cmd{plan} & What was asked for, and where the shape shall stand\\
 State & \cmd{walk}, \cmd{set}, \cmd{rank}, \cmd{drop} & Traveling, at home, which place, asking others to leave\\
@@ -114,11 +125,11 @@ Ways & \cmd{own}, \cmd{way}, \cmd{cry} & The smell at each face, and the distanc
 Handshake & \cmd{want}, \cmd{sure}, \cmd{yes}, \cmd{give}, \cmd{relay}, \cmd{got}, \cmd{bye} & Wishes, promises, cells given, goodbyes\\\bottomrule
 \end{tabularx}
 \end{tab}
-We have measured how long these letters are. While the swarm works, a full board takes about 710 bits on average. While it counts, boards with votes are longer, up to 1{,}259 bits. Each dead module that is known adds 58 bits to the answer of a branch and to the plan. Most of a board stays the same from one round to the next. If a module sends only what has changed, 57 to 62 bits per round are enough on average while the swarm works, depending on the shape and the size.
+We have measured how long these letters are, for a design in which every field gets as many bits as it needs for robots of up to $2{,}048$ modules, coordinates of up to $8{,}191$ cells and clocks that run for a hundred million ticks. While the swarm works, a full board takes about \val{bits-working-128} bits on average. While it counts, boards with votes are longer, up to \val{bits-most} bits. A dead module that is known appears in several fields at once: as a cell with a time stamp in the answer of a branch and in the plan, and as a bare cell in the question and in the plan. In our test with dead modules this adds between \val{bits-dead-low} and \val{bits-dead-high} bits for each of them. Most of a board stays the same from one round to the next. If a module sends only what has changed, \val{bits-new-working-low} to \val{bits-new-working-high} bits per round are enough on average while the swarm works, depending on the size.
 \figc{board}{The board of one module. This is all that its neighbors can read.}
 
 \sub{All habits}
-Ten numbers say how patient a module is. All experiments use the same values. Section~\ref{sec:results} shows what happens if we halve and double the eight of them that also matter without a goal: every swarm still finishes, and the mean time changes little.
+Eleven numbers say how patient a module is. All experiments use the same values. Section~\ref{sec:results} shows what happens if we halve and double the eight of them that also matter without a goal and without dead modules: \val{habits-solved-word} swarm still finishes, and the mean time changes little.
 \begin{tab}{The habits of a module and their values.}
 \begin{tabularx}{\linewidth}{@{}lrlY@{}}\toprule
 Habit & Value & Unit & Meaning\\\midrule
@@ -131,6 +142,7 @@ Habit & Value & Unit & Meaning\\\midrule
 \cmd{stuck} & 24 & ticks & After this time a module asks those that hang on it to leave\\
 \cmd{stride} & 0.25 & share & The next step begins when only this part of the moves is left\\
 \cmd{march} & 12 & cells & From this distance on every shape becomes a carpet\\
-\cmd{doubt} & 8 & ticks & After this time per module the head stops believing in the plan\\\bottomrule
+\cmd{doubt} & 8 & ticks & After this time per module the head stops believing in the plan\\
+\cmd{bare} & 2 & ticks & Among the dead: after this time per module an open place counts as one to which nobody gets\\\bottomrule
 \end{tabularx}
 \end{tab}

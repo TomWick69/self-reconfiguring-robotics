@@ -14,7 +14,7 @@ const SIDES = [
   [0, 0, 1],
   [0, 0, -1],
 ];
-const KINDS = new Set('add wish remove dead push fall move alarm done'.split(' '));
+const KINDS = new Set('add wish remove dead push fall move alarm done stranded'.split(' '));
 
 /** Says which rule is broken (`code`, see RULES.md, section 9), when, and by which module. */
 class AuditError extends Error {
@@ -72,6 +72,7 @@ class Auditor {
       falls: 0,
       alarms: 0,
       done: 0,
+      stranded: 0,
       ticks: 0,
       most: 0,
     };
@@ -283,6 +284,59 @@ class Auditor {
       this.fail('floor', 'The finished piece does not stand on the floor.');
     this.numbers.done++;
   }
+  /** A piece says that all of it together does not reach the floor. */
+  stranded({ ids }) {
+    const list = this.group(ids, 'A stranded piece'),
+      piece = this.pieces().find((part) => part.includes(list[0]));
+    if (!piece || piece.length !== list.length || !list.every((module) => piece.includes(module)))
+      this.fail('shape', 'These modules are not a whole piece.');
+    if (list.some(({ move }) => move)) this.fail('shape', 'Somebody still moves.');
+    if (list.some(({ cell }) => !cell[2]))
+      this.fail('floor', 'The stranded piece stands on the floor.');
+    if (!list.some((module) => this.touches(module, (other) => other.dead)))
+      this.fail('floor', 'The stranded piece hangs on nobody.');
+    this.numbers.stranded++;
+  }
+  /** Does this module touch one that rests and passes the test? */
+  touches({ cell }, test) {
+    return SIDES.some((side) => {
+      const other = this.cells.get(String(add(cell, side)));
+      return other !== undefined && !other.move && test(other);
+    });
+  }
+  /**
+   * What holds up a piece that does not touch the floor? Dead modules with a chain of dead ones down to the floor, or
+   * otherwise dead ones that another piece holds. A dead module that just hangs on the piece itself holds nobody. The
+   * answer is null if there is no one, for example because the other piece has just gone away. It knows nothing of those
+   * who hang on the far side of a dead module, so then they fall without any fault of theirs.
+   * @param {Module[]} piece
+   * @returns {Set<Module> | null}
+   */
+  holders(piece) {
+    const own = new Set(piece),
+      seen = new Set(),
+      firm = new Set(),
+      others = new Set();
+    for (const first of this.modules.values()) {
+      if (!first.dead || seen.has(first)) continue;
+      const chain = new Set([first]);
+      for (const module of chain)
+        for (const side of SIDES) {
+          const next = this.cells.get(String(add(module.cell, side)));
+          if (next?.dead) chain.add(next);
+        }
+      const list = [...chain];
+      for (const module of list) seen.add(module);
+      if (list.some(({ cell }) => !cell[2])) for (const module of list) firm.add(module);
+      else if (
+        list.some((module) => this.touches(module, (other) => !other.dead && !own.has(other)))
+      )
+        for (const module of list) others.add(module);
+    }
+    const reached = (set) =>
+      piece.some((module) => !module.move && this.touches(module, (o) => set.has(o)));
+    return reached(firm) ? firm : reached(others) ? others : null;
+  }
 
   /* Moves */
 
@@ -471,11 +525,15 @@ class Auditor {
             `Only ${reached.size} of ${rest.length} resting modules hang together.`,
             rest[0].id,
           );
-        // Who had no foot on the floor before stands on somebody dead and has to hold on to it.
-        const stands = part.some(({ cell, move }) => !move && cell[2] === 0)
-          ? ({ cell }) => cell[2] === 0
-          : ({ cell }) => SIDES.some((side) => this.cells.get(String(add(cell, side)))?.dead);
-        if (!rest.some(stands))
+        // Who had no foot on the floor before is held up by somebody dead and has to hold on to it.
+        const floor = part.some(({ cell, move }) => !move && cell[2] === 0),
+          held = floor ? null : this.holders(part);
+        if (!floor && !held) continue;
+        if (
+          !rest.some((module) =>
+            held ? this.touches(module, (other) => held.has(other)) : module.cell[2] === 0,
+          )
+        )
           this.fail(
             'floor',
             `A piece of ${part.length} modules loses touch with the floor.`,

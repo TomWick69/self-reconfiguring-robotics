@@ -28,7 +28,7 @@ More keys: `/` field, `Space` play, arrows step, `B` break off a fifth, `X` cut 
 
 **Setup** has the number of modules (16 to 2,048), Solid or Hollow filling, lost messages (up to 80 %), the rounds of messages in a tick, and a storm: every 40 ticks some modules break off, and as many new ones arrive.
 
-**Links.** `Healer.html?wish=heart&n=256&loss=0.3` opens a certain swarm. The other parameters are `from`, `hollow=1`, `talk`, `seed`, `storm=1`, `colors`, `t` and `play=0`.
+**Links.** `Healer.html?wish=heart&n=256&loss=0.3` opens a certain swarm. The other parameters are `from`, `hollow=1`, `talk`, `seed`, `storm=1`, `colors`, `cut` (such as `cut=x:0.4`), `t` and `play=0`.
 
 ## How it works
 
@@ -47,25 +47,26 @@ More keys: `/` field, `Space` play, arrows step, `B` break off a fifth, `X` cut 
 
 ## What is proved
 
-For exactly these moves and this world, and also when messages get lost:
+For exactly these moves and this world. Each promise says what it needs:
 
-- No two modules ever crash, and a robot never falls apart by its own moves. Only right after a blow, before the news has reached everybody, a long, thin robot could lose one more piece.
-- There is no false alarm, and damage is noticed in the next tick. One gap: if messages get lost, a new holder may not know yet who hangs on it. That takes at least 12 failed readings in a row. Then the doubt finds the damage later.
-- When building starts, the count is exact. If a count has gone wrong while a robot shakes itself loose, the start signal reveals it, and the plan is thrown away.
-- A robot that is left alone is never stuck for good, with probability one. This needs fair dice, and not every message may be lost.
-- A robot of two or more modules stands exactly on its flag in the end, provided that it has to start over only a finite number of times on the way.
+- **No crash, ever.** No two modules use the same cell in the same tick, also when messages get lost, after a blow and with dead modules.
+- **A robot does not fall apart by its own moves**, as long as nothing has hit it since its modules were counted. Right after a blow, before the news has reached everybody, a damaged robot can lose one more piece. A stricter rule closes this gap, also with lost messages. It is proved and measured in the paper, but it is slow, so it is not switched on.
+- **There is no false alarm, and damage is noticed in the next tick.** One gap: if messages get lost, a new holder may not know yet who hangs on it. That takes at least 12 failed readings in a row. Then the doubt finds the damage later.
+- **When building starts, the count is exact**, if the robot has been left alone since the highest name was born and nobody else touches it. If a count goes wrong all the same, the start signal reveals it, and the plan is thrown away.
+- **A robot that is left alone is never stuck for good**, with probability one. This needs fair dice, and not every message may be lost. It holds only for robots without dead modules.
+- **A robot of two or more modules stands exactly on its flag in the end.** This holds without dead modules, and if it doubts its plan and votes for a place without any foot on the floor only a finite number of times on the way.
 
-What is **not** promised: how long it takes, or that the way is short.
+What is **not** promised: how long it takes, that the way is short, or that a robot with dead modules always finishes.
 
 ## Results
 
-16 tables with 11,800 rows. The auditor has replayed every run behind them. All values here are medians.
+19 tables with 17,800 rows. The auditor has replayed every run behind them. All values here are medians.
 
 | Forming a shape | 32 | 64 | 128 | 256 | 512 modules |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| Ticks | 26 | 46 | 72 | 110.5 | 265 |
-| Steps | 98 | 332 | 808.5 | 2,069 | 5,734 |
-| Most at the same time | 8 | 17 | 30 | 49 | 86 |
+| Ticks | 26 | 45 | 72 | 123.5 | 207 |
+| Steps | 98 | 319.5 | 790.5 | 2,103 | 5,543 |
+| Most at the same time | 8 | 17 | 30 | 48 | 86 |
 
 All 534 runs reached their shape. The largest sizes have fewer pairs of shapes, so the columns cannot be compared exactly.
 
@@ -73,21 +74,21 @@ All 534 runs reached their shape. The largest sizes have fewer pairs of shapes, 
 | --- | ---: | ---: | ---: | ---: |
 | One module lost | 14 | 11 | 11 | 25 |
 | Head lost | 18 | 12 | 11 | 22 |
-| Hole, 10 % lost | 26 | 81 | 14 | 63 |
-| Hole, 30 % lost | 28 | 110 | 15 | 77 |
+| Hole, 10 % lost | 26 | 80 | 14 | 63 |
+| Hole, 30 % lost | 27 | 107 | 15 | 77 |
 | Hole, 50 % lost | 30 | 99 | 18 | 71 |
-| Scattered, 30 % lost | 31 | 113 | 14 | 70 |
-| Slice cut off | 34 | 138 | 14 | 94 |
+| Scattered, 30 % lost | 32 | 113 | 14 | 70 |
+| Slice cut off | 33 | 136 | 14 | 92 |
 
 - **Damage:** 1,308 of 1,308 robots became whole again. Somebody noticed it in the very next tick every time.
 - **Small wounds:** up to one sixteenth of the modules, the drawing stays and is only patched. With 128 modules, losing five costs 55 steps, and losing 13 costs 277.
-- **Dead modules:** 570 of 570 robots of 24 to 192 modules finished their shape with up to a tenth of all modules dead and in the way. In a finished robot this takes 2 to 5 ticks, and in most cases nobody has to move. The slowest one took 7,615 ticks. With a fifth dead, 10 of 171 robots got stuck.
-- **Lost messages:** with up to 40 % lost, a shape takes 43 to 51 ticks, as without any loss. With 70 % it takes 199.5. With 80 %, 51 of 54 finished within 2,560 ticks, and with 90 % none.
+- **Dead modules:** 570 robots of 24 to 192 modules had up to a tenth of all modules dead and in the way. In 554 of these lives every living module found its place in a finished shape. In the other 16 one module was left hanging on a dead one, too high to get down. In a finished robot it takes 2 to 5 ticks, and in most cases nobody has to move. The slowest life took 3,489 ticks. With a fifth dead, 13 of 171 robots were not finished in time.
+- **Lost messages:** with up to 40 % lost, a shape takes 43 to 52 ticks, about as long as without any loss. With 70 % it takes 178. With 80 %, 49 of 54 finished within 2,560 ticks, and with 90 % none.
 - **Shapes:** all 777 shapes of the library work with 64 and with 128 modules.
 - **Cut and joined:** 57 of 57 robots became two whole ones and later one again, and nobody was lost.
-- **Walking:** 9.3 ticks for each cell with 27 modules, 15.3 with 250. From 12 cells on, the robot goes as a flat carpet, which saves up to 39 % of the time.
-- **Every safety rule is needed:** with any one of the 13 rules switched off the checks find lives that go wrong, for example 46 of 60 without the promise.
-- **One gap is left:** right after a blow a damaged piece can break once more, if the alarm has not reached all of it yet. This happened in 24 of 2,000 storms in which 80 % of all readings failed, and nothing else went wrong in them.
+- **Walking:** 9.3 ticks for each cell with 27 modules, 15.5 with 250. From 12 cells on, the robot goes as a flat carpet, which saves up to 40 % of the time.
+- **Every safety rule is needed:** with any one of the 13 rules switched off the checks find lives that go wrong, for example 45 of 60 without the promise. One rule matters so rarely that it shows only in 8 of 2,000 lives.
+- **One gap is left:** right after a blow a damaged piece can break once more, if the alarm has not reached all of it yet. This happened in 29 of 2,000 storms in which 80 % of all readings failed, and nothing else went wrong in them. A stricter rule closes the gap: in the same storms nothing broke. But with 24 rounds of talk only 35 of 54 strict robots of 64 modules finish in time.
 
 ## Commands
 
@@ -118,4 +119,4 @@ Run `npm ci` in the main folder first. Then, in this folder:
 
 ## Limits
 
-Everything here is geometry and messages. The page can show the load on every joint, but no module knows it. There is no friction and there are no batteries, and magnets hold perfectly. All modules talk in step, point the same way, have a number of their own, and never feel wrongly. A broken module falls silent. It never lies, and its magnets go on holding. Pieces fall straight down and do not tip over. The page and the auditor use the same shapes as the [shaping project](../shaping/README.md). The paper has not been peer reviewed.
+Everything here is geometry and messages. The page can show the load on every joint, but no module knows it. There is no friction and there are no batteries, and magnets hold perfectly. The swarm is compared with a planner that sees everything, but not with the methods of other groups. All modules talk in step, point the same way, have a number of their own, and never feel wrongly. A broken module falls silent. It never lies, and its magnets go on holding. Pieces fall straight down and do not tip over. The page and the auditor use the same shapes as the [shaping project](../shaping/README.md). The paper has not been peer reviewed.

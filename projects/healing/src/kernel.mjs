@@ -34,7 +34,8 @@ export function serve() {
         return { shape, identity: recognize(job.spec, shape.cells) };
       }
       case 'loads': {
-        const { stress, most, pull, push, robots } = statics.loads(job.cells, job.weights);
+        const { cells, moving } = job,
+          { stress, most, pull, push, robots } = statics.loads(cells, statics.carry(cells, moving));
         return { stress, most, pull, push, ids: job.ids, tips: robots.some((r) => r.glued) };
       }
       default:

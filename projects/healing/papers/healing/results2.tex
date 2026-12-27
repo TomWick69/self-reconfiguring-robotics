@@ -7,30 +7,29 @@ $40n=2{,}560$ ticks.
 \figc{noise.pdf}{\textbf{Lost messages cost time, not safety.} Ticks until the shape is whole against the share of
 readings that fail, for 54 pairs with 64 modules at every level.}
 
-Up to a loss of 40\,\% the median stays between 43 and 51 ticks, about the same as with perfect messages. At 50\,\% it is 58 ticks, at 60\,\% 84.5, and at 70\,\% 199.5. All of these 432 runs reach their shape. At 80\,\% the median of the runs that finish jumps to 1,068 ticks, 29 of the 54 robots start to shake on the way, and 51 of 54 are finished in time. At 90\,\% none of the 54 is finished within 2,560 ticks.
+Up to a loss of 40\,\% the median stays between \val{noise-calm-low} and \val{noise-calm-high} ticks, about the same as with perfect messages. At 50\,\% it is \val{noise-ticks-50} ticks, at 60\,\% \val{noise-ticks-60}, and at 70\,\% \val{noise-ticks-70}. Up to here every run reaches its shape in time. At 80\,\% the median jumps to \val{noise-ticks-80} ticks, \val{noise-shaken-80} of the 54 robots start to shake on the way, and \val{noise-solved-80} of 54 are finished in time. At 90\,\% \val{noise-solved-90-word} run is finished within 2,560 ticks.
 
-The number of steps tells why. It hardly changes: 343 with perfect messages, 342.5 at a loss of 50\,\% and 385 at 70\,\%. The modules do not walk wrong ways. They stand and wait, because an agreement needs fresh boards from all neighbors within twelve rounds. At 90\,\% the median robot makes only about 85 steps in 2,560 ticks.
+The number of steps tells why. Up to a loss of 70\,\% it hardly changes: \val{noise-steps-0} with perfect messages, \val{noise-steps-50} at a loss of 50\,\% and \val{noise-steps-70} at 70\,\%. The modules do not walk wrong ways. They stand and wait, because an agreement needs fresh boards from all neighbors within twelve rounds. At 90\,\% the median robot makes only \val{noise-all-steps-90} steps in 2,560 ticks.
 
-\begin{tab}{Lost messages, 54 pairs with 64 modules at each level. Ticks and steps are medians over the
-finished runs.}\TabNoise\end{tab}
+\begin{tab}{Lost messages, 54 pairs with 64 modules at each level. Ticks are medians over all runs, where a run that is not finished counts as longer than all others. Steps are medians over the finished runs.}\TabNoise\end{tab}
 
-In all 540 runs there was no crash, no robot fell apart and no module gave a false alarm. This is what Theorems
+In all \val{noise-runs} runs there was no crash, no robot fell apart and \val{noise-alarms-word} module gave a false alarm. This is what Theorems
 \ref{th:crash}, \ref{th:apart} and \ref{th:alarm} promise for every loss. Theorem \ref{th:stuck} also says that a robot
 gets finished some day at any loss below one. The table shows the honest other side: ``some day'' can be far away. We
 would not call the program usable above a loss of about 70 percent.
 
 \sub{How much talk is needed}
 In every tick the modules first talk for 24 rounds and then shake hands for twelve rounds. The number 24 is our
-choice, so we tried ten values from 2 to 96 with the same 54 pairs. All 540 runs reach their shape.
+choice, so we tried ten values from 2 to 96 with the same 54 pairs. In the end \val{talk-solved-of} runs reach their shape.
 
-\figc{talk.pdf}{\textbf{A few rounds are enough.} More talk in a tick saves ticks, but not rounds. Rounds in all
+\figc{talk.pdf}{\textbf{A few rounds are enough.} More talk in a tick saves ticks at first, and later nothing. It costs rounds. Rounds in all
 include the twelve handshake rounds of every tick.}
 
-With only two rounds of talk the median is 60.5 ticks, with 24 rounds 47.5 ticks and with 96 rounds 45 ticks. News
+With only two rounds of talk the median is \val{talk-ticks-2} ticks, with 24 rounds \val{talk-ticks-24} ticks and with 96 rounds \val{talk-ticks-96} ticks. News
 that needs many rounds simply spreads over several ticks. What suffers most is the count: with two rounds the start
-signal comes after 18.5 ticks, with 24 rounds after 3. If a robot needs far more time for a move than for a message,
-the ticks matter and more talk is better. If messages are slow, the rounds matter. The sum of all rounds is smallest
-near four rounds per tick: 832 rounds, compared with 1,710 for our choice of 24 and 4,860 for 96.
+signal comes after \val{talk-counted-2} ticks, with 24 rounds after \val{talk-counted-24}. From 16 rounds on the median hardly changes. If a robot needs far more time for a move than for a message,
+only the ticks matter, and 16 or more rounds are a good choice. If messages are slow, the rounds matter. The sum of all rounds is smallest
+with \val{talk-best} rounds per tick: \val{talk-best-all} rounds, compared with \val{talk-all-24} for our choice of 24 and \val{talk-all-96} for 96.
 
 \begin{tab}{Rounds of talk per tick, medians over 54 pairs with 64 modules.}\TabTalk\end{tab}
 
@@ -43,11 +42,11 @@ This goes on for 600 ticks. We measure two shares: how many modules sit at home 
 \figc{turnover.pdf}{\textbf{Always losing, always healing.} One module is lost and one new module arrives every 2 to
 64 ticks. The robot keeps most of its shape long before it has the time to complete it.}
 
-With one exchange every 24 ticks, 91\,\% of the modules are at home on average and the shape is complete in 54\,\%
-of the time. This fits the healing test, where a robot of this size needed 14 ticks after the loss of a
-single module. With one exchange every 8 ticks the robot is complete in only 3\,\% of the time, but 69\,\% of its
-modules are still at home. In these 600 ticks it loses 75 modules, more than the 64 that it has. With one exchange
-every 2 ticks the shape is lost: 5\,\% at home. Even then the robot stays correct. The auditor replayed all 190
+With one exchange every 24 ticks, \val{turn-home-24}\,\% of the modules are at home on average and the shape is complete in \val{turn-complete-24}\,\%
+of the time. This fits the healing test, where a robot of this size needed \val{heal-one-64} ticks after the loss of a
+single module. With one exchange every 8 ticks the robot is complete in only \val{turn-complete-8}\,\% of the time, but \val{turn-home-8}\,\% of its
+modules are still at home. In these 600 ticks it loses \val{turn-blows-8} modules, more than the 64 that it has. With one exchange
+every 2 ticks the shape is lost: \val{turn-home-2}\,\% at home. Even then the robot stays correct. The auditor replayed all \val{turn-runs}
 lives and found no broken rule.
 
 \begin{tab}{One module lost and one new module every few ticks, for 600 ticks. 64 modules, medians over 19
@@ -61,94 +60,108 @@ their shape, and are then hit.
 tick. The first curve drops to zero after a
 blow because all modules count again before they take their new places.}
 
-The \textbf{chair} of 128 modules is complete after 132 ticks. The blow comes six ticks later: a hole takes 45 modules.
-The other 83 still hang together. After one more tick all of them are counting, and 73 ticks after the blow they stand
-there as a smaller chair.
+The \textbf{chair} of \val{life-chair-n} modules is complete after \val{life-chair-whole} ticks. The blow comes six ticks later: a hole takes \val{life-chair-lost} modules and leaves \val{life-chair-pieces} pieces.
+After \val{life-chair-healed} ticks they stand there as \val{life-chair-parts} small chairs. They do not touch, so nothing would bring them together. We therefore give both of them one common place on the floor, as in the test before. They touch after \val{life-chair-touch} ticks, and \val{life-chair-end} ticks later all \val{life-chair-left} modules stand there as one chair.
 
-The \textbf{heart} of 128 modules is complete after 57 ticks. A slice takes 16 modules and cuts it in two. The parts
-touch again after four ticks by themselves, and the smaller heart is whole 44 ticks after the blow. The \textbf{hand} of
-256 modules loses 94 modules at places all over its body, leaving four pieces that merge and become a single complete hand
-139 ticks after the blow.
+The \textbf{heart} of \val{life-heart-n} modules is complete after \val{life-heart-whole} ticks. A slice takes \val{life-heart-lost} modules and cuts it in two. The parts are so close that they
+touch again after \val{life-heart-joined} ticks by themselves, and the smaller heart is whole \val{life-heart-healed} ticks after the blow.
 
-The \textbf{bridge} of 256 modules loses nobody but is cut in two. After 68 ticks there are two complete bridges. Then
-both get one common place. They walk to each other and touch after 126 ticks, but it takes 208 more ticks until all
+The \textbf{hand} of \val{life-hand-n} modules loses \val{life-hand-lost} modules at places all over its body. After the blow there are \val{life-hand-pieces} pieces. Each of them starts to build a small hand of its own. On the way they touch each other, after \val{life-hand-joined} ticks all are one robot again, and \val{life-hand-healed} ticks after the blow the \val{life-hand-left} modules stand there as one hand.
+
+The \textbf{bridge} of \val{life-bridge-n} modules loses nobody but is cut in two. After \val{life-bridge-healed} ticks there are \val{life-bridge-parts} complete bridges. Then
+both get one common place, too. They walk to each other and touch after \val{life-bridge-touch} ticks, but it takes \val{life-bridge-end} more ticks until all
 modules stand in one bridge. Merging is the slow part: a bridge of 256 modules is larger than one of
-128, so the modules have to find new places. About a third of the 15,246 steps of this life fall into it.
+128, so the modules have to find new places. \val{life-bridge-merging}\,\% of the \val{life-bridge-steps} steps of this life fall into it.
 
 \sub{Without one rule}
 The program has many rules, and a reader may ask whether all of them are needed. We switched them off one at a time.
 There are two kinds. \emph{Safety rules} keep the robot from breaking. \emph{Helpful rules} only make it finish, or
 finish sooner.
 
-For each of the thirteen safety rules we ran 60 hard lives. In each life the robot is hit four times while it works on its
-shape: it loses a layer, is split, loses scattered modules and gets a hole. The loss of messages is 0, 20 or 40 percent. In
+For each of the thirteen safety rules we ran \val{safe-lives} hard lives. In each life the robot is hit five times while it works on its
+shape: it loses a layer, is split, loses scattered modules, gets a hole, and at last one module dies in its place. The loss of messages is 0, 20 or 40 percent. In
 every fourth life it is 80 percent, with only two rounds of talk.
 
-\figc{safety.pdf}{\textbf{Every safety rule is needed.} Lives out of 60 in which something went wrong after one rule
-was taken away. With all rules there is no such life. The one life in which a piece breaks right after a blow
-is not counted here. The text below explains it.}
+\figc{safety.pdf}{\textbf{Every safety rule is needed.} Lives out of \val{safe-lives} in which something went wrong after one rule
+was taken away. One rule matters so rarely that we had to look at \val{safe-rare-lives} lives. With all rules there is no such life. Lives in which a piece breaks right after a blow, before the alarm
+has reached all of it, are not counted here. The text below explains them.}
 
-With all rules nothing goes wrong in 59 of the 60 lives, and we come back to the last one. Without any single one of
-the thirteen, at least one more life goes wrong, and 363 of the 780 lives in all. Some rules show their worth at once: if modules may leave while others hang on them,
-57 of 60 lives fail, and if the pivot does not ask for the far cell of a wrap, 53 crash. Others guard against rare
-cases. If the head need not stand on the floor, only 4 lives fail, and if a module may go while a former holder still
-counts on it, only one. A test with ten lives would probably have missed both. This is why we do not rely on tests
+With all rules on, nothing goes wrong in any of the \val{safe-lives} lives. Without any single one of
+twelve of the rules, at least \val{safe-least} lives go wrong, and \val{safe-wrong} of the \val{safe-all} lives in all. Some rules show their worth at once: if modules may leave while others hang on them,
+\val{safe-leaf} of \val{safe-lives} lives fail, and if the pivot does not ask for the far cell of a wrap, \val{safe-corner} do. Others guard against rare
+cases. If the head need not stand on the floor, only \val{safe-foot} lives fail. A test with ten lives would probably have missed this.
+
+The thirteenth rule says that nobody goes while a former holder still counts on it. Without it all \val{safe-lives} lives end well. Is it needed at all? We let \val{safe-rare-lives} robots live without it, under the same hard conditions, and \val{safe-rare} of them raised a false alarm. So it is needed, but a test with \val{safe-lives} lives does not show it. This is why we do not rely on tests
 alone and prove the rules in Section~\ref{sec:proofs}.
 
-\begin{tab}{Each safety rule switched off, 60 lives each. \emph{Trouble} counts the lives in which the auditor or the
+\begin{tab}{Each safety rule switched off, \val{safe-lives} lives each. \emph{Trouble} counts the lives in which the auditor or the
 robot itself reported a fault. \emph{Tree just broken} counts the lives in which a piece broke right after a blow, see
-the text.}\TabSafety\end{tab}
+the text. The one rule without any trouble here failed in \val{safe-rare} of the \val{safe-rare-lives} lives of a longer test.}\TabSafety\end{tab}
 
-\textbf{The gap that is left.} One of the 60 lives with all rules does break. In one tick a blow has torn the tree of
+\textbf{The gap that is left.} Sometimes a piece breaks although all rules are on. In one tick a blow has torn the tree of
 holders in a piece, but the piece still touches itself in other places. Hardly any message gets through. A module that
 has not heard the alarm goes on with the old plan and leaves, and just this module was the last bridge between two
 parts, or the last foot on the floor. This is the limit from Section~\ref{sec:proofs}: Theorem~\ref{th:apart} ends at
-a blow and begins again with the next start signal. To see how often this happens, we let 2,000 robots with all rules
+a blow. To see how often this happens, we let \val{storms} robots with all rules
 live in a storm, in which 80 percent of all readings fail, there are only two rounds of talk in a tick, and every robot
-is hit four times. In 24 of these lives, that is about one in eighty, a piece broke in this way. Nothing else went wrong in
-any of them. In the 45 calmer lives of our test, with a loss of up to 40 percent and 24 rounds of talk, it did not
-happen, and neither did it in the 1,308 lives of the healing test. We also tried a rule against it, by which a single
-module on the floor waits for a fresh heartbeat before it lifts off. It did not help: with an earlier version of the program, 24 of the 2,000 lives broke with this rule and 20 without it. So we left it out.
+is hit five times. In \val{cut-storm} of these lives a piece broke in this way. Nothing else went wrong in
+any of them. In the \val{heal-runs} lives of the healing test, with 24 rounds of talk and no lost message, it did not
+happen.
+
+\textbf{What it costs to close the gap.} The strict rule of Theorem~\ref{th:strict} lets nobody go without a heartbeat of the same tick. In the same \val{storms} storms no piece broke with it. Then we gave the 54 pairs to robots with the usual rule and to robots with the strict one, with a time limit of \val{strict-limit} ticks per module.
+
+\begin{tab}{The price of the strict rule. Pairs that are finished within 12 ticks per module, and the median of the ticks, where a run that is not finished counts as longer than all others.}\TabStrict\end{tab}
+
+With 24 rounds of talk, \val{strict-32-24-0-solved} of \val{strict-pairs} strict robots of 32 modules are finished in time, \val{strict-64-24-0-solved} of those with 64, and \val{strict-128-24-0-solved} of those with 128. The beat does not reach the far end of a long, thin body within one tick, so nobody there may go. If the open places can only be filled from this end, the robot waits for ever. Shaking does not help, because it obeys the same rule. With 96 rounds of talk, \val{strict-64-96-0-solved} and \val{strict-128-96-0-solved} are finished. Lost messages hold the beat back, too. At a loss of 60\,\%, \val{strict-64-24-60-solved} strict robots of 64 modules are finished and \val{usual-64-24-60-solved} usual ones, and the median is \val{strict-64-24-60} ticks instead of \val{usual-64-24-60}.
+
+So this is a choice between two goods. With the strict rule nothing ever breaks a second time, but a robot may never finish. With the usual rule every robot in this test finishes, but once in a while a damaged piece breaks once more and heals as two. For our swarm a second break is a small harm, because every part goes on by itself. So we use the usual rule. If a second break were dangerous, for example high above the ground, we would take the strict one and give the modules more time to talk.
 
 The eight helpful rules got three groups of tasks: the 54 pairs, 30 random bodies and 8 tasks that start from a locked
-body. No run of this test broke a safety rule. The result is mixed, and we report it as it is.
+body, all with the usual limit of 40 ticks per module. No run of this test broke a safety rule. The result is mixed, and we report it as it is.
 
 \begin{tab}{Each helpful rule switched off. Finished runs and median ticks for 54 pairs, 30 random bodies and 8 locked
 bodies.}\TabHelpful\end{tab}
 
 Five rules can be left out here without losing a single shape: the order of the places, the vote on where the shape
 stands, the patience at a blocked short way, moving up into a gap, and the cry for a way. The vote still pays heavily on
-the locked bodies, where the median rises from 94 ticks to 360.5 without it. For the order, the patience, the gap and
+the locked bodies, where the median rises from \val{help-none-locked-ticks} ticks to \val{help-vote-locked-ticks} without it. For the order, the patience, the gap and
 the cry we see no clear gain in this test. We keep them, but we cannot call them
 necessary.
 
-The other three matter for completion. If modules that want to leave do not pass the heartbeat on later, 9 of 54 pairs
-and 2 of 30 random bodies are not finished in time. Without asking the others to go, one pair is
-not finished and the locked bodies need 735.5 ticks instead of 94. Without shaking, 3 of the 8 locked bodies are not
+The other three matter for completion. If modules that want to leave do not pass the heartbeat on later, only \val{help-late-pair} of 54 pairs
+and \val{help-late-random} of 30 random bodies are finished in time. Without asking the others to go, \val{help-drop-locked} of
+the 8 locked bodies are finished, and their median is \val{help-drop-locked-ticks} ticks instead of \val{help-none-locked-ticks}. Without shaking, only \val{help-shake-locked} of the 8 are
 finished in time.
 
 \sub{Habits halved and doubled}
 Eight waiting times and distances in the program were chosen by hand. If the results depended on exactly these numbers,
 that would be a bad sign. So we halved and doubled each of them, with 54 pairs for each of the 16 changes.
 
-\begin{tab}{Each habit halved and doubled, 54 pairs with 64 modules. Mean ticks, compared with 54.4 for the chosen
+\begin{tab}{Each habit halved and doubled, 54 pairs with 64 modules. Mean ticks, compared with \val{habits-usual} for the chosen
 values.}\TabHabits\end{tab}
 
-There is hardly any difference. All 864 runs reach their shape, and the mean lies between 53.1 and 55.3 ticks. The
-changes do reach the robots: with another delay of the heartbeat, for example, about 70\,\% of the runs take
-another number of ticks. With a delay twice as long, 17 runs get faster and 20 get slower. Only the time until the head begins to doubt changes
-nothing at all, because none of these runs lasts long enough for a doubt. We did not search for the
+There is hardly any difference. In \val{habits-solved-of} runs the swarm reaches its shape, and the mean lies between \val{habits-low} and \val{habits-high} ticks. The
+changes do reach the robots: with another delay of the heartbeat, for example, \val{habits-late-other}\,\% of the runs take
+another number of ticks. With a delay twice as long, \val{habits-late-faster} runs get faster and \val{habits-late-slower} get slower. The time until the head begins to doubt changes \val{habits-doubt-word} run,
+because these runs are over long before a doubt. We did not search for the
 best values, and this test says that such a search would gain little.
 
 \sub{What the talking costs}
 A module does not send letters to a certain receiver. It writes one board, and every neighbor reads it. We counted the
 bits on all boards while a cube turned into a sphere, a chair and a helix with 32 to 256 modules.
 
-\begin{tab}{Bits on a board, mean and maximum, and bits that changed since the last round.}\TabLetters\end{tab}
+\begin{tab}{Bits on a board, mean and maximum, and bits that changed since the last round. The last two groups have three and six dead modules among 64.}\TabLetters\end{tab}
 
-While the modules work, a board has about 707 bits, or 88 bytes. While they count it has 726 to 832 bits, and never
-more than 1,259. No module dies in this test. Each dead module that is known makes the answer of a branch and the plan 58~bits longer. The size does not grow with the robot: while they work, the means for 32 and for 256 modules differ by
-less than two bits. Most of a board stays as it was in the last round. If a module sends only what is new, 57 to 62
-bits per round are enough while it works. A tick has 36 rounds, so this is about 2,100 bits per module and tick, or a
-quarter of a kilobyte. This counts only the content. Real messages also need an address, a checksum and a clock, and
+Every field gets as many bits as it needs for robots of up to 2,048 modules, coordinates of up to 8,191 cells with a sign, identities of 16 bits, and clocks of 32 bits, which run for a hundred million ticks. (In an earlier version of this paper some of these numbers were too small: the height had no sign, the clock would have started again after 1,820 ticks, and we had left out a part of the votes. So all sizes were too low.)
+
+While the modules work, a board has \val{bits-working-low} to \val{bits-working-high} bits on average, or about \val{bytes-working} bytes. While they count it has \val{bits-counting-low} to \val{bits-counting-high} bits, and never
+more than \val{bits-most}. The size hardly grows with the robot. Most of a board stays as it was in the last round. If a module sends only what is new, \val{bits-new-working-low} to \val{bits-new-working-high}
+bits per round are enough while it works. A tick has 36 rounds, so this is about \val{bits-tick} bits per module and tick, or a
+third of a kilobyte.
+
+The time after the work is a surprise. When the last place is filled, nobody smells anything anymore, but the modules do not know this at once. Each one still believes in the distance that its neighbor tells, and adds one. So the numbers count up in all modules, round by round, until they are so large that they mean ``no way''. In this phase, which the table calls \emph{fading}, a module has even more to report than during the work: \val{bits-new-fading-low} to \val{bits-new-fading-high} bits per round. Only then it gets quiet, and what is left is the heartbeat with \val{bits-new-done-low} to \val{bits-new-done-high} bits.
+
+Dead modules make the boards longer, because everybody has to know where they are. A dead module can stand on one board up to four times: in the question, in the answer of the branch, and twice in the plan. With three and six dead ones among 64 modules, a board gets longer by \val{bits-dead-low} to \val{bits-dead-high} bits for each of them, and the longest board had \val{bits-dead-most} bits. For many dead modules one would want a shorter way to write this.
+
+All of this counts only the content. Real messages also need an address, a checksum and a clock, and
 we have not tested any of this on real parts.

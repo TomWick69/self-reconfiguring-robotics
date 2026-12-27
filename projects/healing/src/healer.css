@@ -389,6 +389,10 @@
   .zoom {
     margin-bottom: 74px;
   }
+  /* Above the tools */
+  #pick {
+    margin-bottom: 116px;
+  }
   .corner .keys {
     flex-basis: auto;
     margin: 0;

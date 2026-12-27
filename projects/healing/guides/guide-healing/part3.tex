@@ -136,7 +136,9 @@ And for those who hang on somebody already, the beat that they have taken is at 
 This also holds if many modules choose in the same round, because all of them read what was on the boards in the round before. The \topaper{paper} has the full proof, with moving modules, with different names, and with messages that get lost.
 
 \sub{What the head learns}
-The tree also works in the other direction. In every round each module writes on its board how many modules on its branch are at home, itself included. Its holder adds up the numbers of those who hang on it. So the head knows, a few rounds late, how much of the work is done, without ever seeing the shape.
+The tree also works in the other direction. The head wants to know how many modules are at home. Each module could simply write on its board how many of its branch are at home, itself included, and its holder could add up the numbers of those who hang on it. But the tree flows! If a branch of 20 changes over from holder $P$ to holder $Q$, then for a moment both have the 20 in their sums, and the head hears of 40 modules where there are only 20.
+
+So it works like a school photo. In the third round of every tick all modules ``freeze'' and note two things: am I at home, and on whom do I hang \emph{right now}? Then the sums run along the holders of this photo, no matter how the tree changes afterwards. In a photo everybody has one place only, so nobody is counted twice. If a number does not arrive before the next photo, it is missing, and the head believes that there is still something to do. This is harmless. Three more photos are taken only every 4, 16 and 64 ticks. They have more time to arrive, for long trees and for bad reception. So the head knows, a little late, how much of the work is done, without ever seeing the shape, and it never believes in more than there is.
 
 \tryit{Choose the view of the tree in the Healer and go on round by round. You see the lines from every module to its holder change in every tick. Then look for a module that is about to leave, and watch how the lines behind it turn to somebody else.}
 

@@ -32,7 +32,7 @@ Three conditions hold for all moves together.
 \begin{enumerate}
 \item \emph{Booking.} A resting module books its cell. A slide books $a$ and $b$ for its tick. A wrap books $a$, $w$ and $b$ for both ticks. No cell may be booked twice in the same tick. So a cell that somebody is just leaving cannot be entered before that move is over, and two modules never swap places.
 \item \emph{Floor.} Nobody goes below the floor, and the floor carries nobody. A module that lies alone on the floor cannot move at all.
-\item \emph{Backbone.} In every tick the backbone of a piece hangs together, and at least one of its modules stands on the floor. If a piece has no foot because it stands on dead modules only, at least one module of its backbone has to touch a dead one instead.
+\item \emph{Backbone.} In every tick the backbone of a piece hangs together, and at least one of its modules stands on the floor. If a piece has no foot because it stands on dead modules only, at least one module of its backbone has to touch a dead one that \emph{carries} the piece instead. A dead module carries it if a chain of dead modules leads from there down to the floor. If the piece touches none of that kind, one that another piece holds will do. A dead module that only hangs on the piece itself carries nobody.
 \end{enumerate}
 Dead modules carry nobody, neither as a carrier nor as a pivot. The third condition is the hard one, because it speaks about the whole robot and no module can see the whole robot. The world never helps. If a module starts a move that breaks one of the first two conditions, the simulation stops with an error. It never turns a wrong move into a right one. The world does not even check the third condition. Only the auditor does. That the program keeps all three by itself, and under which conditions, is what Theorems~\ref{th:crash} and~\ref{th:apart} say.
 
@@ -40,21 +40,22 @@ Booking has one exception. If a blow from outside pushes somebody else into the 
 \figc{moves}{\textbf{The two moves.} A slide needs two resting carriers side by side. A wrap goes around the edge of a single pivot and needs an empty corner cell. All cells on the way are booked for the whole move.}
 
 \sub{What a module feels}
-Feeling never fails. At the beginning of every tick each resting module $u$ knows three things (see the picture below).
+Feeling never fails. At the beginning of every tick each resting module $u$ knows four things (see the picture below).
 \begin{enumerate}
 \item \emph{At each face} one of five answers: nothing, a module that rests, a module that moves, a module that does not answer because it is dead, or the floor. A moving module is felt in the cell where it is at this moment. A slide is over after one tick, so this only happens in the middle of a wrap, when the module sits in the corner cell $w$. Its new cell $b$ still looks empty then, although it is booked.
 \item \emph{Was the contact interrupted?} If the module at a face is another one than a tick ago, the face knows this, because the contact was broken in between.
+\item \emph{Does the dead one stand?} The couplings pass a weak signal from the floor on, through dead modules too, like a wire. So a face that holds on to a dead module knows whether a chain of dead ones leads from there down to the floor. Living modules do not pass this signal on.
 \item \emph{Around each empty cell} that $u$ touches: which of the other five sides of this cell are taken, by a module that rests, by one that moves or by a dead one. It does not see there whether the floor is below.
 \end{enumerate}
-The third point is a small sensor that looks one cell far. It is what lets several modules around the same empty cell agree on who watches over it, without a single message. A module on the move feels nothing, reads nothing and writes nothing until it has arrived.
+The last point is a small sensor that looks one cell far. It is what lets several modules around the same empty cell agree on who watches over it, without a single message. A module on the move feels nothing, reads nothing and writes nothing until it has arrived.
 \figc{senses}{\textbf{Feeling and reading.} What one module knows for certain at the beginning of a tick, and whose boards it can read. Everything else it has to be told by its neighbors.}
 
 \sub{What a module reads}
-Module $u$ can \emph{reach} the resting modules that touch it, and those that look into the same empty cell as $u$. These are at most six modules at its faces and at most five more around each empty cell.
+Module $u$ can \emph{reach} the resting modules that touch it, and those that look into the same empty cell as $u$. These are at most six modules at its faces and at most five more around each empty cell that it touches.
 
 In round $r$ it tries to read $B_v^{r-1}$ for every $v$ that it can reach. Each single reading fails with probability $\lambda$, the \emph{loss}, with $0\le\lambda<1$, and independently of all others. If it fails, $u$ keeps the last board of $v$ that it did read. Every board carries a \emph{stamp}, the round in which it was written. So $u$ always knows how old its news is. It never mistakes an old board for a new one, and boards are never changed on the way. We call a board \emph{fresh} if its stamp is new enough for the question at hand. For the handshake that means: written after the handshake of this tick has begun. If $v$ disappears from a face of $u$, or from the other side of an empty cell, $u$ forgets its board.
 
-Nobody can read anything else. No module knows its place in the world, the number of modules, or what happens three cells away, unless its neighbors tell it. News travels one module per round, so within one tick it comes at most 36 modules far.
+Nobody can read anything else. No module knows its place in the world, the number of modules, or what happens three cells away, unless its neighbors tell it. News travels one module per round, so within one tick it comes at most 36 modules far. All modules know the number of the present round and tick.
 
 \sub{What comes from outside}
 Five things can happen, always exactly between two ticks. No module is told about them.
@@ -70,7 +71,7 @@ After each of these events the world puts things in order.
 \item \emph{Falling.} A body of which no resting module stands on the floor falls straight down until it meets the floor or a resting module of another body. Bodies fall one after another, the lowest first. They do not tip over.
 \item \emph{Breaking off.} A module on the move is lost if one of its carriers is gone, dead or torn away from it, if its way is blocked now, or if a piece falls on it.
 \end{itemize}
-A dead module can also lose its hold later, in the middle of the work, because the last living one that held it goes away. Then its body falls at the end of the tick, but only as far as nobody on the move is in the way. The rest of the way it falls later, so nobody is hurt by it.
+A dead module can also lose its hold later, in the middle of the work, because the last living one that held it goes away. Then its body falls at the end of the tick, but only as far as nobody on the move is in the way. The rest of the way it falls later, so nobody is hurt by it. If living modules of another robot hang on this body, they fall with it. For them this is a blow like any other.
 
 A blow can therefore do more harm than its author has planned, and it may come in the middle of a move, of a count or of a vote.
 
@@ -85,12 +86,15 @@ Two things may be different from that. They make small repairs cheap and dead mo
 \item \emph{Dead modules.} A dead module in a cell of the shape counts as filled. If $k$ of them do, the piece makes the shape for $n+k$ modules.
 \end{itemize}
 
+One case is left. A few modules may hang on a dead one, high above the floor, and be too few to get down. They let themselves down as far as they can. After that they have nothing left to do, and we call such a piece \emph{stranded}. It is \emph{not} done, and our tables count it by itself.
+
 \sub{What the model leaves out}
 The model is about information, not about mechanics. It leaves out the following on purpose.
 \begin{itemize}
 \item \emph{Forces.} There is no weight, friction, torque or bending, and latches always hold. The backbone condition is about hanging together, not about strength or balance. A real robot of this shape could still tip over.
 \item \emph{Failed senses and half-broken modules.} Only messages get lost. A module works, is dead or is gone, and it never lies. Theorem~\ref{th:crash} rests on this, because a guard has to feel who else is there.
-\item \emph{Clocks that run apart.} All rounds are in step. Real modules would need a protocol that keeps them so.
+\item \emph{Clocks that run apart.} All rounds are in step, and all modules know which tick it is. Real modules would need a protocol that keeps them so.
+\item \emph{Small memories.} Every module has room for a list of all places of the shape, and it can compute the shape itself.
 \item \emph{Turned modules.} All modules share their directions. A push never turns a part.
 \item \emph{Being carried.} No module feels that somebody has picked it up. After a push its idea of where the goal is has moved along with it.
 \end{itemize}

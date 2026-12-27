@@ -22,8 +22,9 @@ def middle(values):
 def planner(n):
     """Ticks of the planner with a central brain for every pair of shapes, from the study of the shaping project."""
     with (ROOT.parent / 'shaping/results/shaping.csv').open() as f:
-        return {(r['start'], r['target']): float(r['ticks']) for r in csv.DictReader(f)
-                if r['mode'] == 'parallel' and int(r['n']) == n and r['ok'] == 'true'}
+        rows = [r for r in csv.DictReader(f) if r['mode'] == 'parallel' and int(r['n']) == n and r['ok'] == 'true']
+    # A plan can be played backwards, so the study holds only one way.
+    return {pair: float(r['ticks']) for r in rows for pair in ((r['start'], r['target']), (r['target'], r['start']))}
 
 
 def band(ax, xs, groups, color, **more):
@@ -60,7 +61,7 @@ def growth():
         ax.set_xlim(26, 640)
         for n, v in zip(sizes, mid):
             ax.annotate(f'{v:g}', (n, v), (0, 6), textcoords='offset points', ha='center', fontsize=7, color=INK)
-    past = [rank(list(planner(n).values()), .5) for n in SIZES]
+    past = [rank([planner(n)[pair] for pair in {(r['start'], r['target']) for r in rows[0] if r['n'] == n}], .5) for n in SIZES]
     dots(axes[0], list(zip(SIZES, past)), PLANNER)
     axes[0].text(400, 40, 'planner', color=PLANNER, ha='center', fontsize=7.5)
     heal = [rank([r['plannerTicks'] for r in rows[2] if r['n'] == n], .5) for n in SIZES]
@@ -68,7 +69,7 @@ def growth():
     axes[2].text(430, 29, 'planner', color=PLANNER, ha='center', fontsize=7.5)
     axes[1].text(91, 28, 'swarm', color=SWARM, ha='center', fontsize=7.5)
     powers(axes[0], [10, 20, 50, 100, 200, 500])
-    axes[0].set_ylim(8, 500)
+    axes[0].set_ylim(8, 620)
     axes[0].set_ylabel('ticks')
     save(fig, 'growth')
 
@@ -80,16 +81,16 @@ def pairs():
     points = [(plan[k], rank(v, .5)) for k, v in found.items() if k in plan]
     ratio = rank([y / x for x, y in points], .5)
     fig, ax = plt.subplots(figsize=(WIDE * .62, 3.1), layout='constrained')
-    ends = [10, 420]
+    ends = [10, 500]
     ax.plot(ends, ends, color=FAINT, lw=1)
     ax.plot(ends, [ratio * e for e in ends], color=SWARM, lw=1, ls=(0, (4, 3)))
     ax.scatter(*zip(*points), s=20, color=SWARM, edgecolor='white', lw=.7, alpha=.9, zorder=3, clip_on=False)
     ax.text(265, 232, 'equally fast', color=MUTED, fontsize=7.5, ha='left', va='top')
-    ax.text(11, 385, f'dashed: {ratio:.1f} times as long,\nthe median of {len(points)} pairs', color=SWARM, fontsize=7.5, va='top')
+    ax.text(11, 455, f'dashed: {ratio:.1f} times as long,\nthe median of {len(points)} pairs', color=SWARM, fontsize=7.5, va='top')
     for scale, limit in ((ax.set_xscale, ax.set_xlim), (ax.set_yscale, ax.set_ylim)):
         scale('log')
         limit(*ends)
-    marks = [10, 20, 50, 100, 200, 400]
+    marks = [10, 20, 50, 100, 200, 500]
     ax.set_xticks(marks, marks)
     ax.set_yticks(marks, marks)
     ax.minorticks_off()
@@ -128,28 +129,30 @@ def healing():
 def noise():
     rows = table('noise')
     losses = sorted({r['loss'] for r in rows})
-    # Like in the table, the median is taken over the lives that finish.
+    # Like in the table, a life that is not finished in time counts as longer than all others.
     top = 2560
     done = {x: [r['ticks'] for r in rows if r['loss'] == x and r['solved']] for x in losses}
-    count = {x: sum(r['loss'] == x for r in rows) for x in losses}
-    good = [x for x in losses if done[x]]
+    times = {x: [r['ticks'] if r['solved'] else top for r in rows if r['loss'] == x] for x in losses}
+    count = {x: len(times[x]) for x in losses}
+    good = [x for x in losses if 2 * len(done[x]) > count[x]]
     fig, ax = plt.subplots(figsize=(WIDE, 2.35), layout='constrained')
-    mid = band(ax, good, [done[x] for x in good], SWARM)
+    mid = band(ax, good, [times[x] for x in good], SWARM)
     for x, v in zip(good, mid):
-        ax.annotate(f'{v:,.0f}', (x, v), (0, 6), textcoords='offset points', ha='center', fontsize=7.5)
+        ax.annotate(f'{v:,g}', (x, v), (0, 6), textcoords='offset points', ha='center', fontsize=7.5)
     ax.axhline(top, color=FAINT, lw=1, ls=(0, (4, 3)))
     ax.text(0, top * 1.12, 'time limit of the study, 2,560 ticks', color=MUTED, fontsize=7.5, va='bottom')
     for x in losses:
         if len(done[x]) < count[x]:
             ax.text(x, 13, f'{len(done[x])} of {count[x]}\nin time', ha='center', va='bottom', fontsize=7.5, color=INK)
-    ax.text(.35, 13, 'all 54 lives finished', ha='center', va='bottom', fontsize=7.5, color=MUTED)
-    ax.plot([0, .7], [12, 12], color=FAINT, lw=1)
+    whole = max(x for x in losses if all(len(done[y]) == count[y] for y in losses if y <= x))
+    ax.text(whole / 2, 13, f'all {count[0]} lives finished', ha='center', va='bottom', fontsize=7.5, color=MUTED)
+    ax.plot([0, whole], [12, 12], color=FAINT, lw=1)
     powers(ax, [10, 30, 100, 300, 1000, 3000])
     ax.set_ylim(10, 4600)
     ax.set_xticks(losses, [f'{100 * x:.0f} %' for x in losses])
     ax.set_xlim(-.04, .95)
     ax.set_xlabel('share of the messages that get lost')
-    ax.set_ylabel('ticks (median of the finished lives)')
+    ax.set_ylabel('ticks (median of all lives)')
     save(fig, 'noise')
 
 
@@ -165,7 +168,7 @@ def talk():
         ax.set_title(title)
         doubling(ax, [2, 4, 8, 16, 32, 64], 'talk rounds in one tick')
         ax.set_ylim(0)
-        ax.annotate(f'{mid[talks.index(24)]:,.0f}', (24, mid[talks.index(24)]), (4, 7), textcoords='offset points', fontsize=7.5)
+        ax.annotate(f'{mid[talks.index(24)]:,g}', (24, mid[talks.index(24)]), (-5, 7), textcoords='offset points', ha='right', fontsize=7.5)
         ax.text(25.5, ax.get_ylim()[1] * .99, 'in use: 24', color=MUTED, fontsize=7.5, va='top')
     axes[1].yaxis.set_major_formatter(lambda v, _: f'{v:,.0f}')
     save(fig, 'talk')
@@ -237,16 +240,19 @@ def safety():
              'apart': ('fallen apart',) * 2, 'carrier': ('without carrier',) * 2, 'floor': ('off the floor',) * 2, 'unnoticed': ('unnoticed',) * 2}
     lives = {}
     for r in table('safety'):
-        if r['off'] != 'storm':
+        if r['off'] not in ('storm', 'strict'):
             lives.setdefault(r['rule'], []).append(None if r['trouble'] == 'cut' else r['trouble'])
     order = sorted(lives, key=lambda k: (k == 'All rules', -sum(t is not None for t in lives[k])))
+    # One rule matters so rarely that it got a table of its own.
+    few = table('rare')
+    late = {few[0]['rule']: f', {sum(r["trouble"] not in (None, "cut") for r in few)} in {len(few):,}'}
     fig, ax = plt.subplots(figsize=(WIDE, 3.3), layout='constrained')
     for i, rule in enumerate(order):
         found = [t for t in lives[rule] if t]
         share = 100 * len(found) / len(lives[rule])
         ax.barh(i, share, height=.6, color=SWARM if share else PLAIN)
         said = ', '.join(f'{found.count(k)} {kinds[k][found.count(k) > 1]}' for k in sorted(set(found), key=lambda k: -found.count(k)))
-        ax.text(share + 1.2, i, said or 'no trouble in 60 lives', va='center', fontsize=7.5, color=INK if share else MUTED)
+        ax.text(share + 1.2, i, said or f'no trouble in {len(lives[rule])} lives{late.get(rule, "")}', va='center', fontsize=7.5, color=INK if share else MUTED)
     ax.set_yticks(range(len(order)), ['All rules in use' if k == 'All rules' else k for k in order])
     ax.invert_yaxis()
     ax.set_xticks(range(0, 101, 25), [f'{v} %' for v in range(0, 101, 25)])

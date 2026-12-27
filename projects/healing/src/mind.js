@@ -171,7 +171,13 @@ export function createMind({ choose, format }) {
       row('Follows', 'Module ' + m.caller + ', call ' + format(m.term)),
       row(
         'Is held by',
-        m.role === 'head' ? 'The floor' : m.holder < 0 ? 'Its neighbors' : 'Module ' + m.holder,
+        m.role === 'head'
+          ? m.faces[5].kind === 'floor'
+            ? 'The floor'
+            : 'A dead module'
+          : m.holder < 0
+            ? 'Its neighbors'
+            : 'Module ' + m.holder,
       ),
       row('Steps to the head', m.depth < 0 ? 'Unknown' : format(m.depth)),
       row(

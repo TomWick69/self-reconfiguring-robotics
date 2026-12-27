@@ -5,7 +5,9 @@
 const assert = require('node:assert/strict'),
   life = require('../research/life'),
   { inspect, bare } = require('./box'),
-  { CARPETS, drawing, fit, holders, pack, rope } = require('../src/places');
+  { CARPETS, Drawing, drawing, fit, holders, pack, rope } = require('../src/places'),
+  { World } = require('../src/world'),
+  { choice } = require('../src/module');
 const { build, whole, until, wait, pick, check, median, preset, shapes, shapeOf, middle } = life;
 
 const [group = '', share = '0/1'] = process.argv.slice(2),
@@ -134,6 +136,157 @@ const groups = {
         }
       }
     say(`${cut} robots break at their thinnest place, ${down} times a part has to climb down`);
+  },
+  /** Small worlds in which the dead are in the way, built by hand. Each one was once too much for the robot. */
+  traps() {
+    // The dead enclose a hole in the middle of a flat robot, so there is no room for a carpet that begins there.
+    const square = Array.from({ length: 25 }, (_, i) => [(i % 5) - 2, Math.floor(i / 5) - 2, 0]),
+      ring = square.filter(([x, y]) => x || y),
+      world = build(ring, null, 0, { seed: 5 });
+    world.kill(
+      world.units.filter(({ cell: [x, y] }) => Math.abs(x) + Math.abs(y) === 1).map((u) => u.id),
+    );
+    world.wish(preset('cube'), world.units[0].id, [20, 2]);
+    ends(world, 24);
+    const far = middle(world.units).map((v, k) => Math.abs(v - [20, 2][k]));
+    assert(Math.max(...far) < 5, `it stops ${far} cells before the goal`);
+
+    // A dead module that just hangs on the robot holds nobody. The robot must not let go of the dead column.
+    const pillar = [0, 1, 2, 3].map((z) => [0, 0, z]),
+      body = [
+        [0, 0, 4],
+        [1, 0, 4],
+        [1, 0, 3],
+        [2, 0, 3],
+        [3, 0, 3],
+      ];
+    let down = 0;
+    for (let seed = 1; seed <= 12; seed++) {
+      const hanging = build([...pillar, ...body], null, 0, { seed });
+      hanging.kill([0, 1, 2, 3, 8]);
+      hanging.wish(preset('cube'));
+      wait(hanging, 200);
+      check(hanging);
+      if (hanging.units.some((u) => !u.cell[2])) down++;
+    }
+    assert.equal(down, 12, 'the robot does not get down');
+
+    // Three dead modules around a corner of the box: the outside is still outside.
+    const cube = Array.from({ length: 8 }, (_, i) => [i & 1, (i >> 1) & 1, i >> 2]),
+      corner = [
+        [0, -1, 0],
+        [-1, 0, 0],
+        [-1, -1, 1],
+      ];
+    assert(new Drawing(cube, corner).order(0).free, 'an open cube cannot be filled');
+
+    // An air pocket beside a leg, closed by the dead: nobody can get into the leg, so the chair stands elsewhere.
+    const pocket = [
+        [-3, -3, 0],
+        [-2, -2, 0],
+        [-2, -4, 0],
+        [0, -3, 0],
+        [-1, -2, 0],
+        [-1, -4, 0],
+        [0, -3, 1],
+        [-1, -2, 1],
+        [-1, -4, 1],
+        [-1, -3, 2],
+      ],
+      chair = preset('chair');
+    assert.deepEqual([...(fit(chair, 64, 64, pocket)?.shut ?? [])], [pack(-2, -3, 0)]);
+    const taken = new Set([...pocket, [-2, -3, 0]].map(String)),
+      others = drawing(chair, 64).cells.filter((cell) => !taken.has(String(cell))),
+      sitting = build([...pocket, ...others, [6, 0, 0], [5, 0, 0], [4, 0, 0], [3, 0, 0]], null, 0, {
+        seed: 2,
+      });
+    sitting.kill(pocket.map((_, i) => i));
+    sitting.wish(chair);
+    const ticks = until(sitting, whole, 8 * 64);
+    check(sitting);
+
+    // Whoever cannot get away decides, so the place has to be one of those for which the trapped have voted.
+    const foot = 2 ** 20,
+      list = (/** @type {number[]} */ ...values) => [
+        ...values,
+        ...new Array(25 - values.length).fill(0),
+      ],
+      plan = choice(
+        {
+          version: 1,
+          shape: chair,
+          n: 24,
+          base: 24,
+          dead: [],
+          bad: [],
+          x: 0,
+          y: 0,
+          z: 0,
+          goal: null,
+        },
+        {
+          votes: list(foot + 10, foot + 10, foot + 8),
+          pleas: list(0, foot + 1, foot + 1),
+          low: [0, 0, 0],
+        },
+      );
+    assert.equal(Math.hypot(plan.x, plan.y), 1, 'the trapped are not heard');
+
+    // A dead module hovers above somebody on the move, falls on it, and the crushed one stays gone.
+    const crash = new World({ record: true });
+    crash.add([0, 1, 2, 5, 6, 9].map((x) => [x, 0, 0]));
+    crash.add([
+      [0, 0, 1],
+      [5, 0, 1],
+    ]);
+    const unit = (id) => /** @type {any} */ (crash.units.find((u) => u.id === id)),
+      go = (id, to, hold) => Object.assign(unit(id), { path: [to], hold });
+    go(6, [1, 0, 1], [1, 0]);
+    go(7, [6, 0, 1], [4, 3]);
+    const rock = unit(5);
+    crash.kill([5]);
+    crash.shift([rock], [-9, 0, 3], 'push');
+    crash.kill([6, 4]);
+    assert(![...crash.units, ...crash.dead.values()].some((u) => u.id === 6), 'it lives again');
+    assert.equal(crash.dead.size, 2);
+
+    // Whoever is carried away from the dead does not take them along in its mind.
+    const moved = build('cube', 'cube', 27, { seed: 3 });
+    until(moved, whole);
+    moved.kill([4]);
+    wait(moved, 5);
+    moved.push(
+      moved.units.map((u) => u.id),
+      [40, 0, 0],
+    );
+    ends(moved, 27);
+    assert(
+      moved.units.every((u) => !u.m.dead.length),
+      'it still believes in the dead',
+    );
+
+    // One smashed and four dead at home: the old drawing is still good, so only a few have to move.
+    const seat = build('chair', 'chair', 64, { seed: 8 });
+    until(seat, whole);
+    const keys = new Set(seat.units.map((u) => u.key)),
+      loose = seat.units
+        .filter((u) => u.m.rank > 1 && !holders(keys, seat.units[0].key).has(u.key))
+        .sort((a, b) => b.m.rank - a.m.rank),
+      { steps } = seat.count;
+    seat.remove([loose[0].id]);
+    wait(seat, 20);
+    for (let k = 0; k < 4; k++) {
+      const rest = new Set(seat.units.map((u) => u.key)),
+        first = seat.units.find((u) => u.m.rank === 1),
+        free = seat.units.filter((u) => u !== first && !holders(rest, first.key).has(u.key));
+      seat.kill([free[k * 7].id]);
+      wait(seat, 12);
+    }
+    ends(seat, 64);
+    assert(seat.count.steps - steps < 60, 'too much work for a small wound');
+    say(
+      `a ring, a pillar, a corner and a closed pocket of dead modules stop nobody: the chair stands after ${ticks} ticks. With one smashed and four dead it takes ${seat.count.steps - steps} steps`,
+    );
   },
   /** Robots walk away from their dead, and around those that lie on the way. */
   walk() {

@@ -13,7 +13,7 @@ The modules do the same. Every module has one \textbf{board}. A module can read
 \item the boards of modules that look into the \textbf{same empty cell} as it does. If two modules want to go into one cell, they have to be able to agree on it, and for that they have to see each other (Section~\ref{g:hand}).
 \end{itemize}
 
-On a board stand things like: who I am, which name I believe in, on which neighbor I hang, where I stand, whether I am at home, and where I want to go next. All of it together is short. In our tests the longest board had 1,259 bits. That is about as much as 157 letters of plain text, less than this paragraph. Only if modules die, the boards get longer, by 58 bits for each dead one that is known.
+On a board stand things like: who I am, which name I believe in, on which neighbor I hang, where I stand, whether I am at home, and where I want to go next. All of it together is short. In our tests the longest board had \val{bits-most} bits. That is about as much as \val{bits-most-letters} letters of plain text, less than this paragraph. Only if modules die, the boards get longer, by \val{bits-dead-low} to \val{bits-dead-high} bits for each dead one that is known.
 
 \figc{board.pdf}{What stands on the board of one module. Its neighbors read it, and nobody else.}
 
@@ -63,7 +63,7 @@ How bad is that? Let us calculate.
 
 So after three rounds the news has got through in 97.3\,\% of all cases. Losses make the swarm slower, but they do not make it blind. How much slower? If 7 of 10 readings work, then news gets on by about $0.7$ modules per round. In 24 rounds that makes $24\cdot0.7\approx17$ modules instead of 24. And in a thick body it is even better, because news can come from several sides. If one neighbor cannot be read, another one often can.
 
-\boxnote{What we measured}{With 64 modules and no losses, a new shape took 47.5 ticks (median). With 30\,\% losses it took 47.5 as well, with 50\,\% it took 58, and with 70\,\% it took 199.5. All of these runs ended with the right shape. Only at 80\,\% some did not finish in time: 51 of 54 did. At 90\,\% none did.}
+\boxnote{What we measured}{With 64 modules and no losses, a new shape took \val{noise-ticks-0} ticks (median). With 30\,\% losses it took \val{noise-ticks-30}, with 50\,\% it took \val{noise-ticks-50}, and with 70\,\% it took \val{noise-ticks-70}. All of these runs ended with the right shape. Only at 80\,\% some did not finish in time: \val{noise-solved-80} of 54 did. At 90\,\% \val{noise-solved-90-word} run did.}
 
 \tryit{\textbf{Whispering slates.} You need five friends and paper. Sit in a row. The first one writes a number on the sheet. Every time you clap, everybody looks at the sheets beside them and writes the number down if they see it. Count the claps until the last one has it. Now play it with losses: before looking, everybody rolls a die, and with a 1 or a 2 they have to keep their eyes closed for this clap. That is a loss of about 33\,\%. How many claps do you need now?}
 
@@ -247,7 +247,7 @@ The robot wants to build its new shape close to where it stands now. So the midd
 ``About 60'' would not be good enough. If the plan has one place too many, somebody searches for ever for a module that does not exist. If it has one too few, somebody is left over. So let us make sure.
 
 \step{Nobody is counted twice.} Every module has exactly one holder. Only this holder adds its number. So every module goes into the sum on exactly one way.
-\step{Nobody is forgotten.} Suppose that somebody was left out. The robot hangs together, so somewhere a counted module X touches a module Y that was not counted. X answered only when Y showed the same name. So Y had the name already. If Y is the head, it is counted anyway. If not, it has a holder. This holder waits for Y. Its own holder waits for it, and so on, up to the head. So the head cannot be ready before Y has answered. But then Y was counted.
+\step{Nobody is forgotten.} Let us think of a robot in which all rest while they are counted. Suppose that somebody was left out. The robot hangs together, so somewhere a counted module X touches a module Y that was not counted. X answered only when Y showed the same name. So Y had the name already. If Y is the head, it is counted anyway. If not, it has a holder. This holder waits for Y. Its own holder waits for it, and so on, up to the head. So the head cannot be ready before Y has answered. But then Y was counted.
 \step{Nobody arrives in the middle of it.} If a module is just on its way to me, I do not answer before it has landed and has been counted too.
 
 And because trust is good but checking is better, the robot counts \textbf{twice}. After the first count the modules vote for a place, and the best head is found. This gives a new name, and with it a new tree. Everybody is counted once more. Only if both numbers are the same, the head gives the start signal. If something has changed in between, it begins again. And if the start signal reaches a module that was not counted, which can happen when modules join during a count (Section~\ref{g:stuck}), this module raises an alarm.

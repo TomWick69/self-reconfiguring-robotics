@@ -28,7 +28,7 @@ The swarm can be tried in a browser. The page is a single file, \cmd{Healer.html
 
 \textbf{Pictures and videos.} One button saves a picture. Another one makes a video of the last healing, from just before the last blow, in the browser itself and without a server.
 
-\textbf{Links.} The address can hold the wish and the settings, for example \cmd{Healer.html?wish=heart&n=256} (with \cmd{hollow=1} for a hollow shell). So a certain swarm can be shown to others.
+\textbf{Links.} The address can hold the wish and the settings, for example \cmd{Healer.html?wish=heart&n=256} (with \cmd{hollow=1} for a hollow shell, or \cmd{cut=x:0.5} to look into its middle). So a certain swarm can be shown to others.
 
 \topic{Limits}\label{sec:limits}
 
@@ -42,12 +42,12 @@ This is a simulation of rules, and the rules are kinder than the world. The foll
 \item \textbf{Unique identities.} Every module has a number that no other module has ever had. Equal modules without numbers would need a different way to choose a head.
 \item \textbf{Feeling never fails.} Messages may be lost, but a face always knows whether somebody is there, and whether the contact was interrupted. The proof that nobody crashes rests on this.
 \item \textbf{A look across one empty cell.} A face sees which other sides of the empty cell in front of it are taken, and it can read the boards of the modules there. Without this look, two modules could promise the same cell to two travelers.
-\item \textbf{A damaged piece can break once more.} From the start signal to the next blow nothing falls apart. But right after a blow some modules may not have heard the alarm yet. If one of them leaves and was the last bridge or the last foot, the piece breaks again. We saw this in 24 of 2,000 lives when 80\,\% of all readings failed.
+\item \textbf{A damaged piece can break once more.} As long as nothing comes from outside, nothing falls apart. But right after a blow some modules may not have heard the alarm yet. If one of them leaves and was the last bridge or the last foot, the piece breaks again. We saw this in \val{cut-storm} of \val{storms} lives when 80\,\% of all readings failed. The strict rule of Theorem~\ref{th:strict} would exclude it, but with it large robots get stuck unless they have much more time to talk.
 \item \textbf{Broken modules are silent.} A module that breaks is gone, or it is dead and stays in the way. In both cases its neighbors know at once. We did not study modules that move although nobody has allowed it, that let go by themselves, or that write wrong things on their boards.
-\item \textbf{Dead modules are not carried away.} The latches of a dead module stay closed for good, and nobody can move it. A robot can only build around it or leave it behind. Very small rests that hang on a dead module may never get down to the floor again. If very many are dead, a robot can get stuck between them: with a fifth of all modules dead, 10 of 171 robots were not finished in time (Section~\ref{sec:results}).
+\item \textbf{Dead modules are not carried away.} The latches of a dead module stay closed for good, and nobody can move it. A robot can only build around it or leave it behind. Very small rests that hang on a dead module may never get down to the floor again. This happened in \val{dead-stranded} of \val{dead-runs} lives. If very many are dead, a robot can get stuck between them: when up to a fifth of all modules died in quick succession, \val{hard-lost} of \val{hard-lives} robots were not finished in time (Section~\ref{sec:results}).
 \item \textbf{Pieces fall straight.} A piece that has lost its foot falls down without tipping, and its modules stay together.
 \item \textbf{Being carried is not felt.} A robot that is put somewhere else does not notice it. Its idea of where the goal is moves along with it, and stays wrong until it hears of a newer wish.
-\item \textbf{A flag makes robots flat first.} A robot that has at least 12 cells to go, or whose shape does not walk well, turns into a flat carpet, walks, and builds the shape at the goal. If a new wish comes while the robot is at its flag, it may turn into a carpet once more, although it could have changed its shape directly. This is correct but slow.
+\item \textbf{A flag makes robots flat first.} A robot that has at least 12 cells to go as the crow flies, or whose shape does not walk well, turns into a flat carpet, walks, and builds the shape at the goal. If a new wish comes while the robot is at its flag, it may turn into a carpet once more, although it could have changed its shape directly. This is correct but slow.
 \end{itemize}
 
 Three more points concern the word \emph{brain}. We want to be exact about them.
@@ -58,7 +58,14 @@ Three more points concern the word \emph{brain}. We want to be exact about them.
 \item \textbf{Memory grows with the robot.} A board stays small, but the list of places that each module keeps for itself has as many entries as the robot has modules. For very large robots one would want a description of the shape that needs less room.
 \end{itemize}
 
-There are limits of the study, too. While the simulator supports up to 2{,}048 modules, the benchmark study measures robots with up to 512 modules, and most runs have 32 to 128. The large sizes have few runs, for example 36 changes of shape with 256 modules and 12 with 512, so their medians are rough. The shapes come from one library, and the dice from fixed seeds. The number of ticks says nothing about seconds, because no module exists whose speed we could measure. Theorem~\ref{th:stuck} promises a robot that stands alone an end with probability one, but it gives no useful bound for the time. With 80\,\% lost messages, some runs were not finished within the limit of 2,560 ticks. With 90\,\% no run was finished in time.
+There are limits of the study, too:
+\begin{itemize}
+\item \textbf{Small sizes.} The simulator supports up to 2{,}048 modules, but the study measures robots with up to 512, and most runs have 32 to 128. The large sizes have few runs, for example \val{pairs-runs-256} changes of shape with 256 modules and \val{pairs-runs-512} with 512, so their medians are rough.
+\item \textbf{No other method to compare with.} We compare the swarm only with our own planner, which sees everything. We did not rebuild the methods of other groups from Section~\ref{sec:related} in our world. Most of them have other modules, other moves or other tasks, so a fair comparison would be a study of its own. We cannot say whether one of them would be faster.
+\item \textbf{One library, one kind of dice.} The shapes come from one library, and the dice from fixed seeds. The number of ticks says nothing about seconds, because no module exists whose speed we could measure.
+\item \textbf{Losses without a pattern.} In our tests every reading fails on its own with the same chance. Real channels fail in bursts and in certain places. The proofs of safety hold for any pattern, but the measured times do not.
+\item \textbf{Time without a bound.} Theorem~\ref{th:stuck} promises a robot that stands alone an end with probability one, but it gives no useful bound for the time. With 80\,\% lost messages, \val{noise-lost-80} of 54 runs were not finished within the limit of 2,560 ticks, and with 90\,\% \val{noise-lost-90} were not.
+\end{itemize}
 
 \topic{Conclusion}\label{sec:end}
 
@@ -66,10 +73,10 @@ A robot of equal cubes can do without a brain. Each cube runs the same small pro
 
 Three ideas carry most of this. A \emph{name} floods the body after every change, so everybody knows who belongs together. An \emph{echo} counts the body exactly, so everybody works with the same drawing. And a \emph{handshake} with one guard for every empty cell keeps all moves safe, no matter which messages get lost. The first two ideas are old and well known from computer networks. In a body that changes while it is counting itself, they need the care that Section~\ref{sec:proofs} describes.
 
-The price is modest. After a large blow, the swarm needs about twice as many ticks as a planner that sees everything and commands every module, and after the loss of one module less than one and a half times as many. In return, no part of it is so important that its loss would be the end.
+The price is modest. After a large blow, the swarm needs about \val{heal-worse-low} to \val{heal-worse-high} times as many ticks as a planner that sees everything and commands every module, and after the loss of one module about \val{heal-one-ratio} times as many. In return, no part of it is so important that its loss would be the end.
 
 What comes next? The common beat should go first, because no real swarm has one. Then feeling should be allowed to fail as well. A third step is weight. The page already computes the load on every module, but from outside. A module should know by itself whether the cubes below can carry it. Finally, somebody has to build such modules. The program is small, and it asks for little: six faces that feel, a few hundred bits per message, and a die.
 
 \sub{Data and code}
 
-Everything is in the folder \cmd{projects/healing} of the repository \href{https://github.com/TomWick69/self-reconfiguring-robotics}{self-reconfiguring-robotics}. \cmd{RULES.md} holds the complete rules, \cmd{src} the programs, \cmd{tests} the auditor and all checks, \cmd{research} the study, and \cmd{results} the 16 tables with their checksums. The study uses fixed seeds, so it gives the same tables again. \cmd{node tests/run.js} repeats all checks, and \cmd{node build.js} builds the page from the sources. An easier text with worked examples is the \toguide{study guide}.
+Everything is in the folder \cmd{projects/healing} of the repository \href{https://github.com/TomWick69/self-reconfiguring-robotics}{self-reconfiguring-robotics}. \cmd{RULES.md} holds the complete rules, \cmd{src} the programs, \cmd{tests} the auditor and all checks, \cmd{research} the study, and \cmd{results} the \val{tables} tables with their checksums. The study uses fixed seeds, so it gives the same tables again. \cmd{node tests/run.js} repeats all checks, and \cmd{node build.js} builds the page from the sources. An easier text with worked examples is the \toguide{study guide}.

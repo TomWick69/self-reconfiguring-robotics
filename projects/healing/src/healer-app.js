@@ -13,7 +13,7 @@ import {
   paintMesh,
 } from './kernel.mjs';
 import { createLink } from './link.js';
-import { createFilm, find } from './film.js';
+import { createFilm, find, DIR } from './film.js';
 import { createScene, PAINT } from './scene.js';
 import { createTools, partOf } from './tools.js';
 import { createMind } from './mind.js';
@@ -197,6 +197,7 @@ async function startOver(ahead = 0) {
     if (mine !== life) return;
     film.clear();
     scene.clear();
+    heaviest = 1;
     chapters = [];
     wishes = [{ t: 0, key: o.wish.key }];
     now = rush = 0;
@@ -398,37 +399,25 @@ function draw(seconds = 0) {
 let scale = null,
   /** The largest stress lately. It has the darkest color and only fades slowly. */
   heaviest = 1;
-/** The modules that rest in a tick, and how many weights each one holds. Those that move hang on their neighbors. */
+/** The modules that rest in a tick, and where the others are going. They hang on those that rest. */
 function burdenOf(frame) {
   const cells = [],
     ids = [],
-    moving = [],
-    spots = new Map();
+    moving = [];
   for (let i = 0; i < frame.n; i++) {
     const cell = [0, 1, 2].map((k) => frame.cell[3 * i + k]);
-    if (frame.way[i] >= 0) moving.push(cell);
+    if (frame.way[i] >= 0)
+      moving.push({ at: cell, to: cell.map((v, k) => v + DIR[frame.way[i]][k]) });
     else {
-      spots.set(cell.join(), cells.length);
       cells.push(cell);
       ids.push(frame.id[i]);
     }
   }
-  const weights = new Float64Array(cells.length).fill(1);
-  for (const [x, y, z] of moving) {
-    const near = [
-      [x + 1, y, z],
-      [x - 1, y, z],
-      [x, y + 1, z],
-      [x, y - 1, z],
-      [x, y, z + 1],
-      [x, y, z - 1],
-    ].flatMap((c) => spots.get(c.join()) ?? []);
-    for (const i of near) weights[i] += 1 / near.length;
-  }
-  return { do: 'loads', cells, weights, ids };
+  return { do: 'loads', cells, moving, ids };
 }
 const carries = async (frame) => {
   scale ??= createLink(serve);
+  frame.asked = true;
   const { stress, ids, ...rest } = await scale.ask(burdenOf(frame));
   frame.loads = { ...rest, values: new Map(ids.map((id, i) => [id, stress[i]])) };
 };
@@ -441,12 +430,16 @@ function weigh() {
     const { values, most } = frame.loads;
     heaviest = Math.max(most, 1, heaviest * 0.97);
     if (wanted) scene.strain({ values, most: heaviest });
-  } else if (!scale?.busy)
+  } else if (!scale?.busy && !frame.asked)
     // The answer comes a little later. If time goes on faster than that, some ticks are left out.
-    carries(frame).then(() => {
-      told = null;
-      if (!playing && !filming) draw(0);
-    });
+    carries(frame).then(
+      () => {
+        told = null;
+        // Also if the clock is on and the swarm sleeps, for then nothing else would draw it.
+        if (!filming) wake();
+      },
+      () => {},
+    );
 }
 /** What all robots together are doing. */
 function state(answer) {
@@ -739,8 +732,10 @@ $('doSmash').onclick = () => {
 $('doCut').onclick = () => {
   const f = present();
   if (f.n < 2) return;
-  const largest = film.shot(film.end).answer.robots.toSorted((a, b) => b.n - a.n)[0],
-    list = partOf(f, find(f, largest.first)),
+  const largest = film.shot(film.end).answer.robots.toSorted((a, b) => b.n - a.n)[0];
+  // The dead cannot be pulled apart.
+  if (!largest || largest.n < 2) return;
+  const list = partOf(f, find(f, largest.first)),
     wide = [0, 1].map((k) => {
       const at = list.map((i) => f.cell[3 * i + k]);
       return Math.max(...at) - Math.min(...at);
@@ -1078,38 +1073,41 @@ $('guide').onclick = () =>
       '<p><b>Keys.</b> 1 to 7 choose a tool, / goes to the field, Space plays, the arrow keys step. B breaks off a fifth, X cuts, G adds modules, E skips to the end, T shows every round. C changes the colors, I opens the robots with a cut, [ and ] move it, 0 fits the view, + and − zoom, F hides the controls, R starts over.</p>' +
       '<p><b>Read on.</b> <a href="guides/guide-healing.pdf" target="_blank" rel="noopener">The guide</a> explains everything in easy words. <a href="papers/healing.pdf" target="_blank" rel="noopener">The paper</a> has the rules, the proofs and the results.</p></div>',
   );
-shortcuts({
-  ' ': 'play',
-  arrowright: 'next',
-  arrowleft: 'back',
-  '/': () => $('wish').focus(),
-  ...Object.fromEntries(TOOLS.map((name, i) => [i + 1, () => choose(name)])),
-  b: 'doSmash',
-  x: 'doCut',
-  g: 'doFeed',
-  e: 'finish',
-  r: 'reset',
-  t: 'lapse',
-  d: () => sketch.open('draw'),
-  c() {
-    const select = $('colors');
-    select.selectedIndex = (select.selectedIndex + 1) % select.options.length;
-    again();
+shortcuts(
+  {
+    ' ': 'play',
+    arrowright: 'next',
+    arrowleft: 'back',
+    '/': () => $('wish').focus(),
+    ...Object.fromEntries(TOOLS.map((name, i) => [i + 1, () => choose(name)])),
+    b: 'doSmash',
+    x: 'doCut',
+    g: 'doFeed',
+    e: 'finish',
+    r: 'reset',
+    t: 'lapse',
+    d: () => sketch.open('draw'),
+    c() {
+      const select = $('colors');
+      select.selectedIndex = (select.selectedIndex + 1) % select.options.length;
+      again();
+    },
+    f: () => expand(),
+    0: 'fit',
+    '+': 'plus',
+    '=': 'plus',
+    '-': 'minus',
+    i: () => scene.cut.next(),
+    '[': () => scene.cut.move(-0.05),
+    ']': () => scene.cut.move(0.05),
+    escape() {
+      if (document.body.classList.contains('expanded')) expand(false);
+      else if (!$('answer').hidden) said();
+      else pick(-1);
+    },
   },
-  f: () => expand(),
-  0: 'fit',
-  '+': 'plus',
-  '=': 'plus',
-  '-': 'minus',
-  i: () => scene.cut.next(),
-  '[': () => scene.cut.move(-0.05),
-  ']': () => scene.cut.move(0.05),
-  escape() {
-    if (document.body.classList.contains('expanded')) expand(false);
-    else if (!$('answer').hidden) said();
-    else pick(-1);
-  },
-});
+  () => !filming,
+);
 for (const id of /** @type {const} */ (['colors', 'ghost', 'trails'])) $(id).onchange = again;
 $('numbered').onchange = () => scene.numbers($('numbered').checked);
 $('spin').onchange = () => scene.turn($('spin').checked);

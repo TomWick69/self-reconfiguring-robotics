@@ -94,6 +94,8 @@ with sync_playwright() as pw, tempfile.TemporaryDirectory() as folder:
                 "want => skipping || (!link.busy && document.getElementById('status').textContent === want)",
                 arg=want,
             )
+            # A slow computer may take a while for some hundred ticks.
+            p.wait_for_function(READY % 0, timeout=180000)
             settle(p)
         assert p.inner_text('#status') == want, p.inner_text('#status')
         assert p.inner_text('#auditNow') == 'PASS' and p.inner_text('#robotsNow') == str(robots)

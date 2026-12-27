@@ -10,7 +10,7 @@ const root = resolve(__dirname, '..'),
   split = (n, ...args) => Array.from({ length: n }, (_, i) => [...args, `${i}/${n}`]);
 
 const lives = 'small goals feeding wishes walking large quiet locked'.split(' '),
-  dead = 'one shut work thin walk box drawings'.split(' ');
+  dead = 'one shut traps work thin walk box drawings'.split(' ');
 /** @type {string[][]} the slow ones first */
 const checks = process.argv.includes('--browser')
   ? ['tools', 'wishes', 'views', 'looks'].map((part) => [python, '-Bu', 'tests/browser.py', part])
@@ -68,4 +68,6 @@ async function main() {
     process.exitCode = 1;
   } else console.log('All checks of the healing project passed.');
 }
-main();
+// The paper says how many groups there are.
+if (process.argv.includes('--count')) console.log(checks.length);
+else main();

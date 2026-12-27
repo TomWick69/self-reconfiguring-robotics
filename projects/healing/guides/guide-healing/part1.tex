@@ -102,7 +102,7 @@ The page understands small notes at the end of its address. Write \cmd{?n=256&wi
 \textbf{4. Bad line.} Set the lost messages to 50\,\%, then to 80\,\%. What changes, the shape or only the time?\par
 \textbf{5. Talk less.} Set the rounds of talk to 4 instead of 24. Which part of the work becomes slower?}
 
-What we found, so that you can compare: damage was always noticed in the very next tick. A robot of 128 modules with a hole of 30\,\% needed 44 ticks at the median of all tests until it was whole again. After the loss of a single module it took 14 ticks, and if this one was the head, 26. So the head is nothing special, and another module takes over. With half of all messages lost, robots of 64 modules needed 58 ticks for a new shape instead of 47.5. With 80\,\% lost they needed more than a thousand, and in 3 of 54 tests they were not done when we stopped.
+What we found, so that you can compare: damage was always noticed in the very next tick. A robot of 128 modules with a hole of 30\,\% needed \val{heal-hole-30-128} ticks at the median of all tests until it was whole again. After the loss of a single module it took \val{heal-one-128} ticks, and if this one was the head, \val{heal-head-128}. So the head is nothing special, and another module takes over. With half of all messages lost, robots of 64 modules needed \val{noise-ticks-50} ticks for a new shape instead of \val{noise-ticks-0}. With 80\,\% lost they needed \val{noise-ticks-80}, and in \val{noise-lost-80} of 54 tests they were not done when we stopped.
 
 \begin{questions}
 \item You give a wish to a swarm of 128 modules. To how many modules does the page tell it?

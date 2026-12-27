@@ -32,7 +32,7 @@ module.exports = {
         target,
         n,
         seed,
-        ...run(pair ? start : ground(cells), target, n, { seed, mind }, locked[kind] ? 3000 : 800),
+        ...run(pair ? start : ground(cells), target, n, { seed, mind }),
       },
     ];
   },

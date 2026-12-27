@@ -33,16 +33,17 @@ They are the same as in the [shaping project](../shaping/RULES.md). Below, `d` a
 
 - A module that moves books `u` and `v`, for a wrap also `w` and all of them for both ticks. A module that rests books its cell. No cell may be booked twice in the same tick. There is one exception: if a blow from outside brings somebody else into the cell `u` in the middle of a wrap, that does no harm anymore. But nobody may start a move into it.
 - Nobody goes below the floor, and the floor carries nobody.
-- In every tick the resting modules of a piece hang together, and at least one of them stands on the floor. If a piece has no foot on the floor because it only stands on dead modules, at least one of its resting modules touches a dead one instead.
+- In every tick the resting modules of a piece hang together, and at least one of them stands on the floor. If a piece has no foot on the floor because it only stands on dead modules, at least one of its resting modules touches a dead one that carries it instead. A dead module carries a piece if a chain of dead modules leads from it down to the floor. If the piece touches none of that kind, a dead one that another piece holds will do. A dead module that just hangs on the piece itself carries nobody.
 - Dead modules carry nobody, neither as carrier nor as pivot.
 
-So a piece never falls apart by itself. It can only be broken from outside.
+So a piece never falls apart by itself. It can only be broken from outside. There is one gap that these rules leave open: a dead module that only another piece holds. That piece knows nothing of those who hang on the far side, and may let go of the dead module at any time. Then both fall (section 6).
 
 ## 4. What a module feels
 
 Feeling never fails. At the beginning of every tick each resting module knows:
 
 - **At each face:** nothing, a module that rests, a module that moves, the floor, or a module that does not answer because it is dead.
+- **Does the dead one stand?** The couplings pass a weak signal on from the floor, through dead modules too, like a wire. So a face that holds on to a dead module knows whether a chain of dead ones leads from there down to the floor. Living modules do not pass this signal on.
 - **Was the contact interrupted?** If the module at a face is another one than a tick ago, the face knows it, because the contact was broken in between.
 - **Behind each empty cell:** a face that looks into an empty cell also sees which of the other five sides of this cell are taken: by a module that rests, by one that moves, or by a dead one.
 
@@ -83,6 +84,8 @@ Two things may be different from that:
 - **An old drawing.** After a small loss or gift the shape may be the one for `base` modules instead, of which the shape maker has taken away the places on the outside that are missed least, or added some, until `n` are left. This is allowed as long as `16 · |n − base| ≤ base`.
 - **Dead modules.** A dead module in a place of the shape counts as filled. If `k` of them fill a place, the shape is the one for `n + k` modules.
 
+A piece that hangs on a dead module and is too short to reach the floor cannot build anything there. When it has let itself down as far as it goes (section 20), it is **stranded**. It is not done, and the studies count it by itself.
+
 ## 8. The diary
 
 The world can write a diary of all that happens. It is a list of entries in the order of time. `t` is the moment of an outside event, or the tick of a move.
@@ -97,6 +100,7 @@ The world can write a diary of all that happens. It is a list of entries in the 
 | `move` | `id`, `from`, `to`, `via`: the corner cell of a wrap, or `null` for a slide |
 | `alarm` | `id` of a module that has noticed at the beginning of tick `t` that something is missing |
 | `done` | `ids` and `shape` of a piece that is done at moment `t`, `base` of the drawing, and `dead`: the dead modules that fill a place |
+| `stranded` | `ids` of a piece that hangs on somebody dead at moment `t`, does not reach the floor, and has nothing left to do |
 
 ## 9. What the auditor checks
 
@@ -111,9 +115,9 @@ It replays the diary with its own copy of the world and believes nothing. It sto
 | `collision` | Two modules book the same cell in the same tick |
 | `carrier` | No resting modules carry the move |
 | `apart` | The resting modules of a piece do not hang together |
-| `floor` | A cell below the floor, or a piece that lets go of the floor, or of the dead modules on which it stands |
+| `floor` | A cell below the floor, a piece that lets go of the floor or of the dead modules that carry it, or a stranded piece that stands on the floor or hangs on nobody |
 | `fall` | A body falls although it stands on the floor, falls too far or not far enough, or hangs in the air |
-| `shape` | A piece claims to be done, but its cells are not the shape |
+| `shape` | A piece claims to be done, but its cells are not the shape, or somebody still moves |
 
 With the full **tape** it also looks into the modules (section 4 and 5):
 
@@ -151,11 +155,11 @@ A module raises the **alarm** if
 
 Then it invents a new name: the highest term it knows plus one, and its own identity. That name floods the piece, and everything starts again with counting.
 
-Whoever has not heard the alarm yet goes on with the old plan. So right after a blow a damaged piece can break once more, if such a module leaves and was the last bridge between two parts or the last foot on the floor. This is rare, and no rule can exclude it as long as messages get lost.
+Whoever has not heard the alarm yet goes on with the old plan. So right after a blow a damaged piece can break once more, if such a module leaves and was the last bridge between two parts or the last foot on the floor. This is rare, and it is a choice: a stricter rule can exclude it. If nobody moves unless it and all its neighbors have read the beat of this very tick, no blow can surprise anybody, because blows come between two ticks. But then nobody moves where the beat does not arrive within one tick, in large robots and when many messages are lost. The paper has the proof and the price.
 
 ## 12. Counting
 
-- Whoever has a new name waits until all modules that touch it have the same name, until all those that hang on it have reported, and until nobody is on the way to it anymore. Then it reports to its holder: how many we are, the sum of all `x` and of all `y`, the lowest cell, the last drawing that they have worked on, and all dead modules that they know of.
+- Whoever has a new name waits until all modules that touch it have the same name, until all those that hang on it have reported, and until nobody is on the way to it anymore. Then it reports to its holder: how many we are, the sum of all `x` and of all `y`, the lowest cell, whether somebody stands on the floor, the best place to let ourselves down from (section 20), the last drawing that they have worked on, all dead modules that they know of, and when somebody has lost a contact for the last time.
 - When the reports have reached the root, it knows how many modules the piece has, exactly.
 - Now it asks a second question: *where shall the shape stand?* It sends out the shape, the number `n` and the middle of the piece. Every module makes the drawing by itself and says for 25 places around the middle whether it would be part of the shape there. The place with the most votes wins, as long as one of the voters stands on the floor. If there is no such place, the shape is put with its foot on the lowest module.
 - Which drawing? If the robot has worked on a drawing for `base` modules under the same wish, and `n` differs from `base` by at most one sixteenth, it keeps the old drawing without the places that are missed least, or with some more (section 7). So after a small wound nearly everybody can stay where it is. Otherwise it takes the drawing for `n`.
@@ -170,11 +174,12 @@ Whoever has not heard the alarm yet goes on with the old plan. So right after a 
 ## 14. The heartbeat
 
 - The head beats once per tick. Everybody passes the beat on and hangs on the first neighbor on whom it reads a new beat. So the tree is made anew all the time, and it bends around those who are in a hurry to leave: modules that stay pass the beat on at once, modules that want to leave wait a few rounds, longer and longer as long as others hang on them. So the others find somebody else to hang on.
-- Each module also reports to its holder how many modules on its branch are in their final place. The head knows from this how far the work is.
+- The clock for this waiting counts only the rounds in which everybody talks. In the last 12 rounds of a tick no beat gets on.
+- **How far are we?** At the same moment of every tick, in its third round, each module notes down whether it is at home and on whom it hangs. Then it tells only this one holder how many there are on its branch: itself, and what those tell who hung on it at the same moment. So nobody is counted twice, however often the tree changes in the meantime, and the head never believes in more modules at home than there were. Numbers that do not arrive in time are only missing. For deep trees and bad reception there are three more notes of the same kind, which last for 4, 16 and 64 ticks. The head believes in the largest of the four numbers.
 
 ## 15. The order of the places
 
-- From the drawing and the place of the head, everybody works out the same list: which place is filled first, second, and so on. It comes from taking the finished shape apart in the mind: again and again remove the place that is furthest from the head, among those that one can see from outside and that hold no others. The list is this order backwards.
+- From the drawing and the place of the head, everybody works out the same list: which place is filled first, second, and so on. It comes from taking the finished shape apart in the mind: again and again remove the place that is furthest from the head, among those that one can get to from outside and that hold no others. "Outside" begins beyond all modules and all dead ones near the shape. The list is this order backwards.
 - A module is **at home** if it is in a place of the shape and touches a module that is at home in an earlier place. The head has the first place and is always at home.
 - An empty place is **open** if all its neighbors that come earlier in the list are taken by modules at home. Only open places may be filled. So nobody builds itself in, and nobody builds a wall in front of a place that is still empty.
 
@@ -189,7 +194,7 @@ Whoever has not heard the alarm yet goes on with the old plan. So right after a 
 - **Cry.** A module in the wrong place that has had no way at all for 6 ticks cries. The cry gets weaker with every module that passes it on. Whoever hears it for more than 3 ticks per module in between leaves its place and goes to an open one, even if it was at home. That opens a door.
 - **Gap.** If a place beside a module stays open for more than 6 ticks although it comes before its own, the module moves into it.
 - **Drop.** Sometimes a module cannot leave because others hang on it who can hang on nobody else. After 24 ticks it asks them to leave, too.
-- **Shaking.** If the shape is not finished after `8n` ticks, the head no longer believes in the plan. By a throw of the die it either only has everybody counted again, or it calls for shaking: then all modules make random moves for a while, before a new plan is made. A die also decides how long that lasts. This is hardly ever necessary, but it guarantees that no robot is stuck for good.
+- **Shaking.** If the head has not heard after `8n` ticks that all are at home, it no longer believes in the plan. By a throw of the die it either only has everybody counted again, or it calls for shaking: then all modules make random moves for a while, before a new plan is made. A die also decides how long that lasts. This is hardly ever necessary, but it guarantees that no robot is stuck for good.
 
 ## 18. The agreement on a move
 
@@ -207,7 +212,7 @@ If any of these messages is lost, the module simply stays where it is and tries 
 
 If the wish has a goal, the votes are not about places around the middle but about places on the way to the goal, cell by cell. The robot takes the longest step for which a third of its modules can stay where they are. When three quarters of the modules that had to move are in place, the head has everybody counted again for the next step. If no step forward is taken, the shape is completed where the robot is, and then there is one.
 
-Not every shape walks well. It does if at least a third of its cells, some of them on the floor, stay in the shape when it moves on along `x` or along `y`, by one cell and by up to a third of the side `s` of the plain block (section 7). A robot with any other shape, every robot that has at least 12 cells to go, and every robot that knows of a dead module, walks as a flat **carpet**: one module thick, about as long as wide, with its rows along the way. The modules at the back climb over it to the front. It goes to the place where the foot of the shape shall stand, and becomes the shape there. The head decides this once, at the beginning of the way.
+Not every shape walks well. It does if at least a third of its cells, some of them on the floor, stay in the shape when it moves on along `x` or along `y`, by one cell and by up to a third of the side `s` of the plain block (section 7). A robot with any other shape, every robot that has at least 12 cells to go as the crow flies, and every robot that knows of a dead module, walks as a flat **carpet**: one module thick, about as long as wide, with its rows along the way. The modules at the back climb over it to the front. It goes to the place where the foot of the shape shall stand, and becomes the shape there. The head decides this once, at the beginning of the way.
 
 A module alone cannot move at all. It stays where it is and is done.
 
@@ -216,10 +221,14 @@ Nobody can feel being carried. If a part of a robot is taken to another place, i
 ## 20. The dead
 
 - A module that feels a dead one at one of its faces, or behind an empty cell, notes down where it is and when it has seen it. If it has not known of it before, it raises the alarm. The same happens if a dead module that it knows of is gone.
-- When all are counted, their notes are put together. If two notes contradict each other, the later one is right. The start signal brings all notes to everybody, so nobody forgets a dead module just because it does not touch it anymore.
-- **Where to stand?** For each of the 25 places everybody works out which dead modules would be inside the shape. They count as filled, and the shape is made for as many more modules. A place is out of the question if the living would not hang together without the dead there, if none of them would stand on the floor, or if a place of the shape were walled in by dead modules. If the goal of a walk is such a place, the closest possible one is taken instead.
-- **Cells that nobody can enter.** The dead are in the way and carry nobody. So there can be cells of the shape that no slide and no wrap leads into, even if all other cells are taken. They are fine for those who stand in them already, and these modules say so with their votes. The place with the fewest empty cells of this kind wins, and only among equal ones the number of votes decides.
+- When all are counted, their notes are put together. If two notes contradict each other, the later one is right. The start signal brings all notes to everybody, so nobody forgets a dead module just because it does not touch it anymore. A place where a dead module has gone is forgotten with the next start signal.
+- Whoever loses a contact cannot know whether somebody has gone or whether it has been carried away itself. Then the old notes may be wrong for the whole piece. So only those dead modules count that somebody has seen since. The others are noted again as soon as somebody meets them.
+- **Where to stand?** For each of the 25 places everybody works out which dead modules would be inside the shape. They count as filled, and the shape is made for as many more modules. A place is out of the question if the living would not hang together without the dead there, or if none of them would stand on the floor. If the goal of a walk is such a place, the closest possible one is taken instead.
+- **Cells that nobody can enter.** The dead are in the way and carry nobody. So there can be cells of the shape that no slide and no wrap from outside leads into, in whatever order the others are taken. They are fine for those who stand in them already, and these modules say so with their votes. The place with the fewest empty cells of this kind wins, and only among equal ones the number of votes decides. If every place has some, the foot of the shape is put on the lowest module in a way that leaves none, and if that is not possible either, the robot goes somewhere else.
+- **Places that turn out to be bad.** This test cannot see everything, because it depends on the order of the work. If an open place beside a module stays empty for more than `2n` ticks, nobody gets there. The module notes the place down as a bad one, like a dead module, and raises the alarm. From then on the place counts as a cell that nobody can enter, until somebody stands in it.
+- **No room at all.** If the shape fits nowhere near the lowest module, everybody comes together in a **heap** first: the `n` cells around it that are closest and that one can get to. From there it goes on.
 - In the order of the places (section 15) and for the smell (section 16), dead modules are walls.
 - A **carpet** flows around the dead like water: it begins in its middle and always takes the cell next to it that belongs to it most, first those inside its rectangle, then the nearest ones outside.
 - **Whoever is trapped has the last word.** Between dead modules a living one can be caught, because the dead carry nobody. If it has wanted to leave for `2n` ticks without getting anywhere, its votes decide where the shape shall stand after the next count: there where most of the trapped ones are in place already.
-- **The rope.** If a robot has no foot on the floor but touches a dead module, the lowest module that does becomes the head. From there the robot lets itself down: one step to the side if the dead module is below, and then straight down, one module below the other. As soon as somebody feels the floor, or touches another robot, there is an alarm, and everything goes on as usual. If the rope is finished and has reached nobody, the robot tries another side now and then. One to three modules may be too few to get down. They stay where they are.
+- **The rope.** If a robot has no foot on the floor but touches a dead module, one of the modules that do becomes the head. It is one that holds on to a dead module with a chain down to the floor, if there is any, then one with a free way down, and then the lowest one. From there the robot lets itself down: one step to the side if there is something below, and then straight down, one module below the other. As soon as somebody feels the floor, or touches another robot, there is an alarm, and everything goes on as usual. If the rope is finished and has reached nobody, the robot tries another side now and then. A small robot can be too short to get down. Then it is stranded (section 7).
+- **Who holds whom?** If no dead module that the robot touches has a chain down to the floor, it cannot tell which of them carries it and which just hangs on it. Then nobody who touches a dead module leaves it.

@@ -70,12 +70,15 @@ const safety = {
   still: {
     rule: 'Nobody changes its holder during the agreement',
     change: [
-      ['  if (round < talk) listen(m, eyes, round, clock);', '  listen(m, eyes, round, clock);'],
+      [
+        '  if (round < talk) listen(m, eyes, round, now * talk + round);',
+        '  listen(m, eyes, round, now * talk + round);',
+      ],
     ],
   },
   foot: {
     rule: 'The head stands on the floor',
-    change: [['  if (plan.hang ? !m.foot : m.z !== plan.z) return;\n', '']],
+    change: [['  if (plan.hang ? m.foot < plan.foot : m.z !== plan.z) return;\n', '']],
   },
   missed: {
     rule: 'Nobody goes while a former holder still counts on it',
@@ -134,6 +137,54 @@ const helpful = {
   shake: { rule: 'Shake if nothing helps', change: [['  doubt: 8,', '  doubt: Infinity,']] },
 };
 
+/**
+ * A new drawing after every loss, even after the smallest one.
+ * @type {Record<string, { rule: string, change: [string, string][] }>}
+ */
+const wounds = {
+  patch: {
+    rule: 'Keep the old drawing after a small loss',
+    change: [['      old?.version === version && [n,', '      false && [n,']],
+  },
+};
+
+/**
+ * A stricter rule that the program does not have. A module goes only if the heartbeat of this very tick has reached it
+ * and all that rest beside it, and the head beats only as long as it feels what it stands on. So whoever goes knows a
+ * tree that is younger than the last blow, and nothing ever breaks, not even in the first ticks after a blow. The
+ * price: whoever is too far from the head to hear it within one tick cannot go. So that the beat gets around in time,
+ * nobody holds it back for more than two rounds here.
+ * @type {Record<string, { rule: string, change: [string, string][] }>}
+ */
+const strict = {
+  lease: {
+    rule: 'Go only with a heartbeat of this tick',
+    change: [
+      ['  late: 4,', '  late: 2,'],
+      ['m.late = Math.min(m.late * 2, 2 * m.plan.n);', 'm.late = habits.late;'],
+      ['dead: lying(sum) }, now);', 'dead: lying(sum), since: now }, now);'],
+      [
+        '  if (m.go && m.plan.hang) {',
+        '  if (m.go && !m.plan.hang && m.up === HEAD && m.foot < 3) hurt = true;\n  if (m.go && m.plan.hang) {',
+      ],
+      // Everybody also tells which beat it has heard, not only which one it passes on.
+      ['    this.beat = m.shown;', '    this.beat = m.shown;\n    this.heard = m.beat;'],
+      [
+        '      this.beat === b.beat &&',
+        '      this.beat === b.beat &&\n      this.heard === b.heard &&',
+      ],
+      [
+        '  m.sure ||= agreed(m, eyes, start);',
+        '  m.sure ||= m.beat === now - m.plan.since && agreed(m, eyes, start);',
+      ],
+      [
+        'if (!recent(b, start) || b.name !== m.name || b.up === (f ^ 1)) return false;',
+        'if (!recent(b, start) || b.name !== m.name || b.up === (f ^ 1) || b.heard !== m.beat)\n      return false;',
+      ],
+    ],
+  },
+};
+
 /** Load the program of a module with some lines changed. @param {[string, string][]} change */
 function load(change) {
   let text = source;
@@ -149,4 +200,4 @@ function load(change) {
   return copy.exports;
 }
 
-module.exports = { safety, helpful, load };
+module.exports = { safety, helpful, wounds, strict, load };

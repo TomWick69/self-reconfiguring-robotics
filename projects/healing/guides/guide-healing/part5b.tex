@@ -9,11 +9,13 @@ What would you do? You could stand around it and wait until somebody comes and r
 \figc{dead}{Three ways to live with a dead module. Left: it counts as filled. Middle: a carpet flows around it. Right: it is the hook for a rope.}
 
 \sub{Notice it, and tell the others}
-A neighbor feels the dead module, because one of its sides suddenly gets no answer. If it has not known of it before, it raises the alarm, just as if somebody were gone. It also writes down where the dead one is and in which tick it has felt it. With the next count all these notes run to the root together with the numbers. So the root learns two things at once: how many of us are alive, and where the dead ones are. The plan takes the list back to everybody.
+A neighbor feels the dead module, because one of its sides suddenly gets no answer. If it has not known of it before, it raises the alarm, just as if somebody were gone. It also writes down where the dead one is and in which tick it has felt it. With the next count all these notes run to the root together with the numbers. So the root learns two things at once: how many of us are alive, and where the dead ones are. The plan takes the list back to everybody. If a dead one is gone for good, its place is taken off the list with the next plan.
 
 Why does everybody need the list, and not just the neighbors? Because everybody makes the drawing alone (Section~\ref{g:vote}). If one of them did not know of the stone, it would have a different drawing.
 
 And why the tick? Suppose that a dead module is broken off later. Then one neighbor says ``there is a dead one at $(2,1,0)$'', from tick 40, and another one says ``at $(2,1,0)$ there is nobody'', from tick 90. The later note wins.
+
+The tick helps in one more case. Suppose that somebody carries our robot away, and the dead ones stay behind. Nobody feels being carried. The neighbors of the dead only feel that a contact is gone. Did the others leave, or did we? They cannot know. So after a lost contact, a note only counts if somebody has felt the dead one \emph{since then}. All older notes are thrown away. If the dead one is still there, somebody will meet it again and write a new note.
 
 \sub{It counts as filled}
 Take a robot of 100 modules in which 3 die. Then $n=97$ are left. If each of the three is in its place in the shape, the 97 do not make a shape for 97. They make the one for $97+3=100$, in which three places are filled already.
@@ -25,21 +27,24 @@ Look at what this means for the most frequent case, one module that dies in a ro
 With this rule the vote gets more difficult, because the number $k$ depends on the place. If the stencil lies one cell further to the left, maybe only two of the three dead ones are inside. Then the drawing there is one for 99. So everybody works out for each of the 25 places which drawing belongs to it, and then votes.
 
 \sub{Where the shape cannot stand}
-Some places are out of the question, although they would get many votes. Three things are forbidden:
+Some places are out of the question, although they would get many votes. Two things are forbidden:
 \begin{itemize}
 \item \textbf{The dead ones hold it together.} Suppose that a chair stands so that its back is joined to the seat only by a dead module. The two living parts would not touch each other. They could not even talk. So they would be two robots.
 \item \textbf{Only dead ones stand on the floor.} At least one living module has to be there, for the head.
-\item \textbf{A place is walled in.} If a cell of the shape has dead modules on all sides, nobody will ever get in.
 \end{itemize}
 Everybody can check this alone, from the list and the drawing. So nobody votes for such a place, and there is no quarrel about it.
 
-There is a fourth case, and it is more cunning. A cell can be open to the air and still nobody gets in. Remember that every move needs a carrier, and the dead carry nobody.
+There is a third case, and it is more cunning. A cell can be walled in by dead modules, so that nobody will ever get in. It can even be open to the air and still nobody gets in. Remember that every move needs a carrier, and the dead carry nobody.
 
 \textbf{Example.} Look at the cell with the question mark. It lies on the floor. Behind it stands a living module L, and next to that one two dead ones. Another dead module lies on top of the question mark.
 \figc{shut.pdf}{Four ways into a cell, and none of them works. Green is alive, black is dead. The first three pictures show the floor from above, the last one shows the cell from the side.}
 Could somebody slide in from the left? Then the wall beside the way has to consist of two living modules, one beside the old cell and one beside the new one. The wall is a dead module and L. Only one of them is alive, so it does not work. From the right it is the same. Could somebody wrap around the edge of L? Then it would have to start at the side of L, and there lie the dead. From above? There is a dead one, too. And from the front there is no wall beside the way at all. So the cell stays empty for ever.
 
-For somebody who stands in this cell already it is no problem at all. So the cell is not forbidden, but it counts: whoever stands in such a cell says so when it votes. The place with the fewest \emph{empty} cells of this kind wins, and only then the number of votes decides. We found this rule late. In our first version a hollow sphere of 43 modules had filled all cells but one, and that one was of this kind. It tried for ever. With the new rule the same robot is finished after 60 ticks.
+For somebody who stands in this cell already it is no problem at all. So the cell is not forbidden, but it counts: whoever stands in such a cell says so when it votes. The place with the fewest \emph{empty} cells of this kind wins, and only then the number of votes decides. We found this rule late. In our first version a hollow sphere of 43 modules had filled all cells but one, and that one was of this kind. It tried for ever. With the new rule the same robot gets finished, and a test makes sure that it stays like this.
+
+Is every such cell found in advance? No. Whether one can get in sometimes depends on who was there first. So there is a safety net. If a place beside me stays open for more than $2n$ ticks and nobody comes, I write it down as a \emph{bad place}, just like a dead module, and raise the alarm. From then on everybody counts it as a cell that nobody can enter.
+
+And what if the shape fits nowhere at all, because the robot lies in a pit between dead modules? Then all first come together in a \emph{heap}: the $n$ cells around the lowest module that are closest and that one can get to. From there the robot goes on and tries again.
 
 \sub{A carpet flows like water}
 A robot walks to a flag, and in its way lies a wall of dead modules. A carpet is a rectangle, and a rectangle cannot go through a wall. So the carpet becomes water. Everybody plays the following game in its mind.
@@ -72,27 +77,32 @@ This one time the swarm lets a few decide for all. If a module has wanted to lea
 \sub{The rope}
 There is one more way to be in trouble. A tall dead tower stands on the floor, and a few living modules hang on it high up. Nobody of them touches the floor. But the rule for the head says: it must stand on the floor.
 
-So this robot makes itself a rope. The lowest module that touches a dead one becomes the head and holds on. All others want to get below it, one under the other. If the dead tower is right below the head, the rope first goes one cell to the side. As soon as somebody feels the floor, there is an alarm, and with the next count the robot has a real foot again. Then it goes on as always.
+So this robot makes itself a rope. A module that touches the dead tower becomes the head and holds on. If there are several, one with a free way down is best, and among those the lowest one. All others want to get below it, one under the other. If the dead tower is right below the head, the rope first goes one cell to the side. As soon as somebody feels the floor, there is an alarm, and with the next count the robot has a real foot again. Then it goes on as always.
 
-\textbf{Example.} Five modules sit on top of a dead tower that is 3 cells high. The head stays in height 3, because the heights begin with 0. The second one goes beside it, in height 3 as well. Below it hang the third one in height 2, the fourth one in height 1, and the fifth one in height 0, on the floor. So five modules are just enough. With four of them the rope would end in height 1. Nobody would feel the floor, and the robot would hang there until somebody feeds it or takes the tower away. We cannot do anything about this, and we do not hide it.
+\textbf{Example.} Five modules sit on top of a dead tower that is 3 cells high. The head stays in height 3, because the heights begin with 0. The second one goes beside it, in height 3 as well. Below it hang the third one in height 2, the fourth one in height 1, and the fifth one in height 0, on the floor. So five modules are just enough. With four of them the rope would end in height 1. Nobody would feel the floor, and the robot would hang there until somebody feeds it or takes the tower away. We cannot do anything about this, and we do not hide it. Such a robot is called \emph{stranded}, and our tables count it by itself.
+
+\sub{Who holds whom?}
+Now think of a trap. A robot hangs on a dead tower, high above the floor. On its other side a second dead module sticks to it. This one does not stand on anything. It only hangs on the robot. For a face both dead ones feel the same: somebody is there and does not answer. Suppose that the robot chooses its head beside the second one, and then lets go of the tower. Then it falls, and it takes its ``support'' along. This is like sitting on a branch and holding on to a leaf.
+
+Our first program walked right into this trap, and the auditor did not even notice it. Now the faces help. The couplings pass on a weak signal from the floor, like a wire, and dead modules pass it on, too. So a face knows whether there is a way from the dead module down to the floor through dead ones alone. The head only holds on to such a one. And if there is none of this kind, because another robot holds the dead module up, then nobody can tell which one carries whom. Then the rule is simple: whoever touches a dead module stays there.
 
 \sub{What the study found}
-We let modules die in 570 robots of 24 to 192 modules, in 19 shapes. In a finished robot either one died or a tenth of all, at the same moment. In a third test a tenth died one after the other, while the robot was still at work. All 570 robots finished their shape.
+We let modules die in \val{dead-runs} robots of 24 to 192 modules, in 19 shapes. In a finished robot either one died or a tenth of all, at the same moment. In a third test a tenth died one after the other, while the robot was still at work. In \val{dead-solved} of these lives every living module found its place in a finished shape. In the other \val{dead-stranded} \val{dead-stranded-most} module was left hanging on a dead one, too high to get down, and all others were finished.
 
 \begin{tab}{Dead modules. Ticks after the last death, middle values. The last column says in how many of the 57 robots nobody took a single step.}
 \begin{tabular}{rlrrr}\toprule
 Modules & Who dies & Ticks & Steps & Nobody moved\\\midrule
-48 & one, in a finished robot & 3 & 0 & 47 of 57\\
-48 & five at once, in a finished robot & 3 & 0 & 40 of 57\\
-48 & five one after the other, during the work & 32 & 236 & 3 of 57\\\midrule
-96 & one, in a finished robot & 4 & 0 & 51 of 57\\
-96 & ten at once, in a finished robot & 4 & 0 & 40 of 57\\
-96 & ten one after the other, during the work & 56 & 620 & 3 of 57\\\bottomrule
+48 & one, in a finished robot & \val{dead-whole-48-1} & \val{dead-whole-48-1-steps} & \val{dead-whole-48-1-still} of 57\\
+48 & five at once, in a finished robot & \val{dead-whole-48-5} & \val{dead-whole-48-5-steps} & \val{dead-whole-48-5-still} of 57\\
+48 & five one after the other, during the work & \val{dead-working-48-5} & \val{dead-working-48-5-steps} & \val{dead-working-48-5-still} of 57\\\midrule
+96 & one, in a finished robot & \val{dead-whole-96-1} & \val{dead-whole-96-1-steps} & \val{dead-whole-96-1-still} of 57\\
+96 & ten at once, in a finished robot & \val{dead-whole-96-10} & \val{dead-whole-96-10-steps} & \val{dead-whole-96-10-still} of 57\\
+96 & ten one after the other, during the work & \val{dead-working-96-10} & \val{dead-working-96-10-steps} & \val{dead-working-96-10-still} of 57\\\bottomrule
 \end{tabular}\end{tab}
 
-\emph{How to read it.} In a finished robot death is cheap. The dead stand in their places, the drawing still fits, and three ticks are just what one count takes. Whenever the living still hung together after the death of one module, nobody moved. The others were robots that had been torn into two parts, because the dead one was the only bridge. During the work it is more expensive, because then the dead lie somewhere in the way.
+\emph{How to read it.} In a finished robot death is cheap. The dead stand in their places, the drawing still fits, and a few ticks are just what one count takes. Most of those that did move after the death of one module had been torn into two parts, because the dead one was the only bridge. During the work it is more expensive, because then the dead lie somewhere in the way.
 
-And the middle value hides the bad days, as always. One mug of 192 modules needed 7,615 ticks. If we let a \emph{fifth} of all modules die during the work, 10 of 171 robots were still not finished after a very long time. So the rules of this section help nearly always, but not always.
+And the middle value hides the bad days, as always. The slowest one, \val{dead-longest-shape} of \val{dead-longest-n} modules, needed \val{dead-longest} ticks. If we let a \emph{fifth} of all modules die during the work, one every three ticks, \val{hard-fifth-lost} of \val{hard-fifth} robots were still not finished after a very long time. So the rules of this section help nearly always, but not always.
 
 \sub{A mistake that we found by asking why}
 When we looked at the first table of this kind, one thing was strange. With ten dead modules of 96 the middle value was 46 ticks and 214 steps. Why so many steps, if the old drawing should still fit? We took one robot and followed it. All dead ones were at home. Everybody hung together. And still half of the robot went for a walk.

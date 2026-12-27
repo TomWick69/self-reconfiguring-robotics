@@ -3,12 +3,13 @@
 'use strict';
 const { DIR, STEP, drawing, pack } = require('./places'),
   program = require('./module');
-const { EMPTY, REST, PASS, WALL, DEAD, Board } = program;
+const { EMPTY, REST, PASS, WALL, DEAD } = program;
 
 /** @typedef {{ id: number, m: any, cell: number[], key: number, path: number[][] | null, eyes: any,
- *   from: Int32Array, slots: number[], hold: number[], pair: any[], views: any[], due: number, air: number }} Unit
+ *   from: Int32Array, slots: number[], hold: number[], pair: any[], views: any[], due: number, air: number,
+ *   sum: number }} Unit
  * pair: two boards that take turns. views: what is read from either of them. due: the last round in which
- * something can change. air: the same for distances alone. */
+ * something can change. air: the same for distances alone, sum: and for the numbers of those at home. */
 
 const at = (cell) => pack(cell[0], cell[1], cell[2]);
 
@@ -77,6 +78,8 @@ class World {
           /** Was the contact at this face interrupted since the last tick? */
           swap: new Uint8Array(6),
           look: new Uint8Array(36),
+          /** Does a chain of dead modules lead from this face down to the floor? */
+          wire: new Uint8Array(6),
           touch: new Array(6).fill(null),
           across: new Array(36).fill(null),
         },
@@ -90,13 +93,14 @@ class World {
           from: new Int32Array(42).fill(-1),
           slots: [],
           hold: [],
-          pair: [new Board(), new Board()],
+          pair: [new this.mind.Board(), new this.mind.Board()],
           views: [0, 1].map(() => ({
             touch: new Array(6).fill(null),
             across: new Array(36).fill(null),
           })),
           due: 0,
           air: 0,
+          sum: 0,
         };
       this.units.push(unit);
       this.cells.set(unit.key, unit);
@@ -137,20 +141,22 @@ class World {
    * again. Whoever is just carried by one of them breaks off.
    */
   kill(ids) {
-    const gone = new Set(ids),
+    const gone = new Set(ids);
+    if (!this.units.some((u) => gone.has(u.id))) return [];
+    const loose = this.units
+        .filter((u) => u.path && !gone.has(u.id) && u.hold.some((id) => gone.has(id)))
+        .map((u) => u.id),
+      lost = loose.length ? this.remove(loose) : [],
+      // What breaks off can bring something down, and that can hit one of those who are about to die.
       list = this.units.filter((u) => gone.has(u.id));
-    if (!list.length) return [];
-    const lost = this.units.filter(
-      (u) => u.path && !gone.has(u.id) && u.hold.some((id) => gone.has(id)),
-    );
-    if (lost.length) this.remove(lost.map((u) => u.id));
+    if (!list.length) return lost;
     for (const u of list) {
       this.cells.delete(u.key);
       this.dead.set(u.key, Object.assign(u, { path: null, hold: [] }));
     }
     this.units = this.units.filter((u) => !gone.has(u.id));
     this.note('dead', { ids: list.map((u) => u.id) });
-    return [...lost.map((u) => u.id), ...this.settle()];
+    return [...lost, ...this.settle()];
   }
   /** Take some modules and move them, for example to cut a robot in two or to bring two together. */
   push(ids, [x, y, z]) {
@@ -381,14 +387,14 @@ class World {
       for (const u of list) {
         if (r < 3) view(u, 1 - side, !r);
         const full = all || u.due >= r;
-        if (!full && u.air < r) continue;
+        if (!full && u.air < r && u.sum < r) continue;
         const { m, eyes, pair, slots, from } = u;
         eyes.touch = u.views[1 - side].touch;
         eyes.across = u.views[1 - side].across;
         const last = pair[1 - side],
           board = full
             ? mind.think(m, eyes, r, talk, time, pair[side])
-            : mind.sniff(m, eyes, pair[side]);
+            : mind.sniff(m, eyes, pair[side], u.air >= r, u.sum >= r);
         if (r < 2) continue;
         // Whoever can be read can also read.
         if (full && !board.same(last)) {
@@ -396,21 +402,31 @@ class World {
           for (const k of slots) units[from[k]].due = r + 1;
         } else {
           if (m.want || m.held > m.shown) u.due = r + 1;
-          if (board.smells(last)) continue;
-          u.air = r + 1;
-          for (const k of slots) units[from[k]].air = r + 1;
+          if (!board.smells(last)) {
+            u.air = r + 1;
+            for (const k of slots) units[from[k]].air = r + 1;
+          }
+          if (board.counts(last)) continue;
+          // Only the one on whom it hung at that moment wants to know this.
+          u.sum = r + 1;
+          for (const { up } of board.tally)
+            if (from[up] >= 0 && up < 6) units[from[up]].sum = r + 1;
         }
       }
     }
     this.boards = [];
     for (const u of list) {
-      u.due = u.air = 0;
+      u.due = u.air = u.sum = 0;
       this.boards[u.id] = u.pair[(rounds - 1) % 2];
+      // What everybody has read last, also those who had nothing to do in the last round
+      u.eyes.touch = u.views[rounds % 2].touch;
+      u.eyes.across = u.views[rounds % 2].across;
     }
   }
   /** What does every face feel, and who can be seen across an empty cell? @param {Unit[]} list */
   feel(list) {
-    const { dead } = this;
+    const { dead } = this,
+      wired = this.wired();
     for (const u of list) {
       const { eyes, from, key, cell } = u;
       u.slots = [];
@@ -436,6 +452,7 @@ class World {
             : dead.has(key + STEP[f])
               ? DEAD
               : EMPTY;
+        eyes.wire[f] = eyes.face[f] === DEAD && wired.has(key + STEP[f]) ? 1 : 0;
         link(f, eyes.face[f] === REST ? other : null);
         for (let g = 0; g < 6; g++) {
           const open = eyes.face[f] === EMPTY && g !== (f ^ 1),
@@ -451,6 +468,14 @@ class World {
         }
       }
     }
+  }
+  /** The cells of all dead modules from which a chain of dead ones leads down to the floor. */
+  wired() {
+    const list = new Set();
+    for (const [key, { cell }] of this.dead) if (!cell[2]) list.add(key);
+    for (const key of list)
+      for (const step of STEP) if (this.dead.has(key + step)) list.add(key + step);
+    return list;
   }
   /** Start a move, but only if it is possible. @param {Unit} u @param {Set<number>} booked */
   go(u, booked) {
@@ -504,12 +529,8 @@ class World {
 
   /* For whoever watches */
 
-  /**
-   * A piece is done if everybody rests in the right place. A rope that has reached nobody has nothing better to
-   * do either.
-   * @param {Unit[]} part
-   */
-  done(part) {
+  /** Is everybody of this piece where the plan wants it? @param {Unit[]} part */
+  ready(part) {
     const { plan } = part[0].m;
     return (
       plan !== null &&
@@ -518,6 +539,17 @@ class World {
       part.every((u) => !u.path && u.m.go && u.m.set && u.m.plan.n === plan.n) &&
       this.filled(part[0]) !== null
     );
+  }
+  /** A piece is done if everybody rests in the right place of the shape. @param {Unit[]} part */
+  done(part) {
+    return !part[0].m.plan?.hang && this.ready(part);
+  }
+  /**
+   * A piece is stranded if it hangs on somebody dead and all of it together does not reach the floor. It has nothing
+   * to do any more, but it is not done. @param {Unit[]} part
+   */
+  stranded(part) {
+    return part[0].m.plan?.hang === true && this.ready(part);
   }
   /** The dead modules that fill a place in the shape of this robot, or null if one of them is not there any more. */
   filled({ cell, m }) {
@@ -539,7 +571,10 @@ class World {
   }
   /** Write down that these pieces claim to be done, for the auditor. */
   claim() {
-    const list = this.parts().filter((part) => this.done(part) && !part[0].m.plan.hang);
+    const parts = this.parts(),
+      list = parts.filter((part) => this.done(part));
+    for (const part of parts)
+      if (this.stranded(part)) this.note('stranded', { ids: part.map((u) => u.id) });
     for (const part of list) {
       const { plan } = part[0].m,
         dead = this.filled(part[0]);
@@ -554,11 +589,12 @@ class World {
   }
 }
 /** What a module feels, for the tape. */
-const sense = ({ id, eyes: { face, swap, look } }) => ({
+const sense = ({ id, eyes: { face, swap, look, wire } }) => ({
   id,
   face: [...face],
   swap: [...swap],
   look: [...look],
+  wire: [...wire],
 });
 
 module.exports = { World };

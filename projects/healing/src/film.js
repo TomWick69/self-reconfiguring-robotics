@@ -123,12 +123,16 @@ export function createFilm(most = 1800, spoken = 60) {
     const k = Math.min(shots.length - 1, Math.max(0, Math.floor(now + 1e-9) - first));
     return { answer: shots[k], u: Math.min(1, Math.max(0, now - first - k)) };
   }
-  /** Speeds with which the modules end this tick. As long as the next one is not known, they are a guess. */
-  function speeds(answer) {
-    const { frame } = answer;
-    if (frame.leave) return frame.leave;
-    const next = shots[frame.t + 1 - first]?.frame,
-      list = (frame.leave = new Float32Array(frame.n));
+  /**
+   * Speeds with which the modules end this tick. As long as the next one is not known, they are a guess. If it comes in
+   * early in the tick, the guess is put right, for then nobody can see the difference.
+   */
+  function speeds(answer, u = 1) {
+    const { frame } = answer,
+      next = shots[frame.t + 1 - first]?.frame;
+    if (frame.leave && !(frame.guess && next && u < 0.25)) return frame.leave;
+    const list = (frame.leave = new Float32Array(frame.n));
+    frame.guess = !next;
     for (let i = 0; i < frame.n; i++) {
       const way = frame.way[i];
       if (way < 0) continue;
@@ -164,7 +168,7 @@ export function createFilm(most = 1800, spoken = 60) {
       u = answer.talk ? Math.max(0, (part - TALK) / (1 - TALK)) : part,
       moment = frame.t + u,
       before = shots[frame.t - 1 - first]?.frame,
-      leave = speeds(answer),
+      leave = speeds(answer, u),
       shifts = offsets(moment, frame.t),
       born = arrivals(moment);
     for (let i = 0; i < frame.n; i++) {
@@ -333,7 +337,12 @@ export function createFilm(most = 1800, spoken = 60) {
     drift(now, ticks) {
       let busy = false;
       for (const blow of blows)
-        if (blow.t >= now - debris && blow.t <= now + 1e-6 && since(blow, now) < debris) {
+        if (
+          blow.what !== 'dead' &&
+          blow.t >= now - debris &&
+          blow.t <= now + 1e-6 &&
+          since(blow, now) < debris
+        ) {
           blow.extra += ticks;
           busy = true;
         }
@@ -342,7 +351,7 @@ export function createFilm(most = 1800, spoken = 60) {
     /** Somebody goes back in time. From there on all speeds are known, and blows can be seen again. */
     rewind(now) {
       for (const { frame } of shots) if (frame.t >= now - 2) frame.leave = null;
-      for (const blow of blows) if (blow.t > now) blow.extra = 0;
+      for (const blow of blows) if (blow.t >= now) blow.extra = 0;
     },
     /** Moments at which something has come from outside. */
     get blows() {

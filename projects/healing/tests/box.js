@@ -84,7 +84,14 @@ function inspect({ log, tape, ticks, talk, seed }, shapeOf, mind) {
       fail('sense', `${film.felt.length} modules feel something, but ${resting.length} rest.`);
     const felt = new Map(film.felt.map((entry) => [entry.id, entry])),
       /** Who can be read at which face or across which cell? */
-      slots = new Map();
+      slots = new Map(),
+      /** Dead modules from which one gets down to the floor over dead ones alone */
+      down = new Set([...modules.values()].filter(({ dead, cell }) => dead && !cell[2]));
+    for (const { cell } of down)
+      for (const side of SIDES) {
+        const next = there(plus(cell, side));
+        if (next?.dead) down.add(next);
+      }
     for (const { id, cell } of resting) {
       const tale = felt.get(id),
         faces = SIDES.map((side) => plus(cell, side)),
@@ -97,6 +104,8 @@ function inspect({ log, tape, ticks, talk, seed }, shapeOf, mind) {
         if (tale.face[f] !== truth)
           fail('sense', `Module ${id} feels ${tale.face[f]} at side ${f}.`, id);
         if (truth === REST) who[f] = other.id;
+        if (Boolean(tale.wire[f]) !== down.has(other))
+          fail('sense', `Module ${id} is wrong about what holds its neighbor at side ${f}.`, id);
         for (const g of FACES) {
           const behind =
             truth === EMPTY && g !== OPPOSITE[f] ? there(plus(faces[f], SIDES[g])) : null;
@@ -129,6 +138,7 @@ function inspect({ log, tape, ticks, talk, seed }, shapeOf, mind) {
       eyes.face.set(tale.face);
       eyes.swap.set(tale.swap);
       eyes.look.set(tale.look);
+      eyes.wire.set(tale.wire);
       count.felt++;
       mind.wake(box.m, eyes, t);
     }
@@ -196,6 +206,7 @@ const open = (mind, id, seed) => ({
     face: new Uint8Array(6),
     swap: new Uint8Array(6),
     look: new Uint8Array(36),
+    wire: new Uint8Array(6),
     touch: new Array(6).fill(null),
     across: new Array(36).fill(null),
   },

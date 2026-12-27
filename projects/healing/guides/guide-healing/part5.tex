@@ -13,7 +13,7 @@ A blow comes between two ticks. At the beginning of the next tick, every module 
 \item \textbf{A guest is missing.} I have promised to catch somebody who wraps around an edge, and it does not arrive.
 \item \textbf{Somebody has died.} A neighbor does not answer any more, although I can still feel it. Section~\ref{g:dead} is about this.
 \end{itemize}
-Is it possible that nobody notices? Not if all messages arrive. Think of the tree in which everybody hangs on a holder. If a module disappears, it was either somebody's child or it was the head, and then somebody hung on it. In both cases a neighbor feels the gap. Only a robot of which nobody is left has nobody who notices. In our study we broke 1,308 robots, and \emph{every single time} the alarm came in the first tick after the blow.
+Is it possible that nobody notices? Not if all messages arrive. Think of the tree in which everybody hangs on a holder. If a module disappears, it was either somebody's child or it was the head, and then somebody hung on it. In both cases a neighbor feels the gap. Only a robot of which nobody is left has nobody who notices. In our study we broke \val{heal-runs} robots, and in \emph{\val{heal-solved-word}} case the alarm came in the first tick after the blow.
 
 \sub{Tick by tick}
 Let us follow one robot from the study. It is a heart of 64 modules. A blow takes a hole of 30 percent out of it: 19 modules are gone, 45 are left.
@@ -26,7 +26,7 @@ Both beat the old name, because the term is compared first. So the old plan is d
 
 \step{Tick 1, the rounds.} The two names run through the robot, one module per round. Where they meet, $4\,|\,0\,|\,52$ wins, because 52 is more than 40. Whoever takes over a new name stops moving. It forgets the plan, the smell and its place in the order.
 
-\begin{plate}\shot{.24}{rounds-0.jpg}{Right after the blow. All still have the old name.}\hfill\shot{.24}{rounds-1.jpg}{Several modules have noticed it. Each color is a name.}\hfill\shot{.24}{rounds-2.jpg}{The higher names push the lower ones away.}\hfill\shot{.24}{rounds-3.jpg}{One name is left, and one tree.}\end{plate}
+\begin{plate}\shot{.24}{rounds-0.jpg}{Right after the blow. Only those beside the wound have a new name.}\hfill\shot{.24}{rounds-1.jpg}{Four rounds later. Each color is a name.}\hfill\shot{.24}{rounds-2.jpg}{Still higher names push the lower ones away.}\hfill\shot{.24}{rounds-3.jpg}{One name is left, and one tree.}\end{plate}
 
 \step{The first count.} The reports run back to module 52. It learns: we are 45. It also learns the middle of the robot and its lowest cell. Nobody told it that 19 are missing, and nobody has to. The robot does not repair the \emph{old} heart. It asks what a heart of 45 modules looks like, and becomes this one. (After a \emph{small} loss it does something smarter. This comes below.)
 
@@ -34,11 +34,11 @@ Both beat the old name, because the term is compared first. So the old plan is d
 
 \step{The new head.} Module 52 gives itself a name of term 5 and sends the plan along. Those who stand on the floor, are in the new heart and are closer to its middle put themselves forward. The best one wins. All are counted once more, and if there are still 45, the start signal runs down the tree.
 
-\step{Tick 3.} The start signal is out. From now on modules that are outside the new heart follow the smell to the open places.
+\step{Tick \val{tale-counted}.} The start signal is out. From now on modules that are outside the new heart follow the smell to the open places.
 
-\step{Tick 22.} The smaller heart is complete, after 72 steps. A planner that sees everything at once and knows every module needs 12 ticks and 50 steps for the same job.
+\step{Tick \val{tale-ticks}.} The smaller heart is complete, after \val{tale-steps} steps. A planner that sees everything at once and knows every module needs \val{tale-plan} ticks and \val{tale-plan-steps} steps for the same job.
 
-\sub{Why does it take three ticks to begin?}
+\sub{Why does it take some ticks to begin?}
 Count the trips through the tree: the name goes out, the reports come back, the question goes out, the votes come back, the plan goes out, the second count comes back, the start signal goes out. That is seven trips. If the farthest module is 8 neighbors away from the root, each trip takes about 8 rounds:
 \[7\cdot 8=56\text{ rounds}.\]
 A tick has 24 rounds of talk and 12 rounds for the handshake. So 56 rounds are about two to three ticks. In most lives of the study the start signal came after 2 to 5 ticks.
@@ -64,23 +64,23 @@ The table shows the middle values for robots of 64 modules, from the study. In b
 \begin{tab}{Ticks from the blow until the robot is whole again, for 64 modules. In brackets: a planner that sees everything.}
 \begin{tabular}{lr@{\hspace{26pt}}lr}\toprule
 Blow&Ticks&Blow&Ticks\\\midrule
-One module is gone&14 (11)&Scattered, 10\,\%&26 (13)\\
-Only the head is gone&18 (11)&Scattered, 30\,\%&31 (14)\\
-Five modules are gone&31 (12)&Scattered, 50\,\%&30 (12)\\
-A hole of 10\,\%&26 (14)&A layer&20.5 (10.5)\\
-A hole of 30\,\%&28 (15)&A slice in the middle&34 (14)\\
-A hole of 50\,\%&30 (18)&&\\\bottomrule
+One module is gone&\val{heal-one-64} (\val{heal-one-plan-64})&Scattered, 10\,\%&\val{heal-scattered-10-64} (\val{heal-scattered-10-plan-64})\\
+Only the head is gone&\val{heal-head-64} (\val{heal-head-plan-64})&Scattered, 30\,\%&\val{heal-scattered-30-64} (\val{heal-scattered-30-plan-64})\\
+Five modules are gone&\val{heal-five-64} (\val{heal-five-plan-64})&Scattered, 50\,\%&\val{heal-scattered-50-64} (\val{heal-scattered-50-plan-64})\\
+A hole of 10\,\%&\val{heal-hole-10-64} (\val{heal-hole-10-plan-64})&A layer&\val{heal-layer-64} (\val{heal-layer-plan-64})\\
+A hole of 30\,\%&\val{heal-hole-30-64} (\val{heal-hole-30-plan-64})&A slice in the middle&\val{heal-slice-64} (\val{heal-slice-plan-64})\\
+A hole of 50\,\%&\val{heal-hole-50-64} (\val{heal-hole-50-plan-64})&&\\\bottomrule
 \end{tabular}\end{tab}
 
 Three things are worth a second look.
 
-\textbf{There is a step in the table.} One module costs 14 ticks and five modules cost 31, more than twice as much. This is the rule of the small wound at work. Five times 16 is 80, more than 64, so a robot of 64 makes a new drawing. A robot of 128 does not: there the same wound is healed with 55 steps, and a hole of 13 modules takes 277.
+\textbf{There is a step in the table.} One module costs \val{heal-one-64} ticks and five modules cost \val{heal-five-64}, about twice as much. This is the rule of the small wound at work. Five times 16 is 80, more than 64, so a robot of 64 makes a new drawing. A robot of 128 does not: there the same wound is healed with \val{heal-five-steps-128} steps, and a hole of 13 modules takes \val{heal-hole-10-steps-128}.
 
-\textbf{Above this step it hardly matters how much is broken off.} A hole of 10\,\% takes 26 ticks, one of 50\,\% takes 30. As soon as there is a new drawing, nearly everybody has to look for a new place.
+\textbf{Above this step it hardly matters how much is broken off.} A hole of 10\,\% takes \val{heal-hole-10-64} ticks, one of 50\,\% takes \val{heal-hole-50-64}. As soon as there is a new drawing, nearly everybody has to look for a new place.
 
-\textbf{It is no catastrophe to lose the head.} In a robot with a brain, this blow would be the end. Here it is one of the easiest, because anybody can take over. It takes four ticks more than the loss of any other module.
+\textbf{It is no catastrophe to lose the head.} In a robot with a brain, this blow would be the end. Here it is one of the easiest, because anybody can take over. It takes \val{heal-head-64} ticks, a little more than the loss of any other module.
 
-\figc{healing.pdf}{Healing in the study. All 1,308 robots became whole again. After a large blow the swarm needs about twice as long as a planner that sees everything, because its modules only know what is next to them.}
+\figc{healing.pdf}{Healing in the study. Of \val{heal-runs} robots, \val{heal-solved} became whole again. After a large blow the swarm needs \val{heal-worse-low} to \val{heal-worse-high} times as long as a planner that sees everything, because its modules only know what is next to them.}
 
 \tryit{Open \cmd{Healer.html}, choose \textbf{Smash} and click the heart. Then switch \textbf{Show} to \emph{Whom they follow} and let the film run slowly. You can see the new names spread like ink in water. Now find the head with \emph{What each one does}, and smash exactly this one.}
 
@@ -104,7 +104,7 @@ Now the names spread. But a name can only run from neighbor to neighbor, and the
 \boxnote{The same idea in nature}{If you cut a small water animal called hydra in half, both halves grow into a complete hydra. There, too, no part has the plan alone. The cells tell each other with chemical signals where the head is, and if no signal comes, a new head grows.}
 
 \sub{A worked example}
-In one life of the study a bridge of 256 modules is cut in two, and the halves are moved apart. Nobody is lost. After the cut, each half counts itself and builds a smaller bridge of its own. 68 ticks later there are two complete bridges. Then a flag is planted between them. They walk toward it and touch after 126 ticks. From this moment on they are one robot, and it wants to be one large bridge again. This takes another 208 ticks, because all have to find new places, and the way leads over a narrow bridge. In the end all 256 modules stand where they should. Nobody told them how to do so. The flag only made them meet.
+In one life of the study a bridge of \val{life-bridge-n} modules is cut in two, and the halves are moved apart. Nobody is lost. After the cut, each half counts itself and builds a smaller bridge of its own. \val{life-bridge-healed} ticks later there are two complete bridges. Then a flag is planted between them. They walk toward it and touch after \val{life-bridge-touch} ticks. From this moment on they are one robot, and it wants to be one large bridge again. This takes another \val{life-bridge-end} ticks, because all have to find new places, and the way leads over a narrow bridge. In the end all 256 modules stand where they should. Nobody told them how to do so. The flag only made them meet.
 
 \sub{How two robots become one}
 Suppose that robot A has the name $7\,|\,950\,|\,12$ and robot B has the name $9\,|\,820\,|\,44$. Both are done. Now a module of A touches a module of B. It reads on the board of its new neighbor: a higher name, and the start signal is out. This means that a complete robot is standing next to me, and neither of the two numbers is right any more. So it raises the alarm and takes a term that is higher than both:
@@ -116,7 +116,7 @@ Why does the module not simply join robot B with the name $9\,|\,820\,|\,44$? Be
 \begin{plate}\shot{.19}{split-0.jpg}{One robot.}\hfill\shot{.19}{split-1.jpg}{The cut.}\hfill\shot{.19}{split-2.jpg}{Two whole robots.}\hfill\shot{.19}{split-3.jpg}{Carried together.}\hfill\shot{.19}{split-4.jpg}{One again.}\end{plate}
 
 \sub{What the study found}
-We cut 57 robots of 96 modules in two and moved the halves 16 cells apart. In all 57 cases both halves became whole, after 35 ticks at the median. Then we planted a flag between them. They walked toward it, touched after 92 ticks, and after 155 ticks each pair was one whole robot. Not a single module was lost on the way.
+We cut \val{meet-runs} robots of 96 modules in two and moved the halves 16 cells apart. In \val{meet-whole-of} cases both halves became whole, after \val{meet-alone} ticks at the median. Then we planted a flag between them. They walked toward it, touched after \val{meet-touched} ticks, and after \val{meet-together} ticks each pair was one whole robot. Not a single module was lost on the way.
 
 \tryit{Choose \textbf{Cut} and draw a line through the robot. Wait until both halves are whole. Then choose \textbf{Carry}, take one of them and put it next to the other one. Watch \emph{Whom they follow}: at first there are two colors, then a third one swallows both.}
 
@@ -145,7 +145,7 @@ The robot does not wait until the last one has arrived. As soon as only a quarte
 \sub{The carpet}
 Now flatten the same 64 modules into a square: 8 long, 8 wide, 1 high. If it moves on by $d$ cells, $(8-d)\cdot 8$ modules can stay. For $d=5$ these are 24, which is more than $21.3$. For $d=6$ they are 16, which is too few. So the flat robot takes steps of \textbf{five} cells where the cube takes steps of two. For each step both of them need one count and one vote, so the flat one gets along faster.
 
-We call this flat shape a \emph{carpet}. The modules at the back climb over the others to the front, as if the carpet rolled over the floor. A robot becomes a carpet if its shape walks badly, or if it has at least 12 cells to go. When it is close to the flag, it becomes its shape again, exactly at the place that you have shown.
+We call this flat shape a \emph{carpet}. The modules at the back climb over the others to the front, as if the carpet rolled over the floor. A robot becomes a carpet if its shape walks badly, or if it has at least 12 cells to go, measured in a straight line. When it is close to the flag, it becomes its shape again, exactly at the place that you have shown.
 
 \figc{carpet.pdf}{A small carpet moves on by two cells. The rows in the middle stay, the two rows at the back climb over them to the front.}
 
@@ -156,10 +156,10 @@ Becoming flat and standing up again costs time. So a carpet only pays if the way
 \begin{tab}{Six compact shapes of 64 modules walk, as they are and as a carpet. Ticks for the whole way, middle values.}
 \begin{tabular}{lrrrrrr}\toprule
 Cells to go & 6 & 9 & 12 & 16 & 24 & 48\\\midrule
-In its own shape & 95 & 134.5 & 172.5 & 228 & 336 & 651\\
-As a carpet & 103.5 & 131 & 160 & 193.5 & 263.5 & 466\\\bottomrule
+In its own shape & \val{walk-never-6-64-ticks} & \val{walk-never-9-64-ticks} & \val{walk-never-12-64-ticks} & \val{walk-never-16-64-ticks} & \val{walk-never-24-64-ticks} & \val{walk-never-48-64-ticks}\\
+As a carpet & \val{walk-always-6-64-ticks} & \val{walk-always-9-64-ticks} & \val{walk-always-12-64-ticks} & \val{walk-always-16-64-ticks} & \val{walk-always-24-64-ticks} & \val{walk-always-48-64-ticks}\\\bottomrule
 \end{tabular}\end{tab}
-For 6 cells the carpet is slower. At 9 cells it makes no difference. For 48 cells it saves more than a quarter of the time. So the limit should lie a little above 9, and we have put it at 12. In the first version it was 20. Then we measured more ways, and the numbers told us that we had been too careful.
+For 6 cells the carpet is slower. At 9 cells it makes hardly any difference. For 48 cells it saves more than a quarter of the time. So the limit should lie a little above 9, and we have put it at 12. This is a middle way, not a law: at 12 cells the carpet was faster in \val{walk-better-12} of \val{walk-cases-12} tests with three sizes, and slower for \val{walk-worse-12}.
 
 \sub{How fast is that?}
 On a way of 30 cells the study found these middle values:
@@ -167,8 +167,8 @@ On a way of 30 cells the study found these middle values:
 \begin{tab}{Walking 30 cells: middle values of the study.}
 \begin{tabular}{lrrrr}\toprule
 Modules&27&64&125&250\\\midrule
-Ticks for 30 cells&279&321&370&460\\
-Ticks for one cell&9.3&10.7&12.3&15.3\\\bottomrule
+Ticks for 30 cells&\val{walk-free-30-27-ticks}&\val{walk-free-30-64-ticks}&\val{walk-free-30-125-ticks}&\val{walk-free-30-250-ticks}\\
+Ticks for one cell&\val{walk-free-30-27}&\val{walk-free-30-64}&\val{walk-free-30-125}&\val{walk-free-30-250}\\\bottomrule
 \end{tabular}\end{tab}
 
 So a small robot needs about 9 ticks per cell. This is slow. It is the price for a robot without wheels, without a brain and without a map. A bigger robot is slower, because more modules have to be counted and more of them have to move.
@@ -182,7 +182,7 @@ So a small robot needs about 9 ticks per cell. This is slow. It is the price for
 \item A carpet of 100 modules is 10 long and 10 wide. How far does it step?
 \item A robot of 64 modules has 90 cells to go. Estimate the time.
 \end{questions}
-\answers{1. With $d=2$ there are $1\cdot9=9$ modules that can stay. A third of 27 is exactly 9, so it is two cells. 2. $(10-d)\cdot10$ must be at least $33.3$. For $d=6$ it is 40, for $d=7$ only 30. So it is six cells. 3. About $90\cdot10.6\approx950$ ticks. In fact it is a bit faster, because getting flat and standing up only happen once.}
+\answers{1. With $d=2$ there are $1\cdot9=9$ modules that can stay. A third of 27 is exactly 9, so it is two cells. 2. $(10-d)\cdot10$ must be at least $33.3$. For $d=6$ it is 40, for $d=7$ only 30. So it is six cells. 3. For 30 cells it needs about \val{walk-free-30-64} ticks per cell, so for 90 cells about \val{walk-90} ticks. In fact it is a bit faster, because getting flat and standing up only happen once.}
 
 \topic{When messages get lost}\label{g:noise}
 Until now every module could read every board without a mistake. Real contacts are not like that. There is dust, a loose magnet, a light that shines into a sensor. So we give the swarm a hard time: each single reading fails with a certain probability, which we call the \emph{loss}. All readings throw their own die. A module that fails to read keeps what it read last, and tries again in the next round.
@@ -226,16 +226,16 @@ That is a good rule for many things in life, not only for robots: if silence mea
 \sub{What the study found}
 Each of 54 jobs with 64 modules was done with ten different losses. A robot had 2,560 ticks at most.
 
-\begin{tab}{Lost messages: 54 jobs with 64 modules for each loss. The middle value is that of the jobs that were done.}
+\begin{tab}{Lost messages: 54 jobs with 64 modules for each loss. A job that was not done in time counts as longer than all others.}
 \begin{tabular}{lrrrrrrrrrr}\toprule
 Loss in percent&0&10&20&30&40&50&60&70&80&90\\\midrule
-Ticks, middle value&47.5&48&43&47.5&51&58&84.5&199.5&1,068&none\\
-Jobs done, of 54&54&54&54&54&54&54&54&54&51&0\\\bottomrule
+Ticks, middle value&\val{noise-ticks-0}&\val{noise-ticks-10}&\val{noise-ticks-20}&\val{noise-ticks-30}&\val{noise-ticks-40}&\val{noise-ticks-50}&\val{noise-ticks-60}&\val{noise-ticks-70}&\val{noise-ticks-80}&\val{noise-ticks-90}\\
+Jobs done, of 54&\val{noise-solved-0}&\val{noise-solved-10}&\val{noise-solved-20}&\val{noise-solved-30}&\val{noise-solved-40}&\val{noise-solved-50}&\val{noise-solved-60}&\val{noise-solved-70}&\val{noise-solved-80}&\val{noise-solved-90}\\\bottomrule
 \end{tabular}\end{tab}
 
-\figc{noise.pdf}{Up to half of all readings may fail, and the swarm hardly gets slower. Then the curve rises steeply. At 80\,\% three robots were not ready in time, at 90\,\% none was.}
+\figc{noise.pdf}{Up to 40\,\% of all readings may fail, and the swarm hardly gets slower. Then the curve rises. At 80\,\%, \val{noise-solved-80} of 54 robots were ready in time, and at 90\,\% \val{noise-solved-90-of}.}
 
-Up to 40 percent you see almost no difference, because there are more rounds than needed. The spare rounds eat up the loss. Then the time climbs. At 90 percent no robot finished in time. But even there nobody crashed, no robot fell apart, and there was not a single false alarm.
+Up to 40 percent you see almost no difference, because there are more rounds than needed. The spare rounds eat up the loss. Then the time climbs. At 90 percent \val{noise-solved-90-word} robot finished in time. But even there nobody crashed, no robot fell apart, and there was not a single false alarm.
 
 \tryit{Open \textbf{Setup} and move \emph{Messages that get lost} to 50 percent. Can you see a difference? Now try 80 percent. Then keep the loss and give the modules more \emph{Rounds of messages in a tick}.}
 
@@ -256,7 +256,7 @@ The smell leads modules to open places. But there are nasty situations. A module
 
 \step{3. The drop.} I want to leave, but others hang on me and find nobody else. After 24 ticks I ask them to go first.
 
-\step{4. The doubt.} The shape is still not complete after $8n$ ticks. For 64 modules these are 512 ticks. Then the head does not believe in the plan any more. It throws a die. In one half of the cases it only has everybody counted again, because maybe somebody was overlooked. In the other half it calls for shaking.
+\step{4. The doubt.} After $8n$ ticks the head has still not heard that all are at home. For 64 modules these are 512 ticks. Then it does not believe in the plan any more. It throws a die. In one half of the cases it only has everybody counted again, because maybe somebody was overlooked. In the other half it calls for shaking.
 
 \step{5. The shaking.} For a while all modules make random moves. In each tick, a module on which nobody hangs tries a move with a chance of 1 in 8. They still ask, promise and shake hands. So even now nobody crashes, and nothing falls apart. In each tick the head throws a die with $n$ sides, and at a certain number the shaking ends. Then a new count and a new plan follow.
 
@@ -267,12 +267,12 @@ That is 1 in 20.
 \sub{Locked robots}
 In the shaping project we found bodies that are really mean: \emph{locked bodies}. Wherever a module wants to go on the direct way, it finds the door closed. The smallest ones that we know have 45 modules if they stand on the floor. The simple planner there cannot make a single move with them.
 
-What does the swarm do with them? All of them became the shape they should be. At the median it took 71 ticks for the 45 modules on the floor and 89 ticks for the bodies with 63. Mostly it went without shaking. But 6 of 57 and 12 of 57 needed it, and the slowest ones took 1,630 and 2,347 ticks.
+What does the swarm do with them? In \val{locked-solved-of} tests they became the shape they should be. At the median it took \val{hard-locked-floor-ticks} ticks for the 45 modules on the floor and \val{hard-locked-free-ticks} ticks for the bodies with 63. Mostly it went without shaking. But \val{hard-locked-floor-shaken} of \val{hard-locked-floor-runs} and \val{hard-locked-free-shaken} of \val{hard-locked-free-runs} needed it, and the slowest ones took \val{hard-locked-floor-max} and \val{hard-locked-free-max} ticks.
 
-We also switched the shaking off. Then only 5 of 8 locked robots got free. With shaking, it was all 8. So it is rarely needed, but when it is needed, nothing can replace it.
+We also switched the shaking off. Then only \val{help-shake-locked} of 8 locked robots got free. With shaking, it was \val{help-none-locked}. So it is rarely needed, but when it is needed, nothing can replace it.
 
 \sub{Why a die helps for certain}
-Can we be sure that a robot that is left alone is never stuck for good? That sounds strange, because luck is involved. But look at an ordinary die. You want a six. In one throw the chance is $\frac16$. The chance that you have had no six after $k$ throws is $\left(\frac56\right)^k$:
+Can we be sure that a robot that is left alone, without dead modules in its way, is never stuck for good? That sounds strange, because luck is involved. But look at an ordinary die. You want a six. In one throw the chance is $\frac16$. The chance that you have had no six after $k$ throws is $\left(\frac56\right)^k$:
 
 \begin{tab}{How likely it is that a six has still not come.}
 \begin{tabular}{lrrrr}\toprule

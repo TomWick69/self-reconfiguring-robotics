@@ -120,8 +120,7 @@ class Drawing {
         }
     }
     // Dense bounding grid (with 1-cell air rim on x, y, +z, and floor at min z) for O(1) air & local tests.
-    const low = [1, 1, 0].map((gap, k) => Math.min(...cells.map((c) => c[k])) - gap),
-      high = [0, 1, 2].map((k) => Math.max(...cells.map((c) => c[k])) + 1),
+    const [low, high] = box(cells, this.dead),
       gw = high[0] - low[0] + 1,
       gd = high[1] - low[1] + 1,
       gh = high[2] - low[2] + 1,
@@ -131,7 +130,7 @@ class Drawing {
       grid = new Uint8Array(gw * gd * gh),
       at = new Int32Array(n);
     for (const cell of this.dead)
-      if (cell.every((v, k) => v >= low[k] && v <= high[k]))
+      if (within(cell, low, high))
         grid[cell[0] - low[0] + gw * (cell[1] - low[1] + gd * (cell[2] - low[2]))] = 3;
     for (let u = 0; u < n; u++) {
       const [x, y, z] = cells[u],
@@ -159,7 +158,8 @@ class Drawing {
             ((grid[p + glayer] = 2), (aqueue[at_++] = p + glayer));
         }
       };
-    flow(grid.findIndex((x) => !x));
+    // Nobody is in the topmost layer of the box, so this cell is outside for sure.
+    flow(glayer * (gh - 1));
     // Candidates sorted in exact preference order: furthest from head, then largest packed key.
     const cand = Array.from({ length: n }, (_, u) => u)
       .filter((u) => u !== head)
@@ -252,28 +252,28 @@ class Drawing {
         (z0 > 0 && grid[g - glayer] === 2)
       );
     };
-    for (let k = n; k > 1; k--) {
-      let best = -1,
-        open = false;
-      for (let i = 0; i < cand.length; i++) {
-        const u = cand[i];
-        if (!alive[u] || !isAir(u)) continue;
-        if (removable(u)) {
-          best = u;
-          open = true;
-          break;
-        }
-      }
-      if (best < 0)
-        for (let i = 0; i < cand.length; i++) {
-          const u = cand[i];
-          if (!alive[u]) continue;
-          if (removable(u)) {
-            best = u;
-            break;
+    /** Among the dead: is there a slide or a wrap that leads out of this place, past living modules only? */
+    const exit = (u) => {
+      const g = at[u],
+        floor = g < glayer ? 5 : 6;
+      for (let a = 0; a < floor; a++) {
+        if (grid[g + gsteps[a]] !== 2) continue;
+        for (let b = 0; b < floor; b++)
+          if (a >> 1 !== b >> 1 && grid[g + gsteps[b]] === 1) {
+            const far = grid[g + gsteps[a] + gsteps[b]];
+            if (far === 1 || far === 2) return true;
           }
-        }
-      free &&= open;
+      }
+      return false;
+    };
+    const first = (test) => cand.find((u) => alive[u] && test(u) && removable(u)) ?? -1,
+      among = this.dead.length > 0;
+    for (let k = n; k > 1; k--) {
+      let best = first(among ? (u) => isAir(u) && exit(u) : isAir);
+      free &&= best >= 0;
+      if (best < 0 && among) best = first(isAir);
+      const open = best >= 0;
+      if (!open) best = first(() => true);
       alive[best] = 0;
       grid[at[best]] = 0;
       rank.set(keys[best], k);
@@ -314,6 +314,24 @@ class Drawing {
   }
 }
 
+/**
+ * A box around a shape with a rim of one empty cell at the sides and on top. Dead modules close to the shape are
+ * inside it, too, for they can wall something in. @param {number[][]} cells @param {number[][]} dead
+ */
+function box(cells, dead) {
+  const low = [0, 1, 2].map((k) => Math.min(...cells.map((cell) => cell[k]))),
+    high = [0, 1, 2].map((k) => Math.max(...cells.map((cell) => cell[k]))),
+    close = dead.filter((cell) => cell.every((v, k) => v >= low[k] - NEAR && v <= high[k] + NEAR));
+  return [
+    low.map((v, k) => (k < 2 ? Math.min(v, ...close.map((cell) => cell[k])) - 1 : v)),
+    high.map((v, k) => Math.max(v, ...close.map((cell) => cell[k])) + 1),
+  ];
+}
+const NEAR = 8,
+  /** Is this cell in the box, but not in its rim? */
+  within = (cell, low, high) =>
+    cell.every((v, k) => (k < 2 ? v > low[k] : v >= low[k]) && v < high[k]);
+
 /** The cells that hold others: without one of them the set falls apart. Found by one search in depth. */
 function holders(set, start) {
   const when = new Map([[start, 0]]),
@@ -353,7 +371,9 @@ function block(n) {
   return Array.from({ length: n }, (_, i) => [i % s, Math.floor(i / s) % s, Math.floor(i / s / s)]);
 }
 /** The names of the two carpets: with rows along x and along y. */
-const CARPETS = ['carpet along x', 'carpet along y'];
+const CARPETS = ['carpet along x', 'carpet along y'],
+  /** The last resort between dead modules: everybody as close as possible to one cell on the floor. */
+  HEAP = 'heap';
 /** A carpet is one module thick. No other form gets on so fast. */
 function carpet(n, way) {
   const wide = Math.round(Math.sqrt(n)),
@@ -379,6 +399,7 @@ const PATCH = 16,
  *   filled, so the drawing has fewer places for the living. A carpet flows around them and always has n
  */
 function drawing(shape, n, base = n, dead = NOBODY) {
+  if (base !== n && !patches(n, base)) base = n;
   const key =
     JSON.stringify(shape) + ' ' + n + ' ' + base + (dead.length ? ' ' + dead.join(';') : '');
   let draw = drawings.get(key);
@@ -407,8 +428,9 @@ const NOBODY = [];
 
 /** The places that are left to the living. */
 function around(shape, n, base, dead) {
-  const taken = new Set(dead.map(([x, y, z]) => pack(x, y, z))),
-    { cells, plain } = drawing(shape, n, base),
+  const taken = new Set(dead.map(([x, y, z]) => pack(x, y, z)));
+  if (shape === HEAP) return new Drawing(pile(n, taken), dead);
+  const { cells, plain } = drawing(shape, n, base),
     left = CARPETS.includes(shape)
       ? flood(cells, taken)
       : cells.filter(([x, y, z]) => !taken.has(pack(x, y, z))),
@@ -416,44 +438,72 @@ function around(shape, n, base, dead) {
   draw.plain = plain;
   return draw;
 }
+/** The n cells around the middle that one can get to without passing somebody dead, the closest ones first. */
+function pile(n, taken) {
+  const list = [],
+    seen = new Set([...taken, pack(0, 0, 0)]),
+    /** The cells that wait, sorted by the square of their distance. @type {number[][][]} */
+    edge = [[[0, 0, 0]]];
+  for (;;) {
+    const cell = edge.find((row) => row?.length)?.shift();
+    if (!cell || list.push(cell) === n) return list;
+    for (const step of DIR) {
+      const next = cell.map((v, k) => v + step[k]),
+        key = pack(next[0], next[1], next[2]);
+      if (next[2] < 0 || seen.has(key)) continue;
+      seen.add(key);
+      (edge[next.reduce((sum, v) => sum + v * v, 0)] ??= []).push(next);
+    }
+  }
+}
 /**
  * Pour a carpet out like water. It begins in the middle and always takes the cell that belongs to it most: first
  * the cells of the carpet, then those beside it, the nearest ones first. So it flows around whatever is in the way.
+ * If the dead enclose the place where it begins, and there is no room for it, it begins at the next one.
  */
 function flood(cells, taken) {
   const [low, high] = [Math.min, Math.max].map((most) =>
       [0, 1].map((k) => most(...cells.map((cell) => cell[k]))),
     ),
     out = ([x, y]) => Math.max(low[0] - x, x - high[0], 0) + Math.max(low[1] - y, y - high[1], 0),
-    /** The cells that wait, sorted by how far they are outside. @type {number[][][]} */
-    edge = [],
     seen = new Set(taken),
-    list = [];
-  const reach = (cell) => {
-    const key = pack(cell[0], cell[1], 0);
-    if (seen.has(key)) return;
-    seen.add(key);
-    (edge[out(cell)] ??= []).push(cell);
-  };
-  const [first] = cells
-    .filter(([x, y]) => !taken.has(pack(x, y, 0)))
-    .sort((a, b) => Math.hypot(...a) - Math.hypot(...b));
-  // Everything is taken. Then the robot begins beside it.
-  reach(first ?? [high[0] + 1, 0, 0]);
-  while (list.length < cells.length) {
-    const cell = /** @type {number[][]} */ (edge.find((row) => row?.length)).shift();
-    list.push(cell);
-    for (const [x, y] of DIR.slice(0, 4)) reach([cell[0] + x, cell[1] + y, 0]);
+    /** Pour it out from one cell. If there is not enough room for all, the answer is null. */
+    pour = (first) => {
+      /** The cells that wait, sorted by how far they are outside. @type {number[][][]} */
+      const edge = [],
+        list = [],
+        reach = (cell) => {
+          const key = pack(cell[0], cell[1], 0);
+          if (seen.has(key)) return;
+          seen.add(key);
+          (edge[out(cell)] ??= []).push(cell);
+        };
+      reach(first);
+      while (list.length < cells.length) {
+        const cell = edge.find((row) => row?.length)?.shift();
+        if (!cell) return null;
+        list.push(cell);
+        for (const [x, y] of DIR.slice(0, 4)) reach([cell[0] + x, cell[1] + y, 0]);
+      }
+      return list;
+    };
+  for (const cell of cells.toSorted((a, b) => Math.hypot(...a) - Math.hypot(...b))) {
+    const list = pour(cell);
+    if (list) return list;
   }
-  return list;
+  // Everything is taken or too narrow. Then the robot begins beside it, and at some point nobody is in the way.
+  for (let x = high[0] + 1; ; x++) {
+    const list = pour([x, 0, 0]);
+    if (list) return list;
+  }
 }
 /**
  * The drawing with exactly n places for the living at this place, or null if there is none that they can build: they
- * have to hang together without the dead, one of them has to stand on the floor, and no place may be walled in.
+ * have to hang together without the dead, and one of them has to stand on the floor. `shut` tells which of the places
+ * nobody can enter any more.
  */
 function fit(shape, n, base, dead) {
   if (!dead.length) return { draw: drawing(shape, n, base), size: n, base };
-  const taken = new Set(dead.map(([x, y, z]) => pack(x, y, z)));
   // At first all of the dead count as filled places. If they died at home, this is the old drawing. Without an
   // answer from there the search begins once more with none of them.
   for (const first of CARPETS.includes(shape) ? [n] : [n + dead.length, n])
@@ -463,8 +513,8 @@ function fit(shape, n, base, dead) {
         inside = CARPETS.includes(shape) ? 0 : dead.filter(([x, y, z]) => full.has(x, y, z)).length;
       if (size - inside === n) {
         const draw = drawing(shape, size, old, dead);
-        draw.possible ??= possible(draw, taken);
-        draw.shut ??= shut(draw, taken);
+        draw.possible ??= possible(draw);
+        draw.shut ??= shut(draw);
         if (draw.possible) return { draw, size, base: old, shut: draw.shut };
         break;
       }
@@ -472,33 +522,63 @@ function fit(shape, n, base, dead) {
     }
   return null;
 }
-function possible({ cells, index }, taken) {
+function possible({ cells, index }) {
   if (!cells.some((cell) => !cell[2])) return false;
   const seen = new Set([index.keys().next().value]);
   for (const c of seen) for (const step of STEP) if (index.has(c + step)) seen.add(c + step);
-  return (
-    seen.size === cells.length &&
-    cells.every(([x, y, z]) =>
-      DIR.some(([a, b, c]) => z + c >= 0 && !taken.has(pack(x + a, y + b, z + c))),
-    )
-  );
+  return seen.size === cells.length;
 }
 
 /**
- * The places that nobody can enter once all others are filled, because the dead carry nobody and are in the way.
- * They are fine for those who stand in them already.
+ * The places that nobody can ever enter, whatever the order in which the others are filled: the dead carry nobody,
+ * and they wall in the way there. They are fine for those who stand in them already.
  */
-function shut({ cells, index }, taken) {
-  const free = ([x, y, z]) => z >= 0 && !taken.has(pack(x, y, z)),
-    held = ([x, y, z]) => index.has(pack(x, y, z)),
-    plus = (a, b) => a.map((v, k) => v + b[k]),
-    /** Come from the side `a` along a wall at the side `b`, or around the edge of the module there. */
-    way = (c, a, b) => {
-      const beside = plus(c, a),
-        wall = plus(c, b),
-        far = plus(beside, b);
-      return free(beside) && held(wall) && (held(far) || free(far));
-    };
+function shut({ cells, index, dead }) {
+  const [low, high] = box(cells, dead),
+    wide = high.map((v, k) => v - low[k] + 1),
+    column = ([x, y]) => x - low[0] + wide[0] * (y - low[1]),
+    number = (cell) => column(cell) + wide[0] * wide[1] * (cell[2] - low[2]),
+    inside = (cell) => cell.every((v, k) => v >= low[k] && v <= high[k]),
+    blocked = new Uint8Array(wide[0] * wide[1] * wide[2]),
+    /** The highest dead module in every column. Above it there is nothing but sky. */
+    top = new Int16Array(wide[0] * wide[1]).fill(-1),
+    plus = (a, b) => [a[0] + b[0], a[1] + b[1], a[2] + b[2]];
+  for (const cell of dead)
+    if (within(cell, low, high)) {
+      blocked[number(cell)] = 1;
+      top[column(cell)] = Math.max(top[column(cell)], cell[2]);
+    }
+  const free = (cell) => cell[2] >= low[2] && !(inside(cell) && blocked[number(cell)]),
+    above = (cell, other) =>
+      cell[0] === other[0] && cell[1] === other[1] && cell[2] < other[2] ? 1 : 0;
+  /** Does a way lead from here to the outside if these two cells are filled? */
+  const leads = (from, c, wall) => {
+    const list = [from],
+      seen = new Set([number(c), number(wall), number(from)]);
+    for (const cell of list) {
+      if (cell[2] > top[column(cell)] && !above(cell, c) && !above(cell, wall)) return true;
+      for (const step of DIR) {
+        const next = plus(cell, step);
+        if (!free(next)) continue;
+        if (!inside(next)) return true;
+        if (seen.has(number(next))) continue;
+        seen.add(number(next));
+        list.push(next);
+      }
+    }
+    return false;
+  };
+  /** Come from the side `a` along a wall at the side `b`, or around the edge of the module there. */
+  const way = (c, a, b) => {
+    const beside = plus(c, a),
+      wall = plus(c, b);
+    return (
+      free(beside) &&
+      index.has(pack(wall[0], wall[1], wall[2])) &&
+      free(plus(beside, b)) &&
+      leads(beside, c, wall)
+    );
+  };
   return new Set(
     cells
       .filter((c) => !DIR.some((a, i) => DIR.some((b, k) => i >> 1 !== k >> 1 && way(c, a, b))))
@@ -535,6 +615,7 @@ module.exports = {
   LEAST,
   MOST,
   CARPETS,
+  HEAP,
   drawing,
   fit,
   rope,

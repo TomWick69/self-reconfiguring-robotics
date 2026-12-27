@@ -3,7 +3,7 @@
  * It runs in a worker and knows nothing about the page, so Node can test it. */
 'use strict';
 const { makeShape } = require('../../shaping/src/shapes'),
-  { DIR, STEP, CARPETS, MOST, drawing, pack } = require('./places'),
+  { DIR, STEP, CARPETS, HEAP, MOST, drawing, pack } = require('./places'),
   { HEAD, FAR, habits, drawn } = require('./module'),
   { World } = require('./world'),
   { Auditor } = require('../tests/audit'),
@@ -36,6 +36,8 @@ function named(shape) {
   const name = 'own ' + ++made;
   return Object.defineProperty({ ...shape }, 'toJSON', { value: () => name });
 }
+/** Does this shape flow around the dead, so that every place has its own drawing? */
+const poured = (shape) => CARPETS.includes(shape) || shape === HEAP;
 const role = ({ m }) => {
   if (!m.go) return !m.wish ? code.loose : m.ready ? code.reported : code.counting;
   if (m.up === HEAD) return code.head;
@@ -201,7 +203,8 @@ class Live {
     const { world } = this,
       part = world.parts().find((list) => list.some((u) => u.id === id));
     if (!part || (!x && !y)) return;
-    const { robots, ...now } = this.now();
+    const { robots, ...now } = this.now(),
+      held = part.some((u) => STEP.some((step) => world.dead.has(u.key + step)));
     world.push(
       part.map((u) => u.id),
       [x, y, 0],
@@ -211,7 +214,13 @@ class Live {
       robots,
     });
     if (world.parts().length === robots)
-      this.story.line(world.time, 'carried', 'They cannot feel that. No contact is broken.');
+      this.story.line(
+        world.time,
+        'carried',
+        held
+          ? 'They feel that. Somebody dead has touched them and is gone.'
+          : 'They cannot feel that. No contact is broken.',
+      );
   }
   /** Put new modules around a free cell. */
   feed({ cell, count }) {
@@ -310,7 +319,7 @@ class Live {
     const done = new Set(
       world
         .parts()
-        .filter((part) => world.done(part))
+        .filter((part) => world.done(part) || world.stranded(part))
         .map((part) => part.map((u) => u.id).join()),
     );
     if ([...done].some((key) => !this.whole.has(key))) world.claim();
@@ -396,7 +405,7 @@ class Live {
       outlines: this.outlines(robots),
       /** What has happened from outside, with the places of those that are lost. */
       events: entries
-        .filter(({ what }) => ['add', 'remove', 'push', 'fall'].includes(what))
+        .filter(({ what }) => ['add', 'remove', 'dead', 'push', 'fall'].includes(what))
         .map(({ t, what, ids, by = null }) => ({
           t,
           what,
@@ -447,7 +456,7 @@ class Live {
           : plan.wild
             ? 'shaking'
             : plan.hang
-              ? world.done(part)
+              ? world.stranded(part)
                 ? 'stranded'
                 : 'descending'
               : world.done(part)
@@ -474,7 +483,7 @@ class Live {
                 plan.hang ? 'rope ' + plan.side : JSON.stringify(plan.shape),
                 plan.hang ? plan.n : plan.size,
                 plan.base,
-                ...(CARPETS.includes(plan.shape) ? plan.holes : []),
+                ...(poured(plan.shape) ? plan.holes : []),
               ].join(' '),
               made: plan,
               /** Whose colors belong to it. */
@@ -496,9 +505,7 @@ class Live {
       this.drawn.add(key);
       // Dead modules inside the shape belong to its outline.
       list[key] = (
-        made.hang || CARPETS.includes(made.shape)
-          ? drawn(made)
-          : drawing(made.shape, made.size, made.base)
+        made.hang || poured(made.shape) ? drawn(made) : drawing(made.shape, made.size, made.base)
       ).cells;
     }
     return list;

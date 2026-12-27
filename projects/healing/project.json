@@ -17,6 +17,6 @@
     { "file": "guides/guide-healing.pdf", "title": "A robot without a brain", "text": "How modules that only know their neighbors count, vote, build, notice damage and become whole again." }
   ],
   "papers": [
-    { "file": "papers/healing.pdf", "title": "No brain, one robot: a swarm of cubes that forms shapes, heals, splits, merges and walks without a center", "text": "One program for every module, six proofs, and an auditor that looks into every mind." }
+    { "file": "papers/healing.pdf", "title": "No brain, one robot: a swarm of cubes that forms shapes, heals, splits, merges and walks without a center", "text": "One program for every module, seven theorems, and an auditor that looks into every mind." }
   ]
 }
