@@ -313,7 +313,8 @@ export function createStage({ picked, tool }) {
     second = new T.Color();
   /** The load that every module carries, or NaN for those that move, and the one that has the darkest color. */
   /** @type {{ values: Float32Array, most: number, soft: boolean }} */
-  let strain = { values: new Float32Array(0), most: 1, soft: false },
+  const unknown = { values: new Float32Array(0), most: 1, soft: false };
+  let strain = unknown,
     /** What is shown right now. It follows softly while time goes by. */
     felt = new Float32Array(0);
   /** The natural color of a module goes from that of its first place to that of its last one while it travels. */
@@ -819,9 +820,13 @@ export function createStage({ picked, tool }) {
     select,
     rig,
     cut,
-    /** Learn the load on every module. @param {{ values: Float32Array, most: number, soft: boolean }} next */
+    /**
+     * Learn the load on every module, or forget it.
+     * @param {{ values: Float32Array, most: number, soft: boolean } | null} next
+     */
     strain(next) {
-      strain = next;
+      strain = next ?? unknown;
+      if (!next) felt.fill(NaN);
     },
     get counts() {
       return counts;

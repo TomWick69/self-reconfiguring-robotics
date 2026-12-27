@@ -5,8 +5,8 @@
  * node tests/looks.js colors     one group */
 'use strict';
 const assert = require('node:assert/strict'),
-  { loads, PULL, SHIFT, BEND, TWIST, FLOOR, EDGE } = require('../src/loads'),
-  { dye, paintPicture, paintMesh, rules } = require('../src/hues'),
+  { loads, carry, PULL, SHIFT, BEND, TWIST, FLOOR, EDGE } = require('../src/loads'),
+  { dye, paintPicture, paintMesh, rules, NAMES } = require('../src/hues'),
   { presets, library, makeShape, maskFromImage, parseMesh } = require('../src/shapes'),
   { plan, half, settle, align } = require('../src/planner'),
   { audit } = require('./audit'),
@@ -45,6 +45,32 @@ const cross = (a, b) => [
   a[2] * b[0] - a[0] * b[2],
   a[0] * b[1] - a[1] * b[0],
 ];
+/**
+ * How strongly the magnet in the middle of a face has to pull, found by trying. The faces press on each other
+ * somewhere in the square, and never pull. Four corners are enough for that: any pressure on a square is a mixture
+ * of theirs. Corner (p, q) gets (1 + 2 p a / c) (1 + 2 q b / c) quarters of the whole pressure c.
+ */
+function hold(force, [a, b]) {
+  const fits = (magnet) => {
+    const c = magnet - force;
+    if (c < 0) return false;
+    if (!c) return a < 1e-12 && b < 1e-12;
+    return [-1, 1].every(
+      (p) =>
+        [-1, 1].every((q) => (1 + (2 * p * a) / c) * (1 + (2 * q * b) / c) >= 0) &&
+        1 + (2 * p * a) / c >= 0 &&
+        1 + (2 * p * b) / c >= 0,
+    );
+  };
+  let [low, high] = [0, abs(force) + 2 * (a + b) + 1];
+  if (fits(low)) return 0;
+  for (let k = 0; k < 60; k++) {
+    const middle = (low + high) / 2;
+    if (fits(middle)) high = middle;
+    else low = middle;
+  }
+  return high;
+}
 /**
  * The same model, written down as springs between points of rigid cubes and solved with a full matrix. The
  * floor corners that press are found by trying: whoever pulls lets go, whoever sinks in presses again.
@@ -130,9 +156,11 @@ function dense(cells) {
     for (const { i, j, a: axis, own } of joints) {
       const value = own.map((s) => s.k * stretch(s, x)),
         force = value[2 * axis],
-        turn = [0, 1, 2].reduce((s, k) => s + (k === axis ? 0 : abs(value[2 * k + 1])), 0),
+        bends = [0, 1, 2].filter((k) => k !== axis).map((k) => abs(value[2 * k + 1])),
+        turn = bends[0] + bends[1],
+        need = hold(force, bends),
         across = hypot(...[0, 1, 2].map((k) => (k === axis ? 0 : value[2 * k])));
-      at.set(i + ' ' + j, { force, turn, across });
+      at.set(i + ' ' + j, { force, turn, across, need });
       for (const m of [i, j]) stress[m] = max(stress[m], abs(force) + EDGE * turn);
     }
     for (const { i, corners } of feet) {
@@ -202,12 +230,13 @@ function load() {
     }
     const slow = dense(cells);
     assert(slow, 'the slow program found no answer');
-    for (const { i, j, force, across, turn } of robot.joints) {
+    for (const { i, j, force, across, turn, need } of robot.joints) {
       const [a, b] = [robot.ids[i], robot.ids[j]],
         other = slow.at.get(a + ' ' + b) ?? slow.at.get(b + ' ' + a);
       close(force, other.force, 'force', 1e-5);
       close(across, other.across, 'shear', 1e-5);
       close(turn, other.turn, 'bending', 1e-5);
+      close(need, other.need, 'the magnet that is needed', 1e-4);
       joints++;
     }
     fast.stress.forEach((s, i) => close(s, slow.stress[i], 'stress', 1e-5));
@@ -238,6 +267,62 @@ function load() {
   close(pair.stress[0], 3, 'the lower one');
   // Weights: a module that carries a moving neighbor
   close(loads(column(3), [1, 1, 2]).most, 4, 'more weight on top');
+  assert.deepEqual([loads(column(2), [0, 0]).most, loads(column(2), [0, 0]).pull], [0, 0]);
+  // A mast with two arms that stand square to each other, three modules long: 9 weights press on the coupling below
+  // the third module, and each arm bends it with 1 + 2 + 3. So a magnet of 2 * 6 - 9 is enough.
+  const mast2 = [
+      ...column(8),
+      ...[1, 2, 3].flatMap((k) => [
+        [k, 0, 7],
+        [0, k, 7],
+      ]),
+    ],
+    held = loads(mast2).robots[0].joints;
+  for (const { i, j, need } of held)
+    if (max(i, j) < 8) close(need, max(0, 12 - (14 - max(i, j))), 'the mast with two arms', 1e-5);
+  // The same robot far away, and one that is as long as a robot can be
+  const away = (d) => loads(mast2.map(([x, y, z]) => [x + d, y - d, z])).most;
+  for (const d of [-8000, -2048, 2047, 4000, 8000])
+    close(away(d), away(0), 'a robot at ' + d, 1e-5);
+  const began = performance.now();
+  close(
+    loads(Array.from({ length: 2048 }, (_, x) => [x, 0, 0])).most,
+    1,
+    'a line on the floor',
+    1e-5,
+  );
+  assert(performance.now() - began < 20000, 'a long line takes too long');
+  // While modules move, those that rest carry them. No weight may get lost, also not in the middle of a turn.
+  const start = makeShape({ type: 'preset', id: 'cube' }, 64).cells,
+    way = plan({
+      start,
+      target: align(start, makeShape({ type: 'preset', id: 'chair' }, 64).cells),
+    }),
+    now = start.slice();
+  let turns = 0;
+  for (let t = 0; t < way.ticks; t++) {
+    const moving = way.moves.flatMap(({ id, t: from, from: a, via, to }) => {
+      if (from === t) return [{ id, at: a, to: via ?? to }];
+      return via && from === t - 1 ? [{ id, at: via, to }] : [];
+    });
+    turns += moving.filter(({ id }) =>
+      way.moves.some((m) => m.id === id && m.t === t - 1 && m.via),
+    ).length;
+    const busy = new Set(moving.map(({ id }) => id)),
+      rest = now.filter((_, id) => !busy.has(id)),
+      weights = carry(rest, moving);
+    close(
+      weights.reduce((a, b) => a + b, 0),
+      64,
+      'the weight of all modules in tick ' + t,
+    );
+    // Whoever holds more than itself touches one of the moving ones, at least with an edge.
+    weights.forEach((w, i) =>
+      assert(w === 1 || moving.some(({ at }) => hypot(...at.map((v, k) => v - rest[i][k])) < 1.5)),
+    );
+    for (const { id, to, via, t: from } of way.moves) if (from + (via ? 1 : 0) === t) now[id] = to;
+  }
+  assert(turns > 20);
   return `40 random bodies with ${joints} couplings agree with a full matrix, a column and a beam with the textbook`;
 }
 
@@ -274,6 +359,33 @@ function colors() {
   }
   for (const { id } of presets) assert(rules[id] || gray.includes(id), id + ' has no rule');
   assert(Object.keys(rules).every((id) => presets.some((p) => p.id === id)));
+  /** How many modules of a shape have a color, and where they are from left to right and from the floor to the top. */
+  const share = (id, name, n) => {
+    const { cells } = makeShape({ type: 'preset', id }, n, { metrics: false }),
+      list = dye({ type: 'preset', id }, cells),
+      [r, g, b] = [16, 8, 0].map((k) => (parseInt(NAMES[name], 16) >> k) & 255),
+      found = cells.filter(
+        (_, i) => list[3 * i] === r && list[3 * i + 1] === g && list[3 * i + 2] === b,
+      ),
+      place = (k) => {
+        const all = cells.map((c) => c[k]),
+          [low, high] = [min(...all), max(...all) + 1];
+        return found.map((c) => (c[k] + 0.5 - low) / (high - low));
+      };
+    return { count: found.length, x: place(0), z: place(2) };
+  };
+  for (const n of [32, 64, 128, 256, 512, 1024]) {
+    assert(share('penguin', 'white', n).count > 0.05 * n, 'a black penguin with ' + n);
+    assert(share('laptop', 'dark', n).count > 0.1 * n, 'a laptop without a screen with ' + n);
+    // The whale swims to the right. Below its head it is bright.
+    const { x } = share('whale', 'ice', n);
+    assert(x.reduce((a, b) => a + b, 0) / x.length > 0.5, 'a whale turned around with ' + n);
+    assert(
+      share('boat', 'brick', n).z.every((z) => z < 0.4),
+      'a boat with a red sail with ' + n,
+    );
+    assert.equal(share('sandwich', 'tan', n).count, n);
+  }
   // A heart is red, and a tree is green above its trunk.
   const heart = makeShape({ type: 'preset', id: 'heart' }, 128).cells,
     red = dye({ type: 'preset', id: 'heart' }, heart);
@@ -312,6 +424,25 @@ function colors() {
   );
   assert.equal(paintPicture(ink, { width: 40, height: 40, data: new Uint8Array(1600) }), null);
   assert(maskFromImage(flag));
+  // Swapped, a picture shows everything else. That works for icons on a clear ground too.
+  const sum = (m) => m.data.reduce((a, b) => a + b, 0);
+  for (const [what, picture] of Object.entries({
+    icon: image(30, 30, (x, y) => (hypot(x - 15, y - 15) < 9 ? [10, 90, 200, 255] : null)),
+    shades: image(30, 30, (x, y) => (hypot(x - 15, y - 15) < 9 ? [x * 8, 90, 200, 255] : null)),
+    paper: image(30, 30, (x, y) =>
+      hypot(x - 15, y - 15) < 9 ? [10, 10, 10, 255] : [250, 250, 250, 255],
+    ),
+  }))
+    for (const threshold of [null, 100]) {
+      const one = maskFromImage(picture, { threshold }),
+        other = maskFromImage(picture, { threshold, swap: true });
+      assert(sum(one) && sum(other), what + ' is gone');
+      assert(
+        one.data.every((v, i) => !(v && other.data[i])),
+        what + ' is on both sides',
+      );
+      if (!threshold) assert.equal(sum(one) + sum(other), 900, what);
+    }
   return `${bright} shapes have natural colors, and pictures keep theirs`;
 }
 
@@ -357,7 +488,28 @@ function models() {
   const bare = parseMesh('a.obj', encode(text));
   assert(!bare.colors || !paintMesh(bare.triangles, bare.colors));
   assert.deepEqual(bare.triangles, mesh.triangles);
-  // Colors at the corners
+  // Pictures whose names have spaces, behind options, and remarks at the end of a line
+  const options = ['', '-s 1 1 1 ', '-o 0.5 -clamp on ', '-blendu off -mm 0 1 -t 0 0 '];
+  for (const option of options) {
+    const look = { width: 1, height: 1, data: Uint8ClampedArray.from([26, 51, 230, 255]) },
+      { colors: at } = parseMesh(
+        's.obj',
+        encode(
+          'usemtl a\nv 0 0 0 # one\nv 1 0 0\nv 0 1 0 #two\nv 0 0 1\nvt 0 0\nf 1/1 3/1 2/1 # front\nf 1/1 2/1 4/1\nf 2/1 3/1 4/1\nf 1/1 4/1 3/1',
+        ),
+        {
+          materials: ['newmtl a\nmap_Kd ' + option + 'my blue wall.png'],
+          textures: { 'my blue wall.png': look },
+        },
+      );
+    assert(at?.(0, 0.3, 0.3) === 0x1a33e6, 'the picture is missing with ' + option);
+  }
+  // Colors at the corners, with and without a fourth number for how solid they are
+  const solid = parseMesh(
+    't.obj',
+    encode(obj([0, 0, 0], [1, 1, 1], 1, -1, () => ' 0.8 0.1 0.1 1.0')),
+  );
+  assert(solid.colors?.(0, 0.3, 0.3) === 0xcc1a1a, 'corners with four numbers have no color');
   const tinted = (rgb) => () => ' ' + rgb.join(' '),
     dots = `${obj([0, 0, 0], [4, 4, 2], 1, 1, tinted([0.8, 0.1, 0.1]))}\n${obj([0, 0, 2], [4, 4, 2], 9, 0, tinted([0.1, 0.2, 0.9]))}\n`,
     spotted = parseMesh('b.obj', encode(dots));
@@ -439,7 +591,13 @@ function match() {
       assert(after >= before - 0.05 * n, `${a} to ${b} lost colors`);
       // Two workers that share the work find the same plan.
       const halves = [false, true].map((back) => half({ start, target, paint }, back));
-      assert.deepEqual(plan({ start, target, paint }, () => {}, { halves }).moves, plans[1].moves);
+      const shared = plan({ start, target, paint }, () => {}, { halves });
+      assert.deepEqual(shared.moves, plans[1].moves);
+      // The time tells how long both of them took.
+      assert(
+        shared.info.planMs >= max(...halves.map((x) => x.ms)),
+        'the time of the workers is missing',
+      );
     }
   assert(better >= 4 && all[1] > all[0], `only ${better} plans got better`);
   return `more modules keep their color in ${better} of 10 plans, ${round(10 * all[0])}% before and ${round(10 * all[1])}% after`;
@@ -480,7 +638,18 @@ async function files() {
     spoil(copy.shapes.find((s) => s.spec.paint).spec.paint);
     assert.throws(() => unpack(JSON.stringify(copy), known), /colors of a shape/);
   }
-  return 'colors survive saving, and damaged ones are refused';
+  // The numbers of a plan are shown, so all of them have to be there.
+  for (const spoil of [
+    (p) => (p.metrics = {}),
+    (p) => (p.metrics = null),
+    (p) => delete p.metrics.peakMoving,
+    (p) => (p.metrics.lift = '3'),
+  ]) {
+    const copy = JSON.parse(JSON.stringify(session));
+    spoil(copy.changes[0].plan);
+    assert.throws(() => unpack(JSON.stringify(copy), known), /A plan in it is damaged/);
+  }
+  return 'colors survive saving, and damaged files are refused';
 }
 
 /* Videos */

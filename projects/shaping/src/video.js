@@ -190,8 +190,11 @@ export async function record({ width, height, seconds, draw, report, stopped }) 
         timestamp: Math.round((i * 1e6) / RATE),
         duration: Math.round(1e6 / RATE),
       });
-      encoder.encode(picture, { keyFrame: i % (2 * RATE) === 0 });
-      picture.close();
+      try {
+        encoder.encode(picture, { keyFrame: i % (2 * RATE) === 0 });
+      } finally {
+        picture.close();
+      }
       report(i / count);
       // The page stays alive, and the encoder keeps up.
       do await breath();
@@ -212,23 +215,42 @@ async function play({ paper, ctx, count, draw, report, stopped }) {
     MediaRecorder.isTypeSupported(t),
   );
   if (!type) throw Error('This browser cannot make videos.');
-  const recorder = new MediaRecorder(paper.captureStream(RATE), {
-      mimeType: type,
-      videoBitsPerSecond: BITS * paper.width * paper.height * RATE,
-    }),
-    parts = [],
-    done = new Promise((ready) => (recorder.onstop = ready));
-  recorder.ondataavailable = ({ data }) => parts.push(data);
-  await draw(ctx, 0);
-  recorder.start();
-  const begin = performance.now();
-  for (let i = 0; i < count && !stopped(); ) {
-    await draw(ctx, i / RATE);
-    report(i / count);
-    await new Promise((next) => requestAnimationFrame(next));
-    i = Math.max(i + 1, Math.floor(((performance.now() - begin) / 1000) * RATE));
+  const stream = paper.captureStream(RATE);
+  let trouble = null;
+  try {
+    const recorder = new MediaRecorder(stream, {
+        mimeType: type,
+        videoBitsPerSecond: BITS * paper.width * paper.height * RATE,
+      }),
+      parts = [],
+      done = new Promise((ready) => (recorder.onstop = ready));
+    recorder.ondataavailable = ({ data }) => parts.push(data);
+    recorder.onerror = (event) => {
+      trouble = /** @type {any} */ (event).error ?? Error('The browser stopped recording.');
+    };
+    try {
+      await draw(ctx, 0);
+      recorder.start();
+      const begin = performance.now(),
+        end = (count - 1) / RATE;
+      // Every picture shows the moment at which it is drawn. A slow browser shows fewer of them, but the whole time.
+      for (let second = 0; second < end && !stopped() && !trouble; ) {
+        await new Promise((next) => requestAnimationFrame(next));
+        second = Math.min(end, (performance.now() - begin) / 1000);
+        await draw(ctx, second);
+        report(second / end);
+      }
+      // The last picture needs some time to get into the film.
+      await new Promise((next) => setTimeout(next, 2000 / RATE));
+    } finally {
+      if (recorder.state !== 'inactive') {
+        recorder.stop();
+        await done;
+      }
+    }
+    if (trouble) throw trouble;
+    return stopped() ? null : new Blob(parts, { type: type.split(';')[0] });
+  } finally {
+    for (const track of stream.getTracks()) track.stop();
   }
-  recorder.stop();
-  await done;
-  return stopped() ? null : new Blob(parts, { type: type.split(';')[0] });
 }

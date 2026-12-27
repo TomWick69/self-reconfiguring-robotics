@@ -34,7 +34,8 @@ SPOKEN = {'greedy': 'Nearest first', 'overlap': 'One by one', 'parallel': 'All a
 
 def steps(titles=MODES, file='steps'):
     """How many times more steps than any plan needs, for all pairs with 128 modules."""
-    limit, rows = least(), table('shaping', n=128)
+    # Only greedy has made plans for the way back to the cube. They are counted apart.
+    limit, rows = least(), [r for r in table('shaping', n=128) if r['target'] != 'cube']
     fig, axes = plt.subplots(1, 3, figsize=(WIDE, 1.95), sharex=True)
     fig.subplots_adjust(left=.115, right=.99, top=.87, bottom=.235, wspace=.09)
     order = ['overlap', 'parallel', 'greedy', 'canonical']
@@ -130,7 +131,7 @@ def large():
     fig, axes = plt.subplots(1, 2, figsize=(WIDE, 2.5))
     fig.subplots_adjust(left=.07, right=.875, top=.9, bottom=.155, wspace=.42)
     for ax, (key, title, places, by, gap) in zip(axes, (('planMs', 'Time to plan, in seconds', [.01, .1, 1, 10], 1000, .28),
-                                                        ('ticks', 'Ticks of the change', [20, 50, 100, 200, 500], 1, .09))):
+                                                        ('ticks', 'Ticks of the change', [20, 50, 100, 200, 500, 1000, 2000], 1, .17))):
         ax.set_xscale('log')
         ax.set_yscale('log')
         ends = []

@@ -1,0 +1,346 @@
+thing,shape,sketches,first,among3,sure,sureAndRight
+aircraft carrier,none,2,0,0,2,0
+airplane,plane,20,0,4,0,0
+alarm clock,none,2,0,0,0,0
+ambulance,none,2,0,0,1,0
+angel,none,2,0,0,0,0
+animal migration,none,2,0,0,0,0
+ant,none,2,0,0,0,0
+anvil,none,2,0,0,0,0
+apple,apple,20,4,14,19,4
+arm,none,2,0,0,0,0
+asparagus,none,2,0,0,0,0
+axe,axe,20,5,9,0,0
+backpack,none,2,0,0,1,0
+banana,banana,20,2,4,7,0
+bandage,none,2,0,0,0,0
+barn,none,2,0,0,1,0
+baseball,sphere,20,15,17,9,6
+baseball bat,none,2,0,0,0,0
+basket,none,2,0,0,0,0
+basketball,sphere,20,18,18,2,2
+bat,none,2,0,0,0,0
+bathtub,none,2,0,0,1,0
+beach,none,2,0,0,0,0
+bear,none,2,0,0,1,0
+beard,none,2,0,0,0,0
+bed,bed,20,6,8,4,0
+bee,none,2,0,0,0,0
+belt,none,2,0,0,1,0
+bench,none,2,0,0,0,0
+bicycle,bicycle,20,9,14,0,0
+binoculars,none,2,0,0,0,0
+bird,none,2,0,0,0,0
+birthday cake,cake,20,0,3,7,0
+blackberry,none,2,0,0,0,0
+blueberry,none,2,0,0,0,0
+book,none,2,0,0,0,0
+boomerang,none,2,0,0,0,0
+bottlecap,none,2,0,0,1,0
+bowtie,none,2,0,0,0,0
+bracelet,ring,20,2,2,10,1
+brain,none,2,0,0,0,0
+bread,none,2,0,0,2,0
+bridge,bridge,20,0,1,1,0
+broccoli,none,2,0,0,0,0
+broom,none,2,0,0,0,0
+bucket,none,2,0,0,0,0
+bulldozer,none,2,0,0,0,0
+bus,none,2,0,0,0,0
+bush,none,2,0,0,0,0
+butterfly,butterfly,20,3,3,0,0
+cactus,cactus,20,1,3,0,0
+cake,cake,20,2,4,1,0
+calculator,none,2,0,0,2,0
+calendar,none,2,0,0,0,0
+camel,none,2,0,0,0,0
+camera,none,2,0,0,1,0
+camouflage,none,2,0,0,0,0
+campfire,none,2,0,0,0,0
+candle,candle,20,1,2,7,0
+cannon,none,2,0,0,0,0
+canoe,none,2,0,0,1,0
+car,car,20,5,13,12,4
+carrot,carrot,20,3,5,3,1
+castle,castle,20,2,3,4,1
+cat,cat,20,0,0,3,0
+ceiling fan,none,2,0,0,0,0
+cello,none,2,0,0,0,0
+cell phone,none,2,0,0,1,0
+chair,chair,20,11,12,1,1
+chandelier,none,2,0,0,0,0
+church,none,2,0,0,2,0
+circle,none,2,0,0,2,0
+clarinet,none,2,0,0,0,0
+clock,clock,20,0,0,16,0
+cloud,cloud,20,4,10,17,4
+coffee cup,mug,20,0,0,9,0
+compass,none,2,0,0,2,0
+computer,none,2,0,0,2,0
+cookie,none,2,0,0,2,0
+cooler,none,2,0,0,2,0
+couch,sofa,20,3,10,4,0
+cow,none,2,0,0,1,0
+crab,none,2,0,0,0,0
+crayon,pencil,20,1,2,5,0
+crocodile,none,2,0,0,0,0
+crown,crown,20,9,9,7,7
+cruise ship,none,2,0,0,1,0
+cup,mug,20,0,0,11,0
+diamond,none,2,0,0,1,0
+dishwasher,none,2,0,0,1,0
+diving board,none,2,0,0,0,0
+dog,dog,20,0,0,1,0
+dolphin,none,2,0,0,1,0
+donut,torus,20,10,11,9,7
+door,none,2,0,0,1,0
+dragon,none,2,0,0,0,0
+dresser,none,2,0,0,1,0
+drill,none,2,0,0,1,0
+drums,none,2,0,0,0,0
+duck,duck,20,4,11,4,3
+dumbbell,dumbbell,20,7,11,3,0
+ear,none,2,0,0,0,0
+elbow,none,2,0,0,0,0
+elephant,elephant,20,1,4,2,0
+envelope,none,2,0,0,2,0
+eraser,none,2,0,0,2,0
+eye,eye,20,2,4,3,0
+eyeglasses,glasses,20,5,13,0,0
+face,smiley,20,0,1,15,0
+fan,none,2,0,0,0,0
+feather,none,2,0,0,1,0
+fence,none,2,0,0,0,0
+finger,none,2,0,0,0,0
+fire hydrant,none,2,0,0,0,0
+fireplace,none,2,0,0,0,0
+firetruck,none,2,0,0,1,0
+fish,fish,20,9,13,12,7
+flamingo,none,2,0,0,1,0
+flashlight,none,2,0,0,0,0
+flip flops,shoe,20,0,0,9,0
+floor lamp,none,2,0,0,0,0
+flower,flower,20,0,3,0,0
+flying saucer,ufo,20,0,0,4,0
+foot,none,2,0,0,0,0
+fork,fork,20,5,11,3,0
+frog,none,2,0,0,0,0
+frying pan,none,2,0,0,0,0
+garden,none,2,0,0,0,0
+garden hose,none,2,0,0,0,0
+giraffe,giraffe,20,4,6,0,0
+goatee,none,2,0,0,0,0
+golf club,none,2,0,0,0,0
+grapes,none,2,0,0,0,0
+grass,none,2,0,0,0,0
+guitar,guitar,20,1,1,2,0
+hamburger,none,2,0,0,0,0
+hammer,hammer,20,5,11,4,1
+hand,hand,20,0,0,2,0
+harp,none,2,0,0,0,0
+hat,hat,20,5,6,11,5
+headphones,none,2,0,0,0,0
+hedgehog,none,2,0,0,0,0
+helicopter,helicopter,20,0,3,1,0
+helmet,none,2,0,0,1,0
+hexagon,none,2,0,0,0,0
+hockey puck,none,2,0,0,1,0
+hockey stick,none,2,0,0,0,0
+horse,horse,20,1,2,4,0
+hospital,none,2,0,0,0,0
+hot air balloon,none,2,0,0,1,0
+hot dog,none,2,0,0,1,0
+hot tub,none,2,0,0,0,0
+hourglass,hourglass,20,3,5,3,0
+house,house,20,9,11,7,5
+house plant,none,2,0,0,0,0
+hurricane,none,2,0,0,0,0
+ice cream,ice-cream,20,0,4,3,0
+jacket,none,2,0,0,0,0
+jail,none,2,0,0,1,0
+kangaroo,none,2,0,0,0,0
+key,key,20,1,4,3,0
+keyboard,none,2,0,0,2,0
+knee,none,2,0,0,0,0
+knife,none,2,0,0,1,0
+ladder,ladder,20,4,5,1,0
+lantern,none,2,0,0,1,0
+laptop,laptop,20,0,0,1,0
+leaf,none,2,0,0,0,0
+leg,none,2,0,0,0,0
+light bulb,bulb,20,11,12,15,11
+lighter,none,2,0,0,1,0
+lighthouse,lighthouse,20,0,1,1,0
+lightning,lightning,20,2,6,0,0
+line,none,2,0,0,2,0
+lion,none,2,0,0,0,0
+lipstick,none,2,0,0,0,0
+lobster,none,2,0,0,0,0
+lollipop,none,2,0,0,1,0
+mailbox,none,2,0,0,0,0
+map,none,2,0,0,1,0
+marker,pencil,20,0,1,7,0
+matches,none,2,0,0,0,0
+megaphone,none,2,0,0,0,0
+mermaid,none,2,0,0,0,0
+microphone,none,2,0,0,0,0
+microwave,none,2,0,0,0,0
+monkey,none,2,0,0,0,0
+moon,moon,20,7,9,11,5
+mosquito,none,2,0,0,0,0
+motorbike,none,2,0,0,0,0
+mountain,mountain,20,0,0,1,0
+mouse,none,2,0,0,0,0
+moustache,none,2,0,0,0,0
+mouth,none,2,0,0,0,0
+mug,mug,20,0,0,10,0
+mushroom,mushroom,20,8,9,9,7
+nail,none,2,0,0,0,0
+necklace,none,2,0,0,0,0
+nose,none,2,0,0,0,0
+ocean,none,2,0,0,0,0
+octagon,none,2,0,0,0,0
+octopus,octopus,20,0,1,2,0
+onion,none,2,0,0,2,0
+oven,none,2,0,0,0,0
+owl,none,2,0,0,1,0
+paintbrush,none,2,0,0,0,0
+paint can,none,2,0,0,0,0
+palm tree,none,2,0,0,0,0
+panda,none,2,0,0,0,0
+pants,none,2,0,0,0,0
+paper clip,none,2,0,0,1,0
+parachute,none,2,0,0,0,0
+parrot,none,2,0,0,1,0
+passport,none,2,0,0,1,0
+peanut,none,2,0,0,2,0
+pear,pear,20,8,15,17,6
+peas,none,2,0,0,0,0
+pencil,pencil,20,7,7,6,2
+penguin,penguin,20,4,7,4,1
+piano,none,2,0,0,0,0
+pickup truck,none,2,0,0,1,0
+picture frame,none,2,0,0,0,0
+pig,pig,20,0,0,2,0
+pillow,none,2,0,0,1,0
+pineapple,none,2,0,0,0,0
+pizza,pizza,20,2,3,2,1
+pliers,none,2,0,0,0,0
+police car,none,2,0,0,1,0
+pond,none,2,0,0,2,0
+pool,none,2,0,0,1,0
+popsicle,none,2,0,0,0,0
+postcard,none,2,0,0,2,0
+potato,none,2,0,0,2,0
+power outlet,none,2,0,0,2,0
+purse,none,2,0,0,0,0
+rabbit,rabbit,20,0,0,3,0
+raccoon,none,2,0,0,0,0
+radio,none,2,0,0,0,0
+rain,none,2,0,0,0,0
+rainbow,none,2,0,0,0,0
+rake,none,2,0,0,0,0
+remote control,none,2,0,0,2,0
+rhinoceros,none,2,0,0,2,0
+rifle,none,2,0,0,0,0
+river,none,2,0,0,0,0
+roller coaster,none,2,0,0,0,0
+rollerskates,none,2,0,0,2,0
+sailboat,none,2,0,0,0,0
+sandwich,none,2,0,0,1,0
+saw,none,2,0,0,1,0
+saxophone,none,2,0,0,0,0
+school bus,none,2,0,0,1,0
+scissors,scissors,20,2,6,1,0
+scorpion,none,2,0,0,0,0
+screwdriver,none,2,0,0,0,0
+sea turtle,none,2,0,0,1,0
+see saw,none,2,0,0,1,0
+shark,none,2,0,0,1,0
+sheep,none,2,0,0,2,0
+shoe,shoe,20,4,5,13,2
+shorts,none,2,0,0,2,0
+shovel,none,2,0,0,0,0
+sink,none,2,0,0,0,0
+skateboard,none,2,0,0,1,0
+skull,skull,20,1,4,10,1
+skyscraper,tower,20,0,0,3,0
+sleeping bag,none,2,0,0,1,0
+smiley face,none,2,0,0,0,0
+snail,snail,20,0,1,7,0
+snake,snake,20,2,8,0,0
+snorkel,none,2,0,0,0,0
+snowflake,snowflake,20,9,13,0,0
+snowman,none,2,0,0,0,0
+soccer ball,sphere,20,15,16,9,9
+sock,none,2,0,0,0,0
+speedboat,none,2,0,0,1,0
+spider,spider,20,2,3,0,0
+spoon,spoon,20,8,9,7,5
+spreadsheet,none,2,0,0,0,0
+square,none,2,0,0,1,0
+squiggle,none,2,0,0,0,0
+squirrel,none,2,0,0,0,0
+stairs,staircase,20,0,0,1,0
+star,star,20,11,14,7,6
+steak,none,2,0,0,0,0
+stereo,none,2,0,0,1,0
+stethoscope,none,2,0,0,0,0
+stitches,none,2,0,0,0,0
+stop sign,none,2,0,0,0,0
+stove,none,2,0,0,1,0
+strawberry,none,2,0,0,1,0
+streetlight,none,2,0,0,0,0
+string bean,none,2,0,0,0,0
+submarine,submarine,20,0,1,8,0
+suitcase,none,2,0,0,2,0
+sun,none,2,0,0,0,0
+swan,none,2,0,0,0,0
+sweater,none,2,0,0,1,0
+swing set,none,2,0,0,0,0
+sword,sword,20,4,9,0,0
+syringe,none,2,0,0,0,0
+table,table,20,1,2,2,0
+teapot,teapot,20,0,1,5,0
+teddy-bear,none,2,0,0,0,0
+telephone,none,2,0,0,1,0
+television,none,2,0,0,1,0
+tennis racquet,none,2,0,0,0,0
+tent,none,2,0,0,0,0
+The Eiffel Tower,tower,20,8,8,1,0
+The Great Wall of China,none,2,0,0,0,0
+The Mona Lisa,none,2,0,0,1,0
+tiger,none,2,0,0,0,0
+toaster,none,2,0,0,1,0
+toe,none,2,0,0,0,0
+toilet,none,2,0,0,0,0
+tooth,tooth,20,6,6,13,6
+toothbrush,none,2,0,0,0,0
+toothpaste,none,2,0,0,1,0
+tornado,none,2,0,0,0,0
+tractor,none,2,0,0,0,0
+traffic light,none,2,0,0,0,0
+train,train,20,0,0,4,0
+tree,tree,20,0,0,2,0
+triangle,none,2,0,0,2,0
+trombone,none,2,0,0,0,0
+truck,truck,20,0,0,7,0
+trumpet,none,2,0,0,0,0
+t-shirt,none,2,0,0,2,0
+umbrella,umbrella,20,4,11,2,1
+underwear,none,2,0,0,1,0
+van,none,2,0,0,1,0
+vase,none,2,0,0,1,0
+violin,none,2,0,0,0,0
+washing machine,none,2,0,0,1,0
+watermelon,none,2,0,0,1,0
+waterslide,none,2,0,0,0,0
+whale,whale,20,3,5,10,2
+wheel,none,2,0,0,1,0
+windmill,windmill,20,0,2,0,0
+wine bottle,bottle,20,9,13,17,8
+wine glass,goblet,20,4,7,3,1
+wristwatch,none,2,0,0,0,0
+yoga,none,2,0,0,0,0
+zebra,none,2,0,0,0,0
+zigzag,none,2,0,0,0,0

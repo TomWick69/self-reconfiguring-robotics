@@ -510,9 +510,10 @@ function fromOutlines(front, side) {
 
 /**
  * RGBA pixels to a mask. threshold is a brightness from 0 to 255, null finds it by itself. Dark parts
- * are the shape, or bright ones with invert. invert = null takes what does not touch the border.
+ * are the shape, or bright ones with invert. invert = null takes what does not touch the border. swap takes everything
+ * else in the end. Where a picture is clear, nothing was drawn, so that stays outside if there is any choice.
  */
-function maskFromImage(image, { threshold = null, invert = null } = {}) {
+function maskFromImage(image, { threshold = null, invert = null, swap = false } = {}) {
   const { width, height, data } = image ?? {};
   if (!(width > 0) || !(height > 0) || data?.length !== width * height * 4)
     throw Error('The picture is damaged: its size does not fit its pixels.');
@@ -533,7 +534,7 @@ function maskFromImage(image, { threshold = null, invert = null } = {}) {
   const out = new Uint8Array(n);
   // A picture with a clear background shows its shape by that alone.
   if (threshold === null && invert === null && empty > 0.02 * n && empty < n) {
-    for (let i = 0; i < n; i++) out[i] = clear[i] ? 0 : 1;
+    for (let i = 0; i < n; i++) out[i] = +(!!clear[i] === swap);
     return { width, height, data: out };
   }
   for (let i = 0; i < n; i++) if (!clear[i]) bars[min(255, round(light[i]))]++;
@@ -556,6 +557,11 @@ function maskFromImage(image, { threshold = null, invert = null } = {}) {
     bright = dark > all / 2;
   }
   for (let i = 0; i < n; i++) out[i] = !clear[i] && light[i] < level !== bright ? 1 : 0;
+  if (swap) {
+    const rest = out.map((x, i) => (clear[i] ? 0 : 1 - x));
+    if (rest.includes(1)) out.set(rest);
+    else for (let i = 0; i < n; i++) out[i] = 1 - out[i];
+  }
   return { width, height, data: out };
 }
 /** The brightness that separates dark from bright best (method of Otsu). */

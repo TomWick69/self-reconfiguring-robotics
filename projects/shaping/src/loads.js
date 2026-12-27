@@ -2,7 +2,9 @@
 /* What a resting swarm has to carry. Every module is a rigid cube of weight 1. Two neighbors are held together
  * by a coupling that gives a little, like a short square beam: along its axis, across it, when it is bent and
  * when it is twisted. The floor only pushes. This gives one set of linear equations with six unknowns for every
- * module, three for its shift and three for its turn, and the forces in all couplings follow from it. */
+ * module, three for its shift and three for its turn, and the forces in all couplings follow from it.
+ *
+ * The floor is rough: a foot that presses on it does not slip. `grip` tells how rough it has to be for that. */
 
 /** Stiffness of a coupling for a pull, a shift, a bend and a twist: a cube with side 1 of a material with
  * modulus 1 that gets thinner by 0.3 of what it gets longer. Only the ratios matter for the forces. */
@@ -12,35 +14,45 @@ const PULL = 1,
   TWIST = 0.1406 / 2.6,
   /** The floor is only half a module away from the center of a foot. */
   FLOOR = 2,
-  /** Edge stress of a square face for one unit of bending. */
+  /** Stress at the corners of a square face for one unit of bending. */
   EDGE = 6;
-const keyOf = (x, y, z) => x + 2048 + 4096 * (y + 2048 + 4096 * (z + 16));
+/** A cell as one number. Works for coordinates between -8192 and 8191, as far as the pages go. */
+const keyOf = (x, y, z) => x + 8192 + 16384 * (y + 8192 + 16384 * (z + 8192));
 
-/** Cholesky factor of a dense symmetric matrix, stored row by row. */
-function factor(a, n) {
+/**
+ * Cholesky factor of a symmetric matrix, stored row by row. Row i begins with column from[i], because everything before
+ * it is zero and stays zero, and column 0 of it would be at place[i].
+ */
+function factor(a, n, from, place) {
   for (let j = 0; j < n; j++) {
-    const row = j * n;
-    for (let i = 0; i <= j; i++) {
-      const other = i * n;
+    const row = place[j],
+      begin = from[j];
+    for (let i = begin; i <= j; i++) {
+      const other = place[i];
       let sum = a[row + i];
-      for (let k = 0; k < i; k++) sum -= a[row + k] * a[other + k];
+      for (let k = Math.max(begin, from[i]); k < i; k++) sum -= a[row + k] * a[other + k];
       if (i < j) a[row + i] = sum / a[other + i];
       // Whatever nothing holds gets a weak spring, so that the numbers stay finite.
       else a[row + j] = Math.sqrt(Math.max(sum, 1e-9));
     }
   }
 }
-function solve(a, n, b) {
+function solve(a, n, from, place, b) {
   for (let i = 0; i < n; i++) {
+    const row = place[i];
     let sum = b[i];
-    for (let k = 0; k < i; k++) sum -= a[i * n + k] * b[k];
-    b[i] = sum / a[i * n + i];
+    for (let k = from[i]; k < i; k++) sum -= a[row + k] * b[k];
+    b[i] = sum / a[row + i];
   }
   for (let i = n - 1; i >= 0; i--) {
-    const x = (b[i] /= a[i * n + i]);
-    for (let k = 0; k < i; k++) b[k] -= a[i * n + k] * x;
+    const row = place[i],
+      x = (b[i] /= a[row + i]);
+    for (let k = from[i]; k < i; k++) b[k] -= a[row + k] * x;
   }
 }
+/** A small matrix with all of its columns. */
+const NONE = new Int32Array(6),
+  ROWS = Int32Array.from({ length: 6 }, (_, i) => 6 * i);
 
 /** Corners of the smallest convex outline around points in the plane. */
 function outline(points) {
@@ -66,6 +78,8 @@ function balance(cells, weights, feet) {
     y += c[1] * weights[i];
     all += weights[i];
   });
+  // Without any weight nothing tips over.
+  if (!all) return Infinity;
   x /= all;
   y /= all;
   const corners = outline(
@@ -84,7 +98,10 @@ function balance(cells, weights, feet) {
   }, Infinity);
 }
 
-/** Groups of up to side × side × side modules that hang together. Each one moves as one block in the coarse step. */
+/**
+ * Groups of up to side × side × side modules that hang together. Each one moves as one block in the coarse step. They
+ * are numbered from one end of the robot to the other, so that neighbors have close numbers.
+ */
 function blocks(cells, pairs, side) {
   const n = cells.length,
     group = new Int32Array(n).fill(-1),
@@ -108,6 +125,25 @@ function blocks(cells, pairs, side) {
         }
     count++;
   }
+  const beside = Array.from({ length: count }, () => new Set());
+  for (const [i, j] of pairs)
+    if (group[i] !== group[j]) {
+      beside[group[i]].add(group[j]);
+      beside[group[j]].add(group[i]);
+    }
+  /** All groups in the order of their distance from this one. */
+  const walk = (start) => {
+    const line = new Set([start]);
+    for (const g of line)
+      for (const next of [...beside[g]].sort((a, b) => beside[a].size - beside[b].size))
+        line.add(next);
+    return [...line];
+  };
+  // The one that is farthest from the farthest one lies at an end.
+  const line = walk(walk(walk(0).at(-1)).at(-1)),
+    turn = new Int32Array(count);
+  line.forEach((g, i) => (turn[g] = i));
+  for (let i = 0; i < n; i++) group[i] = turn[group[i]];
   return { group, count };
 }
 
@@ -232,8 +268,22 @@ function robot(cells, weights) {
       for (let k = 3; k < 6; k++) out[a + k] += v[g + k];
     }
   }
+  /** Which column of the matrix for the blocks is the first one in every row that is not zero? */
+  const from = Int32Array.from({ length: wide }, (_, i) => i - (i % 6)),
+    place = new Int32Array(wide);
+  for (let e = 0; e < m; e++) {
+    const [a, b] = [group[first[e]], group[second[e]]],
+      low = 6 * Math.min(a, b),
+      high = 6 * Math.max(a, b);
+    for (let k = 0; k < 6; k++) from[high + k] = Math.min(from[high + k], low);
+  }
+  let room = 0;
+  for (let i = 0; i < wide; i++) {
+    place[i] = room - from[i];
+    room += i + 1 - from[i];
+  }
   const single = new Float64Array(36 * n),
-    coarse = new Float64Array(wide * wide),
+    coarse = new Float64Array(room),
     part = new Float64Array(wide);
   /**
    * Builds both parts of the guess. Every coupling and every foot is a sum of springs, and a spring is a list of
@@ -267,7 +317,9 @@ function robot(cells, weights) {
       for (const [p, v] of all)
         for (const [q, w] of all)
           for (let a = 0; a < 6; a++)
-            if (v[a]) for (let b = 0; b < 6; b++) coarse[(p + a) * wide + q + b] += k * v[a] * w[b];
+            if (v[a])
+              for (let b = 0; b < 6 && q + b <= p + a; b++)
+                coarse[place[p + a] + q + b] += k * v[a] * w[b];
     };
     const row = (list) => {
       const w = [0, 0, 0, 0, 0, 0];
@@ -337,19 +389,19 @@ function robot(cells, weights) {
       ]);
       one(2 * TWIST, [[5, 1]]);
     });
-    for (let i = 0; i < n; i++) factor(single.subarray(36 * i, 36 * i + 36), 6);
-    factor(coarse, wide);
+    for (let i = 0; i < n; i++) factor(single.subarray(36 * i, 36 * i + 36), 6, NONE, ROWS);
+    factor(coarse, wide, from, place);
   }
   const six = new Float64Array(6);
   function guess(r, z) {
     z.set(r);
     for (let i = 0; i < n; i++) {
       six.set(z.subarray(6 * i, 6 * i + 6));
-      solve(single.subarray(36 * i, 36 * i + 36), 6, six);
+      solve(single.subarray(36 * i, 36 * i + 36), 6, NONE, ROWS, six);
       z.set(six, 6 * i);
     }
     gather(r, part);
-    solve(coarse, wide, part);
+    solve(coarse, wide, from, place, part);
     spread(part, z);
   }
 
@@ -375,8 +427,8 @@ function robot(cells, weights) {
     p.set(z);
     let old = dot(r, z);
     for (let k = 0; k < 3000; k++) {
-      rest = Math.sqrt(dot(r, r)) / total;
-      if (rest < 1e-8) return;
+      rest = total ? Math.sqrt(dot(r, r)) / total : 0;
+      if (!(rest >= 1e-8)) return;
       apply(p, q);
       const alpha = old / dot(p, q);
       for (let i = 0; i < size; i++) {
@@ -414,17 +466,17 @@ function robot(cells, weights) {
    * lowest where everything is in balance. Its slope along the way only grows, so one looks for the place where
    * the slope is zero. A corner presses only as long as it is below the floor.
    */
-  function reach(from) {
+  function reach(start) {
     const way = p;
-    for (let i = 0; i < size; i++) way[i] = x[i] - from[i];
+    for (let i = 0; i < size; i++) way[i] = x[i] - start[i];
     const was = held.slice();
     held.fill(0);
-    apply(from, q);
+    apply(start, q);
     let slope = dot(way, q);
     for (let i = 0; i < n; i++) slope += weights[i] * way[6 * i + 2];
     apply(way, q);
     const more = dot(way, q),
-      corners = Array.from(held, (_, c) => [lift(c >> 2, c & 3, from), lift(c >> 2, c & 3, way)]),
+      corners = Array.from(held, (_, c) => [lift(c >> 2, c & 3, start), lift(c >> 2, c & 3, way)]),
       steep = (t) =>
         corners.reduce(
           (sum, [l, m]) => sum + (FLOOR / 4) * Math.min(l + t * m, 0) * m,
@@ -441,14 +493,18 @@ function robot(cells, weights) {
     }
     return high;
   }
-  const from = new Float64Array(size),
-    /** How often a foot has got its hold back. After a few times it may slip. */
+  const start = new Float64Array(size),
+    /**
+     * How often a foot has got its hold back. A few robots have a foot that is lifted if it holds on to the floor, and
+     * pressed down again if it does not. So little weight rests on such a foot that no real floor would hold it. It slips.
+     */
     again = new Uint8Array(feet.length);
-  let rounds = 0;
+  let rounds = 0,
+    done = glued;
   for (; rounds < 100; rounds++) {
     // Without three corners there is no answer. Then all of them show the way.
     if (!stands()) held.fill(1);
-    from.set(x);
+    start.set(x);
     prepare();
     balanceForces();
     if (glued) break;
@@ -458,8 +514,8 @@ function robot(cells, weights) {
       same = +(lift(c >> 2, c & 3) < (held[c] ? 1e-9 : -1e-9)) === held[c];
     if (!same) {
       // Whoever lets all of them change at once may go round in circles. So go only as far as it helps.
-      const t = reach(from);
-      for (let i = 0; i < size; i++) x[i] = from[i] + t * (x[i] - from[i]);
+      const t = reach(start);
+      for (let i = 0; i < size; i++) x[i] = start[i] + t * (x[i] - start[i]);
       for (let c = 0; c < held.length; c++) held[c] = +(lift(c >> 2, c & 3) < 0);
       continue;
     }
@@ -470,8 +526,16 @@ function robot(cells, weights) {
       firm[f] = on;
       same = false;
     }
-    if (same) break;
+    if (same) {
+      done = true;
+      break;
+    }
     if (!firm.includes(1)) firm.fill(1);
+  }
+  if (!done) {
+    // The last step has only gone a part of the way, so the forces are not in balance yet.
+    prepare();
+    balanceForces();
   }
 
   /* What every face carries */
@@ -480,7 +544,13 @@ function robot(cells, weights) {
   let pull = 0,
     push = 0,
     bend = 0,
-    floor = 0;
+    shear = 0,
+    twist = 0,
+    floor = 0,
+    grip = 0,
+    /** Feet that slip, and the most that presses on one of them. */
+    slips = 0,
+    loose = 0;
   const note = (i, force, turn) => {
     const edge = Math.abs(force) + EDGE * turn;
     if (edge > stress[i]) stress[i] = edge;
@@ -496,14 +566,21 @@ function robot(cells, weights) {
         SHIFT * (x[j + b] - x[i + b] - 0.5 * (x[i + 3 + c] + x[j + 3 + c])),
         SHIFT * (x[j + c] - x[i + c] + 0.5 * (x[i + 3 + b] + x[j + 3 + b])),
       ),
-      turn = BEND * (Math.abs(x[j + 3 + b] - x[i + 3 + b]) + Math.abs(x[j + 3 + c] - x[i + 3 + c]));
-    joints.push({ i: first[e], j: second[e], force, across, turn });
+      one = BEND * Math.abs(x[j + 3 + b] - x[i + 3 + b]),
+      other = BEND * Math.abs(x[j + 3 + c] - x[i + 3 + c]),
+      turn = one + other;
     note(first[e], force, turn);
     note(second[e], force, turn);
-    // A coupling opens around an edge of the face. There the bending has half a module as its lever.
-    pull = Math.max(pull, force + 2 * turn);
+    /* A magnet in the middle pulls with F, and the faces press on each other with F - force somewhere inside the square.
+     * This place cannot be farther than half a module from the middle in either direction, so F - force has to be at
+     * least twice the larger one of the two bends. */
+    const need = Math.max(0, force + 2 * Math.max(one, other));
+    joints.push({ i: first[e], j: second[e], force, across, turn, need });
+    pull = Math.max(pull, need);
     push = Math.max(push, -force);
     bend = Math.max(bend, turn);
+    shear = Math.max(shear, across);
+    twist = Math.max(twist, TWIST * Math.abs(x[j + 3 + a] - x[i + 3 + a]));
   }
   feet.forEach((i, f) => {
     let force = 0,
@@ -519,17 +596,46 @@ function robot(cells, weights) {
     floor += force;
     note(i, force, Math.abs(mx) + Math.abs(my));
     push = Math.max(push, force);
+    if (!firm[f]) {
+      if (force > 0) slips++;
+      loose = Math.max(loose, force);
+      return;
+    }
+    // How rough does the floor have to be? Only feet that carry at least one module count.
+    const side =
+      2 * SHIFT * Math.hypot(x[6 * i] - 0.5 * x[6 * i + 4], x[6 * i + 1] + 0.5 * x[6 * i + 3]);
+    if (force >= 1) grip = Math.max(grip, side / force);
   });
-  return { stress, joints, pull, push, bend, floor, glued, margin, steps, rounds, rest };
+  return {
+    stress,
+    joints,
+    pull,
+    push,
+    bend,
+    shear,
+    twist,
+    floor,
+    grip,
+    slips,
+    loose,
+    glued,
+    margin,
+    steps,
+    rounds,
+    rest,
+  };
 }
 
 /**
  * The load on every module of one or more robots that stand on the floor.
  * @param {number[][]} cells
  * @param {ArrayLike<number> | null} [weights] of the modules, 1 by default. A module may carry others that move
- * @returns {{ stress: Float64Array, most: number, pull: number, push: number, bend: number, robots: any[] }}
- *   stress: the largest stress at an edge of any face, in weights of one module for each face.
- *   pull: how strongly the couplings must hold at least. push: the largest force that squeezes one face
+ * @returns {{ stress: Float64Array, most: number, pull: number, push: number, bend: number, shear: number,
+ *   twist: number, robots: any[] }}
+ *   stress: the largest stress at a corner of any face, in weights of one module for each face.
+ *   pull: how strongly the couplings must hold at least, if something else keeps the faces from sliding. push: the
+ *   largest force that squeezes one face. bend: the largest sum of the two bends in one face. shear and twist: the
+ *   largest force across a face, and the largest torque around its middle
  */
 function loads(cells, weights = null) {
   const index = new Map(cells.map(([x, y, z], i) => [keyOf(x, y, z), i])),
@@ -569,8 +675,43 @@ function loads(cells, weights = null) {
     pull: most('pull'),
     push: most('push'),
     bend: most('bend'),
+    shear: most('shear'),
+    twist: most('twist'),
     robots,
   };
 }
 
-module.exports = { loads, PULL, SHIFT, BEND, TWIST, FLOOR, EDGE };
+const AROUND = [
+  [1, 0, 0],
+  [-1, 0, 0],
+  [0, 1, 0],
+  [0, -1, 0],
+  [0, 0, 1],
+  [0, 0, -1],
+];
+/**
+ * How many weights every resting module holds while others move. One that slides hangs on the modules beside it. One that
+ * is just going around an edge touches nobody with a face. It hangs on its pivot, which touches both its corner cell
+ * with an edge and the next cell with a face.
+ * @param {number[][]} cells the modules that rest
+ * @param {{ at: number[], to: number[] }[]} moving where the others are, and where they go in this tick
+ */
+function carry(cells, moving) {
+  const index = new Map(cells.map(([x, y, z], i) => [keyOf(x, y, z), i])),
+    weights = new Float64Array(cells.length).fill(1),
+    beside = (/** @type {number[]} */ [x, y, z]) =>
+      AROUND.flatMap(([a, b, c]) => index.get(keyOf(x + a, y + b, z + c)) ?? []),
+    far = (i, at) => cells[i].reduce((sum, v, k) => sum + (v - at[k]) ** 2, 0);
+  for (const { at, to } of moving) {
+    let near = beside(at);
+    // The square of the distance across an edge is 2.
+    if (!near.length) near = beside(to).filter((i) => far(i, at) === 2);
+    // Nobody is there, so the closest one gets the weight.
+    if (!near.length && cells.length)
+      near = [cells.reduce((best, _, i) => (far(i, at) < far(best, at) ? i : best), 0)];
+    for (const i of near) weights[i] += 1 / near.length;
+  }
+  return weights;
+}
+
+module.exports = { loads, carry, PULL, SHIFT, BEND, TWIST, FLOOR, EDGE };

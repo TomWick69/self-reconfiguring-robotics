@@ -9,9 +9,8 @@ const root = resolve(__dirname, '..'),
   python = process.env.PYTHON || 'python',
   thirds = ['0/3', '1/3', '2/3'];
 
-const planner = 'lattice ticks input shapes hard lockedBodies pairs memory chain balance'.split(
-    ' ',
-  ),
+const planner =
+    'lattice ticks input shapes hard lockedBodies pairs memory distances mirrored chain balance'.split(' '),
   shapes =
     'grids hollow rounded proportions patched drawings pictures meshes sculptures words refusals'.split(
       ' ',

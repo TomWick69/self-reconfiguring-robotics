@@ -19,7 +19,8 @@ const NAMES = Object.fromEntries(
 /* The first word is the color of the whole shape. After every semicolon another color follows, for the places where
  * all its conditions hold. x goes from 0 on the left to 1 on the right, y from the front to the back and z from the
  * floor to the top. c, d and r tell how far a place is from the middle line: sideways, to the front or back, and in
- * all directions, up to 1 at the edge. z%7 holds for every other one of 7 layers. */
+ * all directions, up to 1 at the edge. z%7 holds for every other one of 7 layers. l is the number of modules from the
+ * front to the back. If there is only one, it is the front and the back at once, so conditions for y and d hold. */
 const rules = Object.fromEntries(
   `arch: stone
 bridge: stone; brick z>.8
@@ -43,7 +44,7 @@ dog: tan; brown x>.68 z>.72 d>.62; white x>.9; brown x<.14
 cat: orange; cream z>.55 z<.72 d>.6 y<.4 c<.35; cream z<.06; pink z>.62 z<.68 y<.2 c<.12
 duck: yellow; orange x>.84; orange x>.8 z<.8 z>.68
 car: red; ice z>.56 z<.94; red z>.94; black z<.36 d>.62 x<.36 x>.12; black z<.36 d>.62 x>.66 x<.9; dark z<.12
-boat: brick; white z>.42; wood z>.36 z<.42
+boat: brick; white z>.3; wood z>.24 z<.3
 plane: white; blue x<.2 z>.55; blue d>.85; sky z<.3
 table: wood
 ladder: wood
@@ -51,7 +52,7 @@ pyramid: sand
 cone: orange; white z>.4 z<.6
 ring: gold; ice z>.86
 cross: red
-smiley: yellow; dark z>.56 z<.75 c>.2 c<.5 y<.5; dark z>.2 z<.38 c<.55 y<.5
+smiley: yellow
 robot: silver; blue z>.38 z<.7 c<.6; dark z>.8 z<.9 y<.4 c<.4; red z>.96
 person: blue; skin z>.82; brown z>.95; navy z<.46; skin c>.8 z<.52; black z<.05
 butterfly: orange; black c<.1; black c>.86; yellow z>.6 c>.4 c<.75
@@ -75,7 +76,7 @@ drop: sky
 elephant: gray; white x>.8 x<.97 z>.44 z<.62 d>.15 d<.4
 horse: brown; black x>.5 x<.8 z>.72 d<.25; black x<.12; dark z<.07
 rabbit: silver; white x<.12; pink x>.5 x<.72 z>.72 d>.2 y<.45; pink x>.95
-penguin: black; white y<.3 z<.72 c<.5; orange z<.1; orange y<.16 z>.7 z<.86; white y<.3 z>.7 z<.9 c>.12 c<.35
+penguin: black; white y<.42 z>.1 z<.72 c<.5; orange z<.1; orange l>1 y<.16 z>.7 z<.86; white l>1 y<.35 z>.7 z<.9 c>.12 c<.35; orange l<2 z>.72 z<.86 x>.74
 whale: blue; ice z<.3 x>.3
 spider: black; red z>.6 c<.3
 octopus: rose; pink z<.3
@@ -121,7 +122,7 @@ cake: cream; pink z>.6; brown z<.3; red z>.88
 balloon: red; gray z<.3
 magnifier: dark; brown z<.42
 pencil: amber; tan z>.82; black z>.94; silver z<.1; pink z<.06
-laptop: silver; dark z>.18 y>.5; sky z>.26 z<.92 c<.86 y>.5
+laptop: silver; dark z>.26
 mountain: gray; white z>.7; forest z<.24
 flag: red; silver x<.13
 skull: cream
@@ -159,7 +160,7 @@ const plain = Object.fromEntries(
     'skin angel princess|yellow lighter crane bus sponge |gray road mask domino chess-rook|tan bandage belt wallet sandwich waffle pancakes|' +
     'purple devil yin-yang atom molecule kidney octagon hexagram semicircle blimp|cream paw stomach chess-bishop chess-knight chess-queen owl comb map|' +
     'blue euro-sign rectangle hexagon left-arrow right-arrow double-arrow at-sign motorboat stamp keyboard|orange pentagon seahorse traffic-light camper heptagon|' +
-    'red minus chevron santa ampersand cannon percent-sign circle xylophone sandwich|yellow triangle right-triangle sparkle pacman whistle fries bus|' +
+    'red minus chevron santa ampersand cannon percent-sign circle xylophone|yellow triangle right-triangle sparkle pacman whistle fries bus|' +
     'green square down-arrow quarter-circle branch dragonfly hanger|teal vase fan oval trapezoid decagon tube|rose hot-air-balloon bacon centipede dodecagon ferris-wheel|' +
     'wood signpost scarecrow gingerbread-man latin-cross saw pelican|gold gong zigzag scales jack|brown centaur raccoon cauldron|white goal newspaper office panda yeti bowl|' +
     'silver flute drone rover lunar-lander oil-rig binoculars octahedron|brick shop wall|amber limousine parallelogram peace-symbol|sky sad-face dna cuboid|dark ostrich cube-frame'
@@ -183,25 +184,27 @@ function read(text) {
     return {
       color: parts(NAMES[name]),
       holds: conditions.map((condition) => {
-        const [, axis, sign, number] = condition.match(/^([xyzcdr])([<>%])([\d.]+)$/) ?? [];
+        const [, axis, sign, number] = condition.match(/^([xyzcdrl])([<>%])([\d.]+)$/) ?? [];
         if (!axis) throw Error('Unknown condition: ' + condition);
         return { axis, sign, number: Number(number) };
       }),
     };
   });
-  return (x, y, z) => {
+  return (x, y, z, layers) => {
     const c = abs(2 * x - 1),
       d = abs(2 * y - 1),
-      at = { x, y, z, c, d, r: hypot(c, d) };
+      at = { x, y, z, c, d, r: hypot(c, d), l: layers };
     let color = list[0].color;
     for (const { color: next, holds } of list.slice(1))
       if (
         holds.every(({ axis, sign, number }) =>
-          sign === '<'
-            ? at[axis] < number
-            : sign === '>'
-              ? at[axis] > number
-              : floor(at[axis] * number) % 2 === 1,
+          layers === 1 && 'yd'.includes(axis)
+            ? true
+            : sign === '<'
+              ? at[axis] < number
+              : sign === '>'
+                ? at[axis] > number
+                : floor(at[axis] * number) % 2 === 1,
         )
       )
         color = next;
@@ -305,7 +308,7 @@ function dye(spec, cells) {
     out = new Uint8Array(3 * cells.length);
   cells.forEach((cell, i) => {
     const at = cell.map((v, k) => (v - low[k] + 0.5) / size[k]);
-    out.set(paint(at[0], at[1], at[2]) ?? [138, 145, 155], 3 * i);
+    out.set(paint(at[0], at[1], at[2], size[1]) ?? [138, 145, 155], 3 * i);
   });
   return out;
 }

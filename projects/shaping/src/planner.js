@@ -199,6 +199,8 @@ class Builder {
       this.tint = { own, want };
     }
     this.fields = new Map();
+    /** Cells that somebody has reached since the present timetable began. Before that they were free. */
+    this.fresh = new Uint8Array(volume);
     /** Cells of the goal in order. */
     this.places = goal.map((cell) => space.at(cell)).sort((a, b) => a - b);
     /** Steps to the twelve cells that share an edge with a cell. */
@@ -213,6 +215,8 @@ class Builder {
   start() {
     const { timed, support } = this.options;
     this.origin = this.log.clock;
+    this.fresh.fill(0);
+    this.fields.clear();
     this.table =
       timed &&
       new Timetable(this.space, this.map, { ...prices, balance: support ? steady : undefined });
@@ -348,6 +352,7 @@ class Builder {
     }
     map[from] = FREE;
     map[to] = MODULE;
+    if (table) this.fresh[to] = 1;
     this.breathe(from, to);
     who[from] = -1;
     who[to] = id;
@@ -486,14 +491,17 @@ class Builder {
       rest = later;
     }
   }
-  /** Distance of every cell from a cell if modules that stay are walls and others are not. */
+  /**
+   * Steps from a cell to every other one that no trip can beat. Only modules that stay are walls. With a timetable,
+   * a module that has come to its place later is no wall either, because somebody may still pass there before.
+   */
   field(to) {
     let far = this.fields.get(to);
     if (!far) {
       // Along a line there are too many of them to keep. Drop the oldest one first.
       if (this.fields.size * this.space.volume > 4e7)
         this.fields.delete(this.fields.keys().next().value);
-      const { map, kept, space, stack: queue } = this,
+      const { map, kept, fresh, space, stack: queue } = this,
         { steps } = space;
       far = new Float32Array(space.volume).fill(Infinity);
       far[to] = 0;
@@ -505,7 +513,7 @@ class Builder {
           next = far[c] + 1;
         for (let i = 0; i < 6; i++) {
           const q = c + steps[i];
-          if (far[q] === Infinity && !kept[q] && map[q] !== WALL) {
+          if (far[q] === Infinity && (!kept[q] || fresh[q]) && map[q] !== WALL) {
             far[q] = next;
             queue[tail++] = q;
           }
@@ -1010,6 +1018,7 @@ function refuse(start, target, mode, { floor, support }) {
   if (!same && n < 2) return 'A single module has nothing to hold on to.';
   return same ? '' : null;
 }
+const steps = ({ moves }) => moves.reduce((sum, { via }) => sum + (via ? 2 : 1), 0);
 /**
  * One of the two directions of a plan, so that two workers can share the work. Returns null if there is
  * nothing to do.
@@ -1025,7 +1034,9 @@ function half({ start, target, options = {}, paint = null }, back, progress = ()
     },
     [a, b] = back ? [target, start] : [start, target];
   if (refuse(start, target, mode, set) !== null || (back && !both(mode))) return null;
-  return attempt(mode, a, b, set, (count) => progress(count, 'Planning'));
+  const began = performance.now(),
+    log = attempt(mode, a, b, set, (count) => progress(count, 'Planning'));
+  return { ...log, ms: performance.now() - began };
 }
 
 /**
@@ -1035,7 +1046,8 @@ function half({ start, target, options = {}, paint = null }, back, progress = ()
  *   those of the target. Then a module may make a detour to a place that has its color
  * @param {(done: number, label: string) => void} [progress]
  * @param {{ ways?: number, tries?: number, priced?: boolean, halves?: any[] }} [tune] switches off single
- *   ideas, to measure what they are worth. halves: both directions, if somebody has planned them already
+ *   ideas, to measure what they are worth. halves: both directions, if two workers have planned them already at the
+ *   same time
  */
 function plan(
   { start, target, options = {}, paint = null },
@@ -1053,11 +1065,17 @@ function plan(
     const say = (label) => (count) => progress(count, label);
     log = halves?.[0] ?? attempt(mode, start, target, set, say('Planning'));
     if (ways > 1 && both(mode)) {
-      // Every plan also works backwards, so plan from the other end too and keep the shorter one.
+      // Every plan also works backwards, so plan from the other end too and keep the shorter one. Of two plans that
+      // take the same time, the one with fewer steps is better.
       const turned = { ...set, paint: paint && { own: paint.want, want: paint.own } },
         back =
           halves?.[1] ?? attempt(mode, target, start, turned, say('Planning from the other end'));
-      if (!back.reason && (log.reason || back.clock < log.clock)) {
+      if (
+        !back.reason &&
+        (log.reason ||
+          back.clock < log.clock ||
+          (back.clock === log.clock && steps(back) < steps(log)))
+      ) {
         log = reverse(back, start, target);
         reversed = true;
       }
@@ -1080,7 +1098,15 @@ function plan(
   return {
     ...result,
     metrics: measure(result),
-    info: { planMs: performance.now() - began, reversed, careful, releases, fallback },
+    info: {
+      planMs:
+        performance.now() - began + Math.max(0, ...(halves ?? []).map((half) => half?.ms ?? 0)),
+      shared: !!halves,
+      reversed,
+      careful,
+      releases,
+      fallback,
+    },
   };
 }
 
@@ -1174,4 +1200,4 @@ function measure({ n, start, target, moves, ticks }) {
   };
 }
 
-module.exports = { modes, plan, half, settle, align, measure, assign };
+module.exports = { modes, plan, half, settle, align, measure, assign, seen };

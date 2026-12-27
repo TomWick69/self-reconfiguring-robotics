@@ -63,6 +63,38 @@ TABLE = [t for part in [(0, 0, 5, 10, 6, 1), (0, 0, 0, 1, 1, 5), (9, 0, 0, 1, 1,
 OBJ = '\n'.join('v %g %g %g' % v for t in TABLE for v in t) + '\n' + '\n'.join(
     'f %d %d %d' % (3 * i + 1, 3 * i + 2, 3 * i + 3) for i in range(len(TABLE)))
 # The same table with a red top and blue legs
+# A cube with a neighbor that stands beside the cell before its front. The front gets darker towards it. How much, and
+# how much changes if the cube is turned around the line of sight?
+TURNED = """() => {
+  const T = Kit, air = createAir(256), { material } = bodyMaterial(air), scene = new T.Scene(),
+    renderer = new T.WebGLRenderer(), cube = new T.InstancedMesh(buildModule(), material, 1),
+    camera = new T.OrthographicCamera(-.5, .5, .5, -.5, .1, 10), target = new T.WebGLRenderTarget(64, 64),
+    look = (angle) => {
+      cube.setMatrixAt(0, new T.Matrix4().makeRotationZ(angle).setPosition(0, 2.5, 0));
+      cube.instanceMatrix.needsUpdate = true;
+      renderer.setRenderTarget(target);
+      renderer.render(scene, camera);
+      const data = new Uint8Array(4 * 64 * 64);
+      renderer.readRenderTargetPixels(target, 0, 0, 64, 64, data);
+      return data;
+    };
+  air.fit([-2, .5, -2], [2, 4.5, 2]);
+  air.clear();
+  air.fill(1, 2.5, 1);
+  air.done();
+  cube.geometry.setAttribute('state', new T.InstancedBufferAttribute(new Float32Array(3), 3));
+  cube.instanceColor = new T.InstancedBufferAttribute(new Float32Array(3).fill(1), 3);
+  cube.frustumCulled = false;
+  scene.add(cube, new T.HemisphereLight(0xffffff, 0xffffff, 2));
+  camera.position.set(0, 2.5, 5);
+  const [a, b] = [0, Math.PI / 2].map(look), mean = (from, to) => {
+    let sum = 0;
+    for (let y = 12; y < 52; y++) for (let x = from; x < to; x++) sum += a[4 * (x + 64 * y)];
+    return sum / 40 / (to - from);
+  };
+  renderer.dispose();
+  return { shade: mean(6, 12) - mean(52, 58), differ: a.reduce((s, v, i) => s + Math.abs(v - b[i]), 0) / a.length };
+}"""
 PAINTED = '\n'.join('v %g %g %g' % v for t in TABLE for v in t) + '\nmtllib table.mtl\n' + '\n'.join(
     {0: 'usemtl Top\n', 12: 'usemtl Legs\n'}.get(i, '') + 'f %d %d %d' % (3 * i + 1, 3 * i + 2, 3 * i + 3)
     for i in range(len(TABLE)))
@@ -300,6 +332,14 @@ with sync_playwright() as pw, tempfile.TemporaryDirectory() as folder:
         seen(p)
         p.click('.sketch [data-for=swap]')
         assert 'a star' in seen(p)
+        # Under Draw it is a drawing like any other, without the name and the colors of the file.
+        p.click('.sketch [data-kind=draw]')
+        assert 'a star' in seen(p)
+        p.click('.keep')
+        settle(p)
+        assert target(p) == 'My star' and not p.evaluate('run.stages.at(-1).to.spec.paint')
+        p.click('[data-way=picture]')
+        assert 'a star' in seen(p)
         p.click('.keep')
         settle(p)
         assert target(p) == 'my star'
@@ -497,6 +537,40 @@ with sync_playwright() as pw, tempfile.TemporaryDirectory() as folder:
         if q.evaluate('run.stages[0].plan.ok'):
             assert q.evaluate('run.stages[0].audit.report.margin > 0')
 
+        # The time for a plan is that of both workers. They are a lot slower than the last part, which only compares.
+        q = visit('?from=torus&shape=helix&n=512&play=0')
+        assert q.evaluate('''run.stages[0].plan.info.shared && run.stages[0].plan.info.planMs > 100'''), \
+            q.evaluate('run.stages[0].plan.info')
+        q.close()
+        # Cancel before the first plan is there. The start shape stands on the floor then, and it can be saved.
+        q = Reach(browser.new_page(reduced_motion='reduce'))
+        q.on('pageerror', lambda e: errors.append(str(e)))
+        q.goto(page + '?from=torus&shape=helix&n=2048&mode=canonical&play=0')
+        q.wait_for_function('''() => {
+          if (typeof run === 'undefined' || $('planning').hidden) return false;
+          run = null;
+          $('cancel').click();
+          return true;
+        }''')
+        q.wait_for_function(IDLE)
+        assert 'Canceled' in q.inner_text('#notice') and q.evaluate('run.ticks === 0')
+        assert q.inner_text('#target option:checked') == 'Torus' and not errors, errors
+        path = save(q, '#save')
+        q.evaluate("window.before = run")
+        q.set_input_files('#file', path)
+        q.wait_for_function(IDLE + " && run !== before && run.stages.at(-1).to.name === 'Torus'")
+        assert q.evaluate('run.ticks === 0 && run.stages.length === 1') and not errors, errors
+        q.close()
+        # Every shape is only once in the lists.
+        assert p.evaluate('''() => ['origin', 'target', 'startPick', 'targetPick'].every(id => {
+          const keys = [...$(id).options].map(x => x.value);
+          return new Set(keys).size === keys.length;
+        })''')
+        ask(p, 'crab')
+        ask(p, 'heart')
+        ask(p, 'crab')
+        assert p.evaluate('''() => [...$('target').options].filter(x => x.text === 'Crab').length === 1''')
+
         # Cancel keeps the last plan.
         p.click('#reset')
         settle(p)
@@ -624,6 +698,34 @@ with sync_playwright() as pw, tempfile.TemporaryDirectory() as folder:
           const { values, most } = run.stages[0].loads.get(9), all = [...values];
           return most > 1 && all.some(Number.isNaN) && all.every(v => Number.isNaN(v) || (v >= 0 && v <= most + 1e-3));
         }""")
+        # No weight gets lost while modules go around an edge.
+        assert p.evaluate('''() => {
+          const stage = run.stages[0];
+          for (let t = 0; t < stage.ticks; t++) {
+            const { cells, moving } = burden(stage, t);
+            if (cells.length + moving.length !== 216) return false;
+            const sum = ShapeKernel.carry(cells, moving).reduce((a, b) => a + b, 0);
+            if (Math.abs(sum - 216) > 1e-6) return false;
+          }
+          return true;
+        }''')
+        # Another change while the scale still works on the last one: old colors go, and the new ones come.
+        q = visit('?from=cube&shape=helix&n=1024&colors=load&play=0')
+        q.wait_for_function('scale.busy')
+        q.evaluate('''() => {
+          const { strain } = scene, [{ to, shape }] = run.stages;
+          scene.strain = next => { window.colored = next; strain(next); };
+          window.second = still(to, { shape });
+          adopt([second], 0);
+        }''')
+        assert q.evaluate('window.colored === null'), 'the colors of another change are still there'
+        q.wait_for_function('second.loads?.has(0) && window.colored?.values === second.loads.get(0).values', timeout=60000)
+        q.click('[data-scroll=facts]')
+        q.wait_for_function("$('loadFacts').textContent.includes('Strongest pull')")
+        q.close()
+        # The corner shade belongs to the place and not to the cube. A cube that is turned by a quarter looks the same.
+        found = p.evaluate(TURNED)
+        assert found['shade'] > 8 and found['differ'] < 2, found
         # Modules may go where their color is needed.
         p.click('#match')
         settle(p)
@@ -671,10 +773,55 @@ with sync_playwright() as pw, tempfile.TemporaryDirectory() as folder:
         assert p.is_hidden('#planning')
         p.click('#record')
         p.wait_for_function("document.body.classList.contains('recording') && !$('planning').hidden")
+        # Nothing changes meanwhile, and Escape stops it like the button does.
+        for key in (' ', 'ArrowRight', 'c'):
+            p.keyboard.press(key)
+        assert p.evaluate("animation === 0 && $('colors').value") == 'motion'
+        p.keyboard.press('Escape')
+        p.wait_for_function("!document.body.classList.contains('recording')")
+        p.click('#record')
+        p.wait_for_function("document.body.classList.contains('recording') && !$('planning').hidden")
         p.click('#cancel')
         p.wait_for_function("!document.body.classList.contains('recording')")
         settle(p)
         assert p.inner_text('#auditNow') == 'PASS'
+        # The encoder fails in the middle. No picture stays behind, and the page tells what happened.
+        p.evaluate('''() => {
+          window.open_ = 0;
+          const { VideoFrame } = window, { encode } = VideoEncoder.prototype;
+          window.VideoFrame = class extends VideoFrame {
+            constructor(...a) { super(...a); open_++; }
+            close() { super.close(); open_--; }
+          };
+          let left = 5;
+          VideoEncoder.prototype.encode = function (...a) {
+            if (!left--) throw Error('out of memory');
+            encode.apply(this, a);
+          };
+        }''')
+        p.click('#record')
+        p.wait_for_function("$('notice').textContent.includes('out of memory')")
+        assert p.evaluate('open_') == 0
+        settle(p)
+        p.close()
+        # A browser that can only record what it plays, and that is slow. The video still shows everything.
+        p = visit('?from=cube&shape=slab&n=16&play=0', size=(480, 640), script='delete window.VideoEncoder')
+        settle(p)
+        p.evaluate('''() => {
+          const { picture } = scene, { stop } = MediaStreamTrack.prototype;
+          Object.assign(window, { latest: 0, stopped_: 0 });
+          MediaStreamTrack.prototype.stop = function () { stopped_++; stop.call(this); };
+          scene.picture = (...a) => {
+            const begin = performance.now();
+            while (performance.now() - begin < 150);
+            latest = Math.max(latest, now);
+            picture(...a);
+          };
+        }''')
+        path = save(p, '#record')
+        assert len(path.read_bytes()) > 5000
+        found = p.evaluate('[latest, run.ticks, stopped_]')
+        assert found[0] == found[1] and found[2] > 0, found
         p.close()
         print('Colors of 3D files survive, and videos can be watched.')
 

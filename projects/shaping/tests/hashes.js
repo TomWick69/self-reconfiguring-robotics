@@ -4,7 +4,7 @@
 const assert = require('node:assert/strict'),
   { readFileSync } = require('node:fs'),
   path = require('node:path'),
-  { digest, files, pairs, names, sources: wanted } = require('../research/study');
+  { digest, files, pairs, back, names, sources: wanted } = require('../research/study');
 const root = path.resolve(__dirname, '..'),
   read = (file) => readFileSync(path.join(root, file), 'utf8'),
   { sources, tables } = JSON.parse(read('results/shaping.json'));
@@ -37,10 +37,13 @@ assert.equal(
 const column = (row, name) => row[head.indexOf(name)],
   keys = new Set(rows.map((r) => r.slice(0, 4).join()));
 assert.equal(keys.size, rows.length, 'a row appears twice');
-for (const n of [32, 64, 128])
+for (const n of [32, 64, 128]) {
   for (const pair of pairs)
     for (const mode of ['greedy', 'overlap', 'parallel', 'canonical'])
       assert(keys.has([...pair, n, mode].join()), `${pair} ${n} ${mode} is missing`);
+  for (const pair of back)
+    assert(keys.has([...pair, n, 'greedy'].join()), `${pair} ${n} is missing`);
+}
 for (const id of names)
   for (const mode of ['overlap', 'parallel']) assert(keys.has(['cube', id, 256, mode].join()));
 for (const row of rows) {

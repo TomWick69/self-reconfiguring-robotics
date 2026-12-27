@@ -370,8 +370,9 @@ export function createSketch({ toMask, parse, tint, size, preview, done }) {
       mask,
       how,
       depth: depth || null,
-      name: source || 'My drawing',
-      ...(source && paint ? { paint } : {}),
+      // Under Draw it is a drawing like any other, also if a picture was there first.
+      name: (kind === 'picture' && source) || 'My drawing',
+      ...(kind === 'picture' && source && paint ? { paint } : {}),
     };
   }
   function refresh() {
@@ -527,16 +528,7 @@ export function createSketch({ toMask, parse, tint, size, preview, done }) {
   /** Put the present picture on the paper, read in the chosen way. */
   function read(remember) {
     const { threshold, swap } = reading,
-      auto = toMask(picture.image, { threshold, invert: null });
-    let mask = auto;
-    if (swap) {
-      // Take the reading that has the least in common with the automatic one.
-      const both = [false, true].map((invert) => toMask(picture.image, { threshold, invert })),
-        shared = both.map((m) =>
-          m.data.reduce((sum, x, i) => sum + (x === auto.data[i] ? 1 : 0), 0),
-        );
-      mask = both[shared[0] < shared[1] ? 0 : 1];
-    }
+      mask = toMask(picture.image, { threshold, swap });
     source = picture.name;
     paint = tint.picture(picture.image, mask);
     front.load(mask, remember);

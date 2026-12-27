@@ -7,7 +7,7 @@ import auditor from '../tests/audit.js';
 
 export const { presets, library, makeShape, maskFromImage, parseMesh } = shapes;
 export const { dye, paintPicture, paintMesh } = hues;
-export const { loads } = statics;
+export const { loads, carry } = statics;
 export const { identifyText, identifyMask, identifyCells } = recognition;
 export const { modes, settle, align } = planner;
 
@@ -22,9 +22,17 @@ function inspect(plan) {
 }
 
 /** The load on every module, without the long lists that only the study needs. */
-function weigh({ cells, weights, ids = null }) {
-  const { stress, most, pull, push, robots } = loads(cells, weights);
-  return { stress, most, pull, push, ids, tips: robots.some((r) => r.glued) };
+function weigh({ cells, moving = [], ids = null }) {
+  const { stress, most, pull, push, robots } = loads(cells, carry(cells, moving));
+  return {
+    stress,
+    most,
+    pull,
+    push,
+    ids,
+    grip: Math.max(...robots.map((r) => r.grip)),
+    tips: robots.some((r) => r.glued),
+  };
 }
 
 /** The target, moved to where most modules can stay if the job wants that. */

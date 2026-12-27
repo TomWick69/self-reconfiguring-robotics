@@ -229,6 +229,17 @@ function patched() {
         count++;
       }
   assert(drift / count < 1, 'on average ' + drift / count + ' cells move');
+  // The shape for another number of modules may have no room for so many, or nothing left to take away.
+  for (const [id, n, base] of [
+    ['cube', 200, 16],
+    ['cube', 2048, 16],
+    ['torus', 900, 40],
+    ['chair', 16, 2048],
+  ]) {
+    const { cells } = makeShape({ type: 'preset', id }, n, { base });
+    assert.equal(new Set(cells.map(String)).size, n, `${id} for ${base} with ${n}`);
+    assert.equal(pieces(cells).length, 1);
+  }
   assert.throws(() => makeShape({ type: 'preset', id: 'cube' }, 64, { base: 9 }), /modules/);
   return `${count} shapes with a few modules more or less: on average ${round(drift / count)} other cells change, at most ${most}`;
 }
@@ -635,6 +646,8 @@ const MEANINGS = `
 heart: Heart | make a big red heart, please: Heart | HEART!: Heart | hart: Heart | donut: Torus | coffee cup: Mug
 a hollow sphere: Hollow sphere | stairs: Staircase | Eiffel tower: Tower | elefant: Elephant | girafe: Giraffe
 R: Letter R | letter b: Letter B | the number 42: "42" | "heart": "HEART" | question mark: Sign ? | three: Number 3
+let's make a dog's bone: Bone | it's a cat's house: House | it’s a cat’s house: House | write 'HI': "HI"
+spell 'it's me': "ITS ME" | say “hi”!: "HI" | the dog's bone: Bone | kids' bike: Bicycle
 clock: Clock | train: Train | a chair, then a mug: Chair > Mug | cube -> sphere -> R: Cube > Sphere > Letter R
 heart, star and moon: Heart > Star > Moon | bow and arrow: Bow and arrow | turn into a snake!: Snake | ❤️: Heart
 🏠: House | 🐸: Frog | 🐸🐝🦖: Frog > Bee > Dinosaur | 🧊➡️🦖: Cube > Dinosaur | 👩🏽‍🚀: Astronaut | a frog 🐸: Frog

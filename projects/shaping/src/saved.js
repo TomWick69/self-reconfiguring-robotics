@@ -127,6 +127,8 @@ function readSpec(spec, presets) {
       throw Error('A shape in it is of an unknown kind.');
   }
 }
+/** What the page shows about a plan. The auditor checks the values, but not that all of them are there. */
+const METRICS = ['moduleSteps', 'slides', 'wraps', 'peakMoving', 'overlapKept', 'lift', 'latches'];
 /** The numbers of a shape are shown as they are, so they have to be numbers. */
 function readShape(shape, n) {
   need(
@@ -207,6 +209,9 @@ export function unpack(text, { modes, presets, least, most }) {
         Array.isArray(plan.moves) &&
         whole(plan.ticks, 0, 1e6) &&
         record(plan.options) &&
+        (record(plan.metrics)
+          ? METRICS.every((key) => number(plan.metrics[key]))
+          : plan.metrics === null && !plan.moves.length) &&
         plan.moves.every(
           (m) =>
             record(m) &&

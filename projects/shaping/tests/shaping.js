@@ -359,6 +359,76 @@ function memory() {
   say(`${count} plans are the same if the planner remembers nothing`);
 }
 
+/**
+ * The search for a trip leaves out what is too far away. So the numbers of steps that it gets must never be larger
+ * than what is possible. Work them out again: only a cell that is filled at every moment is a wall.
+ */
+function distances() {
+  const { find } = Timetable.prototype;
+  let searches = 0,
+    seen = 0;
+  Timetable.prototype.find = function (from, to, far, options) {
+    if (searches++ % 7 === 0) {
+      const { space, cells, room, end } = this,
+        solid = (c) => {
+          for (let t = 0; t <= end; t++) if (cells[c * room + t] !== cubes.MODULE) return false;
+          return true;
+        },
+        steps = new Map([[from, 0]]);
+      for (const [c, k] of steps)
+        for (const s of space.steps)
+          if (!steps.has(c + s) && cells[(c + s) * room] !== cubes.WALL && !solid(c + s))
+            steps.set(c + s, k + 1);
+      for (const [c, k] of steps) {
+        assert.ok(far[c] <= k, `${far[c]} steps are promised, but ${k} are enough`);
+        seen++;
+      }
+    }
+    return find.call(this, from, to, far, options);
+  };
+  try {
+    for (const [a, b, n] of [
+      ['cube', 'hollow-sphere', 256],
+      ['heart', 'cube', 128],
+      ['torus', 'helix', 96],
+      ['cube', 'chair', 64],
+    ]) {
+      const start = preset(a, n);
+      solve(start, planner.align(start, preset(b, n)), { mode: 'parallel' });
+    }
+  } finally {
+    Timetable.prototype.find = find;
+  }
+  say(`${seen} distances in ${searches} searches promise no more steps than there are`);
+}
+
+/** The study plans a pair and its way back only once, because for the three planners that keep a table
+ * the way back is the same plan backwards: as many ticks and as many steps. Greedy is different. */
+function mirrored() {
+  let seen = 0;
+  for (const [a, b] of [
+    ['cube', 'chair'],
+    ['heart', 'cube'],
+    ['mug', 'hand'],
+    ['thin-bridge', 'dome'],
+    ['combs', 'cube'],
+  ]) {
+    const start = preset(a, 48),
+      target = planner.align(start, preset(b, 48));
+    for (const mode of ['overlap', 'parallel', 'canonical']) {
+      const there = solve(start, target, { mode }),
+        back = solve(target, start, { mode });
+      assert.deepEqual(
+        [back.metrics.ticks, back.metrics.moduleSteps],
+        [there.metrics.ticks, there.metrics.moduleSteps],
+        `${a}, ${b}, ${mode}`,
+      );
+      seen++;
+    }
+  }
+  say(`${seen} ways back are as long as the way there`);
+}
+
 /** Input that makes no sense stops at once, and equal input gives an equal plan. */
 function input() {
   const row = [
@@ -385,7 +455,20 @@ function input() {
 
 if (require.main === module) {
   const only = process.argv[2],
-    groups = { lattice, ticks, input, shapes, hard, lockedBodies, pairs, memory, chain, balance };
+    groups = {
+      lattice,
+      ticks,
+      input,
+      shapes,
+      hard,
+      lockedBodies,
+      pairs,
+      memory,
+      distances,
+      mirrored,
+      chain,
+      balance,
+    };
   if (!only) {
     require('./audit-cases').run();
     require(path.join(__dirname, 'shapes.js')).run();
@@ -401,6 +484,8 @@ module.exports = {
   lockedBodies,
   pairs,
   memory,
+  distances,
+  mirrored,
   chain,
   balance,
 };

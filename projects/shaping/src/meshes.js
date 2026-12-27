@@ -144,9 +144,30 @@ function readMaterials(files) {
     if (word === 'newmtl') library.set(rest.join(' '), (entry = { color: -1, texture: '' }));
     else if (word === 'Kd' && entry && rest.length >= 3 && rest.slice(0, 3).every((v) => +v >= 0))
       entry.color = shade(rest.map(Number));
-    else if (word === 'map_Kd' && entry) entry.texture = plainName(rest.at(-1) ?? '');
+    else if (word === 'map_Kd' && entry) entry.texture = plainName(pictureOf(rest));
   }
   return library;
+}
+/** The name of a picture stands behind its options and may have spaces. Three of them have one to three numbers. */
+const OPTIONS = {
+  '-blendu': 1,
+  '-blendv': 1,
+  '-clamp': 1,
+  '-bm': 1,
+  '-boost': 1,
+  '-texres': 1,
+  '-imfchan': 1,
+  '-type': 1,
+  '-mm': 2,
+};
+function pictureOf(words) {
+  let i = 0;
+  while (i < words.length - 1 && (words[i] in OPTIONS || /^-[ost]$/.test(words[i]))) {
+    const most = OPTIONS[words[i++]];
+    if (most) i += most;
+    else for (let k = 0; k < 3 && i < words.length - 1 && Number.isFinite(+words[i]); k++) i++;
+  }
+  return words.slice(i).join(' ');
 }
 /** Name of a file without its folder. */
 const plainName = (path) => path.split(/[\\/]/).pop().toLowerCase();
@@ -181,11 +202,17 @@ function readObj(text, notes, colors, { library, textures }) {
       : plain;
   }
   for (const line of text.replace(/\\\r?\n/g, ' ').split(/\r\n|\n|\r/)) {
-    const words = line.trim().split(/\s+/);
+    const all = line.trim().split(/\s+/),
+      remark = all.findIndex((word) => word.startsWith('#')),
+      // The name of a material may have such a sign.
+      words = remark < 0 || all[0] === 'usemtl' ? all : all.slice(0, remark);
     if (words[0] === 'v') {
       points.push([Number(words[1]), Number(words[2]), Number(words[3])]);
+      // Red, green and blue, and sometimes how solid it is
       const tint = words.slice(4, 7).map(Number);
-      tints.push(words.length === 7 && tint.every((v) => v >= 0 && v <= 1) ? tint : null);
+      tints.push(
+        [7, 8].includes(words.length) && tint.every((v) => v >= 0 && v <= 1) ? tint : null,
+      );
     } else if (words[0] === 'vt') places.push([Number(words[1]), Number(words[2] ?? 0)]);
     else if (words[0] === 'usemtl') material = library.get(words.slice(1).join(' ')) ?? null;
     else if (words[0] === 'f') {

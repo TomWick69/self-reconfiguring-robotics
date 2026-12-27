@@ -3,7 +3,9 @@
  * node research/study.js             everything, about half an hour. Nothing else should run meanwhile
  * node research/study.js matrix      only this part, to try something. It writes to results/draft/
  *
- * matrix       54 pairs of shapes in 3 sizes with all planners, more sizes up to 2048 for two of them. Timed.
+ * matrix       36 pairs of shapes in 3 sizes with all planners, more sizes up to 2048 for two of them. Timed.
+ *              For greedy, which plans only one way, also the way back to the cube
+ * heavy        how long it takes to find the loads in robots of 2048 modules. Timed.
  * limits       what no plan can beat, for the same pairs
  * random       random bodies, also thin ones, closed ones and pairs that do not touch
  * locked       bodies in which every module that one can see holds others
@@ -16,7 +18,8 @@
  * proportions  how far 3D models of eggs get out of shape
  * loads        what the modules of every shape have to carry
  * colors       plans in which modules go where their color is needed
- * recognition  how often a sketch is recognized
+ * recognition  how often a sketch is recognized that the computer has made from the shapes
+ * people       the same with drawings that people have made
  * wishes       which words of three public lists the robots understand
  * mutants      changes every line of the auditor and looks whether its tests notice
  *
@@ -50,11 +53,19 @@ const root = path.resolve(__dirname, '..'),
     adversarial: ['hollow-cube', 'hollow-sphere', 'helix', 'hourglass', 'combs', 'thin-bridge'],
   },
   names = Object.values(classes).flat().slice(1),
-  /** From the cube to every shape, back again, and from every shape to the next one. */
+  /** From the cube to every shape, and from every shape to the next one. */
   pairs = [
     ...names.map((id) => ['cube', id]),
-    ...names.map((id) => [id, 'cube']),
     ...names.map((id, i) => [id, names[(i + 1) % names.length]]),
+  ],
+  /**
+   * From every shape back to the cube. Three of the planners go backwards as they go forwards, so for them these are
+   * the same pairs once more. Only greedy plans one way.
+   */
+  back = names.map((id) => [id, 'cube']),
+  tasks = [
+    ...pairs.flatMap((pair) => modes.map((mode) => ({ pair, mode }))),
+    ...back.map((pair) => ({ pair, mode: 'greedy' })),
   ];
 /** A pair is as hard as the harder one of its two shapes. */
 const level = (...ids) =>
@@ -105,9 +116,7 @@ const parts = {
     // One after another, so that the clock measures only the planner.
     alone: true,
     jobs: () => [
-      ...[32, 64, 128].flatMap((n) =>
-        pairs.flatMap((pair) => modes.map((mode) => ({ pair, n, mode }))),
-      ),
+      ...[32, 64, 128].flatMap((n) => tasks.map((task) => ({ ...task, n }))),
       ...names.flatMap((id) =>
         ['overlap', 'parallel'].map((mode) => ({ pair: ['cube', id], n: 256, mode })),
       ),
@@ -155,6 +164,19 @@ const parts = {
           hasInternalVoids,
         },
       ];
+    },
+  },
+
+  heavy: {
+    alone: true,
+    jobs: () => ['cube', ...names].flatMap((id) => [false, true].map((hollow) => ({ id, hollow }))),
+    work({ id, hollow }) {
+      const n = 2048,
+        { cells } = shape(id, n, hollow),
+        began = performance.now(),
+        [{ joints, rounds }] = loads(cells).robots,
+        ms = performance.now() - began;
+      return [{ shape: id, hollow, n, joints: joints.length, rounds, ms }];
     },
   },
 
@@ -319,8 +341,7 @@ const parts = {
   },
 
   balance: {
-    jobs: () =>
-      pairs.flatMap((pair) => modes.map((mode) => ({ pair, n: 64, mode, cost: mode.length }))),
+    jobs: () => tasks.map((task) => ({ ...task, n: 64, cost: task.mode.length })),
     work({ pair, n, mode }) {
       const task = job(pair, n),
         plan = planner.plan({ ...task, options: { mode, support: true } }),
@@ -430,27 +451,31 @@ const parts = {
     work({ id, n, hollow }) {
       const { cells } = shape(id, n, hollow),
         { most, pull, push, bend, robots } = loads(cells),
-        [{ glued, margin, floor }] = robots;
+        [{ glued, margin, floor, grip, slips, loose }] = robots;
       if (Math.abs(floor - n) > 1e-4 * n) throw Error(id + ': the floor does not carry everything');
-      return [{ shape: id, hollow, n, tips: glued, margin, pull, push, bend, most }];
+      return [
+        { shape: id, hollow, n, tips: glued, margin, pull, push, bend, most, grip, slips, loose },
+      ];
     },
   },
 
   colors: {
+    // Pairs in which at least one of ten modules more could be in a place of its color. In many others there is
+    // nothing to gain, for example if one of the two shapes has a single color.
     jobs: () =>
       [
         ['rocket', 'mushroom'],
-        ['mushroom', 'rocket'],
         ['cat', 'fish'],
         ['house', 'car'],
-        ['tree', 'cactus'],
-        ['tree', 'flower'],
         ['flower', 'cactus'],
-        ['castle', 'chair'],
-        ['guitar', 'chair'],
-        ['heart', 'car'],
-        ['heart', 'mushroom'],
-        ['duck', 'star'],
+        ['mushroom', 'house'],
+        ['person', 'robot'],
+        ['ice-cream', 'mushroom'],
+        ['boat', 'lighthouse'],
+        ['cake', 'pizza'],
+        ['rocket', 'lighthouse'],
+        ['house', 'boat'],
+        ['umbrella', 'mushroom'],
       ].flatMap((pair) =>
         [64, 128, 256, 512].flatMap((n) => [false, true].map((match) => ({ pair, n, match }))),
       ),
@@ -459,19 +484,29 @@ const parts = {
         [own, want] = [start, target].map((cells, i) =>
           dye({ type: 'preset', id: pair[i] }, cells),
         ),
-        alike = (i, j) =>
-          Math.hypot(...[0, 1, 2].map((k) => own[3 * i + k] - want[3 * j + k])) < 60,
+        // Distances between colors as people see them, the same as in the planner.
+        [a, b] = [own, want].map(planner.seen),
+        alike = (i, j) => Math.hypot(...[0, 1, 2].map((k) => a[3 * i + k] - b[3 * j + k])) < 0.1,
         plan = planner.plan({ start, target, paint: match ? { own, want } : null }),
         verdict = check(plan),
         places = new Map(target.map((c, j) => [String(c), j])),
         last = planner.settle(plan),
-        // The best that any plan could do: pair every module with a place of its color.
-        free = new Set(places.values());
+        /** The module that would get this place, in the best that any plan could do. */
+        owner = new Int32Array(n).fill(-1),
+        /** Find a place of its color for one more module. Others may have to change theirs for it. */
+        seat = (i, asked) => {
+          for (let j = 0; j < n; j++) {
+            if (asked[j] || !alike(i, j)) continue;
+            asked[j] = 1;
+            if (owner[j] < 0 || seat(owner[j], asked)) {
+              owner[j] = i;
+              return true;
+            }
+          }
+          return false;
+        };
       let possible = 0;
-      for (let i = 0; i < n; i++) {
-        const j = [...free].find((k) => alike(i, k));
-        if (j !== undefined && free.delete(j)) possible++;
-      }
+      for (let i = 0; i < n; i++) if (seat(i, new Uint8Array(n))) possible++;
       if (!verdict.ok) throw Error(pair + ': ' + verdict.error);
       return [
         {
@@ -491,6 +526,11 @@ const parts = {
   recognition: {
     jobs: () => require('./sketches').jobs(),
     work: (task) => require('./sketches').work(task),
+  },
+
+  people: {
+    jobs: () => require('./human').jobs(),
+    work: (task) => require('./human').work(task),
   },
 
   wishes: {
@@ -553,7 +593,7 @@ const files = (folder) =>
 function sources() {
   const all = needs(root, 'research/study.js');
   needs(root, 'tests/audit-cases.js', all);
-  for (const list of files('research/wishes')) all.add(list);
+  for (const list of [...files('research/wishes'), 'research/people.txt']) all.add(list);
   return Object.fromEntries([...all].sort().map((f) => [f, digest(path.join(root, f))]));
 }
 
@@ -625,4 +665,16 @@ async function main() {
 
 serve(({ part, piece, ...task }) => parts[part].work({ ...task, part: piece }));
 if (isMainThread && require.main === module) main();
-module.exports = { parts, pairs, names, classes, level, job, summary, digest, files, sources };
+module.exports = {
+  parts,
+  pairs,
+  back,
+  names,
+  classes,
+  level,
+  job,
+  summary,
+  digest,
+  files,
+  sources,
+};

@@ -22,7 +22,8 @@ values, tabs = {}, {}
 def number(x, digits=0):
     """With commas between the thousands. A half is rounded up, as people do it."""
     exact = Decimal(str(round(x, 9))).quantize(Decimal(1).scaleb(-digits), ROUND_HALF_UP)
-    return f'{exact:,}'.replace(',', '{,}')
+    # Without the last step, a tiny number below zero would become "-0".
+    return f'{exact + 0:,}'.replace(',', '{,}')
 
 
 def put(name, x, digits=0):
@@ -45,13 +46,27 @@ def least():
     return {(r['start'], r['target'], r['n']): r for r in table('limits')}
 
 
+def homeward(r):
+    """The way back to the cube. Only greedy is asked for it, because the others plan both ways anyway."""
+    return r['target'] == 'cube'
+
+
 def benchmark():
     """The main table: what every planner makes of easy, everyday and adversarial pairs."""
     rows, limit = table('shaping'), least()
-    for r in rows:
-        r['class'] = level(r)
     put('plans', len(rows))
     put('audited', sum(r['auditOk'] for r in rows))
+    home = [r for r in rows if homeward(r)]
+    rows = [r for r in rows if not homeward(r)]
+    for r in rows:
+        r['class'] = level(r)
+    put('pairs', len({(r['start'], r['target']) for r in rows}))
+    put('greedy-back', sum(r['ok'] for r in home))
+    put('greedy-back-asked', len(home))
+    put('greedy-all', sum(r['mode'] == 'greedy' for r in table('shaping')))
+    out = [r for r in rows if r['start'] == 'cube' and r['mode'] == 'greedy' and r['n'] <= 128]
+    put('greedy-out', sum(r['ok'] for r in out))
+    put('greedy-out-asked', len(out))
     pick = lambda **only: [r for r in rows if all(r[k] == v for k, v in only.items())]
     mid = lambda list_, key: number(median([r[key] for r in list_])) if list_ else '--'
     lines, times = [], []
@@ -105,6 +120,7 @@ def benchmark():
         for mode in ('overlap', 'parallel'):
             put(f'{mode}-longest-{n}', max(r['planMs'] for r in most if r['mode'] == mode) / 1000, 1)
             put(f'{mode}-shortest-{n}', min(r['planMs'] for r in most if r['mode'] == mode) / 1000, 1)
+    put('gain-growth', float(values['gain-256']) / float(values['gain-32']), 1)
     put('gap-128', median([r['ticks'] / limit[r['start'], r['target'], 128]['leastTicks'] for r in rows if r['mode'] == 'parallel' and r['n'] == 128]), 0)
     ways = [(a, b) for a, b, n, mode in by if a == 'cube' and n == 128 and mode == 'parallel']
     put('gain-cube', median([by[a, b, 128, 'overlap']['ticks'] / by[a, b, 128, 'parallel']['ticks'] for a, b in ways]))
@@ -142,19 +158,18 @@ def benchmark():
     # Every shape on its own, from the cube and back.
     lines = []
     for name, title in CLASSES.items():
-        lines.append((r'\addlinespace[3pt]' if lines else '') + r'\multicolumn{11}{@{}l}{\textbf{%s}}\\' % title)
+        lines.append((r'\addlinespace[3pt]' if lines else '') + r'\multicolumn{12}{@{}l}{\textbf{%s}}\\' % title)
         for shape in level.classes[name]:
             if shape == 'cube':
                 continue
-            for a, b, label in (('cube', shape, names()[shape]), (shape, 'cube', r'\quad and back')):
-                g, o, p, c = (by[a, b, 128, m] for m in MODES)
-                lim = limit[a, b, 128]
-                lines.append([label, number(o['overlapKept']), number(lim['leastSteps']), number(o['moduleSteps']), number(p['moduleSteps']),
-                              number(g['moduleSteps']) if g['ok'] else 'stuck', number(c['moduleSteps']), number(lim['leastTicks']),
-                              number(p['ticks']), number(p['peakMoving']), number(p['lift'])])
-    tabular('Shapes', 'lrrrrrrrrrr', [
-        r' & & \multicolumn{5}{c}{Steps} & \multicolumn{4}{c}{Parallel}\\\cmidrule(lr){3-7}\cmidrule(l){8-11}',
-        r'Cube to \dots & kept & least & overlap & parallel & greedy & canonical & least & ticks & most & lift\\'], lines)
+            g, o, p, c = (by['cube', shape, 128, m] for m in MODES)
+            lim, back = limit['cube', shape, 128], next(r for r in home if r['start'] == shape and r['n'] == 128)
+            lines.append([names()[shape], number(o['overlapKept']), number(lim['leastSteps']), number(o['moduleSteps']), number(p['moduleSteps']),
+                          *[number(r['moduleSteps']) if r['ok'] else 'stuck' for r in (g, back)], number(c['moduleSteps']), number(lim['leastTicks']),
+                          number(p['ticks']), number(p['peakMoving']), number(p['lift'])])
+    tabular('Shapes', 'lrrrrrrrrrrr', [
+        r' & & \multicolumn{6}{c}{Steps} & \multicolumn{4}{c}{Parallel}\\\cmidrule(lr){3-8}\cmidrule(l){9-12}',
+        r'Cube to \dots & kept & least & overlap & parallel & greedy & back & canonical & least & ticks & most & lift\\'], lines)
     # From every shape to the next one.
     lines = []
     for a, b in [k[:2] for k in by if k[2] == 128 and k[3] == 'greedy' and 'cube' not in k[:2]]:
@@ -285,33 +300,35 @@ def ablation():
 
 def balance():
     rows, lines = table('balance'), []
-    for mode, title in MODES.items():
-        own = [r for r in rows if r['mode'] == mode]
+    for mode, title in {**MODES, 'back': 'Greedy, back to the cube'}.items():
+        own = [r for r in rows if (homeward(r) if mode == 'back' else r['mode'] == mode and not homeward(r))]
         done = [r for r in own if r['ok']]
         both = [r for r in done if r['freeOk']]
         falls = sum(r['freeOk'] and not r['freeStands'] for r in own)
         more = lambda a, b: 100 * (median([r[a] / r[b] for r in both]) - 1)
-        same = sum(r['ticks'] == r['freeTicks'] for r in both)
-        lines.append([title, len(done), sum(bool(r['line']) for r in done), same, sum(r['freeOk'] for r in own), falls])
+        same = sum(r['ticks'] <= r['freeTicks'] for r in both)
+        lines.append([title, len(own), len(done), sum(bool(r['line']) for r in done), same, sum(r['freeOk'] for r in own), falls])
+        put(f'balance-{mode}-asked', len(own))
+        put(f'balance-{mode}-faster', sum(r['ticks'] < r['freeTicks'] for r in both))
+        put(f'balance-{mode}-most', 100 * (max(r['ticks'] / r['freeTicks'] for r in both) - 1))
         put(f'balance-{mode}', len(done))
         put(f'balance-{mode}-free', sum(r['freeOk'] for r in own))
         put(f'balance-{mode}-falls', falls)
         put(f'balance-{mode}-line', sum(bool(r['line']) for r in done))
         put(f'balance-{mode}-same', same)
         put(f'balance-{mode}-ticks', more('ticks', 'freeTicks'))
-    put('balance-pairs', len(rows) // len(MODES))
-    tabular('Balance', 'lrrrrr', [
-        r' & \multicolumn{3}{c}{With the rule} & \multicolumn{2}{c}{Without it}\\\cmidrule(lr){2-4}\cmidrule(l){5-6}',
-        r'Planner & solved & over the line & as fast as without & solved & would fall\\'], lines)
+    tabular('Balance', 'lrrrrrr', [
+        r' & & \multicolumn{3}{c}{With the rule} & \multicolumn{2}{c}{Without it}\\\cmidrule(lr){3-5}\cmidrule(l){6-7}',
+        r'Planner & Pairs & solved & over the line & as fast as without & solved & would fall\\'], lines)
     lost = sorted({f"{names()[r['start']].lower()} to the {names()[r['target']].lower()}" for r in rows if r['mode'] == 'parallel' and not r['ok']})
     put('balance-lost', ', '.join(lost))
 
 
 def stuck():
     """Why the greedy planner stops: what is shut in, the open cells or the modules that should go there?"""
-    found = ask("""const { job, pairs } = require('./research/study'), { plan, settle } = require('./src/planner'),
+    found = ask("""const { job, pairs, back } = require('./research/study'), { plan, settle } = require('./src/planner'),
         { Space, regions, MODULE } = require('./src/cubes'), count = { all: 0, cells: 0, modules: 0 };
-        for (const n of [32, 64, 128]) for (const pair of pairs) {
+        for (const n of [32, 64, 128]) for (const pair of [...pairs, ...back]) {
           const task = job(pair, n), p = plan({ ...task, options: { mode: 'greedy' } });
           if (p.ok) continue;
           const now = settle(p), space = new Space([...now, ...task.target], { floor: true }), map = space.blank(), at = (list) => list.map((c) => space.at(c));
@@ -348,6 +365,28 @@ def recognition():
     lines += [r'\addlinespace[3pt]', ['Scribbles without a meaning', number(sum(r['sketches'] for r in own)), '--', '--',
                                     percent(sum(r['sure'] for r in own), sum(r['sketches'] for r in own)) + r'\,\%', '--']]
     tabular('Recognition', 'lrrrrr', [r' & & First guess & Among the & Gives & of these\\', r'Input & Number & right & first three & a name & right\\'], lines)
+    # What people have really drawn.
+    real = table('people')
+    known, other = [r for r in real if r['shape'] != 'none'], [r for r in real if r['shape'] == 'none']
+    total = {k: sum(r[k] for r in known) for k in ('sketches', 'first', 'among3', 'sure', 'sureAndRight')}
+    scribbles, named = sum(r['sketches'] for r in other), sum(r['sure'] for r in other)
+    tabular('People', 'lrrrrr', [r' & & First guess & Among the & Gives & of these\\', r'Drawn by people in 20 seconds & Number & right & first three & a name & right\\'], [
+        [f'{len(known)} things that are one of our shapes', number(total['sketches']), percent(total['first'], total['sketches']) + r'\,\%',
+         percent(total['among3'], total['sketches']) + r'\,\%', percent(total['sure'], total['sketches']) + r'\,\%', percent(total['sureAndRight'], total['sure']) + r'\,\%'],
+        [f'{len(other)} other things', number(scribbles), '--', '--', percent(named, scribbles) + r'\,\%', '--']])
+    put('people-things', len(known))
+    put('people-others', len(other))
+    put('people-drawings', total['sketches'])
+    put('people-strange', scribbles)
+    put('people-first', 100 * total['first'] / total['sketches'])
+    put('people-three', 100 * total['among3'] / total['sketches'])
+    put('people-sure', 100 * total['sure'] / total['sketches'])
+    put('people-right', 100 * total['sureAndRight'] / total['sure'])
+    put('people-named', 100 * named / scribbles)
+    ranked = sorted(known, key=lambda r: -r['first'] / r['sketches'])
+    put('people-best', ', '.join(f"{r['thing'].lower()} {r['first']:.0f}" for r in ranked[:4]))
+    put('people-never', sum(not r['first'] for r in known))
+    put('people-each', known[0]['sketches'])
     # The shapes that are hardest to tell.
     hard = sorted(((sum(r['first'] for r in rows if r['shape'] == s and r['kind'] == 'filled') / sum(r['sketches'] for r in rows if r['shape'] == s and r['kind'] == 'filled')), s)
                   for s in {r['shape'] for r in rows if r['kind'] == 'filled'})
@@ -393,9 +432,12 @@ def proportions():
         put('round-' + shape, counts['by'][shape])
 
 
+GRAVITY = 9.81
+
+
 def loads():
     """What the joints of a resting robot have to hold."""
-    rows, lines = table('loads'), []
+    rows, lines, rough = table('loads'), [], []
     for hollow, title in ((False, 'Solid'), (True, 'Hollow')):
         for n in (64, 256, 1024):
             own = [r for r in rows if r['hollow'] == hollow and r['n'] == n]
@@ -403,8 +445,8 @@ def loads():
             pulls = sorted(r['pull'] for r in stand)
             most = pulls[math.ceil(.9 * len(pulls)) - 1]
             name = f"{n}{'-hollow' if hollow else ''}"
-            # A magnet of 10 N/cm2 on a tenth of every face of a cube of water: F/G is 1 / edge in meters.
-            holds = sum(x <= 100 for x in pulls)
+            # A magnet of 10 N/cm2 on a tenth of every face of a cube of water: F/G is 10 / g / edge in meters.
+            holds = sum(x * GRAVITY / 10 <= 100 for x in pulls)
             lines.append([title if n == 64 else '', number(n), len(own) - len(stand), number(median(pulls), 1), number(most),
                           number(median([r['push'] for r in stand])), number(median([r['most'] for r in stand])), percent(holds, len(stand)) + r'\,\%'])
             put(f'loads-{name}-tips', len(own) - len(stand))
@@ -413,13 +455,34 @@ def loads():
             put(f'loads-{name}-push', median([r['push'] for r in stand]))
             put(f'loads-{name}-stress', median([r['most'] for r in stand]))
             put(f'loads-{name}-holds', 100 * holds / len(stand))
+            grips = sorted(r['grip'] for r in stand)
+            slide = [sum(x > limit for x in grips) for limit in (.5, 1)]
+            rough.append([title if n == 64 else '', number(n), len(stand), number(median(grips), 2), number(grips[math.ceil(.9 * len(grips)) - 1], 2), number(grips[-1], 1),
+                          *slide, sum(r['slips'] > 0 for r in stand), number(max(r['loose'] for r in stand), 1)])
+            for key, value in (('median', median(grips)), ('most', grips[-1])):
+                put(f'grip-{name}-{key}', value, 2 if key == 'median' else 1)
+            put(f'grip-{name}-half', slide[0])
+            put(f'grip-{name}-one', slide[1])
+            put(f'grip-{name}-slips', sum(r['slips'] > 0 for r in stand))
         lines.append(r'\addlinespace[3pt]')
+        rough.append(r'\addlinespace[3pt]')
     tabular('Loads', 'lrrrrrrr', [r' & & & \multicolumn{2}{c}{Strongest pull} & Largest & Largest & Would hold\\\cmidrule(lr){4-5}',
                                  r' & $n$ & tips over & median & nine of ten & squeeze & stress & with 1\,cm\\'], lines[:-1])
+    tabular('Rough', 'lrrrrrrrrr', [r' & & & \multicolumn{3}{c}{Friction that is needed} & \multicolumn{2}{c}{More than} & \multicolumn{2}{c}{Slipping feet}\\\cmidrule(lr){4-6}\cmidrule(lr){7-8}\cmidrule(l){9-10}',
+                                    r' & $n$ & Robots & median & nine of ten & most & 0.5 & 1 & robots & most weight\\'], rough[:-1])
+    put('arch-grip', ask("""const cells = Array.from({ length: 13 * 8 }, (_, i) => [i % 13 - 2, 0, Math.floor(i / 13)])
+          .filter(([x, , z]) => { const d = Math.hypot(x - 4, z); return d <= 6.6 && d > 4.6; });
+        return require('./src/loads').loads(cells).robots[0].grip;"""), 2)
+    heavy = [r['ms'] / 1000 for r in table('heavy')]
+    put('heavy', len(heavy))
+    put('heavy-shapes', len({r['shape'] for r in table('heavy')}))
+    put('heavy-median', median(heavy), 1)
+    put('heavy-most', max(heavy), 1)
+    put('heavy-slowest', next(names()[r['shape']].lower() + (' as a hollow shell' if r['hollow'] else '') for r in table('heavy') if r['ms'] / 1000 == max(heavy)))
     for r in rows:
         if r['n'] == 256 and not r['hollow'] and r['shape'] in ('chair', 'bridge', 'tree', 'dinosaur', 'arch', 'heart', 'hand', 'cube', 'table'):
             put('load-' + r['shape'], r['pull'], 0)
-            put('edge-' + r['shape'], 100 / max(r['pull'], .01), 1)
+            put('edge-' + r['shape'], 100 * 10 / GRAVITY / max(r['pull'], .01), 1)
 
 
 def matched():
@@ -439,6 +502,7 @@ def matched():
     put('same-plain', share(False, 'same'))
     put('same-match', share(True, 'same'))
     put('same-possible', share(True, 'possible'))
+    put('same-pairs', len(pairs))
     for key, name in (('moduleSteps', 'match-steps'), ('ticks', 'match-ticks')):
         put(name, 100 * (statistics.geometric_mean([by[(*p, n, True)][key] / by[(*p, n, False)][key] for p in pairs for n in (64, 128, 256, 512)]) - 1))
     said = subprocess.run(['node', '--no-warnings', 'tests/looks.js', 'load'], cwd=ROOT, capture_output=True, text=True, check=True).stdout

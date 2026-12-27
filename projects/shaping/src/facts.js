@@ -118,7 +118,15 @@ export function createFacts({ seek, format }) {
             ]
           : []),
         ...(info?.planMs >= 0
-          ? [['Planning time', format(info.planMs) + ' ms', 'On this device, without the audit.']]
+          ? [
+              [
+                'Planning time',
+                format(info.planMs) + ' ms',
+                info.shared
+                  ? 'On this device, without the audit. Two workers shared the work.'
+                  : 'On this device, without the audit.',
+              ],
+            ]
           : []),
       ]);
     }
@@ -177,8 +185,11 @@ export function createFacts({ seek, format }) {
     ]);
     const { loads } = stage,
       rested = loads?.get(stage.ticks),
-      weights = (x) =>
-        x < 0.05 ? 'None' : format(x, x < 10 ? 1 : 0) + (x === 1 ? ' weight' : ' weights');
+      weights = (x) => {
+        if (x < 0.05) return 'None';
+        const text = format(x, x < 9.95 ? 1 : 0);
+        return text === '1.0' ? '1 weight' : text + ' weights';
+      };
     rows(
       $('loadFacts'),
       rested
@@ -186,7 +197,7 @@ export function createFacts({ seek, format }) {
             [
               'Strongest pull',
               weights(rested.pull),
-              'So much the magnets of one side must hold at least. One weight is that of one module.',
+              'So much the magnets of one side must hold at least, if the sides cannot slide. One weight is that of one module.',
             ],
             [
               'Largest squeeze',
@@ -196,11 +207,15 @@ export function createFacts({ seek, format }) {
             [
               'Largest stress',
               weights(rested.most),
-              'At the edge of a side, where squeezing and bending add up. It has the strongest color in the load view.',
+              'At a corner of a side, where squeezing and bending add up. It has the strongest color in the load view.',
             ],
-            ...(rested.tips
-              ? [['Balance', 'Tips over', 'These numbers hold for feet that stick to the floor.']]
-              : []),
+            rested.tips
+              ? ['Balance', 'Tips over', 'These numbers hold for feet that stick to the floor.']
+              : [
+                  'Needed friction',
+                  rested.grip < 0.005 ? 'None' : format(rested.grip, 2),
+                  'So rough must the floor be that no foot slips: the force to the side, divided by the force downward. Rubber on dry stone reaches about 1.',
+                ],
           ]
         : [['Load', '…', 'Working it out']],
     );

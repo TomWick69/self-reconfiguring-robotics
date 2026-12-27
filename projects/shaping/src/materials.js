@@ -246,7 +246,9 @@ export function bodyMaterial(air) {
         varying vec3 vPart;
         varying vec3 vOut;
         varying vec3 vSpot;
-        flat varying vec3 vState;`,
+        flat varying vec3 vState;
+        flat varying vec3 vHome;
+        flat varying mat3 vTurn;`,
       )
       .replace(
         '#include <project_vertex>',
@@ -254,7 +256,11 @@ export function bodyMaterial(air) {
         vPart = position;
         vOut = normal;
         vState = state;
-        vSpot = ( modelMatrix * instanceMatrix * vec4( transformed, 1.0 ) ).xyz;`,
+        // Where the cube is and how it is turned. It may also be smaller than its cell.
+        mat4 body = modelMatrix * instanceMatrix;
+        vSpot = ( body * vec4( transformed, 1.0 ) ).xyz;
+        vHome = body[3].xyz;
+        vTurn = mat3( normalize( body[0].xyz ), normalize( body[1].xyz ), normalize( body[2].xyz ) );`,
       );
     shader.fragmentShader = shader.fragmentShader
       .replace(
@@ -273,6 +279,8 @@ export function bodyMaterial(air) {
         varying vec3 vOut;
         varying vec3 vSpot;
         flat varying vec3 vState;
+        flat varying vec3 vHome;
+        flat varying mat3 vTurn;
         ${ember}
         // Share of a pixel that lies within a band around a line. A thin band never fills a large pixel.
         float band( float d, float width, float pixel ) {
@@ -353,7 +361,7 @@ export function bodyMaterial(air) {
           vec3 tilt = side.x > 0.9 ? vec3( 0.0, lean.y, -lean.x * sign( vOut.x ) )
             : side.y > 0.9 ? vec3( lean.x, 0.0, -lean.y * sign( vOut.y ) )
             : vec3( lean.x * sign( vOut.z ), lean.y, 0.0 );
-          normal = normalize( normal + ( viewMatrix * vec4( tilt, 0.0 ) ).xyz );
+          normal = normalize( normal + ( viewMatrix * vec4( vTurn * tilt, 0.0 ) ).xyz );
         }
         if ( clear > 0.0 && numbered < 0.5 ) {
           // The rims of the coupling catch the light.
@@ -363,28 +371,28 @@ export function bodyMaterial(air) {
           vec3 tilt = side.x > 0.9 ? vec3( 0.0, away.y, -away.x * sign( vOut.x ) )
             : side.y > 0.9 ? vec3( away.x, 0.0, -away.y * sign( vOut.y ) )
             : vec3( away.x * sign( vOut.z ), away.y, 0.0 );
-          normal = normalize( normal + ( viewMatrix * vec4( tilt, 0.0 ) ).xyz );
+          normal = normalize( normal + ( viewMatrix * vec4( vTurn * tilt, 0.0 ) ).xyz );
         }`,
       )
       .replace(
         '#include <emissivemap_fragment>',
         `#include <emissivemap_fragment>
-        vec3 outward = normalize( vOut );
+        vec3 outward = vTurn * normalize( vOut );
         vec2 close = texture( air, ( vSpot + outward * 0.5 - airLow ) / airSize ).rg,
           wide = texture( air, ( vSpot + outward * 1.45 - airLow ) / airSize ).rg;
         // Every cell around the one before this face is a wall, one unit high. The closer a point is to it, the
-        // less light reaches the point: half of it is gone in the corner.
+        // less light reaches the point: half of it is gone in the corner. All of this happens in the world, because
+        // a cube can be small or turned.
         vec3 facing = side.x > side.y && side.x > side.z ? vec3( sign( vOut.x ), 0.0, 0.0 )
           : side.y > side.z ? vec3( 0.0, sign( vOut.y ), 0.0 ) : vec3( 0.0, 0.0, sign( vOut.z ) );
-        vec3 along = abs( facing.zxy ), across = abs( facing.yzx ), front = vSpot - vPart + facing;
-        vec2 spot = vec2( dot( vPart, along ), dot( vPart, across ) );
+        vec3 along = vTurn * abs( facing.zxy ), across = vTurn * abs( facing.yzx ),
+          front = vHome + vTurn * facing, off = vSpot - vHome;
+        vec2 spot = vec2( dot( off, along ), dot( off, across ) );
         vec4 wall = vec4( full( front + along ), full( front - along ), full( front + across ), full( front - across ) ),
           gap = max( vec4( 0.5 - spot.x, 0.5 + spot.x, 0.5 - spot.y, 0.5 + spot.y ), 0.0 );
         // The floor is a bright wall.
-        if ( front.y < 1.0 ) {
-          wall.y = max( wall.y, 0.45 * along.y );
-          wall.w = max( wall.w, 0.45 * across.y );
-        }
+        if ( front.y < 1.0 )
+          wall = max( wall, 0.45 * vec4( -along.y, along.y, -across.y, across.y ) );
         float corner = dot( wall, 0.5 * ( 1.0 - gap / sqrt( gap * gap + 1.0 ) ) + 0.2 * exp( -16.0 * gap ) ),
           open = ( 1.0 - 0.95 * full( front ) ) * ( 1.0 - 0.3 * wide.r ) * ( 1.0 - min( 0.88, corner ) );
         // A rounded edge looks between two faces, so it asks the air right before it.
@@ -499,7 +507,6 @@ const pieces = (attributes) => {
     return mix( 1.055 * pow( c, vec3( 0.41666 ) ) - 0.055, c * 12.92, step( c, vec3( 0.0031308 ) ) );
   }`;
 
-/** Straight lines of the same width at any distance. The hidden kind shows only what is behind something. */
 /** Colors for the load on a module, from none to the most, in the light and the dark theme. The style sheet has them too. */
 const LOAD = [
   [0xf8ecd2, 0xf5b45f, 0xdc4f2a, 0x6f0f1f],

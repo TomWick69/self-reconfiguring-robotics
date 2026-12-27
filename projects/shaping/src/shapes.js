@@ -1190,8 +1190,14 @@ function makeShape(spec, n, options = {}) {
     if (!Number.isInteger(count) || count < LEAST || count > MOST)
       throw Error('Choose a whole number of modules from ' + LEAST + ' to ' + MOST + '.');
   if (!spec || typeof spec !== 'object') throw Error('No shape was given.');
-  const made = realize(spec, o.base, o);
-  if (o.base !== n) made.best = patched(made.best, n);
+  let made = realize(spec, o.base, o);
+  if (o.base !== n) {
+    made.best = patched(made.best, n);
+    // There may be no room for so many more cells around it, or too few that can go.
+    const { raw, fix } = made.best,
+      change = (fix.adds ? 1 : -1) * fix.changed.length;
+    if (raw.reduce((a, b) => a + b, change) !== n) made = realize(spec, n, o);
+  }
   const { best } = made,
     { block } = best.draft,
     { size } = block,

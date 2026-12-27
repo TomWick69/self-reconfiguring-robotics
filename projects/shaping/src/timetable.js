@@ -299,6 +299,7 @@ class Timetable {
             late_ = way === ARRIVED ? when : l,
             all = late * late_ + step * (late_ - when + far[q]);
           if (!(all < limit) || when - far[q] < first) continue;
+          if (all < price) throw Error('The list of steps promises more than there are.');
           if ((when < room ? marks[q * room + when] : later.get(when * WIDE + q)) === round)
             continue;
           if (count === nodes.size) {

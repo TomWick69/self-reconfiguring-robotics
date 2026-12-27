@@ -130,7 +130,7 @@ cone,model,10,10,10,10,10
 ring,filled,10,6,6,10,6
 ring,outline,10,3,3,7,2
 ring,rough,10,2,2,7,2
-ring,model,10,9,10,10,9
+ring,model,10,9,9,10,9
 cross,filled,10,10,10,10,10
 cross,outline,10,10,10,10,10
 cross,rough,10,8,8,9,8
@@ -236,8 +236,8 @@ penguin,outline,10,9,10,10,9
 penguin,rough,10,9,9,10,9
 penguin,model,10,10,10,8,8
 whale,filled,10,10,10,10,10
-whale,outline,10,10,10,9,9
-whale,rough,10,8,8,8,8
+whale,outline,10,9,10,8,8
+whale,rough,10,8,8,7,7
 whale,model,10,10,10,10,10
 spider,filled,10,7,7,4,4
 spider,outline,10,2,2,1,0

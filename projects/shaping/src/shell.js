@@ -237,8 +237,13 @@ export function scores(list) {
  * Keys that press a button or call a function. Typing in a field is left alone.
  * @param {Record<string, string | (() => void)>} keys
  */
-export function shortcuts(keys) {
+export function shortcuts(keys, ready = () => true) {
   window.addEventListener('keydown', (e) => {
+    // While a video is made, nothing may change. Escape stops it.
+    if (!ready()) {
+      if (e.key === 'Escape') $('cancel').click();
+      return;
+    }
     if (!(e.target instanceof HTMLElement) || $('modal').open || e.altKey || e.ctrlKey || e.metaKey)
       return;
     const { tagName } = e.target,

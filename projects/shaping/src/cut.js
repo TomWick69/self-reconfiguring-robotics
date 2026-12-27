@@ -71,10 +71,10 @@ export function createCut({ camera, changed }) {
     get on() {
       return axis >= 0;
     },
-    /** The box of cells that the cut goes through. */
+    /** The box of cells that the cut goes through. It may still be on its way, but the plane never lies in a cell. */
     around(from, to) {
-      low = from;
-      high = to;
+      low = from.map(Math.round);
+      high = to.map(Math.round);
       settle();
     },
     /** How much of a module is to be seen: 1 for all of it, 0 for nothing. */

@@ -147,7 +147,7 @@ Let $k$ modules lie in a row. How long does a module take from one end around to
 For five modules this is 8. The three extra ticks are the price of the two corners.
 
 \sub{Why the floor is no help}
-Under the robot is a floor. No module may go below it. But the floor does not carry anybody either. It is smooth, and there is no magnet in it. So a module that stands alone beside the robot can climb up on it, but it cannot drive away.
+Under the robot is a floor. No module may go below it. But the floor does not carry anybody either. It has no groove and no magnet to hold on to. So a module that stands alone beside the robot can climb up on it, but it cannot drive away.
 
 This is stricter than it sounds. Two modules side by side can travel all the same: the left one climbs over the right one and comes down on the other side. That takes $2+2=4$ ticks for one cell, and then it is the other one's turn.
 
@@ -216,7 +216,7 @@ Fifty-one of the named shapes are \emph{recipes}. A chair is a seat, a back and 
 \includegraphics[width=\linewidth]{figures/bodies.jpg}\par\vspace{3pt}\captext{Ten round bodies of 1{,}024 cubes each, in their natural colors.}
 \end{plate}
 
-A picture shows only the front. What about the sides? There are three answers. A key or a letter just gets a depth, like a cookie. A bell is turned around its middle line. A mouse is sculpted, and this is how. For every point of the picture the program asks: \emph{what is the largest disc that fits into the picture and holds this point?} The radius of this disc tells how thick the body is there. In the middle of the belly the disc is large, so the belly is thick. In the tail it is small, so the tail is thin and round. From a circle you get a ball, and from a long strip a sausage. This is how your eye does it, too, when it sees a drawing.
+A picture shows only the front. What about the sides? There are three answers. A key or a letter just gets a depth, like a cookie. A bell is turned around its middle line. A mouse is sculpted, and this is how. For every point of the picture the program asks: \emph{what is the largest disc that fits into the picture and holds this point?} The radius of this disc tells how thick the body is there. In the middle of the belly the disc is large, so the belly is thick. In the tail it is small, so the tail is thin and round. From a small dot you get a little ball, and from a long strip a sausage. This is how your eye does it, too, when it sees a drawing. Only very broad parts are held back. Otherwise the belly of a whale would become as deep as the whale is high. So a picture of nothing but one large circle becomes a cushion, 0.4 times as deep as it is wide. If you want a ball from it, let it turn around its middle line.
 
 But depth costs cubes. Take 256 cubes. As a flat piece that is two cubes thick, a mouse has 128 cubes for its front view, enough for two ears. With a belly of six layers it gets far fewer, and the ears are only stumps. So the program turns pictures only from 256 cubes on and sculpts them only from 384 on. With fewer it makes the flat piece. Try it: ask for a mouse with 256 cubes and then with 512. The first one is two cubes thick and the second one five.
 
@@ -325,6 +325,12 @@ A drawing of lines is read in several ways: as lines, as everything that they en
 How often is it right? To find out, a small program scribbled \val{seen-filled-count} filled drawings, slanted, shaky and with specks. The first answer was right for \val{seen-filled-first}\,\% of them, and for \val{seen-filled-three}\,\% the right one was among the first three. With bare outlines it is \val{seen-outline-first}\,\%, and with very rough filled drawings \val{seen-rough-first}\,\%.
 
 There is also a number of which the program cannot be proud. Of \val{seen-nothing} scribbles that show nothing at all, it took \val{seen-something} for something. So it is too eager, just as people see faces in clouds. That is why your drawing is always built as you have drawn it. The name is only an offer.
+
+\textbf{The hard test.} Do you see what is wrong with the test above? The small program bends and shakes \emph{the very pictures} that the answers are taken from. That is like a language test in which you hear only your own teacher. Real people draw differently. So we took drawings of real people. Google once made a game, Quick, Draw!, in which you have 20 seconds to draw a given thing, and it has published 50 million of the drawings. For \val{people-things} of its things we have a shape of our own. We took the first \val{people-each} drawings of each, without looking at them.
+
+The result is sobering. The first answer is right for \val{people-first}\,\%, and for \val{people-three}\,\% the right one is among the first three. For \val{people-never} things the first answer is never right. Think of how you draw a cat in 20 seconds: a circle, two ears, whiskers. Our cat is a whole animal, seen from the side. For the program these two have hardly anything in common.
+
+What do we learn from this? \emph{A test is only as good as its examples.} If you make the examples yourself, you easily make them too easy, and without noticing it. Whoever wants a program that understands scribbles has to let it learn from the scribbles of many people. Ours has not learned from any.
 
 \figc{sketches.pdf}{What the program sees in some test drawings. A green frame means that the answer is right. In the last row nothing is drawn at all, and ``no idea'' is right.}
 
@@ -438,10 +444,10 @@ In natural colors the modules are not all the same any more. If a rocket becomes
 
 With a price, of course. A place of the wrong color costs extra, as if it were up to 12 steps farther away. For a slightly different red it is only one or two steps, and for green instead of red all twelve. Everything else stays as it is: the pairs, the prices $a$ and $b$, and the losses. A module now makes a detour for its color, but not a crazy one.
 
-How much does it help? Less than one would hope. In twelve changes between colorful shapes \val{same-plain}\,\% of the modules ended in a place of their color by chance, and \val{same-match}\,\% with the extra price. Even the best pairing in the world reaches only \val{same-possible}\,\%, because two shapes hardly ever have the same amount of each color. And whoever is in place already stays there, whatever its color. You find the switch in the settings, under \textbf{Match colors}.
+How much does it help? We tried \val{same-pairs} changes between colorful shapes. By chance \val{same-plain}\,\% of the modules end in a place of their color, and with the extra price \val{same-match}\,\%. Even the best pairing in the world reaches only \val{same-possible}\,\%, because two shapes hardly ever have the same amount of each color. And whoever is in place already stays there, whatever its color. You find the switch in the settings, under \textbf{Match colors}.
 
 \sub{How good can it get?}
-The cheapest pairs tell you something else. Compute them once more, but now with the straight distances on the grid, as if nobody were in the way. Then no plan in the world can need fewer steps than these pairs, for in the end every cell has somebody, and nobody gets there on less than the straight way. This makes it possible to judge a plan without knowing the best one. With 128 modules our plans need, in the middle, \val{overlap-easy-over} to \val{overlap-everyday-over} times as many steps as this limit. The best plan lies somewhere in between.
+The cheapest pairs tell you something else. Compute them once more, but now with the straight distances on the grid, as if nobody were in the way. Then no plan in the world can need fewer steps than these pairs, for in the end every cell has somebody, and nobody gets there on less than the straight way. This makes it possible to judge a plan without knowing the best one. With 128 modules our plans for easy shapes need, in the middle, \val{overlap-easy-over} times as many steps as this limit, and for everyday shapes \val{overlap-everyday-over} times. The best plan lies somewhere in between.
 
 \begin{questions}
 \item Compute the steps for A to Y, B to X and C to Z, once with the ways and once with the losses.
@@ -451,7 +457,7 @@ The cheapest pairs tell you something else. Compute them once more, but now with
 \answers{1. $8+1+5=14$, and $12+1+1+0=14$. 2. Yes. Every sum of a module and a cell stays the same. 3. Module 1 wraps up onto 2 and module 4 onto 3. That is 4 steps, and only 2 ticks, because the two do not disturb each other.}
 
 \topic{Doors, rooms and other traps}\label{traps}
-The planner that always sends the nearest module gets stuck in \val{stuck} of \val{greedy-asked} tasks. In \val{stuck-cells} of these it has walled in the cells that were still open. How does that happen, and how can you avoid it?
+The planner that always sends the nearest module gets stuck in \val{stuck} of \val{greedy-all} tasks. In \val{stuck-cells} of these it has walled in the cells that were still open. How does that happen, and how can you avoid it?
 
 \sub{Do not close the door}
 Modules that have reached their place stay there for good. For all others they are walls from then on. Walls make rooms. And a room can have a door: a cell that is still open and will be filled some time.
@@ -501,11 +507,11 @@ So far everything was about good plans. But is there always one at all? Yes, and
 \textbf{Second half.} How does a line become a chair? That looks much harder, because one would have to think of doors again. But there is a trick, and it is the prettiest one in this guide: \emph{plan it the other way around.} Turn the chair into the line, for you know how to do that. Then play the film backwards.
 
 \sub{May one play a film backwards?}
-Only if every move is allowed backwards, too. Look at the rules. A slide has two resting modules beside it, one at the old cell and one at the new one. Backwards these are the same two. A wrap goes around one module through the corner cell. Backwards it goes around the same module through the same corner. In each tick the same modules rest, so the backbone is the same as well. So every legal film is legal backwards.
+Only if every move is allowed backwards, too. Look at the rules. A slide has two resting modules beside it, one at the old cell and one at the new one. Backwards these are the same two. A wrap goes around one module through the corner cell. Backwards it goes around the same module through the same corner. In each tick the same modules rest, so the backbone is the same as well. So every legal film is legal backwards. Only the names change: a module that ended in some cell of the chair now begins there. As all modules are alike, this does not matter.
 
 With a floor it stays true, because nobody was below it in the film. A ball that falls to the ground could not do that. But our modules do not fall. They are always held.
 
-The two better planners use this trick as well. They plan every change twice, once from the start and once from the target, and keep the shorter film. Sometimes a shape is hard to build but easy to take apart.
+The two better planners use this trick as well. They plan every change twice, once from the start and once from the target, and keep the shorter film. If both take equally long, they keep the one with fewer steps. Sometimes a shape is hard to build but easy to take apart.
 
 \sub{How long is the long way?}
 Let the robot have $n$ modules. The first one has a short way to the line. The second one has to go one cell farther, the third one two cells, and the last one about $n$. So the first half takes about
@@ -576,7 +582,7 @@ Let $m$ modules have to go, each of them $L$ steps. One after the other this tak
 \[T\approx L+\frac mw-1 .\]
 Now turn this around. From a plan you know $m$, $L$ and $T$, so you can compute how many lanes it must have had:
 \[w\approx\frac{m}{T-L+1}.\]
-For the heart 89 modules have to go, with $763/89=8.6$ steps each, and it takes 46 ticks. So $w=89/(46-8.6+1)=2.3$ lanes.
+For the heart 89 modules have to go, with $817/89=9.2$ steps each, and it takes 46 ticks. So $w=89/(46-9.2+1)=2.4$ lanes.
 
 \figc{lanes.pdf}{As if the modules ran in lanes, one tick apart: how many lanes would explain the length of each change?}
 
@@ -589,14 +595,14 @@ The picture tells a lot about shapes. For a hand or a dome the modules can arriv
 
 At the beginning only a few can go, because only the outer ones are loose. At the end only a few cells are left. How many are outer ones at all? A solid cube with an edge of $s\ge2$ modules has $s^3$ of them, and $(s-2)^3$ lie inside. So on the outside are
 \[s^3-(s-2)^3=6s^2-12s+8 .\]
-For $s=5$ these are 98 of 125, and for $s=8$ only 296 of 512. The crowd is in the middle. In the hollow sphere it comes late. In the first eight ticks at most eight modules are on their way there, and the most, 21 of them, only in the nineteenth of 21 ticks.
+For $s=5$ these are 98 of 125, and for $s=8$ only 296 of 512. The crowd is in the middle. In the hollow sphere it comes late. In the first eight ticks at most nine modules are on their way there, and the most, 21 of them, only in the nineteenth of 21 ticks.
 
 \begin{questions}
 \item 60 modules have to go 8 steps each. How long does it take one after the other, in one lane, and in three lanes?
-\item From the cube to the dome 83 modules go 519 steps in 37 ticks. Compute the number of lanes.
+\item From the cube to the dome 83 modules go 511 steps in 37 ticks. Compute the number of lanes.
 \item Why can the number of lanes never be larger than the number of modules that move at the same time?
 \end{questions}
-\answers{1. 480, then $8+60-1=67$, then $8+20-1=27$ ticks. 2. $L=519/83=6.3$, so $w=83/(37-6.3+1)=2.6$. 3. In every tick each lane has at most one module that has just started, and all of them are on their way together.}
+\answers{1. 480, then $8+60-1=67$, then $8+20-1=27$ ticks. 2. $L=511/83=6.2$, so $w=83/(37-6.2+1)=2.6$. 3. In every tick each lane has at most one module that has just started, and all of them are on their way together.}
 
 \topic{Standing on its own feet}\label{feet}
 So far the robot could not fall apart. But it could still fall over. While a bridge grows, for a moment there is only one pier, with a heavy beam that sticks out. If you like, the planner takes care of this as well. The switch is called \emph{Floor and balance}.
@@ -629,7 +635,7 @@ While a module moves, the center of mass moves too. And the feet change, since a
 \captext{A cube becomes a bridge, both times in tick 24. Left without the rule: the beam hangs in the air, and the robot would fall. Middle with the rule: a part of the cube stays behind as a counterweight. Right: the margin in every tick.}
 \end{plate}
 
-Without the rule \val{balance-parallel-falls} of \val{balance-pairs} changes would fall over on the way. With it the planner finds a safe way for all \val{balance-parallel} of them, and \val{balance-parallel-same} times this costs not a single tick. Still, the promise that it always works is gone in general, because a line can fall over.
+Without the rule \val{balance-parallel-falls} of \val{pairs} changes would fall over on the way. With it the planner finds a safe way for all \val{balance-parallel} of them, and \val{balance-parallel-same} times this costs not a single tick. Still, the promise that it always works is gone in general, because a line can fall over.
 
 \tryit{Sculpt a mast of 13 modules with an arm of 3. Switch on \textbf{Floor and balance}. The swarm builds it. Now sculpt a mast of 12 with an arm of 4, and the program tells you why it will not. Do you see it from $k^2$ and $h$?}
 
@@ -673,19 +679,30 @@ The uppermost joint has the hardest job. It lies $\frac{b-1}2$ above the middle.
 Layers $b$ & 1 & 2 & 3 & 4 & 6 & 8\\\midrule
 $(3b-2)/b^2$ & 1 & 1 & 0.78 & 0.63 & 0.44 & 0.34\\
 Pull for $k=8$ & 64 & 64 & 49.8 & 40 & 28.4 & 22\\
-The simulator says & 64.0 & 63.9 & 51.4 & 43.3 & & \\\bottomrule
+The simulator says & 64.0 & 63.9 & 52.3 & 44.9 & 36.2 & 30.8\\\bottomrule
 \end{tabular}
 \end{center}
 So a second layer does not help \emph{at all}. It makes the lever longer, but it brings its own weight along, and the two cancel. Only from three layers on does it get better, and slowly. For many layers the pull is about $3k^2/b$. If the arm is to be twice as long, it has to be four times as thick.
 
-The simulator computes this without the formula. Its numbers are a bit higher for thick arms, because its wall is made of cubes as well and gives way a little.
+The simulator computes this without the formula, here for an arm on a wall of 20 by 20 modules. Its numbers are a bit higher for thick arms, because its wall is made of cubes as well and gives way a little.
+
+\sub{Bent in two directions at once}
+In a table top a joint can be bent to the front and to the side at the same time. Do the two bends add up?
+
+Think of the magnet in the middle of the face again. It pulls the two cubes together, and the cubes press against each other somewhere on the face. If the joint is bent to the front, the place where they press moves to the front edge. If it is bent to the side, it moves to the side edge. In both cases it is half a cell away from the magnet at most. And if it is bent in \emph{both} directions, the place moves into the corner. There it is half a cell to the front \emph{and} half a cell to the side, both at once! So the same pressure helps against both bends. With $M_b$ and $M_c$ for the two bends and $N$ for the pull along the joint, the magnet has to hold
+\[p=N+2\cdot\text{the larger one of }M_b\text{ and }M_c .\]
+Our first program added them up and asked for too much, for some shapes nearly a third.
+
+With the color in the picture it is different. It shows how hard the material itself has to work at the worst place of the face. The worst place is a corner, and there the two bends do add up: $|N|+6\,(M_b+M_c)$. Why 6? If the material is elastic, the pressure grows evenly from the middle to the edge. Such a wedge has its lever at $\frac13$ and not at $\frac12$, and it is twice as high at the edge as on average.
 
 \sub{A beam and an arch}
 An arm is the worst thing that one can build. Here is the same gap of nine cells, crossed in three ways with two layers of modules.
 
 \figc{spans.pdf}{Pale modules carry little, and dark ones much. All three use the same scale. The numbers are the strongest pulls that the simulator computes.}
 
-The beam lies on both sides. It hangs through in the middle and bends the other way at its ends, and so it needs only about a sixth of the pull. The arch is better still. In an arch nearly every module just presses on the next one, and pressing is easy: no magnet has to hold anything. This is why people could build bridges from loose stones two thousand years ago, without any mortar.
+The beam lies on both sides. It hangs through in the middle and bends the other way at its ends, and so it needs only about a sixth of the pull. The arch is better still. In an arch nearly every module just presses on the next one, and pressing is easy: no magnet has to hold anything. This is why people could build bridges from loose stones two thousand years ago.
+
+But an arch has a price, too. Stand with your legs wide apart on a wet floor, and you know it: the feet want to slide outward. An arch pushes to the side with its feet, and somebody has to push back. In a stone bridge the rocks on both banks do this. In our program the floor is \emph{rough}, and a foot that presses on it never slips. How rough does it have to be? Divide the force to the side by the force downward. For the arch in the picture this is \val{arch-grip}. A rubber sole on dry stone reaches about 1, but hard plastic on wood only 0.2 to 0.4. On a smooth table this arch would glide apart. The page tells you this number under \emph{Numbers}, as \emph{Needed friction}.
 
 \sub{How to find the forces in any shape}
 A dinosaur is neither an arm nor an arch. There is no formula for it. But there is a rule that is always true: \emph{whatever rests is in balance}. All forces on a module add up to nothing.
@@ -704,14 +721,14 @@ $x_2$ & 0 & 0.5 & 1 & 1.25 & 1.5 & 2\\\bottomrule
 \end{center}
 The simulator does the same with more unknowns. A module can shift in three directions and turn around three axes. That makes six unknowns, so there are 12{,}288 for 2{,}048 modules. And it is less patient. In every round it looks at which direction the error falls fastest, and it first moves whole blocks of modules at once, because news travels only one module per round otherwise. The method is called \emph{conjugate gradients} and is from 1952.
 
-One thing is special: the floor. It can push but not pull, for our robot is not glued to it. So if a corner of a foot would have to pull, the program lets it go and computes everything again. Sometimes another corner then sinks into the floor and has to come back, and then the first one again, round and round. Our first program ran in such a circle with the mug, and we noticed it only because we ask a simple question after each calculation: \emph{does the floor carry as much as the robot weighs?} It did not. Now every step goes only as far as it brings the robot closer to rest.
+One thing is special: the floor. To the side it holds on to every foot that presses on it. But it can only push and not pull, for our robot is not glued to it. So if a corner of a foot would have to pull, the program lets it go and computes everything again. Sometimes another corner then sinks into the floor and has to come back, and then the first one again, round and round. Our first program ran in such a circle with the mug, and we noticed it only because we ask a simple question after each calculation: \emph{does the floor carry as much as the robot weighs?} It did not. Now every step goes only as far as it brings the robot closer to rest.
 
 \sub{What it finds}
 \begin{plate}
 \shot{.242}{load-chair.jpg}{Chair: \val{load-chair}}\hfill\shot{.242}{load-bridge.jpg}{Bridge: \val{load-bridge}}\hfill\shot{.242}{load-tree.jpg}{Tree: \val{load-tree}}\hfill\shot{.242}{load-dinosaur.jpg}{Dinosaur: \val{load-dinosaur}}
 \par\vspace{7pt}\captext{Four robots of 256 modules and their strongest pulls. Each picture has its own scale.}
 \end{plate}
-The bridge and the tree have an easy life. In the chair the darkest modules are those where a leg meets the seat. But the strongest \emph{pull} is somewhere else, in the middle of the edge of the seat. The seat is only one module thick, and between the legs it hangs through like the beam above. The dinosaur has a problem with its ankles. Each leg is a single module wide there and carries half of the animal. The body does not stand exactly above it, and so it bends the ankle to the side. The pull comes from this bending: the joint is pressed together by almost 60 weights, and at its outer edge it still opens.
+The bridge and the tree have an easy life. In the chair the darkest modules are those where a leg meets the seat. But the strongest \emph{pull} is somewhere else, in the middle of the edge of the seat. The seat is only one module thick, and between the legs it hangs through like the beam above. The dinosaur has a problem with its ankles. Each ankle is two modules wide, but from front to back it is only a single module thick, and it carries half of the animal. The weight of the body does not lie exactly above the ankle but more than one cell in front of it. So the body bends the ankle forward, just as you feel it in your calves when you lean forward. The pull comes from this bending: the joint is pressed together by almost 60 weights, and at one of its edges it still opens.
 
 \begin{tab}{All \val{shapes} shapes, solid and hollow. The numbers are medians over the shapes that stand. ``Nine of ten'' is the pull that nine of ten of them do not exceed.}
 \TabLoads
@@ -721,9 +738,11 @@ Look at the first columns. A larger robot of the same shape needs \emph{stronger
 \sub{And with real magnets?}
 These are rough numbers for a feeling, and not measurements. A flat magnet holds about 10 newtons for each square centimeter. Suppose that a tenth of every face is magnet. Let the cubes have an edge of $a$ meters, and let them be as heavy as water. Then one joint holds
 \[F=0.1\cdot100{,}000\cdot a^2=10{,}000\,a^2\ \text{newtons},\]
-and one cube weighs $G=1000\cdot9.8\cdot a^3\approx10{,}000\,a^3$ newtons. So a joint can hold $\frac FG=\frac1a$ weights of a module, and a robot with the strongest pull $p$ holds if
+and one cube weighs $G=1000\cdot9.8\cdot a^3\approx10{,}000\,a^3$ newtons. So a joint can hold $\frac FG=\frac1a$ weights of a module, and in a robot with the strongest pull $p$ no joint opens if
 \[p\le\frac1a,\qquad\text{that is}\qquad a\le\frac1p\ \text{meters}.\]
 Cubes of 5\,cm can hold $1/0.05=20$. They could hang in a chain of 20 or stick out in an arm of four. Cubes of 5\,mm can hold 200, which makes a chain of 200 or an arm of fourteen. Both chains are \emph{one meter} long. The smaller the cubes, the more of them can hang on one another. This is the same reason why an ant can carry far more than its own weight, and an elephant cannot.
+
+(This looks only at pulling. Whether the cubes slide along each other at a joint, or twist, depends on how the joint is built. A pin or a groove can prevent it.)
 
 The chair of the picture needs cubes of at most \val{edge-chair}\,cm, and the dinosaur needs cubes of at most \val{edge-dinosaur}\,cm. So the microbots of the film have to be small, and that they are.
 
@@ -788,9 +807,9 @@ Does this ever happen, that the auditor says no? It did, while we were writing t
 
 Do you see the mistake? Take your time.
 
-Later a \emph{new} module may arrive and hold on to the one that wants to leave, and to nobody else. The old way around is still there, and it still links the old neighbors. But the new one hangs in the air as soon as its only friend leaves. All our tests went well, and 160 long plans were exactly the same as before. Then the big contest ran again, with thousands of random robots, and the auditor wrote: \emph{``The backbone falls apart in tick 3: only 56 of 57 resting modules hang together.''}
+Later a \emph{new} module may arrive and hold on to the one that wants to leave, and to nobody else. The old way around is still there, and it still links the old neighbors. But the new one hangs in the air as soon as its only friend leaves. All our tests went well. Then the big contest ran again, with thousands of random robots, and the auditor wrote: \emph{``The backbone falls apart in tick 3: only 56 of 57 resting modules hang together.''}
 
-Four of 2{,}400 plans were wrong. That is one in 600, and we would never have seen it by looking. Now the planner also asks whether the old way reaches every neighbor that is there today. And a new test changes a robot cell by cell, 20{,}000 times, and compares each remembered answer with a fresh one. With the old mistake it fails after ten changes.
+Only a few of these thousands of plans were wrong, and we would never have seen it by looking. Now the planner also asks whether the old way reaches every neighbor that is there today. And a new test changes a robot cell by cell, 20{,}000 times, and compares each remembered answer with a fresh one. With the old mistake it fails after ten changes.
 
 There are two lessons. Whoever remembers something has to know what would make it wrong. And whoever makes a program faster should have somebody at hand who does not believe him.
 
@@ -825,7 +844,9 @@ Four planners get the same tasks. There are nineteen shapes in three classes. Th
 \par\vspace{7pt}\captext{The nineteen shapes of the contest. The first four are easy, the next nine are everyday things, and the last six are the mean ones.}
 \end{plate}
 
-Each planner goes from the cube to every other shape, back again, and from each shape to the next one. These are \val{balance-pairs} tasks, with 32, 64 and 128 modules. The two better planners also got some of these tasks with 256 and 512. The auditor replayed all \val{plans} plans and accepted every one.
+Each planner goes from the cube to every other shape, and from each shape to the next one. These are \val{pairs} tasks, each with 32, 64 and 128 modules. The two better planners also got some of these tasks with 256 and 512. The auditor replayed all \val{plans} plans and accepted every one.
+
+And the way back to the cube? For the three good planners it is no new task, because they find the same film and play it backwards. If we counted it all the same, every number would be in the average twice, and the contest would look larger than it is. Only ``nearest first'' plans in a single direction. So it had to do the way back as well: from the cube to the other shapes it arrived \val{greedy-out} times out of \val{greedy-out-asked}, and back only \val{greedy-back} times. These ways back are not in the table.
 
 \begin{tab}{The contest with 128 modules. Steps and ticks are medians over the everyday tasks that a planner has solved.}
 \begin{tabularx}{\linewidth}{@{}Ycccrr@{}}\toprule
@@ -840,7 +861,7 @@ Over a line & \val{canonical-easy-128} & \val{canonical-everyday-128} & \val{can
 
 The \emph{median} is the number in the middle. Half of the plans are shorter, and half are longer. One terribly long plan cannot spoil it, as it would spoil an average.
 
-The table has a clear message. ``Nearest first'' fails in half of all tasks, and the larger the robot is, the more often. The other three always get there, as they must. ``One by one'' needs the fewest steps. ``All at once'' needs a few more, because now and then somebody has to make way, but it is much faster.
+The table has a clear message. ``Nearest first'' solves only \val{greedy-solved} of \val{greedy-asked} tasks, and the larger the robot is, the more often it fails. The other three always get there, as they must. ``One by one'' needs the fewest steps. ``All at once'' needs a few more, because now and then somebody has to make way, but it is much faster.
 
 \sub{How far from the best?}
 Section \ref{who} had a limit that no plan can beat: the cheapest pairs, as if nobody were in the way. Each dot in this picture is a task. A dot at 1 would be a perfect plan.
@@ -861,7 +882,7 @@ Can you see why? Take eight times as many modules. The robot is then twice as wi
 
 But moving needs room, and there is room only on the outside. The outside becomes four times as large, so four times as many modules can be on their way at once. If 16 times the work is done by four times as many, it takes four times as long. So ``all at once'' becomes four times slower and ``one by one'' 16 times slower, and the gain is \emph{four} times as large.
 
-Does that fit? From 32 to 256 modules, which is eight times as many, the gain grows from \val{gain-32} to \val{gain-256}. That is 4.0 times. For such a rough argument this is remarkably close. In general the work grows like $n^{4/3}$, and the time like $n^{2/3}$ if all go at once.
+Does that fit? From 32 to 256 modules, which is eight times as many, the gain grows from \val{gain-32} to \val{gain-256}. That is \val{gain-growth} times. For such a rough argument this is close. In general the work grows like $n^{4/3}$, and the time like $n^{2/3}$ if all go at once.
 
 \sub{How long does it think?}
 \figc{growth-spoken.pdf}{Above: how long the planning takes, in thousandths of a second. Below: how long the film is. Upward, each line means ten times as much, and sideways each mark means twice as many modules.}
@@ -881,7 +902,7 @@ You have met four ideas: compare many pairs, use prices, plan from both ends, an
 
 \figc{ablation.pdf}{All tasks with 128 modules, each time with one idea less. To the right of the line the plan has become longer.}
 
-To take the first pair that fits is the worst choice. Then the film takes \val{1-candidate-parallel-128} times as long. Without prices it is \val{no-prices-parallel-128} times, and if you plan in one direction only, \val{one-way-parallel-128} times. But look at the dots to the left of the line. For \val{lucky} of the \val{balance-pairs} tasks one of the simpler ways finds a shorter film, by luck. No rule is always right here.
+To take the first pair that fits is the worst choice. Then the film takes \val{1-candidate-parallel-128} times as long. Without prices it is \val{no-prices-parallel-128} times, and if you plan in one direction only, \val{one-way-parallel-128} times. But look at the dots to the left of the line. For \val{lucky} of the \val{pairs} tasks one of the simpler ways finds a shorter film, by luck. No rule is always right here.
 
 One more thing about such averages. Suppose that one plan becomes twice as long and another one half as long. The usual average of 2 and $\frac12$ is 1.25, and that sounds as if things had become worse. But they balance each other. For factors you have to multiply and take the root: $\sqrt{2\cdot\frac12}=1$. This is the \emph{geometric mean}, and the numbers above are such means.
 
@@ -900,13 +921,13 @@ Shapes with names are tidy. So there were also \val{random-pairs} pairs of rando
 \topic{What it cannot do}\label{limits}
 \begin{itemize}
 \item \textbf{Nobody has built it.} Everything here happens in the computer. There are no motors, no batteries, no dust and no broken modules.
-\item \textbf{The planner does not ask how strong the joints are.} The page can compute what they have to hold (Section \ref{loads}). But the planner does not look at these numbers. It would send a module out onto an arm that breaks.
+\item \textbf{The planner does not ask how strong the joints are.} The page can compute what they have to hold (Section \ref{loads}). But the planner does not look at these numbers. It would send a module out onto an arm that breaks. And it takes for granted that the floor is rough enough.
 \item \textbf{Cubes fit too well here.} When a cube slides, it fills its cells completely. Real ones need a little air, or rounded edges.
 \item \textbf{One brain knows everything.} The film has one too, by the way. But a real swarm would be safer if the modules could decide for themselves and talk only to their neighbors.
-\item \textbf{It knows its list and nothing else.} If you type ``something to sit on'', it does not think of a chair. The list is long, with \val{named} shapes: from \val{asked-coco} everyday objects that a program for photos has to know, it knew \val{known-coco} at once. But it is a list, and behind the words there is no understanding. Everything else you have to draw, sculpt or load.
+\item \textbf{It knows its list and little else.} If you type ``something to sit on'', it does not think of a chair. The list is long, with \val{named} shapes: from \val{asked-coco} everyday objects that a program for photos has to know, it knew \val{known-coco} at once. But it is a list, and behind the words there is no understanding. Everything else you have to draw, sculpt or load. And if you draw it, the program builds your drawing, but it seldom knows what you have drawn.
 \item \textbf{Few cubes make rough shapes.} Even with up to 2{,}048 cubes, fine details such as bicycle spokes remain coarse sketches.
 \item \textbf{With balance there is no promise.} Then the planner may give up although there is a way.
-\item \textbf{The plans are good, but not the best.} To find the best one is hard for every program in the world, as others have proved.
+\item \textbf{The plans are good, but not the best.} To find the best one is hard for every program in the world, as others have proved. And our planners have run only against each other, not against those of other groups.
 \end{itemize}
 
 \sub{And real cubes?}
@@ -988,6 +1009,7 @@ Lane & A line of modules that walk one behind the other.\\
 Foot & The smallest area without dents that covers all modules on the floor.\\
 Margin & How far the center of mass is inside the foot.\\
 Pull & How strongly a joint has to hold, in weights of a module.\\
+Needed friction & How hard a foot pushes to the side, divided by how hard it presses down.\\
 Auditor & The second program. It replays every plan and believes nothing.\\
 \end{tabularx}\endgroup\end{plate}
 
@@ -1009,6 +1031,7 @@ $6s^2-12s+8$ & Modules on the outside of a cube with the edge $s\ge2$\\
 $k^2<h$ & A mast of $h$ modules stands with an arm of $k$\\
 $(h-k^2)/(2(h+k))$ & Its margin\\
 $k^2(3b-2)/b^2$ & The strongest pull in an arm of $k$ modules with $b$ layers\\
+$N+2\max(M_b,M_c)$ & What a joint has to hold that is pulled and bent in two directions\\
 pivot $=$ from $+$ to $-$ corner & The module around which a wrap goes\\
 $3/N$ & If $N$ random tests go well, most likely fewer cases than this share go wrong\\
 $p\le1/a$ & Rough limit for the strongest pull $p$ if the cubes have an edge of $a$ meters\\\bottomrule

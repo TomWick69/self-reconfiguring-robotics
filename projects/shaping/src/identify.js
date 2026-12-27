@@ -570,7 +570,10 @@ function identifyOne(text) {
   const sign = signed(input) ?? (/[\p{L}\p{N}]/u.test(input) ? null : pictured(input)[0]);
   if (sign) return preset(sign, 'name', 1);
   // Text in quotes is meant letter by letter.
-  const quoted = input.match(/["“”„'‘’«»]([^"“”„'‘’«»]+)["“”'‘’«»]/);
+  // An apostrophe within a word, such as in "let's", is no quote.
+  const quoted = input.match(
+    /(?:^|[^\p{L}\p{N}])["“”„'‘’«»]((?:[\p{L}\p{N}]['’](?=[\p{L}\p{N}])|[^"“”„'‘’«»])+)["“”'‘’«»](?![\p{L}\p{N}])/u,
+  );
   if (quoted) return spell(quoted[1]);
   const words = clean(input).split(' ').filter(Boolean);
   if ([...input].length === 1 || !words.length) return spell(input);
@@ -1093,7 +1096,7 @@ function stroke({ width: w, data }) {
   for (let i = 0; i < data.length; i++) {
     if (!data[i]) continue;
     ink++;
-    if (!data[i + 1]) edge++;
+    if (i % w === w - 1 || !data[i + 1]) edge++;
     if (!data[i + w]) edge++;
   }
   const { wide, high } = frame({ width: w, height: data.length / w, data }, 0);

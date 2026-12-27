@@ -2,7 +2,7 @@
 
 A swarm of equal cubes becomes whatever you ask for, in the spirit of the microbots in *Big Hero 6*. You type a word, draw, sculpt, or load a picture or a 3D model. The page works out the cells, plans a legal move for every single cube, and shows the change in 3D. A second program that shares no code with the planner replays each plan before it counts as passed.
 
-**[Open Shaper](https://tomwick69.github.io/self-reconfiguring-robotics/shaping/shaper.html)**, or download [`Shaper.html`](Shaper.html) and open it with a double click. It is one file, works offline and sends nothing anywhere. New here? The [study guide](guides/guide-shaping.pdf) (36 pages) explains everything in easy language. The [paper](papers/shaping.pdf) (38 pages) has the proofs, all measurements and the related work.
+**[Open Shaper](https://tomwick69.github.io/self-reconfiguring-robotics/shaping/shaper.html)**, or download [`Shaper.html`](Shaper.html) and open it with a double click. It is one file, works offline and sends nothing anywhere. New here? The [study guide](guides/guide-shaping.pdf) (45 pages) explains everything in easy language. The [paper](papers/shaping.pdf) (47 pages) has the proofs, all measurements and the related work.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="research/figures/page-dark.jpg">
@@ -29,7 +29,7 @@ A new wish can come at any time. The swarm starts from the cells where it is at 
 The menu with the eye changes the view:
 
 - **Natural colors** show a tree in green and brown, a picture in the colors of its pixels and a 3D file in those of its materials. With **Match colors** in the settings, modules make a small detour to a place that has their color.
-- **Load** shows how hard every joint has to work. The strongest pull and the largest squeeze are listed under **Numbers**, in weights of one module.
+- **Load** shows how hard every joint has to work. The strongest pull and the largest squeeze are listed under **Numbers**, in weights of one module, and also how rough the floor has to be so that no foot slips.
 - **Cut open** takes away one side of the swarm along x, y or z, so that one can look inside.
 
 Keys: `/` field, `Space` play, arrows step, `D` draw, `S` sculpt, `A` add to the chain, `C` colors, `I` cut open, `[` `]` move the cut, `F` hide the controls, `0` fit the view. A link can open a certain change, such as `Shaper.html?from=cube&shape=heart&n=128&mode=overlap`. The other parameters are `text`, `hollow=1`, `support=1`, `match=1`, `colors`, `cut` (such as `cut=x:0.4`), `t` and `play=0`.
@@ -49,23 +49,25 @@ A module can only **slide** along two resting neighbors (1 tick) or **wrap** aro
 
 ## Results
 
-19 shapes, 54 pairs, 700 plans, all accepted by the auditor. Medians over the solved pairs.
+19 shapes, 36 pairs, 538 plans, all accepted by the auditor. Medians over the solved pairs. The way from a shape back to the cube does not count as a pair of its own, because three of the planners find the same plan for it, played backwards. Only *Nearest first* had to do it as well. It arrived 38 of 54 times on the way out and 11 of 54 times on the way back.
 
 | Class | Modules | Nearest first | One by one | All at once | Over a line |
 | --- | ---: | --- | --- | --- | --- |
-| Easy | 32 | 6 of 8, 52 steps | 8 of 8, 59 steps | 8 of 8, 61 steps, **12 ticks** | 8 of 8, 1,275 steps |
-| | 64 | 5 of 8, 110 | 8 of 8, 170 | 8 of 8, 176, **17** | 8 of 8, 4,944 |
-| | 128 | 3 of 8, 131 | 8 of 8, 342 | 8 of 8, 374, **28** | 8 of 8, 19,039 |
-| Everyday | 32 | 20 of 27, 98 | 27 of 27, 85 | 27 of 27, 93, **14** | 27 of 27, 1,288 |
-| | 64 | 12 of 27, 277 | 27 of 27, 238 | 27 of 27, 274, **29** | 27 of 27, 5,059 |
-| | 128 | 10 of 27, 645 | 27 of 27, 549 | 27 of 27, 603, **41** | 27 of 27, 19,671 |
-| Adversarial | 32 | 12 of 19, 114 | 19 of 19, 60 | 19 of 19, 72, **16** | 19 of 19, 1,283 |
-| | 64 | 8 of 19, 310 | 19 of 19, 243 | 19 of 19, 269, **42** | 19 of 19, 5,036 |
-| | 128 | 5 of 19, 1,463 | 19 of 19, 1,055 | 19 of 19, 1,239, **74** | 19 of 19, 19,691 |
+| Easy | 32 | 4 of 5, 59 steps | 5 of 5, 68 steps | 5 of 5, 72 steps, **15 ticks** | 5 of 5, 1,282 steps |
+| | 64 | 3 of 5, 272 | 5 of 5, 242 | 5 of 5, 240, **22** | 5 of 5, 5,078 |
+| | 128 | 2 of 5, 160 | 5 of 5, 501 | 5 of 5, 533, **34** | 5 of 5, 19,028 |
+| Everyday | 32 | 17 of 18, 98 | 18 of 18, 88 | 18 of 18, 95, **15** | 18 of 18, 1,321 |
+| | 64 | 11 of 18, 335 | 18 of 18, 268 | 18 of 18, 311, **30** | 18 of 18, 5,067 |
+| | 128 | 10 of 18, 645 | 18 of 18, 605 | 18 of 18, 632, **44** | 18 of 18, 19,699 |
+| Adversarial | 32 | 10 of 13, 94 | 13 of 13, 60 | 13 of 13, 72, **16** | 13 of 13, 1,318 |
+| | 64 | 8 of 13, 310 | 13 of 13, 243 | 13 of 13, 275, **39** | 13 of 13, 5,036 |
+| | 128 | 5 of 13, 1,463 | 13 of 13, 1,284 | 13 of 13, 1,517, **81** | 13 of 13, 19,691 |
 
-If one module moves after the other, a plan takes as many ticks as steps. With 128 modules, moving all at once is 12 times faster at the median, and with 512 modules 32 times. Such a plan is ready after 0.2 to 3.3 seconds. With 1,024 modules it takes 0.7 to 8 seconds, and with 2,048 modules 2.6 to 35. The adversarial class has a hollow cube, a hollow sphere, a helix, an hourglass, two combs that reach into each other, and a thin bridge.
+If one module moves after the other, a plan takes as many ticks as steps. With 128 modules, moving all at once is 13 times faster at the median, and with 512 modules 29 times. Such a plan is ready after 0.3 to 4 seconds. With 1,024 modules it takes 0.4 to 9 seconds, and with 2,048 modules 4 to 40. The adversarial class has a hollow cube, a hollow sphere, a helix, an hourglass, two combs that reach into each other, and a thin bridge.
 
 `parallel` and `overlap` also solved every pair they got with 256 and 512 modules, 3,600 random pairs, and two *locked* robots in which every module that can get out holds others. One of them is in [`examples/locked-robot.json`](examples/locked-robot.json). Choose **Import** to watch it open.
+
+**Drawings.** What you draw is always built as you draw it. The page also guesses what it is, and there it is weak. It names 92 % of the filled drawings right that our own program has scribbled from the known shapes. But of 1,880 drawings that people have made in the game [Quick, Draw!](https://github.com/googlecreativelab/quickdraw-dataset) its first guess is right for only 17 %.
 
 ## Commands
 
@@ -101,6 +103,6 @@ Run `npm ci` in the main folder first. Then, in this folder:
 
 ## Limits
 
-The plans are geometry and time. They know no friction, no motors and no batteries, and magnets hold perfectly. The page can show the forces in a robot at rest, but the planner does not avoid a pose that would break it. The balance rule asks only whether the robot tips over. Cubes fill their cells completely, and one computer plans for all. Even with up to 2,048 cubes, fine mechanical parts such as bicycle spokes remain coarse sketches, and the page knows a list of words, not a language. The paper has not been peer reviewed.
+The plans are geometry and time. They know no friction, no motors and no batteries, and magnets hold perfectly. The page can show the forces in a robot at rest, on a floor that is rough enough. But the planner does not avoid a pose that would break it, and nothing is said about joints that slide or twist. The planners are compared with each other, not with those of other groups. The balance rule asks only whether the robot tips over. Cubes fill their cells completely, and one computer plans for all. Even with up to 2,048 cubes, fine mechanical parts such as bicycle spokes remain coarse sketches, and the page knows a list of words, not a language. The paper has not been peer reviewed.
 
-Three.js (MIT), the font Inter (SIL Open Font License), outlines and colors from Microsoft's Fluent Emoji (MIT) and words from the Unicode CLDR (Unicode License) are [part of the page](src/vendor/README.md).
+Three.js (MIT), the font Inter (SIL Open Font License), outlines and colors from Microsoft's Fluent Emoji (MIT) and words from the Unicode CLDR (Unicode License) are [part of the page](src/vendor/README.md). The drawings by people in `research/people.txt` are from Google's Quick, Draw! data set (CC BY 4.0). Only the tests use them.
