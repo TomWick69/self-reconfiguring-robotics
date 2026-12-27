@@ -33,6 +33,20 @@ Some places are out of the question, although they would get many votes. Three t
 \end{itemize}
 Everybody can check this alone, from the list and the drawing. So nobody votes for such a place, and there is no quarrel about it.
 
+There is a fourth case, and it is more cunning. A cell can be open to the air and still nobody gets in. Remember that every move needs a carrier, and the dead carry nobody.
+
+\textbf{Example.} Look at the cell with the question mark. It lies on the floor. Behind it stands a living module (L), and next to that one two dead ones (X). Another dead module lies on top of the question mark.
+\begin{center}
+\begin{tabular}{ccc@{\hspace{50pt}}ccc}
+X & L & X & $\cdot$ & $\cdot$ & $\cdot$\\
+$\cdot$ & ? & $\cdot$ & $\cdot$ & X & $\cdot$\\[3pt]
+\multicolumn{3}{c}{\small the floor, seen from above} & \multicolumn{3}{c}{\small one level higher}
+\end{tabular}
+\end{center}
+Could somebody slide in from the left? Then the wall beside the way has to consist of two living modules, one beside the old cell and one beside the new one. The wall is X and L. Only one of them is alive, so it does not work. From the right it is the same. Could somebody wrap around the edge of L? Then it would have to start at the side of L, and there lie the dead. From above? There is a dead one, too. So the cell stays empty for ever.
+
+For somebody who stands in this cell already it is no problem at all. So the cell is not forbidden, but it counts: whoever stands in such a cell says so when it votes. The place with the fewest \emph{empty} cells of this kind wins, and only then the number of votes decides. We found this rule late. In our first version a hollow sphere of 43 modules had filled all cells but one, and that one was of this kind. It tried for ever. With the new rule the same robot is finished after 60 ticks.
+
 \sub{A carpet flows like water}
 A robot walks to a flag, and in its way lies a wall of dead modules. A carpet is a rectangle, and a rectangle cannot go through a wall. So the carpet becomes water. Everybody plays the following game in its mind.
 

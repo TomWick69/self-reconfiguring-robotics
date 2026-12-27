@@ -63,6 +63,29 @@ const groups = {
       );
     }
   },
+  /** A cell with the dead around it that nobody can enter: it has to be taken already, or the shape goes elsewhere. */
+  shut() {
+    const dead = [
+        [1, 2, 0],
+        [-1, 0, 0],
+        [1, 1, 1],
+        [0, 1, 1],
+        [1, 0, 0],
+      ],
+      made = fit(preset('hollow-sphere'), 43, 47, dead);
+    assert.deepEqual([...(made?.shut ?? [])], [pack(0, 1, 0)]);
+    // The robot of this cell once tried for ever to fill it.
+    const i = shapes.indexOf('hollow-sphere'),
+      world = build(shapes[(5 * i + 3) % shapes.length], 'hollow-sphere', 48, { seed: 3000 + i });
+    for (let k = 0; k < 5; k++) {
+      wait(world, 5);
+      world.kill([pick(world, world.units).id]);
+    }
+    wait(world, 2);
+    const ticks = until(world, whole, 480);
+    check(world);
+    say(`a hollow sphere with a cell that nobody can enter is whole after ${ticks} ticks`);
+  },
   /** Again and again somebody dies in the middle of the work, also while it moves. */
   work() {
     const ticks = [];

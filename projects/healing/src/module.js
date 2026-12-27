@@ -535,12 +535,18 @@ function ballot(ask) {
 /** The drawing of a shape in this place, as seen from the middle that the question names. */
 const built = ({ n, base, dead }, shape, x, y) =>
   fit(shape, n, base, dead.length ? dead.map(([a, b, c]) => [a - x, b - y, c]) : dead);
-/** In which of these places would I be a part of the shape already? Votes from the floor also count as feet. */
+/**
+ * In which of these places would I be a part of the shape already? Votes from the floor also count as feet, and
+ * votes from cells that nobody could enter any more, because of the dead beside them, are counted once more.
+ */
 const vote = ({ ask, x, y, z }) =>
-  ballot(ask).map(({ made, x: px, y: py }) =>
-    made?.draw.has(x - ask.x - px, y - ask.y - py, z - ask.z) ? (z === ask.z ? FOOT + 1 : 1) : 0,
-  );
-const FOOT = 2 ** 20;
+  ballot(ask).map(({ made, x: px, y: py }) => {
+    const [a, b, c] = [x - ask.x - px, y - ask.y - py, z - ask.z];
+    if (!made?.draw.has(a, b, c)) return 0;
+    return 1 + (c ? 0 : FOOT) + (made.shut?.has(pack(a, b, c)) ? SHUT : 0);
+  });
+const FOOT = 2 ** 20,
+  SHUT = 2 ** 32;
 
 /** Everybody has answered. Only the head gets here. */
 function decide(m, now) {
@@ -576,12 +582,12 @@ function question({ sum, wish, from }) {
     ask = { version, shape, goal, n, base, dead, x, y, z, flat: goal !== null };
   if (!goal) return ask;
   // If somebody dead lies where the shape shall stand, it stands beside it.
-  if (dead.length)
-    for (const [bx, by] of AROUND)
-      if (built(ask, shape, goal[0] + bx, goal[1] + by)) {
-        ask.goal = [goal[0] + bx, goal[1] + by];
-        break;
-      }
+  if (dead.length) {
+    const made = (/** @type {number[]} */ [bx, by]) =>
+        built(ask, shape, goal[0] + bx, goal[1] + by),
+      best = AROUND.find((by) => made(by)?.shut?.size === 0) ?? AROUND.find(made);
+    if (best) ask.goal = [goal[0] + best[0], goal[1] + best[1]];
+  }
   ask.flat = from
     ? CARPETS.includes(from.shape)
     : dead.length > 0 || !drawing(shape, n, base).walks || Math.hypot(...goal) >= habits.march;
@@ -606,9 +612,17 @@ function descent(m) {
 function choice(ask, { votes: all, pleas, low }) {
   const { version, n, x, y, z, goal } = ask,
     list = ballot(ask),
-    votes = all.map((v) => (v < FOOT ? 0 : v % FOOT)),
     end = list[FIELD.length - 1],
     last = list[FIELD.length];
+  let votes = all.map((v) => (v % SHUT < FOOT ? 0 : v % FOOT));
+  if (ask.dead.length && !goal) {
+    // Cells that nobody can enter have to be taken already. The fewer of them are empty, the better.
+    const lack = all.map((v, k) =>
+        votes[k] ? (list[k].made?.shut?.size ?? 0) - Math.floor(v / SHUT) : Infinity,
+      ),
+      least = Math.min(...lack);
+    votes = votes.map((v, k) => (lack[k] === least ? v : 0));
+  }
   let i = votes.indexOf(Math.max(...votes));
   // Whoever cannot get away between the dead decides, as long as the shape can stand there.
   if (pleas) {

@@ -10,7 +10,7 @@ const root = resolve(__dirname, '..'),
   split = (n, ...args) => Array.from({ length: n }, (_, i) => [...args, `${i}/${n}`]);
 
 const lives = 'small goals feeding wishes walking large quiet locked'.split(' '),
-  dead = 'one work thin walk box drawings'.split(' ');
+  dead = 'one shut work thin walk box drawings'.split(' ');
 /** @type {string[][]} the slow ones first */
 const checks = process.argv.includes('--browser')
   ? ['tools', 'wishes', 'views', 'looks'].map((part) => [python, '-Bu', 'tests/browser.py', part])

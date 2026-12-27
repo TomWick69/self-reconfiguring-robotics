@@ -80,13 +80,15 @@ Many shapes walk badly. A shape walks well if at least a third of its cells, at 
 \figc{carpet}{Walking as a carpet. The rows lie along the way, the modules at the back climb over the others to the front, and the shape is formed at the flag.}
 
 \sub{Living with the dead}
-A dead module cannot be told to go away, and nobody can lift it. The others have to notice it, remember it and build around it. Seven rules do this.
+A dead module cannot be told to go away, and nobody can lift it. The others have to notice it, remember it and build around it. Eight rules do this.
 
 \step{Notes.} Whoever feels a dead module at a face, or behind an empty cell, notes down its cell and the tick. If it has not known of it, it raises the alarm. The same happens if a dead module is gone. With the next count all notes run to the root. If two notes contradict each other, the later one is right. The start signal takes the whole list to everybody. So a module also knows of dead ones that it has never touched.
 
 \step{Filled places.} In the vote every module works out for each of the 25 places which dead modules would lie inside the shape there. If there are $k$ of them, they count as filled, and the drawing is made for $n+k$ modules. If the only thing that has changed is that somebody has died in its place, the old drawing still fits, everybody else is at home, and nobody has to move at all.
 
 \step{Impossible places.} A place is out of the question if the living modules would not hang together without the dead ones there, if none of them would stand on the floor, or if a cell of the shape were walled in by dead modules. All modules find this out by themselves from the list, so nobody has to vote for or against it. If the goal of a walk is such a place, the closest possible one is taken.
+
+\step{Cells that nobody can enter.} The dead are in the way and carry nobody. So there can be cells of the shape that no slide and no wrap leads into, even if all other cells are taken. Such a cell does no harm if somebody stands in it already. The modules that do so say it with their vote. The place with the fewest empty cells of this kind wins, and only among equal ones the number of votes decides. Without this rule we saw a hollow sphere of 43 modules that tried for ever to fill its last cell. With it, the same robot was finished after 60 ticks.
 
 \step{Walls.} Dead modules carry nobody. In the order of the places and for the smell they are walls. A traveler goes around them.
 

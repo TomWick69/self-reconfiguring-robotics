@@ -43,6 +43,8 @@ class Drawing {
     this.dead = dead ?? [];
     /** Can the living build it? This is worked out only if somebody dead is around. @type {boolean | undefined} */
     this.possible = undefined;
+    /** Places that nobody can enter once the others are filled, see `shut`. @type {Set<number> | undefined} */
+    this.shut = undefined;
     this.cells = cells.map(([x, y, z]) => [x - middle[0], y - middle[1], z - low]);
     this.index = new Map(this.cells.map(([x, y, z], i) => [pack(x, y, z), i]));
     this.orders = new Map();
@@ -462,7 +464,8 @@ function fit(shape, n, base, dead) {
       if (size - inside === n) {
         const draw = drawing(shape, size, old, dead);
         draw.possible ??= possible(draw, taken);
-        if (draw.possible) return { draw, size, base: old };
+        draw.shut ??= shut(draw, taken);
+        if (draw.possible) return { draw, size, base: old, shut: draw.shut };
         break;
       }
       size = n + inside;
@@ -478,6 +481,28 @@ function possible({ cells, index }, taken) {
     cells.every(([x, y, z]) =>
       DIR.some(([a, b, c]) => z + c >= 0 && !taken.has(pack(x + a, y + b, z + c))),
     )
+  );
+}
+
+/**
+ * The places that nobody can enter once all others are filled, because the dead carry nobody and are in the way.
+ * They are fine for those who stand in them already.
+ */
+function shut({ cells, index }, taken) {
+  const free = ([x, y, z]) => z >= 0 && !taken.has(pack(x, y, z)),
+    held = ([x, y, z]) => index.has(pack(x, y, z)),
+    plus = (a, b) => a.map((v, k) => v + b[k]),
+    /** Come from the side `a` along a wall at the side `b`, or around the edge of the module there. */
+    way = (c, a, b) => {
+      const beside = plus(c, a),
+        wall = plus(c, b),
+        far = plus(beside, b);
+      return free(beside) && held(wall) && (held(far) || free(far));
+    };
+  return new Set(
+    cells
+      .filter((c) => !DIR.some((a, i) => DIR.some((b, k) => i >> 1 !== k >> 1 && way(c, a, b))))
+      .map(([x, y, z]) => pack(x, y, z)),
   );
 }
 
