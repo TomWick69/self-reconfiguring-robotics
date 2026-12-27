@@ -212,6 +212,10 @@ Fifty-one of the named shapes are \emph{recipes}. A chair is a seat, a back and 
 
 \val{round} of the shapes are even drawn twice. With few modules a dog is a picture or a few simple blocks, because nothing else can be recognized. With many modules it is a real body: an egg for the trunk, a ball for the head, tubes for the legs, and all of them flow into each other like clay. Each shape has its own number at which it changes from one to the other. For the car it is \val{round-car}, for the dog \val{round-dog} and for the boat \val{round-boat}. Below this number the round body would look like a potato.
 
+\begin{plate}
+\includegraphics[width=\linewidth]{figures/bodies.jpg}\par\vspace{3pt}\captext{Ten round bodies of 1{,}024 cubes each, in their natural colors.}
+\end{plate}
+
 A picture shows only the front. What about the sides? There are three answers. A key or a letter just gets a depth, like a cookie. A bell is turned around its middle line. A mouse is sculpted, and this is how. For every point of the picture the program asks: \emph{what is the largest disc that fits into the picture and holds this point?} The radius of this disc tells how thick the body is there. In the middle of the belly the disc is large, so the belly is thick. In the tail it is small, so the tail is thin and round. From a circle you get a ball, and from a long strip a sausage. This is how your eye does it, too, when it sees a drawing.
 
 But depth costs cubes. Take 256 cubes. As a flat piece that is two cubes thick, a mouse has 128 cubes for its front view, enough for two ears. With a belly of six layers it gets far fewer, and the ears are only stumps. So the program turns pictures only from 256 cubes on and sculpts them only from 384 on. With fewer it makes the flat piece. Try it: ask for a mouse with 256 cubes and then with 512. The first one is two cubes thick and the second one five.
@@ -224,7 +228,7 @@ But depth costs cubes. Take 256 cubes. As a flat piece that is two cubes thick, 
 \sub{A drawing}
 \begin{plate}
 \includegraphics[width=.8\linewidth]{figures/drawing.pdf}\hfill\includegraphics[width=.185\linewidth]{figures/drawing-built.jpg}\par\vspace{3pt}
-\captext{What happens to a scribble. Green is a cell that was added, and orange is where one had to go.}
+\captext{What happens to a scribble. The pen has left two dots beside the feet, and the program takes them seriously. Green cells were added to join them. Orange is where cells had to go, so that there are exactly 128.}
 \end{plate}
 
 If you draw only an outline, the program fills it. For this it lets water flow in from the edge of the sheet. Whatever stays dry was enclosed. Small gaps in the line are closed first, for nobody draws perfectly.
@@ -271,7 +275,7 @@ The table is made once, and from then on every frame costs four look-ups, howeve
 \sub{Do not squash it}
 One more thing can go wrong. Suppose that you want a ball with exactly 512 modules. The best round one on the grid may have 520 or 495. The program can take a few single cells away, or it can squash the ball a little, until the number fits. With 64 modules squashing is a good idea, because a single missing cell would leave a hole that everybody sees. With 512 it is a bad one. A few missing cells are lost in the crowd, but a ball that is 11 cells wide and only 8 high looks like a bun.
 
-This is what our program did at first. Now squashing has a price that grows with the number of modules, and the ball of 512 is 9 by 9 by 11. To check this we gave it 3D files of eggs, long and flat ones, with up to 2{,}048 modules. Their proportions are off by \val{off-mean}\,\% on average and by \val{off-most}\,\% at most.
+This is what our program did at first. Now squashing has a price that grows with the number of modules, and the ball of 512 is 9 by 9 by 11. To check this we gave it 3D files of eggs, long and flat ones, with up to 2{,}048 modules. From 256 modules on, their proportions are off by \val{off-mean}\,\% on average and by \val{off-most}\,\% at most. With 64 and 128 modules one layer more is a lot, and there it is up to \val{off-small}\,\%.
 
 \sub{Exactly 128}Hardly any draft has exactly the right number of cells. Suppose that three are missing. Any three will do, but which ones show the least? The program gives every possible change a price. A cell is cheap if it was nearly half full anyway, or if it makes a leg a little longer. It is expensive if it sits there as a bump all alone, or if it makes a face crooked. Cells that mirror each other are taken in pairs, so that a face keeps two equal ears.
 
@@ -290,6 +294,12 @@ Often another number is used, $\text{Dice}=\frac{2|A\cap B|}{|A|+|B|}$. Here it 
 So whenever somebody boasts with a Dice number, compute the IoU from it.
 
 \figc{likeness.pdf}{How well \val{shapes} shapes can be told, from 16 to 512 modules. Half of them lie in the darker band, and eight of ten in the lighter one. A chair is easy. A helix stays hard, because it is thin and round.}
+
+\textbf{Why does the line stop rising?} You would expect that more modules always make a better shape. But after 128 the median falls a little, from \val{likeness-128} to \val{likeness-512}\,\%. We were worried and looked for the mistake. It is not in the shapes, it is in the question. With 128 modules the dog is drawn with boxes, and cubes can fill a box exactly. With 512 modules the wanted dog has a round belly, and cubes can only come close to it. So the \val{round} round bodies fall from \val{likeness-round-128} to \val{likeness-round-512}\,\%, while your eyes say that the dog has become much better.
+
+Remember this for every number in every paper. The IoU says how well the cubes fit the \emph{wanted} shape. It does not say whether the wanted shape was a good one.
+
+\textbf{Example.} A square of $4\times4$ cells is wanted, and you have 16 cubes. The IoU is 1. Now a circle with the same area is wanted. Its radius is $\sqrt{16/\pi}=2.26$. The best 16 cells are still the same square: its corners stick out of the circle, and the circle sticks out at the sides. The IoU is 0.83, and no program in the world can do better with 16 cells.
 
 \tryit{Choose the bicycle and move the number of modules from 16 up to 512. When do you recognize it for the first time? Then draw a bicycle yourself. Look at what the report says about thin lines.}
 
@@ -694,7 +704,7 @@ $x_2$ & 0 & 0.5 & 1 & 1.25 & 1.5 & 2\\\bottomrule
 \end{center}
 The simulator does the same with more unknowns. A module can shift in three directions and turn around three axes. That makes six unknowns, so there are 12{,}288 for 2{,}048 modules. And it is less patient. In every round it looks at which direction the error falls fastest, and it first moves whole blocks of modules at once, because news travels only one module per round otherwise. The method is called \emph{conjugate gradients} and is from 1952.
 
-One thing is special: the floor. It can push but not pull, for our robot is not glued to it. So if a corner of a foot would have to pull, the program lets it go and computes everything again.
+One thing is special: the floor. It can push but not pull, for our robot is not glued to it. So if a corner of a foot would have to pull, the program lets it go and computes everything again. Sometimes another corner then sinks into the floor and has to come back, and then the first one again, round and round. Our first program ran in such a circle with the mug, and we noticed it only because we ask a simple question after each calculation: \emph{does the floor carry as much as the robot weighs?} It did not. Now every step goes only as far as it brings the robot closer to rest.
 
 \sub{What it finds}
 \begin{plate}

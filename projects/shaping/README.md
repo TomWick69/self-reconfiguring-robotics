@@ -49,7 +49,7 @@ A module can only **slide** along two resting neighbors (1 tick) or **wrap** aro
 
 ## Results
 
-19 shapes, 54 pairs, 692 plans, all accepted by the auditor. Medians over the solved pairs.
+19 shapes, 54 pairs, 700 plans, all accepted by the auditor. Medians over the solved pairs.
 
 | Class | Modules | Nearest first | One by one | All at once | Over a line |
 | --- | ---: | --- | --- | --- | --- |
@@ -63,7 +63,7 @@ A module can only **slide** along two resting neighbors (1 tick) or **wrap** aro
 | | 64 | 8 of 19, 310 | 19 of 19, 243 | 19 of 19, 269, **42** | 19 of 19, 5,036 |
 | | 128 | 5 of 19, 1,463 | 19 of 19, 1,055 | 19 of 19, 1,239, **74** | 19 of 19, 19,691 |
 
-If one module moves after the other, a plan takes as many ticks as steps. With 128 modules, moving all at once is 12 times faster at the median, and with 512 modules 32 times. Such a plan is ready after 0.7 to 17 seconds. The adversarial class has a hollow cube, a hollow sphere, a helix, an hourglass, two combs that reach into each other, and a thin bridge.
+If one module moves after the other, a plan takes as many ticks as steps. With 128 modules, moving all at once is 12 times faster at the median, and with 512 modules 32 times. Such a plan is ready after 0.2 to 3.3 seconds. With 1,024 modules it takes 0.7 to 8 seconds, and with 2,048 modules 2.6 to 35. The adversarial class has a hollow cube, a hollow sphere, a helix, an hourglass, two combs that reach into each other, and a thin bridge.
 
 `parallel` and `overlap` also solved every pair they got with 256 and 512 modules, 3,600 random pairs, and two *locked* robots in which every module that can get out holds others. One of them is in [`examples/locked-robot.json`](examples/locked-robot.json). Choose **Import** to watch it open.
 
@@ -76,14 +76,14 @@ Run `npm ci` in the main folder first. Then, in this folder:
 | `npm run build` | Builds `Shaper.html` |
 | `npm test` | Planners, shapes, auditor, types, style and checksums, in about two minutes. Set `PYTHON=python3` if there is no command `python` |
 | `npm run test:browser` | The page in Chrome. Needs `pip install playwright` |
-| `npm run study` | Repeats every experiment, in about 40 minutes, and writes `results/` |
+| `npm run study` | Repeats every experiment, in about 25 minutes, and writes `results/` |
 | `node research/study.js mutants` | Plants 973 mistakes into the auditor and counts which ones are caught |
 | `python research/locked.py 7 7 6 --floor` | Searches for locked robots. Needs `pip install ortools` |
 | `python guides/small_auditor.py session.json` | An auditor in about fifty lines of Python, for sessions saved with **Export** |
 | `python research/figures.py`, `drawings.py`, `renders.py`, `screens.py` | Draws the charts, drawings, 3D pictures and screenshots. Needs `pip install matplotlib pillow playwright` |
 | `python research/tables.py`, then `build_docs.py` | Writes the tables and sets the paper and the guide. Needs pdfLaTeX |
 
-`results/shaping.json` has the SHA-256 of every table and of every source file behind it. The tests compare them, so a change in `src/` asks for a new study.
+`results/shaping.json` has the SHA-256 of every table and of every source file behind it. The tests compare them, so a change in the planners, the shapes or the auditor asks for a new study. A change of the page does not.
 
 ## Files
 

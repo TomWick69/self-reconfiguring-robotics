@@ -109,7 +109,7 @@ def balance(s):
 
 def drawing(s):
     """What the robots make of the drawing in the chart of the same name."""
-    code = ("const pen = require('./research/sketches').sketch('dog', 4, { pen: true }), { solid } = require('./src/identify').filled(pen);"
+    code = ("const pen = require('./research/sketches').sketch('dog', 12, { pen: true }), { solid } = require('./src/identify').filled(pen);"
             "console.log(JSON.stringify({ width: solid.width, height: solid.height, data: [...solid.data] }))")
     mask = json.loads(subprocess.run(['node', '-e', code], cwd=ROOT, capture_output=True, text=True, check=True).stdout)
     s.change({'type': 'mask', 'mask': mask, 'depth': 3, 'name': 'Drawing'}, 'cube', n=128)

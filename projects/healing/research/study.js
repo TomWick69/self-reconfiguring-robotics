@@ -29,7 +29,7 @@ const fs = require('node:fs'),
   path = require('node:path'),
   { createHash } = require('node:crypto'),
   { isMainThread } = require('node:worker_threads'),
-  { serve, spread, csv } = require('../../shaping/research/pool');
+  { serve, spread, csv, needs } = require('../../shaping/research/pool');
 
 const root = path.resolve(__dirname, '..'),
   names =
@@ -37,30 +37,15 @@ const root = path.resolve(__dirname, '..'),
       ' ',
     ),
   part = (name) => require('./parts/' + name);
-/** A file and everything that it needs, as paths from the root of this project. */
-function needs(file, all = new Set()) {
-  if (all.has(file)) return all;
-  all.add(file);
-  if (file.endsWith('.js'))
-    for (const [, name] of fs
-      .readFileSync(path.join(root, file), 'utf8')
-      .matchAll(/require(?:\.resolve)?\('(\.[^']+)'\)/g))
-      needs(
-        path
-          .relative(root, require.resolve(path.resolve(root, path.dirname(file), name)))
-          .split(path.sep)
-          .join('/'),
-        all,
-      );
-  return all;
-}
 const digest = (file) =>
   createHash('sha256')
     .update(fs.readFileSync(path.join(root, file)))
     .digest('hex');
 /** The checksums of everything that decides about one table. */
 const sources = (name) =>
-  Object.fromEntries([...needs(`research/parts/${name}.js`)].sort().map((f) => [f, digest(f)]));
+  Object.fromEntries(
+    [...needs(root, `research/parts/${name}.js`)].sort().map((f) => [f, digest(f)]),
+  );
 const manifest = path.join(root, 'results/healing.json'),
   known = () => (fs.existsSync(manifest) ? JSON.parse(fs.readFileSync(manifest, 'utf8')) : {});
 /** Does the table belong to the present code? */

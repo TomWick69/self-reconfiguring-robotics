@@ -366,14 +366,22 @@ def shapes():
         put(f'cuts-{n}', median([r['cutVertexCount'] for r in own]))
         for shape in ('chair', 'hand'):
             put(f'likeness-{shape}-{n}', 100 * next(r['likeness'] for r in own if r['shape'] == shape))
+    # The round bodies start between 160 and 400 modules. With fewer the same things are drawn with boxes.
+    bodies = set(ask("return Object.keys(require('./src/bodies').bodies)"))
+    for n in (128, 512):
+        put(f'likeness-hollow-{n}', 100 * median([r['likeness'] for r in rows if r['hollow'] and r['n'] == n]))
+        put(f'likeness-round-{n}', 100 * median([r['likeness'] for r in solid if r['n'] == n and r['shape'] in bodies]))
+        put(f'likeness-others-{n}', 100 * median([r['likeness'] for r in solid if r['n'] == n and r['shape'] not in bodies]))
     put('hollow-voids', sum(r['hasInternalVoids'] for r in rows if r['hollow'] and r['n'] == 512))
 
 
 def proportions():
     """How far 3D models of eggs come out of shape."""
     rows = table('proportions')
-    put('off-mean', 100 * statistics.fmean(r['off'] for r in rows), 1)
-    put('off-most', 100 * max(r['off'] for r in rows), 1)
+    large, small = ([r['off'] for r in rows if (r['n'] >= 256) == big] for big in (True, False))
+    put('off-mean', 100 * statistics.fmean(large), 1)
+    put('off-most', 100 * max(large), 1)
+    put('off-small', 100 * max(small))
     counts = ask("""const { bodies } = require('./src/bodies'), from = Object.values(bodies).map((b) => b.from);
         return { by: Object.fromEntries(Object.entries(bodies).map(([id, b]) => [id, b.from])), round: from.length, first: Math.min(...from), last: Math.max(...from),
                  strict: Number(require('fs').readFileSync('src/shapes.js', 'utf8').match(/STRICT = (\\d+)/)[1]) }""")

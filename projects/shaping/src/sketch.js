@@ -402,7 +402,7 @@ export function createSketch({ toMask, parse, tint, size, preview, done }) {
           : 'Use another picture';
     drop.lastChild.textContent =
       kind === 'file'
-        ? 'or drop an .obj or .stl file here. Choose the .mtl file and the pictures of an .obj file with it, then it keeps its colors'
+        ? 'or drop an .obj or .stl file here. For its colors, add the .mtl file and the pictures'
         : 'or drop a PNG, JPG or SVG file here';
     // Which of the settings matter.
     const wanted = {

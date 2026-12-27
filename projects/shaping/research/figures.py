@@ -312,7 +312,7 @@ def drawing():
     """From a quick drawing to cells."""
     found = ask("""const { sketch } = require('./research/sketches'), { filled, identifyMask } = require('./src/identify'), { makeShape } = require('./src/shapes'),
         { fromMask } = require('./src/pictures'), flat = (m) => ({ width: m.width, height: m.height, data: [...m.data].join('') });
-        const pen = sketch('dog', 4, { pen: true }), { solid } = filled(pen), shape = makeShape({ type: 'mask', mask: solid, depth: 3 }, 128), v = fromMask(solid),
+        const pen = sketch('dog', 12, { pen: true }), { solid } = filled(pen), shape = makeShape({ type: 'mask', mask: solid, depth: 3 }, 128), v = fromMask(solid),
           up = { width: v.size[0], height: v.size[2], data: Uint8Array.from({ length: v.size[0] * v.size[2] }, (_, i) => v.data[(i % v.size[0]) + v.size[0] * (v.size[2] - 1 - Math.floor(i / v.size[0]))]) };
         return { pen: flat(pen), solid: flat(solid), volume: flat(up), cells: shape.cells, raw: shape.raw, repairs: shape.repairs, notes: shape.notes, seen: identifyMask(pen).matches[0] }""")
     print(found['notes'], found['seen'])
@@ -332,7 +332,7 @@ def drawing():
     rows, cols = np.where(body)
     from matplotlib.colors import ListedColormap
     for ax, title, m in zip(axes, titles, (pen, body)):
-        ax.imshow(m[rows.min() - 4:rows.max() + 5, cols.min() - 4:cols.max() + 5], cmap=ListedColormap(['white', REST if m is body else INK]), interpolation='nearest', vmin=0, vmax=1)
+        ax.imshow(np.pad(m, 8)[rows.min() + 4:rows.max() + 13, cols.min() + 4:cols.max() + 13], cmap=ListedColormap(['white', REST if m is body else INK]), interpolation='nearest', vmin=0, vmax=1)
     ax = axes[2]
     for i in range(grid.shape[0]):
         for j in range(grid.shape[1]):

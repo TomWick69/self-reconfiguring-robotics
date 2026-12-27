@@ -118,8 +118,10 @@ def gallery(s):
     s.page.focus('#wish')
     s.page.wait_for_timeout(12000)
     s.page.evaluate("document.querySelector('#ideas').scrollTop = 700")
-    s.page.wait_for_timeout(900)
+    s.page.wait_for_timeout(2500)
     keep(s.shot(), 'gallery', 1500)
+    # Once to close the list and once to leave the field
+    s.page.keyboard.press('Escape')
     s.page.keyboard.press('Escape')
 
 

@@ -1,693 +1,701 @@
 start,target,n,mode,ok,reason,overlapKept,moduleSteps,ticks,peakMoving,latches,lift,planMs,auditOk,targetIoU,repairedVoxels,hasInternalVoids
-cube,sphere,32,greedy,true,,22,50,50,1,127,22,1.81443,true,1,0,false
-cube,sphere,32,overlap,true,,22,50,50,1,111,20,2.75584,true,1,0,false
-cube,sphere,32,parallel,true,,22,50,8,8,104,20,3.83255,true,1,0,false
-cube,sphere,32,canonical,true,,1,1192,1192,1,2431,38,18.0476,true,1,0,false
-cube,slab,32,greedy,true,,14,68,68,1,161,0,0.951846,true,0.9375,2,false
-cube,slab,32,overlap,true,,14,68,68,1,163,0,3.01127,true,0.9375,2,false
-cube,slab,32,parallel,true,,14,72,16,11,143,1,4.29076,true,0.9375,2,false
-cube,slab,32,canonical,true,,1,1282,1282,1,2565,9,12.8828,true,0.9375,2,false
-cube,cylinder,32,greedy,true,,25,38,38,1,74,16,0.426643,true,0.888889,4,false
-cube,cylinder,32,overlap,true,,25,34,34,1,66,14,0.825779,true,0.888889,4,false
-cube,cylinder,32,parallel,true,,25,34,9,6,72,14,2.11607,true,0.888889,4,false
-cube,cylinder,32,canonical,true,,1,1268,1268,1,2606,49,11.9945,true,0.888889,4,false
-cube,arch,32,greedy,true,,6,214,214,1,509,92,4.73999,true,1,0,false
-cube,arch,32,overlap,true,,6,206,206,1,515,90,8.45927,true,1,0,false
-cube,arch,32,parallel,true,,6,224,40,10,482,90,23.7847,true,1,0,false
-cube,arch,32,canonical,true,,1,1340,1340,1,2723,125,15.8858,true,1,0,false
-cube,bridge,32,greedy,true,,14,126,126,1,267,20,2.26186,true,0.875,4,false
-cube,bridge,32,overlap,true,,14,130,130,1,281,20,3.06207,true,0.875,4,false
-cube,bridge,32,parallel,true,,14,140,22,9,280,23,6.69519,true,0.875,4,false
-cube,bridge,32,canonical,true,,1,1282,1282,1,2609,50,11.5056,true,0.875,4,false
-cube,chair,32,greedy,true,,10,100,100,1,271,65,1.73997,true,0.9375,2,false
-cube,chair,32,overlap,true,,10,96,96,1,275,65,3.89524,true,0.9375,2,false
-cube,chair,32,parallel,true,,10,96,17,9,256,65,6.36922,true,0.9375,2,false
-cube,chair,32,canonical,true,,1,1334,1334,1,2681,110,16.9522,true,0.9375,2,false
-cube,mug,32,greedy,true,,23,46,46,1,109,6,0.820928,true,0.9375,2,false
-cube,mug,32,overlap,true,,23,42,42,1,103,4,1.41539,true,0.9375,2,false
-cube,mug,32,parallel,true,,23,44,10,6,102,5,1.78481,true,0.9375,2,false
-cube,mug,32,canonical,true,,1,1288,1288,1,2623,38,11.2584,true,0.9375,2,false
-cube,heart,32,greedy,true,,14,78,78,1,167,52,1.08421,true,1,0,false
-cube,heart,32,overlap,true,,14,82,82,1,187,52,5.27945,true,1,0,false
-cube,heart,32,parallel,true,,14,82,11,14,157,52,5.53196,true,1,0,false
-cube,heart,32,canonical,true,,0,1266,1266,1,2569,85,21.2139,true,1,0,false
-cube,hand,32,greedy,true,,9,109,109,1,230,30,2.81454,true,0.888889,4,false
-cube,hand,32,overlap,true,,9,103,103,1,228,29,8.20616,true,0.888889,4,false
-cube,hand,32,parallel,true,,9,105,14,11,207,29,10.8296,true,0.888889,4,false
-cube,hand,32,canonical,true,,0,1313,1313,1,2602,61,34.3399,true,0.888889,4,false
-cube,staircase,32,greedy,true,,23,37,37,1,82,7,0.631344,true,0.9375,2,false
-cube,staircase,32,overlap,true,,23,37,37,1,80,8,1.57549,true,0.9375,2,false
-cube,staircase,32,parallel,true,,23,39,9,7,78,7,2.03417,true,0.9375,2,false
-cube,staircase,32,canonical,true,,1,1243,1243,1,2548,39,17.9008,true,0.9375,2,false
-cube,dome,32,greedy,true,,21,39,39,1,103,3,0.774221,true,0.969697,1,false
-cube,dome,32,overlap,true,,21,35,35,1,95,1,2.78427,true,0.969697,1,false
-cube,dome,32,parallel,true,,21,37,11,7,97,0,3.94701,true,0.969697,1,false
-cube,dome,32,canonical,true,,1,1283,1283,1,2557,37,16.9359,true,0.969697,1,false
-cube,torus,32,greedy,true,,20,58,58,1,133,3,0.917095,true,0.8,8,false
-cube,torus,32,overlap,true,,20,50,50,1,117,3,2.70006,true,0.8,8,false
-cube,torus,32,parallel,true,,20,52,12,7,123,3,3.08379,true,0.8,8,false
-cube,torus,32,canonical,true,,1,1266,1266,1,2535,20,16.8277,true,0.8,8,false
-cube,hollow-cube,32,greedy,false,"Stuck: 2 cells are still open, but no module outside the target can leave: each one holds others or is shut in.",30,0,0,0,0,0,0.233989,true,0.941176,2,true
-cube,hollow-cube,32,overlap,true,,29,11,11,1,37,4,0.645133,true,0.941176,2,true
-cube,hollow-cube,32,parallel,true,,29,11,7,2,45,4,0.659575,true,0.941176,2,true
-cube,hollow-cube,32,canonical,true,,1,1267,1267,1,2587,40,15.1725,true,0.941176,2,true
-cube,hollow-sphere,32,greedy,true,,24,26,26,1,77,14,0.513598,true,0.888889,4,true
-cube,hollow-sphere,32,overlap,true,,24,24,24,1,69,14,1.27155,true,0.888889,4,true
-cube,hollow-sphere,32,parallel,true,,24,24,4,6,64,14,1.73345,true,0.888889,4,true
-cube,hollow-sphere,32,canonical,true,,1,1246,1246,1,2541,49,17.1528,true,0.888889,4,true
-cube,helix,32,greedy,true,,19,58,58,1,169,34,1.0441,true,0.914286,3,false
-cube,helix,32,overlap,true,,19,56,56,1,141,34,3.44744,true,0.914286,3,false
-cube,helix,32,parallel,true,,19,62,16,7,170,35,4.50644,true,0.914286,3,false
-cube,helix,32,canonical,true,,1,1272,1272,1,2587,68,25.0908,true,0.914286,3,false
-cube,hourglass,32,greedy,false,"Stuck: one cell is still open, but no loose module can get there.",15,92,92,1,228,55,1.92227,true,0.6875,10,false
-cube,hourglass,32,overlap,true,,15,88,88,1,225,59,4.27332,true,0.6875,10,false
-cube,hourglass,32,parallel,true,,15,92,22,8,234,60,7.88496,true,0.6875,10,false
-cube,hourglass,32,canonical,true,,1,1262,1262,1,2565,94,23.5424,true,0.6875,10,false
-cube,combs,32,greedy,true,,7,137,137,1,326,39,3.26136,true,0.90625,3,false
-cube,combs,32,overlap,true,,7,135,135,1,304,37,9.23824,true,0.90625,3,false
-cube,combs,32,parallel,true,,7,153,26,11,296,39,12.4963,true,0.90625,3,false
-cube,combs,32,canonical,true,,0,1337,1337,1,2664,70,33.9793,true,0.90625,3,false
-cube,thin-bridge,32,greedy,true,,13,200,200,1,426,19,4.72981,true,0.875,4,false
-cube,thin-bridge,32,overlap,true,,13,190,190,1,444,19,6.33557,true,0.875,4,false
-cube,thin-bridge,32,parallel,true,,13,218,40,11,437,22,9.81931,true,0.875,4,false
-cube,thin-bridge,32,canonical,true,,1,1352,1352,1,2740,50,18.7647,true,0.875,4,false
-sphere,cube,32,greedy,true,,22,54,54,1,107,0,0.889978,true,0.888889,4,false
-sphere,cube,32,overlap,true,,22,50,50,1,111,0,1.85678,true,0.888889,4,false
-sphere,cube,32,parallel,true,,22,50,8,8,104,0,2.70264,true,0.888889,4,false
-sphere,cube,32,canonical,true,,1,1192,1192,1,2421,18,18.4821,true,0.888889,4,false
-slab,cube,32,greedy,false,"Stuck: one cell is still open, but no loose module can get there.",14,79,79,1,160,27,1.27212,true,0.888889,4,false
-slab,cube,32,overlap,true,,14,68,68,1,163,26,4.10465,true,0.888889,4,false
-slab,cube,32,parallel,true,,14,72,16,11,143,27,5.48846,true,0.888889,4,false
-slab,cube,32,canonical,true,,1,1282,1282,1,2569,35,18.7058,true,0.888889,4,false
-cylinder,cube,32,greedy,true,,25,38,38,1,74,0,0.58656,true,0.888889,4,false
-cylinder,cube,32,overlap,true,,25,34,34,1,66,0,1.09425,true,0.888889,4,false
-cylinder,cube,32,parallel,true,,25,34,9,6,72,0,1.37002,true,0.888889,4,false
-cylinder,cube,32,canonical,true,,1,1268,1268,1,2602,34,17.1339,true,0.888889,4,false
-arch,cube,32,greedy,false,"Stuck: 4 cells are still open, but no loose module can get there.",6,218,218,1,467,21,4.39553,true,0.888889,4,false
-arch,cube,32,overlap,true,,6,206,206,1,515,22,11.7777,true,0.888889,4,false
-arch,cube,32,parallel,true,,6,224,40,10,482,22,26.9916,true,0.888889,4,false
-arch,cube,32,canonical,true,,1,1340,1340,1,2727,56,22.4702,true,0.888889,4,false
-bridge,cube,32,greedy,true,,14,144,144,1,315,11,2.06392,true,0.888889,4,false
-bridge,cube,32,overlap,true,,14,130,130,1,311,10,4.48653,true,0.888889,4,false
-bridge,cube,32,parallel,true,,14,140,22,9,280,15,8.21258,true,0.888889,4,false
-bridge,cube,32,canonical,true,,1,1282,1282,1,2613,41,16.8678,true,0.888889,4,false
-chair,cube,32,greedy,false,"Stuck: 4 cells are still open, but no loose module can get there.",10,92,92,1,207,1,2.91545,true,0.888889,4,false
-chair,cube,32,overlap,true,,10,96,96,1,275,0,5.3466,true,0.888889,4,false
-chair,cube,32,parallel,true,,10,96,17,9,256,0,7.98768,true,0.888889,4,false
-chair,cube,32,canonical,true,,1,1334,1334,1,2679,39,23.7864,true,0.888889,4,false
-mug,cube,32,greedy,false,"Stuck: one cell is still open, but no loose module can get there.",23,49,49,1,102,4,0.66791,true,0.888889,4,false
-mug,cube,32,overlap,true,,23,42,42,1,105,3,1.60089,true,0.888889,4,false
-mug,cube,32,parallel,true,,23,44,10,6,102,4,2.0625,true,0.888889,4,false
-mug,cube,32,canonical,true,,1,1288,1288,1,2623,36,16.2893,true,0.888889,4,false
-heart,cube,32,greedy,true,,14,98,98,1,207,0,1.80126,true,0.888889,4,false
-heart,cube,32,overlap,true,,14,82,82,1,187,0,4.50579,true,0.888889,4,false
-heart,cube,32,parallel,true,,14,82,11,14,157,0,5.99851,true,0.888889,4,false
-heart,cube,32,canonical,true,,0,1266,1266,1,2569,33,21.4447,true,0.888889,4,false
-hand,cube,32,greedy,false,"Stuck: 2 cells are still open, but no loose module can get there.",9,107,107,1,208,3,2.52061,true,0.888889,4,false
-hand,cube,32,overlap,true,,9,103,103,1,228,0,8.31445,true,0.888889,4,false
-hand,cube,32,parallel,true,,9,105,14,11,207,0,11.2226,true,0.888889,4,false
-hand,cube,32,canonical,true,,0,1313,1313,1,2580,32,33.2411,true,0.888889,4,false
-staircase,cube,32,greedy,true,,23,39,39,1,78,3,0.589638,true,0.888889,4,false
-staircase,cube,32,overlap,true,,23,37,37,1,80,4,1.52704,true,0.888889,4,false
-staircase,cube,32,parallel,true,,23,39,9,7,78,3,2.06007,true,0.888889,4,false
-staircase,cube,32,canonical,true,,1,1243,1243,1,2568,36,18.1944,true,0.888889,4,false
-dome,cube,32,greedy,false,"Stuck: 3 cells are still open, but no loose module can get there.",21,22,22,1,60,6,0.72238,true,0.888889,4,false
-dome,cube,32,overlap,true,,21,35,35,1,95,8,2.86702,true,0.888889,4,false
-dome,cube,32,parallel,true,,21,43,11,8,116,8,3.88859,true,0.888889,4,false
-dome,cube,32,canonical,true,,1,1283,1283,1,2563,37,17.1924,true,0.888889,4,false
-torus,cube,32,greedy,false,"Stuck: 2 cells are still open, but no loose module can get there.",20,41,41,1,83,17,0.990059,true,0.888889,4,false
-torus,cube,32,overlap,true,,20,50,50,1,117,19,2.42264,true,0.888889,4,false
-torus,cube,32,parallel,true,,20,54,12,6,125,19,3.40588,true,0.888889,4,false
-torus,cube,32,canonical,true,,1,1266,1266,1,2547,35,17.7079,true,0.888889,4,false
-hollow-cube,cube,32,greedy,false,"Stuck: 2 cells are still open, but no loose module can get there.",30,0,0,0,0,0,0.182236,true,0.888889,4,false
-hollow-cube,cube,32,overlap,true,,29,11,11,1,37,2,0.58476,true,0.888889,4,false
-hollow-cube,cube,32,parallel,true,,29,11,7,2,37,2,0.638613,true,0.888889,4,false
-hollow-cube,cube,32,canonical,true,,1,1267,1267,1,2591,36,19.1876,true,0.888889,4,false
-hollow-sphere,cube,32,greedy,false,"Stuck: 2 cells are still open, but no loose module can get there.",24,18,18,1,42,0,0.783242,true,0.888889,4,false
-hollow-sphere,cube,32,overlap,true,,24,24,24,1,67,0,1.68831,true,0.888889,4,false
-hollow-sphere,cube,32,parallel,true,,24,24,4,6,64,0,1.98782,true,0.888889,4,false
-hollow-sphere,cube,32,canonical,true,,1,1246,1246,1,2545,34,23.6673,true,0.888889,4,false
-helix,cube,32,greedy,false,"Stuck: 2 cells are still open, but no loose module can get there.",19,62,62,1,133,0,1.09334,true,0.888889,4,false
-helix,cube,32,overlap,true,,19,56,56,1,141,0,3.17602,true,0.888889,4,false
-helix,cube,32,parallel,true,,19,62,16,7,170,1,4.38735,true,0.888889,4,false
-helix,cube,32,canonical,true,,1,1272,1272,1,2591,33,21.8061,true,0.888889,4,false
-hourglass,cube,32,greedy,true,,15,98,98,1,223,0,1.60512,true,0.888889,4,false
-hourglass,cube,32,overlap,true,,15,88,88,1,225,0,4.06949,true,0.888889,4,false
-hourglass,cube,32,parallel,true,,15,92,22,8,234,1,7.67568,true,0.888889,4,false
-hourglass,cube,32,canonical,true,,1,1262,1262,1,2573,34,23.5485,true,0.888889,4,false
-combs,cube,32,greedy,false,"Stuck: 2 cells are still open, but no loose module can get there.",7,141,141,1,280,5,2.64537,true,0.888889,4,false
-combs,cube,32,overlap,true,,7,135,135,1,286,4,8.83878,true,0.888889,4,false
-combs,cube,32,parallel,true,,7,153,26,11,296,3,12.3701,true,0.888889,4,false
-combs,cube,32,canonical,true,,0,1337,1337,1,2662,34,30.9698,true,0.888889,4,false
-thin-bridge,cube,32,greedy,true,,13,206,206,1,442,9,2.55841,true,0.888889,4,false
-thin-bridge,cube,32,overlap,true,,13,190,190,1,444,7,6.12464,true,0.888889,4,false
-thin-bridge,cube,32,parallel,true,,13,194,40,9,435,7,9.67538,true,0.888889,4,false
-thin-bridge,cube,32,canonical,true,,1,1352,1352,1,2744,37,17.5618,true,0.888889,4,false
-sphere,slab,32,greedy,true,,6,92,92,1,222,0,2.35889,true,0.9375,2,false
-sphere,slab,32,overlap,true,,6,94,94,1,236,0,6.54551,true,0.9375,2,false
-sphere,slab,32,parallel,true,,6,98,15,10,228,0,9.64534,true,0.9375,2,false
-sphere,slab,32,canonical,true,,0,1298,1298,1,2590,546,26.5305,true,0.9375,2,false
-slab,cylinder,32,greedy,false,"Stuck: one cell is still open, but no loose module can get there.",11,93,93,1,194,39,1.63553,true,0.888889,4,false
-slab,cylinder,32,overlap,true,,11,86,86,1,185,41,5.09565,true,0.888889,4,false
-slab,cylinder,32,parallel,true,,11,86,16,10,173,40,7.48275,true,0.888889,4,false
-slab,cylinder,32,canonical,true,,0,1332,1332,1,2675,51,19.8124,true,0.888889,4,false
-cylinder,arch,32,greedy,true,,8,208,208,1,453,76,4.92873,true,1,0,false
-cylinder,arch,32,overlap,true,,8,202,202,1,471,75,7.98078,true,1,0,false
-cylinder,arch,32,parallel,true,,8,218,40,9,472,76,16.6223,true,1,0,false
-cylinder,arch,32,canonical,true,,1,1360,1360,1,2743,124,30.1116,true,1,0,false
-arch,bridge,32,greedy,true,,12,128,128,1,266,0,2.1302,true,0.875,4,false
-arch,bridge,32,overlap,true,,12,90,90,1,204,0,5.24512,true,0.875,4,false
-arch,bridge,32,parallel,true,,12,98,26,10,175,0,8.39435,true,0.875,4,false
-arch,bridge,32,canonical,true,,1,1398,1398,1,2812,71,32.3768,true,0.875,4,false
-bridge,chair,32,greedy,true,,4,156,156,1,342,62,4.12563,true,0.9375,2,false
-bridge,chair,32,overlap,true,,4,152,152,1,328,63,11.1112,true,0.9375,2,false
-bridge,chair,32,parallel,true,,4,168,24,11,374,63,17.892,true,0.9375,2,false
-bridge,chair,32,canonical,true,,0,1398,1398,1,2768,117,27.204,true,0.9375,2,false
-chair,mug,32,greedy,false,"Stuck: one cell is still open, but no loose module can get there.",12,108,108,1,290,0,2.30397,true,0.9375,2,false
-chair,mug,32,overlap,true,,12,104,104,1,290,0,5.98877,true,0.9375,2,false
-chair,mug,32,parallel,true,,12,104,22,8,265,0,8.60558,true,0.9375,2,false
-chair,mug,32,canonical,true,,1,1364,1364,1,2718,41,24.7383,true,0.9375,2,false
-mug,heart,32,greedy,true,,12,102,102,1,226,53,1.85651,true,1,0,false
-mug,heart,32,overlap,true,,12,96,96,1,230,51,4.61452,true,1,0,false
-mug,heart,32,parallel,true,,12,98,16,10,235,51,8.23396,true,1,0,false
-mug,heart,32,canonical,true,,1,1234,1234,1,2496,84,23.4785,true,1,0,false
-heart,hand,32,greedy,true,,12,83,83,1,173,1,2.1505,true,0.888889,4,false
-heart,hand,32,overlap,true,,12,85,85,1,177,1,5.38393,true,0.888889,4,false
-heart,hand,32,parallel,true,,12,93,22,10,190,2,7.51672,true,0.888889,4,false
-heart,hand,32,canonical,true,,1,1265,1265,1,2495,58,33.8473,true,0.888889,4,false
-hand,staircase,32,greedy,true,,11,98,98,1,200,2,2.12071,true,0.9375,2,false
-hand,staircase,32,overlap,true,,11,84,84,1,180,0,6.69055,true,0.9375,2,false
-hand,staircase,32,parallel,true,,11,86,12,12,181,0,9.34741,true,0.9375,2,false
-hand,staircase,32,canonical,true,,0,1328,1328,1,2612,36,33.0183,true,0.9375,2,false
-staircase,dome,32,greedy,true,,20,38,38,1,115,3,0.839171,true,0.969697,1,false
-staircase,dome,32,overlap,true,,20,34,34,1,93,0,3.25057,true,0.969697,1,false
-staircase,dome,32,parallel,true,,20,36,8,7,99,1,4.67476,true,0.969697,1,false
-staircase,dome,32,canonical,true,,1,1356,1356,1,2725,44,20.24,true,0.969697,1,false
-dome,torus,32,greedy,true,,27,17,17,1,58,0,0.422906,true,0.8,8,false
-dome,torus,32,overlap,true,,27,17,17,1,58,0,1.07674,true,0.8,8,false
-dome,torus,32,parallel,true,,27,21,13,3,69,0,1.40902,true,0.8,8,false
-dome,torus,32,canonical,true,,1,1359,1359,1,2724,44,16.9693,true,0.8,8,false
-torus,hollow-cube,32,greedy,true,,19,51,51,1,100,22,0.856112,true,0.941176,2,true
-torus,hollow-cube,32,overlap,true,,19,47,47,1,110,19,2.49415,true,0.941176,2,true
-torus,hollow-cube,32,parallel,true,,19,49,11,9,107,19,3.49562,true,0.941176,2,true
-torus,hollow-cube,32,canonical,true,,1,1283,1283,1,2566,39,17.2085,true,0.941176,2,true
-hollow-cube,hollow-sphere,32,greedy,true,,26,25,25,1,54,12,0.44375,true,0.888889,4,true
-hollow-cube,hollow-sphere,32,overlap,true,,26,29,29,1,58,12,1.0751,true,0.888889,4,true
-hollow-cube,hollow-sphere,32,parallel,true,,26,29,11,4,64,12,1.22182,true,0.888889,4,true
-hollow-cube,hollow-sphere,32,canonical,true,,1,1257,1257,1,2572,50,17.9564,true,0.888889,4,true
-hollow-sphere,helix,32,greedy,true,,18,48,48,1,136,21,1.38685,true,0.914286,3,false
-hollow-sphere,helix,32,overlap,true,,18,48,48,1,130,21,3.76565,true,0.914286,3,false
-hollow-sphere,helix,32,parallel,true,,18,52,10,8,134,21,4.45817,true,0.914286,3,false
-hollow-sphere,helix,32,canonical,true,,1,1318,1318,1,2648,67,21.8637,true,0.914286,3,false
-helix,hourglass,32,greedy,false,"Stuck: 3 cells are still open, but no loose module can get there.",15,53,53,1,133,28,1.28496,true,0.6875,10,false
-helix,hourglass,32,overlap,true,,15,60,60,1,156,28,3.80902,true,0.6875,10,false
-helix,hourglass,32,parallel,true,,15,72,15,8,171,29,5.35504,true,0.6875,10,false
-helix,hourglass,32,canonical,true,,1,1334,1334,1,2672,92,21.8629,true,0.6875,10,false
-hourglass,combs,32,greedy,true,,10,129,129,1,261,4,3.02671,true,0.90625,3,false
-hourglass,combs,32,overlap,true,,10,123,123,1,241,1,8.82193,true,0.90625,3,false
-hourglass,combs,32,parallel,true,,10,133,19,11,260,5,11.2662,true,0.90625,3,false
-hourglass,combs,32,canonical,true,,0,1421,1421,1,2713,77,26.7339,true,0.90625,3,false
-combs,thin-bridge,32,greedy,true,,9,149,149,1,300,9,2.71452,true,0.875,4,false
-combs,thin-bridge,32,overlap,true,,8,137,137,1,298,7,8.5525,true,0.875,4,false
-combs,thin-bridge,32,parallel,true,,8,143,34,10,287,11,11.7895,true,0.875,4,false
-combs,thin-bridge,32,canonical,true,,1,1483,1483,1,2916,48,18.6049,true,0.875,4,false
-thin-bridge,sphere,32,greedy,true,,13,222,222,1,447,17,2.6512,true,1,0,false
-thin-bridge,sphere,32,overlap,true,,13,198,198,1,421,14,7.61851,true,1,0,false
-thin-bridge,sphere,32,parallel,true,,13,224,36,11,479,21,12.1451,true,1,0,false
-thin-bridge,sphere,32,canonical,true,,0,1374,1374,1,2761,37,21.7031,true,1,0,false
-cube,sphere,64,greedy,true,,46,106,106,1,265,34,2.90196,true,0.890625,7,false
-cube,sphere,64,overlap,true,,46,98,98,1,231,30,6.98676,true,0.890625,7,false
-cube,sphere,64,parallel,true,,46,110,15,12,257,31,12.2914,true,0.890625,7,false
-cube,sphere,64,canonical,true,,1,4670,4670,1,9589,101,99.7202,true,0.890625,7,false
-cube,slab,64,greedy,true,,16,272,272,1,634,0,11.983,true,1,0,false
-cube,slab,64,overlap,true,,16,242,242,1,546,6,23.4,true,1,0,false
-cube,slab,64,parallel,true,,16,242,19,20,525,4,55.059,true,1,0,false
-cube,slab,64,canonical,true,,0,5164,5164,1,10486,19,110.333,true,1,0,false
-cube,cylinder,64,greedy,false,"Stuck: one cell is still open, but no loose module can get there.",48,72,72,1,206,43,1.46705,true,0.9375,4,false
-cube,cylinder,64,overlap,true,,48,70,70,1,214,45,3.74198,true,0.9375,4,false
-cube,cylinder,64,parallel,true,,48,80,11,11,183,45,5.66606,true,0.9375,4,false
-cube,cylinder,64,canonical,true,,1,4810,4810,1,9896,161,86.4609,true,0.9375,4,false
-cube,arch,64,greedy,true,,16,472,472,1,1080,195,34.9756,true,1,0,false
-cube,arch,64,overlap,true,,16,344,344,1,858,150,46.5437,true,1,0,false
-cube,arch,64,parallel,true,,16,430,62,14,909,167,128.977,true,1,0,false
-cube,arch,64,canonical,true,,1,5074,5074,1,10352,331,109.737,true,1,0,false
-cube,bridge,64,greedy,false,"Stuck: 2 cells are still open, but no loose module can get there.",29,301,301,1,662,43,11.551,true,0.969697,2,false
-cube,bridge,64,overlap,true,,29,332,332,1,825,47,16.7233,true,0.969697,2,false
-cube,bridge,64,parallel,true,,29,352,41,16,731,54,39.6032,true,0.969697,2,false
-cube,bridge,64,canonical,true,,1,5004,5004,1,10241,153,80.2741,true,0.969697,2,false
-cube,chair,64,greedy,true,,4,375,375,1,849,190,19.612,true,0.969697,2,false
-cube,chair,64,overlap,true,,4,345,345,1,877,201,35.1801,true,0.969697,2,false
-cube,chair,64,parallel,true,,4,353,29,21,765,193,55.2972,true,0.969697,2,false
-cube,chair,64,canonical,true,,1,5145,5145,1,10409,325,134.721,true,0.969697,2,false
-cube,mug,64,greedy,true,,35,110,110,1,316,11,5.18447,true,0.96875,2,false
-cube,mug,64,overlap,true,,35,92,92,1,300,4,11.7556,true,0.96875,2,false
-cube,mug,64,parallel,true,,35,108,12,16,278,11,13.9266,true,0.96875,2,false
-cube,mug,64,canonical,true,,1,4862,4862,1,9868,101,91.2808,true,0.96875,2,false
-cube,heart,64,greedy,true,,24,218,218,1,478,134,6.58715,true,1,0,false
-cube,heart,64,overlap,true,,24,222,222,1,496,134,18.6202,true,1,0,false
-cube,heart,64,parallel,true,,24,270,25,17,598,134,28.7709,true,1,0,false
-cube,heart,64,canonical,true,,0,4920,4920,1,10040,254,126.816,true,1,0,false
-cube,hand,64,greedy,true,,16,335,335,1,753,194,13.0186,true,0.9375,4,false
-cube,hand,64,overlap,true,,16,325,325,1,769,192,32.0702,true,0.9375,4,false
-cube,hand,64,parallel,true,,16,345,31,19,765,192,43.0986,true,0.9375,4,false
-cube,hand,64,canonical,true,,0,5269,5269,1,10645,310,231.743,true,0.9375,4,false
-cube,staircase,64,greedy,true,,54,40,40,1,93,4,0.901345,true,0.9375,4,false
-cube,staircase,64,overlap,true,,54,34,34,1,83,4,2.16412,true,0.9375,4,false
-cube,staircase,64,parallel,true,,54,34,7,10,68,4,2.64556,true,0.9375,4,false
-cube,staircase,64,canonical,true,,1,4960,4960,1,10139,105,77.5034,true,0.9375,4,false
-cube,dome,64,greedy,false,"Stuck: one cell is still open, but no loose module can get there.",32,139,139,1,357,5,5.00614,true,0.953125,3,false
-cube,dome,64,overlap,true,,32,137,137,1,359,0,12.2037,true,0.953125,3,false
-cube,dome,64,parallel,true,,32,173,19,17,423,5,19.1572,true,0.953125,3,false
-cube,dome,64,canonical,true,,0,5105,5105,1,10403,96,90.9457,true,0.953125,3,false
-cube,torus,64,greedy,false,"Stuck: 4 cells are still open, but no loose module can get there.",22,200,200,1,448,12,9.76099,true,0.875,8,false
-cube,torus,64,overlap,true,,22,180,180,1,460,0,16.1297,true,0.875,8,false
-cube,torus,64,parallel,true,,22,194,25,16,493,5,30.7392,true,0.875,8,false
-cube,torus,64,canonical,true,,0,5020,5020,1,10204,67,89.4873,true,0.875,8,false
-cube,hollow-cube,64,greedy,false,"Stuck: 4 cells are still open, but no module outside the target can leave: each one holds others or is shut in.",60,0,0,0,0,0,0.260789,true,0.875,8,true
-cube,hollow-cube,64,overlap,true,,59,16,16,1,70,8,1.25264,true,0.875,8,true
-cube,hollow-cube,64,parallel,true,,59,16,11,2,92,8,1.5206,true,0.875,8,true
-cube,hollow-cube,64,canonical,true,,1,4948,4948,1,10134,121,87.3082,true,0.875,8,true
-cube,hollow-sphere,64,greedy,false,"Stuck: one cell is still open, but no module outside the target can leave: each one holds others or is shut in.",42,92,92,1,282,23,2.05876,true,0.864865,10,true
-cube,hollow-sphere,64,overlap,true,,42,88,88,1,260,22,7.38246,true,0.864865,10,true
-cube,hollow-sphere,64,parallel,true,,42,114,14,13,282,24,11.5701,true,0.864865,10,true
-cube,hollow-sphere,64,canonical,true,,1,4788,4788,1,9792,109,89.7728,true,0.864865,10,true
-cube,helix,64,greedy,true,,25,257,257,1,609,97,12.5986,true,0.90625,6,false
-cube,helix,64,overlap,true,,25,223,223,1,563,89,17.2406,true,0.90625,6,false
-cube,helix,64,parallel,true,,25,259,51,14,690,89,36.9937,true,0.90625,6,false
-cube,helix,64,canonical,true,,1,5293,5293,1,10747,240,126.439,true,0.90625,6,false
-cube,hourglass,64,greedy,true,,26,300,300,1,711,150,10.7828,true,0.875,8,false
-cube,hourglass,64,overlap,true,,26,244,244,1,645,137,15.4229,true,0.875,8,false
-cube,hourglass,64,parallel,true,,26,318,34,14,683,134,38.77,true,0.875,8,false
-cube,hourglass,64,canonical,true,,1,4920,4920,1,9987,239,159.177,true,0.875,8,false
-cube,combs,64,greedy,true,,10,573,573,1,1274,90,30.2387,true,0.96875,2,false
-cube,combs,64,overlap,true,,10,531,531,1,1174,85,52.558,true,0.96875,2,false
-cube,combs,64,parallel,true,,10,597,51,20,1233,88,76.7385,true,0.96875,2,false
-cube,combs,64,canonical,true,,0,5283,5283,1,10502,200,107.62,true,0.96875,2,false
-cube,thin-bridge,64,greedy,true,,24,628,628,1,1407,86,22.2987,true,1,0,false
-cube,thin-bridge,64,overlap,true,,24,574,574,1,1413,78,32.504,true,1,0,false
-cube,thin-bridge,64,parallel,true,,24,628,72,18,1319,91,73.5495,true,1,0,false
-cube,thin-bridge,64,canonical,true,,1,5288,5288,1,10917,186,122.575,true,1,0,false
-sphere,cube,64,greedy,true,,46,110,110,1,227,0,3.10143,true,1,0,false
-sphere,cube,64,overlap,true,,46,98,98,1,231,0,5.23631,true,1,0,false
-sphere,cube,64,parallel,true,,46,108,15,13,239,0,8.62508,true,1,0,false
-sphere,cube,64,canonical,true,,1,4670,4670,1,9609,71,104.986,true,1,0,false
-slab,cube,64,greedy,false,"Stuck: 8 cells are still open, but no loose module can get there.",16,226,226,1,468,89,9.23069,true,1,0,false
-slab,cube,64,overlap,true,,16,242,242,1,546,102,24.9487,true,1,0,false
-slab,cube,64,parallel,true,,16,242,19,20,525,100,38.2281,true,1,0,false
-slab,cube,64,canonical,true,,0,5164,5164,1,10488,112,130.802,true,1,0,false
-cylinder,cube,64,greedy,true,,48,96,96,1,190,0,1.99134,true,1,0,false
-cylinder,cube,64,overlap,true,,48,70,70,1,214,1,4.07147,true,1,0,false
-cylinder,cube,64,parallel,true,,48,80,11,11,183,1,5.94783,true,1,0,false
-cylinder,cube,64,canonical,true,,1,4810,4810,1,9906,118,82.8,true,1,0,false
-arch,cube,64,greedy,false,"Stuck: 6 cells are still open, but no loose module can get there.",16,406,406,1,915,44,14.2527,true,1,0,false
-arch,cube,64,overlap,true,,16,344,344,1,858,24,29.9089,true,1,0,false
-arch,cube,64,parallel,true,,16,430,62,14,909,41,123.435,true,1,0,false
-arch,cube,64,canonical,true,,1,5074,5074,1,10358,209,112.228,true,1,0,false
-bridge,cube,64,greedy,false,"Stuck: 2 cells are still open, but no loose module can get there.",29,340,340,1,708,46,15.6376,true,1,0,false
-bridge,cube,64,overlap,true,,29,332,332,1,825,41,24.7016,true,1,0,false
-bridge,cube,64,parallel,true,,29,352,41,16,731,48,61.9395,true,1,0,false
-bridge,cube,64,canonical,true,,1,5004,5004,1,10247,147,106.357,true,1,0,false
-chair,cube,64,greedy,false,"Stuck: 12 cells are still open, but no loose module can get there.",4,267,267,1,583,11,14.6895,true,1,0,false
-chair,cube,64,overlap,true,,4,345,345,1,877,16,33.9587,true,1,0,false
-chair,cube,64,parallel,true,,4,353,29,21,765,8,54.2495,true,1,0,false
-chair,cube,64,canonical,true,,1,5145,5145,1,10403,129,163.142,true,1,0,false
-mug,cube,64,greedy,false,"Stuck: 8 cells are still open, but no loose module can get there.",35,58,58,1,138,10,3.40906,true,1,0,false
-mug,cube,64,overlap,true,,35,92,92,1,300,16,8.22463,true,1,0,false
-mug,cube,64,parallel,true,,35,108,12,16,278,23,13.5769,true,1,0,false
-mug,cube,64,canonical,true,,1,4862,4862,1,9874,112,108.788,true,1,0,false
-heart,cube,64,greedy,false,"Stuck: 2 cells are still open, but no loose module can get there.",24,262,262,1,543,0,15.1254,true,1,0,false
-heart,cube,64,overlap,true,,24,222,222,1,496,0,26.0477,true,1,0,false
-heart,cube,64,parallel,true,,24,236,25,19,511,0,39.5562,true,1,0,false
-heart,cube,64,canonical,true,,0,4920,4920,1,10050,120,122.806,true,1,0,false
-hand,cube,64,greedy,false,"Stuck: 6 cells are still open, but no loose module can get there.",16,363,363,1,660,3,9.75182,true,1,0,false
-hand,cube,64,overlap,true,,16,325,325,1,769,0,32.0238,true,1,0,false
-hand,cube,64,parallel,true,,16,345,31,19,765,0,46.8188,true,1,0,false
-hand,cube,64,canonical,true,,0,5269,5269,1,10637,118,237.758,true,1,0,false
-staircase,cube,64,greedy,true,,54,34,34,1,79,14,0.820227,true,1,0,false
-staircase,cube,64,overlap,true,,54,34,34,1,79,14,2.18666,true,1,0,false
-staircase,cube,64,parallel,true,,54,34,7,10,68,14,2.68299,true,1,0,false
-staircase,cube,64,canonical,true,,1,4960,4960,1,10145,115,77.4952,true,1,0,false
-dome,cube,64,greedy,false,"Stuck: 4 cells are still open, but no loose module can get there.",32,124,124,1,260,55,4.83441,true,1,0,false
-dome,cube,64,overlap,true,,32,137,137,1,359,49,12.1451,true,1,0,false
-dome,cube,64,parallel,true,,32,173,19,17,423,54,18.8489,true,1,0,false
-dome,cube,64,canonical,true,,0,5105,5105,1,10405,153,89.8337,true,1,0,false
-torus,cube,64,greedy,false,"Stuck: 10 cells are still open, but no loose module can get there.",22,120,120,1,268,62,6.30166,true,1,0,false
-torus,cube,64,overlap,true,,22,180,180,1,460,64,15.0478,true,1,0,false
-torus,cube,64,parallel,true,,22,194,25,16,493,69,28.1069,true,1,0,false
-torus,cube,64,canonical,true,,0,5020,5020,1,10210,135,91.7427,true,1,0,false
-hollow-cube,cube,64,greedy,false,"Stuck: 4 cells are still open, but no loose module can get there.",60,0,0,0,0,0,0.531818,true,1,0,false
-hollow-cube,cube,64,overlap,true,,59,16,16,1,70,0,1.71866,true,1,0,false
-hollow-cube,cube,64,parallel,true,,59,16,11,2,92,0,2.05476,true,1,0,false
-hollow-cube,cube,64,canonical,true,,1,4948,4948,1,10138,113,72.8348,true,1,0,false
-hollow-sphere,cube,64,greedy,false,"Stuck: 4 cells are still open, but no loose module can get there.",42,84,84,1,188,0,3.50588,true,1,0,false
-hollow-sphere,cube,64,overlap,true,,42,88,88,1,260,0,7.22102,true,1,0,false
-hollow-sphere,cube,64,parallel,true,,42,114,14,13,282,2,11.5522,true,1,0,false
-hollow-sphere,cube,64,canonical,true,,1,4788,4788,1,9788,85,83.4133,true,1,0,false
-helix,cube,64,greedy,false,"Stuck: 10 cells are still open, but no loose module can get there.",25,174,174,1,360,11,4.02201,true,1,0,false
-helix,cube,64,overlap,true,,25,223,223,1,563,3,16.9414,true,1,0,false
-helix,cube,64,parallel,true,,25,259,51,14,690,3,34.1718,true,1,0,false
-helix,cube,64,canonical,true,,1,5293,5293,1,10745,148,120.921,true,1,0,false
-hourglass,cube,64,greedy,false,"Stuck: 3 cells are still open, but no loose module can get there.",26,263,263,1,592,13,8.12129,true,1,0,false
-hourglass,cube,64,overlap,true,,26,244,244,1,645,9,15.3221,true,1,0,false
-hourglass,cube,64,parallel,true,,26,318,34,14,683,6,38.3716,true,1,0,false
-hourglass,cube,64,canonical,true,,1,4920,4920,1,9999,111,109.673,true,1,0,false
-combs,cube,64,greedy,false,"Stuck: 9 cells are still open, but no loose module can get there.",10,506,506,1,991,22,9.03845,true,1,0,false
-combs,cube,64,overlap,true,,10,531,531,1,1174,20,42.8369,true,1,0,false
-combs,cube,64,parallel,true,,10,597,51,20,1233,23,73.9873,true,1,0,false
-combs,cube,64,canonical,true,,0,5283,5283,1,10532,118,100.31,true,1,0,false
-thin-bridge,cube,64,greedy,false,"Stuck: 6 cells are still open, but no loose module can get there.",24,554,554,1,1176,40,13.6224,true,1,0,false
-thin-bridge,cube,64,overlap,true,,24,574,574,1,1413,38,29.6743,true,1,0,false
-thin-bridge,cube,64,parallel,true,,24,628,72,18,1319,51,76.6969,true,1,0,false
-thin-bridge,cube,64,canonical,true,,1,5288,5288,1,10921,143,82.4904,true,1,0,false
-sphere,slab,64,greedy,true,,9,324,324,1,747,0,14.3405,true,1,0,false
-sphere,slab,64,overlap,true,,9,314,314,1,759,2,27.5082,true,1,0,false
-sphere,slab,64,parallel,true,,9,326,31,18,770,0,48.6642,true,1,0,false
-sphere,slab,64,canonical,true,,0,5260,5260,1,10717,2185,162.016,true,1,0,false
-slab,cylinder,64,greedy,false,"Stuck: 13 cells are still open, but no loose module can get there.",12,245,245,1,552,115,9.13375,true,0.9375,4,false
-slab,cylinder,64,overlap,true,,12,322,322,1,780,151,36.6557,true,0.9375,4,false
-slab,cylinder,64,parallel,true,,12,340,36,18,838,155,53.1161,true,0.9375,4,false
-slab,cylinder,64,canonical,true,,0,5078,5078,1,10304,160,132.303,true,0.9375,4,false
-cylinder,arch,64,greedy,true,,24,430,430,1,908,142,22.4611,true,1,0,false
-cylinder,arch,64,overlap,true,,24,422,422,1,988,148,36.1787,true,1,0,false
-cylinder,arch,64,parallel,true,,24,460,46,15,1058,155,102.794,true,1,0,false
-cylinder,arch,64,canonical,true,,0,5158,5158,1,10526,334,108.295,true,1,0,false
-arch,bridge,64,greedy,false,"Stuck: one cell is still open, but no loose module can get there.",22,316,316,1,704,10,9.56834,true,0.969697,2,false
-arch,bridge,64,overlap,true,,22,238,238,1,559,0,20.3345,true,0.969697,2,false
-arch,bridge,64,parallel,true,,22,274,34,14,607,1,43.6178,true,0.969697,2,false
-arch,bridge,64,canonical,true,,1,5232,5232,1,10627,247,161.833,true,0.969697,2,false
-bridge,chair,64,greedy,true,,5,419,419,1,950,195,23.1118,true,0.969697,2,false
-bridge,chair,64,overlap,true,,5,419,419,1,892,191,51.1332,true,0.969697,2,false
-bridge,chair,64,parallel,true,,5,477,40,20,1014,194,72.1837,true,0.969697,2,false
-bridge,chair,64,canonical,true,,0,5253,5253,1,10610,304,213.258,true,0.969697,2,false
-chair,mug,64,greedy,false,"Stuck: one cell is still open, but no loose module can get there.",8,388,388,1,949,23,15.3327,true,0.96875,2,false
-chair,mug,64,overlap,true,,8,399,399,1,901,22,36.5702,true,0.96875,2,false
-chair,mug,64,parallel,true,,8,415,45,17,933,19,64.5091,true,0.96875,2,false
-chair,mug,64,canonical,true,,1,5113,5113,1,10261,115,154.481,true,0.96875,2,false
-mug,heart,64,greedy,true,,16,392,392,1,870,165,12.9036,true,1,0,false
-mug,heart,64,overlap,true,,16,298,298,1,770,149,22.7841,true,1,0,false
-mug,heart,64,parallel,true,,16,348,41,18,820,151,41.049,true,1,0,false
-mug,heart,64,canonical,true,,1,4836,4836,1,9784,257,144.018,true,1,0,false
-heart,hand,64,greedy,true,,30,145,145,1,351,63,5.32165,true,0.9375,4,false
-heart,hand,64,overlap,true,,30,157,157,1,393,63,15.1776,true,0.9375,4,false
-heart,hand,64,parallel,true,,30,171,16,14,365,70,21.4163,true,0.9375,4,false
-heart,hand,64,canonical,true,,1,4973,4973,1,9963,197,111.529,true,0.9375,4,false
-hand,staircase,64,greedy,false,"Stuck: 5 cells are still open, but no loose module can get there.",17,442,442,1,897,6,10.7257,true,0.9375,4,false
-hand,staircase,64,overlap,true,,17,347,347,1,790,0,35.743,true,0.9375,4,false
-hand,staircase,64,parallel,true,,17,355,36,19,756,4,47.2728,true,0.9375,4,false
-hand,staircase,64,canonical,true,,0,5043,5043,1,10114,44,154.911,true,0.9375,4,false
-staircase,dome,64,greedy,false,"Stuck: one cell is still open, but no loose module can get there.",36,121,121,1,296,5,4.31148,true,0.953125,3,false
-staircase,dome,64,overlap,true,,36,123,123,1,318,1,12.4016,true,0.953125,3,false
-staircase,dome,64,parallel,true,,36,141,19,13,337,2,16.1779,true,0.953125,3,false
-staircase,dome,64,canonical,true,,1,5059,5059,1,10302,107,100.387,true,0.953125,3,false
-dome,torus,64,greedy,true,,50,49,49,1,135,1,1.27638,true,0.875,8,false
-dome,torus,64,overlap,true,,50,43,43,1,119,0,4.22678,true,0.875,8,false
-dome,torus,64,parallel,true,,50,43,8,10,135,0,5.35648,true,0.875,8,false
-dome,torus,64,canonical,true,,1,5207,5207,1,10503,103,96.7325,true,0.875,8,false
-torus,hollow-cube,64,greedy,false,"Stuck: 7 cells are still open, but no loose module can get there.",22,145,145,1,318,73,7.43203,true,0.875,8,true
-torus,hollow-cube,64,overlap,true,,22,190,190,1,462,73,18.3853,true,0.875,8,true
-torus,hollow-cube,64,parallel,true,,22,200,23,25,469,81,35.2486,true,0.875,8,true
-torus,hollow-cube,64,canonical,true,,0,5036,5036,1,10216,143,103.075,true,0.875,8,true
-hollow-cube,hollow-sphere,64,greedy,true,,45,104,104,1,296,21,2.58104,true,0.864865,10,true
-hollow-cube,hollow-sphere,64,overlap,true,,45,98,98,1,280,16,6.77659,true,0.864865,10,true
-hollow-cube,hollow-sphere,64,parallel,true,,45,110,13,16,257,19,9.36025,true,0.864865,10,true
-hollow-cube,hollow-sphere,64,canonical,true,,1,4826,4826,1,9832,112,87.3636,true,0.864865,10,true
-hollow-sphere,helix,64,greedy,true,,23,197,197,1,487,77,9.41726,true,0.90625,6,false
-hollow-sphere,helix,64,overlap,true,,23,177,177,1,477,75,19.5528,true,0.90625,6,false
-hollow-sphere,helix,64,parallel,true,,23,193,35,18,494,72,30.5173,true,0.90625,6,false
-hollow-sphere,helix,64,canonical,true,,1,4983,4983,1,9997,172,125.642,true,0.90625,6,false
-helix,hourglass,64,greedy,false,"Stuck: 30 cells are still open, but no module outside the target can leave: each one holds others or is shut in.",24,31,31,1,90,3,1.53012,true,0.875,8,false
-helix,hourglass,64,overlap,true,,19,269,269,1,664,85,21.4366,true,0.875,8,false
-helix,hourglass,64,parallel,true,,19,275,70,8,718,83,29.1601,true,0.875,8,false
-helix,hourglass,64,canonical,true,,1,5189,5189,1,10572,243,116.286,true,0.875,8,false
-hourglass,combs,64,greedy,true,,10,575,575,1,1227,28,21.8791,true,0.96875,2,false
-hourglass,combs,64,overlap,true,,10,561,561,1,1167,21,65.1919,true,0.96875,2,false
-hourglass,combs,64,parallel,true,,10,613,53,17,1261,32,88.1108,true,0.96875,2,false
-hourglass,combs,64,canonical,true,,1,5299,5299,1,10393,192,132.347,true,0.96875,2,false
-combs,thin-bridge,64,greedy,true,,15,319,319,1,645,33,11.2593,true,1,0,false
-combs,thin-bridge,64,overlap,true,,15,243,243,1,529,18,34.2035,true,1,0,false
-combs,thin-bridge,64,parallel,true,,15,269,42,21,561,28,41.7677,true,1,0,false
-combs,thin-bridge,64,canonical,true,,1,5583,5583,1,11137,185,85.8432,true,1,0,false
-thin-bridge,sphere,64,greedy,false,"Stuck: 2 cells are still open, but no loose module can get there.",27,574,574,1,1256,48,13.9288,true,0.890625,7,false
-thin-bridge,sphere,64,overlap,true,,27,568,568,1,1254,49,35.7325,true,0.890625,7,false
-thin-bridge,sphere,64,parallel,true,,27,626,63,19,1334,60,100.694,true,0.890625,7,false
-thin-bridge,sphere,64,canonical,true,,1,4988,4988,1,9988,2171,209.643,true,0.890625,7,false
-cube,sphere,128,greedy,true,,99,201,201,1,541,51,6.00915,true,0.941176,8,false
-cube,sphere,128,overlap,true,,99,183,183,1,467,44,13.008,true,0.941176,8,false
-cube,sphere,128,parallel,true,,99,215,19,18,490,53,21.1896,true,0.941176,8,false
-cube,sphere,128,canonical,true,,1,18715,18715,1,38255,347,474.612,true,0.941176,8,false
-cube,slab,128,greedy,false,"Stuck: 11 cells are still open, but no loose module can get there.",50,448,448,1,987,0,50.0779,true,1,0,false
-cube,slab,128,overlap,true,,50,501,501,1,1191,20,61.0411,true,1,0,false
-cube,slab,128,parallel,true,,50,533,39,32,1383,5,113.333,true,1,0,false
-cube,slab,128,canonical,true,,0,19207,19207,1,39045,163,487.231,true,1,0,false
-cube,cylinder,128,greedy,true,,108,119,119,1,349,72,3.42017,true,0.984375,2,false
-cube,cylinder,128,overlap,true,,108,103,103,1,327,62,6.73445,true,0.984375,2,false
-cube,cylinder,128,parallel,true,,108,129,19,13,314,64,11.1732,true,0.984375,2,false
-cube,cylinder,128,canonical,true,,1,19049,19049,1,38963,486,426.147,true,0.984375,2,false
-cube,arch,128,greedy,false,"Stuck: 2 cells are still open, but no loose module can get there.",33,1196,1196,1,2828,461,129.127,true,0.984375,2,false
-cube,arch,128,overlap,true,,33,1170,1170,1,3154,435,195.413,true,0.984375,2,false
-cube,arch,128,parallel,true,,33,1380,92,28,3206,460,791.752,true,0.984375,2,false
-cube,arch,128,canonical,true,,0,19490,19490,1,39732,856,493.302,true,0.984375,2,false
-cube,bridge,128,greedy,false,"Stuck: 6 cells are still open, but no loose module can get there.",60,545,545,1,1238,62,40.9828,true,1,0,false
-cube,bridge,128,overlap,true,,60,673,673,1,1791,71,56.5181,true,1,0,false
-cube,bridge,128,parallel,true,,60,789,59,24,1770,96,126.552,true,1,0,false
-cube,bridge,128,canonical,true,,1,19621,19621,1,39903,470,385.152,true,1,0,false
-cube,chair,128,greedy,true,,6,1577,1577,1,3600,671,235.653,true,1,0,false
-cube,chair,128,overlap,true,,6,1485,1485,1,3452,636,272.353,true,1,0,false
-cube,chair,128,parallel,true,,6,1793,110,29,3936,651,719.893,true,1,0,false
-cube,chair,128,canonical,true,,0,19881,19881,1,40274,980,933.623,true,1,0,false
-cube,mug,128,greedy,true,,72,375,375,1,981,69,27.8143,true,1,0,false
-cube,mug,128,overlap,true,,72,249,249,1,705,11,66.3079,true,1,0,false
-cube,mug,128,parallel,true,,72,313,26,24,812,38,144.784,true,1,0,false
-cube,mug,128,canonical,true,,1,19869,19869,1,40525,428,516.051,true,1,0,false
-cube,heart,128,greedy,true,,39,743,743,1,1661,435,47.0289,true,0.969697,4,false
-cube,heart,128,overlap,true,,39,715,715,1,1775,433,69.8029,true,0.969697,4,false
-cube,heart,128,parallel,true,,39,763,46,31,1733,437,134.374,true,0.969697,4,false
-cube,heart,128,canonical,true,,0,19671,19671,1,40081,938,829.402,true,0.969697,4,false
-cube,hand,128,greedy,true,,53,547,547,1,1287,308,29.0682,true,0.984375,2,false
-cube,hand,128,overlap,true,,53,549,549,1,1405,305,56.2387,true,0.984375,2,false
-cube,hand,128,parallel,true,,53,559,32,32,1267,318,83.4649,true,0.984375,2,false
-cube,hand,128,canonical,true,,0,18777,18777,1,37973,500,716.042,true,0.984375,2,false
-cube,staircase,128,greedy,true,,95,223,223,1,619,4,6.55661,true,0.984375,2,false
-cube,staircase,128,overlap,true,,95,191,191,1,585,5,17.8016,true,0.984375,2,false
-cube,staircase,128,parallel,true,,95,215,27,15,513,14,33.8185,true,0.984375,2,false
-cube,staircase,128,canonical,true,,1,19283,19283,1,39399,331,413.184,true,0.984375,2,false
-cube,dome,128,greedy,true,,45,487,487,1,1347,30,32.1597,true,0.976563,3,false
-cube,dome,128,overlap,true,,45,487,487,1,1279,20,79.5941,true,0.976563,3,false
-cube,dome,128,parallel,true,,45,519,37,26,1425,31,133.665,true,0.976563,3,false
-cube,dome,128,canonical,true,,0,19805,19805,1,40313,375,571.557,true,0.976563,3,false
-cube,torus,128,greedy,false,"Stuck: 9 cells are still open, but no loose module can get there.",63,382,382,1,889,24,36.9773,true,1,0,false
-cube,torus,128,overlap,true,,63,387,387,1,1053,25,47.4509,true,1,0,false
-cube,torus,128,parallel,true,,63,493,40,33,1163,46,116.763,true,1,0,false
-cube,torus,128,canonical,true,,0,19035,19035,1,38709,261,529.561,true,1,0,false
-cube,hollow-cube,128,greedy,false,"Stuck: 19 cells are still open, but no module outside the target can leave: each one holds others or is shut in.",80,61,61,1,240,20,4.0822,true,0.969697,4,true
-cube,hollow-cube,128,overlap,true,,80,211,211,1,601,73,24.7051,true,0.969697,4,true
-cube,hollow-cube,128,parallel,true,,80,237,22,18,717,79,37.8667,true,0.969697,4,true
-cube,hollow-cube,128,canonical,true,,1,19491,19491,1,39657,510,450.227,true,0.969697,4,true
-cube,hollow-sphere,128,greedy,false,"Stuck: 7 cells are still open, but no module outside the target can leave: each one holds others or is shut in.",95,169,169,1,457,48,4.8341,true,0.8125,24,true
-cube,hollow-sphere,128,overlap,true,,95,211,211,1,567,52,16.4284,true,0.8125,24,true
-cube,hollow-sphere,128,parallel,true,,95,231,21,21,597,57,32.151,true,0.8125,24,true
-cube,hollow-sphere,128,canonical,true,,1,18765,18765,1,38301,358,474.978,true,0.8125,24,true
-cube,helix,128,greedy,true,,20,3080,3080,1,6978,442,348.115,true,0.992188,1,false
-cube,helix,128,overlap,true,,20,3056,3056,1,7060,433,494.302,true,0.992188,1,false
-cube,helix,128,parallel,true,,20,3434,264,21,7572,472,1476.35,true,0.992188,1,false
-cube,helix,128,canonical,true,,1,21704,21704,1,44132,752,1312.18,true,0.992188,1,false
-cube,hourglass,128,greedy,false,"Stuck: one cell is still open, but no loose module can get there.",44,698,698,1,1793,358,76.0595,true,0.984615,2,false
-cube,hourglass,128,overlap,true,,44,664,664,1,1780,347,94.6852,true,0.984615,2,false
-cube,hourglass,128,parallel,true,,44,654,57,24,1754,362,333.644,true,0.984615,2,false
-cube,hourglass,128,canonical,true,,0,20366,20366,1,41692,670,670.45,true,0.984615,2,false
-cube,combs,128,greedy,true,,37,1069,1069,1,2393,107,106.414,true,0.96875,4,false
-cube,combs,128,overlap,true,,37,1055,1055,1,2655,97,135.317,true,0.96875,4,false
-cube,combs,128,parallel,true,,37,1239,74,31,2919,145,290.267,true,0.96875,4,false
-cube,combs,128,canonical,true,,1,19205,19205,1,38917,500,411.929,true,0.96875,4,false
-cube,thin-bridge,128,greedy,false,"Stuck: 6 cells are still open, but no loose module can get there.",48,1561,1561,1,3427,252,131.235,true,0.992248,1,false
-cube,thin-bridge,128,overlap,true,,48,1681,1681,1,3733,269,175.747,true,0.992248,1,false
-cube,thin-bridge,128,parallel,true,,48,1847,134,26,3975,290,809.73,true,0.992248,1,false
-cube,thin-bridge,128,canonical,true,,1,19917,19917,1,40885,639,457.229,true,0.992248,1,false
-sphere,cube,128,greedy,false,"Stuck: one cell is still open, but no loose module can get there.",99,190,190,1,409,2,7.03127,true,0.976563,3,false
-sphere,cube,128,overlap,true,,99,183,183,1,467,1,12.2052,true,0.976563,3,false
-sphere,cube,128,parallel,true,,99,215,19,18,490,10,19.9059,true,0.976563,3,false
-sphere,cube,128,canonical,true,,1,18715,18715,1,38279,299,415.449,true,0.976563,3,false
-slab,cube,128,greedy,false,"Stuck: 19 cells are still open, but no loose module can get there.",50,306,306,1,702,166,26.2044,true,0.976563,3,false
-slab,cube,128,overlap,true,,50,501,501,1,1191,221,61.2286,true,0.976563,3,false
-slab,cube,128,parallel,true,,50,533,39,32,1383,206,116.392,true,0.976563,3,false
-slab,cube,128,canonical,true,,0,19207,19207,1,39059,361,542.969,true,0.976563,3,false
-cylinder,cube,128,greedy,true,,108,131,131,1,267,0,4.4851,true,0.976563,3,false
-cylinder,cube,128,overlap,true,,108,103,103,1,327,0,6.97664,true,0.976563,3,false
-cylinder,cube,128,parallel,true,,108,129,19,13,314,2,11.7485,true,0.976563,3,false
-cylinder,cube,128,canonical,true,,1,19049,19049,1,38967,433,435.85,true,0.976563,3,false
-arch,cube,128,greedy,false,"Stuck: 12 cells are still open, but no loose module can get there.",33,1400,1400,1,3228,196,152.18,true,0.976563,3,false
-arch,cube,128,overlap,true,,33,1170,1170,1,3154,135,212.477,true,0.976563,3,false
-arch,cube,128,parallel,true,,33,1380,92,28,3206,160,866.901,true,0.976563,3,false
-arch,cube,128,canonical,true,,0,19490,19490,1,39728,548,527.165,true,0.976563,3,false
-bridge,cube,128,greedy,false,"Stuck: 10 cells are still open, but no loose module can get there.",60,728,728,1,1646,126,47.9129,true,0.976563,3,false
-bridge,cube,128,overlap,true,,60,673,673,1,1791,76,62.2264,true,0.976563,3,false
-bridge,cube,128,parallel,true,,60,789,59,24,1770,101,139.483,true,0.976563,3,false
-bridge,cube,128,canonical,true,,1,19621,19621,1,39903,494,421.857,true,0.976563,3,false
-chair,cube,128,greedy,false,"Stuck: 32 cells are still open, but no loose module can get there.",6,1489,1489,1,3204,118,216.882,true,0.976563,3,false
-chair,cube,128,overlap,true,,6,1485,1485,1,3452,49,268.107,true,0.976563,3,false
-chair,cube,128,parallel,true,,6,1793,110,29,3936,64,765.413,true,0.976563,3,false
-chair,cube,128,canonical,true,,0,19881,19881,1,40262,376,966.127,true,0.976563,3,false
-mug,cube,128,greedy,false,"Stuck: 25 cells are still open, but no loose module can get there.",72,95,95,1,239,20,13.9743,true,0.976563,3,false
-mug,cube,128,overlap,true,,72,249,249,1,705,36,63.4167,true,0.976563,3,false
-mug,cube,128,parallel,true,,72,313,26,24,812,63,146.891,true,0.976563,3,false
-mug,cube,128,canonical,true,,1,19869,19869,1,40537,472,538.627,true,0.976563,3,false
-heart,cube,128,greedy,false,"Stuck: 16 cells are still open, but no loose module can get there.",39,715,715,1,1565,8,82.3071,true,0.976563,3,false
-heart,cube,128,overlap,true,,39,715,715,1,1775,2,81.3631,true,0.976563,3,false
-heart,cube,128,parallel,true,,39,763,46,31,1733,6,147.252,true,0.976563,3,false
-heart,cube,128,canonical,true,,0,19671,19671,1,40105,500,784.447,true,0.976563,3,false
-hand,cube,128,greedy,false,"Stuck: 12 cells are still open, but no loose module can get there.",53,485,485,1,1013,1,31.6212,true,0.976563,3,false
-hand,cube,128,overlap,true,,53,549,549,1,1225,0,59.3007,true,0.976563,3,false
-hand,cube,128,parallel,true,,53,559,32,32,1267,13,93.4751,true,0.976563,3,false
-hand,cube,128,canonical,true,,0,18777,18777,1,37963,207,795.409,true,0.976563,3,false
-staircase,cube,128,greedy,false,"Stuck: 5 cells are still open, but no loose module can get there.",95,155,155,1,333,47,6.93512,true,0.976563,3,false
-staircase,cube,128,overlap,true,,95,191,191,1,585,58,17.5166,true,0.976563,3,false
-staircase,cube,128,parallel,true,,95,215,27,15,513,67,33.1306,true,0.976563,3,false
-staircase,cube,128,canonical,true,,1,19283,19283,1,39393,382,471.149,true,0.976563,3,false
-dome,cube,128,greedy,false,"Stuck: 25 cells are still open, but no loose module can get there.",45,289,289,1,638,102,33.1662,true,0.976563,3,false
-dome,cube,128,overlap,true,,45,487,487,1,1279,114,77.6313,true,0.976563,3,false
-dome,cube,128,parallel,true,,45,519,37,26,1425,125,137.231,true,0.976563,3,false
-dome,cube,128,canonical,true,,0,19805,19805,1,40317,461,517.303,true,0.976563,3,false
-torus,cube,128,greedy,false,"Stuck: 22 cells are still open, but no loose module can get there.",63,203,203,1,459,119,25.8055,true,0.976563,3,false
-torus,cube,128,overlap,true,,63,387,387,1,1053,162,44.2332,true,0.976563,3,false
-torus,cube,128,parallel,true,,63,493,40,33,1163,183,104.023,true,0.976563,3,false
-torus,cube,128,canonical,true,,0,19035,19035,1,38719,414,506.735,true,0.976563,3,false
-hollow-cube,cube,128,greedy,false,"Stuck: 30 cells are still open, but no loose module can get there.",80,20,20,1,101,1,5.2852,true,0.976563,3,false
-hollow-cube,cube,128,overlap,true,,80,211,211,1,601,28,24.0504,true,0.976563,3,false
-hollow-cube,cube,128,parallel,true,,80,237,22,18,717,34,37.0608,true,0.976563,3,false
-hollow-cube,cube,128,canonical,true,,1,19491,19491,1,39669,447,437.622,true,0.976563,3,false
-hollow-sphere,cube,128,greedy,false,"Stuck: 8 cells are still open, but no loose module can get there.",95,165,165,1,364,0,12.7078,true,0.976563,3,false
-hollow-sphere,cube,128,overlap,true,,95,211,211,1,567,5,16.5245,true,0.976563,3,false
-hollow-sphere,cube,128,parallel,true,,95,231,21,21,597,10,37.3975,true,0.976563,3,false
-hollow-sphere,cube,128,canonical,true,,1,18765,18765,1,38319,308,447.234,true,0.976563,3,false
-helix,cube,128,greedy,false,"Stuck: 31 cells are still open, but no loose module can get there.",20,2624,2624,1,5677,88,55.8271,true,0.976563,3,false
-helix,cube,128,overlap,true,,20,3056,3056,1,7060,58,518.038,true,0.976563,3,false
-helix,cube,128,parallel,true,,20,3434,264,21,7572,97,1472.7,true,0.976563,3,false
-helix,cube,128,canonical,true,,1,21704,21704,1,44082,372,1060.65,true,0.976563,3,false
-hourglass,cube,128,greedy,false,"Stuck: 12 cells are still open, but no loose module can get there.",44,628,628,1,1464,29,54.2759,true,0.976563,3,false
-hourglass,cube,128,overlap,true,,44,664,664,1,1780,29,100.558,true,0.976563,3,false
-hourglass,cube,128,parallel,true,,44,654,57,24,1754,44,347.09,true,0.976563,3,false
-hourglass,cube,128,canonical,true,,0,20366,20366,1,41690,347,653.56,true,0.976563,3,false
-combs,cube,128,greedy,false,"Stuck: 23 cells are still open, but no loose module can get there.",37,857,857,1,1791,35,66.7976,true,0.976563,3,false
-combs,cube,128,overlap,true,,37,1055,1055,1,2655,48,135.637,true,0.976563,3,false
-combs,cube,128,parallel,true,,37,1239,74,31,2919,96,291.005,true,0.976563,3,false
-combs,cube,128,canonical,true,,1,19205,19205,1,39039,430,417.214,true,0.976563,3,false
-thin-bridge,cube,128,greedy,false,"Stuck: 12 cells are still open, but no loose module can get there.",48,1669,1669,1,3605,147,89.0723,true,0.976563,3,false
-thin-bridge,cube,128,overlap,true,,48,1681,1681,1,3733,144,181.228,true,0.976563,3,false
-thin-bridge,cube,128,parallel,true,,48,1847,134,26,3975,165,810.17,true,0.976563,3,false
-thin-bridge,cube,128,canonical,true,,1,19917,19917,1,40885,505,471.732,true,0.976563,3,false
-sphere,slab,128,greedy,false,"Stuck: 24 cells are still open, but no loose module can get there.",36,402,402,1,926,0,68.6944,true,1,0,false
-sphere,slab,128,overlap,true,,36,580,580,1,1584,1,76.6322,true,1,0,false
-sphere,slab,128,parallel,true,,36,560,40,33,1576,0,121.697,true,1,0,false
-sphere,slab,128,canonical,true,,0,18800,18800,1,38246,87,545.772,true,1,0,false
-slab,cylinder,128,greedy,false,"Stuck: 27 cells are still open, but no loose module can get there.",42,336,336,1,929,203,37.4292,true,0.984375,2,false
-slab,cylinder,128,overlap,true,,42,574,574,1,1528,270,61.1048,true,0.984375,2,false
-slab,cylinder,128,parallel,true,,42,634,37,28,1481,271,151.378,true,0.984375,2,false
-slab,cylinder,128,canonical,true,,0,19028,19028,1,38760,437,567.105,true,0.984375,2,false
-cylinder,arch,128,greedy,false,"Stuck: 3 cells are still open, but no loose module can get there.",39,1030,1030,1,2516,385,96.5176,true,0.984375,2,false
-cylinder,arch,128,overlap,true,,39,889,889,1,2073,338,163.84,true,0.984375,2,false
-cylinder,arch,128,parallel,true,,39,1077,84,29,2569,374,605.708,true,0.984375,2,false
-cylinder,arch,128,canonical,true,,1,19505,19505,1,39783,894,545.426,true,0.984375,2,false
-arch,bridge,128,greedy,true,,48,783,783,1,1761,16,61.8169,true,1,0,false
-arch,bridge,128,overlap,true,,48,531,531,1,1331,0,60.8961,true,1,0,false
-arch,bridge,128,parallel,true,,48,603,39,31,1390,8,110.045,true,1,0,false
-arch,bridge,128,canonical,true,,1,19727,19727,1,40093,610,742.663,true,1,0,false
-bridge,chair,128,greedy,true,,8,1280,1280,1,2809,650,169.146,true,1,0,false
-bridge,chair,128,overlap,true,,8,1240,1240,1,2783,622,220.885,true,1,0,false
-bridge,chair,128,parallel,true,,8,1522,90,37,3264,637,435.481,true,1,0,false
-bridge,chair,128,canonical,true,,1,20798,20798,1,42163,1145,1072.74,true,1,0,false
-chair,mug,128,greedy,false,"Stuck: 3 cells are still open, but no loose module can get there.",7,1563,1563,1,3613,79,134.396,true,1,0,false
-chair,mug,128,overlap,true,,7,1390,1390,1,3111,40,274.868,true,1,0,false
-chair,mug,128,parallel,true,,7,1538,89,36,3445,39,579.212,true,1,0,false
-chair,mug,128,canonical,true,,1,20122,20122,1,40741,392,919.026,true,1,0,false
-mug,heart,128,greedy,true,,28,1176,1176,1,2572,501,107.818,true,0.969697,4,false
-mug,heart,128,overlap,true,,28,936,936,1,2234,458,127.874,true,0.969697,4,false
-mug,heart,128,parallel,true,,28,1030,67,30,2343,463,255.379,true,0.969697,4,false
-mug,heart,128,canonical,true,,1,20258,20258,1,41352,997,911.501,true,0.969697,4,false
-heart,hand,128,greedy,true,,86,256,256,1,600,19,21.7375,true,0.984375,2,false
-heart,hand,128,overlap,true,,86,260,260,1,536,18,22.6664,true,0.984375,2,false
-heart,hand,128,parallel,true,,86,260,16,30,543,17,35.7504,true,0.984375,2,false
-heart,hand,128,canonical,true,,1,19456,19456,1,39584,779,923.529,true,0.984375,2,false
-hand,staircase,128,greedy,false,"Stuck: 19 cells are still open, but no loose module can get there.",40,591,591,1,1435,5,71.9292,true,0.984375,2,false
-hand,staircase,128,overlap,true,,40,660,660,1,1654,0,90.1755,true,0.984375,2,false
-hand,staircase,128,parallel,true,,40,660,41,30,1562,11,126.59,true,0.984375,2,false
-hand,staircase,128,canonical,true,,0,19098,19098,1,38726,215,717.69,true,0.984375,2,false
-staircase,dome,128,greedy,false,"Stuck: 16 cells are still open, but no module outside the target can leave: each one holds others or is shut in.",54,254,254,1,726,16,20.4438,true,0.976563,3,false
-staircase,dome,128,overlap,true,,54,404,404,1,1130,16,72.9126,true,0.976563,3,false
-staircase,dome,128,parallel,true,,54,458,46,24,1323,22,157.085,true,0.976563,3,false
-staircase,dome,128,canonical,true,,1,19852,19852,1,40506,453,545.891,true,0.976563,3,false
-dome,torus,128,greedy,false,"Stuck: 23 cells are still open, but no loose module can get there.",67,144,144,1,367,11,21.9907,true,1,0,false
-dome,torus,128,overlap,true,,67,256,256,1,742,6,46.9894,true,1,0,false
-dome,torus,128,parallel,true,,67,356,27,27,1024,30,194.362,true,1,0,false
-dome,torus,128,canonical,true,,1,20160,20160,1,40744,324,431.962,true,1,0,false
-torus,hollow-cube,128,greedy,true,,62,344,344,1,744,200,17.4718,true,0.969697,4,true
-torus,hollow-cube,128,overlap,true,,62,350,350,1,868,193,39.3389,true,0.969697,4,true
-torus,hollow-cube,128,parallel,true,,62,412,28,25,985,191,71.1253,true,0.969697,4,true
-torus,hollow-cube,128,canonical,true,,0,19480,19480,1,39480,525,511.166,true,0.969697,4,true
-hollow-cube,hollow-sphere,128,greedy,false,"Stuck: 36 cells are still open, but no loose module can get there.",76,58,58,1,168,8,11.411,true,0.8125,24,true
-hollow-cube,hollow-sphere,128,overlap,true,,76,266,266,1,820,52,35.8509,true,0.8125,24,true
-hollow-cube,hollow-sphere,128,parallel,true,,76,330,43,19,1115,65,172.34,true,0.8125,24,true
-hollow-cube,hollow-sphere,128,canonical,true,,1,19208,19208,1,38942,431,436.66,true,0.8125,24,true
-hollow-sphere,helix,128,greedy,true,,15,2231,2231,1,4997,401,347.274,true,0.992188,1,false
-hollow-sphere,helix,128,overlap,true,,15,2173,2173,1,4933,399,426.968,true,0.992188,1,false
-hollow-sphere,helix,128,parallel,true,,15,2425,290,27,5256,394,1430.41,true,0.992188,1,false
-hollow-sphere,helix,128,canonical,true,,1,20951,20951,1,42541,574,1148.68,true,0.992188,1,false
-helix,hourglass,128,greedy,false,"Stuck: 71 cells are still open, but no module outside the target can leave: each one holds others or is shut in.",20,392,392,1,806,17,21.57,true,0.984615,2,false
-helix,hourglass,128,overlap,true,,9,4646,4646,1,10580,487,399.742,true,0.984615,2,false
-helix,hourglass,128,parallel,true,,9,5672,437,28,12583,566,1640.42,true,0.984615,2,false
-helix,hourglass,128,canonical,true,,1,23812,23812,1,48680,711,1055.46,true,0.984615,2,false
-hourglass,combs,128,greedy,true,,23,1463,1463,1,3183,56,122.537,true,0.96875,4,false
-hourglass,combs,128,overlap,true,,23,1363,1363,1,3085,48,242.58,true,0.96875,4,false
-hourglass,combs,128,parallel,true,,23,1481,81,32,3264,57,562.749,true,0.96875,4,false
-hourglass,combs,128,canonical,true,,0,19691,19691,1,39621,422,715.364,true,0.96875,4,false
-combs,thin-bridge,128,greedy,false,"Stuck: 9 cells are still open, but no loose module can get there.",28,1021,1021,1,2177,146,92.3356,true,0.992248,1,false
-combs,thin-bridge,128,overlap,true,,28,1284,1284,1,2758,201,273.474,true,0.992248,1,false
-combs,thin-bridge,128,parallel,true,,28,1960,127,27,4359,276,623.543,true,0.992248,1,false
-combs,thin-bridge,128,canonical,true,,1,20176,20176,1,41096,634,385.835,true,0.992248,1,false
-thin-bridge,sphere,128,greedy,false,"Stuck: 11 cells are still open, but no loose module can get there.",52,1614,1614,1,3752,157,89.6957,true,0.941176,8,false
-thin-bridge,sphere,128,overlap,true,,52,1622,1622,1,3758,140,186.436,true,0.941176,8,false
-thin-bridge,sphere,128,parallel,true,,52,1742,121,32,3962,167,720.819,true,0.941176,8,false
-thin-bridge,sphere,128,canonical,true,,0,19648,19648,1,40088,412,664.031,true,0.941176,8,false
-cube,sphere,256,overlap,true,,214,354,354,1,912,35,25.7505,true,0.980469,5,false
-cube,sphere,256,parallel,true,,214,388,26,28,884,40,66.9726,true,0.980469,5,false
-cube,slab,256,overlap,true,,72,1520,1520,1,3768,30,345.067,true,0.984615,4,false
-cube,slab,256,parallel,true,,72,1692,52,48,3753,19,516.929,true,0.984615,4,false
-cube,cylinder,256,overlap,true,,228,168,168,1,560,112,12.427,true,1,0,false
-cube,cylinder,256,parallel,true,,228,200,18,17,493,113,20.718,true,1,0,false
-cube,arch,256,overlap,true,,88,2176,2176,1,5262,687,670.965,true,1,0,false
-cube,arch,256,parallel,true,,88,2478,129,45,5879,715,2113.39,true,1,0,false
-cube,bridge,256,overlap,true,,108,2250,2250,1,5466,252,401.033,true,1,0,false
-cube,bridge,256,parallel,true,,108,2556,115,37,5616,319,1204.23,true,1,0,false
-cube,chair,256,overlap,true,,8,4818,4818,1,11656,2126,1714.53,true,1,0,false
-cube,chair,256,parallel,true,,8,4996,253,41,10990,2193,4500.66,true,1,0,false
-cube,mug,256,overlap,true,,87,1154,1154,1,3170,333,254.896,true,1,0,false
-cube,mug,256,parallel,true,,87,1460,69,48,3815,450,544.82,true,1,0,false
-cube,heart,256,overlap,true,,143,1048,1048,1,2873,581,189.287,true,0.992188,2,false
-cube,heart,256,parallel,true,,143,1248,56,38,2960,583,329.259,true,0.992188,2,false
-cube,hand,256,overlap,true,,88,1394,1394,1,3682,648,256.178,true,0.969697,8,false
-cube,hand,256,parallel,true,,88,1568,53,53,3719,657,389.16,true,0.969697,8,false
-cube,staircase,256,overlap,true,,192,458,458,1,1302,4,39.7522,true,0.984375,4,false
-cube,staircase,256,parallel,true,,192,538,35,24,1430,9,75.09,true,0.984375,4,false
-cube,dome,256,overlap,true,,79,1632,1632,1,4368,148,395.158,true,0.996109,1,false
-cube,dome,256,parallel,true,,79,1838,81,41,4862,159,1129.2,true,0.996109,1,false
-cube,torus,256,overlap,true,,88,1140,1140,1,3068,8,220.96,true,1,0,false
-cube,torus,256,parallel,true,,88,1422,60,41,3613,58,644.619,true,1,0,false
-cube,hollow-cube,256,overlap,true,,141,544,544,1,1753,36,88.3984,true,0.945313,14,true
-cube,hollow-cube,256,parallel,true,,141,648,46,29,1938,49,192.589,true,0.945313,14,true
-cube,hollow-sphere,256,overlap,true,,105,753,753,1,2244,260,264.357,true,0.945313,14,true
-cube,hollow-sphere,256,parallel,true,,105,895,34,57,2568,279,519.457,true,0.945313,14,true
-cube,helix,256,overlap,true,,75,1552,1552,1,3964,353,447.722,true,0.96875,8,false
-cube,helix,256,parallel,true,,75,2348,189,26,5754,468,1676.22,true,0.96875,8,false
-cube,hourglass,256,overlap,true,,101,1771,1771,1,4803,951,302.056,true,0.992188,2,false
-cube,hourglass,256,parallel,true,,101,1927,147,27,4944,945,1617.53,true,0.992188,2,false
-cube,combs,256,overlap,true,,48,2366,2366,1,5406,417,557.991,true,0.992248,2,false
-cube,combs,256,parallel,true,,48,2678,85,56,6136,497,1347.37,true,0.992248,2,false
-cube,thin-bridge,256,overlap,true,,116,4642,4642,1,11017,483,443.755,true,0.984375,4,false
-cube,thin-bridge,256,parallel,true,,116,4936,183,53,10550,549,1951.88,true,0.984375,4,false
-cube,sphere,512,overlap,true,,376,1585,1585,1,4033,768,491.241,true,0.994175,3,false
-cube,sphere,512,parallel,true,,376,1649,53,52,3932,767,689.849,true,0.994175,3,false
-cube,heart,512,overlap,true,,232,3254,3254,1,8652,1928,1070.35,true,0.992188,4,false
-cube,heart,512,parallel,true,,232,3510,78,74,8383,1951,1574.28,true,0.992188,4,false
-cube,chair,512,overlap,true,,8,15556,15556,1,35163,5991,8548.78,true,1,0,false
-cube,chair,512,parallel,true,,8,17482,605,50,36968,6192,17016.2,true,1,0,false
-cube,hollow-sphere,512,overlap,true,,165,3560,3560,1,9160,1085,1262.48,true,0.9375,32,true
-cube,hollow-sphere,512,parallel,true,,165,4064,103,80,10711,1317,2389.64,true,0.9375,32,true
+cube,sphere,32,greedy,true,,22,50,50,1,127,22,1.31961,true,1,0,false
+cube,sphere,32,overlap,true,,22,50,50,1,111,20,1.62138,true,1,0,false
+cube,sphere,32,parallel,true,,22,50,8,8,104,20,1.91023,true,1,0,false
+cube,sphere,32,canonical,true,,1,1192,1192,1,2431,38,8.83873,true,1,0,false
+cube,slab,32,greedy,true,,14,68,68,1,161,0,0.802976,true,0.9375,2,false
+cube,slab,32,overlap,true,,14,68,68,1,163,0,1.3922,true,0.9375,2,false
+cube,slab,32,parallel,true,,14,72,16,11,143,1,2.40295,true,0.9375,2,false
+cube,slab,32,canonical,true,,1,1282,1282,1,2565,9,9.14691,true,0.9375,2,false
+cube,cylinder,32,greedy,true,,25,38,38,1,74,16,0.378042,true,0.888889,4,false
+cube,cylinder,32,overlap,true,,25,34,34,1,66,14,0.581075,true,0.888889,4,false
+cube,cylinder,32,parallel,true,,25,34,9,6,72,14,0.776562,true,0.888889,4,false
+cube,cylinder,32,canonical,true,,1,1268,1268,1,2606,49,8.73613,true,0.888889,4,false
+cube,arch,32,greedy,true,,6,214,214,1,509,92,4.35047,true,1,0,false
+cube,arch,32,overlap,true,,6,206,206,1,515,90,5.56823,true,1,0,false
+cube,arch,32,parallel,true,,6,224,40,10,482,90,8.71615,true,1,0,false
+cube,arch,32,canonical,true,,1,1340,1340,1,2723,125,11.1484,true,1,0,false
+cube,bridge,32,greedy,true,,14,126,126,1,267,20,1.90264,true,0.875,4,false
+cube,bridge,32,overlap,true,,14,130,130,1,281,20,1.87508,true,0.875,4,false
+cube,bridge,32,parallel,true,,14,140,22,9,280,23,2.84938,true,0.875,4,false
+cube,bridge,32,canonical,true,,1,1282,1282,1,2609,50,8.50985,true,0.875,4,false
+cube,chair,32,greedy,true,,10,100,100,1,271,65,1.63291,true,0.9375,2,false
+cube,chair,32,overlap,true,,10,96,96,1,275,65,1.99041,true,0.9375,2,false
+cube,chair,32,parallel,true,,10,96,17,9,256,65,3.31526,true,0.9375,2,false
+cube,chair,32,canonical,true,,1,1334,1334,1,2681,110,10.4353,true,0.9375,2,false
+cube,mug,32,greedy,true,,23,46,46,1,109,6,0.644604,true,0.9375,2,false
+cube,mug,32,overlap,true,,23,42,42,1,103,4,0.810151,true,0.9375,2,false
+cube,mug,32,parallel,true,,23,44,10,6,102,5,1.7449,true,0.9375,2,false
+cube,mug,32,canonical,true,,1,1288,1288,1,2623,38,8.69968,true,0.9375,2,false
+cube,heart,32,greedy,true,,14,78,78,1,167,52,1.32917,true,1,0,false
+cube,heart,32,overlap,true,,14,82,82,1,187,52,3.15229,true,1,0,false
+cube,heart,32,parallel,true,,14,82,11,14,157,52,3.54033,true,1,0,false
+cube,heart,32,canonical,true,,0,1266,1266,1,2569,85,10.681,true,1,0,false
+cube,hand,32,greedy,true,,9,109,109,1,230,30,1.66366,true,0.888889,4,false
+cube,hand,32,overlap,true,,9,103,103,1,228,29,2.03677,true,0.888889,4,false
+cube,hand,32,parallel,true,,9,105,14,11,207,29,3.31833,true,0.888889,4,false
+cube,hand,32,canonical,true,,0,1313,1313,1,2602,61,14.3868,true,0.888889,4,false
+cube,staircase,32,greedy,true,,23,37,37,1,82,7,0.799333,true,0.9375,2,false
+cube,staircase,32,overlap,true,,23,37,37,1,80,8,0.936268,true,0.9375,2,false
+cube,staircase,32,parallel,true,,23,39,9,7,78,7,1.41213,true,0.9375,2,false
+cube,staircase,32,canonical,true,,1,1243,1243,1,2548,39,13.1634,true,0.9375,2,false
+cube,dome,32,greedy,true,,21,39,39,1,103,3,0.686047,true,0.969697,1,false
+cube,dome,32,overlap,true,,21,35,35,1,95,1,2.03312,true,0.969697,1,false
+cube,dome,32,parallel,true,,21,37,11,7,97,0,1.60419,true,0.969697,1,false
+cube,dome,32,canonical,true,,1,1283,1283,1,2557,37,8.92939,true,0.969697,1,false
+cube,torus,32,greedy,true,,20,58,58,1,133,3,0.629723,true,0.8,8,false
+cube,torus,32,overlap,true,,20,50,50,1,117,3,0.930144,true,0.8,8,false
+cube,torus,32,parallel,true,,20,52,12,7,123,3,1.34871,true,0.8,8,false
+cube,torus,32,canonical,true,,1,1266,1266,1,2535,20,13.0803,true,0.8,8,false
+cube,hollow-cube,32,greedy,false,"Stuck: 2 cells are still open, but no module outside the target can leave: each one holds others or is shut in.",30,0,0,0,0,0,0.230282,true,0.941176,2,true
+cube,hollow-cube,32,overlap,true,,29,11,11,1,37,4,0.68224,true,0.941176,2,true
+cube,hollow-cube,32,parallel,true,,29,11,7,2,45,4,0.736125,true,0.941176,2,true
+cube,hollow-cube,32,canonical,true,,1,1267,1267,1,2587,40,8.18975,true,0.941176,2,true
+cube,hollow-sphere,32,greedy,true,,24,26,26,1,77,14,0.328275,true,0.888889,4,true
+cube,hollow-sphere,32,overlap,true,,24,24,24,1,69,14,0.594038,true,0.888889,4,true
+cube,hollow-sphere,32,parallel,true,,24,24,4,6,64,14,1.1169,true,0.888889,4,true
+cube,hollow-sphere,32,canonical,true,,1,1246,1246,1,2541,49,8.68334,true,0.888889,4,true
+cube,helix,32,greedy,true,,19,58,58,1,169,34,0.687811,true,0.914286,3,false
+cube,helix,32,overlap,true,,19,56,56,1,141,34,2.0875,true,0.914286,3,false
+cube,helix,32,parallel,true,,19,62,16,7,170,35,1.86918,true,0.914286,3,false
+cube,helix,32,canonical,true,,1,1272,1272,1,2587,68,10.5511,true,0.914286,3,false
+cube,hourglass,32,greedy,false,"Stuck: one cell is still open, but no loose module can get there.",15,92,92,1,228,55,2.23001,true,0.6875,10,false
+cube,hourglass,32,overlap,true,,15,88,88,1,225,59,2.64558,true,0.6875,10,false
+cube,hourglass,32,parallel,true,,15,92,22,8,234,60,4.13568,true,0.6875,10,false
+cube,hourglass,32,canonical,true,,1,1262,1262,1,2565,94,10.8379,true,0.6875,10,false
+cube,combs,32,greedy,true,,7,137,137,1,326,39,2.1185,true,0.90625,3,false
+cube,combs,32,overlap,true,,7,135,135,1,304,37,2.25561,true,0.90625,3,false
+cube,combs,32,parallel,true,,7,153,26,11,296,39,3.90505,true,0.90625,3,false
+cube,combs,32,canonical,true,,0,1337,1337,1,2664,70,14.3617,true,0.90625,3,false
+cube,thin-bridge,32,greedy,true,,13,200,200,1,426,19,2.78765,true,0.875,4,false
+cube,thin-bridge,32,overlap,true,,13,190,190,1,444,19,2.2891,true,0.875,4,false
+cube,thin-bridge,32,parallel,true,,13,218,40,11,437,22,3.26728,true,0.875,4,false
+cube,thin-bridge,32,canonical,true,,1,1352,1352,1,2740,50,10.0215,true,0.875,4,false
+sphere,cube,32,greedy,true,,22,54,54,1,107,0,0.715679,true,0.888889,4,false
+sphere,cube,32,overlap,true,,22,50,50,1,111,0,0.855864,true,0.888889,4,false
+sphere,cube,32,parallel,true,,22,50,8,8,104,0,1.19178,true,0.888889,4,false
+sphere,cube,32,canonical,true,,1,1192,1192,1,2421,18,10.0036,true,0.888889,4,false
+slab,cube,32,greedy,false,"Stuck: one cell is still open, but no loose module can get there.",14,79,79,1,160,27,0.834388,true,0.888889,4,false
+slab,cube,32,overlap,true,,14,68,68,1,163,26,1.29997,true,0.888889,4,false
+slab,cube,32,parallel,true,,14,72,16,11,143,27,2.06068,true,0.888889,4,false
+slab,cube,32,canonical,true,,1,1282,1282,1,2569,35,9.05838,true,0.888889,4,false
+cylinder,cube,32,greedy,true,,25,38,38,1,74,0,0.478608,true,0.888889,4,false
+cylinder,cube,32,overlap,true,,25,34,34,1,66,0,0.793787,true,0.888889,4,false
+cylinder,cube,32,parallel,true,,25,34,9,6,72,0,1.14859,true,0.888889,4,false
+cylinder,cube,32,canonical,true,,1,1268,1268,1,2602,34,8.68025,true,0.888889,4,false
+arch,cube,32,greedy,false,"Stuck: 4 cells are still open, but no loose module can get there.",6,218,218,1,467,21,3.21393,true,0.888889,4,false
+arch,cube,32,overlap,true,,6,206,206,1,515,22,5.67219,true,0.888889,4,false
+arch,cube,32,parallel,true,,6,224,40,10,482,22,8.22238,true,0.888889,4,false
+arch,cube,32,canonical,true,,1,1340,1340,1,2727,56,10.9344,true,0.888889,4,false
+bridge,cube,32,greedy,true,,14,144,144,1,315,11,1.51256,true,0.888889,4,false
+bridge,cube,32,overlap,true,,14,130,130,1,311,10,1.79177,true,0.888889,4,false
+bridge,cube,32,parallel,true,,14,140,22,9,280,15,2.82364,true,0.888889,4,false
+bridge,cube,32,canonical,true,,1,1282,1282,1,2613,41,8.61944,true,0.888889,4,false
+chair,cube,32,greedy,false,"Stuck: 4 cells are still open, but no loose module can get there.",10,92,92,1,207,1,1.44063,true,0.888889,4,false
+chair,cube,32,overlap,true,,10,96,96,1,275,0,1.82534,true,0.888889,4,false
+chair,cube,32,parallel,true,,10,96,17,9,256,0,3.01755,true,0.888889,4,false
+chair,cube,32,canonical,true,,1,1334,1334,1,2679,39,10.3846,true,0.888889,4,false
+mug,cube,32,greedy,false,"Stuck: one cell is still open, but no loose module can get there.",23,49,49,1,102,4,0.55258,true,0.888889,4,false
+mug,cube,32,overlap,true,,23,42,42,1,105,3,0.670244,true,0.888889,4,false
+mug,cube,32,parallel,true,,23,44,10,6,102,4,0.99233,true,0.888889,4,false
+mug,cube,32,canonical,true,,1,1288,1288,1,2623,36,8.37166,true,0.888889,4,false
+heart,cube,32,greedy,true,,14,98,98,1,207,0,1.26681,true,0.888889,4,false
+heart,cube,32,overlap,true,,14,82,82,1,187,0,1.59222,true,0.888889,4,false
+heart,cube,32,parallel,true,,14,82,11,14,157,0,2.23663,true,0.888889,4,false
+heart,cube,32,canonical,true,,0,1266,1266,1,2569,33,10.5673,true,0.888889,4,false
+hand,cube,32,greedy,false,"Stuck: 2 cells are still open, but no loose module can get there.",9,107,107,1,208,3,1.39816,true,0.888889,4,false
+hand,cube,32,overlap,true,,9,103,103,1,228,0,1.97983,true,0.888889,4,false
+hand,cube,32,parallel,true,,9,105,14,11,207,0,3.40618,true,0.888889,4,false
+hand,cube,32,canonical,true,,0,1313,1313,1,2580,32,13.649,true,0.888889,4,false
+staircase,cube,32,greedy,true,,23,39,39,1,78,3,0.399359,true,0.888889,4,false
+staircase,cube,32,overlap,true,,23,37,37,1,80,4,0.677351,true,0.888889,4,false
+staircase,cube,32,parallel,true,,23,39,9,7,78,3,0.971092,true,0.888889,4,false
+staircase,cube,32,canonical,true,,1,1243,1243,1,2568,36,9.12904,true,0.888889,4,false
+dome,cube,32,greedy,false,"Stuck: 3 cells are still open, but no loose module can get there.",21,22,22,1,60,6,0.478103,true,0.888889,4,false
+dome,cube,32,overlap,true,,21,35,35,1,95,8,1.07009,true,0.888889,4,false
+dome,cube,32,parallel,true,,21,43,11,8,116,8,1.60436,true,0.888889,4,false
+dome,cube,32,canonical,true,,1,1283,1283,1,2563,37,9.52912,true,0.888889,4,false
+torus,cube,32,greedy,false,"Stuck: 2 cells are still open, but no loose module can get there.",20,41,41,1,83,17,0.762736,true,0.888889,4,false
+torus,cube,32,overlap,true,,20,50,50,1,117,19,0.906456,true,0.888889,4,false
+torus,cube,32,parallel,true,,20,54,12,6,125,19,1.49619,true,0.888889,4,false
+torus,cube,32,canonical,true,,1,1266,1266,1,2547,35,9.22268,true,0.888889,4,false
+hollow-cube,cube,32,greedy,false,"Stuck: 2 cells are still open, but no loose module can get there.",30,0,0,0,0,0,0.156581,true,0.888889,4,false
+hollow-cube,cube,32,overlap,true,,29,11,11,1,37,2,0.298673,true,0.888889,4,false
+hollow-cube,cube,32,parallel,true,,29,11,7,2,37,2,0.695917,true,0.888889,4,false
+hollow-cube,cube,32,canonical,true,,1,1267,1267,1,2591,36,8.73446,true,0.888889,4,false
+hollow-sphere,cube,32,greedy,false,"Stuck: 2 cells are still open, but no loose module can get there.",24,18,18,1,42,0,0.418634,true,0.888889,4,false
+hollow-sphere,cube,32,overlap,true,,24,24,24,1,67,0,0.552092,true,0.888889,4,false
+hollow-sphere,cube,32,parallel,true,,24,24,4,6,64,0,0.836624,true,0.888889,4,false
+hollow-sphere,cube,32,canonical,true,,1,1246,1246,1,2545,34,9.37825,true,0.888889,4,false
+helix,cube,32,greedy,false,"Stuck: 2 cells are still open, but no loose module can get there.",19,62,62,1,133,0,0.791574,true,0.888889,4,false
+helix,cube,32,overlap,true,,19,56,56,1,141,0,1.0979,true,0.888889,4,false
+helix,cube,32,parallel,true,,19,62,16,7,170,1,1.81843,true,0.888889,4,false
+helix,cube,32,canonical,true,,1,1272,1272,1,2591,33,10.2316,true,0.888889,4,false
+hourglass,cube,32,greedy,true,,15,98,98,1,223,0,1.1337,true,0.888889,4,false
+hourglass,cube,32,overlap,true,,15,88,88,1,225,0,1.52627,true,0.888889,4,false
+hourglass,cube,32,parallel,true,,15,92,22,8,234,1,2.68171,true,0.888889,4,false
+hourglass,cube,32,canonical,true,,1,1262,1262,1,2573,34,10.8784,true,0.888889,4,false
+combs,cube,32,greedy,false,"Stuck: 2 cells are still open, but no loose module can get there.",7,141,141,1,280,5,1.41576,true,0.888889,4,false
+combs,cube,32,overlap,true,,7,135,135,1,286,4,2.18012,true,0.888889,4,false
+combs,cube,32,parallel,true,,7,153,26,11,296,3,3.96882,true,0.888889,4,false
+combs,cube,32,canonical,true,,0,1337,1337,1,2662,34,13.7787,true,0.888889,4,false
+thin-bridge,cube,32,greedy,true,,13,206,206,1,442,9,1.80656,true,0.888889,4,false
+thin-bridge,cube,32,overlap,true,,13,190,190,1,444,7,2.06687,true,0.888889,4,false
+thin-bridge,cube,32,parallel,true,,13,194,40,9,435,7,3.33476,true,0.888889,4,false
+thin-bridge,cube,32,canonical,true,,1,1352,1352,1,2744,37,9.83997,true,0.888889,4,false
+sphere,slab,32,greedy,true,,6,92,92,1,222,0,1.59329,true,0.9375,2,false
+sphere,slab,32,overlap,true,,6,94,94,1,236,0,2.44861,true,0.9375,2,false
+sphere,slab,32,parallel,true,,6,98,15,10,228,0,3.65488,true,0.9375,2,false
+sphere,slab,32,canonical,true,,0,1298,1298,1,2590,546,12.3931,true,0.9375,2,false
+slab,cylinder,32,greedy,false,"Stuck: one cell is still open, but no loose module can get there.",11,93,93,1,194,39,1.07677,true,0.888889,4,false
+slab,cylinder,32,overlap,true,,11,86,86,1,185,41,1.70375,true,0.888889,4,false
+slab,cylinder,32,parallel,true,,11,86,16,10,173,40,2.74791,true,0.888889,4,false
+slab,cylinder,32,canonical,true,,0,1332,1332,1,2675,51,10.3344,true,0.888889,4,false
+cylinder,arch,32,greedy,true,,8,208,208,1,453,76,4.23275,true,1,0,false
+cylinder,arch,32,overlap,true,,8,202,202,1,471,75,3.71539,true,1,0,false
+cylinder,arch,32,parallel,true,,8,218,40,9,472,76,5.46159,true,1,0,false
+cylinder,arch,32,canonical,true,,1,1360,1360,1,2743,124,12.8338,true,1,0,false
+arch,bridge,32,greedy,true,,12,128,128,1,266,0,1.44214,true,0.875,4,false
+arch,bridge,32,overlap,true,,12,90,90,1,204,0,1.82532,true,0.875,4,false
+arch,bridge,32,parallel,true,,12,98,26,10,175,0,2.97684,true,0.875,4,false
+arch,bridge,32,canonical,true,,1,1398,1398,1,2812,71,13.8435,true,0.875,4,false
+bridge,chair,32,greedy,true,,4,156,156,1,342,62,2.47908,true,0.9375,2,false
+bridge,chair,32,overlap,true,,4,152,152,1,328,63,2.9779,true,0.9375,2,false
+bridge,chair,32,parallel,true,,4,168,24,11,374,63,5.4418,true,0.9375,2,false
+bridge,chair,32,canonical,true,,0,1398,1398,1,2768,117,12.0811,true,0.9375,2,false
+chair,mug,32,greedy,false,"Stuck: one cell is still open, but no loose module can get there.",12,108,108,1,290,0,1.60059,true,0.9375,2,false
+chair,mug,32,overlap,true,,12,104,104,1,290,0,1.85247,true,0.9375,2,false
+chair,mug,32,parallel,true,,12,104,22,8,265,0,3.10784,true,0.9375,2,false
+chair,mug,32,canonical,true,,1,1364,1364,1,2718,41,11.5541,true,0.9375,2,false
+mug,heart,32,greedy,true,,12,102,102,1,226,53,1.39083,true,1,0,false
+mug,heart,32,overlap,true,,12,96,96,1,230,51,1.70128,true,1,0,false
+mug,heart,32,parallel,true,,12,98,16,10,235,51,2.93613,true,1,0,false
+mug,heart,32,canonical,true,,1,1234,1234,1,2496,84,10.6264,true,1,0,false
+heart,hand,32,greedy,true,,12,83,83,1,173,1,1.48658,true,0.888889,4,false
+heart,hand,32,overlap,true,,12,85,85,1,177,1,1.62191,true,0.888889,4,false
+heart,hand,32,parallel,true,,12,93,22,10,190,2,2.66292,true,0.888889,4,false
+heart,hand,32,canonical,true,,1,1265,1265,1,2495,58,13.085,true,0.888889,4,false
+hand,staircase,32,greedy,true,,11,98,98,1,200,2,1.12517,true,0.9375,2,false
+hand,staircase,32,overlap,true,,11,84,84,1,180,0,1.75948,true,0.9375,2,false
+hand,staircase,32,parallel,true,,11,86,12,12,181,0,2.87809,true,0.9375,2,false
+hand,staircase,32,canonical,true,,0,1328,1328,1,2612,36,13.3686,true,0.9375,2,false
+staircase,dome,32,greedy,true,,20,38,38,1,115,3,0.515336,true,0.969697,1,false
+staircase,dome,32,overlap,true,,20,34,34,1,93,0,1.13423,true,0.969697,1,false
+staircase,dome,32,parallel,true,,20,36,8,7,99,1,1.79631,true,0.969697,1,false
+staircase,dome,32,canonical,true,,1,1356,1356,1,2725,44,9.79489,true,0.969697,1,false
+dome,torus,32,greedy,true,,27,17,17,1,58,0,0.31018,true,0.8,8,false
+dome,torus,32,overlap,true,,27,17,17,1,58,0,0.429293,true,0.8,8,false
+dome,torus,32,parallel,true,,27,21,13,3,69,0,0.71398,true,0.8,8,false
+dome,torus,32,canonical,true,,1,1359,1359,1,2724,44,9.32077,true,0.8,8,false
+torus,hollow-cube,32,greedy,true,,19,51,51,1,100,22,0.615527,true,0.941176,2,true
+torus,hollow-cube,32,overlap,true,,19,47,47,1,110,19,1.07883,true,0.941176,2,true
+torus,hollow-cube,32,parallel,true,,19,49,11,9,107,19,1.54475,true,0.941176,2,true
+torus,hollow-cube,32,canonical,true,,1,1283,1283,1,2566,39,9.09872,true,0.941176,2,true
+hollow-cube,hollow-sphere,32,greedy,true,,26,25,25,1,54,12,0.260087,true,0.888889,4,true
+hollow-cube,hollow-sphere,32,overlap,true,,26,29,29,1,58,12,0.474764,true,0.888889,4,true
+hollow-cube,hollow-sphere,32,parallel,true,,26,29,11,4,64,12,0.720788,true,0.888889,4,true
+hollow-cube,hollow-sphere,32,canonical,true,,1,1257,1257,1,2572,50,9.04066,true,0.888889,4,true
+hollow-sphere,helix,32,greedy,true,,18,48,48,1,136,21,0.694133,true,0.914286,3,false
+hollow-sphere,helix,32,overlap,true,,18,48,48,1,130,21,1.18499,true,0.914286,3,false
+hollow-sphere,helix,32,parallel,true,,18,52,10,8,134,21,1.7432,true,0.914286,3,false
+hollow-sphere,helix,32,canonical,true,,1,1318,1318,1,2648,67,10.5179,true,0.914286,3,false
+helix,hourglass,32,greedy,false,"Stuck: 3 cells are still open, but no loose module can get there.",15,53,53,1,133,28,0.94593,true,0.6875,10,false
+helix,hourglass,32,overlap,true,,15,60,60,1,156,28,1.49521,true,0.6875,10,false
+helix,hourglass,32,parallel,true,,15,72,15,8,171,29,2.30644,true,0.6875,10,false
+helix,hourglass,32,canonical,true,,1,1334,1334,1,2672,92,10.2642,true,0.6875,10,false
+hourglass,combs,32,greedy,true,,10,129,129,1,261,4,1.61471,true,0.90625,3,false
+hourglass,combs,32,overlap,true,,10,123,123,1,241,1,2.32646,true,0.90625,3,false
+hourglass,combs,32,parallel,true,,10,133,19,11,260,5,3.45277,true,0.90625,3,false
+hourglass,combs,32,canonical,true,,0,1421,1421,1,2713,77,11.2634,true,0.90625,3,false
+combs,thin-bridge,32,greedy,true,,9,149,149,1,300,9,1.53179,true,0.875,4,false
+combs,thin-bridge,32,overlap,true,,8,137,137,1,298,7,2.5023,true,0.875,4,false
+combs,thin-bridge,32,parallel,true,,8,143,34,10,287,11,4.12894,true,0.875,4,false
+combs,thin-bridge,32,canonical,true,,1,1483,1483,1,2916,48,10.1361,true,0.875,4,false
+thin-bridge,sphere,32,greedy,true,,13,222,222,1,447,17,1.73277,true,1,0,false
+thin-bridge,sphere,32,overlap,true,,13,198,198,1,421,14,2.44566,true,1,0,false
+thin-bridge,sphere,32,parallel,true,,13,224,36,11,479,21,3.88449,true,1,0,false
+thin-bridge,sphere,32,canonical,true,,0,1374,1374,1,2761,37,10.83,true,1,0,false
+cube,sphere,64,greedy,true,,46,106,106,1,265,34,1.57254,true,0.890625,7,false
+cube,sphere,64,overlap,true,,46,98,98,1,231,30,2.10351,true,0.890625,7,false
+cube,sphere,64,parallel,true,,46,110,15,12,257,31,3.33294,true,0.890625,7,false
+cube,sphere,64,canonical,true,,1,4670,4670,1,9589,101,43.2864,true,0.890625,7,false
+cube,slab,64,greedy,true,,16,272,272,1,634,0,8.73392,true,1,0,false
+cube,slab,64,overlap,true,,16,242,242,1,546,6,8.36421,true,1,0,false
+cube,slab,64,parallel,true,,16,242,19,20,525,4,11.6183,true,1,0,false
+cube,slab,64,canonical,true,,0,5164,5164,1,10486,19,43.3807,true,1,0,false
+cube,cylinder,64,greedy,false,"Stuck: one cell is still open, but no loose module can get there.",48,72,72,1,206,43,1.21162,true,0.9375,4,false
+cube,cylinder,64,overlap,true,,48,70,70,1,214,45,1.63741,true,0.9375,4,false
+cube,cylinder,64,parallel,true,,48,80,11,11,183,45,2.46863,true,0.9375,4,false
+cube,cylinder,64,canonical,true,,1,4810,4810,1,9896,161,39.6798,true,0.9375,4,false
+cube,arch,64,greedy,true,,16,472,472,1,1080,195,19.2733,true,1,0,false
+cube,arch,64,overlap,true,,16,344,344,1,858,150,16.0267,true,1,0,false
+cube,arch,64,parallel,true,,16,430,62,14,909,167,34.7034,true,1,0,false
+cube,arch,64,canonical,true,,1,5074,5074,1,10352,331,47.0525,true,1,0,false
+cube,bridge,64,greedy,false,"Stuck: 2 cells are still open, but no loose module can get there.",29,301,301,1,662,43,8.64082,true,0.969697,2,false
+cube,bridge,64,overlap,true,,29,332,332,1,825,47,7.61337,true,0.969697,2,false
+cube,bridge,64,parallel,true,,29,352,41,16,731,54,12.0299,true,0.969697,2,false
+cube,bridge,64,canonical,true,,1,5004,5004,1,10241,153,36.5233,true,0.969697,2,false
+cube,chair,64,greedy,true,,4,375,375,1,849,190,14.1077,true,0.969697,2,false
+cube,chair,64,overlap,true,,4,345,345,1,877,201,12.8091,true,0.969697,2,false
+cube,chair,64,parallel,true,,4,353,29,21,765,193,17.713,true,0.969697,2,false
+cube,chair,64,canonical,true,,1,5145,5145,1,10409,325,55.4603,true,0.969697,2,false
+cube,mug,64,greedy,true,,35,110,110,1,316,11,3.74788,true,0.96875,2,false
+cube,mug,64,overlap,true,,35,92,92,1,300,4,4.33906,true,0.96875,2,false
+cube,mug,64,parallel,true,,35,108,12,16,278,11,5.19662,true,0.96875,2,false
+cube,mug,64,canonical,true,,1,4862,4862,1,9868,101,41.5049,true,0.96875,2,false
+cube,heart,64,greedy,true,,24,218,218,1,478,134,4.45421,true,1,0,false
+cube,heart,64,overlap,true,,24,222,222,1,496,134,7.0007,true,1,0,false
+cube,heart,64,parallel,true,,24,270,25,17,598,134,8.44956,true,1,0,false
+cube,heart,64,canonical,true,,0,4920,4920,1,10040,254,53.2665,true,1,0,false
+cube,hand,64,greedy,true,,16,335,335,1,753,194,8.44941,true,0.9375,4,false
+cube,hand,64,overlap,true,,16,325,325,1,769,192,8.84729,true,0.9375,4,false
+cube,hand,64,parallel,true,,16,345,31,19,765,192,11.53,true,0.9375,4,false
+cube,hand,64,canonical,true,,0,5269,5269,1,10645,310,79.3988,true,0.9375,4,false
+cube,staircase,64,greedy,true,,54,40,40,1,93,4,0.643191,true,0.9375,4,false
+cube,staircase,64,overlap,true,,54,34,34,1,83,4,0.948265,true,0.9375,4,false
+cube,staircase,64,parallel,true,,54,34,7,10,68,4,1.27075,true,0.9375,4,false
+cube,staircase,64,canonical,true,,1,4960,4960,1,10139,105,38.1626,true,0.9375,4,false
+cube,dome,64,greedy,false,"Stuck: one cell is still open, but no loose module can get there.",32,139,139,1,357,5,3.59053,true,0.953125,3,false
+cube,dome,64,overlap,true,,32,137,137,1,359,0,6.37855,true,0.953125,3,false
+cube,dome,64,parallel,true,,32,173,19,17,423,5,9.95908,true,0.953125,3,false
+cube,dome,64,canonical,true,,0,5105,5105,1,10403,96,44.4668,true,0.953125,3,false
+cube,torus,64,greedy,false,"Stuck: 4 cells are still open, but no loose module can get there.",22,200,200,1,448,12,7.85119,true,0.875,8,false
+cube,torus,64,overlap,true,,22,180,180,1,460,0,4.83057,true,0.875,8,false
+cube,torus,64,parallel,true,,22,194,25,16,493,5,9.97009,true,0.875,8,false
+cube,torus,64,canonical,true,,0,5020,5020,1,10204,67,43.0307,true,0.875,8,false
+cube,hollow-cube,64,greedy,false,"Stuck: 4 cells are still open, but no module outside the target can leave: each one holds others or is shut in.",60,0,0,0,0,0,0.214654,true,0.875,8,true
+cube,hollow-cube,64,overlap,true,,59,16,16,1,70,8,0.648123,true,0.875,8,true
+cube,hollow-cube,64,parallel,true,,59,16,11,2,92,8,0.910723,true,0.875,8,true
+cube,hollow-cube,64,canonical,true,,1,4948,4948,1,10134,121,39.4883,true,0.875,8,true
+cube,hollow-sphere,64,greedy,false,"Stuck: one cell is still open, but no module outside the target can leave: each one holds others or is shut in.",42,92,92,1,282,23,1.39454,true,0.864865,10,true
+cube,hollow-sphere,64,overlap,true,,42,88,88,1,260,22,2.87352,true,0.864865,10,true
+cube,hollow-sphere,64,parallel,true,,42,114,14,13,282,24,4.05855,true,0.864865,10,true
+cube,hollow-sphere,64,canonical,true,,1,4788,4788,1,9792,109,45.4164,true,0.864865,10,true
+cube,helix,64,greedy,true,,25,257,257,1,609,97,10.5912,true,0.90625,6,false
+cube,helix,64,overlap,true,,25,223,223,1,563,89,6.06555,true,0.90625,6,false
+cube,helix,64,parallel,true,,25,259,51,14,690,89,11.6002,true,0.90625,6,false
+cube,helix,64,canonical,true,,1,5293,5293,1,10747,240,52.4806,true,0.90625,6,false
+cube,hourglass,64,greedy,true,,26,300,300,1,711,150,8.73568,true,0.875,8,false
+cube,hourglass,64,overlap,true,,26,244,244,1,645,137,5.67972,true,0.875,8,false
+cube,hourglass,64,parallel,true,,26,318,34,14,683,134,12.1136,true,0.875,8,false
+cube,hourglass,64,canonical,true,,1,4920,4920,1,9987,239,49.2264,true,0.875,8,false
+cube,combs,64,greedy,true,,10,573,573,1,1274,90,23.28,true,0.96875,2,false
+cube,combs,64,overlap,true,,10,531,531,1,1174,85,13.7431,true,0.96875,2,false
+cube,combs,64,parallel,true,,10,597,51,20,1233,88,19.2831,true,0.96875,2,false
+cube,combs,64,canonical,true,,0,5283,5283,1,10502,200,46.3754,true,0.96875,2,false
+cube,thin-bridge,64,greedy,true,,24,628,628,1,1407,86,16.9695,true,1,0,false
+cube,thin-bridge,64,overlap,true,,24,574,574,1,1413,78,14.9749,true,1,0,false
+cube,thin-bridge,64,parallel,true,,24,628,72,18,1319,91,20.3173,true,1,0,false
+cube,thin-bridge,64,canonical,true,,1,5288,5288,1,10917,186,42.299,true,1,0,false
+sphere,cube,64,greedy,true,,46,110,110,1,227,0,2.3234,true,1,0,false
+sphere,cube,64,overlap,true,,46,98,98,1,231,0,2.32831,true,1,0,false
+sphere,cube,64,parallel,true,,46,108,15,13,239,0,3.31224,true,1,0,false
+sphere,cube,64,canonical,true,,1,4670,4670,1,9609,71,43.627,true,1,0,false
+slab,cube,64,greedy,false,"Stuck: 8 cells are still open, but no loose module can get there.",16,226,226,1,468,89,4.64846,true,1,0,false
+slab,cube,64,overlap,true,,16,242,242,1,546,102,8.45069,true,1,0,false
+slab,cube,64,parallel,true,,16,242,19,20,525,100,12.2643,true,1,0,false
+slab,cube,64,canonical,true,,0,5164,5164,1,10488,112,48.8498,true,1,0,false
+cylinder,cube,64,greedy,true,,48,96,96,1,190,0,1.67998,true,1,0,false
+cylinder,cube,64,overlap,true,,48,70,70,1,214,1,1.91655,true,1,0,false
+cylinder,cube,64,parallel,true,,48,80,11,11,183,1,2.49057,true,1,0,false
+cylinder,cube,64,canonical,true,,1,4810,4810,1,9906,118,43.011,true,1,0,false
+arch,cube,64,greedy,false,"Stuck: 6 cells are still open, but no loose module can get there.",16,406,406,1,915,44,12.4115,true,1,0,false
+arch,cube,64,overlap,true,,16,344,344,1,858,24,15.686,true,1,0,false
+arch,cube,64,parallel,true,,16,430,62,14,909,41,34.4939,true,1,0,false
+arch,cube,64,canonical,true,,1,5074,5074,1,10358,209,47.2214,true,1,0,false
+bridge,cube,64,greedy,false,"Stuck: 2 cells are still open, but no loose module can get there.",29,340,340,1,708,46,8.07686,true,1,0,false
+bridge,cube,64,overlap,true,,29,332,332,1,825,41,7.64955,true,1,0,false
+bridge,cube,64,parallel,true,,29,352,41,16,731,48,11.8558,true,1,0,false
+bridge,cube,64,canonical,true,,1,5004,5004,1,10247,147,37.8071,true,1,0,false
+chair,cube,64,greedy,false,"Stuck: 12 cells are still open, but no loose module can get there.",4,267,267,1,583,11,11.0521,true,1,0,false
+chair,cube,64,overlap,true,,4,345,345,1,877,16,12.7634,true,1,0,false
+chair,cube,64,parallel,true,,4,353,29,21,765,8,17.447,true,1,0,false
+chair,cube,64,canonical,true,,1,5145,5145,1,10403,129,53.3581,true,1,0,false
+mug,cube,64,greedy,false,"Stuck: 8 cells are still open, but no loose module can get there.",35,58,58,1,138,10,2.61647,true,1,0,false
+mug,cube,64,overlap,true,,35,92,92,1,300,16,3.19547,true,1,0,false
+mug,cube,64,parallel,true,,35,108,12,16,278,23,5.28385,true,1,0,false
+mug,cube,64,canonical,true,,1,4862,4862,1,9874,112,41.9137,true,1,0,false
+heart,cube,64,greedy,false,"Stuck: 2 cells are still open, but no loose module can get there.",24,262,262,1,543,0,8.40708,true,1,0,false
+heart,cube,64,overlap,true,,24,222,222,1,496,0,6.88042,true,1,0,false
+heart,cube,64,parallel,true,,24,236,25,19,511,0,8.38834,true,1,0,false
+heart,cube,64,canonical,true,,0,4920,4920,1,10050,120,52.4054,true,1,0,false
+hand,cube,64,greedy,false,"Stuck: 6 cells are still open, but no loose module can get there.",16,363,363,1,660,3,5.75752,true,1,0,false
+hand,cube,64,overlap,true,,16,325,325,1,769,0,8.66908,true,1,0,false
+hand,cube,64,parallel,true,,16,345,31,19,765,0,16.0713,true,1,0,false
+hand,cube,64,canonical,true,,0,5269,5269,1,10637,118,79.8678,true,1,0,false
+staircase,cube,64,greedy,true,,54,34,34,1,79,14,0.540754,true,1,0,false
+staircase,cube,64,overlap,true,,54,34,34,1,79,14,1.0276,true,1,0,false
+staircase,cube,64,parallel,true,,54,34,7,10,68,14,1.25563,true,1,0,false
+staircase,cube,64,canonical,true,,1,4960,4960,1,10145,115,39.9394,true,1,0,false
+dome,cube,64,greedy,false,"Stuck: 4 cells are still open, but no loose module can get there.",32,124,124,1,260,55,3.55969,true,1,0,false
+dome,cube,64,overlap,true,,32,137,137,1,359,49,4.18802,true,1,0,false
+dome,cube,64,parallel,true,,32,173,19,17,423,54,6.54785,true,1,0,false
+dome,cube,64,canonical,true,,0,5105,5105,1,10405,153,43.1777,true,1,0,false
+torus,cube,64,greedy,false,"Stuck: 10 cells are still open, but no loose module can get there.",22,120,120,1,268,62,5.0429,true,1,0,false
+torus,cube,64,overlap,true,,22,180,180,1,460,64,4.84576,true,1,0,false
+torus,cube,64,parallel,true,,22,194,25,16,493,69,9.9364,true,1,0,false
+torus,cube,64,canonical,true,,0,5020,5020,1,10210,135,44.0401,true,1,0,false
+hollow-cube,cube,64,greedy,false,"Stuck: 4 cells are still open, but no loose module can get there.",60,0,0,0,0,0,0.347858,true,1,0,false
+hollow-cube,cube,64,overlap,true,,59,16,16,1,70,0,0.827608,true,1,0,false
+hollow-cube,cube,64,parallel,true,,59,16,11,2,92,0,1.29887,true,1,0,false
+hollow-cube,cube,64,canonical,true,,1,4948,4948,1,10138,113,38.6117,true,1,0,false
+hollow-sphere,cube,64,greedy,false,"Stuck: 4 cells are still open, but no loose module can get there.",42,84,84,1,188,0,2.88046,true,1,0,false
+hollow-sphere,cube,64,overlap,true,,42,88,88,1,260,0,2.80957,true,1,0,false
+hollow-sphere,cube,64,parallel,true,,42,114,14,13,282,2,4.05504,true,1,0,false
+hollow-sphere,cube,64,canonical,true,,1,4788,4788,1,9788,85,43.1185,true,1,0,false
+helix,cube,64,greedy,false,"Stuck: 10 cells are still open, but no loose module can get there.",25,174,174,1,360,11,2.57153,true,1,0,false
+helix,cube,64,overlap,true,,25,223,223,1,563,3,5.99765,true,1,0,false
+helix,cube,64,parallel,true,,25,259,51,14,690,3,12.3788,true,1,0,false
+helix,cube,64,canonical,true,,1,5293,5293,1,10745,148,50.9869,true,1,0,false
+hourglass,cube,64,greedy,false,"Stuck: 3 cells are still open, but no loose module can get there.",26,263,263,1,592,13,6.10921,true,1,0,false
+hourglass,cube,64,overlap,true,,26,244,244,1,645,9,5.42331,true,1,0,false
+hourglass,cube,64,parallel,true,,26,318,34,14,683,6,11.7659,true,1,0,false
+hourglass,cube,64,canonical,true,,1,4920,4920,1,9999,111,47.6613,true,1,0,false
+combs,cube,64,greedy,false,"Stuck: 9 cells are still open, but no loose module can get there.",10,506,506,1,991,22,5.46755,true,1,0,false
+combs,cube,64,overlap,true,,10,531,531,1,1174,20,13.6845,true,1,0,false
+combs,cube,64,parallel,true,,10,597,51,20,1233,23,19.027,true,1,0,false
+combs,cube,64,canonical,true,,0,5283,5283,1,10532,118,45.5286,true,1,0,false
+thin-bridge,cube,64,greedy,false,"Stuck: 6 cells are still open, but no loose module can get there.",24,554,554,1,1176,40,10.2068,true,1,0,false
+thin-bridge,cube,64,overlap,true,,24,574,574,1,1413,38,13.988,true,1,0,false
+thin-bridge,cube,64,parallel,true,,24,628,72,18,1319,51,20.5448,true,1,0,false
+thin-bridge,cube,64,canonical,true,,1,5288,5288,1,10921,143,39.8879,true,1,0,false
+sphere,slab,64,greedy,true,,9,324,324,1,747,0,10.0145,true,1,0,false
+sphere,slab,64,overlap,true,,9,314,314,1,759,2,8.17128,true,1,0,false
+sphere,slab,64,parallel,true,,9,326,31,18,770,0,14.7046,true,1,0,false
+sphere,slab,64,canonical,true,,0,5260,5260,1,10717,2185,65.7989,true,1,0,false
+slab,cylinder,64,greedy,false,"Stuck: 13 cells are still open, but no loose module can get there.",12,245,245,1,552,115,5.82148,true,0.9375,4,false
+slab,cylinder,64,overlap,true,,12,322,322,1,780,151,12.7276,true,0.9375,4,false
+slab,cylinder,64,parallel,true,,12,340,36,18,838,155,17.5666,true,0.9375,4,false
+slab,cylinder,64,canonical,true,,0,5078,5078,1,10304,160,52.697,true,0.9375,4,false
+cylinder,arch,64,greedy,true,,24,430,430,1,908,142,17.9411,true,1,0,false
+cylinder,arch,64,overlap,true,,24,422,422,1,988,148,19.3155,true,1,0,false
+cylinder,arch,64,parallel,true,,24,460,46,15,1058,155,29.0059,true,1,0,false
+cylinder,arch,64,canonical,true,,0,5158,5158,1,10526,334,47.4649,true,1,0,false
+arch,bridge,64,greedy,false,"Stuck: one cell is still open, but no loose module can get there.",22,316,316,1,704,10,6.4169,true,0.969697,2,false
+arch,bridge,64,overlap,true,,22,238,238,1,559,0,7.05388,true,0.969697,2,false
+arch,bridge,64,parallel,true,,22,274,34,14,607,1,13.7642,true,0.969697,2,false
+arch,bridge,64,canonical,true,,1,5232,5232,1,10627,247,65.0668,true,0.969697,2,false
+bridge,chair,64,greedy,true,,5,419,419,1,950,195,15.7887,true,0.969697,2,false
+bridge,chair,64,overlap,true,,5,419,419,1,892,191,15.9643,true,0.969697,2,false
+bridge,chair,64,parallel,true,,5,477,40,20,1014,194,19.9648,true,0.969697,2,false
+bridge,chair,64,canonical,true,,0,5253,5253,1,10610,304,79.9319,true,0.969697,2,false
+chair,mug,64,greedy,false,"Stuck: one cell is still open, but no loose module can get there.",8,388,388,1,949,23,10.4045,true,0.96875,2,false
+chair,mug,64,overlap,true,,8,399,399,1,901,22,11.9204,true,0.96875,2,false
+chair,mug,64,parallel,true,,8,415,45,17,933,19,19.1895,true,0.96875,2,false
+chair,mug,64,canonical,true,,1,5113,5113,1,10261,115,58.1323,true,0.96875,2,false
+mug,heart,64,greedy,true,,16,392,392,1,870,165,9.9617,true,1,0,false
+mug,heart,64,overlap,true,,16,298,298,1,770,149,7.04214,true,1,0,false
+mug,heart,64,parallel,true,,16,348,41,18,820,151,12.2565,true,1,0,false
+mug,heart,64,canonical,true,,1,4836,4836,1,9784,257,54.4703,true,1,0,false
+heart,hand,64,greedy,true,,30,145,145,1,351,63,3.14103,true,0.9375,4,false
+heart,hand,64,overlap,true,,30,157,157,1,393,63,3.84758,true,0.9375,4,false
+heart,hand,64,parallel,true,,30,171,16,14,365,70,6.45255,true,0.9375,4,false
+heart,hand,64,canonical,true,,1,4973,4973,1,9963,197,48.5372,true,0.9375,4,false
+hand,staircase,64,greedy,false,"Stuck: 5 cells are still open, but no loose module can get there.",17,442,442,1,897,6,6.15271,true,0.9375,4,false
+hand,staircase,64,overlap,true,,17,347,347,1,790,0,12.079,true,0.9375,4,false
+hand,staircase,64,parallel,true,,17,355,36,19,756,4,12.3481,true,0.9375,4,false
+hand,staircase,64,canonical,true,,0,5043,5043,1,10114,44,59.5946,true,0.9375,4,false
+staircase,dome,64,greedy,false,"Stuck: one cell is still open, but no loose module can get there.",36,121,121,1,296,5,2.78506,true,0.953125,3,false
+staircase,dome,64,overlap,true,,36,123,123,1,318,1,3.73141,true,0.953125,3,false
+staircase,dome,64,parallel,true,,36,141,19,13,337,2,5.46913,true,0.953125,3,false
+staircase,dome,64,canonical,true,,1,5059,5059,1,10302,107,46.2132,true,0.953125,3,false
+dome,torus,64,greedy,true,,50,49,49,1,135,1,0.948025,true,0.875,8,false
+dome,torus,64,overlap,true,,50,43,43,1,119,0,1.77496,true,0.875,8,false
+dome,torus,64,parallel,true,,50,43,8,10,135,0,2.38502,true,0.875,8,false
+dome,torus,64,canonical,true,,1,5207,5207,1,10503,103,42.0581,true,0.875,8,false
+torus,hollow-cube,64,greedy,false,"Stuck: 7 cells are still open, but no loose module can get there.",22,145,145,1,318,73,5.46182,true,0.875,8,true
+torus,hollow-cube,64,overlap,true,,22,190,190,1,462,73,5.79788,true,0.875,8,true
+torus,hollow-cube,64,parallel,true,,22,200,23,25,469,81,11.5433,true,0.875,8,true
+torus,hollow-cube,64,canonical,true,,0,5036,5036,1,10216,143,45.3224,true,0.875,8,true
+hollow-cube,hollow-sphere,64,greedy,true,,45,104,104,1,296,21,1.63669,true,0.864865,10,true
+hollow-cube,hollow-sphere,64,overlap,true,,45,98,98,1,280,16,2.55571,true,0.864865,10,true
+hollow-cube,hollow-sphere,64,parallel,true,,45,110,13,16,257,19,3.41651,true,0.864865,10,true
+hollow-cube,hollow-sphere,64,canonical,true,,1,4826,4826,1,9832,112,43.3418,true,0.864865,10,true
+hollow-sphere,helix,64,greedy,true,,23,197,197,1,487,77,7.56059,true,0.90625,6,false
+hollow-sphere,helix,64,overlap,true,,23,177,177,1,477,75,6.5823,true,0.90625,6,false
+hollow-sphere,helix,64,parallel,true,,23,193,35,18,494,72,10.9037,true,0.90625,6,false
+hollow-sphere,helix,64,canonical,true,,1,4983,4983,1,9997,172,52.796,true,0.90625,6,false
+helix,hourglass,64,greedy,false,"Stuck: 30 cells are still open, but no module outside the target can leave: each one holds others or is shut in.",24,31,31,1,90,3,1.01448,true,0.875,8,false
+helix,hourglass,64,overlap,true,,19,269,269,1,664,85,7.39696,true,0.875,8,false
+helix,hourglass,64,parallel,true,,19,275,70,8,718,83,10.3498,true,0.875,8,false
+helix,hourglass,64,canonical,true,,1,5189,5189,1,10572,243,50.7893,true,0.875,8,false
+hourglass,combs,64,greedy,true,,10,575,575,1,1227,28,14.1313,true,0.96875,2,false
+hourglass,combs,64,overlap,true,,10,561,561,1,1167,21,21.8448,true,0.96875,2,false
+hourglass,combs,64,parallel,true,,10,613,53,17,1261,32,21.2806,true,0.96875,2,false
+hourglass,combs,64,canonical,true,,1,5299,5299,1,10393,192,55.6005,true,0.96875,2,false
+combs,thin-bridge,64,greedy,true,,15,319,319,1,645,33,6.46997,true,1,0,false
+combs,thin-bridge,64,overlap,true,,15,243,243,1,529,18,12.6991,true,1,0,false
+combs,thin-bridge,64,parallel,true,,15,269,42,21,561,28,12.9125,true,1,0,false
+combs,thin-bridge,64,canonical,true,,1,5583,5583,1,11137,185,43.953,true,1,0,false
+thin-bridge,sphere,64,greedy,false,"Stuck: 2 cells are still open, but no loose module can get there.",27,574,574,1,1256,48,10.1308,true,0.890625,7,false
+thin-bridge,sphere,64,overlap,true,,27,568,568,1,1254,49,16.4415,true,0.890625,7,false
+thin-bridge,sphere,64,parallel,true,,27,626,63,19,1334,60,28.5893,true,0.890625,7,false
+thin-bridge,sphere,64,canonical,true,,1,4988,4988,1,9988,2171,76.7404,true,0.890625,7,false
+cube,sphere,128,greedy,true,,99,201,201,1,541,51,4.4866,true,0.941176,8,false
+cube,sphere,128,overlap,true,,99,183,183,1,467,44,5.31466,true,0.941176,8,false
+cube,sphere,128,parallel,true,,99,215,19,18,490,53,6.62296,true,0.941176,8,false
+cube,sphere,128,canonical,true,,1,18715,18715,1,38255,347,197.988,true,0.941176,8,false
+cube,slab,128,greedy,false,"Stuck: 11 cells are still open, but no loose module can get there.",50,448,448,1,987,0,38.2478,true,1,0,false
+cube,slab,128,overlap,true,,50,501,501,1,1191,20,24.7842,true,1,0,false
+cube,slab,128,parallel,true,,50,533,39,32,1383,5,35.2385,true,1,0,false
+cube,slab,128,canonical,true,,0,19207,19207,1,39045,163,203.091,true,1,0,false
+cube,cylinder,128,greedy,true,,108,119,119,1,349,72,2.57865,true,0.984375,2,false
+cube,cylinder,128,overlap,true,,108,103,103,1,327,62,2.92101,true,0.984375,2,false
+cube,cylinder,128,parallel,true,,108,129,19,13,314,64,4.19344,true,0.984375,2,false
+cube,cylinder,128,canonical,true,,1,19049,19049,1,38963,486,186.097,true,0.984375,2,false
+cube,arch,128,greedy,false,"Stuck: 2 cells are still open, but no loose module can get there.",33,1196,1196,1,2828,461,104.734,true,0.984375,2,false
+cube,arch,128,overlap,true,,33,1170,1170,1,3154,435,125.024,true,0.984375,2,false
+cube,arch,128,parallel,true,,33,1380,92,28,3206,460,206.855,true,0.984375,2,false
+cube,arch,128,canonical,true,,0,19490,19490,1,39732,856,213.264,true,0.984375,2,false
+cube,bridge,128,greedy,false,"Stuck: 6 cells are still open, but no loose module can get there.",60,545,545,1,1238,62,32.6239,true,1,0,false
+cube,bridge,128,overlap,true,,60,673,673,1,1791,71,29.133,true,1,0,false
+cube,bridge,128,parallel,true,,60,789,59,24,1770,96,38.1576,true,1,0,false
+cube,bridge,128,canonical,true,,1,19621,19621,1,39903,470,189.328,true,1,0,false
+cube,chair,128,greedy,true,,6,1577,1577,1,3600,671,187.951,true,1,0,false
+cube,chair,128,overlap,true,,6,1485,1485,1,3452,636,128.43,true,1,0,false
+cube,chair,128,parallel,true,,6,1793,110,29,3936,651,169.329,true,1,0,false
+cube,chair,128,canonical,true,,0,19881,19881,1,40274,980,338.75,true,1,0,false
+cube,mug,128,greedy,true,,72,375,375,1,981,69,16.3888,true,1,0,false
+cube,mug,128,overlap,true,,72,249,249,1,705,11,36.0443,true,1,0,false
+cube,mug,128,parallel,true,,72,313,26,24,812,38,41.3507,true,1,0,false
+cube,mug,128,canonical,true,,1,19869,19869,1,40525,428,227.403,true,1,0,false
+cube,heart,128,greedy,true,,39,743,743,1,1661,435,34.3982,true,0.969697,4,false
+cube,heart,128,overlap,true,,39,715,715,1,1775,433,25.231,true,0.969697,4,false
+cube,heart,128,parallel,true,,39,763,46,31,1733,437,38.9584,true,0.969697,4,false
+cube,heart,128,canonical,true,,0,19671,19671,1,40081,938,287.475,true,0.969697,4,false
+cube,hand,128,greedy,true,,53,547,547,1,1287,308,19.657,true,0.984375,2,false
+cube,hand,128,overlap,true,,53,549,549,1,1405,305,14.0624,true,0.984375,2,false
+cube,hand,128,parallel,true,,53,559,32,32,1267,318,24.1769,true,0.984375,2,false
+cube,hand,128,canonical,true,,0,18777,18777,1,37973,500,260.494,true,0.984375,2,false
+cube,staircase,128,greedy,true,,95,223,223,1,619,4,4.70239,true,0.984375,2,false
+cube,staircase,128,overlap,true,,95,191,191,1,585,5,8.13744,true,0.984375,2,false
+cube,staircase,128,parallel,true,,95,215,27,15,513,14,10.239,true,0.984375,2,false
+cube,staircase,128,canonical,true,,1,19283,19283,1,39399,331,179.789,true,0.984375,2,false
+cube,dome,128,greedy,true,,45,487,487,1,1347,30,22.7861,true,0.976563,3,false
+cube,dome,128,overlap,true,,45,487,487,1,1279,20,29.9802,true,0.976563,3,false
+cube,dome,128,parallel,true,,45,519,37,26,1425,31,38.7498,true,0.976563,3,false
+cube,dome,128,canonical,true,,0,19805,19805,1,40313,375,216.498,true,0.976563,3,false
+cube,torus,128,greedy,false,"Stuck: 9 cells are still open, but no loose module can get there.",63,382,382,1,889,24,28.0349,true,1,0,false
+cube,torus,128,overlap,true,,63,387,387,1,1053,25,14.3561,true,1,0,false
+cube,torus,128,parallel,true,,63,493,40,33,1163,46,32.2287,true,1,0,false
+cube,torus,128,canonical,true,,0,19035,19035,1,38709,261,204.797,true,1,0,false
+cube,hollow-cube,128,greedy,false,"Stuck: 19 cells are still open, but no module outside the target can leave: each one holds others or is shut in.",80,61,61,1,240,20,2.70657,true,0.969697,4,true
+cube,hollow-cube,128,overlap,true,,80,211,211,1,601,73,12.2891,true,0.969697,4,true
+cube,hollow-cube,128,parallel,true,,80,237,22,18,717,79,13.806,true,0.969697,4,true
+cube,hollow-cube,128,canonical,true,,1,19491,19491,1,39657,510,181.214,true,0.969697,4,true
+cube,hollow-sphere,128,greedy,false,"Stuck: 7 cells are still open, but no module outside the target can leave: each one holds others or is shut in.",95,169,169,1,457,48,3.27492,true,0.8125,24,true
+cube,hollow-sphere,128,overlap,true,,95,211,211,1,567,52,6.7021,true,0.8125,24,true
+cube,hollow-sphere,128,parallel,true,,95,231,21,21,597,57,10.6752,true,0.8125,24,true
+cube,hollow-sphere,128,canonical,true,,1,18765,18765,1,38301,358,187.881,true,0.8125,24,true
+cube,helix,128,greedy,true,,20,3080,3080,1,6978,442,264.969,true,0.992188,1,false
+cube,helix,128,overlap,true,,20,3056,3056,1,7060,433,281.962,true,0.992188,1,false
+cube,helix,128,parallel,true,,20,3434,264,21,7572,472,329.588,true,0.992188,1,false
+cube,helix,128,canonical,true,,1,21704,21704,1,44132,752,371.265,true,0.992188,1,false
+cube,hourglass,128,greedy,false,"Stuck: one cell is still open, but no loose module can get there.",44,698,698,1,1793,358,57.1058,true,0.984615,2,false
+cube,hourglass,128,overlap,true,,44,664,664,1,1780,347,45.8214,true,0.984615,2,false
+cube,hourglass,128,parallel,true,,44,654,57,24,1754,362,92.2402,true,0.984615,2,false
+cube,hourglass,128,canonical,true,,0,20366,20366,1,41692,670,254.522,true,0.984615,2,false
+cube,combs,128,greedy,true,,37,1069,1069,1,2393,107,81.5175,true,0.96875,4,false
+cube,combs,128,overlap,true,,37,1055,1055,1,2655,97,53.3739,true,0.96875,4,false
+cube,combs,128,parallel,true,,37,1239,74,31,2919,145,77.6284,true,0.96875,4,false
+cube,combs,128,canonical,true,,1,19205,19205,1,38917,500,174.93,true,0.96875,4,false
+cube,thin-bridge,128,greedy,false,"Stuck: 6 cells are still open, but no loose module can get there.",48,1561,1561,1,3427,252,104.674,true,0.992248,1,false
+cube,thin-bridge,128,overlap,true,,48,1681,1681,1,3733,269,99.4473,true,0.992248,1,false
+cube,thin-bridge,128,parallel,true,,48,1847,134,26,3975,290,188.179,true,0.992248,1,false
+cube,thin-bridge,128,canonical,true,,1,19917,19917,1,40885,639,192.898,true,0.992248,1,false
+sphere,cube,128,greedy,false,"Stuck: one cell is still open, but no loose module can get there.",99,190,190,1,409,2,5.28296,true,0.976563,3,false
+sphere,cube,128,overlap,true,,99,183,183,1,467,1,5.17757,true,0.976563,3,false
+sphere,cube,128,parallel,true,,99,215,19,18,490,10,6.61081,true,0.976563,3,false
+sphere,cube,128,canonical,true,,1,18715,18715,1,38279,299,193.464,true,0.976563,3,false
+slab,cube,128,greedy,false,"Stuck: 19 cells are still open, but no loose module can get there.",50,306,306,1,702,166,20.2938,true,0.976563,3,false
+slab,cube,128,overlap,true,,50,501,501,1,1191,221,24.0324,true,0.976563,3,false
+slab,cube,128,parallel,true,,50,533,39,32,1383,206,35.5718,true,0.976563,3,false
+slab,cube,128,canonical,true,,0,19207,19207,1,39059,361,210.772,true,0.976563,3,false
+cylinder,cube,128,greedy,true,,108,131,131,1,267,0,3.4798,true,0.976563,3,false
+cylinder,cube,128,overlap,true,,108,103,103,1,327,0,2.92756,true,0.976563,3,false
+cylinder,cube,128,parallel,true,,108,129,19,13,314,2,4.16084,true,0.976563,3,false
+cylinder,cube,128,canonical,true,,1,19049,19049,1,38967,433,189.32,true,0.976563,3,false
+arch,cube,128,greedy,false,"Stuck: 12 cells are still open, but no loose module can get there.",33,1400,1400,1,3228,196,122.404,true,0.976563,3,false
+arch,cube,128,overlap,true,,33,1170,1170,1,3154,135,126.934,true,0.976563,3,false
+arch,cube,128,parallel,true,,33,1380,92,28,3206,160,209.011,true,0.976563,3,false
+arch,cube,128,canonical,true,,0,19490,19490,1,39728,548,216.191,true,0.976563,3,false
+bridge,cube,128,greedy,false,"Stuck: 10 cells are still open, but no loose module can get there.",60,728,728,1,1646,126,37.9532,true,0.976563,3,false
+bridge,cube,128,overlap,true,,60,673,673,1,1791,76,27.6511,true,0.976563,3,false
+bridge,cube,128,parallel,true,,60,789,59,24,1770,101,38.0976,true,0.976563,3,false
+bridge,cube,128,canonical,true,,1,19621,19621,1,39903,494,173.459,true,0.976563,3,false
+chair,cube,128,greedy,false,"Stuck: 32 cells are still open, but no loose module can get there.",6,1489,1489,1,3204,118,174.926,true,0.976563,3,false
+chair,cube,128,overlap,true,,6,1485,1485,1,3452,49,134.76,true,0.976563,3,false
+chair,cube,128,parallel,true,,6,1793,110,29,3936,64,172.505,true,0.976563,3,false
+chair,cube,128,canonical,true,,0,19881,19881,1,40262,376,340.088,true,0.976563,3,false
+mug,cube,128,greedy,false,"Stuck: 25 cells are still open, but no loose module can get there.",72,95,95,1,239,20,11.4669,true,0.976563,3,false
+mug,cube,128,overlap,true,,72,249,249,1,705,36,34.6303,true,0.976563,3,false
+mug,cube,128,parallel,true,,72,313,26,24,812,63,41.7021,true,0.976563,3,false
+mug,cube,128,canonical,true,,1,19869,19869,1,40537,472,221.517,true,0.976563,3,false
+heart,cube,128,greedy,false,"Stuck: 16 cells are still open, but no loose module can get there.",39,715,715,1,1565,8,68.5733,true,0.976563,3,false
+heart,cube,128,overlap,true,,39,715,715,1,1775,2,26.2084,true,0.976563,3,false
+heart,cube,128,parallel,true,,39,763,46,31,1733,6,39.81,true,0.976563,3,false
+heart,cube,128,canonical,true,,0,19671,19671,1,40105,500,302.089,true,0.976563,3,false
+hand,cube,128,greedy,false,"Stuck: 12 cells are still open, but no loose module can get there.",53,485,485,1,1013,1,23.3407,true,0.976563,3,false
+hand,cube,128,overlap,true,,53,549,549,1,1225,0,14.094,true,0.976563,3,false
+hand,cube,128,parallel,true,,53,559,32,32,1267,13,24.1545,true,0.976563,3,false
+hand,cube,128,canonical,true,,0,18777,18777,1,37963,207,263.771,true,0.976563,3,false
+staircase,cube,128,greedy,false,"Stuck: 5 cells are still open, but no loose module can get there.",95,155,155,1,333,47,5.61513,true,0.976563,3,false
+staircase,cube,128,overlap,true,,95,191,191,1,585,58,8.74186,true,0.976563,3,false
+staircase,cube,128,parallel,true,,95,215,27,15,513,67,10.3932,true,0.976563,3,false
+staircase,cube,128,canonical,true,,1,19283,19283,1,39393,382,212.494,true,0.976563,3,false
+dome,cube,128,greedy,false,"Stuck: 25 cells are still open, but no loose module can get there.",45,289,289,1,638,102,27.4759,true,0.976563,3,false
+dome,cube,128,overlap,true,,45,487,487,1,1279,114,30.977,true,0.976563,3,false
+dome,cube,128,parallel,true,,45,519,37,26,1425,125,39.0384,true,0.976563,3,false
+dome,cube,128,canonical,true,,0,19805,19805,1,40317,461,227.597,true,0.976563,3,false
+torus,cube,128,greedy,false,"Stuck: 22 cells are still open, but no loose module can get there.",63,203,203,1,459,119,20.5886,true,0.976563,3,false
+torus,cube,128,overlap,true,,63,387,387,1,1053,162,15.1699,true,0.976563,3,false
+torus,cube,128,parallel,true,,63,493,40,33,1163,183,32.2325,true,0.976563,3,false
+torus,cube,128,canonical,true,,0,19035,19035,1,38719,414,213.183,true,0.976563,3,false
+hollow-cube,cube,128,greedy,false,"Stuck: 30 cells are still open, but no loose module can get there.",80,20,20,1,101,1,4.54991,true,0.976563,3,false
+hollow-cube,cube,128,overlap,true,,80,211,211,1,601,28,13.5708,true,0.976563,3,false
+hollow-cube,cube,128,parallel,true,,80,237,22,18,717,34,13.5782,true,0.976563,3,false
+hollow-cube,cube,128,canonical,true,,1,19491,19491,1,39669,447,199.105,true,0.976563,3,false
+hollow-sphere,cube,128,greedy,false,"Stuck: 8 cells are still open, but no loose module can get there.",95,165,165,1,364,0,11.1578,true,0.976563,3,false
+hollow-sphere,cube,128,overlap,true,,95,211,211,1,567,5,7.00068,true,0.976563,3,false
+hollow-sphere,cube,128,parallel,true,,95,231,21,21,597,10,10.7396,true,0.976563,3,false
+hollow-sphere,cube,128,canonical,true,,1,18765,18765,1,38319,308,209.855,true,0.976563,3,false
+helix,cube,128,greedy,false,"Stuck: 31 cells are still open, but no loose module can get there.",20,2624,2624,1,5677,88,36.8383,true,0.976563,3,false
+helix,cube,128,overlap,true,,20,3056,3056,1,7060,58,315.023,true,0.976563,3,false
+helix,cube,128,parallel,true,,20,3434,264,21,7572,97,332.5,true,0.976563,3,false
+helix,cube,128,canonical,true,,1,21704,21704,1,44082,372,372.512,true,0.976563,3,false
+hourglass,cube,128,greedy,false,"Stuck: 12 cells are still open, but no loose module can get there.",44,628,628,1,1464,29,42.8504,true,0.976563,3,false
+hourglass,cube,128,overlap,true,,44,664,664,1,1780,29,49.4132,true,0.976563,3,false
+hourglass,cube,128,parallel,true,,44,654,57,24,1754,44,92.7106,true,0.976563,3,false
+hourglass,cube,128,canonical,true,,0,20366,20366,1,41690,347,261.41,true,0.976563,3,false
+combs,cube,128,greedy,false,"Stuck: 23 cells are still open, but no loose module can get there.",37,857,857,1,1791,35,52.1669,true,0.976563,3,false
+combs,cube,128,overlap,true,,37,1055,1055,1,2655,48,54.5193,true,0.976563,3,false
+combs,cube,128,parallel,true,,37,1239,74,31,2919,96,78.0323,true,0.976563,3,false
+combs,cube,128,canonical,true,,1,19205,19205,1,39039,430,183.81,true,0.976563,3,false
+thin-bridge,cube,128,greedy,false,"Stuck: 12 cells are still open, but no loose module can get there.",48,1669,1669,1,3605,147,65.6681,true,0.976563,3,false
+thin-bridge,cube,128,overlap,true,,48,1681,1681,1,3733,144,102.935,true,0.976563,3,false
+thin-bridge,cube,128,parallel,true,,48,1847,134,26,3975,165,186.804,true,0.976563,3,false
+thin-bridge,cube,128,canonical,true,,1,19917,19917,1,40885,505,197.784,true,0.976563,3,false
+sphere,slab,128,greedy,false,"Stuck: 24 cells are still open, but no loose module can get there.",36,402,402,1,926,0,54.4889,true,1,0,false
+sphere,slab,128,overlap,true,,36,580,580,1,1584,1,33.5418,true,1,0,false
+sphere,slab,128,parallel,true,,36,560,40,33,1576,0,39.8398,true,1,0,false
+sphere,slab,128,canonical,true,,0,18800,18800,1,38246,87,217.921,true,1,0,false
+slab,cylinder,128,greedy,false,"Stuck: 27 cells are still open, but no loose module can get there.",42,336,336,1,929,203,30.6906,true,0.984375,2,false
+slab,cylinder,128,overlap,true,,42,574,574,1,1528,270,18.9039,true,0.984375,2,false
+slab,cylinder,128,parallel,true,,42,634,37,28,1481,271,40.2263,true,0.984375,2,false
+slab,cylinder,128,canonical,true,,0,19028,19028,1,38760,437,224.549,true,0.984375,2,false
+cylinder,arch,128,greedy,false,"Stuck: 3 cells are still open, but no loose module can get there.",39,1030,1030,1,2516,385,84.2522,true,0.984375,2,false
+cylinder,arch,128,overlap,true,,39,889,889,1,2073,338,102.78,true,0.984375,2,false
+cylinder,arch,128,parallel,true,,39,1077,84,29,2569,374,151.521,true,0.984375,2,false
+cylinder,arch,128,canonical,true,,1,19505,19505,1,39783,894,226.665,true,0.984375,2,false
+arch,bridge,128,greedy,true,,48,783,783,1,1761,16,50.2794,true,1,0,false
+arch,bridge,128,overlap,true,,48,531,531,1,1331,0,25.7661,true,1,0,false
+arch,bridge,128,parallel,true,,48,603,39,31,1390,8,53.7703,true,1,0,false
+arch,bridge,128,canonical,true,,1,19727,19727,1,40093,610,303.016,true,1,0,false
+bridge,chair,128,greedy,true,,8,1280,1280,1,2809,650,148.01,true,1,0,false
+bridge,chair,128,overlap,true,,8,1240,1240,1,2783,622,102.934,true,1,0,false
+bridge,chair,128,parallel,true,,8,1522,90,37,3264,637,105.112,true,1,0,false
+bridge,chair,128,canonical,true,,1,20798,20798,1,42163,1145,380.985,true,1,0,false
+chair,mug,128,greedy,false,"Stuck: 3 cells are still open, but no loose module can get there.",7,1563,1563,1,3613,79,112.544,true,1,0,false
+chair,mug,128,overlap,true,,7,1390,1390,1,3111,40,159.998,true,1,0,false
+chair,mug,128,parallel,true,,7,1538,89,36,3445,39,145.143,true,1,0,false
+chair,mug,128,canonical,true,,1,20122,20122,1,40741,392,338.451,true,1,0,false
+mug,heart,128,greedy,true,,28,1176,1176,1,2572,501,84.6957,true,0.969697,4,false
+mug,heart,128,overlap,true,,28,936,936,1,2234,458,58.8544,true,0.969697,4,false
+mug,heart,128,parallel,true,,28,1030,67,30,2343,463,70.2357,true,0.969697,4,false
+mug,heart,128,canonical,true,,1,20258,20258,1,41352,997,336.386,true,0.969697,4,false
+heart,hand,128,greedy,true,,86,256,256,1,600,19,10.1303,true,0.984375,2,false
+heart,hand,128,overlap,true,,86,260,260,1,536,18,7.74022,true,0.984375,2,false
+heart,hand,128,parallel,true,,86,260,16,30,543,17,10.8397,true,0.984375,2,false
+heart,hand,128,canonical,true,,1,19456,19456,1,39584,779,326.872,true,0.984375,2,false
+hand,staircase,128,greedy,false,"Stuck: 19 cells are still open, but no loose module can get there.",40,591,591,1,1435,5,62.1179,true,0.984375,2,false
+hand,staircase,128,overlap,true,,40,660,660,1,1654,0,31.8007,true,0.984375,2,false
+hand,staircase,128,parallel,true,,40,660,41,30,1562,11,33.8964,true,0.984375,2,false
+hand,staircase,128,canonical,true,,0,19098,19098,1,38726,215,288.652,true,0.984375,2,false
+staircase,dome,128,greedy,false,"Stuck: 16 cells are still open, but no module outside the target can leave: each one holds others or is shut in.",54,254,254,1,726,16,15.348,true,0.976563,3,false
+staircase,dome,128,overlap,true,,54,404,404,1,1130,16,28.2969,true,0.976563,3,false
+staircase,dome,128,parallel,true,,54,458,46,24,1323,22,46.2471,true,0.976563,3,false
+staircase,dome,128,canonical,true,,1,19852,19852,1,40506,453,239.07,true,0.976563,3,false
+dome,torus,128,greedy,false,"Stuck: 23 cells are still open, but no loose module can get there.",67,144,144,1,367,11,20.5565,true,1,0,false
+dome,torus,128,overlap,true,,67,256,256,1,742,6,24.651,true,1,0,false
+dome,torus,128,parallel,true,,67,356,27,27,1024,30,60.3409,true,1,0,false
+dome,torus,128,canonical,true,,1,20160,20160,1,40744,324,212.87,true,1,0,false
+torus,hollow-cube,128,greedy,true,,62,344,344,1,744,200,13.5971,true,0.969697,4,true
+torus,hollow-cube,128,overlap,true,,62,350,350,1,868,193,13.0116,true,0.969697,4,true
+torus,hollow-cube,128,parallel,true,,62,412,28,25,985,191,23.9637,true,0.969697,4,true
+torus,hollow-cube,128,canonical,true,,0,19480,19480,1,39480,525,237.247,true,0.969697,4,true
+hollow-cube,hollow-sphere,128,greedy,false,"Stuck: 36 cells are still open, but no loose module can get there.",76,58,58,1,168,8,10.1623,true,0.8125,24,true
+hollow-cube,hollow-sphere,128,overlap,true,,76,266,266,1,820,52,18.6421,true,0.8125,24,true
+hollow-cube,hollow-sphere,128,parallel,true,,76,330,43,19,1115,65,70.867,true,0.8125,24,true
+hollow-cube,hollow-sphere,128,canonical,true,,1,19208,19208,1,38942,431,211.892,true,0.8125,24,true
+hollow-sphere,helix,128,greedy,true,,15,2231,2231,1,4997,401,315.113,true,0.992188,1,false
+hollow-sphere,helix,128,overlap,true,,15,2173,2173,1,4933,399,269.45,true,0.992188,1,false
+hollow-sphere,helix,128,parallel,true,,15,2425,290,27,5256,394,336.663,true,0.992188,1,false
+hollow-sphere,helix,128,canonical,true,,1,20951,20951,1,42541,574,423.567,true,0.992188,1,false
+helix,hourglass,128,greedy,false,"Stuck: 71 cells are still open, but no module outside the target can leave: each one holds others or is shut in.",20,392,392,1,806,17,13.4142,true,0.984615,2,false
+helix,hourglass,128,overlap,true,,9,4646,4646,1,10580,487,264.479,true,0.984615,2,false
+helix,hourglass,128,parallel,true,,9,5672,437,28,12583,566,379.249,true,0.984615,2,false
+helix,hourglass,128,canonical,true,,1,23812,23812,1,48680,711,419.423,true,0.984615,2,false
+hourglass,combs,128,greedy,true,,23,1463,1463,1,3183,56,89.4854,true,0.96875,4,false
+hourglass,combs,128,overlap,true,,23,1363,1363,1,3085,48,105.661,true,0.96875,4,false
+hourglass,combs,128,parallel,true,,23,1481,81,32,3264,57,122.811,true,0.96875,4,false
+hourglass,combs,128,canonical,true,,0,19691,19691,1,39621,422,275.349,true,0.96875,4,false
+combs,thin-bridge,128,greedy,false,"Stuck: 9 cells are still open, but no loose module can get there.",28,1021,1021,1,2177,146,80.1278,true,0.992248,1,false
+combs,thin-bridge,128,overlap,true,,28,1284,1284,1,2758,201,215.973,true,0.992248,1,false
+combs,thin-bridge,128,parallel,true,,28,1960,127,27,4359,276,153.031,true,0.992248,1,false
+combs,thin-bridge,128,canonical,true,,1,20176,20176,1,41096,634,190.575,true,0.992248,1,false
+thin-bridge,sphere,128,greedy,false,"Stuck: 11 cells are still open, but no loose module can get there.",52,1614,1614,1,3752,157,73.1998,true,0.941176,8,false
+thin-bridge,sphere,128,overlap,true,,52,1622,1622,1,3758,140,115.816,true,0.941176,8,false
+thin-bridge,sphere,128,parallel,true,,52,1742,121,32,3962,167,164.508,true,0.941176,8,false
+thin-bridge,sphere,128,canonical,true,,0,19648,19648,1,40088,412,242.619,true,0.941176,8,false
+cube,sphere,256,overlap,true,,214,354,354,1,912,35,9.75782,true,0.980469,5,false
+cube,sphere,256,parallel,true,,214,388,26,28,884,40,13.2634,true,0.980469,5,false
+cube,slab,256,overlap,true,,72,1520,1520,1,3768,30,127.485,true,0.984615,4,false
+cube,slab,256,parallel,true,,72,1692,52,48,3753,19,150.428,true,0.984615,4,false
+cube,cylinder,256,overlap,true,,228,168,168,1,560,112,5.82356,true,1,0,false
+cube,cylinder,256,parallel,true,,228,200,18,17,493,113,7.76022,true,1,0,false
+cube,arch,256,overlap,true,,88,2176,2176,1,5262,687,398.29,true,1,0,false
+cube,arch,256,parallel,true,,88,2478,129,45,5879,715,483.752,true,1,0,false
+cube,bridge,256,overlap,true,,108,2250,2250,1,5466,252,244.575,true,1,0,false
+cube,bridge,256,parallel,true,,108,2556,115,37,5616,319,329.684,true,1,0,false
+cube,chair,256,overlap,true,,8,4818,4818,1,11656,2126,870.808,true,1,0,false
+cube,chair,256,parallel,true,,8,4996,253,41,10990,2193,935.062,true,1,0,false
+cube,mug,256,overlap,true,,87,1154,1154,1,3170,333,102.892,true,1,0,false
+cube,mug,256,parallel,true,,87,1460,69,48,3815,450,134.713,true,1,0,false
+cube,heart,256,overlap,true,,143,1048,1048,1,2873,581,84.6775,true,0.992188,2,false
+cube,heart,256,parallel,true,,143,1248,56,38,2960,583,100.702,true,0.992188,2,false
+cube,hand,256,overlap,true,,88,1394,1394,1,3682,648,56.8269,true,0.969697,8,false
+cube,hand,256,parallel,true,,88,1568,53,53,3719,657,100.495,true,0.969697,8,false
+cube,staircase,256,overlap,true,,192,458,458,1,1302,4,14.5059,true,0.984375,4,false
+cube,staircase,256,parallel,true,,192,538,35,24,1430,9,22.803,true,0.984375,4,false
+cube,dome,256,overlap,true,,79,1632,1632,1,4368,148,228.472,true,0.996109,1,false
+cube,dome,256,parallel,true,,79,1838,81,41,4862,159,439.248,true,0.996109,1,false
+cube,torus,256,overlap,true,,88,1140,1140,1,3068,8,70.3469,true,1,0,false
+cube,torus,256,parallel,true,,88,1422,60,41,3613,58,177.993,true,1,0,false
+cube,hollow-cube,256,overlap,true,,141,544,544,1,1753,36,35.8607,true,0.945313,14,true
+cube,hollow-cube,256,parallel,true,,141,648,46,29,1938,49,58.4736,true,0.945313,14,true
+cube,hollow-sphere,256,overlap,true,,105,753,753,1,2244,260,119.848,true,0.945313,14,true
+cube,hollow-sphere,256,parallel,true,,105,895,34,57,2568,279,159.906,true,0.945313,14,true
+cube,helix,256,overlap,true,,75,1552,1552,1,3964,353,254.543,true,0.96875,8,false
+cube,helix,256,parallel,true,,75,2348,189,26,5754,468,411.502,true,0.96875,8,false
+cube,hourglass,256,overlap,true,,101,1771,1771,1,4803,951,159.6,true,0.992188,2,false
+cube,hourglass,256,parallel,true,,101,1927,147,27,4944,945,569.907,true,0.992188,2,false
+cube,combs,256,overlap,true,,48,2366,2366,1,5406,417,266.596,true,0.992248,2,false
+cube,combs,256,parallel,true,,48,2678,85,56,6136,497,544.929,true,0.992248,2,false
+cube,thin-bridge,256,overlap,true,,116,4642,4642,1,11017,483,307.854,true,0.984375,4,false
+cube,thin-bridge,256,parallel,true,,116,4936,183,53,10550,549,456.557,true,0.984375,4,false
+cube,sphere,512,overlap,true,,376,1585,1585,1,4033,768,327.952,true,0.994175,3,false
+cube,sphere,512,parallel,true,,376,1649,53,52,3932,767,232.109,true,0.994175,3,false
+cube,heart,512,overlap,true,,232,3254,3254,1,8652,1928,603.973,true,0.992188,4,false
+cube,heart,512,parallel,true,,232,3510,78,74,8383,1951,489.477,true,0.992188,4,false
+cube,chair,512,overlap,true,,8,15556,15556,1,35163,5991,6092.01,true,1,0,false
+cube,chair,512,parallel,true,,8,17482,605,50,36968,6192,3343.88,true,1,0,false
+cube,hollow-sphere,512,overlap,true,,165,3560,3560,1,9160,1085,745.567,true,0.9375,32,true
+cube,hollow-sphere,512,parallel,true,,165,4064,103,80,10711,1317,1054.68,true,0.9375,32,true
+cube,sphere,1024,parallel,true,,780,3380,90,69,8620,1588,654.379,true,0.99707,3,false
+cube,heart,1024,parallel,true,,440,9272,130,119,22467,5488,1960.98,true,0.992188,8,false
+cube,chair,1024,parallel,true,,44,32282,844,77,74107,14403,7994.07,true,1,0,false
+cube,hollow-sphere,1024,parallel,true,,223,14056,212,105,38654,4194,4099.43,true,0.998051,2,true
+cube,sphere,2048,parallel,true,,1568,8460,130,115,20537,4129,2603.64,true,0.929688,144,false
+cube,heart,2048,parallel,true,,832,23418,231,170,58279,13745,6944.44,true,0.991211,18,false
+cube,chair,2048,parallel,true,,52,96018,1864,123,205467,35534,34568.6,true,1,0,false
+cube,hollow-sphere,2048,parallel,true,,384,44752,696,163,121084,12793,26303.7,true,0.976563,48,true

@@ -4,7 +4,7 @@
 const assert = require('node:assert/strict'),
   { readFileSync } = require('node:fs'),
   path = require('node:path'),
-  { digest, files, pairs, names } = require('../research/study');
+  { digest, files, pairs, names, sources: wanted } = require('../research/study');
 const root = path.resolve(__dirname, '..'),
   read = (file) => readFileSync(path.join(root, file), 'utf8'),
   { sources, tables } = JSON.parse(read('results/shaping.json'));
@@ -17,8 +17,7 @@ for (const [what, list] of Object.entries({ sources, tables }))
       `${file} is not the one that the study ${what === 'sources' ? 'used' : 'made'}`,
     );
 // Nothing is missing in these lists.
-for (const file of [...files('src'), 'tests/audit.js', 'research/study.js'])
-  assert(sources[file], file + ' has no checksum');
+assert.deepEqual(Object.keys(sources), Object.keys(wanted()), 'the study needs other files now');
 for (const file of files('results'))
   if (file.endsWith('.csv') && !file.startsWith('results/draft/'))
     assert(tables[file], file + ' has no checksum');

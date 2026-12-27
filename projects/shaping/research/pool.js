@@ -1,6 +1,8 @@
 /* Run many independent jobs on a few worker threads and keep their order. */
 'use strict';
-const os = require('node:os'),
+const fs = require('node:fs'),
+  os = require('node:os'),
+  path = require('node:path'),
   { Worker, isMainThread, parentPort } = require('node:worker_threads');
 /** Call this at the top of a study file. It serves jobs there when the file runs as a worker. */
 function serve(work) {
@@ -71,4 +73,27 @@ function csv(rows) {
     [columns.join(), ...rows.map((r) => columns.map((c) => cell(r[c])).join())].join('\n') + '\n'
   );
 }
-module.exports = { serve, spread, csv };
+/**
+ * A file and everything that it loads, as paths from the root of a project.
+ * @param {string} root
+ * @param {string} file
+ * @param {Set<string>} [all]
+ */
+function needs(root, file, all = new Set()) {
+  if (all.has(file)) return all;
+  all.add(file);
+  if (file.endsWith('.js'))
+    for (const [, name] of fs
+      .readFileSync(path.join(root, file), 'utf8')
+      .matchAll(/require(?:\.resolve)?\('(\.[^']+)'\)/g))
+      needs(
+        root,
+        path
+          .relative(root, require.resolve(path.resolve(root, path.dirname(file), name)))
+          .split(path.sep)
+          .join('/'),
+        all,
+      );
+  return all;
+}
+module.exports = { serve, spread, csv, needs };

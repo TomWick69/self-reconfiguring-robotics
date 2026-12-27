@@ -21,7 +21,8 @@
  * mutants      changes every line of the auditor and looks whether its tests notice
  *
  * Every plan is replayed by the independent auditor. Tables go to results/, and
- * results/shaping.json holds the SHA-256 of every table and of every file that made them. */
+ * results/shaping.json holds the SHA-256 of every table and of every file that made them.
+ * The page is not among these files: a new button asks for no new study. */
 'use strict';
 const fs = require('node:fs'),
   os = require('node:os'),
@@ -38,7 +39,7 @@ const fs = require('node:fs'),
   enumerate = require('./enumerate'),
   mutants = require('./mutants'),
   lockedBodies = require('../tests/fixtures/locked.json'),
-  { serve, spread, csv } = require('./pool');
+  { serve, spread, csv, needs } = require('./pool');
 
 const root = path.resolve(__dirname, '..'),
   modes = ['greedy', 'overlap', 'parallel', 'canonical'],
@@ -548,10 +549,19 @@ const files = (folder) =>
     .map((f) => path.relative(root, path.join(f.parentPath, f.name)).split(path.sep).join('/'))
     .sort();
 
+/** The checksums of everything that decides about the tables. */
+function sources() {
+  const all = needs(root, 'research/study.js');
+  needs(root, 'tests/audit-cases.js', all);
+  for (const list of files('research/wishes')) all.add(list);
+  return Object.fromEntries([...all].sort().map((f) => [f, digest(path.join(root, f))]));
+}
+
 async function main() {
   const wanted = process.argv.slice(2),
     everything = !wanted.length,
     results = path.join(root, everything ? 'results' : 'results/draft'),
+    before = sources(),
     began = Date.now();
   fs.mkdirSync(results, { recursive: true });
   for (const name of everything ? Object.keys(parts) : wanted) {
@@ -586,13 +596,8 @@ async function main() {
     }
   }
   if (!everything) return;
-  const sources = [
-    ...files('src'),
-    'tests/audit.js',
-    'tests/audit-cases.js',
-    'tests/fixtures/locked.json',
-    ...files('research').filter((f) => /^research\/([\w-]+\.js|wishes\/\w+\.txt)$/.test(f)),
-  ];
+  if (JSON.stringify(before) !== JSON.stringify(sources()))
+    throw Error('Somebody has changed the program while the study was running.');
   fs.writeFileSync(
     path.join(results, 'shaping.json'),
     JSON.stringify(
@@ -602,7 +607,7 @@ async function main() {
         cpu: os.cpus()[0].model,
         minutes: Math.round((Date.now() - began) / 60000),
         classes,
-        sources: Object.fromEntries(sources.map((f) => [f, digest(path.join(root, f))])),
+        sources: before,
         tables: Object.fromEntries(
           files('results')
             .filter((f) => f.endsWith('.csv') && !f.includes('draft'))
@@ -613,9 +618,11 @@ async function main() {
       2,
     ) + '\n',
   );
-  console.log('shaping.json · checksums of ' + sources.length + ' source files and all tables');
+  console.log(
+    `shaping.json · checksums of ${Object.keys(before).length} source files and all tables`,
+  );
 }
 
 serve(({ part, piece, ...task }) => parts[part].work({ ...task, part: piece }));
 if (isMainThread && require.main === module) main();
-module.exports = { parts, pairs, names, classes, level, job, summary, digest, files };
+module.exports = { parts, pairs, names, classes, level, job, summary, digest, files, sources };
