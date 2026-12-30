@@ -44,9 +44,36 @@ function checkBounds(task){
   }
   return checked;
 }
+// Quarter turns about the vertical line through the middle module.
+function quarter([x,y,z],turns){
+  for(let i=0;i<turns;i++)[x,y]=[-y,x];
+  return [x+0,y+0,z];
+}
+// All cells that the squares of a body touch while it turns by 90 degrees, one half degree at a
+// time. Two squares miss each other if and only if an edge direction of one of them separates them.
+const turned=new Map();
+function swept(body,sign){
+  const key=body.join('/')+sign;
+  if(turned.has(key))return turned.get(key);
+  const cells=new Map();
+  for(let k=0;k<=180;k++){
+    const a=sign*k*Math.PI/360,c=Math.cos(a),s=Math.sin(a),r=(1+Math.abs(c)+Math.abs(s))/2-1e-9;
+    for(const [x,y,z] of body){
+      const u=c*x-s*y,v=s*x+c*y;
+      for(let i=Math.floor(u-1);i<=u+2;i++)for(let j=Math.floor(v-1);j<=v+2;j++){
+        const p=i-u,q=j-v;
+        if([p,q,c*p+s*q,c*q-s*p].every(d=>Math.abs(d)<r))cells.set(String([i,j,z]),[i,j,z]);
+      }
+    }
+  }
+  turned.set(key,[...cells.values()]);
+  return turned.get(key);
+}
 // Reconstruct the path in coordinates, checking each docked footprint,
 // sweep, intermediate redocking position and the complete action invoice.
-function replay(task,result,budget){
+// The rules name what the planner had to respect besides the map: a jammed
+// left pod, doubled transfer energy, support at rest, loads or skids.
+function replay(task,result,budget,rules={}){
   const {map,m}=task,{W,H,D,walls}=map;
   const pos=p=>[p%W,Math.floor(p/W)%H,Math.floor(p/(W*H))];
   const plus=(p,v)=>pos(p).map((x,i)=>x+v[i]);
@@ -82,6 +109,8 @@ function replay(task,result,budget){
   }
   let p=map.start,s=0,e=0,t=0,d=0;
   pose(p,s);
+  const heading=m.spine&&m.modes[0].heading!==undefined;
+  if(rules.stable||rules.dynamic||rules.skidLoads)resting(m,s,rules);
   for(const next of result.plan){
     const a=next.act,u=m.modes[s],v=m.modes[next.s];
     pose(next.p,next.s);
@@ -101,6 +130,10 @@ function replay(task,result,budget){
         }
       }else assert(neighbors(diff));
       if(m.key==='track')assert(diff[(s>>1)%2]!==0);
+      if(heading){
+        // Wheels roll along the rail only.
+        const rail=minus(u.body[2],u.body[1]);assert(diff[0]*rail[1]===diff[1]*rail[0]);
+      }
       if(m.axial)for(const off of u.body)for(let x=-1;x<=1;x++)for(let y=-1;y<=1;y++){
         const w=[x,y,0];if(neighbors(w)&&neighbors(minus(w,diff)))
           clear(plus(p,w.map((c,i)=>c+off[i])));
@@ -111,16 +144,27 @@ function replay(task,result,budget){
       assert.equal(p,next.p);
       assert(u.actions.some(z=>z.to===next.s&&a.name===z.name));
       for(const q of a.sweep)clear(plus(p,q));
-      if(m.spine){
+      if(m.spine&&a.kind==='turn'){
+        assert(heading);
+        const turns=[1,3].filter(h=>String(v.body)===String(u.body.map(q=>quarter(q,h))));
+        assert.equal(turns.length,1);
+        assert.equal(v.heading,(u.heading+turns[0])%4);
+        for(const q of swept(u.body,turns[0]===1?1:-1))clear(plus(p,q));
+        price=[2,2];
+      }else if(m.spine){
         const movers=u.body.flatMap((q,k)=>norm(minus(q,v.body[k]))?[k]:[]);
         const pair=m.key==='cradle';
         assert.deepEqual(movers,pair?[3,4]:[a.pod]);
+        if(rules.jam)assert.deepEqual(movers,[4]);
         const checks=[];
         for(const k of movers){
           assert(k===3||k===4);
           const from=u.body[k],to=v.body[k],delta=minus(to,from);
           if(norm(delta)===1){
-            assert.equal(m.key,'compass');assert.equal(Math.abs(delta[0]),1);
+            // The slide of Compass runs along the rail, whatever its heading.
+            const rail=minus(u.body[2],u.body[1]);
+            assert.equal(m.key,'compass');
+            assert(delta[2]===0&&delta[0]*rail[1]===delta[1]*rail[0]);
             price=[1,2]
           }else{
             assert.equal(norm(delta),2);
@@ -133,6 +177,7 @@ function replay(task,result,budget){
           }
         }
         assert.deepEqual(checks,a.sweep);
+        if(rules.pricey)price[0]*=2;
       }else if(a.kind==='turn'){
         for(let x=-2;x<=2;x++)for(let y=-2;y<=2;y++)
           if(!m.axial||Math.abs(x+y)<=2)clear(plus(p,[x,y,0]));
@@ -163,10 +208,130 @@ function replay(task,result,budget){
       }else price=m.key==='hinge'?[2,4]:[4,8];
     }
     assert.deepEqual([a.E,a.T],price);
+    if(rules.stable||rules.dynamic||rules.skidLoads)
+      loaded(m,s,next.s,a,minus(pos(next.p),pos(p)),rules,q=>foundation(plus(p,q)),q=>foundation(plus(next.p,q)),pos(p)[2],pos(next.p)[2]);
     e+=price[0];t+=price[1];assert(e<=budget);
     p=next.p;s=next.s;
   }
   assert.equal(p,map.goal);assert.equal(s,0);
   assert.deepEqual([result.E,result.T,result.J,result.D],[e,t,e+2*t,d]);
 }
-module.exports={oracle,checkBounds,replay};
+
+// ---- Loads -------------------------------------------------------------------------------------
+// One weight unit is a core module, one length unit a pitch. The numbers below repeat the rule
+// sheet of the page, not the planner: what an arm may carry and what a middle with two arms may.
+const arms={light:[1.4,1.8],heavy:[3,5]};
+const pull={cruise:r=>r.acceleration,sprint:r=>r.sprintAcceleration??2*r.acceleration};
+const pads=(body,moving,pad)=>body.flatMap(([x,y,z],k)=>z||moving.includes(k)?[]:
+  [[x-pad,y-pad],[x+pad,y-pad],[x+pad,y+pad],[x-pad,y+pad]]);
+// Strictly inside the hull of the points: no line through two of them has all points on one side
+// and p on it or beyond.
+function inside([x,y],points){
+  let lines=0;
+  for(const [a,b] of points)for(const [c,d] of points){
+    const l=Math.hypot(c-a,d-b);if(l<1e-9)continue;
+    const side=(u,v)=>((c-a)*(v-b)-(d-b)*(u-a))/l;
+    if(points.some(([u,v])=>side(u,v)<-1e-9))continue;
+    lines++;if(!(side(x,y)>1e-9))return false;
+  }
+  return lines>0;
+}
+// Newton's laws for one instant. The planner's friction() is asked for the forces of the pads as a
+// witness. Whether they obey the grip and hold the robot in all six directions is decided here.
+function instant(body,moving,acceleration,spin,rules,friction){
+  const {pad=.35,massRatio=1}=rules,feet=pads(body,moving,pad);
+  const need=[0,0,0,0,0,0];
+  body.forEach(([x,y,z],k)=>{
+    const mass=k<3?1:massRatio,[a,b,c]=acceleration[k],f=[mass*a,mass*b,mass*(1+c)],h=z+.5;
+    const all=[...f,y*f[2]-h*f[1],h*f[0]-x*f[2],x*f[1]-y*f[0]+mass*spin/6];
+    all.forEach((v,i)=>need[i]+=v);
+  });
+  const [fx,fy,fz,mx,my,mz]=need;
+  assert(fz>0,'The robot leaves the floor');
+  const center=[-my/fz,mx/fz];
+  assert(inside(center,feet),'The robot tips over');
+  if(!friction)return;
+  const {loads,push}=friction(feet,center,fz,[fx,fy],mz-center[0]*fy+center[1]*fx);
+  const got=[0,0,0,0,0,0];
+  feet.forEach(([x,y],k)=>{
+    const n=loads[k],[u,v]=push[k];
+    assert(n>=0&&Math.hypot(u,v)<=(rules.grip+1e-6)*n+1e-9,'A pad slips');
+    [u,v,n,y*n,-x*n,x*v-y*u].forEach((w,i)=>got[i]+=w);
+  });
+  got.forEach((v,i)=>assert(Math.abs(v-need[i])<1e-6*(1+Math.abs(need[i])),'The pads do not hold the robot'));
+}
+/** Forces in the guides, each about the rail tip that carries it, and what is left for the middle. */
+function guides(body,moving,acceleration,spin,rules){
+  const [most,bend]=arms[rules.rating],middle=[0,0,0];
+  for(const k of [3,4]){
+    const [x,y,z]=body[k],rests=!moving.includes(k);
+    if(rests&&z===0)continue;
+    const mass=rules.massRatio??1,[a,b,c]=acceleration[k],[i,j]=body[k-2];
+    // A pod on top of a resting tip stands on it. Only its sideways push is left for the guide.
+    const f=[mass*a,mass*b,rests&&x===i&&y===j?0:mass*(1+c)],r=[x-i,y-j,z],own=mass*spin/6;
+    const m=[r[1]*f[2]-r[2]*f[1],r[2]*f[0]-r[0]*f[2],r[0]*f[1]-r[1]*f[0]+own];
+    assert(Math.hypot(...f)<=most+1e-6,'A guide carries too much');
+    assert(Math.hypot(...m)<=bend+1e-6,'A guide bends too much');
+    middle[0]+=m[0];middle[1]+=m[1];middle[2]+=x*f[1]-y*f[0]+own;
+  }
+  assert(Math.hypot(...middle)<=(rules.hubMoment??2*bend)+1e-6,'The middle bends too much');
+}
+function resting(m,s,rules){
+  const body=m.modes[s].body;
+  instant(body,[],body.map(()=>[0,0,0]),0,rules);
+}
+/** One action, sampled along every leg, with the start and the brake of each. */
+function loaded(m,s,to,a,shift,rules,before,after,low,high){
+  const u=m.modes[s].body,v=m.modes[to].body;
+  const still=u.map(()=>[0,0,0]);
+  const {friction}=require('../src/loads.mjs');
+  const check=(body,moving,acceleration,spin=0)=>{
+    instant(body,moving,acceleration,spin,rules,friction);
+    if(m.spine)guides(body,moving,acceleration,spin,rules);
+  };
+  if(a.D){
+    if(m.space){
+      if(!rules.skidLoads)return;
+      // The lowest foot under either footprint sets the lever. While the robot starts to sink,
+      // its weight on the floor is smaller by the same fraction.
+      const feet=u.filter(q=>!q[2]),floor=Math.min(...feet.map(before),...feet.map(after));
+      const pullNow=pull[a.speed||a.name](rules),rise=Math.max(low,high)-floor;
+      for(const sign of [-1,1])for(const fall of low===high?[0]:[-1,1]){
+        const w=1+fall*pullNow,f=sign*pullNow;assert(w>0);
+        assert(pullNow/w<=rules.grip+1e-6,'A skid slips');
+        const mid=[0,1].map(i=>u.reduce((n,q)=>n+q[i],0)/u.length),
+          height=u.reduce((n,q)=>n+q[2]+.5,0)/u.length+rise;
+        assert(inside(mid.map((c,i)=>c-f*shift[i]*height/w),pads(u,[],rules.pad??.35)),'The robot tips over a step');
+      }
+      return;
+    }
+    if(!rules.dynamic)return;
+    for(const sign of [-1,1])check(u,[],u.map(()=>shift.map(d=>sign*pull[a.name](rules)*d)));
+    return;
+  }
+  if(a.kind==='turn'){
+    if(!rules.dynamic)return;
+    const g=rules.acceleration;
+    for(const sign of [-1,1])check(u,[],u.map(([x,y])=>
+      [-sign*g*y-g*Math.PI/2*x,sign*g*x-g*Math.PI/2*y,0]),sign*g);
+    return;
+  }
+  // Every moving module goes from u over its corner to v, at most one corner per module.
+  const moving=u.flatMap((q,k)=>String(q)===String(v[k])?[]:[k]),path=[u];
+  if(a.sweep.length)path.push(u.map((q,k)=>moving.includes(k)?a.sweep[moving.indexOf(k)]:q));
+  path.push(v);
+  const weigh=m.spine?rules.dynamic:rules.skidLoads;
+  for(let j=1;j<path.length;j++){
+    const leg=path[j].map((q,k)=>q.map((c,i)=>c-path[j-1][k][i]));
+    for(let t=0;t<=1;t+=1/16){
+      const body=path[j-1].map((q,k)=>q.map((c,i)=>c+t*leg[k][i]));
+      if(rules.stable)instant(body,moving,still,0,rules);
+      // The planner looks at both ends of a leg. In between the needed grip is at most 1 % higher.
+      if(weigh)for(const sign of [-1,1])
+        instant(body,moving,leg.map(d=>d.map(c=>sign*rules.acceleration*c)),0,{...rules,grip:1.01*rules.grip},friction);
+      if(weigh&&m.spine)for(const sign of [-1,1])
+        guides(body,moving,leg.map(d=>d.map(c=>sign*rules.acceleration*c)),0,rules);
+    }
+  }
+}
+module.exports={oracle,checkBounds,replay,swept,instant,guides};

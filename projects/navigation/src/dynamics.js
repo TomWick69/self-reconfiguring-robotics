@@ -111,16 +111,19 @@
       single: stroke(p, 1, 1),
     };
   }
+  // Round up to whole hundredths. The tiny allowance keeps 100 * 0.14, which is
+  // 14.000000000000002 in floating point, from being charged as 15.
+  const hundredths = (x) => Math.ceil(100 * x - 1e-9);
   function action(model, profile, edge) {
     const motion = edge ? model.single : model.drive;
     if (motion.blocked) return null;
     const steps = edge ? edge.steps : 1;
     const contacts = edge ? edge.attach + edge.detach : 0;
     const latch = edge ? edge.attach * model.p.attachJ + edge.detach * model.p.detachJ : 0;
-    const T = Math.ceil(100 * (steps * motion.duration + model.p.latchSeconds * contacts));
+    const T = hundredths(steps * motion.duration + model.p.latchSeconds * contacts);
     const propulsion = motion.batteryWork * steps,
       idle = (T / 100) * model.idle;
-    const E = Math.ceil(100 * (propulsion + idle + latch));
+    const E = hundredths(propulsion + idle + latch);
     return { E, T, motion, propulsion, idle, latch, latchSeconds: model.p.latchSeconds };
   }
   // Distance fraction of a single cell as a function of elapsed SI time.

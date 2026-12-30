@@ -66,7 +66,8 @@ function envelope(mode, moves, d, T, settings) {
           if (
             r.grip > settings.grip ||
             r.force > rating.force ||
-            Math.max(r.hub, r.moment) > rating.moment
+            r.moment > rating.moment ||
+            r.hub > 2 * rating.moment
           )
             return -Infinity;
           margin = Math.min(margin, r.margin);

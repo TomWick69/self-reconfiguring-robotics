@@ -146,6 +146,24 @@ function margin(points, c) {
     }),
   );
 }
+/**
+ * What a foot really stands on, among box tops at its height. A foot that only touches a
+ * rim would slip off at the next breath. So some point of it needs ground all around, but
+ * this ground can belong to two boxes that meet there.
+ */
+function stands(foot, tops) {
+  const around = Array.from({ length: 16 }, (_, k) => (Math.PI * k) / 8).map((angle) => [
+    2e-6 * Math.cos(angle),
+    2e-6 * Math.sin(angle),
+    0,
+  ]);
+  return tops.flatMap((b) => {
+    const part = clip(foot, b);
+    if (!part.length) return [];
+    const m = middle(part);
+    return around.every((d) => tops.some((top) => clip([add(m, d)], top).length)) ? part : [];
+  });
+}
 /** Part of a flat contact patch that really lies on a box top. */
 function clip(poly, box) {
   let list = poly;
@@ -231,7 +249,9 @@ function audit(run, { samples = 6, profile = (u) => (1 - Math.cos(Math.PI * u)) 
     starts.set(e.t, [...(starts.get(e.t) ?? []), e]);
     ends.set(e.t + e.d, [...(ends.get(e.t + e.d) ?? []), e]);
   }
-  const active = new Map();
+  const active = new Map(),
+    // Who has held the hinge of every running pivot since its start.
+    hinges = new Map();
   let up = 0,
     pairs = 0;
   const last = Math.max(0, ...ends.keys());
@@ -278,7 +298,7 @@ function audit(run, { samples = 6, profile = (u) => (1 - Math.cos(Math.PI * u)) 
       };
       const own = m.points.filter(on);
       assert.equal(own.length, 2, 'The hinge is not an edge of the mover');
-      const holder = state.find(
+      const holders = state.filter(
         (s, i) =>
           i !== e.id &&
           !s.busy &&
@@ -286,7 +306,14 @@ function audit(run, { samples = 6, profile = (u) => (1 - Math.cos(Math.PI * u)) 
           own.every((p) => s.points.some((q) => size(sub(p, q)) < 1e-5)) &&
           latched(m.points, faces[m.type], s.points),
       );
-      assert(holder, 'A pivot has nothing still to turn on');
+      assert(holders.length, 'A pivot has nothing still to turn on');
+      hinges.set(e.id, holders);
+    }
+    // A hinge has to stay with somebody until the pivot has landed.
+    for (const id of active.keys()) {
+      const still = hinges.get(id).filter((s) => !s.busy);
+      assert(still.length, 'The holder of a hinge leaves in the middle of a pivot');
+      hinges.set(id, still);
     }
     // Everything at rest must hang together through complete faces.
     if (begin.length || (ends.get(t) ?? []).length || !t) {
@@ -345,16 +372,18 @@ function audit(run, { samples = 6, profile = (u) => (1 - Math.cos(Math.PI * u)) 
         for (const m of movers) for (let i = 0; i < 3; i++) weight[i] += m.c[i];
         for (const s of state) {
           if (s.busy) continue;
-          const low = Math.min(...s.points.map((p) => p[2]));
-          for (const b of rocks) {
-            if (Math.abs(b.high[2] - low) > 1e-3) continue;
-            const foot = s.points.filter((p) => p[2] < low + 1e-6),
-              m = middle(foot);
-            foot.sort(
-              (p, q) => Math.atan2(p[1] - m[1], p[0] - m[0]) - Math.atan2(q[1] - m[1], q[0] - m[0]),
-            );
-            contact.push(...clip(foot, b));
-          }
+          const low = Math.min(...s.points.map((p) => p[2])),
+            foot = s.points.filter((p) => p[2] < low + 1e-6),
+            m = middle(foot);
+          foot.sort(
+            (p, q) => Math.atan2(p[1] - m[1], p[0] - m[0]) - Math.atan2(q[1] - m[1], q[0] - m[0]),
+          );
+          contact.push(
+            ...stands(
+              foot,
+              rocks.filter((b) => Math.abs(b.high[2] - low) < 1e-3),
+            ),
+          );
         }
         assert(contact.length, 'Nothing stands on the ground at beat ' + now.toFixed(2));
         stable = Math.min(stable, margin(contact, mul(weight, 1 / state.length)));
@@ -379,4 +408,4 @@ function audit(run, { samples = 6, profile = (u) => (1 - Math.cos(Math.PI * u)) 
   return { checks, pairs, closest: closestCall, stable, up };
 }
 module.exports = audit;
-Object.assign(audit, { gap, margin });
+Object.assign(audit, { gap, margin, stands });

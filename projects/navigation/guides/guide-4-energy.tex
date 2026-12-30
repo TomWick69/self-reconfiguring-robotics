@@ -198,14 +198,34 @@ Take a flat robot with a margin of 0.35 cells. Its center of mass is half a cell
 \topic{Why long arms are hard to hold}
 Hold a bottle of water close to your chest. Easy. Now hold it out with a straight arm. The bottle weighs the same, but your shoulder complains. What counts for a joint is weight \emph{times} distance. This product is called \emph{torque}, and the distance is the \emph{lever}. Twice the lever means twice the torque.
 
-\figc{guide-4/lever.pdf}{Left: a pod at the end of an arm, two cells from the hub. Right: load on the hub for three places of the pod. A cell is 10 cm here, and a module weighs 300 grams.}
+\figc{guide-4/lever.pdf}{Left: the end of a rail from above. A pod goes from its place beside the end around the corner to a place in front of the end. Right: load on its guide for a pod of one and of two module weights. A cell is 10 cm here, and a module weighs 300 grams.}
 
-A pod beside the end of the rail sits 1.41 cells from the hub. While it swings out, it is 2.24 cells away. The simulator knows two arms. The light one holds a torque of 1.8, so it cannot swing the pod out. The heavy one holds 5 and has plenty to spare. But a stronger arm weighs more, and that weight has to be carried, driven and balanced. Engineers go around this circle again and again.
+A robot of the Atlas carries its pods on guides, and each guide sits on the last module of the rail. So the lever runs from the end of the rail to the pod. It does \emph{not} start in the middle of the robot. Beside the end the pod is one cell away, and in front of the end it is one cell away as well. On its way around the corner it is 1.41 cells away.
 
-\sub{Where do 1.41 and 2.24 come from?}
-What counts is the distance \emph{across the floor} from the hub to the pod. A pod beside the end of the rail is one cell ahead and one cell to the side, so it is $\sqrt{1^2+1^2}=\sqrt2=1.41$ cells away. On its way out it passes a place two cells ahead and one to the side: $\sqrt{2^2+1^2}=\sqrt5=2.24$. In line with the rail it is 2 cells away. So the worst moment is neither the start nor the end. It lies on the way, as so often in this project.
+The simulator knows two arms. The light one holds a torque of 1.8. That is enough to swing out a pod that weighs as much as a rail module. A pod twice as heavy is too much for it everywhere, even right beside the rail. The heavy arm holds 5 and has plenty to spare. But a stronger arm weighs more, and that weight has to be carried, driven and balanced. Engineers go around this circle again and again.
 
-In real units: a cell of 10 cm and a pod of 2.94~N give $2.94\cdot0.224=0.66$ newton meters. A strong hobby servo motor can hold that.
+\sub{Where does 1.41 come from?}
+What counts is the distance \emph{across the floor} from the end of the rail to the pod. At the corner the pod is one cell ahead and one cell to the side, so it is $\sqrt{1^2+1^2}=\sqrt2=1.41$ cells away. So the worst moment is neither the start nor the end. It lies on the way, as so often in this project.
+
+In real units: a cell of 10 cm and a pod of 2.94~N give $2.94\cdot0.141=0.42$ newton meters. A hobby servo motor can hold that.
+
+\sub{What does the middle of the robot feel?}
+The weight of a pod in the air has to reach the floor somewhere. It goes through the guide into the end of the rail and from there straight down, because this module stands on the floor. The middle never carries it. But it does feel the \emph{torque}. The pod wants to tip over the end of the rail, and the rest of the robot holds against that.
+
+Now let two pods be out at the same time, one at each end. That is what Cradle does when it folds. If both hang on the same side of the rail, both want to tip the robot to that side. The two torques add up, and the middle feels both of them. If one pod hangs in front of the left end and the other in front of the right end, they pull against each other like two children on a seesaw, and the middle feels nothing. So a torque has a direction, just like a force, and one has to add both with their directions. In the worst case the middle holds two arms. That is why the simulator allows it twice as much as one arm.
+
+\sub{Can a robot turn on ice?}
+A robot that turns on the spot does not want to go anywhere. One end pushes to the left and the other end to the right. If you add up these pushes, you get zero. So does it need no grip at all? Stand on a frozen lake and try to turn around quickly. Your feet just slide.
+
+The floor has to give a \emph{torque}. Every foot can hold with its grip times its weight, and its lever is its distance from the middle. Take the rigid bar of five modules in a row. They stand 0, 1, 1, 2 and 2 cells from the middle. A foot reaches 0.35 cells to every side, so its corners are a little farther away on average: 0.50, 1.07, 1.07, 2.03 and 2.03 cells. The sum is 6.69. With a grip of $\mu$ the floor can therefore hold a torque of $6.69\,\mu$.
+
+And how much does the robot need? Let a module at one cell from the middle speed up with $0.3\,g$. A module at two cells has to get twice as fast in the same time, so it speeds up with $0.6\,g$. That takes twice the force, and its lever is twice as long, too. So its torque is \emph{four} times as large. In a turn the distance counts with its square:
+\[0.3\cdot(0+1+1+4+4)=3.\]
+Each module also turns about itself. For a cube that takes one sixth of 0.3, and for five of them 0.25. Altogether the robot needs 3.25, and $3.25/6.69=0.49$. With a grip of 0.5 this turn just works. On wet tiles its feet would slide.
+
+What if a robot is pushed \emph{and} turned at the same time? Whatever loses its hold on a floor turns about some point. This point can lie inside the robot, outside or very far away, and then it looks like sliding straight ahead. The program makes sure that the floor holds the robot against a turn about every one of these points.
+
+\boxnote{A mistake that we made}{The first version of this test added up the pushes, found zero for a robot with two equal sides and let it turn on ice. Nobody noticed it for a long time, because no study used it. If a rule gives a surprising answer in the simplest case, look at the rule first.}
 
 \sub{The load during a roll}
 How much does a hinge have to hold while a module rolls? The weight is always the same. But its lever changes all the time, because only the \emph{sideways} distance between the hinge and the center counts. If the center is straight above the hinge, the lever is zero.
@@ -229,9 +249,11 @@ The same lever limits rolling modules. A cube that hangs on to its neighbor by o
 
 \begin{questions}
 \item You push a door close to its hinge and then at its handle, ten times as far out. Where do you need more force, and how much more?
-\item A pod is moved from 2 cells to 3 cells away from the hub. How does the torque change?
+\item A load is moved from 2 cells to 3 cells away from its joint. How does the torque change?
+\item Two pods of one weight each hang beside the two ends of a rail, both on the left side. How large is the torque on the middle? And if one of them changes to the right side?
+\item The bar loses its two outer modules, so three in a row are left. How much torque does it need for the same turn, and how much grip?
 \end{questions}
-\answers{(1) Close to the hinge, ten times as much. The torque is the same, but the lever is only a tenth. (2) It grows by half, from 2 to 3 module weights times cells.}
+\answers{(1) Close to the hinge, ten times as much. The torque is the same, but the lever is only a tenth. (2) It grows by half, from 2 to 3 module weights times cells. (3) Each one has a lever of 1. On the same side the torques add up to 2. On different sides they cancel, and nothing is left. (4) $0.3\cdot(0+1+1)+3\cdot0.05=0.75$. The floor can hold $(0.50+1.07+1.07)\,\mu\approx2.63\,\mu$, so a grip of 0.29 is enough. Short robots turn more easily.}
 
 \topic{Up and down again}
 \sub{Lifting costs weight times height}
@@ -289,16 +311,27 @@ The trick is simple: let every second lane start half a beat later. Now one lane
 \shot{.492}{guide-4/step.jpg}{In step. Nearly all moving modules rise (orange) at the same time.}\hfill\shot{.492}{guide-4/late.jpg}{The far lane is half a beat late. Beside almost every rising module, another one sinks (blue).}
 \end{plate}
 
-\figc{guide-4/power.pdf}{Power per module over four beats, in hundredths of a unit per quarter turn. The black line is what the batteries have to deliver.}
+\figc{guide-4/power.pdf}{Power per module over four beats, in hundredths of a unit per quarter turn. Orange is what the motors of the rising modules draw, blue what the sinking ones feed in. The black line is what the batteries have to deliver.}
+
+\sub{Work gets lost twice}
+No machine passes work on without a loss. On its way from a falling module to a rising one, the work goes through two motors. The first one works as a generator and turns the fall into electricity. Of 100 parts, about 89 arrive on the wire, and the rest becomes heat. The second motor turns electricity into lifting work, and again only 89 of 100 parts come out. So together
+\[0.89\cdot0.89=0.8 .\]
+Four fifths of the falling work lift another module. We call this number $\eta$, a Greek letter that is spoken ``eta''. The part that one motor turns into lifting work is $\eta_m=0.89$, with an $m$ for motor. We did not measure these numbers. They belong to good motors with good gears.
 
 \sub{What exactly does the battery pay?}
-At any moment, let $u$ be the power that all climbing modules need, and $d$ the power that all falling ones give. Of this only the part $\eta$ arrives. This Greek letter is called ``eta'' and stands for the quality of the wire. We take $\eta=0.8$. The battery pays what is missing:
-\[\text{battery}=\max(0,\;u-\eta d).\]
+At any moment, let $u$ be the power that all climbing modules need to rise, and $d$ the power that all falling ones give. The climbing motors draw more than $u$ from the wire, namely $u/0.89$, because a part turns into heat. The falling modules feed in $0.89\,d$. The battery pays what is missing:
+\[\text{battery}=\max\Bigl(0,\;\frac{u}{0.89}-0.89\,d\Bigr)=\frac{\max(0,\;u-\eta d)}{\eta_m}.\]
 Why the $\max$? If the falling modules give more than anybody needs, the surplus is burnt in a resistor. The battery does not get it back.
 
-\figc{guide-4/taker.pdf}{One roll of a hexagonal prism on level ground, worked out exactly. The gray area is what the battery pays, in lifts by one cube edge for each module and two beats. Left: climbing and falling miss each other. Right: they overlap.}
+And why is everything divided by $\eta_m$? Because the electricity of a battery has to go through the same motors as the electricity of a neighbor. A lift by one edge is one unit of work, but it takes $1/0.89=1.12$ units out of the battery.
 
-In two beats a module makes two rolls and climbs $2\cdot0.364=0.727$. In step the battery pays all of it, since the falling comes too late. Half a beat apart, the two curves lie on top of each other. The battery pays only the gap between them, a fifth: $0.2\cdot0.727=0.145$.
+\textbf{A quick test.} Cut the wire. Nothing arrives, so $\eta=0$, and the formula says $u/\eta_m$. That is right: every module pays for its own climbs and for the heat of its own motor. For our 28.1 edges of climbing this makes $28.1\cdot1.12=31.5$ units.
+
+\boxnote{A mistake that we made}{The first version of this guide had the formula $\max(0,u-\eta d)$, without the division. It knew that a motor wastes something when a neighbor sends the power, but it treated the power of the battery as if it lifted without any loss. The test with the cut wire would have shown it at once: 28.1 units for 28.1 edges is a perfect motor. All numbers for the battery were too small by a tenth. The comparison of the gaits stayed right, because the mistake made both numbers smaller by the same part. The kilometers further below were too good.}
+
+\figc{guide-4/taker.pdf}{One roll of a hexagonal prism on level ground, worked out exactly. The gray area is what the battery pays for each module in two beats. Left: climbing and falling miss each other. Right: they overlap.}
+
+In two beats a module makes two rolls and climbs $2\cdot0.364=0.727$ edges. In step the battery pays all of it, since the falling comes too late: $0.727\cdot1.12=0.81$ units. Half a beat apart, the two curves lie on top of each other. The battery pays only the gap between them, a fifth: $0.16$ units.
 
 \sub{Why half a beat? Waves that cancel}
 The power of a lane goes up and down like a wave. If a second lane starts half a round later, its wave is up when the first one is down. The sum is flat.
@@ -312,14 +345,14 @@ This works for any number of lanes: with $k$ lanes, start each one $1/k$ of a ro
 Triangular prisms have a round of four beats with a big and a small hop in it. Two lanes cannot smooth this well, and three do better.
 
 \sub{How much it saves}
-The wire is not perfect. We assume that 80\% of the falling work arrives. Then the battery pays 24.6 units per module if all lanes march in step, and 6.0 in the siphon gait. That is a quarter. The crossing takes 0.1\% longer.
+Now to the whole crossing. Without a wire the battery pays 31.5 units per module. With a wire it is 27.5 units if all lanes march in step, and 6.7 in the siphon gait. That is a quarter. The crossing takes 0.1\% longer.
 
 \figc{guide-4/balancebook.pdf}{The same swarm of 128 hexagonal prisms at the wall, with and without a wire.}
 
 \sub{Could it be even less?}
-No timing can beat 5.7 units, and this can be proven. Let us first try it with a small example. A swarm climbs in six moments by 3, 2, 2, 2, 1 and 0 units. It falls by 0, 1, 2, 2, 2 and 3.
+No timing can beat 6.4 units, and this can be proven. Let us first try it with a small example. A swarm climbs in six moments by 3, 2, 2, 2, 1 and 0 units. It falls by 0, 1, 2, 2, 2 and 3. To keep the numbers simple, we count only lifting work at first. The division by 0.89 comes at the very end.
 
-\begin{tab}{The battery in a small example with $\eta=0.8$. ``Had to be paid'' is everything climbed so far, less 0.8 times everything fallen so far.}
+\begin{tab}{The battery in a small example with $\eta=0.8$, in lifting work. ``Had to be paid'' is everything climbed so far, less 0.8 times everything fallen so far.}
 \begin{tabular*}{.9\linewidth}{@{\extracolsep{\fill}}lrrrrrr@{}}\toprule
 Moment & 1 & 2 & 3 & 4 & 5 & 6\\\midrule
 Climbing $u$ & 3 & 2 & 2 & 2 & 1 & 0\\
@@ -330,23 +363,28 @@ Had to be paid by now & 3.0 & 4.2 & 4.6 & 5.0 & 4.4 & 2.0\\\bottomrule
 \end{tabular*}
 \end{tab}
 
-\figc{guide-4/limit.pdf}{Left: the example from the table. The battery pays 5.0, which is the highest point of the green line, so nothing better is possible. Right: the same amounts of climbing and falling, but by turns. The battery pays 10.0, and the limit is 4.4.}
+The battery adds a lift of 5.0 units, which costs it $5.0\cdot1.12=5.6$ units of electricity.
 
-Now in general. Let $U$ be all the climbing up to some moment and $D$ all the falling up to the same moment. The climbing modules have received the work $U$. At most $\eta D$ of it can have come from falling ones, even if somebody had stored it cleverly. So by then the battery must have paid at least $U-\eta D$. This is true for \emph{every} moment, and therefore also for the worst one:
-\[\boxed{\text{battery}\;\ge\;\max_{\text{over time}}\,(U-\eta D).}\]
+\begin{plate}
+{\centering\includegraphics[width=.88\linewidth]{figures/guide-4/limit.pdf}\par}\vspace{3pt}
+\captext{Left: the example from the table. The battery pays 5.0, which is the highest point of the green line, so nothing better is possible. Right: the same amounts of climbing and falling, but by turns. The battery pays 10.0, and the limit is 4.4.}
+\end{plate}
+
+Now in general. Let $U$ be all the climbing up to some moment and $D$ all the falling up to the same moment. The climbing modules have received the work $U$. At most $\eta D$ of it can have come from falling ones, even if somebody had stored it cleverly. So by then the battery must have added at least the lift $U-\eta D$, and for each unit of lift it pays $1/\eta_m$ units. This is true for \emph{every} moment, and therefore also for the worst one:
+\[\boxed{\text{battery}\;\ge\;\frac1{\eta_m}\,\max_{\text{over time}}\,(U-\eta D).}\]
 \hfill$\square$
 
-On a level way everything that goes up comes down again, so in the end $D=U$. Then the limit is at least $U-\eta U=(1-\eta)U$, which is a fifth of the climbing for $\eta=0.8$. So the gait can never save more than a factor of $1/(1-\eta)=5$. In our test it is $24.6/6.0=4.1$.
+On a level way everything that goes up comes down again, so in the end $D=U$. Then the limit is at least $(1-\eta)U/\eta_m$. Without a wire the swarm pays $U/\eta_m$. So with $\eta=0.8$ a fifth always remains, and no timing can save more than a factor of $1/(1-\eta)=5$. In our test it is $31.5/6.7=4.7$ against a swarm without a wire, and $27.5/6.7=4.1$ against one that has the wire but marches in step.
 
 \sub{Longer swarms gain more}
 The first climb over the wall must always be paid. Everything after that can be shared. So the gait is best for long swarms and good wires.
 
-\figc{guide-4/length.pdf}{Left: the longer the swarm, the more each module climbs on level ground and the more the gait saves. With 256 modules it pays 4.6 times less. Right: a better wire is worth nearly as much as it promises, but only if the lanes take turns.}
+\figc{guide-4/length.pdf}{Left: the longer the swarm, the more each module climbs on level ground and the more the gait saves. With 256 modules it pays 4.6 times less. Right: the motors stay the same, and only the way from the falling module to the wire gets better. This is worth nearly as much as it promises, but only if the lanes take turns. The dots mark the 89\% that we assume.}
 
 \sub{A battery in every module instead?}
-Each module could also keep the work of its own fall in a spring or a small store and use it for its next climb. That helps, but not as well. With a store for 0.3 lifts in every module the battery pays 10.3 units, and with an endless one still 8.2. The reason is the first climb: every module has to pay its own, and at its last fall it has no use for the work. If all share one wire, only the first few climbs have to be paid.
+Each module could also keep the work of its own fall in a spring or a small store and use it for its next climb. That helps, but not as well. With a store for 0.3 lifts in every module the battery pays 11.5 units, and with an endless one still 9.1. The reason is the first climb: every module has to pay its own, and at its last fall it has no use for the work. If all share one wire, only the first few climbs have to be paid.
 
-One common store on the wire would do as well as the gait, with 5.8 units, even if all lanes march in step. But it must be built and carried, and it has to swallow the full power in every beat.
+One common store on the wire would do as well as the gait, with 6.4 units, even if all lanes march in step. But it must be built and carried, and it has to swallow the full power in every beat.
 
 \sub{Downhill it runs by itself}
 A real siphon needs no pump if the far end hangs lower. Neither does our swarm. Suppose that the floor behind the wall is lower by $\Delta$. A module that climbs $U$ in total then falls by $U+\Delta$. The falling side feeds everything if $\eta(U+\Delta)\ge U$, that is, if
@@ -360,11 +398,17 @@ A garden hose is the same. You have to suck on it once.
 \sub{Finding the beat without a leader}
 Who tells the second lane when to start? A clock would do, but clocks drift apart, and a latch may get stuck for a moment. Then the order is gone. There is a better way. If many modules rise at once, the voltage on the wire drops a little, and every module can feel that. The rule for a lane is: \emph{if others climb along with me, I let them go first.} It then slows down by at most 10\%.
 
-Lanes that all start together sort themselves out in about 40 beats. If the clocks of four lanes run wrong by up to 1\%, a fixed plan needs 13.0 units and lanes that listen need 5.9. No lane knows how many others there are, and none sends a message.
+How does a lane notice that others climb along with it? It knows its own plan, so it knows when its own need is about to grow. And it feels the load on the wire. If the load is high again and again just when its own need grows, the two belong together. If the load is high at some times and low at others, no matter what the lane does, it is somebody else's business.
+
+One trap has to be avoided. A lamp that hangs on the wire all the time also makes a load. It must not count, for no timing can change it. So a lane looks only at the \emph{ups and downs} of the load and takes the average off first. And a lane that is held up neither draws power nor listens. It waits, forgets nothing, and goes on from where it stood.
+
+Lanes that all start together sort themselves out in about 40 beats. If the clocks of four lanes run wrong by up to 1\%, a fixed plan needs 14.6 units and lanes that listen need 6.6. No lane knows how many others there are, and none sends a message.
 
 \figc{siphon/selftimed.pdf}{Left: four lanes start together and spread out by themselves until they are a quarter of a beat apart. Middle and right: what happens if clocks are wrong or lanes get stuck. The pale lines are lanes with a fixed plan, the dark ones lanes that listen.}
 
 Why does the rule work? Imagine two lanes that rise together. Each sees that the wire is loaded just when its own need grows, so both should slow down. In reality they are never exactly equal, and the one that is slightly behind feels this a little more. It falls back further, until it rises when the other one falls. Then the wire is quiet, nobody has a reason to change anything, and the order lasts. The proof that the restlessness on the wire can never grow is in \guide{5}.
+
+And if they \emph{are} exactly equal? Then nothing happens. Four lanes that start in the very same instant feel the same, do the same and stay in step forever. Two pairs that start exactly half a beat apart stay two pairs, although four quarters would be better. It is like a ball that lies on the very top of a hill. It could roll down on any side, but nothing tells it on which. A tiny push is enough, and in a real machine there is always one. In our tests the lanes start up to two hundredths of a beat apart.
 
 \sub{What the machine must be able to do}
 \figc{siphon/hardware.pdf}{Battery work of the swarm if one property of the machine gets better or worse and all others stay the same.}
@@ -376,23 +420,24 @@ Lifting gets expensive quickly when modules grow. Twice the size means eight tim
 
 \figc{guide-4/size.pdf}{Work of 128 hexagonal prisms at the wall if a quarter turn takes one second and the modules are a bit heavier than water. At the circles, lifting and electronics cost the same.}
 
-\textbf{Work it out.} A module of 5 cm with 1200 kilograms per cubic meter has a mass of $1200\cdot0.05^3=0.15$ kilograms. It weighs $0.15\cdot9.81=1.47$~N. One unit lifts it by its own edge: $1.47\cdot0.05=0.074$~J. The crossing in step takes 24.6 units, so $24.6\cdot0.074=1.8$~J. It lasts 555 quarter turns of one second each, so electronics of 0.1 watts take 55~J in the same time.
+\textbf{Work it out.} A module of 5 cm with 1200 kilograms per cubic meter has a mass of $1200\cdot0.05^3=0.15$ kilograms. It weighs $0.15\cdot9.81=1.47$~N. One unit lifts it by its own edge: $1.47\cdot0.05=0.074$~J. The crossing in step takes 27.5 units, so $27.5\cdot0.074=2.0$~J. It lasts 555 quarter turns of one second each, so electronics of 0.1 watts take 55~J in the same time.
 
-If the module is ten times as large, everything becomes $10^4$ times as much: 18,000~J against the same 55. This is why ants do not care about stairs and elephants do.
+If the module is ten times as large, lifting becomes $10^4$ times as much: 20,000~J against the same 55. This is why ants do not care about stairs and elephants do.
 
-At five centimeters lifting takes 1.8~J per module and electronics of 0.1 watts take 55~J. There the gait is not worth a wire. From about ten centimeters on, lifting begins to matter, and with bigger modules it soon is nearly all that counts.
+At five centimeters lifting takes 2.0~J per module and electronics of 0.1 watts take 55~J. There the gait is not worth a wire. From about ten centimeters on, lifting begins to matter, and with bigger modules it soon is nearly all that counts.
 
 \tryit{Open \cmd{Crossing.html}. It starts with four lanes in the siphon gait. Open the panel and choose \textbf{Energy}. Drag \textbf{Delay between lanes} to 0. All lanes fall into step, and the gray battery area in the \textbf{Power} chart jumps up and down. Click \textbf{Use the best delay} and it calms down. With \textbf{Self-timed} the lanes find the delay by themselves.}
 
 \sub{How far would it get?}
-A module of 18 cm weighs 7 kilograms. If a tenth of that is battery, the swarm travels about 10 km on one charge in step and 17 km in the siphon gait. With modules of half a meter it is 19 and 75 km. These are estimates with a perfect hinge. They show the direction, not a promise.
+A module of 18 cm weighs 7 kilograms. If a tenth of that is battery, the swarm travels about 9 km on one charge in step and 16 km in the siphon gait. With modules of half a meter it is 17 and 68 km. These are estimates. The motors lose what we said above, but the hinges rub nowhere, the latches cost nothing, and nobody counts the energy of motion. They show the direction, not a promise.
 
 \begin{questions}
 \item Why does a single lane gain little if all its modules keep to one beat?
 \item A module doubles its size. How much more work does one climb take?
 \item With a perfect wire, would the swarm need no battery at all?
+\item The motors get worse, and only 80 of 100 parts come out as lifting work. The way to the wire stays at 89 of 100. How large is $\eta$ now, and what does a lift by one edge cost the battery?
 \end{questions}
-\answers{(1) All of them rise together and sink together, so there is no partner. The planner can help by holding some modules back for a moment. (2) Sixteen times: eight times the weight, twice the height. (3) Not quite. The first climb has to be paid before anything can sink. In our test 2.1 units are left with a perfect wire.}
+\answers{(1) All of them rise together and sink together, so there is no partner. The planner can help by holding some modules back for a moment. (2) Sixteen times: eight times the weight, twice the height. (3) It would. The first climb has to be paid before anything can sink, and the climbing motors still turn a part of the electricity into heat. In our test 4.2 units are left with a perfect wire. (4) $\eta=0.8\cdot0.89=0.71$, and a lift costs $1/0.8=1.25$ units. Worse motors hurt twice.}
 
 \topic{Exercises}
 \begin{enumerate}[itemsep=3pt]
@@ -402,11 +447,11 @@ A module of 18 cm weighs 7 kilograms. If a tenth of that is battery, the swarm t
 \item Four modules stand at the places 0, 1, 2 and 6 and weigh 1, 1, 2 and 1. Where is their center of mass?
 \item A robot has feet that reach 0.4 cells to the front. Its center of mass is 0.1 cells in front of the middle and 0.8 cells high. How hard may it brake?
 \item An octagonal prism rolls by 90 degrees, and its corners are 0.65 from its center. How long is the lever at the start, and what is the work for one roll in units of module weight times edge?
-\item A swarm climbs in four moments by 4, 2, 2, 0 and falls by 0, 2, 2, 4. The wire has $\eta=0.5$. What does the battery pay, and is a better timing possible?
+\item A swarm climbs in four moments by 4, 2, 2, 0 and falls by 0, 2, 2, 4. Half of the falling work can lift others, so $\eta=0.5$, and the motors have $\eta_m=0.8$. What does the battery pay, and is a better timing possible?
 \item \emph{A bit harder.} The pods of a Cradle weigh as much as body modules, $\rho=1$. How far do the feet have to reach so that it stands safely, with a margin of 0.1 cells?
 \item \emph{A bit harder.} A robot with stops needs 0.93~J per cell, and 0.38~J in a long run. It has to go 20 cells. After how many stops on the way is the energy more than half as much again as without any stop? Take 0.55~J for each stop.
 
-\item The wire gets better, from $\eta=0.8$ to $\eta=0.9$. By which factor can a swarm on level ground save at most, before and after?
+\item Motors and wire get better, from $\eta=0.8$ to $\eta=0.9$. By which factor can a swarm on level ground save at most, before and after?
 \end{enumerate}
 
 \sub{Solutions}
@@ -417,11 +462,11 @@ A module of 18 cm weighs 7 kilograms. If a tenth of that is battery, the swarm t
 \item $(0+1+4+6)/5=2.2$.
 \item The margin is $0.4-0.1=0.3$ cells. So $A<9.81\cdot0.3/0.8=3.7$ meters per second every second.
 \item The lever is $0.65\cdot\sin45^\circ=0.46$. The lift is $0.65\cdot(1-0.707)=0.19$, and that is also the work, because the weight is 1.
-\item $4+1+1+0=6$. By the limit: after moments 1 to 4, $U-0.5D$ is 4, 5, 6 and 4. The largest value is 6. So nothing better is possible with these moves.
+\item The battery adds a lift of $4+1+1+0=6$ and pays $6/0.8=7.5$ units for it. By the limit: after moments 1 to 4, $U-0.5D$ is 4, 5, 6 and 4. The largest value is 6, and $6/0.8=7.5$ again. So nothing better is possible with these moves.
 \item The center lies at $2/(3+2)=0.4$. So the feet must reach $0.4+0.1=0.5$ cells. That is exactly to the edge of the cell, the farthest that is possible without disturbing a neighbor.
 \item Without a stop on the way the robot still stops once, at the goal: $20\cdot0.38+0.55=8.15$~J. Half of that is 4.08~J, and $4.08/0.55=7.4$. So from the eighth stop on.
 
-\item From a factor of $1/0.2=5$ to $1/0.1=10$. A good wire is worth a lot.
+\item From a factor of $1/0.2=5$ to $1/0.1=10$. Good motors and a good wire are worth a lot.
 \end{enumerate}
 
 \topic{The formulas in one place}
@@ -436,11 +481,11 @@ Work & force times distance & $0.88\cdot0.1=0.09$ J\\
 Lifting & weight times height & $2.94\cdot0.1=0.29$ J for one car and 10 cm\\
 Pull of a slope & weight times $\sin\alpha$ & $35.3\cdot0.0995=3.5$ N\\
 Way to speed up & speed squared, divided by twice the acceleration & $0.16/3.5=0.046$ m\\
-Torque & weight times lever & $2.94\cdot0.224=0.66$ N\,m\\
+Torque & weight times lever & $2.94\cdot0.141=0.42$ N\,m\\
 Center of mass & sum of weight times place, divided by the whole weight & $2/5=0.4$ cells\\
 Braking & at most $g$ times margin divided by height & $9.81\cdot0.35/0.5=6.9$ m/s\textsuperscript{2}\\
 Lift of one roll & $R-R\cos(\alpha/2)$ & $0.727\cdot0.5=0.36$ edges\\
-Siphon gait & battery pays at least $\max(U-\eta D)$ & 5.7 units, reached 6.0\\
+Siphon gait & battery pays at least $\max(U-\eta D)/\eta_m$ & 6.4 units, reached 6.7\\
 Margin & distance from the center of mass to the rim & $0.35-0.40=-0.05$ cells\\
 Energy over time & power times seconds & $0.96\cdot10=9.6$ J for twelve cars in 10 s\\\bottomrule
 \end{tabularx}

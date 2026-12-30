@@ -102,10 +102,9 @@ def power():
         for ax,mode,name in zip(line_,('in step','siphon'),('in step','siphon gait')):
             r=[x for x in rows if x['shape']==shape and x['mode']==mode]
             t=[x['beat'] for x in r]
-            up=np.array([x['climbing'] for x in r])*100
-            down=np.array([x['falling'] for x in r])*100
-            ax.fill_between(t,0,up,color=pale(UP,.62),lw=0)
-            ax.fill_between(t,0,-.8*down,color=pale(DOWN,.62),lw=0)
+            # Both are electric: what rising motors draw, and what sinking modules feed in.
+            ax.fill_between(t,0,[x['climbing']*100 for x in r],color=pale(UP,.62),lw=0)
+            ax.fill_between(t,0,[-x['returned']*100 for x in r],color=pale(DOWN,.62),lw=0)
             ax.plot(t,[x['battery']*100 for x in r],color=INK,lw=1.5)
             ax.axhline(0,color=FAINT,lw=.6)
             ax.set_xlim(0,4)
@@ -115,7 +114,7 @@ def power():
     for ax in axes[1]:
         ax.set_xlabel('Beats')
     marks=[Polygon([(0,0)],facecolor=pale(UP,.62)),Polygon([(0,0)],facecolor=pale(DOWN,.62)),Line2D([],[],color=INK,lw=1.5)]
-    fig.legend(marks,['Climbing','Falling, 80% passed on','Drawn from the battery'],loc='outside upper left',ncols=3,handletextpad=.6,columnspacing=2)
+    fig.legend(marks,['Drawn by rising modules','Fed in by sinking modules','Drawn from the batteries'],loc='outside upper left',ncols=3,handletextpad=.6,columnspacing=2)
     save(fig,out/'power')
 
 def delay():
@@ -127,7 +126,7 @@ def delay():
             ax.plot(*zip(*line(rows,'delay')),color=color,lw=width)
         limit(ax,line(rows,'delay','bound'))
         ax.set_xlim(0,4)
-        ax.set_ylim(0,21)
+        ax.set_ylim(0,23.5)
         ax.set_xticks(range(5))
         ax.set_yticks(range(0,21,5))
         ax.set_title(shape.capitalize()+' on an edge',fontsize=8,pad=3)
@@ -153,8 +152,8 @@ def lanes():
         ax.xaxis.set_minor_locator(NullLocator())
         ax.set_xticks([1,2,4,8,16,32,64],['1','2','4','8','16','32','64'])
         ax.set_xlim(.9,68)
-        ax.set_ylim(0,28)
-        ax.set_yticks(range(0,26,5))
+        ax.set_ylim(0,31)
+        ax.set_yticks(range(0,31,10))
         ax.set_title(shape.capitalize()+' on an edge',fontsize=8,pad=3)
     axes[1].set_xlabel('Number of lanes')
     axes[0].set_ylabel('Battery work per module')
@@ -212,7 +211,7 @@ def size():
         found={mode:[(x/2,y) for x,y in line([r for r in rows if r['mode']==mode],'modules')] for mode in ('in step','siphon')}
         low=[(x/2,y) for x,y in line([r for r in rows if r['mode']=='siphon'],'modules','bound')]
         ax.set_xlim(8,134)
-        ax.set_ylim(0,52)
+        ax.set_ylim(0,58)
         dots(ax,found['in step'],pale(HUES[shape]))
         dots(ax,found['siphon'],HUES[shape])
         limit(ax,low,zorder=1)
@@ -277,7 +276,7 @@ def landing():
     ends(a,[('%.1f lower'%-d['stock'][-1] if d['depth'] else 'same level',100,d['stock'][-1]) for d in data],1.4,reach=.02)
     a.set_title('Mean height of a module',fontsize=8,pad=3)
     b.set_xlim(-.4,12.4)
-    b.set_ylim(0,21)
+    b.set_ylim(0,23.5)
     rows=pick('landing',shape='hexagon',modules=96)
     found={m:[(-x,y) for x,y in line([r for r in rows if r['mode']==m],'landing')][::-1] for m in ('in step','siphon')}
     low=[(-x,y) for x,y in line([r for r in rows if r['mode']=='siphon'],'landing','bound')][::-1]
@@ -296,10 +295,12 @@ def hardware():
     fig,axes=plt.subplots(1,4,figsize=(WIDE,2.0),layout='constrained',sharey=True)
     color=HUES['hexagon']
     none=pick('share',shape='hexagon',stance='edge',share=0,mode='in step')[0]['work']
-    panels=[('share','share',100,'Falling work passed on',1,['0%','50%','100%']),('loss','loss',1,'Motor loss number',1,['0','0.5','1']),
+    # The climbing motors stay the same, so the best line hands on what they can use of it.
+    best=max(r['share'] for r in pick('share',shape='hexagon',stance='edge'))
+    panels=[('share','share',best,'Falling work fed in',1,['0%','50%','100%']),('loss','loss',1,'Motor loss number',1,['0','0.5','1']),
         ('timing','slack',1,'Timing error in beats',.5,['0','0.25','0.5']),('buffer','buffer',1,'Store per module',.4,['0','0.2','0.4'])]
-    for ax,(study,x,scale,title,most,ticks) in zip(axes,panels):
-        rows=pick(study,shape='hexagon',stance='edge')
+    for ax,(study,x,unit,title,most,ticks) in zip(axes,panels):
+        rows=[r|{x:r[x]/unit} for r in pick(study,shape='hexagon',stance='edge')]
         found={mode:[p for p in line([r for r in rows if r['mode']==mode],x) if p[0]<=most+1e-9] for mode in ('alone','in step','siphon')}
         # On its own supply and without a store, a module saves nothing however good the line or the clocks.
         alone=found['alone'] or [(0,none),(most,none)]
@@ -311,7 +312,7 @@ def hardware():
         ax.set_xticks([0,most/2,most],ticks)
         for label,side in zip(ax.get_xticklabels(),('left','center','right')):
             label.set_ha(side)
-        ax.set_ylim(0,42)
+        ax.set_ylim(0,47)
         ax.set_yticks(range(0,41,10))
     axes[0].set_ylabel('Battery work per module')
     marks=[Line2D([],[],color=MUTED,lw=1.2,ls=(0,(1,1.6))),Line2D([],[],color=pale(color),lw=1.7),Line2D([],[],color=color,lw=1.7)]
@@ -351,6 +352,15 @@ def scale():
     ax.set_title('Energy per module for one crossing (estimate)',fontsize=8,pad=4)
     even=[(P*time/(rows['in step']['work']*DENSITY*GRAVITY))**.25 for P in (.1,.5,1)]
     print('gravity equals electronics at',['%.1f cm'%(100*e) for e in even],'for 0.1, 0.5 and 1 W')
+    small=DENSITY*GRAVITY*known**4
+    print('at 5 cm: %.1f J in step, electronics of 0.1 W %.0f J'%(rows['in step']['work']*small,.1*time))
+    for edge in (.18,.5):
+        # A tenth of the weight is battery with 150 watt-hours per kilogram. Electronics take half a watt.
+        charge=DENSITY*edge**3/10*150*3600
+        for mode,r in rows.items():
+            if mode in ('in step','siphon'):
+                spent=r['work']*DENSITY*GRAVITY*edge**4+.5*r['time']*QUARTER
+                print('%.0f cm, %s: %.1f kg, %.0f J per crossing, %.1f km on one charge'%(100*edge,mode,DENSITY*edge**3,spent,charge/spent*r['travel']*edge/1000))
     save(fig,out/'scale')
 
 figures={f.__name__:f for f in (idea,power,delay,lanes,selftimed,size,courses,landing,hardware,scale)}

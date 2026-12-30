@@ -34,27 +34,39 @@ const jobs = {
     for (const e of run.events) last[e.id] = e.to;
     assert(near(gained, total(last.map((c) => c[2])) - total(ends), 1e-6 * run.metrics.up + 1e-6));
     let before = Infinity;
-    for (const share of [0, 0.5, 0.8, 1]) {
-      const { work, spilled } = S.battery(flow, { share });
-      const least = S.bound(flow, share);
+    // No line can share more than its motors turn into work, so only ideal ones share it all.
+    for (const [share, motor] of [
+      [0, 0.7],
+      [0, S.MOTOR],
+      [0.5, S.MOTOR],
+      [0.8, S.MOTOR],
+      [1, 1],
+    ]) {
+      const { work, spilled } = S.battery(flow, { share, motor });
+      const least = S.bound(flow, share, motor);
       assert(work >= least - 1e-6, 'Less battery work than the limit');
       assert(work <= before + 1e-9, 'Better sharing cannot cost more');
       // Only an endless store on the line gets there. Private stores never do better.
-      assert(near(S.battery(flow, { share, buffer: 1e9 }).work, least, 1e-6 * least + 1e-6));
-      assert(S.alone(run, { share, buffer: 1e9 }) >= least * (1 - 1e-3) - 1e-6);
-      assert(S.alone(run, { share, buffer: 0.2 }) >= S.alone(run, { share, buffer: 1 }) - 1e-9);
-      // Energy in equals energy out.
+      assert(near(S.battery(flow, { share, motor, buffer: 1e9 }).work, least, 1e-6 * least + 1e-6));
+      assert(S.alone(run, { share, motor, buffer: 1e9 }) >= least * (1 - 1e-3) - 1e-6);
+      assert(
+        S.alone(run, { share, motor, buffer: 0.2 }) >=
+          S.alone(run, { share, motor, buffer: 1 }) - 1e-9,
+      );
+      // Energy in equals energy out: electricity becomes lifting work at the rate of the motor.
       assert(
         near(
-          work - spilled,
+          motor * (work - spilled),
           total(flow.up) - share * total(flow.down),
           1e-6 * run.metrics.up + 1e-6,
         ),
       );
-      assert(S.battery(flow, { share, buffer: 2 }).work <= work + 1e-9);
+      assert(S.battery(flow, { share, motor, buffer: 2 }).work <= work + 1e-9);
+      const used = S.match(flow, share);
+      assert(used >= 0 && used <= 1 + 1e-9, 'More falling work used than there is');
       before = work;
     }
-    assert(near(S.alone(run), total(flow.up), 1e-6 * run.metrics.up + 1e-6));
+    assert(near(S.alone(run) * S.MOTOR, total(flow.up), 1e-6 * run.metrics.up + 1e-6));
     return { time: run.metrics.time, lift: run.metrics.lift, stable: seen.stable };
   },
   /** The same crossing with and without climbing modules paired with falling ones. */
@@ -75,6 +87,7 @@ const jobs = {
     const late = S.stagger(run, S.tune(run));
     audit(late, { samples: 2 });
     audit(late, { samples: 2, profile: pace });
+    counted(late);
     assert(late.metrics.time < run.metrics.time + 4 * job.lanes);
     assert(near(late.metrics.up, run.metrics.up));
     // Lanes that start at any other moment are just as safe.
@@ -96,6 +109,7 @@ const jobs = {
       speed = (lane, beat) => (lane === 1 && beat > 60 && beat < 60.4 ? 0 : 1 - lane / 200);
     const own = S.listen(run, { starts, speed });
     audit(own, { samples: 1 });
+    counted(own);
     assert(near(own.metrics.up, run.metrics.up));
     assert(own.metrics.time < run.metrics.time * 1.12);
     assert(
@@ -162,7 +176,37 @@ const jobs = {
     broken((r) => (r.beat *= 0.9));
     return {};
   },
+  /** Whoever holds a hinge has to rest until the pivot on it has landed. */
+  holder(job) {
+    const run = plan({ ...job, siphon: true });
+    audit(run, { samples: 1 });
+    let found = 0;
+    for (const [i, e] of run.events.slice(0, 40).entries())
+      for (let early = 1; early < 5; early++) {
+        const own = run.events.filter((x) => x.id === e.id && x.t < e.t);
+        if (e.t - early < Math.max(0, ...own.map((x) => x.t + x.d))) continue;
+        const events = run.events.map((x, j) => (j === i ? { ...x, t: x.t - early } : x)),
+          beats = Math.max(...events.map((x) => x.t + x.d));
+        try {
+          audit({ ...run, events, beats }, { samples: 1 });
+        } catch (error) {
+          found += +/leaves in the middle/.test(error.message);
+        }
+      }
+    assert(found, 'No holder of a hinge was seen leaving');
+    return {};
+  },
 };
+/** The totals of a run have to fit its clock, whatever was done to its timing. */
+function counted(run) {
+  const moving = Array(run.beats).fill(0);
+  for (const e of run.events) for (let t = e.t; t < e.t + e.d; t++) moving[t]++;
+  const { beats, peak, mean, time } = run.metrics;
+  assert.equal(beats, run.beats);
+  assert.equal(peak, Math.max(...moving));
+  assert(near(mean, moving.reduce((a, b) => a + b, 0) / run.beats));
+  assert(near(time, (run.beats * run.beat) / (Math.PI / 2)));
+}
 if (!isMainThread) {
   parentPort.on('message', async ({ name, job }) => {
     try {
@@ -192,6 +236,7 @@ function geometry() {
         (c) => around[type].filter((n) => n.contact === c).length,
       );
       assert.deepEqual(kinds, contacts);
+      assert(around[type].length <= 64, 'The keys of the strand search are too narrow');
       assert.equal(body.faces.length, contacts[0]);
       for (const n of around[type])
         assert(K.overlap(body, K.carry(bodies[n.cell[3]], n.center)) < 1e-9, 'Neighbors overlap');
@@ -306,6 +351,70 @@ function heights() {
       assert(Math.abs(height - 4) < 0.55, `${shape} ${stance}: stairs of ${height}`);
     }
 }
+/** Every size that the page offers gives real boxes, also with a far floor above the wall. */
+function boxes() {
+  for (const kind of Object.keys(X.courses))
+    for (const landing of [-8, -1, 0, 0.5, 1, 3, 6])
+      for (const height of [1, 3, 10])
+        for (const [opening, sill] of [
+          [1, 0],
+          [3, 1.5],
+          [6, 5],
+        ]) {
+          const { boxes: list } = X.course(kind, { landing, height, opening, sill });
+          for (const { low, high, tag } of list) {
+            assert(
+              low.every((x, i) => x < high[i]),
+              `${kind} ${landing} ${height} has an empty box`,
+            );
+            assert(tag === 'floor' || low[2] >= Math.min(landing, 1) - 1e-9);
+          }
+        }
+  const wall = X.course('wall', { height: 3, landing: 5 });
+  assert(!wall.boxes.some((b) => b.tag === 'wall'));
+  const run = plan({
+    ...{ shape: 'cube', stance: 'edge', kind: 'wall', modules: 24 },
+    options: { height: 1, landing: 2 },
+  });
+  assert(run.ok, run.reason);
+  audit(run, { samples: 2 });
+}
+/** Does the planner see a foot on the ground just where the replay finds one? */
+function soles() {
+  let feet = 0,
+    near = 0;
+  for (const [base, list] of Object.entries(K.stances))
+    for (const stance of Object.keys(list))
+      for (const kind of ['around', 'window', 'gap', 'stairs']) {
+        const shape = K.shape(base, stance);
+        if (!shape.moves[0].length) continue;
+        const site = X.fitted(base, stance, kind),
+          world = new X.World(shape, site.boxes, { ceiling: 9, side: 7, range: [-3, 7] }),
+          start = X.perch(world, [-2, 0, 0.5]),
+          queue = [start],
+          seen = new Set(queue);
+        assert(start >= 0 && world.stands(start));
+        for (const id of queue) {
+          for (const n of queue.length < 1500 ? world.neighbors(id) : [])
+            if (!seen.has(n.id) && !world.blocked(n.id)) {
+              seen.add(n.id);
+              queue.push(n.id);
+            }
+          const c = world.centers[id],
+            points = shape.bodies[world.cells[id][3]].points.map((p) => add(p, c)),
+            low = Math.min(...points.map((p) => p[2])),
+            foot = points.filter((p) => p[2] < low + 1e-6),
+            [x, y] = [0, 1].map((i) => foot.reduce((sum, p) => sum + p[i], 0) / foot.length);
+          foot.sort((p, q) => Math.atan2(p[1] - y, p[0] - x) - Math.atan2(q[1] - y, q[0] - x));
+          const under = site.boxes.filter((b) => Math.abs(b.high[2] - low) < 1e-3),
+            real = audit.stands(foot, under).length > 0;
+          assert.equal(world.stands(id), real, `${shape.key} ${kind} at ${c}`);
+          feet += +real;
+          near += +(under.length && !real);
+        }
+      }
+  assert(feet > 1000 && near > 1000, `${feet} feet and ${near} that hang beside a floor`);
+}
 /** The last row stands on the upper floor, and a swarm that would hang in the air is refused. */
 function feet() {
   const run = plan({ shape: 'dodecahedron', stance: 'flat', kind: 'ledge', modules: 48 });
@@ -319,8 +428,101 @@ function feet() {
   const short = plan({ shape: 'triangle', stance: 'edge', kind: 'wall', modules: 16 });
   assert(!short.ok && /foot on the ground/.test(short.reason), short.reason);
 }
+/** A run made by hand: every row is a module's start, duration, rise a, rise b and angle. */
+function byHand(rows, more = {}) {
+  const events = rows.map(([t, d, a, b, angle, lane = 0], id) => ({ id, lane, t, d, a, b, angle })),
+    beats = Math.max(...events.map((e) => e.t + e.d));
+  return {
+    ...{ lanes: 1, phases: 1, beat: Math.PI / 2, beats, metrics: {} },
+    ...{ modules: events.map(() => ({ at: [0, 0, 0], type: 0 })), events, ...more },
+  };
+}
+/** The energy model against sums that can be done on paper. */
+function energy() {
+  const sum = (list) => list.reduce((a, b) => a + b, 0),
+    motor = S.MOTOR;
+  assert(near(motor ** 2, 0.8));
+  // A quarter turn with the hinge at the height of the center lifts a module by its lever.
+  const up = [0, 1, 0, 2, Math.PI / 2],
+    fall = [0, 1, 0, -2, Math.PI / 2],
+    works = (rows, options) => S.battery(S.flows(byHand(rows)), options).work;
+  assert(near(works([up], { share: 0.8 }), 2 / motor));
+  assert(near(works([up], { share: 0.5, motor: 0.5 }), 4));
+  assert(near(works([fall], { share: 0.8 }), 0));
+  // One falls while the other climbs. The battery pays for what is lost on the way.
+  assert(near(works([up, fall], { share: 0.8 }), (0.2 * 2) / motor));
+  assert(near(works([up, fall, fall], { share: 0.8 }), 0));
+  // Half a turn later the fall comes too late, but an endless store keeps it.
+  const late = [1, 1, 0, -2, Math.PI / 2];
+  assert(near(works([up, late], { share: 0.8 }), 2 / motor));
+  assert(near(works([late, [2, 1, 0, 2, Math.PI / 2]], { share: 0.8, buffer: 9 }), 0.4 / motor));
+  assert(near(S.alone(byHand([up, fall]), { share: 0.8 }), 2 / motor));
+  assert(near(S.bound(S.flows(byHand([up, late])), 0.8), 2 / motor));
+  // Of twice as much falling work a single climb can use only a part, and never more than all.
+  for (const [rows, part] of /** @type {[number[][], number][]} */ ([
+    [[up, fall], 1],
+    [[up, up, fall], 1],
+    [[up, fall, fall], 1 / 1.6],
+    [[up, late], 0],
+    [[up], 0],
+  ]))
+    assert(near(S.match(S.flows(byHand(rows)), 0.8), part, 1e-9), `${rows}: ${part}`);
+  assert.equal(S.match(S.flows(byHand([up, fall])), 0), 0);
+  // The heat of a pivot does not depend on where the slices of the clock begin.
+  const run = byHand([up, [1, 2, 1, 1, Math.PI], fall]),
+    warm = sum(S.flows(run).heat);
+  for (const lag of [1 / 48, 1 / 100, 0.3, 0.77]) {
+    const flow = S.flows(run, { lag: () => lag });
+    assert(near(sum(flow.heat), warm, 1e-3 * warm), `${lag}: ${sum(flow.heat)} for ${warm}`);
+    assert(near(sum(flow.up), sum(S.flows(run).up), 1e-2));
+  }
+  assert.throws(() => S.flows(run, { lag: () => -1 }), /before the run/);
+  for (const options of [{ share: 0.9 }, { share: -0.1 }, { motor: 0 }, { motor: 1.1 }])
+    assert.throws(() => works([up], options), /A motor turns|The share of/);
+}
+/** What lanes hear on the line, and what happens to a lane that is held up. */
+function hearing() {
+  const run = plan({
+      ...{ shape: 'triangle', stance: 'edge', kind: 'wall', options: { height: 3 } },
+      ...{ modules: 48, lanes: 2, keep: true },
+    }),
+    most = (r) => Math.max(...r.events.map((e) => e.d / e.angle));
+  assert(run.ok, run.reason);
+  // Even a huge load says nothing as long as it is steady.
+  const deaf = S.listen(run, { most: 0 }),
+    loaded = S.listen(run, { noise: () => 1e6, starts: [0, 0.3] });
+  counted(deaf);
+  assert(near(loaded.metrics.time, S.listen(run, { most: 0, starts: [0, 0.3] }).metrics.time));
+  // Pivots in the air finish at their usual pace, and the lane waits between two pivots.
+  for (const at of [20.3, 31.5, 44.9]) {
+    const beats = 7,
+      speed = (lane, beat) => (lane === 1 && beat > at && beat < at + beats ? 0 : 1),
+      held = S.listen(run, { most: 0, speed });
+    audit(held, { samples: 1 });
+    counted(held);
+    assert(most(held) <= most(deaf) + 1e-9, 'A pivot lasts longer because its lane is held up');
+    const start = Math.ceil(at) * held.phases,
+      end = (at + beats) * held.phases;
+    assert(held.events.some((e) => e.lane === 1 && e.t < start && e.t + e.d > start));
+    assert(!held.events.some((e) => e.lane === 1 && e.t > start && e.t < end - 1));
+    assert(held.events.some((e) => e.lane === 0 && e.t > start && e.t < end));
+    assert(held.beats > deaf.beats + 12 * (beats - 1));
+  }
+  const refused = (options, reason) => assert.throws(() => S.listen(run, options), reason);
+  refused({ speed: () => 1.005 }, /full rate or slower/);
+  refused({ speed: () => -1 }, /full rate or slower/);
+  refused({ speed: () => 0 }, /for good/);
+  refused({ starts: [0, -1] }, /before the run/);
+  refused({ starts: [NaN, 0] }, /before the run/);
+  assert.throws(() => S.stagger(run, -1), /before the run/);
+  assert.throws(() => S.stagger(run, [0, -1]), /before the run/);
+}
 async function main() {
   const start = performance.now();
+  energy();
+  hearing();
+  boxes();
+  soles();
   heights();
   feet();
   geometry();
@@ -407,6 +609,7 @@ async function main() {
     ['fine', { shape: 'cube', stance: 'corner-turned', kind: 'stairs', modules: 48 }],
     ['fine', { shape: 'dodecahedron', stance: 'flat', kind: 'wall', options: small, modules: 10 }],
     ['damage', { shape: 'hexagon', stance: 'edge', kind: 'wall', options: small, modules: 16 }],
+    ['holder', { shape: 'cube', stance: 'edge', kind: 'wall', modules: 24 }],
   ];
   await new Promise((done, reject) => {
     let left = list.length;

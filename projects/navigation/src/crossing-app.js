@@ -9,6 +9,7 @@ import {
   courses,
   defaults,
   fitted,
+  MOTOR,
   ease,
   torque,
   tick,
@@ -215,7 +216,7 @@ function measure(first, paired) {
     flow,
     trace: battery(flow, { share }).trace,
     // One scale for both timings, so a change of gait is easy to see.
-    top: step.up.reduce((a, b) => Math.max(a, b), 0) / step.slice,
+    top: step.up.reduce((a, b) => Math.max(a, b), 0) / MOTOR / step.slice,
     apart: alone(first) / count,
     step: work(step),
     siphon: other ? work(other) : null,
@@ -323,7 +324,7 @@ function drawDelays() {
       .map((d) => format(d, 2))
       .join(' · ') + ' beats';
 }
-/** Lifting, returned and battery power in the turns around the shown moment. */
+/** What climbing motors take, falling modules feed in and the battery adds around this moment. */
 const reach = 6;
 function drawPower() {
   if ($('panel').hidden || $('energy').hidden) return;
@@ -345,8 +346,8 @@ function drawPower() {
     const x = ((140 * ((i + 0.5) * slice - middle)) / reach + 140).toFixed(1),
       real = i >= 0 && i < size;
     lines[0].push(x + ' ' + y(real ? trace[i] : 0));
-    lines[1].push(x + ' ' + y(real ? (o.share * down[i]) / slice : 0));
-    lines[2].push(x + ' ' + y(real ? up[i] / slice : 0));
+    lines[1].push(x + ' ' + y(real ? (o.share * down[i]) / MOTOR / slice : 0));
+    lines[2].push(x + ' ' + y(real ? up[i] / MOTOR / slice : 0));
   }
   battery.setAttribute('d', 'M' + lines[0].join('L') + 'V108H0Z');
   fall.setAttribute('d', 'M' + lines[1].join('L'));
@@ -358,8 +359,8 @@ function drawPower() {
   line.setAttribute('x2', x);
   $('scaleTop').textContent = format(top, 0);
   $('scaleHalf').textContent = format(top / 2, 0);
-  $('climbNow').textContent = format(up[i] / slice);
-  $('fallNow').textContent = format((o.share * down[i]) / slice);
+  $('climbNow').textContent = format(up[i] / MOTOR / slice);
+  $('fallNow').textContent = format((o.share * down[i]) / MOTOR / slice);
   $('batteryNow').textContent = format(trace[i]);
   $('moment').textContent = 'at quarter turn ' + format(Math.max(0, t), 0);
 }
@@ -660,7 +661,7 @@ $('compare').onclick = () => {
       ' modules of equal volume in a single file, and the stance that suits the obstacle. Choose a shape to watch it.</p>' +
       '<div class="scrollTable"><table><thead><tr><th>Shape</th><th>Stance</th><th>Quarter turns</th><th>Moves</th><th>Climb</th><th>Battery, in step</th><th>Battery, siphon</th></tr></thead><tbody id="rows"></tbody></table></div>' +
       '<p id="benchState" class="small" role="status"></p>' +
-      '<p class="small">Climb and battery work are per module. One unit lifts a module by one cube edge. The truncated octahedron is left out because it cannot take part.</p>',
+      '<p class="small">Climb and battery work are per module. One unit lifts a module by one cube edge, and the battery also pays for what the motors lose. The truncated octahedron is left out because it cannot take part.</p>',
   );
   const advance = (i) => {
     if (i >= list.length) {

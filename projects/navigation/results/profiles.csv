@@ -761,15 +761,15 @@ n,layout,seed,profile,status,J,E,T
 16,maze,2,rover,solved,66948,8852,11320
 16,maze,2,cargo,solved,90650,13160,14855
 16,maze,2,latch,solved,62676,8394,10100
-16,maze,3,rover,no plan within budget or policy,,,
-16,maze,3,cargo,no plan within budget or policy,,,
-16,maze,3,latch,no plan within budget or policy,,,
+16,maze,3,rover,no feasible route,,,
+16,maze,3,cargo,no feasible route,,,
+16,maze,3,latch,no feasible route,,,
 16,maze,4,rover,no feasible route,,,
 16,maze,4,cargo,no feasible route,,,
 16,maze,4,latch,no feasible route,,,
-16,maze,5,rover,no plan within budget or policy,,,
-16,maze,5,cargo,no plan within budget or policy,,,
-16,maze,5,latch,no plan within budget or policy,,,
+16,maze,5,rover,no feasible route,,,
+16,maze,5,cargo,no feasible route,,,
+16,maze,5,latch,no feasible route,,,
 16,maze,6,rover,no feasible route,,,
 16,maze,6,cargo,no feasible route,,,
 16,maze,6,latch,no feasible route,,,

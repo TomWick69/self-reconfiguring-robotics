@@ -544,15 +544,24 @@ In \code{results/spine-study.csv} a row stands for a layout, a design and a budg
 
 \topic{Beyond the study: loads and steering}
 \sub{Pressure and grip}
-The optional test in \code{src/loads.mjs} measures in pitches $p$ and in the weight $W$ of one core module. A module of relative mass $m_i$ at $(x_i,y_i,h_i)$, with $h_i=z_i+1/2$, has the effective load $(u_i,v_i,w_i)=m_i(a_i,b_i,1+c_i)$ for an acceleration in multiples of gravity. Let $N=\sum_i w_i$. A pose is rejected if $N\le0$, if the support has no area, or if the center of pressure lies outside or on the edge of the resting pads. The test computes
+The optional test in \code{src/loads.mjs} measures in pitches $p$ and in the weight $W$ of one core module. A module of relative mass $m_i$ at $(x_i,y_i,h_i)$, with $h_i=z_i+1/2$, has the effective load $(u_i,v_i,w_i)=m_i(a_i,b_i,1+c_i)$ for an acceleration in multiples of gravity. Let $N=\sum_i w_i$. A pose is rejected if $N\le0$, if the support has no area, or if the center of pressure
 \[
- (x_P,y_P)=N^{-1}\sum_i (x_iw_i-h_i u_i,\ y_iw_i-h_i v_i),
- \qquad \mu_{\rm req}=N^{-1}\left\|\sum_i(u_i,v_i)\right\|_2
+ r_P=N^{-1}\sum_i (x_iw_i-h_i u_i,\ y_iw_i-h_i v_i)
 \]
-and requires $\mu_{\rm req}$ to stay within the chosen grip. It samples both signs at both ends of each leg of a guide. A cruise uses the chosen acceleration and a sprint twice as much. Resting poses are checked too, even for a mission of length zero.
+lies outside or on the edge of the resting pads. The floor also has to give a sideways push $F=\sum_i(u_i,v_i)$ and a twist $T$ about the vertical line through $r_P$. The push alone needs the grip $\|F\|/N$. The twist comes from modules that speed up beside the middle, and from every module that turns, for a solid cube resists its own rotation with $m_ip^2/6$.
+
+How much grip do both need together? The weight sits on the corners $r_k$ of the resting pads. The loads $n_k$ are the most even ones that have their center at $r_P$, as on equal springs that push but never pull. A robot that slips turns about some point $q$ of the floor, and a straight slide is a turn about a point far away. Then friction resists with the moment $\mu\sum_k n_k\|r_k-q\|$. So the robot stays where it is if and only if no point $q$ asks for more, and
+\[
+ \mu_{\rm req}=\max_q\frac{\bigl|T+(r_P-q)\times F\bigr|}{\sum_k n_k\|r_k-q\|} .
+\]
+The program does not try all $q$. It looks for sideways forces at the corners that add up to $F$ and $T$, which is always enough grip, and stops when a value for some $q$ proves that less would fail. The answer must stay within the chosen grip.
+
+The test samples both signs at both ends of each leg of a guide. A cruise uses the chosen acceleration and a sprint twice as much. Resting poses are checked too, even for a mission of length zero. A quarter turn speeds up to its middle and brakes from there, so it has the twist and the pull towards the center at the same time. This matters: with an acceleration of $0.3g$ at one pitch from the middle, a quarter turn in the starting shape needs a grip of 0.30 for Compass, 0.33 for Saddle, 0.37 for Switchback, 0.44 for Cradle and 0.49 for the bar. In a symmetric robot the pushes of the two sides cancel. Whoever only adds up the pushes gets zero for it and would let it turn on ice.
 
 \sub{Load on the arms and the middle}
-A pod on top of a resting tip passes its weight through the tip. To be safe, its sideways inertia counts for the arm. A moving pod passes on its full load. The torques of both arms are cross products about the middle module and are added as vectors, so they may cancel there, while each arm keeps its own limit. Light and heavy arms may carry 1.4 and 3 $W$ and moments of 1.8 and 5 $Wp$. The middle has the same moment limit by default. Contact stress and bending are not resolved. All these limits are chosen by us. None comes from a measured part, and we give no table of results for them. The test shows how such limits would enter the planner and not which loads a robot can bear.
+A pod on top of a resting tip passes its weight through the tip. To be safe, its sideways inertia counts for the arm. A moving pod passes on its full load. Its guide sits on the tip of the rail, so the lever is the way from that tip to the pod: one pitch beside the tip, and $\sqrt2$ pitches while it swings around the corner. The weight then goes down into the floor below the tip. The middle gets the bending moments of both arms and the twist of their sideways forces, added as vectors, so they may cancel there, while each arm keeps its own limit. Light and heavy arms may carry 1.4 and 3 $W$ and moments of 1.8 and 5 $Wp$. The middle holds two arms, so by default it may take twice the moment of one.
+
+With these numbers and slow moves, light arms allow every change of all four designs if a pod weighs as much as a core module: the largest moment is $\sqrt2\,Wp$. With pods twice as heavy they allow none, for the smallest force is $2W$ and the smallest moment $2Wp$. Heavy arms carry those as well. Contact stress and bending are not resolved. All these limits are chosen by us. None comes from a measured part, and we give no table of results for them. The test shows how such limits would enter the planner and not which loads a robot can bear.
 
 \sub{Two follow-ups}
 In the first, the robots cannot drive sideways. They go forward and back and make quarter turns. Every turn reserves a disk around the robot on each layer it occupies, and the final heading must match the start. At budget 40 the solved maps out of 164 fall from 140 to 122 for Cradle, from 141 to 122 for Compass, from 144 to 119 for Saddle and from 148 to 122 for Switchback. The bar was not part of this test.
@@ -580,7 +589,7 @@ The extra score compares each field with the same field without a roof, where bo
 The sockets and the obstacle generator are in \code{src/spines.js}, the compiler of moves and the bound in \code{src/families.js}, the label search in \code{src/engine.js} and the support test in \code{src/support.js}. The checks in \code{tests/family-audit.js} have their own energy layers and their own geometry. \code{src/view.js} draws both the simulator and the pictures in this paper, all from the same models. The pulled-apart views and the gold color only explain the concepts, and the wheels do not prescribe a drive. A real build would need a way to drive sideways, a safe load path and tested connectors.
 
 \sub{Limits}
-The study covers known, unchanging fields, one grid pitch, perfect sensing, two ideal speeds and a return to the starting shape. It leaves out turning on the spot, uneven batteries, flexible cables, contacts that fail at random, prices that depend on the load and a payload from outside. Each of these can reverse a preference. All numbers are computed. No machine has been built or certified. One switch in the code has a known gap. The setting \code{archive} repeats the older bound, in which every robot may drive in all directions. It handles at most 32 modes, and the robots with quarter turns have 36. No study combines the two, and nobody should: the bound could then come out too high.
+The study covers known, unchanging fields, one grid pitch, perfect sensing, two ideal speeds and a return to the starting shape. It leaves out turning on the spot, uneven batteries, flexible cables, contacts that fail at random, prices that depend on the load and a payload from outside. Each of these can reverse a preference. All numbers are computed. No machine has been built or certified. The load test spreads the weight over the pads as evenly as the balance allows. A real frame with one short foot does not do that, and then a turn needs more grip.
 
 \begingroup\small
 \renewcommand{\refname}{References}

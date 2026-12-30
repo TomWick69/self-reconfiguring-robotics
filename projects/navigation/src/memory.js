@@ -7,9 +7,9 @@
  * is true. */
 'use strict';
 const X = require('./worlds');
-const { W, H, WALL, POST, FREE, STOP, RIDE } = X;
+const { W, H, WALL, POST, FREE, STOP, COME } = X;
 const N = W * H,
-  SYMBOLS = RIDE + 4;
+  SYMBOLS = COME + 4;
 
 class Memory {
   /**
@@ -30,7 +30,9 @@ class Memory {
     this.words[STOP] = new Uint32Array(N * this.row);
     /** One bit for every rhythm that is struck out. */
     this.dead = new Uint32Array(N);
+    /** Whether a cell has done anything but stay free since its rhythm last broke, and ever. */
     this.moved = new Uint8Array(N);
+    this.ever = new Uint8Array(N);
     this.first = new Int32Array(N).fill(-1);
     this.last = new Int32Array(N).fill(-1);
     /** Tick from which on the cell counts as free for good, or -1. */
@@ -76,16 +78,16 @@ class Memory {
   }
   /** Write down what a cell does during a tick. Returns whether that was news. */
   note(c, tick, symbol) {
-    if (this.proven[c] >= 0 && symbol === FREE) {
-      this.last[c] = tick;
-      return false;
-    }
+    const trusted = this.proven[c] >= 0 && symbol === FREE;
+    this.last[c] = tick;
+    // Every rhythm has seen all its beats by then, unless the robot trusts too early.
+    if (trusted && this.watch === this.bound) return false;
     const word = (this.words[symbol] ??= new Uint32Array(N * this.row)),
       { seen, bit, bound } = this,
       base = c * this.row;
     let dead = this.dead[c],
       news = false;
-    if (symbol !== FREE) this.moved[c] = 1;
+    if (symbol !== FREE) this.moved[c] = this.ever[c] = 1;
     for (let p = 1; p <= bound; p++) {
       const at = base + p;
       if (!(seen[at] & bit[p])) {
@@ -98,7 +100,7 @@ class Memory {
       }
     }
     this.dead[c] = dead;
-    this.last[c] = tick;
+    if (trusted) return false;
     if (symbol !== FREE) this.proven[c] = -1;
     if (!(~dead & this.all)) {
       // No rhythm fits any more, so the world has changed its ways. Start again.
@@ -108,6 +110,7 @@ class Memory {
         word[base + p] = bit[p];
       }
       this.dead[c] = 0;
+      this.moved[c] = +(symbol !== FREE);
       this.restarts++;
       return true;
     }

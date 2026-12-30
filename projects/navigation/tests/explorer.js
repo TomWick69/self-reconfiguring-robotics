@@ -8,10 +8,10 @@ const assert = require('node:assert/strict'),
 const X = require('../src/worlds'),
   F = require('../src/flood'),
   E = require('../src/explorer'),
-  { library, occupied, swept } = require('../src/body'),
+  { library, occupied, swept, stands } = require('../src/body'),
   { Memory } = require('../src/memory'),
   { audit, certain, trusted, fits, contact, firm } = require('./explorer-audit');
-const { W, H, FREE, STOP, RIDE, ways } = X;
+const { W, H, FLOOR, WALL, HOLE, FREE, STOP, RIDE, COME, ways } = X;
 const gcd = (a, b) => (b ? gcd(b, a % b) : a);
 /** Any monotone slide inside its time slot has to be safe, not only an even one. */
 const pace = (u) => u ** 2.7;
@@ -42,7 +42,73 @@ function playground(seed) {
     y0 = pick(5, 9);
   for (let y = y0; y < y0 + 4; y++)
     for (let x = x0; x < x0 + 4; x++) cells.set(x + W * y, (k) => (k % p < 2 ? RIDE + way : FREE));
+  // What it carries things onto: ground as it is, or water that a raft comes over.
+  if (random() < 0.6)
+    for (let j = 0; j < 4; j++) {
+      const [x, y] = [
+        [x0 + 4, y0 + j],
+        [x0 + j, y0 + 4],
+        [x0 - 1, y0 + j],
+        [x0 + j, y0 - 1],
+      ][way];
+      cells.set(x + W * y, (k) => (k % p < 2 ? COME + way : STOP));
+    }
   return { cells, tell: (c, k) => cells.get(c)?.(k) ?? STOP };
+}
+/** Whether a ride can end on cells like these. */
+const catches = (q, way) => q === FREE || q === RIDE + way || q === COME + way;
+/** Some ticks of one kind after some of another: seq([0, 20], [1, 4]) moves in the last four. */
+const seq = (...parts) => parts.flatMap(([what, ticks]) => new Array(ticks).fill(what));
+/**
+ * Two rooms and a corridor between them, with nothing in it. Things and holes can be added.
+ * @param {number} n
+ * @param {number} low first and last row of the corridor
+ * @param {number} high
+ */
+function corridor(n, low, high) {
+  const world = X.create('hammers', 0, n);
+  world.things.length = 0;
+  for (let c = 0; c < W * H; c++) if (c % W >= X.LEFT && c % W <= X.RIGHT) world.ground[c] = WALL;
+  for (let y = low; y <= high; y++)
+    for (let x = X.LEFT; x <= X.RIGHT; x++) world.ground[x + W * y] = FLOOR;
+  return world;
+}
+/**
+ * A robot on strings. It takes the steps that it is told to take, sees what any robot would
+ * see, and never asks whether a step is wise. This makes trips that break a single rule.
+ * @param {any} world
+ * @param {any} options
+ * @param {string[]} steps wait, drive or ride, and the way as a number, as in 'drive 0'
+ */
+function puppet(world, options, steps) {
+  const o = { ...E.defaults, ...options },
+    lib = library(o.n),
+    table = X.timetable(world),
+    dark = Uint8Array.from(world.ground, (g) => +(g === WALL)),
+    log = [],
+    done = [];
+  let at = { p: world.start, s: lib.compact };
+  for (const [t, step] of steps.entries()) {
+    const [kind, way] = step.split(' '),
+      [dx, dy] = kind === 'wait' ? [0, 0] : ways[+way],
+      to = { p: at.p + dx + W * dy, s: at.s },
+      seen = new Set();
+    for (const b of occupied(lib, at))
+      for (let c = 0; c < W * H; c++) {
+        const [x, y, u, v] = [b % W, Math.floor(b / W), c % W, Math.floor(c / W)];
+        if (world.ground[c] === WALL || world.ground[c] === X.POST || seen.has(c)) continue;
+        if (Math.hypot(x - u, y - v) <= o.sight + 0.5 && E.sees(x, y, u, v, dark)) seen.add(c);
+      }
+    log.push(Uint16Array.from(seen, (c) => 16 * c + table.symbols(t)[c]));
+    done.push({ kind, ...(kind === 'ride' && { way: +way }), from: at, to, t, d: 1, why: '' });
+    at = to;
+  }
+  const ok = at.p === world.goal;
+  return {
+    world: { kind: world.kind, seed: world.seed },
+    ...{ ok, why: ok ? 'reached' : 'time', ticks: steps.length, options: o },
+    ...{ steps: done, plans: [], people: null, falls: [], stats: {}, log },
+  };
 }
 
 const jobs = {
@@ -227,8 +293,11 @@ const jobs = {
         own = body(p, s),
         out = [];
       memo.set(key, out);
-      for (const [way, [x, y]] of ways.entries())
-        if (all(own, k, RIDE + way)) out.push([(p + x + W * y) * S + s, 1, 0]);
+      for (const [way, [x, y]] of ways.entries()) {
+        const there = body(p + x + W * y, s).filter((c) => !own.includes(c));
+        if (all(own, k, RIDE + way) && there.every((c) => catches(tell(c, k), way)))
+          out.push([(p + x + W * y) * S + s, 1, 0]);
+      }
       if (!all(own, k, FREE)) return out;
       out.push([tag, 1, 0]);
       for (const [x, y] of ways)
@@ -272,7 +341,8 @@ const jobs = {
     const water = new F.Water(board),
       from = { p: Math.floor(start / S), s: start % S };
     F.flood(water, outlook, { from, limit: far, rigid });
-    let states = 0;
+    let states = 0,
+      rides = 0;
     const listed = (sheet, k) => {
       const out = [];
       for (let s = 0; s < S; s++)
@@ -307,9 +377,18 @@ const jobs = {
       for (const step of path) {
         assert.equal(step.t, 100 + k);
         assert.deepEqual(step.from, at);
-        const symbol = step.kind === 'ride' ? RIDE + step.way : FREE,
-          need = step.kind === 'ride' ? occupied(lib, step.from) : swept(lib, step);
-        for (let u = 0; u < step.d; u++) assert(all(need, k + u, symbol), 'The way is blocked');
+        if (step.kind === 'ride') {
+          const own = occupied(lib, step.from),
+            there = occupied(lib, step.to).filter((c) => !own.includes(c));
+          assert(all(own, k, RIDE + step.way), 'Nothing carries the robot');
+          assert(
+            there.every((c) => catches(tell(c, k), step.way)),
+            'It is carried into something',
+          );
+          rides++;
+        } else
+          for (let u = 0; u < step.d; u++)
+            assert(all(swept(lib, step), k + u, FREE), 'The way is blocked');
         changes += +(step.kind === 'change');
         k += step.d;
         at = step.to;
@@ -341,7 +420,48 @@ const jobs = {
         [...layers[far - k]].sort((a, b) => a - b),
         `Way back at ${k}`,
       );
-    return { states };
+    return { states, rides };
+  },
+  /**
+   * A place can be left out on purpose at some ticks. Whoever waits through such a tick is
+   * not there any more afterwards, but a change of shape can still lead there.
+   */
+  within({ n }) {
+    const lib = library(n),
+      board = new F.Board(lib),
+      p = 10 + W * 8;
+    let tried = 0;
+    for (const edge of board.edges) {
+      if (edge.ticks < 2 || edge.s === edge.to) continue;
+      const outlook = new F.Outlook(board),
+        fine = new F.Sheet(board),
+        water = new F.Water(board);
+      for (let y = 2; y < 18; y++) for (let x = 4; x < 24; x++) outlook.open(x + W * y, 0);
+      // Only one place, and in the new shape not at tick 1.
+      for (let k = 0; k <= edge.ticks; k++)
+        for (const s of [edge.s, edge.to]) {
+          const at = fine.open(s, k);
+          if (k !== 1 || s === edge.s) board.set(fine.rows[s], p, at);
+        }
+      for (const s of [edge.s, edge.to]) {
+        const also = lib.list.map(() => board.make());
+        if (s === edge.to) board.set(also[edge.to], p);
+        const end = F.flood(water, outlook, {
+          from: { p, s: edge.s },
+          also,
+          limit: edge.ticks,
+          within: fine,
+          target: (j, k, wet, here) =>
+            j === edge.to && k === edge.ticks && F.has(wet, here, board.index(p))
+              ? board.index(p)
+              : -1,
+        });
+        assert(end, 'One more place to start from must not close a way');
+        tried++;
+      }
+    }
+    assert(tried > 20);
+    return {};
   },
   /** What the timetable says must cover everything that a thing really touches. */
   world({ kind }) {
@@ -409,7 +529,7 @@ const jobs = {
     if (fails) assert.equal(run.why, fails, `${kind} ${seed}: ${run.why} at ${run.ticks}`);
     else assert(run.ok, `${kind} ${seed}: ${run.why} at ${run.ticks}`);
     const careful = mind === 'learn' || mind === 'avoid',
-      seen = audit(make(), run, { careful, retreat: careful ? 4 : 0, pace });
+      seen = audit(make(), run, { careful, pace });
     const { stats } = run;
     assert.equal(run.steps.filter((s) => s.kind === 'change').length, stats.changes);
     if (options.rigid) assert.equal(stats.changes, 0);
@@ -505,7 +625,7 @@ const jobs = {
       while (X.hosts(world).list[0].rest !== 14) world.seed++;
       const run = E.explore(world, { rigid: true, luck, limit: 200 });
       assert(run.ok);
-      audit(world, run, { retreat: 1 });
+      audit(world, run);
       return run.steps;
     };
     // The panel is gone soon. The robot waits for it, unless the way round is short.
@@ -530,7 +650,7 @@ const jobs = {
   /** The check has to notice every kind of damage. */
   damage({ kind, seed }) {
     const run = E.explore(X.create(kind, seed)),
-      look = (r) => audit(X.create(kind, seed), r, { retreat: 40 });
+      look = (r) => audit(X.create(kind, seed), r);
     look(run);
     const broken = (what, change) => {
       const copy = structuredClone(run);
@@ -549,15 +669,225 @@ const jobs = {
       r.log.splice(cross, 0, r.log[cross]);
       r.ticks++;
     });
-    broken('eyes that see too far', (r) => (r.log[3] = Uint16Array.of(8 * (40 + W * 11))));
-    broken('a false look', (r) => {
-      const t = r.steps[cross].t - 1;
-      r.log[t] = r.log[t].map((e) => e ^ 1);
-    });
+    broken('eyes that see too far', (r) => (r.log[3] = Uint16Array.of(16 * (40 + W * 11))));
+    // A single tile at a single tick, anywhere on the trip. Close to a machine the planner
+    // may call a tile blocked a little earlier than the bare shapes do.
+    const table = X.timetable(X.create(kind, seed)),
+      random = X.rng(seed);
+    for (let j = 0; j < 25; j++) {
+      const t = Math.floor(random() * run.log.length),
+        i = Math.floor(random() * run.log[t].length),
+        c = run.log[t][i] >> 4,
+        around = [0, 1, -1, W, -W].map((d) => table.symbols(t)[c + d]);
+      if (around.every((q) => q === around[0]))
+        broken('a false look at a single tile', (r) => (r.log[t][i] ^= 1));
+    }
     broken('a blind spell', (r) => {
       for (let t = 5; t < r.steps[cross].t; t++) if (t % 24 === 7) r.log[t] = new Uint16Array(0);
     });
     broken('a wrong end', (r) => (r.ticks -= 1));
+    broken('a goal that is not proven', (r) => {
+      // Nobody has looked at the last room on one of the beats.
+      for (const [t, row] of r.log.entries())
+        if (t % 24 === 7) r.log[t] = row.filter((e) => (e >> 4) % W < X.RIGHT);
+    });
+    return {};
+  },
+  /**
+   * What lies behind a belt decides whether a ride is safe. In all of these worlds a robot
+   * that only looked at the belt was carried into the press or onto the other belt.
+   */
+  rides({ behind, n, go, phase }) {
+    const [low, high] = n === 4 ? [10, 11] : [9, 13],
+      strip = { y: low, h: high - low + 1, period: 24 },
+      make = () => {
+        const world = corridor(n, low, high),
+          plan = seq([0, 24 - go], [1, go]);
+        world.things.push({ type: 'belt', x: 12, w: 6, way: 0, plan, phase, ...strip });
+        world.things.push(
+          behind === 'press'
+            ? { type: 'press', x: 18, w: 3, beat: seq([1, 12], [0, 12]), phase: 0, ...strip }
+            : {
+                type: 'belt',
+                x: 18,
+                w: 4,
+                way: 2,
+                plan: seq([0, 12], [1, 12]),
+                phase: 0,
+                ...strip,
+              },
+        );
+        return world;
+      },
+      run = E.explore(make(), { n, sight: 12, limit: 300 });
+    assert(run.ok, run.why);
+    audit(make(), run);
+    return { trips: 1 };
+  },
+  /** A belt never carries the body to a place where it would tip into a hole. */
+  brink() {
+    const lib = library(6),
+      board = new F.Board(lib),
+      ground = new Uint8Array(W * H);
+    for (let y = 0; y < H; y++) for (const x of [18, 19, 20]) ground[x + W * y] = HOLE;
+    const places = (keep) =>
+        lib.list.map((_, s) => {
+          const out = board.make();
+          for (let c = 0; c < W * H; c++)
+            if ((c % W) + lib.list[s].w <= W && c + W * lib.list[s].h <= W * H && keep({ p: c, s }))
+              board.set(out, c);
+          return out;
+        }),
+      outlook = new F.Outlook(
+        board,
+        board.make(~0),
+        places((state) => stands(lib, state, ground)),
+      );
+    for (let y = 5; y < 12; y++)
+      for (let x = 8; x < 30; x++)
+        outlook.timed.push({ c: x + W * y, tell: () => (x < 18 ? RIDE : FREE) });
+    let carried = 0,
+      kept = 0;
+    for (const [s, shape] of lib.list.entries()) {
+      const ride = outlook.carries(s, 0, 0);
+      for (let y = 5; y + shape.h <= 12; y++) {
+        const p = 18 - shape.w + W * y,
+          fine = stands(lib, { p: p + 1, s }, ground);
+        assert.equal(!!ride && F.has(ride, 0, board.index(p)), fine, `Shape ${s}`);
+        if (fine) carried++;
+        else kept++;
+      }
+    }
+    assert(carried > 10 && kept > 5, `${carried} rides over the brink, ${kept} refused`);
+    return {};
+  },
+  /** A door closes behind the robot, and the ground on the other side is not proven yet. */
+  doors({ sight }) {
+    let trips = 0,
+      early = 0;
+    for (const open of [11, 12, 15]) {
+      const make = () => {
+          const world = corridor(4, 10, 11);
+          for (let c = 0; c < W * H; c++) if (c % W > 17) world.ground[c] = WALL;
+          world.goal = 16 + W * 10;
+          const door = { type: 'press', x: 13, y: 10, w: 3, h: 2, period: 24, phase: 0 };
+          world.things.push({ ...door, beat: seq([0, open], [1, 24 - open]) });
+          return world;
+        },
+        run = E.explore(make(), { n: 4, sight });
+      assert(run.ok, `Door ${open}: ${run.why}`);
+      audit(make(), run);
+      assert(E.limit(make(), { n: 4, sight }).ok);
+      early += +occupied(library(4), run.steps.at(-1).to).some((c) => run.memory.proven[c] < 0);
+      trips++;
+    }
+    return { trips, early };
+  },
+  /**
+   * Two doors that are open together only once in 552 ticks. A search that looks 400 ticks
+   * ahead must not say that there is no way.
+   */
+  rare({ turn }) {
+    const at = 23 * turn,
+      make = () => {
+        const world = corridor(4, 10, 11),
+          door = { type: 'press', y: 10, w: 2, h: 2 };
+        world.things.push(
+          { ...door, x: 13, period: 23, beat: seq([0, 4], [1, 19]), phase: 0 },
+          { ...door, x: 15, period: 24, beat: seq([0, 4], [1, 20]), phase: 24 - ((at + 2) % 24) },
+        );
+        return world;
+      },
+      o = { n: 4, sight: 12 };
+    const most = E.limit(make(), o),
+      run = E.explore(make(), o),
+      know = E.explore(make(), { ...o, mind: 'know' });
+    assert(most.ok && most.stats.whole, `The limit says ${most.why}`);
+    assert.equal(know.why, 'reached');
+    assert.equal(run.why, 'reached');
+    // It goes through when the doors allow it, now or 552 ticks later.
+    for (const { steps } of [run, know]) {
+      const through = steps.findLast((s) => (s.from.p % W) + 1 === 12 && (s.to.p % W) + 1 === 13);
+      assert.equal(through.t % 552, at);
+    }
+    audit(make(), run);
+    audit(make(), know, { careful: false });
+    return { trips: 2 };
+  },
+  /** Trips by hand that break a single rule. The check has to find it. */
+  puppets() {
+    const wait = (ticks) => new Array(ticks).fill('wait'),
+      east = (ticks) => new Array(ticks).fill('drive 0'),
+      west = (ticks) => new Array(ticks).fill('drive 2'),
+      check = ({ world, o }, steps, message) => {
+        const run = puppet(world, o, steps.flat(2));
+        if (message) assert.throws(() => audit(world, run), message);
+        else audit(world, run);
+      },
+      /** A door three tiles deep, and right behind it the goal. */
+      door = (sight, open) => {
+        const world = corridor(4, 10, 11),
+          beat = seq([0, open], [1, 24 - open]);
+        for (let c = 0; c < W * H; c++) if (c % W > 17) world.ground[c] = WALL;
+        world.goal = 16 + W * 10;
+        world.things.push({ type: 'press', x: 13, y: 10, w: 3, h: 2, period: 24, beat, phase: 0 });
+        return { world, o: { n: 4, sight } };
+      },
+      // To the end of the room, 30 ticks of watching, up to the door, and there until tick 96,
+      // when a new round begins.
+      ready = [east(4), wait(30), east(4), wait(58)];
+    check(door(6, 14), [ready, east(5)]);
+    check(door(6, 14), [ready, wait(10), east(5)], /No certain way back at 109/);
+    // From there it cannot see where it will land.
+    check(door(3, 14), [ready, east(5)], /not certain/);
+    // It has seen the goal, but not for a whole round. While it is on its way every step is
+    // certain. Then the door closes, and nobody knows whether the goal stays free.
+    const glance = [east(4), wait(30), east(2), wait(34), east(2), wait(14), west(2), wait(6)];
+    check(door(5, 24), [...glance, east(7)]);
+    check(door(5, 6), [...glance, east(7)], /No certain way back at 100/);
+    // A belt that it knows by heart, and the ground behind it. If it sees less far, it has
+    // watched that ground for 22 ticks only when the belt starts to move under it.
+    const belt = (sight) => {
+        const world = corridor(4, 10, 11),
+          plan = seq([0, 20], [1, 4]);
+        world.things.push({
+          ...{ type: 'belt', x: 12, y: 10, w: 6, h: 2 },
+          ...{ way: 0, plan, period: 24, phase: 0 },
+        });
+        return { world, o: { n: 4, sight } };
+      },
+      onto = [east(4), wait(30), east(3), wait(59), east(3), wait(17)],
+      ride = new Array(4).fill('ride 0');
+    check(belt(12), [...onto, ride, east(1)]);
+    check(belt(6), [...onto, ride, east(1)], /No certain way back at 116/);
+    return {};
+  },
+  /** A tile that changes its ways is learned anew, and early trust does not cost any looks. */
+  relearn() {
+    const bound = 24,
+      see = (memory, from, to, what) => {
+        for (let t = from; t < to; t++) {
+          memory.clock(t);
+          memory.note(0, t, what(t));
+        }
+      };
+    // It strikes now and then, breaks its rhythm and stays quiet from then on.
+    const memory = new Memory(bound, 0);
+    memory.first[0] = 0;
+    see(memory, 0, 100, (t) => +(t % 7 === 0));
+    assert(memory.moved[0] && memory.proven[0] < 0);
+    see(memory, 100, 160, () => FREE);
+    assert(memory.restarts > 0 && memory.ever[0]);
+    assert(!memory.moved[0] && memory.proven[0] > 0, 'A tile that has calmed down can be trusted');
+    // Whoever trusts after 12 ticks still counts the looks that come later.
+    const hasty = new Memory(bound, 12);
+    hasty.first[0] = 0;
+    see(hasty, 0, 40, () => FREE);
+    assert.equal(hasty.proven[0], 12);
+    see(hasty, 40, 41, () => STOP);
+    // No rhythm up to 24 is free for 40 ticks and then blocked. So it starts again.
+    assert.equal(hasty.restarts, 1);
+    assert.equal(hasty.proven[0], -1);
     return {};
   },
 };
@@ -573,8 +903,7 @@ if (!isMainThread) {
 
 /** Balance over holes, worked out in two ways. */
 function balance() {
-  const { stands } = require('../src/body'),
-    lib = library(8),
+  const lib = library(8),
     random = X.rng(4);
   let steady = 0,
     tips = 0;
@@ -660,6 +989,19 @@ async function main() {
       ['openings', { kind: 'crowd', seed: 1, options: { mind: 'react' } }],
       ['openings', { kind: 'hammers', seed: 1, options: { watch: 1 } }],
       ['luck', { mind: 'learn', seeds: [1] }],
+      ['rides', { behind: 'press', n: 8, go: 1, phase: 12 }],
+      ['rides', { behind: 'press', n: 4, go: 2, phase: 12 }],
+      ['rides', { behind: 'belt', n: 4, go: 1, phase: 0 }],
+      ['rides', { behind: 'belt', n: 8, go: 3, phase: 0 }],
+      ['brink', {}],
+      ['doors', { sight: 3 }],
+      ['doors', { sight: 4 }],
+      ['rare', { turn: 1 }],
+      ['rare', { turn: 19 }],
+      ['puppets', {}],
+      ['relearn', {}],
+      ['within', { n: 4 }],
+      ['within', { n: 6 }],
       ['luck', { mind: 'guess', seeds: [1, 2, 3] }],
       ['gaps', {}],
       ['damage', { kind: 'hammers', seed: 2 }],

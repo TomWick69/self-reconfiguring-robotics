@@ -581,7 +581,7 @@ n,library,profile,model,kind,ok,cost,energy,transfers,joint,coupled,checked,fram
 12,full,rover,study,sealed,0,,,,0,0,0,1
 12,full,rover,SI,fork,1,571.12,54.87,0,59,59,0,60
 12,full,rover,SI,tunnel,1,974.72,133.87,16,400,400,98,56
-12,full,rover,SI,elbow,1,998.74,125.43,18,6931,178,65,76
+12,full,rover,SI,elbow,1,998.74,125.43,18,6931,202,65,76
 12,full,rover,SI,sealed,0,,,,0,0,0,1
 12,full,cargo,study,fork,1,748.86,75.84,8,90,90,27,58
 12,full,cargo,study,tunnel,1,789.94,74.56,16,514,514,98,56
@@ -653,7 +653,7 @@ n,library,profile,model,kind,ok,cost,energy,transfers,joint,coupled,checked,fram
 13,full,rover,study,sealed,0,,,,0,0,0,1
 13,full,rover,SI,fork,1,620.32,64.63,2,295,295,4,62
 13,full,rover,SI,tunnel,1,1167.6,169.85,20,935,935,122,60
-13,full,rover,SI,elbow,1,1169.66,154.32,28,18296,4688,81,86
+13,full,rover,SI,elbow,1,1169.54,154.29,24,18097,4490,81,82
 13,full,rover,SI,sealed,0,,,,0,0,0,1
 13,full,cargo,study,fork,1,817.74,84.26,11,2470,2469,40,61
 13,full,cargo,study,tunnel,1,868.26,83.84,20,1251,1251,122,60
@@ -725,7 +725,7 @@ n,library,profile,model,kind,ok,cost,energy,transfers,joint,coupled,checked,fram
 14,full,rover,study,sealed,0,,,,0,0,0,1
 14,full,rover,SI,fork,1,608.88,64.31,0,59,59,0,60
 14,full,rover,SI,tunnel,0,,,,0,0,0,1
-14,full,rover,SI,elbow,1,1306,184.24,24,18286,104,97,82
+14,full,rover,SI,elbow,1,1305.76,184.2,22,18289,98,97,80
 14,full,rover,SI,sealed,0,,,,0,0,0,1
 14,full,cargo,study,fork,1,858.54,92.46,12,375,375,52,62
 14,full,cargo,study,tunnel,1,947.58,93.42,20,1755,1755,148,60

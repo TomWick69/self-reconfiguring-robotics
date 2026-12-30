@@ -22,7 +22,7 @@ RHYTHMIC=['hammers','presses','carousel','tide','ferries','lighthouse','belts','
 def simulator(code):
     """Run JavaScript on the planner and hand back what it returns."""
     text="""const X=require('./src/worlds'),E=require('./src/explorer'),{Memory}=require('./src/memory'),{library}=require('./src/body'),W=X.W;
-        const looksOf=(run,c)=>{const l=[];run.log.forEach((row,t)=>{for(const e of row)if(e>>3===c)l.push([t,e&7])});return l};
+        const looksOf=(run,c)=>{const l=[];run.log.forEach((row,t)=>{for(const e of row)if(e>>4===c)l.push([t,e&15])});return l};
         console.log(JSON.stringify((()=>{%s})()))"""%code
     done=subprocess.run(['node','-e',text],cwd=ROOT,capture_output=True,text=True)
     assert not done.returncode,done.stderr
@@ -113,7 +113,7 @@ def retreat():
         const w=make(),run=E.explore(make(),{}),lib=library(8),table=X.timetable(make());
         const first=run.steps.find(s=>s.kind==='drive'&&s.to.p%W+lib.list[s.to.s].w-1>=x0&&s.from.p%W+lib.list[s.from.s].w-1<x0);
         const t0=first.t,m=new Memory(24,0); for(const c of w.given){m.first[c]=0;m.proven[c]=0}
-        run.log.forEach((row,t)=>{ if(t>=t0) return; m.clock(t); for(const e of row){const c=e>>3; if(m.first[c]<0)m.first[c]=t; m.note(c,t,e&7)} });
+        run.log.forEach((row,t)=>{ if(t>=t0) return; m.clock(t); for(const e of row){const c=e>>4; if(m.first[c]<0)m.first[c]=t; m.note(c,t,e&15)} });
         const xs=Array.from({length:24},(_,i)=>i+13),T=26,cell=(x,k)=>{ // both rows of the door
             let out=2; for(let y=y0;y<y0+H;y++){ const c=x+W*y; const s=m.proven[c]>=0?2:m.first[c]<0?-2:(q=>q<0?-1:q===0?1:0)(m.tell(c,t0+k)); out=Math.min(out,s)} return out };
         const map=Array.from({length:T},(_,k)=>xs.map(x=>cell(x,k)));
@@ -159,7 +159,7 @@ def sight():
         const run=E.explore(w,{sight:7,bound:16}),lib=library(8),m=new Memory(16,0); for(const c of w.given){m.first[c]=0;m.proven[c]=0}
         const front=s=>s.p%W+lib.list[s.s].w-1,out=[];
         for(const s of run.steps) for(let u=0;u<s.d;u++){ const t=s.t+u; m.clock(t);
-            for(const e of run.log[t]){const c=e>>3; if(m.first[c]<0)m.first[c]=t; m.note(c,t,e&7)}
+            for(const e of run.log[t]){const c=e>>4; if(m.first[c]<0)m.first[c]=t; m.note(c,t,e&15)}
             // Columns in the rows of the robot
             const y=Math.floor(s.from.p/W)+1; let seen=0,good=0;
             for(let x=0;x<W;x++){ if(m.first[x+W*y]>=0&&w.ground[x+W*y]!==X.WALL) seen=x; if(m.proven[x+W*y]>=0) good=x }
@@ -321,7 +321,7 @@ def trip():
     ax.plot([w[0] for w in way]+[d['know']['ticks']],[(w[2]+w[3]-1)/2 for w in way]+[(way[-1][4]+way[-1][5]-1)/2],color=INK,lw=1.1,ls=(0,(4,2)),zorder=3)
     ax.annotate('Knows everything: %d ticks'%d['know']['ticks'],(d['know']['ticks'],41),(d['know']['ticks']+9,42.6),fontsize=7.5,va='center',arrowprops=dict(arrowstyle='-',color=MUTED,lw=.7,shrinkB=1))
     ax.set_xlim(0,end); ax.set_ylim(0,45); ax.set_yticks([0,10,20,30,40]); ax.grid(False)
-    ax.set_xticks([0,50,100,150,200,250]); ax.set_xlabel('Tick',labelpad=1); ax.set_title('Columns under the robot')
+    ax.set_xticks(range(0,end,50)); ax.set_xlabel('Tick',labelpad=1); ax.set_title('Columns under the robot')
     handles=[Rectangle((0,0),1,1,facecolor=look[k][0]) for k in look if k in used]
     fig.legend(handles,[look[k][1] for k in look if k in used],loc='lower center',ncol=5,handlelength=.9,handleheight=.9,handletextpad=.5,columnspacing=1.3,bbox_to_anchor=(.5,-.01))
     save(fig,out/'trip')

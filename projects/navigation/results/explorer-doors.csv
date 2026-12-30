@@ -771,19 +771,19 @@ n,depth,wide,open,sight,robot,ok,why,ticks,law
 8,2,3,4,8,know,0,no way,0,5
 8,2,3,5,8,learn,1,reached,175,5
 8,2,3,5,8,know,1,reached,45,5
-8,2,3,6,8,learn,1,reached,180,5
+8,2,3,6,8,learn,1,reached,181,5
 8,2,3,6,8,know,1,reached,45,5
-8,2,3,7,8,learn,1,reached,180,5
+8,2,3,7,8,learn,1,reached,181,5
 8,2,3,7,8,know,1,reached,45,5
-8,2,3,8,8,learn,1,reached,181,5
+8,2,3,8,8,learn,1,reached,182,5
 8,2,3,8,8,know,1,reached,45,5
-8,2,3,9,8,learn,1,reached,159,5
+8,2,3,9,8,learn,1,reached,160,5
 8,2,3,9,8,know,1,reached,45,5
-8,2,3,10,8,learn,1,reached,160,5
+8,2,3,10,8,learn,1,reached,161,5
 8,2,3,10,8,know,1,reached,45,5
-8,2,3,11,8,learn,1,reached,160,5
+8,2,3,11,8,learn,1,reached,161,5
 8,2,3,11,8,know,1,reached,45,5
-8,2,3,12,8,learn,1,reached,161,5
+8,2,3,12,8,learn,1,reached,162,5
 8,2,3,12,8,know,1,reached,45,5
 8,2,4,2,8,learn,0,time,1500,4
 8,2,4,2,8,know,0,no way,0,4
@@ -908,20 +908,20 @@ n,depth,wide,open,sight,robot,ok,why,ticks,law
 8,1,1,16,13,learn,1,reached,140,9
 8,1,1,16,14,learn,1,reached,140,9
 8,1,1,16,15,learn,1,reached,140,9
-8,1,2,16,3,learn,1,reached,777,5
+8,1,2,16,3,learn,1,reached,805,5
 8,1,2,16,4,learn,1,reached,707,5
 8,1,2,16,5,learn,1,reached,281,5
 8,1,2,16,6,learn,1,reached,232,5
-8,1,2,16,7,learn,1,reached,241,5
-8,1,2,16,8,learn,1,reached,166,5
+8,1,2,16,7,learn,1,reached,242,5
+8,1,2,16,8,learn,1,reached,171,5
 8,1,2,16,9,learn,1,reached,138,5
 8,1,2,16,10,learn,1,reached,176,5
-8,1,2,16,11,learn,1,reached,108,5
+8,1,2,16,11,learn,1,reached,110,5
 8,1,2,16,12,learn,1,reached,120,5
 8,1,2,16,13,learn,1,reached,129,5
 8,1,2,16,14,learn,1,reached,118,5
 8,1,2,16,15,learn,1,reached,103,5
-8,1,3,16,3,learn,1,reached,633,4
+8,1,3,16,3,learn,1,reached,637,4
 8,1,3,16,4,learn,1,reached,278,4
 8,1,3,16,5,learn,1,reached,204,4
 8,1,3,16,6,learn,1,reached,165,4
@@ -929,11 +929,11 @@ n,depth,wide,open,sight,robot,ok,why,ticks,law
 8,1,3,16,8,learn,1,reached,151,4
 8,1,3,16,9,learn,1,reached,142,4
 8,1,3,16,10,learn,1,reached,171,4
-8,1,3,16,11,learn,1,reached,108,4
+8,1,3,16,11,learn,1,reached,110,4
 8,1,3,16,12,learn,1,reached,118,4
 8,1,3,16,13,learn,1,reached,138,4
 8,1,3,16,14,learn,1,reached,110,4
-8,1,3,16,15,learn,1,reached,108,4
+8,1,3,16,15,learn,1,reached,110,4
 8,2,1,16,3,learn,0,no way,1288,10
 8,2,1,16,4,learn,0,time,1500,10
 8,2,1,16,5,learn,0,no way,976,10
@@ -955,7 +955,7 @@ n,depth,wide,open,sight,robot,ok,why,ticks,law
 8,2,2,16,8,learn,1,reached,162,6
 8,2,2,16,9,learn,1,reached,138,6
 8,2,2,16,10,learn,1,reached,171,6
-8,2,2,16,11,learn,1,reached,108,6
+8,2,2,16,11,learn,1,reached,110,6
 8,2,2,16,12,learn,1,reached,121,6
 8,2,2,16,13,learn,1,reached,129,6
 8,2,2,16,14,learn,1,reached,119,6
@@ -965,10 +965,10 @@ n,depth,wide,open,sight,robot,ok,why,ticks,law
 8,2,3,16,5,learn,1,reached,205,5
 8,2,3,16,6,learn,1,reached,174,5
 8,2,3,16,7,learn,1,reached,183,5
-8,2,3,16,8,learn,1,reached,163,5
+8,2,3,16,8,learn,1,reached,165,5
 8,2,3,16,9,learn,1,reached,156,5
 8,2,3,16,10,learn,1,reached,171,5
-8,2,3,16,11,learn,1,reached,108,5
+8,2,3,16,11,learn,1,reached,110,5
 8,2,3,16,12,learn,1,reached,141,5
 8,2,3,16,13,learn,1,reached,153,5
 8,2,3,16,14,learn,1,reached,108,5
@@ -990,16 +990,16 @@ n,depth,wide,open,sight,robot,ok,why,ticks,law
 8,3,2,16,4,learn,0,time,1500,7
 8,3,2,16,5,learn,0,time,1500,7
 8,3,2,16,6,learn,0,time,1500,7
-8,3,2,16,7,learn,1,reached,225,7
+8,3,2,16,7,learn,1,reached,229,7
 8,3,2,16,8,learn,1,reached,162,7
 8,3,2,16,9,learn,1,reached,140,7
 8,3,2,16,10,learn,1,reached,171,7
-8,3,2,16,11,learn,1,reached,108,7
+8,3,2,16,11,learn,1,reached,110,7
 8,3,2,16,12,learn,1,reached,139,7
 8,3,2,16,13,learn,1,reached,129,7
 8,3,2,16,14,learn,1,reached,128,7
 8,3,2,16,15,learn,1,reached,111,7
-8,3,3,16,3,learn,0,time,1501,6
+8,3,3,16,3,learn,0,time,1500,6
 8,3,3,16,4,learn,0,time,1500,6
 8,3,3,16,5,learn,0,time,1500,6
 8,3,3,16,6,learn,1,reached,180,6
@@ -1007,9 +1007,9 @@ n,depth,wide,open,sight,robot,ok,why,ticks,law
 8,3,3,16,8,learn,1,reached,162,6
 8,3,3,16,9,learn,1,reached,149,6
 8,3,3,16,10,learn,1,reached,171,6
-8,3,3,16,11,learn,1,reached,108,6
+8,3,3,16,11,learn,1,reached,110,6
 8,3,3,16,12,learn,1,reached,140,6
-8,3,3,16,13,learn,1,reached,153,6
+8,3,3,16,13,learn,1,reached,154,6
 8,3,3,16,14,learn,1,reached,114,6
 8,3,3,16,15,learn,1,reached,132,6
 8,4,1,16,3,learn,0,no way,1264,12
@@ -1033,7 +1033,7 @@ n,depth,wide,open,sight,robot,ok,why,ticks,law
 8,4,2,16,8,learn,1,reached,183,8
 8,4,2,16,9,learn,1,reached,141,8
 8,4,2,16,10,learn,1,reached,171,8
-8,4,2,16,11,learn,1,reached,108,8
+8,4,2,16,11,learn,1,reached,110,8
 8,4,2,16,12,learn,1,reached,130,8
 8,4,2,16,13,learn,1,reached,136,8
 8,4,2,16,14,learn,1,reached,128,8
@@ -1042,7 +1042,7 @@ n,depth,wide,open,sight,robot,ok,why,ticks,law
 8,4,3,16,4,learn,0,time,1500,7
 8,4,3,16,5,learn,0,time,1500,7
 8,4,3,16,6,learn,0,time,1500,7
-8,4,3,16,7,learn,1,reached,207,7
+8,4,3,16,7,learn,1,reached,210,7
 8,4,3,16,8,learn,1,reached,162,7
 8,4,3,16,9,learn,1,reached,173,7
 8,4,3,16,10,learn,1,reached,179,7

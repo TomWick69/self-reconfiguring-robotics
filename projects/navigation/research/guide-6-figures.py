@@ -358,7 +358,54 @@ def drawers():
         for k in range(3): ax.plot(T-.32+.2*k,y,marker='o',ms=1.6,color=MUTED)
     save(fig,out/'drawers')
 
-groups={f.__name__:f for f in (flood,corridor,bits,suspects,pair,rings,body,hall,sunday,lamp,skis,nerve,drawers)}
+def ride():
+    """What waits in front of a ride decides whether it is allowed."""
+    fig,axes=plt.subplots(1,3,figsize=(WIDE,1.3))
+    fig.subplots_adjust(left=.005,right=.995,top=.83,bottom=.02,wspace=.08)
+    end,W,H=4,8,4
+    for ax,(title,front) in zip(axes,(('Allowed: the tiles ahead are free','free'),('Not allowed: a press comes down','press'),('Allowed: the raft itself comes','raft'))):
+        bare(ax); ax.set_aspect('equal'); ax.set_xlim(-.5,W+.5); ax.set_ylim(-.55,H-.45)
+        for x in range(W+1):
+            for y in range(H):
+                on=x<=end and (y in (1,2))
+                if front=='raft':
+                    # Water all around a raft that is three tiles long
+                    on=on and x>=end-2
+                    color='#cbd5dd' if on else '#bcd3f2'
+                    if x==end+1 and y in (1,2): color=OPEN
+                else:
+                    color='#cbd5dd' if on else FREE
+                    if x>end and x<=end+2 and front=='press': color=BLOCKED
+                tile(ax,x,y,color)
+                if on and x<end-1: arrow(ax,(x-.25,y),(x+.28,y),color=MUTED,lw=1,size=7)
+        for i in range(2):
+            for y in (1,2):
+                tile(ax,end-i,y,UP,.78,zorder=5)
+                arrow(ax,(end-i-.2,y),(end-i+.24,y),color='white',lw=1.1,size=7,zorder=6)
+        ax.add_patch(Rectangle((end-.45,.55),1.9,1.9,fill=False,edgecolor=INK,lw=1.2,ls=(0,(3,2)),zorder=7))
+        ax.set_title(title,fontsize=7.8,pad=4)
+    save(fig,out/'ride')
+
+def together():
+    """Two doors with the rhythms 3 and 4 are open together every twelve ticks."""
+    T=26
+    p,q=3,4
+    both=[t for t in range(T) if t%p==0 and t%q==0]
+    assert both==[0,12,24] and math.lcm(23,24)==552 and math.lcm(*range(1,25))==5354228880
+    fig,ax=plt.subplots(figsize=(WIDE,1.15))
+    fig.subplots_adjust(left=0,right=1,top=1,bottom=0)
+    bare(ax); ax.set_xlim(-6.6,T+.2); ax.set_ylim(2.6,-1.35)
+    for t in range(T):
+        ax.text(t,-.85,str(t),ha='center',va='center',fontsize=7.5,color=INK if t in both else MUTED,weight='bold' if t in both else 'normal')
+        tile(ax,t,0,FREE if t%p==0 else BLOCKED); tile(ax,t,1.1,FREE if t%q==0 else BLOCKED)
+    for t in both:
+        ax.add_patch(Rectangle((t-.53,-.55),1.06,2.2,fill=False,edgecolor=INK,lw=1.3,zorder=7))
+        ax.text(t,2.12,'both open',ha='center',va='center',fontsize=7.5)
+    ax.text(-.9,-.85,'Tick',ha='right',va='center',fontsize=7.5,color=MUTED)
+    ax.text(-.9,0,'Door 1, rhythm %d'%p,ha='right',va='center',fontsize=7.8); ax.text(-.9,1.1,'Door 2, rhythm %d'%q,ha='right',va='center',fontsize=7.8)
+    save(fig,out/'together')
+
+groups={f.__name__:f for f in (flood,corridor,bits,suspects,pair,rings,body,hall,sunday,lamp,skis,nerve,drawers,ride,together)}
 if __name__=='__main__':
     for name in sys.argv[1:] or groups:
         groups[name]()

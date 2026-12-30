@@ -145,7 +145,9 @@ def glance():
     ax.set_xticks([0,1],['no dip','with a dip']); ax.set_xlim(-.6,1.6); ax.set_ylim(0,100); ax.set_yticks([0,50,100],['0','50','100%'])
     ax.set_title('5  Climbing over things')
     ax=axes[1][2]
-    upright(ax,['in step','siphon','limit'],[24.6,6.0,5.7],[LEVEL,JOINT,PALE],['24.6','6.0','5.7'],top=29,width=.55)
+    s={r['mode']:r for r in rows('siphon') if r['study']=='buffer' and r['shape']=='hexagon' and r['stance']=='edge' and float(r['buffer'])==0}
+    v=[float(s['in step']['work']),float(s['siphon']['work']),float(s['siphon']['bound'])]
+    upright(ax,['in step','siphon','limit'],v,[LEVEL,JOINT,PALE],['%.1f'%x for x in v],top=32,width=.55)
     ax.set_yticks([0,10,20]); ax.set_title('6  Battery work per module')
     e=defaultdict(lambda:[0,0,0])
     for r in rows('explorer'):

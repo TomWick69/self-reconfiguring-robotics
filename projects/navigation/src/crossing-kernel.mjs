@@ -4,8 +4,20 @@ import siphon from './siphon.js';
 
 export const { definitions, stances, shape, dip } = lattice;
 export const { courses, defaults, fitted } = crossing;
-export const { ease, torque, tick, flows, battery, alone, bound, stagger, listen, sweep, tune } =
-  siphon;
+export const {
+  MOTOR,
+  ease,
+  torque,
+  tick,
+  flows,
+  battery,
+  alone,
+  bound,
+  stagger,
+  listen,
+  sweep,
+  tune,
+} = siphon;
 
 /** A low cluster waiting in front of the obstacle, for swarms that never get going. */
 function lineup(base, stance, count) {

@@ -170,20 +170,28 @@ def margins():
     fig.legend([Line2D([],[],color=c,lw=0,marker=s,ms=6) for *_,c,s in looks],[l[2] for l in looks],loc='upper left',bbox_to_anchor=(.1,1.02),ncol=4,handletextpad=.3,columnspacing=1.4)
     save(fig,out/'margins')
 def lever():
-    """The same weight on longer and longer arms."""
-    fig,axes=plt.subplots(1,2,figsize=(WIDE,1.75),width_ratios=(1.25,1)); fig.subplots_adjust(left=.01,right=.985,top=.86,bottom=.18,wspace=.14)
-    ax=axes[0]; bare(ax); ax.set_xlim(-.75,3.4); ax.set_ylim(-.95,1.15); ax.set_aspect('equal'); ax.set_title('A pod on an arm')
-    ax.add_patch(Rectangle((-.5,-.72),1,.72+.4,facecolor='#dfe4e6',edgecolor=FAINT,lw=.7)); ax.plot([0,2.0],[0,0],color=INK,lw=2.4,solid_capstyle='round',zorder=3)
-    ax.add_patch(Circle((0,0),.11,facecolor='white',edgecolor=INK,lw=1.4,zorder=5))
-    for x,al in ((1,.35),(2,1)):
-        ax.add_patch(FancyBboxPatch((x-.33,-.33),.66,.66,boxstyle='round,pad=0,rounding_size=.1',facecolor='#f6b53c',edgecolor=INK,lw=.8,alpha=al,zorder=4)); 
-    arrow(ax,(2,-.33),(2,-.9),INK); ax.text(2.42,-.62,'weight 2.9 N',fontsize=7.5,va='center')
-    ax.annotate('',(2,.62),(0,.62),arrowprops=dict(arrowstyle='<->',color=MUTED,lw=.8)); ax.text(1,.68,'lever 0.2 m',ha='center',va='bottom',fontsize=7.5,color=MUTED)
-    b=axes[1]; reach=[('beside the rail',2**.5),('in line',2),('swinging out',5**.5)]
-    b.barh(range(3),[r for _,r in reach],height=.56,color=[GOLD]*3)
-    for y,(n,r) in enumerate(reach): b.text(.06,y,n,va='center',fontsize=7.5,color=INK); b.text(max(r,1.8)+.05 if r<1.8 else r+.05,y,f'{r*2.943*.1:.2f} N m',va='center',fontsize=7.5)
-    b.axvline(1.8,color='#c8283c',lw=1.2); b.text(1.8,-.56,'light arm holds 1.8',ha='center',va='bottom',fontsize=7.5,color='#a01e30')
-    b.set_yticks([]); b.grid(False); b.set_xlim(0,3); b.set_ylim(2.5,-.5); b.set_xticks([0,1,2,3]); b.set_xlabel('Load on the hub, in module weights \N{MULTIPLICATION SIGN} cells')
+    """A pod goes around the end of the rail, and the load on its guide."""
+    fig,axes=plt.subplots(1,2,figsize=(WIDE,1.95),width_ratios=(1,1.35)); fig.subplots_adjust(left=.01,right=.985,top=.87,bottom=.17,wspace=.1)
+    ax=axes[0]; bare(ax); ax.set_xlim(-.6,2.95); ax.set_ylim(-.95,1.5); ax.set_aspect('equal'); ax.set_title('From above: around the end of the rail')
+    box=lambda x,y,color,al=1: ax.add_patch(FancyBboxPatch((x-.36,y-.36),.72,.72,boxstyle='round,pad=0,rounding_size=.1',facecolor=color,edgecolor=INK,lw=.8,alpha=al,zorder=2))
+    ax.plot([0,1],[0,0],color='#aab3b8',lw=7,zorder=1)
+    for x,name in ((0,'middle'),(1,'end')): box(x,0,'#dfe4e6'); ax.text(x,-.44,name,ha='center',va='top',fontsize=7.5,color=MUTED)
+    for x,y,al in ((1,1,.45),(2,1,.45),(2,0,1)): box(x,y,'#f6b53c',al)
+    for p,q in (((1.37,1.2),(1.63,1.2)),((2.2,.63),(2.2,.37))): arrow(ax,p,q,MUTED)
+    for (x,y),name,at,side in (((1,1),'1',(.93,.5),'right'),((2,1),'1.41',(1.66,.5),'left'),((2,0),'1',(1.5,-.17),'center')):
+        ax.plot([1,x],[0,y],color=INK,lw=1.5,zorder=4); ax.plot(x,y,'o',ms=3.6,color=INK,zorder=5)
+        ax.text(*at,name,ha=side,va='center',fontsize=8,zorder=6)
+    ax.plot(1,0,'o',ms=6,color='white',mec=INK,mew=1.3,zorder=6)
+    b=axes[1]; reach=[('beside the end',1),('at the corner',2**.5),('in front of the end',1)]
+    for k,(weight,color) in enumerate(((1,GOLD),(2,'#e2c886'))):
+        for y,(n,r) in enumerate(reach):
+            b.barh(y+.38*k-.19,weight*r,height=.34,color=color); b.text(.07,y+.38*k-.19,f'{weight*r*2.943*.1:.2f} N m',va='center',fontsize=7,color=INK if k else 'white')
+    for y,(n,_) in enumerate(reach): b.text(-.08,y,n,ha='right',va='center',fontsize=7.5)
+    for x,name,color,side in ((1.8,'light arm holds 1.8','#c8283c','center'),(5,'heavy arm holds 5','#52647a','right')):
+        b.axvline(x,color=color,lw=1.2,zorder=3); b.text(x+(.1 if side=='right' else 0),-.52,name,ha=side,va='bottom',fontsize=7.5,color=color)
+    for y,name,color in ((-.19,'pod of one weight',GOLD),(.19,'pod of two weights','#e2c886')):
+        b.barh(y,.18,left=2.4,height=.24,color=color); b.text(2.67,y,name,va='center',fontsize=7.5)
+    b.set_yticks([]); b.grid(False); b.spines['left'].set_visible(False); b.set_xlim(-1.75,5.35); b.set_ylim(2.5,-.5); b.set_xticks([0,1,2,3,4,5]); b.set_xlabel('Load on the guide, in module weights \N{MULTIPLICATION SIGN} cells')
     save(fig,out/'lever')
 def roll():
     """A hexagonal prism rolls over its neighbors: up in the first half of the turn, down in the second."""
@@ -207,28 +215,31 @@ def roll():
     ax.text(X+.18,.62,'one roll carries it\n1.26 edges forward',va='center',fontsize=8,color=MUTED,linespacing=1.2)
     save(fig,out/'roll')
 def power():
-    """Climbing, falling and battery power of the two gaits."""
+    """What rising modules draw, what sinking ones feed in and what the battery adds, for the two gaits."""
     rows=[r for r in table('siphon-traces') if r['shape']=='hexagon']
     fig,axes=plt.subplots(1,2,figsize=(WIDE,1.75),sharey=True); fig.subplots_adjust(left=.045,right=.995,top=.86,bottom=.2,wspace=.05)
     for ax,mode,title in zip(axes,('in step','siphon'),('In step: all rise together','Siphon gait: half a beat apart')):
         r=[x for x in rows if x['mode']==mode]; t=[x['beat'] for x in r]
-        ax.fill_between(t,[100*x['climbing'] for x in r],color=UP,alpha=.22,lw=0); ax.fill_between(t,[100*x['falling'] for x in r],color=DOWN,alpha=.22,lw=0)
-        ax.plot(t,[100*x['climbing'] for x in r],color=UP,lw=1.1); ax.plot(t,[100*x['falling'] for x in r],color=DOWN,lw=1.1); ax.plot(t,[100*x['battery'] for x in r],color=INK,lw=2)
-        ax.set_xlim(t[0],t[-1]); ax.set_ylim(0,None); ax.set_title(title); ax.set_xlabel('Beats'); ax.set_yticks([0,5,10,15])
-    keys(axes[1],[('climbing',UP,'-'),('falling',DOWN,'-'),('battery',INK,'-')],loc='upper right',ncol=3,borderaxespad=0)
+        ax.fill_between(t,[100*x['climbing'] for x in r],color=UP,alpha=.22,lw=0); ax.fill_between(t,[100*x['returned'] for x in r],color=DOWN,alpha=.22,lw=0)
+        ax.plot(t,[100*x['climbing'] for x in r],color=UP,lw=1.1); ax.plot(t,[100*x['returned'] for x in r],color=DOWN,lw=1.1); ax.plot(t,[100*x['battery'] for x in r],color=INK,lw=2)
+        ax.set_xlim(t[0],t[-1]); ax.set_ylim(0,None); ax.set_title(title); ax.set_xlabel('Beats'); ax.set_yticks([0,5,10,15,20])
+    keys(axes[1],[('climbing draws',UP,'-'),('falling feeds in',DOWN,'-'),('battery',INK,'-')],loc='upper right',ncol=3,borderaxespad=0)
     save(fig,out/'power')
 def length():
-    """Battery work against the length of the swarm and against the losses of the line."""
+    """Battery work against the length of the swarm and against the losses between a falling module and the line."""
+    motor=.8**.5
     fig,(a,b)=plt.subplots(1,2,figsize=(WIDE,1.85)); fig.subplots_adjust(left=.05,right=.985,top=.86,bottom=.2,wspace=.16)
     for mode,c in (('in step','#7f8691'),('siphon','#1f9277')):
         pts=[(r['modules'],r['work']) for r in table('siphon',study='size',shape='hexagon',stance='edge',lanes=2,mode=mode)]
         dots(a,pts,c); a.text(pts[-1][0]-12,pts[-1][1]+(-.6 if mode=='in step' else 2.6),f'{pts[-1][1]:.1f}',ha='right',fontsize=7.5)
-        pts=[(r['share'],r['work']) for r in table('siphon',study='share',shape='hexagon',stance='edge',modules=128,mode=mode)]
+        # The climbing motors stay the same, so the rest of the share is the way to the line.
+        pts=[(r['share']/motor,r['work']) for r in table('siphon',study='share',shape='hexagon',stance='edge',modules=128,mode=mode)]
         b.plot(*zip(*pts),color=c,lw=1.8)
-    a.set_xlim(20,266); a.set_ylim(0,52); a.set_xticks([48,128,256]); a.set_yticks([0,20,40]); a.set_xlabel('Modules in two lanes'); a.set_title('Battery work per module')
+        now=table('siphon',study='buffer',shape='hexagon',stance='edge',modules=128,mode=mode,buffer=0)[0]['work']
+        b.plot(motor,now,'o',ms=5,color=INK,mec='white'); b.text(motor-.02,now+(1.5 if mode=='in step' else -2.6),f'{now:.1f}',ha='center' if mode=='in step' else 'right',fontsize=7.5)
+    a.set_xlim(20,266); a.set_ylim(0,58); a.set_xticks([48,128,256]); a.set_yticks([0,20,40]); a.set_xlabel('Modules in two lanes'); a.set_title('Battery work per module')
     keys(a,[('in step','#7f8691','dot'),('siphon gait','#1f9277','dot')],loc='upper left',borderaxespad=.2)
-    b.set_xlim(0,1); b.set_ylim(0,32); b.set_xticks([0,.2,.4,.6,.8,1]); b.set_xticklabels(['0','20%','40%','60%','80%','all']); b.set_yticks([0,10,20,30]); b.set_xlabel('Part of the falling work that arrives'); b.set_title('Two lanes of 64')
-    b.plot([.8,.8],[6.02,24.6],'o',ms=5,color=INK,mec='white'); b.text(.78,7.3,'6.0',ha='right',fontsize=7.5); b.text(.8,26,'24.6',ha='center',fontsize=7.5)
+    b.set_xlim(0,1); b.set_ylim(0,35); b.set_xticks([0,.2,.4,.6,.8,1]); b.set_xticklabels(['0','20%','40%','60%','80%','all']); b.set_yticks([0,10,20,30]); b.set_xlabel('Part of the falling work that reaches the wire'); b.set_title('Two lanes of 64')
     save(fig,out/'length')
 def size():
     """Joules per module for one crossing: gravity grows with the fourth power of the size, electronics do not."""
@@ -325,16 +336,16 @@ def swing():
     ends(ax,named,.13); ax.set_xlim(0,100.8); ax.set_ylim(-.9,.9); ax.set_yticks([-.5,0,.5],['\N{MINUS SIGN}0.5','0','0.5']); ax.set_xticks([0,25,50,75,100],['start','a quarter','top','three quarters','landed']); ax.set_title('Lever between the hinge and the weight, in cube edges'); save(fig,out/'swing')
 def taker():
     """The battery pays for the part of the climbing that the falling does not cover."""
-    t=np.linspace(0,2,801); eta=.8
-    def net(s): return np.pi*np.sin(np.pi*(s%1))*np.sin(np.radians(60)*(-np.cos(np.pi*(s%1))))
+    t=np.linspace(0,2,801); motor=.8**.5
     # power against gravity of one hexagonal prism: weight times rate of the lift
     def lift(s):
         u=s%1; th=np.radians(60)*np.cos(np.pi*u); return .72741*np.sin(th)*np.radians(60)*np.pi*np.sin(np.pi*u)
     a=lift(t); b=lift(t+.5); fig,axes=plt.subplots(1,2,figsize=(WIDE,1.95),sharey=True); fig.subplots_adjust(left=.045,right=.995,top=.77,bottom=.19,wspace=.05)
     for ax,parts,title in zip(axes,((a,a),(a,b)),('In step','Half a beat apart')):
-        u=sum(np.maximum(0,x) for x in parts)/2; d=sum(np.maximum(0,-x) for x in parts)/2; need=np.maximum(0,u-eta*d)
-        ax.plot(t,u,color=UP,lw=1.4); ax.plot(t,eta*d,color=DOWN,lw=1.4); ax.fill_between(t,eta*d,u,where=u>eta*d,color=INK,alpha=.28,lw=0); w=np.trapezoid(need,t); ax.set_title('%s: the battery pays %.2f'%(title,w)); print(title,w,np.trapezoid(u,t)); ax.set_xlabel('Beats'); ax.set_xlim(0,2); ax.set_xticks([0,.5,1,1.5]); ax.set_yticks([0,.5,1]); ax.set_ylim(0,1.35)
-    fig.legend([Line2D([],[],color=UP),Line2D([],[],color=DOWN),Rectangle((0,0),1,1,fc=INK,alpha=.28,ec='none')],['climbing needs u','falling delivers \N{GREEK SMALL LETTER ETA}d','battery'],loc='upper left',bbox_to_anchor=(.035,1.03),ncol=3); save(fig,out/'taker')
+        # Electric power: a motor draws more than it lifts, and a generator feeds in less than falls.
+        u=sum(np.maximum(0,x) for x in parts)/2/motor; d=sum(np.maximum(0,-x) for x in parts)/2*motor; need=np.maximum(0,u-d)
+        ax.plot(t,u,color=UP,lw=1.4); ax.plot(t,d,color=DOWN,lw=1.4); ax.fill_between(t,d,u,where=u>d,color=INK,alpha=.28,lw=0); w=np.trapezoid(need,t); ax.set_title('%s: the battery pays %.2f'%(title,w)); print(title,w,np.trapezoid(u,t)); ax.set_xlabel('Beats'); ax.set_xlim(0,2); ax.set_xticks([0,.5,1,1.5]); ax.set_yticks([0,.5,1,1.5]); ax.set_ylim(0,1.5)
+    fig.legend([Line2D([],[],color=UP),Line2D([],[],color=DOWN),Rectangle((0,0),1,1,fc=INK,alpha=.28,ec='none')],['climbing draws','falling feeds in','battery'],loc='upper left',bbox_to_anchor=(.035,1.03),ncol=3); save(fig,out/'taker')
 def limit():
     """The proof of the limit with six moments."""
     fig,axes=plt.subplots(2,2,figsize=(WIDE,2.85),height_ratios=(1,1)); fig.subplots_adjust(left=.05,right=.995,top=.9,bottom=.12,wspace=.1,hspace=.5)
@@ -355,10 +366,11 @@ def waves():
 def balancebook():
     """The energy books of the swarm of the paper, per module."""
     fig,ax=plt.subplots(figsize=(WIDE,1.5)); fig.subplots_adjust(left=.2,right=.985,top=.8,bottom=.18)
-    rows=[('No wire',28.1,0),('Wire, in step',24.6,0),('Wire, siphon gait',6.0,0),('Proven limit',5.7,0)]
-    for y,(n,v,_) in enumerate(rows):
+    r={x['mode']:x for x in table('siphon',study='buffer',shape='hexagon',stance='edge',modules=128,buffer=0)}
+    rows=[('No wire',r['alone']['work']),('Wire, in step',r['in step']['work']),('Wire, siphon gait',r['siphon']['work']),('Proven limit',r['siphon']['bound'])]
+    for y,(n,v) in enumerate(rows):
         ax.barh(y,v,height=.58,color='#1f9277' if y==2 else ('#8d99a0' if y<2 else '#d5dbdf')); ax.text(v+.3,y,f'{v:.1f}',va='center',fontsize=8); ax.text(-.4,y,n,ha='right',va='center',fontsize=8)
-    ax.set_ylim(3.5,-.5); ax.set_xlim(0,31); ax.set_yticks([]); ax.set_xticks([0,10,20,30]); ax.grid(False); ax.grid(True,axis='x'); ax.set_title('Battery work per module, in lifts by one cube edge',x=-.2,ha='left'); save(fig,out/'balancebook')
+    ax.set_ylim(3.5,-.5); ax.set_xlim(0,35); ax.set_yticks([]); ax.set_xticks([0,10,20,30]); ax.grid(False); ax.grid(True,axis='x'); ax.set_title('Battery work per module. One unit is the work of a lift by one cube edge',x=-.2,ha='left'); save(fig,out/'balancebook')
 
 if __name__=='__main__':
     for part in sys.argv[1:] or ('board','atlas','swarm','charts','steps'):

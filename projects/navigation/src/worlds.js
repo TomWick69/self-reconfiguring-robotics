@@ -16,10 +16,15 @@ const FLOOR = 0,
   CRACKED = 3,
   /** Blocks the way but not the view. */
   POST = 4;
-/** What a cell does during one tick. From RIDE on the ground carries its load one cell. */
+/**
+ * What a cell does during one tick. RIDE plus a way: the ground carries its load one cell
+ * that way. COME plus a way: a raft moves that way and comes over this cell. Nobody can
+ * stand there, but whoever rides on the raft arrives with it.
+ */
 const FREE = 0,
   STOP = 1,
-  RIDE = 2;
+  RIDE = 2,
+  COME = 6;
 const ways = [
   [1, 0],
   [0, 1],
@@ -183,13 +188,14 @@ function touched(world, m, tick) {
         for (let x = Math.floor(m.x - r); x <= Math.ceil(m.x + r); x++)
           if (gap(x, y, m.x, at) < m.r + slack) add(x, y);
     } else if (m.type === 'arm') {
-      const slack = (TAU * m.long) / Math.abs(m.turn) / STEPS / 2 + 1e-6;
+      const slack = (TAU * m.long) / Math.abs(m.turn) / STEPS / 2 + 1e-6,
+        far = m.long + m.r + slack;
       for (let a = 0; a < m.arms; a++) {
         const angle = heading(m, t) + (TAU * a) / m.arms,
           bx = m.x + m.long * Math.cos(angle),
           by = m.y + m.long * Math.sin(angle);
-        for (let y = Math.floor(m.y - m.long - 1); y <= m.y + m.long + 1; y++)
-          for (let x = Math.floor(m.x - m.long - 1); x <= m.x + m.long + 1; x++)
+        for (let y = Math.floor(m.y - far); y <= Math.ceil(m.y + far); y++)
+          for (let x = Math.floor(m.x - far); x <= Math.ceil(m.x + far); x++)
             if (gapSegment(x, y, m.x, m.y, bx, by) < m.r + slack) add(x, y);
       }
     } else if (m.type === 'tide') {
@@ -197,9 +203,10 @@ function touched(world, m, tick) {
       for (let c = 0; c < W * H; c++)
         if (world.ground[c] === FLOOR && world.height[c] < top) cells.add(c);
     } else if (m.type === 'lamp') {
-      const slack = (TAU * m.reach) / Math.abs(m.turn) / STEPS / 2 + 0.13;
-      for (let y = Math.floor(m.y - m.reach); y <= m.y + m.reach; y++)
-        for (let x = Math.floor(m.x - m.reach); x <= m.x + m.reach; x++) {
+      const slack = (TAU * m.reach) / Math.abs(m.turn) / STEPS / 2 + 0.13,
+        far = m.reach + slack;
+      for (let y = Math.floor(m.y - far); y <= Math.ceil(m.y + far); y++)
+        for (let x = Math.floor(m.x - far); x <= Math.ceil(m.x + far); x++) {
           const c = x + W * y;
           if (x < 0 || y < 0 || x >= W || y >= H || cells.has(c) || world.ground[c] === WALL)
             continue;
@@ -238,11 +245,26 @@ function timetable(world) {
         rows: Array.from({ length: period }, (_, k) => {
           const [cells, way] = travel(m, k),
             at = m.type === 'ferry' ? cells : 0,
-            out = [];
+            go = (m.way + (way < 0 ? 2 : 0)) % 4,
+            out = [],
+            front = [];
           for (let j = 0; j < m.h; j++)
-            for (let i = 0; i < m.w; i++)
-              out.push(m.x + i + at * ways[m.way][0] + W * (m.y + j + at * ways[m.way][1]));
-          return { cells: out, symbol: way ? RIDE + ((m.way + (way < 0 ? 2 : 0)) % 4) : FREE };
+            for (let i = 0; i < m.w; i++) {
+              const x = m.x + i + at * ways[m.way][0],
+                y = m.y + j + at * ways[m.way][1];
+              out.push(x + W * y);
+              if (way && m.type === 'ferry') front.push([x + ways[go][0], y + ways[go][1]]);
+            }
+          return {
+            cells: out,
+            symbol: way ? RIDE + go : FREE,
+            /** Cells that a raft comes over in this tick. It cannot come over a wall. */
+            front: front
+              .filter(([x, y]) => x >= 0 && y >= 0 && x < W && y < H)
+              .map(([x, y]) => x + W * y)
+              .filter((c) => !out.includes(c) && ![WALL, POST].includes(world.ground[c])),
+            come: COME + go,
+          };
         }),
       };
     return {
@@ -261,15 +283,17 @@ function timetable(world) {
       let out = memo.get(tick);
       if (out) return out;
       out = base.slice();
-      for (const pass of [0, 1])
-        for (const { thing, period, rows } of tables) {
-          // Whatever hits a cell counts more than what carries it.
-          const carries = thing.type === 'ferry' || thing.type === 'belt';
-          if (carries === !!pass) continue;
-          const { slip } = thing,
-            row = rows[(tick + (slip && tick >= slip.at ? slip.by : 0)) % period];
-          for (const c of row.cells) if (carries || world.ground[c] !== WALL) out[c] = row.symbol;
-        }
+      const rows = tables.map(({ thing: { type, slip }, period, rows }) => ({
+        ...rows[(tick + (slip && tick >= slip.at ? slip.by : 0)) % period],
+        carries: type === 'ferry' || type === 'belt',
+      }));
+      // Whatever hits a cell counts more than what carries it, and a raft that is there
+      // counts more than one that comes.
+      for (const { front, come } of rows) for (const c of front ?? []) out[c] = come;
+      for (const { cells, symbol, carries } of rows)
+        if (carries) for (const c of cells) out[c] = symbol;
+      for (const { cells, carries } of rows)
+        if (!carries) for (const c of cells) if (world.ground[c] !== WALL) out[c] = STOP;
       if (memo.size > 400) memo.clear();
       memo.set(tick, out);
       return out;
@@ -422,7 +446,21 @@ function create(kind, seed = 0, n = 8, options = {}) {
     height: null,
     water: null,
   };
-  const period = (a, b) => Math.min(options.longest ?? 24, pick(a, b));
+  const longest = options.longest ?? 24,
+    period = (a, b) => Math.min(longest, pick(a, b));
+  /**
+   * A plan of stops and goes, in ticks. If it takes longer than the longest rhythm that is
+   * asked for, its stops get shorter, the longest one first.
+   */
+  const round = (parts) => {
+    const long = () => parts.reduce((sum, [ticks]) => sum + ticks, 0);
+    while (long() > longest) {
+      const most = parts.reduce((a, b) => (!b[1] && b[0] > (a?.[0] ?? 1) ? b : a), null);
+      if (!most) throw Error('Rafts and belts need a longer rhythm.');
+      most[0]--;
+    }
+    return parts.flatMap(([ticks, go]) => new Array(ticks).fill(go));
+  };
 
   /** A column of presses from wall to wall. */
   const presses = (x, w) => {
@@ -448,12 +486,12 @@ function create(kind, seed = 0, n = 8, options = {}) {
         h = Math.ceil(n / w),
         steps = wide - w;
       if (y + h > H - 3) break;
-      const plan = [
-        ...new Array(pick(4, 6)).fill(0),
-        ...new Array(steps).fill(1),
-        ...new Array(pick(4, 6)).fill(0),
-        ...new Array(steps).fill(-1),
-      ];
+      const plan = round([
+        [pick(4, 6), 0],
+        [steps, 1],
+        [pick(4, 6), 0],
+        [steps, -1],
+      ]);
       const phase = pick(0, plan.length - 1);
       things.push({ type: 'ferry', x: x0, y, w, h, way: 0, plan, period: plan.length, phase });
       y += h + pick(1, 3);
@@ -464,11 +502,16 @@ function create(kind, seed = 0, n = 8, options = {}) {
     const go = pick(3, 6),
       stop = pick(4, 6),
       back = chance(0.5),
-      plan = [
-        ...new Array(stop).fill(0),
-        ...new Array(go).fill(1),
-        ...(back ? [...new Array(pick(2, 4)).fill(0), ...new Array(go).fill(-1)] : []),
-      ],
+      plan = round([
+        [stop, 0],
+        [go, 1],
+        ...(back
+          ? [
+              [pick(2, 4), 0],
+              [go, -1],
+            ]
+          : []),
+      ]),
       way = chance(0.5) ? 1 : 3,
       phase = pick(0, plan.length - 1);
     things.push({ type: 'belt', x, y, w, h, way, plan, period: plan.length, phase });
@@ -746,6 +789,7 @@ module.exports = {
   FREE,
   STOP,
   RIDE,
+  COME,
   ways,
   kinds,
   rng,

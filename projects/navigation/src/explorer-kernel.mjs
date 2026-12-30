@@ -3,7 +3,7 @@ import explorer from './explorer.js';
 import body from './body.js';
 import memory from './memory.js';
 
-export const { W, H, LEFT, RIGHT, FLOOR, WALL, HOLE, CRACKED, POST, FREE, STOP, RIDE } = worlds;
+export const { W, H, LEFT, RIGHT, FLOOR, WALL, HOLE, CRACKED, POST, FREE, STOP, COME } = worlds;
 export const { kinds, ways, swing, level, heading, down, travel, rhythm } = worlds;
 export const { minds, defaults } = explorer;
 export const { library } = body;
@@ -25,6 +25,9 @@ export const HIDDEN = 0,
   NOW = 16,
   /** Added if the robot is sure what the cell does from now on. */
   SETTLED = 64;
+
+/** Nobody can stand where a raft is about to arrive, so that counts as blocked. */
+const sign = (symbol) => NOW * (symbol === FREE ? 1 : symbol === STOP || symbol >= COME ? 2 : 3);
 
 /** One small picture of the robot's knowledge for every tick. */
 export function film(world, run) {
@@ -69,15 +72,15 @@ export function film(world, run) {
       cells.push(c);
     }
     for (const entry of row) {
-      const c = entry >> 3,
-        symbol = entry & 7;
+      const c = entry >> 4,
+        symbol = entry & 15;
       if (first[c] < 0) first[c] = t;
       if (!known.has(c)) {
         known.add(c);
         cells.push(c);
       }
       const news = mind.note(c, t, symbol);
-      state[at + c] = SEEN + NOW * (symbol === FREE ? 1 : symbol === STOP ? 2 : 3);
+      state[at + c] = SEEN + sign(symbol);
       if (!news || all) continue;
       if (moved[c]) {
         let count = 0;
@@ -93,9 +96,8 @@ export function film(world, run) {
         continue;
       }
       if (all) {
-        const q = table.symbols(t)[c];
         state[at + c] = busy[c]
-          ? (code & SEEN) + SETTLED + MOVES + NOW * (q === FREE ? 1 : q === STOP ? 2 : 3)
+          ? (code & SEEN) + SETTLED + MOVES + sign(table.symbols(t)[c])
           : (code & SEEN) + SETTLED + PROVEN;
         share[at + c] = 255;
         continue;
@@ -108,7 +110,7 @@ export function film(world, run) {
       if (moved[c]) {
         // What it does not see it may still know by heart.
         const q = code ? 0 : mind.tell(c, t);
-        if (!code && q >= 0) code = NOW * (q === FREE ? 1 : q === STOP ? 2 : 3);
+        if (!code && q >= 0) code = sign(q);
         state[at + c] = code | MOVES | (sure[c] === 255 ? SETTLED : 0);
       } else state[at + c] = code | QUIET;
       share[at + c] = sure[c];
@@ -137,8 +139,8 @@ function meetings(world, run) {
   run.log.forEach((row, t) => {
     if (!seen.includes(-1)) return;
     for (const entry of row) {
-      const c = entry >> 3,
-        symbol = entry & 7;
+      const c = entry >> 4,
+        symbol = entry & 15;
       if (symbol === FREE && !water.has(c)) continue;
       world.things.forEach((m, i) => {
         if (seen[i] < 0 && touches(m, c % W, Math.floor(c / W), c, symbol)) seen[i] = t;

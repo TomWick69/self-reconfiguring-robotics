@@ -9,7 +9,11 @@
  * The worlds and the planner were developed on seeds below 30. Everything here uses
  * seeds from 100 on. One rule was added after a first run of this study: the robot keeps
  * looking until it has learned something. So everything ran again, and "fresh" uses
- * worlds that nobody had seen before. Every run was replayed by tests/explorer-audit.js. */
+ * worlds that nobody had seen before. Every run was replayed by tests/explorer-audit.js.
+ * It checks every look, and for a careful robot also a certain way back in every tick.
+ *
+ * "limit" only asks whether any way exists. "starts" counts the ticks at which it began a
+ * search, and "whole" is 1 if these starts cover everything that the machines ever do. */
 'use strict';
 const fs = require('node:fs'),
   { resolve } = require('node:path'),
@@ -200,10 +204,10 @@ function drive(job) {
       ok: +run.ok,
       why: run.why,
     };
-  if (job.robot === 'limit') return row;
+  if (job.robot === 'limit') return { ...row, starts: run.stats.starts, whole: +run.stats.whole };
   const steady = !job.slip && bound >= 24 && !watch,
     careful = steady && ['learn', 'stiff', 'avoid'].includes(job.robot),
-    seen = audit(build(job), run, { careful, retreat: careful ? 7 : 0, samples: 4 }),
+    seen = audit(build(job), run, { careful, samples: 4 }),
     { stats } = run;
   if (careful && run.why === 'hit') throw Error('A careful robot was hit');
   return {
@@ -429,6 +433,8 @@ const columns = [
   'slowest',
   'enter',
   'leave',
+  'starts',
+  'whole',
 ];
 /** A run that fails its check must not stop the others, but nothing is written then. */
 function attempt(job) {

@@ -89,19 +89,17 @@ function constraints() {
   };
 }
 function settingsText() {
-  const { jam, stable, pricey, pad, massRatio, dynamic, acceleration, grip, rating } =
+  const { jam, stable, pricey, pad, massRatio, dynamic, acceleration, grip, rating, skidLoads } =
     constraints();
+  const speeds = acceleration + ' g (sprint ' + (2 * acceleration).toFixed(2) + ' g), μ ' + grip;
   return [
     $('yaw').checked && 'Differential drive with yaw',
     jam ? 'Left pod jammed' : 'All drives available',
+    skidLoads && 'Skid stability at ' + speeds + ', pad ' + pad,
     stable && 'Support required (pad ' + pad + ', pod mass ' + massRatio + '×)',
     dynamic &&
       'Load check at ' +
-        acceleration +
-        ' g (sprint ' +
-        (2 * acceleration).toFixed(2) +
-        ' g), μ ' +
-        grip +
+        speeds +
         ', ' +
         rating +
         ' arms' +
@@ -138,7 +136,8 @@ function stop() {
 function stopAction() {
   stop();
 }
-function load(m) {
+/** Show a map. A mission from a file keeps the load settings that it came with. */
+function load(m, imported = false) {
   const key = $('model').value;
   const spine = Object.hasOwn(F.spines, key);
   $('designTools').hidden = !spine;
@@ -147,7 +146,10 @@ function load(m) {
   $('balanceLabel').hidden = $('supportBox').hidden = !spine;
   if (!spine) {
     $('jam').checked = $('stable').checked = false;
-    setLoads(0.35, 1, false, { skidLoads: $('skidLoads').checked });
+    // The controls for loads are hidden here, so nothing may linger from another design.
+    const { pad, acceleration, grip, skidLoads } = constraints();
+    if (imported && skidLoads) setLoads(pad, 1, false, { acceleration, grip, skidLoads });
+    else setLoads(0.35, 1, false, { skidLoads });
   }
   for (const item of extras) item.hidden = item.disabled = !spine;
   if (!spine && Object.hasOwn(F.layouts, $('scenario').value)) $('scenario').value = 'slot';
@@ -967,7 +969,7 @@ $('file').onchange = async () => {
     $('seed').value = d.seed;
     $('locked').checked = d.fixed;
     $('budget').value = d.budget;
-    load(m);
+    load(m, true);
     if (legacy) notice('Replanning legacy cube mission with grounded anchors.');
   } catch (err) {
     notice('Import failed. ' + err.message);

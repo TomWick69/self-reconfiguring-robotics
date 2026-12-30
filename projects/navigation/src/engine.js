@@ -143,8 +143,9 @@
     }
     return null;
   }
-  // Enumerate simple perimeter witnesses. A repeated vertex would form a
-  // nonnegative-cost loop, so removing it preserves feasibility. Keep the
+  // Enumerate all ways that never stop in the same cell twice. Stopping there again would close a
+  // loop of nonnegative cost, so leaving the loop out keeps the way feasible. The empty outer cell
+  // of a corner may still be passed twice, for example at a niche that is one cell wide. Keep the
   // original shortest witness first for deterministic study replay.
   function* routes(core, start, end, limit, first) {
     const c = new Set(core),
@@ -160,6 +161,8 @@
           yield path.map((t) => ({ ...t }));
         return;
       }
+      // Between two walls the same slide has two supports. It is one way, not two.
+      const tried = new Set();
       for (const d of dirs) {
         const support = p + d;
         if (!c.has(support)) continue;
@@ -168,7 +171,8 @@
           const slide = c.has(support + t),
             to = slide ? p + t : support + t;
           const n = length + (slide ? 1 : 2);
-          if (visited.has(to) || n > limit) continue;
+          if (visited.has(to) || n > limit || (slide && tried.has(to))) continue;
+          if (slide) tried.add(to);
           visited.add(to);
           path.push({ from: p, to, via: slide ? null : p + t, support });
           yield* visit(to, n);
@@ -179,14 +183,33 @@
     }
     yield* visit(start, 0);
   }
+  // A catalog of connected shapes has many transfers and few different steps. Share equal cells
+  // and equal steps between them, which saves most of the memory.
+  const cellsSeen = new Map(),
+    stepsSeen = new Map();
+  function shared(cache, key, make) {
+    let v = cache.get(key);
+    if (!v) cache.set(key, (v = make()));
+    return v;
+  }
+  /** The same way in the other direction. */
+  function reversed(path) {
+    return path
+      .map((t) => ({
+        from: t.to,
+        to: t.from,
+        via: t.via,
+        support: t.via === null ? t.support + t.to - t.from : t.support,
+      }))
+      .reverse();
+  }
   function arc(a, b, core, trace, shift = 0, alternate = false) {
     const c = new Set(core),
       sweep = new Set();
     let attach = 0,
       detach = 0,
       turns = 0;
-    for (const step of trace) {
-      const { from, to, via } = step;
+    trace = trace.map(({ from, to, via, support }) => {
       if (via !== null) {
         turns++;
         sweep.add(via);
@@ -195,18 +218,26 @@
       const before = dirs.map((d) => from + d).filter((x) => c.has(x));
       const after = dirs.map((d) => to + d).filter((x) => c.has(x));
       // Retain the common corner tether. Sliding transfers all contacts.
-      step.attach = after.filter((x) => !before.includes(x)).length;
-      step.detach = before.filter((x) => !after.includes(x)).length;
-      attach += step.attach;
-      detach += step.detach;
-    }
+      const gain = after.filter((x) => !before.includes(x)).length,
+        loss = before.filter((x) => !after.includes(x)).length;
+      attach += gain;
+      detach += loss;
+      return shared(stepsSeen, [from, to, via, support, gain, loss].join(), () => ({
+        from,
+        to,
+        via,
+        support,
+        attach: gain,
+        detach: loss,
+      }));
+    });
     a.edges.push({
       to: b.id,
       shift,
       alternate,
       fromCell: trace[0].from,
       toCell: trace.at(-1).to,
-      sweep: [...sweep].map(xy),
+      sweep: Array.from(sweep, (v) => shared(cellsSeen, v, () => xy(v))),
       steps: trace.length + turns,
       turns,
       attach,
@@ -291,8 +322,13 @@
               if (end === p) continue;
               // Re-anchoring may span a long top-row overhang in polyominoes.
               // Partition anchors only move to an adjacent rail cell.
-              const path = perimeter(core, p, end);
-              if (!path || path.reduce((l, t) => l + (t.via === null ? 1 : 2), 0) > limit) continue;
+              // Look for the shortest way in one direction only. The other transfer
+              // takes the same way back, also where several ways are equally short.
+              const back = b.id < a.id || (b.id === a.id && shift < 0);
+              const found = back ? perimeter(core, end, p) : perimeter(core, p, end);
+              if (!found || found.reduce((l, t) => l + (t.via === null ? 1 : 2), 0) > limit)
+                continue;
+              const path = back ? reversed(found) : found;
               arc(out, b, core, path, shift);
               for (const alt of routes(core, p, end, limit, path))
                 arc(out, b, core, alt, shift, true);
@@ -321,22 +357,7 @@
               continue;
             const add = (path, alternate) => {
               arc(a, b, core, path, 0, alternate);
-              arc(
-                b,
-                a,
-                core,
-                path
-                  .slice()
-                  .reverse()
-                  .map((t) => ({
-                    from: t.to,
-                    to: t.from,
-                    via: t.via,
-                    support: t.via === null ? t.support + t.to - t.from : t.support,
-                  })),
-                0,
-                alternate,
-              );
+              arc(b, a, core, reversed(path), 0, alternate);
             };
             add(path, false);
             for (const alt of routes(core, p, q, limit, path)) add(alt, true);
@@ -811,6 +832,51 @@
         return false;
     return true;
   }
+  // What the search asks of the transfers of one shape most often, as flat arrays for maps of
+  // width W: the box around the swept cells, the cells themselves, the step of the anchor, and a
+  // number that is equal for transfers that lead to the same state.
+  const flat = new WeakMap();
+  function flatten(row, W) {
+    const known = flat.get(row);
+    if (known?.W === W) return known;
+    const n = row.length,
+      names = new Map(),
+      start = new Int32Array(n + 1),
+      box = new Int16Array(4 * n),
+      move = new Int32Array(n),
+      group = new Int32Array(n),
+      cells = [];
+    row.forEach((a, i) => {
+      let [left, right, top, low] = [0, 0, 0, 0];
+      for (const [dx, dy] of a.sweep) {
+        left = Math.min(left, dx);
+        right = Math.max(right, dx);
+        top = Math.min(top, dy);
+        low = Math.max(low, dy);
+        cells.push(dx + dy * W);
+      }
+      box.set([left, right, top, low], 4 * i);
+      start[i + 1] = cells.length;
+      move[i] = at(0, a.shift, W);
+      const name = a.to + '/' + a.shift;
+      if (!names.has(name)) names.set(name, names.size);
+      group[i] = names.get(name);
+    });
+    const made = {
+      W,
+      start,
+      box,
+      move,
+      group,
+      cells: Int32Array.from(cells),
+      // The transfer of each group that went through in the present expansion, and which one it is.
+      best: new Array(names.size),
+      seen: new Float64Array(names.size),
+      round: 0,
+    };
+    flat.set(row, made);
+    return made;
+  }
   function fitsShape(shape, p, W, H, c) {
     if (!shape.coords) return fits(shape.rows, p, W, H, c);
     if (p < 0 || p >= W * H) return false;
@@ -874,7 +940,8 @@
     const result = labelSearch({
       N,
       modes: K * (track ? opt.n : 1),
-      consistent: policy === 'zero' || policy === 'point',
+      // Along every action each of the bounds falls by no more than its price.
+      consistent: policy !== 'greedy',
       start: { p: start.p, s: encode(start.s, lock) },
       progress,
       goal: { p: goal, s: lib.home },
@@ -915,11 +982,33 @@
             }
           }
         if (policy === 'fixed' || (policy === 'reactive' && downhill)) return;
-        for (const a of cost.edges[s]) {
-          if (a.fromCell === frozen || !clearSweep(a, p, W, H, walls)) continue;
-          const q = at(p, a.shift, W);
+        const row = cost.edges[s],
+          { start, box, move, group, cells, best, seen } = flatten(row, W),
+          x = p % W,
+          y = (p - x) / W,
+          round = ++flat.get(row).round;
+        for (let i = 0; i < row.length; i++) {
+          const a = row[i],
+            g = group[i];
+          // A longer way to the same state is of no use once a shorter one went through.
+          if (seen[g] === round && best[g].J <= a.J && best[g].E <= a.E) continue;
+          if (
+            a.fromCell === frozen ||
+            x + box[4 * i] < 0 ||
+            x + box[4 * i + 1] >= W ||
+            y + box[4 * i + 2] < 0 ||
+            y + box[4 * i + 3] >= H
+          )
+            continue;
+          let k = start[i];
+          const end = start[i + 1];
+          while (k < end && !walls[p + cells[k]]) k++;
+          if (k < end) continue;
+          const q = p + move[i];
           if (rules && (!rules.valid(q, a.to) || !rules.transfer(p, s, q, a.to, a.sweep))) continue;
           offer(q, encode(a.to, track ? frozen - a.shift : null), a);
+          best[g] = a;
+          seen[g] = round;
         }
       },
     });
@@ -972,15 +1061,24 @@
             ? a.aux < b.aux
             : a.seq < b.seq,
     );
-    const size = modes * N;
-    const dense = size > 0 && size <= 2000000 ? new Array(size) : null;
-    const sparse = dense ? null : new Map();
+    // The waiting labels of each state. A number per state leads to its list. Untouched parts of
+    // the array cost no memory, and it is much faster than a map.
+    const size = modes * N,
+      small = size > 0 && size <= 30000000;
+    const place = small ? new Int32Array(size) : null,
+      sparse = small ? null : new Map(),
+      lists = [undefined];
+    const waiting = (id) => (small ? lists[place[id]] : sparse.get(id));
     // Only adapters certifying consistency may discard closed labels.
-    // Arbitrary bounds, changed priorities and greedy order retain the
-    // full frontier so a lower-cost reopening is never suppressed.
+    // Arbitrary bounds and greedy order retain the full frontier so a
+    // lower-cost reopening is never suppressed. With a consistent bound the
+    // labels of a state are expanded in the order of their scores. This also
+    // holds after a stronger bound took over, since every later label of the
+    // state descends from one that was still waiting. So of the expanded
+    // labels only the least energy counts. Zero means none yet.
     const closed =
-      dense && consistent && !greedy && regionAt === Infinity
-        ? new Float64Array(size).fill(Infinity)
+      small && consistent && !greedy
+        ? new (budget < 2 ** 31 - 2 ? Int32Array : Float64Array)(size)
         : null;
     let expanded = 0,
       seq = 0,
@@ -1005,12 +1103,18 @@
         pruned++;
         return;
       }
-      const id = s * N + p,
-        old = dense ? dense[id] : sparse.get(id);
-      if ((closed && closed[id] <= e) || (old && old.some((b) => b.g <= g && b.e <= e))) {
+      const id = s * N + p;
+      if (closed !== null && closed[id] > 0 && closed[id] <= e + 1) {
         dominated++;
         return;
       }
+      const old = waiting(id);
+      if (old)
+        for (let i = 0; i < old.length; i++)
+          if (old[i].g <= g && old[i].e <= e) {
+            dominated++;
+            return;
+          }
       const h = estimate(p, s, id, 'J');
       if (h === Infinity) return;
       if (e + estimate(p, s, id, 'E') > budget) {
@@ -1040,7 +1144,7 @@
       }
       keep.push(next);
       if (!old) {
-        if (dense) dense[id] = keep;
+        if (small) place[id] = lists.push(keep) - 1;
         else sparse.set(id, keep);
       }
       q.push(next);
@@ -1064,8 +1168,11 @@
         q.v = [];
         for (const a of pending) {
           if (a.dead) continue;
-          const id = a.s * N + a.p;
-          if (a.e + region.price(a.p, id, 'E') > budget) {
+          const id = a.s * N + a.p,
+            rest = region.price(a.p, id, 'E');
+          // No way home at any price says nothing about the budget.
+          if (rest === Infinity) continue;
+          if (a.e + rest > budget) {
             pruned++;
             continue;
           }
@@ -1080,12 +1187,12 @@
       const { p, s } = cur;
       if (closed) {
         const id = s * N + p;
-        if (closed[id] <= cur.e) {
+        if (closed[id] > 0 && closed[id] <= cur.e + 1) {
           dominated++;
           continue;
         }
-        closed[id] = cur.e;
-        const row = dense[id],
+        closed[id] = cur.e + 1;
+        const row = waiting(id),
           index = row.indexOf(cur);
         row[index] = row[row.length - 1];
         row.pop();

@@ -380,12 +380,16 @@ A swarm of three modules cannot bridge a gap of four. But even a row that is lon
 \begin{tab}{How many modules a swarm needs so that it never tips, in one lane and in one tested position. \guide{4} explains how this is computed.}
 \begin{tabular*}{.86\linewidth}{@{\extracolsep{\fill}}lrr@{}}\toprule
 On an edge or a face & Wall, 4 high & Gap, 4 wide\\\midrule
-Hexagonal prism on an edge & 16 & 12\\
+Hexagonal prism on an edge & 24 & 16\\
 Dodecahedron on a face & 24 & 16\\
-Cube on an edge & 24 & 20\\
+Cube on an edge & 40 & 24\\
 Triangular prism on an edge & 40 & 20\\\bottomrule
 \end{tabular*}
 \end{tab}
+
+What counts as a foot? The question is harder than it looks. A cube that stands on an edge touches the top of a wall along a line. If this line runs over the middle of the wall, the cube stands there. But what if it lies exactly on the rim? Then half of the cube hangs over nothing, and the smallest error lets it slip off. Our rule is therefore: a foot counts only if one of its points has ground on \emph{all} sides.
+
+We had missed this for a long time. Planner and checker both counted feet on a rim, so nobody complained, and we believed that 24 cubes on an edge cross the wall safely. With the better rule it takes 40. Not a single route has changed. Only our judgment has become stricter. Two programs that share the same mistake do not find it by agreeing with each other.
 
 Beyond a certain size more modules no longer help. The lines become flat. A single row can never stand more firmly than its feet are wide, and all rows of the same shape have the same feet. Two lanes side by side do help.
 

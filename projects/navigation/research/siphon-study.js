@@ -4,7 +4,9 @@
  * node research/siphon-study.js delay loss   only these parts, merged into the table
  *
  * All energies are per module, in module weights times cube edges. Powers are per
- * module and per quarter-turn time. Every plan is replayed by the independent check.
+ * module and per quarter-turn time. Work and peak of the battery are electricity, of
+ * which a motor turns the part S.MOTOR into lifting work; `lift` is the lifting work
+ * itself. Every plan is replayed by the independent check.
  * Two small tables, siphon-traces.csv and siphon-links.csv, are written every time. */
 'use strict';
 const fs = require('node:fs'),
@@ -17,7 +19,7 @@ const fs = require('node:fs'),
   { stamp } = require('./stamp');
 const results = (name) => resolve(__dirname, '../results', name),
   file = results('siphon.csv');
-/** Part of the falling work that reaches a climbing module, unless a sweep says otherwise. */
+/** Part of the falling work that lifts another module, unless a sweep says otherwise. */
 const SHARE = 0.8;
 /** Stances whose lanes can run side by side, each in its own vertical plane. */
 const pairs = [
@@ -256,6 +258,65 @@ const parts = {
       );
     },
   },
+  /**
+   * One lane whose clock runs slow by a fixed part, among lanes with good clocks. And four lanes
+   * that start so evenly that nobody notices a difference: all at once, or in two pairs.
+   */
+  drift: {
+    jobs: () =>
+      [
+        ['hexagon', 'edge', 2],
+        ['hexagon', 'edge', 4],
+        ['cube', 'edge', 2],
+        ['cube', 'edge', 4],
+      ].map(([shape, stance, lanes]) => ({
+        shape,
+        stance,
+        course: 'wall',
+        modules: 64 * lanes,
+        lanes,
+        keep: true,
+        cost: 4000 * lanes,
+      })),
+    run(job) {
+      const run = plan(job),
+        random = dice(3),
+        bound = S.bound(S.flows(run), SHARE) / run.modules.length,
+        every = Array.from({ length: job.lanes }, (_, lane) => lane),
+        row = (mode, clock, draws) => ({
+          ...label(job),
+          mode,
+          share: SHARE,
+          clock,
+          time: middle(draws.map((r) => r.metrics.time)).work,
+          bound,
+          ...middle(
+            draws.map((r) => S.battery(S.flows(r), { share: SHARE }).work / run.modules.length),
+          ),
+        });
+      const rows = [0, 0.01, 0.02, 0.05, 0.07, 0.09, 0.095, 0.099, 0.12].map((clock) =>
+        row(
+          'self',
+          clock,
+          Array.from({ length: 15 }, () =>
+            S.listen(run, {
+              share: SHARE,
+              starts: every.map(() => 0.02 * random()),
+              speed: (lane) => (lane ? 1 : 1 - clock),
+            }),
+          ),
+        ),
+      );
+      const half = chosen.find(([shape]) => shape === job.shape)[2] / 2;
+      if (job.lanes === 4)
+        for (const [mode, starts] of [
+          ['together', [0, 0, 0, 0]],
+          ['pairs', [0, 0, half, half]],
+        ])
+          rows.push(row(mode, 0, [S.listen(run, { share: SHARE, starts })]));
+      return rows;
+    },
+  },
   /** Longer swarms, planned for speed, with a delay between lanes and with paired pivots. */
   size: {
     jobs: () =>
@@ -286,7 +347,10 @@ const parts = {
       ];
     },
   },
-  /** From a line that passes nothing on to a perfect one. */
+  /**
+   * From a line that gets nothing of the falling work to one that gets it all. The climbing
+   * motors stay the same, so they turn at most the part S.MOTOR of it into lifting work.
+   */
   share: {
     jobs: () =>
       pairs.map(([shape, stance]) => ({
@@ -299,7 +363,7 @@ const parts = {
       })),
     run(job) {
       const [plain, late] = both(job);
-      return Array.from({ length: 21 }, (_, i) => i / 20).flatMap((share) => [
+      return Array.from({ length: 21 }, (_, i) => (S.MOTOR * i) / 20).flatMap((share) => [
         { ...label(job), mode: 'in step', delay: 0, ...books(plain, { share }) },
         { ...label(job), mode: 'siphon', delay: late.delay, ...books(late, { share }) },
       ]);
@@ -395,7 +459,7 @@ const parts = {
       ]);
     },
   },
-  /** Motors that have to hold a load waste heat whether they climb or fall. */
+  /** Motors that have to hold a load waste heat whether they climb or fall. It comes on top. */
   loss: {
     jobs: () =>
       pairs.map(([shape, stance]) => ({
@@ -446,7 +510,10 @@ const parts = {
     },
   },
 };
-/** Power on the line over a few beats in the middle of a crossing, in two lanes and in one. */
+/**
+ * Power on the line over a few beats in the middle of a crossing, in two lanes and in one:
+ * what the climbing motors take, what the falling modules feed in and what is missing.
+ */
 function record() {
   const rows = [];
   for (const [shape, stance, lanes] of [
@@ -469,8 +536,8 @@ function record() {
           stance,
           mode,
           beat: (i - middle) / fine,
-          climbing: flow.up[i] / flow.slice / n,
-          falling: flow.down[i] / flow.slice / n,
+          climbing: flow.up[i] / S.MOTOR / flow.slice / n,
+          returned: (SHARE * flow.down[i]) / S.MOTOR / flow.slice / n,
           battery: trace[i] / n,
         });
     }
@@ -480,6 +547,8 @@ function record() {
 /**
  * How far shared power travels along the swarm, and the most that crosses one section of it.
  * Whatever the falling modules cannot cover comes from each climbing module's own battery.
+ * Powers are electric: a climbing motor takes its work divided by S.MOTOR, and a falling
+ * module feeds in `share` times as much as a climbing one would take.
  */
 function traffic(run, share = SHARE) {
   const fine = Math.max(2, Math.ceil(24 / run.phases)),
@@ -491,7 +560,7 @@ function traffic(run, share = SHARE) {
     let before = 0;
     for (let i = 0; i < steps; i++) {
       const now = S.rise(e, (i + 1) / steps),
-        power = (now - before) / slice,
+        power = (now - before) / slice / S.MOTOR,
         part = S.ease((i + 0.5) / steps);
       moments[e.t * fine + i].push([e.from[0] + (e.to[0] - e.from[0]) * part, power]);
       single = Math.max(single, power);

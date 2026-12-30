@@ -450,7 +450,8 @@ function driveProjection({ arcs, poses, N, m, g, archive }) {
     for (let q = 0; q < N; q++)
       for (const d of m.dirs) {
         const p = g.offset(q, d);
-        if (p >= 0) reverse[q].push({ p, w: 0, bits: -1 });
+        // One entry for every word, or the modes from 32 on would seem to have no way home.
+        if (p >= 0) for (let w = 0; w < words; w++) reverse[q].push({ p, w, bits: -1 });
       }
   return { reverse, mask, words, walks: new Map() };
 }

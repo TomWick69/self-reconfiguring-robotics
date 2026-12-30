@@ -355,7 +355,7 @@ function looks(c) {
   if (memory?.cell === c) return memory.looks;
   const list = [];
   run.log.forEach((row, t) => {
-    for (const entry of row) if (entry >> 3 === c) list.push([t, entry & 7]);
+    for (const entry of row) if (entry >> 4 === c) list.push([t, entry & 15]);
   });
   memory = { cell: c, looks: list };
   return list;
@@ -404,7 +404,7 @@ function judge(c, at, what, { one, list, given, left, guess }) {
     ? `Certain for good. It repeats every ${p} ticks.`
     : 'Certain for good. It never changes.';
 }
-const names = ['free', 'blocked', 'carries', 'carries', 'carries', 'carries'];
+const names = ['free', 'blocked', ...new Array(4).fill('carries'), ...new Array(4).fill('comes')];
 function recall(at) {
   recalled = at;
   chosen = scene.selected;
@@ -431,6 +431,7 @@ function recall(at) {
   $('sawPart').hidden = !some;
   $('fitPart').hidden = $('nextPart').hidden = !some || mind === 'react' || mind === 'avoid';
   if (!some) return;
+  $('comesKey').hidden = !trip.world.things.some((m) => m.type === 'ferry');
   drawFolded(facts);
   drawSuspects(facts.left, bound);
   drawForecast(facts.one, c, at, bound);

@@ -39,10 +39,10 @@
   </section>
   <section><h2>Battery work per module</h2>
     <div id="bars"></div>
-    <p class="small">One unit lifts a module by one cube edge.</p>
+    <p class="small">One unit lifts a module by one cube edge. The battery also pays for the 11% that motors lose.</p>
   </section>
   <section><div class="head"><h2>Power</h2><span id="moment"></span></div>
-    <svg id="power" viewBox="0 0 280 118" role="img" aria-label="Lifting power, returned power and battery power around the current moment">
+    <svg id="power" viewBox="0 0 280 118" role="img" aria-label="Power taken by climbing motors, power returned by falling modules and battery power around the current moment">
       <line class="rule" x1="0" x2="280" y1="8" y2="8"/><line class="rule" x1="0" x2="280" y1="58" y2="58"/><line class="axis" x1="0" x2="280" y1="108" y2="108"/>
       <path class="battery"/><path class="fall"/><path class="climb"/><line class="now" y1="4" y2="108"/>
       <text x="0" y="20" id="scaleTop"></text><text x="0" y="70" id="scaleHalf"></text>
@@ -50,7 +50,7 @@
     <div class="readout"><span><i class="climb"></i>Climbing<b id="climbNow"></b></span><span><i class="fall"></i>Returned<b id="fallNow"></b></span><span><i class="battery"></i>Battery<b id="batteryNow"></b></span></div>
   </section>
   <section>
-    <label class="slide">Sharing efficiency<output id="shareValue"></output><input type="range" id="share" min="0" max="100" step="5" value="80"></label>
-    <p class="small">The part of the falling work that arrives at a climbing motor in the same instant. Nothing is stored.</p>
+    <label class="slide">Sharing efficiency<output id="shareValue"></output><input type="range" id="share" min="0" max="85" step="5" value="80"></label>
+    <p class="small">The part of the falling work that lifts another module in the same instant. Nothing is stored. A motor turns 89% of its electricity into lifting work, so no line can share more than that.</p>
   </section>
 </div>

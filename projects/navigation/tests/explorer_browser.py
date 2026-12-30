@@ -62,8 +62,8 @@ with sync_playwright() as pw:
       const { film, world } = trip, known = new Set(world.given), good = new Set();
       for (let t = 0; t < film.frames; t++) {
         for (const e of run.log[t] ?? []) {
-          known.add(e >> 3);
-          if (good.has(e >> 3) && (e & 7) !== FREE) return 'moved after its proof at ' + t;
+          known.add(e >> 4);
+          if (good.has(e >> 4) && (e & 15) !== FREE) return 'moved after its proof at ' + t;
         }
         for (let c = 0; c < W * H; c++) {
           const what = film.state[t * W * H + c] & 7;
@@ -104,14 +104,15 @@ with sync_playwright() as pw:
     }""")
     assert {'Watching', 'Crossing', 'Changing its shape', 'Waiting for the right moment', 'Arrived'} <= set(said), said
 
-    # Select a tile that moves and read what the robot remembers about it.
+    # Select a tile that moves, and that the robot sees often again, and read what it remembers about it.
     p.evaluate('seek(Math.floor(run.ticks / 2))')
     p.click('#panelToggle')
     p.click('[data-scroll=recall]')
     settle(p)
     x, y = p.evaluate("""() => {
       const box = $('grid').getBoundingClientRect(), row = Math.floor(now) * W * H,
-        hits = [...Array(W * H).keys()].filter(c => (trip.film.state[row + c] & 7) === MOVES && trip.film.state[row + c] & SETTLED);
+        often = c => looks(c).filter(([t]) => t > now).length > 40,
+        hits = [...Array(W * H).keys()].filter(c => (trip.film.state[row + c] & 7) === MOVES && trip.film.state[row + c] & SETTLED && often(c));
       for (const c of hits) {
         const [x, y] = scene.locate(c), at = [box.x + x, box.y + y];
         if (document.elementFromPoint(...at) !== $('grid')) continue;
@@ -131,7 +132,7 @@ with sync_playwright() as pw:
       const at = present(), c = scene.selected, { one } = remember(c, at);
       let checked = 0;
       for (const [t, q] of looks(c)) if (t > at) { checked++; if (one.tell(c, t) !== q) return false; }
-      return checked > 5;
+      return checked > 40;
     }""")
     # A rhythm that is out shows two answers in one column.
     p.click('#suspects .out')

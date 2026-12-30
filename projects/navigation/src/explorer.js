@@ -8,7 +8,7 @@
 const L = require('./engine');
 const X = require('./worlds');
 const { Memory, N } = require('./memory');
-const { library, occupied, swept, stands } = require('./body');
+const { library, occupied, swept, needs: demands, stands } = require('./body');
 const {
   AHEAD,
   Board,
@@ -21,7 +21,7 @@ const {
   shift,
   has,
 } = require('./flood');
-const { W, H, FLOOR, WALL, HOLE, CRACKED, POST, FREE, STOP, RIDE, ways } = X;
+const { W, H, FLOOR, WALL, HOLE, CRACKED, POST, FREE, STOP, ways } = X;
 const defaults = {
   n: 8,
   /** Cells that a module can see. */
@@ -57,6 +57,17 @@ const ROUNDS = 20;
 const BLOCKED = 12;
 /** So long it waits for others before it says that there is no way. */
 const PERSIST = 200;
+/**
+ * A search looks only so far ahead. Machines may meet in a better way much later. So before
+ * it says that there is no way, the robot also tries to set out later, in strides of this
+ * many ticks, until all rhythms begin again together or until the start is this distant.
+ */
+const FAR = AHEAD - 20,
+  STRIDE = FAR / 2,
+  DISTANT = 24 * STRIDE;
+const gcd = (a, b) => (b ? gcd(b, a % b) : a);
+/** After so many ticks two rhythms begin again together. */
+const together = (a, b) => (a / gcd(a, b)) * b;
 
 /** A straight look from one cell to another. Walls and panels end it. */
 const sees = (x, y, u, v, dark) => L.lineOfSight(x, y, u, v, W, dark);
@@ -79,7 +90,7 @@ function explore(world, options = {}, report = () => {}) {
     table = X.timetable(world),
     guests = X.hosts(world),
     memory = new Memory(o.bound, o.watch, o.mind !== 'guess'),
-    { first, proven, moved } = memory,
+    { first, proven, moved, ever } = memory,
     ground = Uint8Array.from(world.ground),
     careful = o.mind === 'learn' || o.mind === 'avoid' || o.mind === 'limit',
     knows = o.mind === 'know',
@@ -103,6 +114,9 @@ function explore(world, options = {}, report = () => {}) {
     changes: 0,
     returns: 0,
     errands: 0,
+    /** For the limit: how many starts it tried, and whether they cover all there are. */
+    starts: 0,
+    whole: true,
   };
   const inside = (c) => occupied(lib, at).includes(c);
 
@@ -134,7 +148,7 @@ function explore(world, options = {}, report = () => {}) {
     company = new Map(),
     /** Ticks for which a panel or a keeper has kept the robot out of a cell that it wanted. */
     held = new Uint16Array(N),
-    /** What was in view in every tick: 8 times the cell plus its symbol. */
+    /** What was in view in every tick: 16 times the cell plus its symbol. */
     log = [];
   for (const c of world.given) {
     first[c] = 0;
@@ -175,7 +189,7 @@ function explore(world, options = {}, report = () => {}) {
     heard = -1,
     /** Plans and errands since then. */
     idle = 0,
-    /** The place where the plan ends if it is not the goal. */
+    /** The place where the plan ends, if the robot has to be able to stay there. */
     rests = null,
     /** What the plan needs and the robot is not sure about yet. */
     needs = [],
@@ -253,7 +267,7 @@ function explore(world, options = {}, report = () => {}) {
         }
         if (memory.blocks(c)) continue;
         const guest = taken?.get(c),
-          symbol = guest ? FREE : real[c];
+          symbol = real[c];
         if (guest) {
           const old = company.get(c);
           company.set(c, { since: old && old.last === tick - 1 ? old.since : tick, last: tick });
@@ -265,7 +279,7 @@ function explore(world, options = {}, report = () => {}) {
         } else company.delete(c);
         if (!knows && uses[c] >= tick && memory.expect(c, tick) !== symbol) broken = true;
         if (memory.note(c, tick, symbol)) learned();
-        seen.push(8 * c + symbol);
+        seen.push(16 * c + symbol);
       }
     }
     log.push(Uint16Array.from(seen));
@@ -315,7 +329,7 @@ function explore(world, options = {}, report = () => {}) {
           out.open(c, 0);
         continue;
       }
-      if (lost[c] || (shy && moved[c])) continue;
+      if (lost[c] || (shy && ever[c])) continue;
       if (o.mind === 'guess') {
         if (moved[c]) out.timed.push({ c, tell: (k) => memory.expect(c, tick + k) });
         else out.open(c, stay);
@@ -346,18 +360,19 @@ function explore(world, options = {}, report = () => {}) {
   let unwatched = [];
   const calm = board.make(),
     all = board.make(),
+    /** Places that have been safe so far, or that anybody has reached at all. */
+    wasCalm = board.make(),
+    wasAll = board.make(),
     /** Ticks from now until a safe place has a cell in view for the first time. */
     since = new Int32Array(N);
   /** From tick k on somebody can stand at a safe place and watch this cell. */
   function watch({ c, stay, entry }, k) {
-    // The boards for the next few ticks are made already.
-    const soon = k ? k + board.longest : 1;
     since[c] = k;
-    if (first[c] < 0) return hopes.open(c, Math.max(soon, k + memory.watch));
+    if (first[c] < 0) return hopes.open(c, k + memory.watch);
     if (!memory.varied(c)) {
       // A cell that never changed may turn out to be free, even if it is blocked so far.
       const missing = memory.missing(c, tick + k);
-      if (!moved[c] || missing) hopes.open(c, Math.max(soon, stay, k + missing));
+      if (!moved[c] || missing) hopes.open(c, Math.max(k + 1, stay, k + missing));
       return;
     }
     const tell = memory.forecast(c, tick, k);
@@ -366,8 +381,7 @@ function explore(world, options = {}, report = () => {}) {
   /** From tick k on a cell can be seen now and then, but only from places that are not safe. */
   function glimpse(cell, k) {
     const { c, stay, entry } = cell,
-      // Not earlier than the boards that are made already.
-      late = k + Math.max(board.longest, 6 * memory.watch),
+      late = k + 6 * memory.watch,
       now = tick;
     cell.glimpsed = true;
     if (first[c] < 0) return hopes.open(c, late);
@@ -388,6 +402,10 @@ function explore(world, options = {}, report = () => {}) {
       wild = moved.some(Boolean);
     calm.fill(0);
     all.fill(0);
+    if (!k) {
+      wasCalm.fill(0);
+      wasAll.fill(0);
+    }
     for (let s = 0; s < shapes; s++) {
       if (!water.has(s, k)) continue;
       const row = water.rows[s],
@@ -407,14 +425,30 @@ function explore(world, options = {}, report = () => {}) {
         }
       }
     }
-    let n = 0;
+    // A place that was there before has shown its cells already.
+    const fresh = [];
+    for (let i = 0; i < size; i++) {
+      calm[i] &= ~wasCalm[i];
+      all[i] &= ~wasAll[i];
+      wasCalm[i] |= calm[i];
+      wasAll[i] |= all[i];
+      if (calm[i] | all[i]) fresh.push(i);
+    }
+    if (!fresh.length) return null;
+    let n = 0,
+      news = false;
     for (const cell of unwatched) {
       const { sight } = cell;
       let safe = 0,
         any = 0;
-      for (let i = 0; i < size; i++) {
+      for (const i of fresh) {
         safe |= sight[i] & calm[i];
         any |= sight[i] & all[i];
+      }
+      // Changes of shape have looked some ticks ahead. What comes into view now was not known.
+      if (!news && (safe || (any && !cell.glimpsed))) {
+        hopes.renew(k + 1);
+        news = true;
       }
       if (safe) {
         watch(cell, k);
@@ -433,7 +467,7 @@ function explore(world, options = {}, report = () => {}) {
     known = tick;
     facts.clear();
     for (let c = 0; c < N; c++) {
-      if (first[c] < 0 || memory.blocks(c) || (shy && moved[c])) continue;
+      if (first[c] < 0 || memory.blocks(c) || (shy && ever[c])) continue;
       if (proven[c] >= 0) facts.open(c, company.size ? busy(c) : 0);
       else facts.timed.push({ c, tell: certainly(c, tick) });
     }
@@ -449,7 +483,24 @@ function explore(world, options = {}, report = () => {}) {
     }
     return back;
   }
-  const horizon = Math.min(AHEAD, 2 * o.bound + board.longest);
+  const horizon = Math.min(AHEAD, 2 * o.bound + board.longest),
+    home = occupied(lib, { p: goal, s: lib.compact });
+  /** Whether the goal is a place to stay, k ticks from now, in the world that it hopes for. */
+  function settles(k) {
+    const at = hopes.stays(lib.compact, k);
+    return has(hopes.rest[lib.compact], at, end);
+  }
+  /**
+   * Whether the trip may end at the goal k ticks from now. No care is worth much that ends
+   * there. So the robot can stay at the goal for good, or it is certain how to get away.
+   */
+  function mayEnd(k) {
+    if (settles(k)) return true;
+    // Ground that moves will never be a place to stay, so look for a way back farther ahead.
+    const limit = home.some((c) => moved[c]) ? FAR : horizon,
+      { rows } = retreats(limit);
+    return k <= limit && has(rows[lib.compact], k * board.size, end);
+  }
   /** Cells that are left to the goal, over ground that may be free. */
   function distances() {
     const far = new Int32Array(N).fill(-1),
@@ -474,7 +525,8 @@ function explore(world, options = {}, report = () => {}) {
       from: at,
       limit: AHEAD,
       rigid,
-      target: (s, k, wet, here) => (s === lib.compact && has(wet, here, end) ? end : -1),
+      target: (s, k, wet, here) =>
+        s === lib.compact && has(wet, here, end) && (!careful || mayEnd(k)) ? end : -1,
       visit: careful ? gaze : undefined,
     });
     path = result && route(water, outlook, result, tick, (c) => (far[c] < 0 ? 9999 : far[c]));
@@ -487,6 +539,10 @@ function explore(world, options = {}, report = () => {}) {
       const open = careful ? [...openCells()] : [];
       plans.push({ t: tick, end: tick + result.k, way, via: rests, open });
     }
+    claim();
+  }
+  /** Write down until when the plan needs each cell. */
+  function claim() {
     uses.fill(-1);
     for (const step of path ?? []) for (const c of swept(lib, step)) uses[c] = step.t + step.d;
   }
@@ -527,21 +583,21 @@ function explore(world, options = {}, report = () => {}) {
     return true;
   }
   const atGoal = (state) => state.p === goal && state.s === lib.compact;
-  /** Cells of a step that are not certain at the time it needs them. */
+  /** Cells of a step that are not certain at the time it needs them, with what they may do. */
   function unsure(step) {
-    const symbol = step.kind === 'ride' ? RIDE + step.way : FREE,
-      out = [];
-    for (const c of step.kind === 'ride' ? occupied(lib, step.from) : swept(lib, step)) {
-      if (proven[c] >= 0 && symbol === FREE) continue;
-      let fine = first[c] >= 0 && !memory.blocks(c) && !(shy && moved[c]);
-      for (let u = 0; u < step.d && fine; u++) fine = sure(c, step.t + u) === symbol;
-      if (!fine) out.push(c);
-    }
-    return out;
+    return demands(lib, step).filter(([c, may]) => {
+      if (proven[c] >= 0 && may & (1 << FREE)) return false;
+      if (first[c] < 0 || memory.blocks(c) || (shy && ever[c])) return true;
+      for (let u = 0; u < step.d; u++) {
+        const symbol = sure(c, step.t + u);
+        if (symbol < 0 || !((may >> symbol) & 1)) return true;
+      }
+      return false;
+    });
   }
   /** Nobody stands where the robot wants to go, and the ground will carry it. */
   function clear(step) {
-    if (uneven && step.kind !== 'ride') {
+    if (uneven) {
       if (step.kind === 'change' && swept(lib, step).some((c) => memory.ground[c] === HOLE))
         return false;
       if (!stands(lib, step.to, memory.ground)) return false;
@@ -558,9 +614,12 @@ function explore(world, options = {}, report = () => {}) {
     clear(step) && !unsure(step).length && (!needs.length || safeBody(step.to));
   /** What is not certain on the way to the next safe place of the plan. */
   function questions(goal = null) {
+    // The robot stays where the plan ends, unless that is the goal and it can get away.
     if (goal)
       rests =
-        goal.s === lib.compact && goal.i === end ? null : { s: goal.s, p: board.cell(goal.i) };
+        goal.s === lib.compact && goal.i === end && !settles(goal.k)
+          ? null
+          : { s: goal.s, p: board.cell(goal.i) };
     const out = [],
       asked = new Set();
     let left = false,
@@ -577,10 +636,11 @@ function explore(world, options = {}, report = () => {}) {
       const open = unsure(step);
       if (!open.length) continue;
       order++;
-      const symbol = step.kind === 'ride' ? RIDE + step.way : FREE;
-      for (const c of open)
+      for (const [c, may] of open)
         for (let t = step.t; t < step.t + step.d; t++) {
-          const tag = c + N * (t - tick);
+          const tag = c + N * (t - tick),
+            hoped = memory.expect(c, t),
+            symbol = (may >> hoped) & 1 ? hoped : 31 - Math.clz32(may & -may);
           if (!asked.has(tag)) out.push({ c, t, symbol, order });
           asked.add(tag);
         }
@@ -652,12 +712,15 @@ function explore(world, options = {}, report = () => {}) {
    */
   function watchers(c) {
     let out = visible.get(c);
-    if (!out || out.walls !== wallCount || out.places !== views.size) {
-      out = { walls: wallCount, places: views.size, board: board.make() };
-      for (const b of view(c, walls)) board.set(out.board, b);
-      if (!opaque)
-        for (let i = 0; i < board.size; i++) out.board[i] &= ~stood[i] | (shown[c]?.[i] ?? 0);
+    if (!out || out.walls !== wallCount) {
+      out = { walls: wallCount, places: -1, open: board.make(), board: board.make() };
+      for (const b of view(c, walls)) board.set(out.open, b);
       visible.set(c, out);
+    }
+    if (out.places !== views.size) {
+      out.places = views.size;
+      for (let i = 0; i < board.size; i++)
+        out.board[i] = opaque ? out.open[i] : out.open[i] & (~stood[i] | (shown[c]?.[i] ?? 0));
     }
     if (!opaque || (first[c] >= 0 && !hidden(c))) return out.board;
     return out.board.map((word, i) => word & ~stood[i]);
@@ -926,7 +989,7 @@ function explore(world, options = {}, report = () => {}) {
   /** Work out which beats of all cells cannot be seen from any place with a way back. */
   function shade() {
     for (let c = 0; c < N; c++) {
-      if (first[c] < 0 || memory.blocks(c) || proven[c] >= 0 || (shy && moved[c])) continue;
+      if (first[c] < 0 || memory.blocks(c) || proven[c] >= 0 || (shy && ever[c])) continue;
       const looks = [];
       for (let k = 0; k <= scope; k++) if (inView(c, k)) looks.push(tick + k);
       dim[c] = +memory.shade(c, looks);
@@ -934,7 +997,7 @@ function explore(world, options = {}, report = () => {}) {
   }
   /** Whether nothing more can be learned about a cell. */
   const closed = (c) =>
-    first[c] >= 0 && (memory.blocks(c) || (shy && moved[c]) || memory.settled(c, tick));
+    first[c] >= 0 && (memory.blocks(c) || (shy && ever[c]) || memory.settled(c, tick));
   /**
    * Where to go if there is no plan at all: to a place with any news. Unseen ground
    * comes first, and safe places come before glimpses.
@@ -1016,7 +1079,11 @@ function explore(world, options = {}, report = () => {}) {
     if (!careful) {
       mood = next ? (next.kind === 'wait' ? 'wait' : 'cross') : 'yield';
       if (next && clear(next)) return next;
-      if (knows && !path && planned === tick && !guests.list.length) return 'no way';
+      if (knows && !path && planned === tick && !guests.list.length) {
+        if (!later()) return 'no way';
+        mood = 'wait';
+        return due() ?? hold();
+      }
       mood = 'yield';
       return hold();
     }
@@ -1072,7 +1139,7 @@ function explore(world, options = {}, report = () => {}) {
       scan(horizon);
       let goal = curious();
       if (!goal) {
-        scan(AHEAD - 20);
+        scan(FAR);
         between();
         goal = curious();
       }
@@ -1089,22 +1156,100 @@ function explore(world, options = {}, report = () => {}) {
       }
       // The others may still make room.
       if (others && tick - busyAt < PERSIST) return stay('yield');
-      return safeBody(at) ? 'no way' : stay('back');
+      if (!safeBody(at)) return stay('back');
+      if (!later()) return 'no way';
+      next = due();
+      if (!next) return begin(errand);
     }
+  }
+  /**
+   * Nothing works within the next ticks, and nothing is left to learn there. Think through
+   * later starts from this safe place. If one of them leads to the goal or to anything new,
+   * the robot has a plan or an errand that begins with a long wait.
+   */
+  function later() {
+    if (others) return false;
+    const now = tick,
+      last = now + Math.min(cycle(), DISTANT),
+      { compact } = lib;
+    let way = null,
+      arrives = false;
+    for (tick += STRIDE; tick < last && !way; tick += STRIDE) {
+      if (knows) {
+        const outlook = hope(),
+          target = (s, k, wet, here) => (s === compact && has(wet, here, end) ? end : -1),
+          result = flood(water, outlook, { from: at, limit: AHEAD, rigid, target });
+        stats.searches++;
+        arrives = !!result;
+        way = result && route(water, outlook, result, tick);
+        continue;
+      }
+      scan(FAR);
+      for (let k = 0; k <= FAR && !way; k++)
+        if (trip.has(compact, k) && has(trip.rows[compact], k * board.size, end)) {
+          arrives = true;
+          way = route(trip, certainty(), { k, s: compact, i: end }, tick);
+        }
+      if (way) continue;
+      between();
+      const goal = curious();
+      if (goal) way = journey(goal);
+    }
+    tick = now;
+    if (!way) return false;
+    const waits = [];
+    for (let t = now; t < way[0].t; t++) waits.push({ ...hold(), t });
+    planned = now;
+    idle = 0;
+    if (arrives) {
+      path = [...waits, ...way];
+      needs = [];
+      rests = null;
+      broken = false;
+      plans.push({
+        t: now,
+        end: way[way.length - 1].t,
+        way: path.map((s) => s.to),
+        via: null,
+        open: [],
+      });
+      claim();
+    } else {
+      stats.errands++;
+      errand = [...waits, ...way];
+      mood = 'look';
+    }
+    return true;
+  }
+  /** Ticks until everything that the robot has seen begins again, as far as it matters. */
+  function cycle() {
+    if (knows) return table.periods.reduce(together, 1);
+    let all = 1;
+    for (let c = 0; c < N && all < DISTANT; c++) {
+      if (first[c] < 0 || memory.blocks(c) || proven[c] >= 0 || (shy && ever[c])) continue;
+      const left = memory.rhythms(c);
+      // Rhythms that agree forever make no difference.
+      for (const p of memory.settled(c, tick) ? [left[0]] : left) all = together(all, p);
+    }
+    return all;
   }
   /** Set out for a look. */
   function go(goal) {
-    const from = { s: goal.s, p: board.cell(goal.i) },
-      change = board.edges[goal.change];
-    post = from;
-    if (!change && from.s === at.s && from.p === at.p) {
+    if (goal.change === undefined && goal.s === at.s && board.cell(goal.i) === at.p) {
       post = at;
       return stay('watch');
     }
     stats.errands++;
     idle++;
     mood = 'look';
-    const way = goal.k ? route(trip, certainty(), goal, tick) : [];
+    return begin(journey(goal));
+  }
+  /** The way to a lookout, and the change of shape in the middle of which there is a view. */
+  function journey(goal) {
+    const from = { s: goal.s, p: board.cell(goal.i) },
+      change = board.edges[goal.change],
+      way = goal.k ? route(trip, certainty(), goal, tick) : [];
+    post = from;
     if (change)
       way.push({
         t: tick + goal.k,
@@ -1114,7 +1259,7 @@ function explore(world, options = {}, report = () => {}) {
         from,
         to: { ...from, s: change.to },
       });
-    return begin(way);
+    return way;
   }
 
   /* Acting */
@@ -1125,7 +1270,7 @@ function explore(world, options = {}, report = () => {}) {
   function act(step) {
     const cells = swept(lib, step),
       body = occupied(lib, step.from),
-      symbol = step.kind === 'ride' ? RIDE + step.way : FREE;
+      asked = demands(lib, step);
     steps.push({ ...step, t: tick, why: mood });
     for (let u = 0; u < step.d; u++) {
       if (people) {
@@ -1134,10 +1279,10 @@ function explore(world, options = {}, report = () => {}) {
         people.push(guests.list.map((g) => [g.x, g.y, g.dx, g.dy]));
       }
       const real = table.symbols(tick);
-      if ((step.kind === 'ride' ? body : cells).some((c) => real[c] !== symbol)) return 'hit';
+      if (asked.some(([c, may]) => !((may >> real[c]) & 1))) return 'hit';
       look();
       lastPlace = at;
-      for (const entry of log[log.length - 1]) latest[entry >> 3] = entry & 7;
+      for (const entry of log[log.length - 1]) latest[entry >> 4] = entry & 15;
       guests.move();
       tick++;
     }
@@ -1181,8 +1326,16 @@ function explore(world, options = {}, report = () => {}) {
   }
   /** Everything that can be seen from any certain place with a certain way back. */
   function fathom() {
-    const far = AHEAD - 20,
-      truth = Array.from({ length: far + 1 }, (_, k) => table.symbols(k)),
+    const cycle = table.periods.reduce(together, 1),
+      /** Times at which the robot may set out, one stride apart. */
+      starts = Math.ceil(Math.min(cycle, DISTANT) / STRIDE),
+      /**
+       * The robot can be in the same place whole cycles later and see the same thing. After
+       * this many cycles that brings no new beat of any rhythm.
+       */
+      turns = Math.max(...Array.from({ length: o.bound }, (_, k) => (k + 1) / gcd(k + 1, cycle))),
+      /** Looks that are in the memory already, by tick and cell. */
+      noted = new Uint8Array(N * Math.min(cycle, DISTANT + FAR)),
       sights = new Map(),
       /** Places from which a cell can really be seen. */
       sight = (c) => {
@@ -1197,48 +1350,64 @@ function explore(world, options = {}, report = () => {}) {
       gather = (deep = false) => {
         known = backed = scanned = -1;
         scope = span = 0;
-        scan(far);
+        scan(FAR);
         if (deep) between();
         const list = [];
         for (let c = 0; c < N; c++) if (!closed(c)) list.push(c);
         let fresh = false;
-        for (let k = 0; k <= far; k++) {
-          memory.clock(k);
-          for (const c of list) {
-            const from = sight(c);
-            let any = 0;
-            for (let i = 0; i < board.size; i++) any |= from[i] & eyes[k * board.size + i];
-            if (!any) continue;
+        for (let k = 0; k <= FAR; k++) {
+          const truth = table.symbols(tick + k),
+            seen = list.filter((c) => {
+              const from = sight(c);
+              for (let i = 0; i < board.size; i++)
+                if (from[i] & eyes[k * board.size + i]) return true;
+              return false;
+            });
+          for (const c of seen)
             if (first[c] < 0) {
               discover(c, 0);
               fresh = true;
             }
-            if (!memory.blocks(c) && memory.note(c, k, truth[k][c])) fresh = true;
+          const slot = N * ((tick + k) % cycle),
+            looks = seen.filter((c) => !memory.blocks(c) && !noted[slot + c]);
+          for (let j = 0; j < turns && looks.length; j++) {
+            const now = tick + k + j * cycle;
+            memory.clock(now);
+            for (const c of looks) if (memory.note(c, now, truth[c])) fresh = true;
           }
+          for (const c of looks) noted[slot + c] = 1;
         }
         return fresh;
       };
     look();
+    stats.starts = starts;
+    stats.whole = cycle <= DISTANT;
     // Set out from all safe places at once, and do so again whenever there are more of them
     // or anything new was seen. Both can only grow, so this ends. What a robot can do from
-    // one safe place does not depend on where else it could have gone.
+    // one safe place does not depend on where else it could have gone. Whatever is new counts
+    // for every start, so the end is a round of all starts that brings nothing.
     camps = lib.list.map(() => board.make());
-    for (;;) {
+    let why = 'no way';
+    for (let quiet = 0, j = 0; quiet < starts; ) {
+      tick = j * STRIDE;
       let grew = false;
       do while (gather()) grew = true;
       while (gather(true));
       const goal = lib.compact;
-      for (let k = 0; k <= far; k++)
-        if (trip.has(goal, k) && has(trip.rows[goal], k * board.size, end))
-          return finish('reached');
+      for (let k = 0; k <= FAR; k++)
+        if (trip.has(goal, k) && has(trip.rows[goal], k * board.size, end)) why = 'reached';
+      if (why === 'reached') break;
       for (const [s, camp] of camps.entries())
         for (let i = 0; i < board.size; i++) {
           const all = (camp[i] | safe[s][i]) >>> 0;
           if (all !== camp[i]) grew = true;
           camp[i] = all;
         }
-      if (!grew) return finish('no way');
+      quiet = grew ? 0 : quiet + 1;
+      if (!grew) j = (j + 1) % starts;
     }
+    tick = 0;
+    return finish(why);
   }
   if (o.mind === 'limit') return fathom();
   /** Last tick at which a careless robot had a plan. */
@@ -1263,8 +1432,10 @@ function explore(world, options = {}, report = () => {}) {
 /**
  * Can any robot do it that never takes a risk? This one stands at every safe place and
  * at every certain lookout at once, for as long as it likes. If even that is not enough
- * to find a certain way, no careful robot with the same eyes and the same look ahead
- * will ever cross. It leaves out all guests.
+ * to find a certain way, no careful robot with the same eyes will ever cross, unless it
+ * needs more than STRIDE ticks from one safe place to the next. If the rhythms take longer
+ * than DISTANT ticks to begin again together, a later start might still work. Then
+ * stats.whole is false. It leaves out all guests.
  */
 const limit = (world, options = {}) => explore(world, { ...options, mind: 'limit' });
 

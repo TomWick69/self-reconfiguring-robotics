@@ -29,7 +29,7 @@
 \sub{Abstract}
 A swarm of robot modules can travel by rebuilding itself: modules leave the back, roll over the others and lock on in front. Every roll lifts a module and lets it down again. When 128 hexagonal prisms cross a wall about four cube edges high, each of them climbs 28 edges in total and sinks just as far. Batteries pay for all the climbing, and brakes turn the descents into heat.
 
-We propose the \emph{siphon gait}. Sinking modules use their motors as generators and feed a power line that runs through the swarm. Modules that rise in the same instant draw from it. Nothing is stored, so all depends on timing. All lanes of the swarm follow one plan, but each starts a fraction of a beat after its neighbor, like the cylinders of an engine. We prove how little battery work any timing can reach and test the gait on planned and replayed crossings. If 80\% of the falling work arrives, the gait lowers the battery work of the swarm above from 24.6 to 6.0 units per module, where one unit lifts a module by one cube edge. The proven limit is 5.7, and the crossing takes 0.1\% longer. Longer swarms save more, up to a factor of 4.6 in our tests. Cubes gain little in one or two lanes, because their fastest plans come close to the limit by themselves.
+We propose the \emph{siphon gait}. Sinking modules use their motors as generators and feed a power line that runs through the swarm. Modules that rise in the same instant draw from it. Nothing is stored, so all depends on timing. All lanes of the swarm follow one plan, but each starts a fraction of a beat after its neighbor, like the cylinders of an engine. We prove how little battery work any timing can reach and test the gait on planned and replayed crossings. If motors and generators lose 11\% each, the gait lowers the battery work of the swarm above from 27.5 to 6.7 units per module, where one unit lifts a module by one cube edge. The proven limit is 6.4, and the crossing takes 0.1\% longer. Longer swarms save more, up to a factor of 4.6 in our tests. Cubes gain little in one or two lanes, because their fastest plans come close to the limit by themselves.
 
 No central clock is needed. Each lane finds its place by listening to the load on the line, and finds it again after a hold-up. A single file pairs its climbs and descents while it plans. Where the far floor lies lower, the sinking side pays for nearly everything but the first climb. The swarm is then a true siphon.
 
@@ -87,42 +87,44 @@ To our knowledge nobody has yet timed the moves of a self-reconfiguring swarm so
 
 \topic{One power line and no store}
 \sub{The model}
-All modules weigh the same. We use their weight as the unit of force and the cube edge as the unit of length, so one unit of work lifts a module by one cube edge. Turns start and stop softly: the angle follows half a wave of a cosine. At any moment let $u$ be the power that all rising modules need against gravity, and $d$ the power that gravity gives to all sinking ones. A share $\eta$ of $d$ arrives at the rising modules. The rest is lost in motors, gears and wires, on the way in and on the way out. The batteries add what is missing, and a surplus is burnt in a brake resistor. The battery work of a crossing is then
-\[B=\int\max\bigl(0,\;u(t)-\eta\,d(t)\bigr)\,dt .\]
-We use $\eta=0.8$ unless stated otherwise. That is an assumption about good machinery, and Section \ref{machine} shows what other values do. Motion energy, friction and latches are left out.
+All modules weigh the same. We use their weight as the unit of force and the cube edge as the unit of length, so one unit of work lifts a module by one cube edge. Turns start and stop softly: the angle follows half a wave of a cosine. At any moment let $u$ be the power that all rising modules need against gravity, and $d$ the power that gravity gives to all sinking ones.
 
-\figc{power}{Power per module over four beats in the middle of a crossing, in hundredths of a unit per quarter turn. Top: 128 hexagonal prisms in two lanes. Bottom: 64 dodecahedra in single file. In step, climbing and falling miss each other, and the battery (black line) pays for almost every climb. In the siphon gait falling work covers most of the climbing work at every instant.}
+Work is lost twice on the way from one to the other. A sinking module drives its motor as a generator, and a part $\eta_g$ of $d$ reaches the line as electricity. A rising module turns only a part $\eta_m$ of the electricity that it draws into lifting work. So the rising modules draw $u/\eta_m$ from the line, no matter whether this electricity comes from a battery or from a neighbor. The batteries add what is missing, and a surplus is burnt in a brake resistor. The battery work of a crossing, which is all the electricity that leaves the batteries, is then
+\[B=\int\max\Bigl(0,\;\frac{u(t)}{\eta_m}-\eta_g\,d(t)\Bigr)\,dt=\frac1{\eta_m}\int\max\bigl(0,\;u(t)-\eta\,d(t)\bigr)\,dt ,\qquad \eta=\eta_g\,\eta_m .\]
+The share $\eta$ says how much of the falling work can lift another module in the end. We use $\eta=0.8$ unless stated otherwise and take motors and generators to be equally good, so $\eta_m=\eta_g=\sqrt{0.8}\approx0.89$. A lift by one edge then costs 1.12 units of electricity. All this is an assumption about good machinery, and Section \ref{machine} shows what other values do. Motion energy, friction and latches are left out.
 
 \sub{A limit for any timing}
 \begin{limit}
-Let $U(t)$ and $D(t)$ be the climbing and the falling work done up to time $t$. If at most a share $\eta$ of the falling work can be used again, the batteries pay at least
-\[B^*=\max_t\,\bigl[\,U(t)-\eta\,D(t)\,\bigr],\]
+Let $U(t)$ and $D(t)$ be the climbing and the falling work done up to time $t$. The batteries pay at least
+\[B^*=\frac1{\eta_m}\,\max_t\,\bigl[\,U(t)-\eta\,D(t)\,\bigr],\]
 with or without stores in the swarm, as long as they start empty. A lossless store of unlimited size on the line reaches this limit.
 \end{limit}
 
-\emph{Proof.} Up to time $t$ the rising modules have received the work $U(t)$. At most $\eta D(t)$ of it came from sinking modules, so the batteries have paid for the rest by then. This holds for every $t$ and thus for the largest value. Now put an endless store on the line that starts empty, and let the batteries pay only when it is empty. At such a moment everything that arrived so far has been used, so the batteries have paid exactly $U(t)-\eta D(t)$. The last such moment gives the total, and it is no larger than the maximum. \hfill$\square$
+\emph{Proof.} Up to time $t$ the motors of rising modules have drawn $U(t)/\eta_m$. At most $\eta_g D(t)$ of it came from sinking modules, so the batteries have paid for the rest by then. The rest is $U(t)/\eta_m-\eta_gD(t)=\bigl[U(t)-\eta D(t)\bigr]/\eta_m$. This holds for every $t$ and thus for the largest value. Now put an endless store on the line that starts empty, and let the batteries pay only when it is empty. At such a moment everything that was fed in so far has been used, so the batteries have paid exactly this difference. The last such moment gives the total, and it is no larger than the maximum. \hfill$\square$
 
-On level ground both sums end at the same value $U$. The limit is then at least $(1-\eta)\,U$, the work lost on the way through the line. No timing can save more than a factor of $1/(1-\eta)$, which is five for $\eta=0.8$. The dashed lines in all charts show the limit of the plan at hand.
+On level ground both sums end at the same value $U$. The limit is then at least $(1-\eta)\,U/\eta_m$, which is what motors, generators and wires lose. A swarm without a line pays $U/\eta_m$. So no timing can save more than a factor of $1/(1-\eta)$, which is five for $\eta=0.8$. The dashed lines in all charts show the limit of the plan at hand.
+
+\figc{power}{Power per module over four beats in the middle of a crossing, in hundredths of a unit per quarter turn. Top: 128 hexagonal prisms in two lanes. Bottom: 64 dodecahedra in single file. Orange is what the motors of rising modules draw, blue what sinking modules feed in. In step the two miss each other, and the battery (black line) pays for almost every climb. In the siphon gait the sinking modules cover most of the demand at every instant.}
 
 \topic{Lanes that take turns}
 Our swarms march in lanes, side by side, each in its own vertical plane. The planner is the one of the companion paper \cite{shape}. It finds a path over the obstacle and fits all turns to a shared beat, so that no two moving modules ever claim the same space. All lanes get the same plan. They touch only with their flat sides and never enter each other's space. One lane may therefore run ahead, wait or stop without any danger to the next. Delays need no new plan.
 
 In this section and the next, every module keeps to its lane from start to end. Prisms lose no time by that. Cubes do, because they are faster when they may step aside. Section \ref{pairs} deals with them.
 
+\sub{Why delays work}
+On level ground each lane repeats its round every $P$ beats, with $P$ from Table 1. The net power that it draws from the line, $g(t)=u(t)/\eta_m-\eta_g\,d(t)$, is a mean value plus a ripple. The ripple consists of waves with one, two, three and more periods per round. If $k$ equal lanes start $P/k$ beats apart, the waves of all lanes cancel, except for those whose number of periods is a multiple of $k$. The same rule smooths the torque of an engine with $k$ cylinders. The mean stays. It is the part $1-\eta$ of what the climbs draw. As soon as the ripple is smaller than the mean, no falling work is wasted any more. A better line has a smaller mean, so it asks for better timing.
+
+\figc{delay}{Battery work against the delay between neighboring lanes, for lanes of 48 modules, a wall about four edges high and $\eta=0.8$. The pattern repeats with the round of each gait: after one beat for hexagons, two for cubes and four for triangles.}
+
+Two lanes of hexagonal prisms need 21.7 units per module in step and 5.6 with half a beat between them. The limit is 5.1. For cubes the best delay is one beat, half of their round. It lowers the work from 18.6 to 5.6. Triangular prisms take a large and a small turn in each round. Two lanes cancel the first wave and leave the second, so 9.7 only falls to 6.0. A third lane helps, and the work drops to 4.7. From here on we use the shortest delay that comes within 3\% of the best.
+
+\sub{How many lanes does it take?}
+Many lanes smooth each other even if nobody cares about timing. We started up to 64 lanes at random moments, 401 times for every number of lanes. Chance works, but slowly: the mean ripple shrinks only with the square root of the number of lanes. Two lanes of hexagonal prisms that keep half a beat apart need 6.7 units per module. Even 64 lanes that start at random need 7.1 in the median. Two lanes of cubes one beat apart also do as well as 64 random ones. Triangular prisms, with their longer rounds, gain most from four to six lanes in good order. More lanes than that add nothing in energy. They only make the swarm wider.
+
 \begin{plate}
 \includegraphics[width=\linewidth]{figures/siphon/engine.jpg}\par\vspace{3pt}
 \captext{One hundred sixty hexagonal prisms in four lanes, each a quarter of a beat after the lane beside it. At every moment two lanes rise and two sink. Pale modules rise or sink only slowly.}
 \end{plate}
-
-\sub{Why delays work}
-On level ground each lane repeats its round every $P$ beats, with $P$ from Table 1. Its net power $g(t)=u(t)-\eta\,d(t)$ is a mean value plus a ripple. The ripple consists of waves with one, two, three and more periods per round. If $k$ equal lanes start $P/k$ beats apart, the waves of all lanes cancel, except for those whose number of periods is a multiple of $k$. The same rule smooths the torque of an engine with $k$ cylinders. The mean stays. It is $1-\eta$ times the climbing power. As soon as the ripple is smaller than the mean, no falling work is wasted any more. A better line has a smaller mean, so it asks for better timing.
-
-\figc{delay}{Battery work against the delay between neighboring lanes, for lanes of 48 modules, a wall about four edges high and $\eta=0.8$. The pattern repeats with the round of each gait: after one beat for hexagons, two for cubes and four for triangles.}
-
-Two lanes of hexagonal prisms need 19.4 units per module in step and 5.0 with half a beat between them. The limit is 4.6. For cubes the best delay is one beat, half of their round. It lowers the work from 16.7 to 5.0. Triangular prisms take a large and a small turn in each round. Two lanes cancel the first wave and leave the second, so 8.7 only falls to 5.3. A third lane helps, and the work drops to 4.2. From here on we use the shortest delay that comes within 3\% of the best.
-
-\sub{How many lanes does it take?}
-Many lanes smooth each other even if nobody cares about timing. We started up to 64 lanes at random moments, 401 times for every number of lanes. Chance works, but slowly: the mean ripple shrinks only with the square root of the number of lanes. Two lanes of hexagonal prisms that keep half a beat apart need 6.0 units per module. Even 64 lanes that start at random need 6.4 in the median. Two lanes of cubes one beat apart also do as well as 64 random ones. Triangular prisms, with their longer rounds, gain most from four to six lanes in good order. More lanes than that add nothing in energy. They only make the swarm wider.
 
 \figc{lanes}{Battery work against the number of lanes, with 64 modules in each. The dotted line is the median of random starts, and the band holds the middle 80\% of them.}
 
@@ -134,15 +136,19 @@ A lane needs to know one number: the net load $G$ of all lanes, with its sign. I
 
 A lane also knows from its plan how much power it draws itself. It slows down a little if it sees that the line tends to be loaded while its own draw is growing. In plain words, if others climb along with me, I let them go first.
 
-Let lane $i$ be at the point $\varphi_i$ of its plan and draw the net power $g(\varphi_i)$. The load on the line is $G=\sum_i g(\varphi_i)$. Lane $i$ keeps a running mean of the product $g'(\varphi_i)\,G$. The weight of a moment fades exponentially with its age, with a time constant of eight beats. The mean is divided by the root mean squares of both factors, taken in the same way. The result $c_i$ lies between $-1$ and $1$. The lane then runs its plan at the speed
+Let lane $i$ be at the point $\varphi_i$ of its plan, where the plan draws the net power $g(\varphi_i)$ at full speed. A lane that runs its plan at the speed $\dot\varphi_i$ draws $\dot\varphi_i\,g(\varphi_i)$, and one that waits draws nothing. The load on the line is therefore $G=\sum_i\dot\varphi_i\,g(\varphi_i)$, plus whatever else hangs on it.
+
+Lane $i$ compares this load with the growth $g'(\varphi_i)$ of its own draw. It keeps five running means: of $g'$, of $G$, of both squares and of the product $g'G$. The weight of a moment fades with the way that the lane has made in its plan since then, by a factor of $e$ every eight beats. A lane that waits thus learns nothing and forgets nothing. From the means it forms
+\[c_i=\frac{\overline{g'G}-\overline{g'}\;\overline{G}}{\sqrt{\overline{g'^2}\;\;\overline{G^2}}} .\]
+The numerator tells whether the two rise and fall together. The product of the two means has to come off, because the fading window seldom holds whole rounds. The mean of $g'$ is then not quite zero, and without this correction a steady load on the line would pass for a signal. The result lies between $-1$ and $1$, and it is small if the load has only small ups and downs. The lane then runs its plan at the speed
 \[\dot\varphi_i=1-\min\bigl(0.1,\;\max(0,\;0.4\,c_i)\bigr),\]
 which is at most 10\% slower than full speed. The same constants serve all shapes. No lane knows how many others there are, and none sends a message.
 
 \begin{calm}
-Let all lanes repeat the same round, let all clocks run equally fast, and let the delays change so slowly that every lane knows the mean over a whole round. Then the rule never increases the ripple of the load. It rests only at delays where the ripple neither rises nor falls when any one lane shifts a little.
+Let all lanes repeat the same round and let all clocks run equally fast. Let the rule slow the lanes down so little that the load is $G=\sum_i g(\varphi_i)$, and let the delays change so slowly that every lane knows its means over a whole round. Then the rule never increases the ripple of the load. It rests only at delays where the ripple neither rises nor falls when any one lane shifts a little.
 \end{calm}
 
-\emph{Proof.} Let $V=\tfrac12\langle G^2\rangle$ be the mean over one round at fixed delays. The mean of $G$ does not depend on the delays, so $V$ measures the ripple. A shift of lane $i$ changes it by $V_i=\partial V/\partial\varphi_i=\langle g'(\varphi_i)\,G\rangle$, which is just what the lane measures. A shift of all lanes together changes nothing, hence $\sum_i V_i=0$. The rule gives $\dot\varphi_i=1-\varepsilon_i\max(0,V_i)$ with some $\varepsilon_i>0$, so
+\emph{Proof.} Let $V=\tfrac12\langle G^2\rangle$ be the mean over one round at fixed delays. The mean of $G$ does not depend on the delays, so $V$ measures the ripple. A shift of lane $i$ changes it by $V_i=\partial V/\partial\varphi_i=\langle g'(\varphi_i)\,G\rangle$. This is just the numerator that the lane measures, for after a whole round the draw is what it was before, so $\langle g'\rangle=0$ and the product of the means drops out. A shift of all lanes together changes nothing, hence $\sum_i V_i=0$. The rule gives $\dot\varphi_i=1-\varepsilon_i\max(0,V_i)$ with some $\varepsilon_i>0$, so
 \[\dot V=\sum_i V_i\,\dot\varphi_i=-\sum_i\varepsilon_i\max(0,V_i)^2\le0 .\]
 This is zero only if no $V_i$ is positive. As they add up to zero, all of them vanish. \hfill$\square$
 
@@ -151,42 +157,42 @@ The statement is weaker than it may sound, in four ways.
 
 \emph{It is about the ripple and not about the bill.} The rule lowers $\tfrac12\langle G^2\rangle$, while the batteries pay for $\langle\max(0,G)\rangle$. Both are least if $G$ is constant, and in between they mostly fall together. But the timing with the least ripple need not be the cheapest one.
 
-\emph{The rule can get stuck.} Lanes in step are a resting point, too. The ripple is largest there, because equal waves add up most when they coincide, so any small difference between the lanes grows until they have spread out. But with no difference at all nothing happens: four lanes that start at exactly the same moment stay in step forever and pay the full 25.2 units. Other symmetric patterns can hold the lanes in the same way. We therefore start the lanes up to two hundredths of a beat apart. The proof does not show that they always reach the best delays. That is what the experiments are for.
+\emph{The rule can get stuck.} Lanes in step are a resting point, too. The ripple is largest there, because equal waves add up most when they coincide, so any small difference between the lanes grows until they have spread out. But with no difference at all nothing happens: four lanes that start at exactly the same moment stay in step forever and pay the full 28.1 units. Other symmetric patterns hold the lanes in the same way. Two pairs of hexagonal lanes that start exactly half a beat apart remain two pairs and pay 7.1 units, while lanes that start a little apart get down to 6.6. In our tests a random difference of at most half a thousandth of a beat is enough to break up either pattern. We therefore start the lanes up to two hundredths of a beat apart. The proof does not show that they always reach the best delays. That is what the experiments are for.
 
 \emph{Unequal clocks work against it.} If the clock of lane $i$ is slow by a part $\delta_i$, the change of the ripple gets one more term, $-\sum_i\delta_iV_i$, which can have either sign. The rule then settles where it just makes up for the difference, a little beside the best delay. If the difference is too large, no such place exists, and the lanes slip past one another.
 
 \emph{The mean lags behind.} A real lane averages over the past, while the delays move on.
 
-\figc{selftimed}{Lanes of hexagonal prisms that cross the wall in fours, with 64 modules in each. Left: all lanes set out within a hundredth of a beat and drift to their places by themselves. Middle and right: battery work when clocks run slow by random amounts, and when every lane is held up at random moments for up to one round. Dots are medians of 15 runs, bands the middle 80\%.}
+\figc{selftimed}{Lanes of hexagonal prisms that cross the wall in fours, with 64 modules in each. Left: all lanes set out within two hundredths of a beat and drift to their places by themselves. Middle and right: battery work when clocks run slow by random amounts, and when every lane is held up at random moments for up to one round. Dots are medians of 15 runs, bands the middle 80\%.}
 
-Lanes of hexagonal prisms that set out together are in good order after some 40 beats, a tenth of the way. Table 2 compares them with lanes that start with the best fixed delay and never correct it. With perfect clocks the fixed delay does slightly better for all three shapes, because it is right from the start: 5.8 units against 5.9 for four lanes. But if clocks run slow by up to 1\%, each by its own amount, the lanes with a fixed delay need 13.0 units, and the self-timed ones still 5.9. 
+Lanes of hexagonal prisms that set out together are in good order after some 40 beats, a tenth of the way. Table 2 compares them with lanes that start with the best fixed delay and never correct it. With perfect clocks the fixed delay does slightly better for all three shapes, because it is right from the start: 6.4 units against 6.6 for four lanes. But if clocks run slow by up to 1\%, each by its own amount, the lanes with a fixed delay need 14.6 units, and the self-timed ones still 6.6.
 
-How far can clocks differ? A lane can slow down by at most 10\%, so beyond that nothing helps. That is a necessary condition, and not a sufficient one. We let one lane run slower than the others by a fixed part. Two lanes of hexagonal prisms then need 6.3 units with equal clocks, 6.6 at a difference of 5\%, 6.9 at 9\% and 11.0 at 9.9\%, where they begin to slip. For four lanes the work climbs from 5.9 to 6.4 at 5\% and 8.8 at 9\%, for two lanes of cubes from 6.1 to 6.2 and 6.9. So the rule is comfortable up to about 5\%, which any quartz clock meets a thousand times over.
+How far can clocks differ? A lane can slow down by at most 10\%, so beyond that nothing helps. That is a necessary condition, and not a sufficient one. We let one lane run slower than the others by a fixed part. Two lanes of hexagonal prisms then need 7.2 units with equal clocks, 7.4 at a difference of 5\%, 7.7 at 9\% and 12.8 at 9.9\%, where they begin to slip. For four lanes the work climbs from 6.6 to 7.2 at 5\% and 10.0 at 9\%. Two lanes of cubes stay at 6.9 up to 5\% and need 7.9 at 9\%. So the rule is comfortable up to about 5\%, which any quartz clock meets a thousand times over.
 
-A lane that is held up, for instance because a latch needs a second try, breaks a fixed pattern for the rest of the way. Self-timed lanes close ranks again. Five hold-ups of every lane raise their need from 5.9 to 7.1 units, and that of lanes with a fixed delay to 12.6. All this costs little time. Without hold-ups, self-timed lanes take between 0.1\% and 1.1\% longer than lanes with a fixed delay.
+A lane may also be held up, for instance because a latch needs a second try. Its turns in the air then finish, the next ones wait, and until they start the lane draws nothing. That breaks a fixed pattern for the rest of the way. Self-timed lanes close ranks again. Five hold-ups of every lane raise their need from 6.6 to 7.3 units, and that of lanes with a fixed delay to 14.2. All this costs little time. Without hold-ups, self-timed lanes take at most 1.0\% longer than lanes with a fixed delay.
 
 \begin{tab}{Table 2. Battery work per module with a fixed delay and with self-timed lanes, for 64 modules per lane and the wall. The fixed delay is the best one from a sweep in steps of a twelfth of a beat. Medians of 15 runs.}
 \begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrrrrr@{}}\toprule
  & \multicolumn{2}{c}{Undisturbed} & \multicolumn{2}{c}{Clocks up to 1\% slow} & \multicolumn{2}{c}{Five hold-ups} & \\
 \cmidrule(lr){2-3}\cmidrule(lr){4-5}\cmidrule(lr){6-7}
  & fixed & self & fixed & self & fixed & self & Limit\\\midrule
-Hexagonal prisms, 2 lanes & 6.0 & 6.3 & 17.5 & 6.3 & 17.1 & 8.8 & 5.7\\
-Hexagonal prisms, 4 lanes & 5.8 & 5.9 & 13.0 & 5.9 & 12.6 & 7.1 & 5.7\\
-Triangular prisms, 2 lanes & 6.5 & 6.7 & 7.8 & 6.6 & 8.0 & 7.0 & 3.9\\
-Triangular prisms, 4 lanes & 4.4 & 4.5 & 6.4 & 4.5 & 6.7 & 4.9 & 3.9\\
-Cubes, 2 lanes & 5.9 & 6.2 & 15.8 & 6.1 & 14.0 & 8.1 & 5.5\\
-Cubes, 4 lanes & 5.6 & 5.8 & 12.6 & 5.8 & 10.8 & 6.6 & 5.5\\\bottomrule
+Hexagonal prisms, 2 lanes & 6.7 & 7.2 & 19.5 & 7.1 & 18.2 & 8.3 & 6.4\\
+Hexagonal prisms, 4 lanes & 6.4 & 6.6 & 14.6 & 6.6 & 14.2 & 7.3 & 6.4\\
+Triangular prisms, 2 lanes & 7.3 & 7.5 & 8.7 & 7.4 & 9.0 & 7.7 & 4.3\\
+Triangular prisms, 4 lanes & 5.0 & 5.0 & 7.1 & 5.0 & 7.1 & 5.4 & 4.3\\
+Cubes, 2 lanes & 6.6 & 6.9 & 17.6 & 6.9 & 15.3 & 8.3 & 6.2\\
+Cubes, 4 lanes & 6.2 & 6.5 & 14.1 & 6.4 & 12.6 & 7.1 & 6.2\\\bottomrule
 \end{tabular*}
 \end{tab}
 
-The rule has a weak spot. Other machines on the same line deceive it if their load changes at the pace of the gait. We added a random load as strong as the ripple of all lanes in step, with four new values per round. Four lanes of hexagonal prisms then need 10.4 units, still less than half of what they need in step.
+The rule has a weak spot. Other machines on the same line deceive it if their load changes at the pace of the gait. We added a random load as strong as the ripple of all lanes in step, with four new values per round. Four lanes of hexagonal prisms then need 11.6 units, still less than half of what they need in step.
 
 \topic{Plans that look for partners}\label{pairs}
 Delays need lanes that keep to themselves. A single file has no neighbor. And cubes lose time if they may not step aside: with 64 of them in each of two lanes, the wall takes 587 quarter turns in strict lanes and 365 without that rule. In such cases the planner itself can do the pairing. It gets two changes. Turns may start on half beats, and the search for a module's route charges for every bit of climbing that no sinking module covers and for every bit of falling that no rising module can use. A module may then wait a moment, or take another way, to rise while others sink. All other rules stay: moving modules never share space, contacts hold, and the independent replay checks the result.
 
-A single file of hexagonal prisms needs a quarter of its former battery work on the open floor, 4.5 units after 17.9, and takes 5\% longer. Dodecahedra on a face do better still. They come down from 9.2 to 2.1 units without losing any time. Ledges and stairs save less, because the swarm ends higher than it began and somebody has to pay for that.
+A single file of hexagonal prisms needs a quarter of its former battery work on the open floor, 5.0 units after 20.0, and takes 5\% longer. Dodecahedra on a face do better still. They come down from 10.3 to 2.4 units without losing any time. Ledges and stairs save less, because the swarm ends higher than it began and somebody has to pay for that.
 
-Cubes and triangular prisms gain little in single file, for a good reason: their fastest plans are almost siphons already. A cube rises for one beat and sinks for the next, and modules set out on even and odd beats alike. On the open floor cubes in step need 4.5 units, and no timing of that plan can get below 3.8. All that such a swarm lacks is the power line.
+Cubes and triangular prisms gain little in single file, for a good reason: their fastest plans are almost siphons already. A cube rises for one beat and sinks for the next, and modules set out on even and odd beats alike. On the open floor cubes in step need 5.0 units, and no timing of that plan can get below 4.2. All that such a swarm lacks is the power line.
 
 \begin{plate}
 \includegraphics[width=\linewidth]{figures/siphon/file-gap.jpg}\par\vspace{3pt}
@@ -203,26 +209,26 @@ Cubes and triangular prisms gain little in single file, for a good reason: their
 \topic{Longer swarms save more}
 Every module has to climb over the wall once, however long the swarm is. The climbs on level ground grow with the swarm, because in a longer swarm each module travels farther. These are the climbs that the siphon gait saves best.
 
-Table 3 lists swarms with 128 modules per lane. In two lanes of hexagonal prisms every module climbs 51 edges. Planned for speed, the batteries pay for 48 of them, and in the siphon gait for 10.4, less than 2\% above the limit. As seen by the batteries, the slope to the front drops from 16\textdegree{} to 4\textdegree. The highest draw on them falls even more, by a factor of nearly six. Weaker, lighter batteries will do.
+Table 3 lists swarms with 128 modules per lane. In two lanes of hexagonal prisms every module climbs 51 edges, and its motors draw 57 units of electricity for that. Planned for speed, the batteries deliver 53.5 of them, and in the siphon gait 11.7, less than 2\% above the limit. As seen by the batteries, the slope to the front drops from 16\textdegree{} to 4\textdegree. The highest draw on them falls even more, by a factor of nearly six. Weaker, lighter batteries will do.
 
 Cubes in two lanes are the exception. Their fastest plan already ends about a tenth above the limit, and with pairing it takes 9\% longer. In four lanes the inner modules have no room to step aside. The fastest plan then falls into step and needs three times the work of the siphon gait. Part of this gain is a weakness of our fast planner. It routes one module after the other, and in four lanes they get into each other's way: its plan takes 1,084 quarter turns, against 685 in two lanes. A better plan for speed would leave less to gain.
 
 \figc{size}{Battery work against the length of the swarm, for two lanes and a wall about four edges high. In step means the fastest plan, and the siphon gait is paired by the planner. The dashed line is the least possible work.}
 
-\begin{tab}{Table 3. Swarms with 128 modules per lane at the wall. Work is the battery work per module. The peak is the highest power that the batteries have to deliver. All siphon plans are paired by the planner.}
+\begin{tab}{Table 3. Swarms with 128 modules per lane at the wall. Work is the battery work per module, in units of electricity. The peak is the highest power that the batteries have to deliver. All siphon plans are paired by the planner.}
 \begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrrrrr@{}}\toprule
  & Lanes & Work, & Work, & Limit & Work & Peak & Change\\
  & & in step & siphon & & lower by & lower by & in time\\\midrule
-Hexagonal prisms & 1 & 47.8 & 10.8 & 10.3 & 4.4$\times$ & 4.9$\times$ & +7.5\%\\
- & 2 & 47.8 & 10.4 & 10.3 & 4.6$\times$ & 5.9$\times$ & +0.1\%\\
- & 4 & 48.2 & 10.4 & 10.3 & 4.6$\times$ & 5.3$\times$ & +0.1\%\\
-Dodecahedra & 1 & 25.1 & 6.0 & 5.7 & 4.2$\times$ & 3.2$\times$ & +5.5\%\\
-Triangular prisms & 1 & 23.3 & 7.5 & 6.6 & 3.1$\times$ & 2.7$\times$ & +4.4\%\\
- & 2 & 23.3 & 6.8 & 6.6 & 3.5$\times$ & 4.3$\times$ & +2.1\%\\
- & 4 & 18.3 & 6.7 & 6.6 & 2.7$\times$ & 3.1$\times$ & +1.7\%\\
-Cubes & 1 & 13.3 & 10.4 & 10.0 & 1.3$\times$ & 2.1$\times$ & +0.3\%\\
- & 2 & 11.1 & 10.1 & 10.0 & 1.1$\times$ & 1.6$\times$ & +9.3\%\\
- & 4 & 30.5 & 10.1 & 10.0 & 3.0$\times$ & 3.9$\times$ & \textminus3.8\%\\\bottomrule
+Hexagonal prisms & 1 & 53.5 & 12.1 & 11.5 & 4.4$\times$ & 4.9$\times$ & +7.5\%\\
+ & 2 & 53.5 & 11.7 & 11.5 & 4.6$\times$ & 5.9$\times$ & +0.1\%\\
+ & 4 & 53.9 & 11.7 & 11.5 & 4.6$\times$ & 5.3$\times$ & +0.1\%\\
+Dodecahedra & 1 & 28.0 & 6.7 & 6.4 & 4.2$\times$ & 3.2$\times$ & +5.5\%\\
+Triangular prisms & 1 & 26.1 & 8.3 & 7.3 & 3.1$\times$ & 2.7$\times$ & +4.4\%\\
+ & 2 & 26.1 & 7.5 & 7.3 & 3.5$\times$ & 4.3$\times$ & +2.1\%\\
+ & 4 & 20.4 & 7.5 & 7.4 & 2.7$\times$ & 3.1$\times$ & +1.7\%\\
+Cubes & 1 & 14.9 & 11.6 & 11.2 & 1.3$\times$ & 2.1$\times$ & +0.3\%\\
+ & 2 & 12.5 & 11.3 & 11.2 & 1.1$\times$ & 1.6$\times$ & +9.3\%\\
+ & 4 & 34.1 & 11.2 & 11.2 & 3.0$\times$ & 3.9$\times$ & \textminus3.8\%\\\bottomrule
 \end{tabular*}
 \end{tab}
 
@@ -233,17 +239,17 @@ A wheel rolls on by its momentum. Why should a prism need a power line to do the
 about its new one. The mass is 1 in our units, and both hinges are parallel. $I$ is the moment of inertia about an axis through the center in the same direction, and $\mathbf r_1$ and $\mathbf r_2$ lead from the old and the new hinge to the center, square to the axis. For the hexagonal prism the bracket is $0.220-0.265$. It is negative, so the module would rather bounce back than roll on. We checked every roll of the four swarms in Table 4. After 77\% to 99.8\% of the rolls nothing is left that could help the next one, and on average 2.4\% of the motion energy or less survives a landing.
 
 \sub{A store in every module}
-A spring, flywheel or capacitor in each module could keep the work of one descent for the next climb. The right panel of the figure in Section \ref{machine} shows how that compares. A private store that holds the work of lifting a module by 0.3 edges brings the battery work of our 128 prisms down to 10.3 units. Even an endless one ends at 8.2, because every module pays for its own first climb, and its last descent comes when nothing is left to climb. The siphon gait reaches 6.0 without any store.
+A spring, flywheel or capacitor in each module could keep the work of one descent for the next climb. The right panel of the figure in Section \ref{machine} shows how that compares. A private store of 0.35 units, enough to lift a module by 0.31 edges, brings the battery work of our 128 prisms down from 31.5 to 11.5 units. Even an endless one ends at 9.1, because every module pays for its own first climb, and its last descent comes when nothing is left to climb. The siphon gait reaches 6.7 without any store.
 
 \sub{A store on the line}
-A store that all modules share is a serious rival. With 0.06 units per module, less than a joule for modules of 18 cm, even a swarm in step gets by with 5.8 units. Such a store has to be built, carried and wired, and it takes the full swing of the power in and out on every beat. The siphon gait leaves only a small ripple, so the two fit together well. A quarter of that store, 0.015 units per module, is enough to bring the gait down to its limit.
+A store that all modules share is a serious rival. With 0.08 units per module, about one joule for modules of 18 cm, even a swarm in step gets by with 6.4 units. Such a store has to be built, carried and wired, and it takes the full swing of the power in and out on every beat. The siphon gait leaves only a small ripple, so the two fit together well. A quarter of that store, 0.02 units per module, is enough to bring the gait down to its limit.
 
 \topic{Downhill, a true siphon}
 So far the swarm ended as high as it began, or higher. If the far floor is lower, gravity gives more than it takes, and the gait lives up to its name.
 
-We let 96 hexagonal prisms cross a wall three edges high to floors at different depths. The deeper they land, the smaller the bill. It falls from 4.9 units on level ground to 2.3 with a far floor twelve edges down. In step the same swarm still pays 14.7. The limit falls as well, but only to 1.7. This is the price of the first climb. Before anything can sink on the far side, the first modules have to be lifted over the wall, and no timing changes that. A real siphon has to be primed, too.
+We let 96 hexagonal prisms cross a wall three edges high to floors at different depths. The deeper they land, the smaller the bill. It falls from 5.5 units on level ground to 2.6 with a far floor twelve edges down. In step the same swarm still pays 16.4. The limit falls as well, but only to 2.0. This is the price of the first climb. Before anything can sink on the far side, the first modules have to be lifted over the wall, and no timing changes that. A real siphon has to be primed, too.
 
-Once primed, the swarm keeps itself going if the sinking side delivers more than the rising side needs, that is, if $\eta D\ge U$. With a floor that is lower by $\Delta$, every module sinks by $U+\Delta$ in total. The condition becomes
+Once primed, the swarm keeps itself going if the sinking side delivers more than the rising side needs, $\eta_gD\ge U/\eta_m$ or simply $\eta D\ge U$. With a floor that is lower by $\Delta$, every module sinks by $U+\Delta$ in total. The condition becomes
 \[\Delta\;\ge\;U\,\Bigl(\frac1\eta-1\Bigr).\]
 The swarm in the chart climbs $U=22$ edges per module, which gives a depth of 5.5 edges. Longer swarms climb more on the way and need a deeper landing.
 
@@ -258,28 +264,30 @@ The swarm in the chart climbs $U=22$ edges per module, which gives a depth of 5.
 \figc{hardware}{Battery work of 2$\times$64 hexagonal prisms at the wall, when one property of the machine changes and all others stay as before. The dotted line is a swarm without a power line.}
 
 \sub{A good line}
-The first panel shows how much depends on the line. The battery work of the siphon gait falls almost in a straight line, from 28 units if nothing arrives to 2 if everything does. Every percent that the line gains is saved nearly in full. In step, even a perfect line saves only a few units.
+The first panel shows how much depends on the line. The motors stay as they are, and we change only $\eta_g$, the part of the falling work that is fed in and reaches the next motor. The battery work of the siphon gait falls almost in a straight line, from 31.8 units if nothing arrives to 4.2 if everything does. Every percent that the line gains is saved nearly in full. In step, even a perfect line saves only 4 units.
+
+The climbing motors matter in two ways. They decide how much of the shared power turns into lift, and everything that a battery delivers has to pass through them as well. If $\eta_m$ falls from 0.89 to 0.8 while $\eta_g$ stays the same, the battery work of the gait rises from 6.7 to 10.3 units.
 
 \sub{Motors that brake without waste}
 A motor heats up whenever it holds a torque, whether the load rises or sinks. For a torque $\tau$ this takes the power $(\tau/K)^2$ with the motor constant $K$ behind the gear. In our units the heat is governed by one number,
 \[\Lambda=\frac{\text{weight}\times\text{edge}\times\text{time of a quarter turn}}{K^2}.\]
-The second panel shows its effect. At $\Lambda=0.1$ the gait needs 8.1 units and a swarm without a line 29.2. At $\Lambda=1$ these are 28.0 and 40.9. The gait still saves 13 units, but heat now makes up most of its bill. For modules of 18 cm that take one second per quarter turn, $\Lambda=0.1$ means that a joint wastes 0.6 watts while it holds its neighbor out level, and $\Lambda=1$ means 6 watts. Strong gears lower $\Lambda$ but turn badly when they are driven backwards, so the joint needs a compromise, as in legged robots that recover energy \cite{cheetah}.
+The second panel shows its effect. At $\Lambda=0.1$ the gait needs 8.8 units and a swarm without a line 32.6. At $\Lambda=1$ these are 28.7 and 44.1. The gait still saves 15 units, but heat now makes up most of its bill. For modules of 18 cm that take one second per quarter turn, $\Lambda=0.1$ means that a joint wastes 0.6 watts while it holds its neighbor out level, and $\Lambda=1$ means 6 watts. Strong gears lower $\Lambda$ but turn badly when they are driven backwards, so the joint needs a compromise, as in legged robots that recover energy \cite{cheetah}.
 
 \sub{Clocks that agree}
-Section \ref{self} dealt with clocks that differ between lanes. The third panel is about single joints. Here every time slot is a little longer than a turn, and each joint starts at a random moment that still fits. With a tenth of a beat to spare the battery work rises from 6.0 to 7.9 units, with two tenths to 9.9.
+Section \ref{self} dealt with clocks that differ between lanes. The third panel is about single joints. Here every time slot is a little longer than a turn, and each joint starts at a random moment that still fits. With a tenth of a beat to spare the battery work rises from 6.7 to 8.8 units, with two tenths to 11.1.
 
 \sub{Contacts that carry a few modules}
 Table 4 follows the shared power through the swarm. It is a simple estimate. Power moves only forward and backward along the way, every taker gets the same part from every giver, and steps to the side or up the wall are not counted. The true ways are longer. In step the next taker can be far away, on average 19 edges for hexagonal prisms. In the siphon gait the partner is close by, often in the next lane, and the power travels only three to five edges. The busiest section of the swarm carries two to four times what one module needs at its peak.
 
-\begin{tab}{Table 4. The way of the shared power along the swarm, for 64 modules per lane and the wall. The dodecahedra march in single file, all others in two lanes. Ways are in edges and power in units per quarter turn. Prisms use a delay between their lanes, the others are paired by the planner.}
+\begin{tab}{Table 4. The way of the shared power along the swarm, for 64 modules per lane and the wall. The dodecahedra march in single file, all others in two lanes. Ways are in edges and power in units of electricity per quarter turn. Prisms use a delay between their lanes, the others are paired by the planner.}
 \begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrrrrr@{}}\toprule
  & \multicolumn{2}{c}{Falling work used} & \multicolumn{2}{c}{Mean way of power} & \multicolumn{2}{c}{Most in one section} & Peak of one\\
 \cmidrule(lr){2-3}\cmidrule(lr){4-5}\cmidrule(lr){6-7}
  & in step & siphon & in step & siphon & in step & siphon & module\\\midrule
-Hexagonal prisms & 16\% & 99\% & 19.0 & 3.7 & 6.2 & 3.3 & 1.7\\
-Triangular prisms & 51\% & 82\% & 10.4 & 5.2 & 7.5 & 5.0 & 1.9\\
-Dodecahedra & 25\% & 95\% & 11.7 & 5.0 & 3.7 & 3.4 & 1.6\\
-Cubes & 93\% & 99\% & 4.4 & 2.8 & 10.5 & 6.5 & 1.7\\\bottomrule
+Hexagonal prisms & 16\% & 99\% & 19.0 & 3.7 & 6.9 & 3.7 & 1.9\\
+Triangular prisms & 51\% & 82\% & 10.4 & 5.2 & 8.4 & 5.6 & 2.1\\
+Dodecahedra & 25\% & 95\% & 11.7 & 5.0 & 4.2 & 3.8 & 1.8\\
+Cubes & 93\% & 99\% & 4.4 & 2.8 & 11.8 & 7.2 & 1.9\\\bottomrule
 \end{tabular*}
 \end{tab}
 
@@ -293,9 +301,9 @@ Gravity work grows with the fourth power of size: three for the weight and one f
 \raggedright\captext{Work of one crossing per module against module size, for 2$\times$64 hexagonal prisms and a wall four edges high. The gray band is the energy that electronics use in the same time.}
 \end{plate}
 
-At five centimeters, the size of an M-Block, gravity takes only 1.8 joules per crossing even in step, and electronics that draw 0.1 watts take 55. The gait is not worth a wire there. The two are equal at 12 cm for electronics of 0.1 watts, at 18 cm for 0.5 watts and at 21 cm for one watt.
+At five centimeters, the size of an M-Block, gravity takes only 2.0 joules per crossing even in step, and electronics that draw 0.1 watts take 55. The gait is not worth a wire there. The two are equal at 11 cm for electronics of 0.1 watts, at 17 cm for 0.5 watts and at 20 cm for one watt.
 
-A module of 18 cm weighs 7 kg. Let a tenth of that be battery with 150 watt-hours per kilogram. If electronics take half a watt and the joints waste nothing beyond the 20\% on the line, the swarm travels about 10 km on one charge in step and 17 km in the siphon gait. At half a meter these become 19 and 75 km. These ranges are too good. The motion energy, which we left out, is 3\% of the work of a climb at five centimeters, 12\% at 18 and a third at 50, all at one second per quarter turn. If braking does not return it, the 75 km shrink most, because the gait spends so little on climbing. Larger modules must also move more slowly.
+A module of 18 cm weighs 7 kg. Let a tenth of that be battery with 150 watt-hours per kilogram. If electronics take half a watt and the joints waste nothing beyond the losses of our model, the swarm travels about 9 km on one charge in step and 16 km in the siphon gait. At half a meter these become 17 and 68 km. These ranges are too good. The motion energy, which we left out, is 3\% of the work of a climb at five centimeters, 12\% at 18 and a third at 50, all at one second per quarter turn. If braking does not return it, the 68 km shrink most, because the gait spends so little on climbing. Larger modules must also move more slowly.
 
 The first experiment is cheap. It takes two modules, one hinge each and one wire between them. One module rolls up while the other rolls down, and a meter at the battery shows which share $\eta$ really arrives.
 
@@ -303,7 +311,7 @@ The first experiment is cheap. It takes two modules, one hinge each and one wire
 All plans in this study passed the independent replay that is described in the companion paper \cite{shape}. It moves the solids through every beat, measures all gaps and checks that every hinge has a carrier and that the resting modules hang together. This includes lanes with delays, paired plans and a self-timed run of each swarm in Section \ref{self} with slow clocks, hold-ups and other loads at once. The tests also check the energy books. Climbing less falling must equal the change in height, no timing may beat the limit, an endless store on the line must reach it, and private stores must not.
 
 \sub{Limits}
-This is a study on paper and in simulation. The share $\eta$ is assumed and constant. It means that motor and generator each reach 89\%, which is good even at full load. Real generators do worse at low load, where a siphon spends much of its time. The heat number $\Lambda$ is charged on top of $\eta$. If a measured $\eta$ already contains the heat of the windings, that heat would be counted twice, so the second panel shows a trend and no forecast. The model holds no motion energy, friction, latches, wire resistance along the way or limits of the bus voltage, and the self-timing rule sees the load without noise or delay from the line. The replay demands that some module stands on the ground at every beat. It does not demand that the center of mass stays above the foot. Two or more lanes of hexagonal prisms stand safely at this wall \cite{shape}, and a delay of a beat changes little, but a builder should check it. The planner is a heuristic, so better pairs surely exist, and the limit belongs to the plan at hand: another route may have a lower one. The dodecahedron on a blunt corner, for instance, crosses level ground by swinging sideways without any climb at all \cite{shape}. A shape or stance that climbs less is always the better first step.
+This is a study on paper and in simulation. The efficiencies $\eta_m$ and $\eta_g$ are assumed and constant. That motor and generator each reach 89\% is good even at full load. Real ones do worse at low load, where a siphon spends much of its time. Worse motors raise the work of every gait, worse generators only that of the siphon. The heat number $\Lambda$ is charged on top of them. If a measured efficiency already contains the heat of the windings, that heat would be counted twice, so the second panel shows a trend and no forecast. The model holds no motion energy, friction, latches, wire resistance along the way or limits of the bus voltage, and the self-timing rule sees the load without noise or delay from the line. The replay demands that some module stands on the ground at every beat. It does not demand that the center of mass stays above the foot. Two or more lanes of hexagonal prisms stand safely at this wall \cite{shape}, and a delay of a beat changes little, but a builder should check it. The planner is a heuristic, so better pairs surely exist, and the limit belongs to the plan at hand: another route may have a lower one. The dodecahedron on a blunt corner, for instance, crosses level ground by swinging sideways without any climb at all \cite{shape}. A shape or stance that climbs less is always the better first step.
 
 \sub{Reproduce the study}
 The interactive page \cmd{Crossing.html} shows the gait. Its Energy tab sets the delay between lanes or lets the lanes find it themselves. The numbers and figures come from

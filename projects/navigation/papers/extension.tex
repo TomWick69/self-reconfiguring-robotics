@@ -74,7 +74,7 @@ Divide by the efficiency, then add the idle draw of all modules and the charges 
 
 \captext{\sloppy\textbf{Sources of the model.} See MathWorks on \href{https://www.mathworks.com/help/robotics/ug/design-a-trajectory-with-velocity-limits-using-a-trapezoidal-velocity-profile.html}{trapezoidal velocity profiles} and \href{https://www.mathworks.com/help/sdl/ref/rollingresistance.html}{rolling resistance}. The archived pairs are in \cmd{results/optimization.csv}. Run \cmd{node research/compare.js} for the present prices and \cmd{node tests/advanced.js} for the checks of motion and uniform costs.}
 
-\topic{The rules of today's simulator}\label{today}
+\par\penalty0\vspace{17pt}\section{The rules of today's simulator}\label{today}
 The study above was run with simple rules, so that every run can be repeated exactly. The simulator has learned more since. The old rules remain available in its settings.
 
 \subsection*{Long strokes}
@@ -84,10 +84,10 @@ A straight drive of $D$ cells may be a single stroke of the length $D$ times pit
 Each module casts rays from its center to the centers of the cells in its range. The first blocking cell is seen, and nothing behind it. Where a ray passes exactly through a corner, it is blocked if both cells beside the corner are walls. The square sensor of the study ignored all this. A clock for faults and gates can count drive cells or seconds instead of actions. A drive then splits at the first cell that qualifies. A transfer cannot be split, so it finishes before the event takes effect.
 
 \subsection*{All ways around the body}
-The study compiled one shortest way for each transfer. The simulator now checks all simple ways around a connected resting core. Ways that visit a position twice can be left out, for cutting out the loop keeps both ends and never raises a nonnegative cost.
+The study compiled one shortest way for each transfer. The simulator now checks all ways around a connected resting core that never stop twice in the same cell. The others can be left out, for cutting out the loop keeps both ends and never raises a nonnegative cost. A way may still \emph{pass} the free cell beside an outer corner twice. This happens at a niche of the core that is one cell wide: the module turns into it through the cell above, and it leaves through the same cell on the other side.
 
 \subsection*{Any connected shape, and a moving anchor}
-For four to eight modules the simulator also offers all connected shapes, each orientation on its own. If the module that defines the anchor moves, the program lays the two equal cores on top of each other and reads off the new anchor. After a fault the state also holds the slot of the broken module, and a change of anchor shifts this slot by the same amount.
+For four to eight modules the simulator also offers all connected shapes, each orientation on its own. If the module that defines the anchor moves, the program lays the two equal cores on top of each other and reads off the new anchor. As in the study, the way back is always the same way in the opposite direction. After a fault the state also holds the slot of the broken module, and a change of anchor shifts this slot by the same amount.
 
 Moving the anchor by a transfer needs a more careful bound. For the price $m$ let $b_m$ be a lower bound on a drive per cell. Lower it to the minimum of itself and $m(e)/\|\Delta p_e\|_1$ over all transfers that shift the anchor. By the triangle inequality this rate times the Manhattan distance is admissible. The program rounds the product down to whole hundredths. The rate is a fraction with a small denominator, so an error in the last digit of a floating-point number cannot lift the product past the next whole number. Take the larger of it and the price of the shape change, because one transfer may serve both. The sum of all module coordinates gives a second bound. A step of a transfer changes this sum by one, a drive by $n$. Multiply the difference that remains by the smaller of $b_m/n$ and the lowest price of a step. Large libraries can use this test without listing all their transfers.
 

@@ -16,11 +16,11 @@ def shoot(s,name,tick,size=(1320,600),**camera):
 def hero(s):
     """On the raft in the middle of a world that is half unknown."""
     s.explore('medley',5)
-    shoot(s,'hero',152.4,(2300,800),yaw=-.34,tilt=.6,center=[21.5,10.6],span=39)
+    shoot(s,'hero',189.4,(2300,800),yaw=-.34,tilt=.6,center=[21.5,10.6],span=39)
 def grow(s):
     """One trip at six moments. The map grows with it."""
     s.explore('medley',5)
-    for k,t in enumerate((30,64,120,186,232,264),1):
+    for k,t in enumerate((30,64,120,283,326,364),1):
         shoot(s,'grow-%d'%k,t,(1000,470),yaw=-.3,tilt=.82,center=[22.5,11.3],span=50)
 def worlds(s):
     """What the worlds are really like, with a robot that has their timetables."""

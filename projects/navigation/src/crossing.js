@@ -14,7 +14,11 @@ const SIZE = 8192,
   WIDE = 60,
   DEEP = -50,
   // Distinct cells that a route key can hold.
-  CELLS = 4194304;
+  CELLS = 4194304,
+  // Last sideways steps that a strand key can tell apart.
+  SIDES = 129,
+  // A beat that never comes.
+  FOREVER = 2 ** 31 - 1;
 const slab = (x0, x1, y0, y1, z0, z1, tag) => ({ ...K.box([x0, y0, z0], [x1, y1, z1]), tag });
 const courses = {
   open: 'Open floor',
@@ -40,7 +44,8 @@ const defaults = {
 };
 /**
  * Solid boxes for one obstacle. The near face is always at x = 0, the start
- * floor is z = 0 and the same physical course is used for every shape.
+ * floor is z = 0 and the same physical course is used for every shape. A far floor
+ * can lie above the top of a wall. Then nothing of the wall is left to see.
  * @param {string} kind
  * @param {Partial<typeof defaults>} [options]
  */
@@ -71,17 +76,20 @@ function course(kind, options = {}) {
     end = h;
   } else {
     boxes = [floor(-FAR, 0, 0), floor(0, FAR, landing)];
-    if (kind === 'wall') boxes.push(slab(0, t, -WIDE, WIDE, landing, h, 'wall'));
-    if (kind === 'around') boxes.push(slab(0, t, -w / 2, w / 2, landing, h, 'wall'));
-    if (kind === 'under') boxes.push(slab(0, t, -WIDE, WIDE, a, a + h, 'wall'));
-    if (kind === 'window')
-      boxes.push(
-        slab(0, t, -WIDE, -a / 2, landing, sill + a + h, 'wall'),
-        slab(0, t, a / 2, WIDE, landing, sill + a + h, 'wall'),
-        slab(0, t, -a / 2, a / 2, sill + a, sill + a + h, 'wall'),
-      );
-    if (kind === 'window' && sill > landing)
-      boxes.push(slab(0, t, -a / 2, a / 2, landing, sill, 'wall'));
+    /** The part of a wall that rises above the far floor. */
+    const wall = (y0, y1, low, high) => {
+      if (high > Math.max(low, landing) && y1 > y0)
+        boxes.push(slab(0, t, y0, y1, Math.max(low, landing), high, 'wall'));
+    };
+    if (kind === 'wall') wall(-WIDE, WIDE, landing, h);
+    if (kind === 'around') wall(-w / 2, w / 2, landing, h);
+    if (kind === 'under') wall(-WIDE, WIDE, a, a + h);
+    if (kind === 'window') {
+      wall(-WIDE, -a / 2, landing, sill + a + h);
+      wall(a / 2, WIDE, landing, sill + a + h);
+      wall(-a / 2, a / 2, sill + a, sill + a + h);
+      wall(-a / 2, a / 2, landing, sill);
+    }
     if (kind === 'open') exit = 0;
   }
   return { kind, name: courses[kind], options: o, boxes, exit, end };
@@ -197,18 +205,48 @@ class World {
   stands(id) {
     if (this.feet[id] !== undefined) return this.feet[id];
     const c = this.centers[id],
-      points = this.shape.bodies[this.cells[id][3]].points,
-      low = Math.min(...points.map((p) => p[2])),
-      foot = points.filter((p) => p[2] < low + 1e-6),
-      reach = (i) => foot.map((p) => p[i] + c[i]);
-    return (this.feet[id] = this.boxes.some(
-      (b) =>
-        Math.abs(b.high[2] - low - c[2]) < 1e-3 &&
-        [0, 1].every(
-          (i) =>
-            Math.max(...reach(i)) > b.low[i] + 1e-6 && Math.min(...reach(i)) < b.high[i] - 1e-6,
-        ),
-    ));
+      { low, foot, sides } = sole(this.shape, this.cells[id][3]),
+      tops = this.boxes.filter((b) => Math.abs(b.high[2] - low - c[2]) < 1e-3),
+      on = ([x, y]) =>
+        tops.some(
+          (b) =>
+            x > b.low[0] - 1e-9 &&
+            x < b.high[0] + 1e-9 &&
+            y > b.low[1] - 1e-9 &&
+            y < b.high[1] + 1e-9,
+        );
+    return (this.feet[id] = tops.some((b) => {
+      if (foot.length > 2)
+        // The foot and the top of the box overlap unless some direction keeps them apart.
+        return sides.every(([x, y]) => {
+          const at = x * c[0] + y * c[1],
+            reach = foot.map((p) => p[0] * x + p[1] * y + at),
+            top = [b.low, b.high].flatMap((p) => [b.low, b.high].map((q) => p[0] * x + q[1] * y));
+          return (
+            Math.max(...reach) > Math.min(...top) + 1e-6 &&
+            Math.min(...reach) < Math.max(...top) - 1e-6
+          );
+        });
+      // An edge or a corner has no area. It needs ground on all sides of one of its points,
+      // and that can belong to two boxes that meet there.
+      const [p, q] = [foot[0], foot[foot.length - 1]].map((a) => [a[0] + c[0], a[1] + c[1]]);
+      let from = 0,
+        to = 1;
+      for (const i of [0, 1]) {
+        const long = q[i] - p[i];
+        if (Math.abs(long) < 1e-9) {
+          if (p[i] < b.low[i] - 1e-9 || p[i] > b.high[i] + 1e-9) return false;
+          continue;
+        }
+        const ends = [b.low[i], b.high[i]].map((limit) => (limit - p[i]) / long);
+        from = Math.max(from, Math.min(...ends));
+        to = Math.min(to, Math.max(...ends));
+      }
+      if (from > to) return false;
+      const part = (from + to) / 2,
+        [x, y] = [0, 1].map((i) => p[i] + part * (q[i] - p[i]));
+      return [-1e-6, 0, 1e-6].every((i) => [-1e-6, 0, 1e-6].every((j) => on([x + i, y + j])));
+    }));
   }
   /** One pivot out of a cell, or null if the terrain is in the way. */
   pivot(id, index) {
@@ -265,6 +303,27 @@ class World {
   }
 }
 const pack = ([u, v, w, t]) => (((u + 6) * 12 + v + 6) * 12 + w + 6) * 2 + t;
+/**
+ * What a module stands on: its lowest corners and the directions across which they can lie
+ * beside a rectangle. A foot can be a face, an edge or a single corner.
+ */
+function sole(shape, type) {
+  shape.soles ??= [];
+  return (shape.soles[type] ??= (() => {
+    const { points } = shape.bodies[type],
+      low = Math.min(...points.map((p) => p[2])),
+      foot = points.filter((p) => p[2] < low + 1e-6),
+      middle = [0, 1].map((i) => foot.reduce((sum, p) => sum + p[i], 0) / foot.length),
+      turn = (p) => Math.atan2(p[1] - middle[1], p[0] - middle[0]),
+      around = [...foot].sort((p, q) => turn(p) - turn(q)),
+      across = around.map((p, i) => {
+        const q = around[(i + 1) % around.length],
+          length = Math.hypot(q[0] - p[0], q[1] - p[1]);
+        return [(q[1] - p[1]) / length, (p[0] - q[0]) / length];
+      });
+    return { low, foot, sides: [[1, 0], [0, 1], ...(foot.length > 1 ? across : [])] };
+  })());
+}
 /** Binary heap of [priority, ...payload] rows. */
 class Heap {
   constructor() {
@@ -301,6 +360,106 @@ class Heap {
       a[i] = row;
     }
     return top;
+  }
+}
+/** The same heap for numbered states, without a row of its own for every entry. */
+class Queue {
+  constructor() {
+    this.size = 0;
+    this.rank = new Float64Array(1024);
+    this.item = new Int32Array(1024);
+  }
+  push(rank, item) {
+    if (this.size === this.item.length) {
+      this.rank = enlarge(this.rank);
+      this.item = enlarge(this.item);
+    }
+    const { rank: r, item: a } = this;
+    let i = this.size++;
+    while (i > 0) {
+      const up = (i - 1) >> 1;
+      if (r[up] <= rank) break;
+      r[i] = r[up];
+      a[i] = a[up];
+      i = up;
+    }
+    r[i] = rank;
+    a[i] = item;
+  }
+  pop() {
+    const { rank: r, item: a } = this,
+      top = a[0],
+      n = --this.size,
+      rank = r[n],
+      item = a[n];
+    let i = 0;
+    for (;;) {
+      let j = 2 * i + 1;
+      if (j >= n) break;
+      if (j + 1 < n && r[j + 1] < r[j]) j++;
+      if (r[j] >= rank) break;
+      r[i] = r[j];
+      a[i] = a[j];
+      i = j;
+    }
+    r[i] = rank;
+    a[i] = item;
+    return top;
+  }
+}
+/** A copy of a typed array with room for twice as much, or for at least `size` entries. */
+function enlarge(list, size = 0) {
+  let length = 2 * list.length;
+  while (length < size) length *= 2;
+  const larger = new list.constructor(length);
+  larger.set(list);
+  return larger;
+}
+/** The states of one search: a cell at a tick, the least price so far and the way there. */
+class States {
+  constructor() {
+    this.size = 0;
+    this.table = new Int32Array(4096);
+    this.cell = new Int32Array(2048);
+    this.tick = new Int32Array(2048);
+    this.price = new Float64Array(2048);
+    this.prev = new Int32Array(2048);
+    this.done = new Uint8Array(2048);
+    this.way = [];
+  }
+  clear() {
+    this.size = 0;
+    this.table.fill(0);
+    this.way.length = 0;
+  }
+  slot(cell, tick) {
+    const last = this.table.length - 1,
+      mixed = Math.imul(cell ^ Math.imul(tick, 0x9e3779b1), 0x85ebca6b);
+    let i = (mixed ^ (mixed >>> 15)) & last;
+    for (;;) {
+      const s = this.table[i] - 1;
+      if (s < 0 || (this.cell[s] === cell && this.tick[s] === tick)) return i;
+      i = (i + 1) & last;
+    }
+  }
+  /** The number of a state. A new one has no price yet. */
+  at(cell, tick) {
+    let i = this.slot(cell, tick);
+    if (this.table[i]) return this.table[i] - 1;
+    if (this.size === this.cell.length) {
+      for (const key of ['cell', 'tick', 'price', 'prev', 'done']) this[key] = enlarge(this[key]);
+      this.table = new Int32Array(2 * this.table.length);
+      for (let s = 0; s < this.size; s++) this.table[this.slot(this.cell[s], this.tick[s])] = s + 1;
+      i = this.slot(cell, tick);
+    }
+    const s = this.size++;
+    this.table[i] = s + 1;
+    this.cell[s] = cell;
+    this.tick[s] = tick;
+    this.price[s] = Infinity;
+    this.prev[s] = -1;
+    this.done[s] = 0;
+    return s;
   }
 }
 /**
@@ -342,8 +501,10 @@ function strand(
     best = new Map(),
     back = new Map(),
     done = new Set();
+  // A side names one of up to 64 neighbors of one of two cell types, or none.
   const state = (id, before, side) =>
-    (id * 64 + (before < 0 ? 0 : 1 + world.neighbors(id).findIndex((n) => n.id === before))) * 64 +
+    (id * 64 + (before < 0 ? 0 : 1 + world.neighbors(id).findIndex((n) => n.id === before))) *
+      SIDES +
     side;
   const start = state(from, -1, 0);
   best.set(start, 0);
@@ -354,7 +515,7 @@ function strand(
     done.add(key);
     if (id === to) {
       const path = [];
-      for (let k = key; k !== undefined; k = back.get(k)) path.push(Math.floor(k / 4096));
+      for (let k = key; k !== undefined; k = back.get(k)) path.push(Math.floor(k / (64 * SIDES)));
       return path.reverse();
     }
     const c = world.centers[id],
@@ -371,9 +532,9 @@ function strand(
           if (wasAxial) continue;
           next = side;
         } else {
-          const old = side && shape.near[(side - 1) >> 5][(side - 1) & 31].center;
+          const old = side && shape.near[(side - 1) >> 6][(side - 1) & 63].center;
           if (wasAxial && old && dot(old, v) < -1e-6) continue;
-          next = 1 + i + 32 * world.cells[id][3];
+          next = 1 + i + 64 * world.cells[id][3];
         }
       }
       const length = norm(v),
@@ -442,34 +603,66 @@ function schedule(
   jobs,
   { beat, limit = 4e6, phases = 1, thrift = 0, progress = (_done, _all) => {} },
 ) {
-  // A cell is locked in place from one beat until another.
-  const from = [],
-    until = [],
-    use = [],
-    held = [],
+  // A cell is locked in place from one beat until another. Cells nobody ever rests in have
+  // zeros here, and cells made later lie past the end. Neither counts as locked.
+  const held = [],
     events = [];
+  let from = new Int32Array(4096),
+    until = new Int32Array(4096),
+    use = new Int32Array(4096),
+    // No module starts before this beat any more.
+    release = 0;
+  const room = (id) => {
+    if (id < from.length) return;
+    from = enlarge(from, id + 1);
+    until = enlarge(until, id + 1);
+    use = enlarge(use, id + 1);
+  };
   for (const id of initial) {
-    from[id] = 0;
-    until[id] = Infinity;
+    room(id);
+    until[id] = FOREVER;
   }
   const length = (m) => phases * Math.ceil(m.angle / beat - 1e-6),
     fixed = (id, a, b) => from[id] <= a && until[id] >= b,
     present = (id, a, b) => from[id] < b && until[id] > a,
     taken = (id, a, b) => {
       const list = held[id];
-      if (list)
-        for (let i = list.length - 2; i >= 0; i -= 2)
-          if (list[i] < b && list[i + 1] > a) return true;
+      if (!list) return false;
+      for (let i = list.length - 2; i >= 0; i -= 2) {
+        if (list[i] < b && list[i + 1] > a) return true;
+        // What ends before the release can never matter again.
+        if (list[i + 1] <= release) {
+          const end = list.pop(),
+            start = list.pop();
+          if (i < list.length) {
+            list[i] = start;
+            list[i + 1] = end;
+          }
+        }
+      }
       return false;
     },
-    hold = (id, a, b) => (held[id] ??= []).push(a, b);
-  // Beats still needed from every cell once the earlier movers have landed.
+    // Does nobody else rest in these cells or sweep them from one beat until another?
+    empty = (cells, home, a, b) => {
+      for (const id of cells)
+        if ((id !== home && present(id, a, b)) || taken(id, a, b)) return false;
+      return true;
+    },
+    hold = (id, a, b) => {
+      const list = (held[id] ??= []);
+      // Whoever waits holds one cell for many beats in a row.
+      if (list[list.length - 1] === a) list[list.length - 1] = b;
+      else list.push(a, b);
+    };
+  // Beats still needed from every cell once the earlier movers have landed. Cells in which
+  // one of them will land count as solid from the start. A way through such a cell before
+  // that moment is left out, so a schedule can be longer than it had to be.
   const outside = (id, plane) =>
     plane !== undefined && Math.abs(world.centers[id][1] - plane) > 1e-6;
   const field = (home, target, plane) => {
     const dist = new Map([[target, 0]]),
       heap = new Heap(),
-      still = (id) => until[id] === Infinity && id !== home;
+      still = (id) => until[id] === FOREVER && id !== home;
     heap.push([0, target]);
     while (heap.size) {
       const [d, id] = heap.pop();
@@ -489,13 +682,13 @@ function schedule(
     return dist;
   };
   // Lifting power of everyone planned so far, in short slices.
-  const power = [],
-    fine = Math.max(4, 12 / phases),
+  let power = new Float64Array(4096);
+  const fine = Math.max(4, 12 / phases),
     shapes = new Map();
   const effort = (m, d) => {
     let list = shapes.get(m);
     if (!list) {
-      list = Array.from(
+      list = Float64Array.from(
         { length: d * fine },
         (_, i) => rise(m, (i + 1) / (d * fine)) - rise(m, i / (d * fine)),
       );
@@ -505,9 +698,12 @@ function schedule(
   };
   // Climbing that nobody pays for, plus falling that nobody can use.
   const lonely = (m, t, d) => {
+    const list = effort(m, d),
+      start = t * fine;
     let waste = 0;
-    for (const [i, x] of effort(m, d).entries()) {
-      const y = power[t * fine + i] ?? 0;
+    for (let i = 0; i < list.length; i++) {
+      const x = list[i],
+        y = start + i < power.length ? power[start + i] : 0;
       waste += x * y < 0 ? Math.max(0, Math.abs(x) - Math.abs(y)) : Math.abs(x);
     }
     return waste;
@@ -526,96 +722,112 @@ function schedule(
     return !rest.size;
   };
   const stop = (reason, stuck) => ({ ok: false, reason, stuck, events, finish });
-  let release = 0,
-    finish = 0,
+  const states = new States(),
+    heap = new Queue();
+  let finish = 0,
     expanded = 0;
   for (const [k, { home, target, plane }] of jobs.entries()) {
     if (k % 8 === 0) progress(k, jobs.length);
     const dist = field(home, target, plane);
     if (!dist.has(home)) return stop('A module cannot reach the front', k);
-    let begin = Math.max(release, use[home] ?? 0);
+    room(Math.max(home, target));
+    let begin = Math.max(release, use[home]);
     while (!connected(begin, home))
       if (++begin > finish + 2) return stop('The strand would split', k);
-    const heap = new Heap(),
-      cost = new Map(),
-      back = new Map(),
-      done = new Set();
-    const push = (id, t, c, prev, move) => {
-      const h = dist.get(id);
-      if (h === undefined) return;
-      const key = t * CELLS + id;
-      if (c > (cost.get(key) ?? Infinity) - 1e-12) return;
-      cost.set(key, c);
-      back.set(key, [prev, move]);
-      heap.push([t + h + c, key, id, t, c]);
+    states.clear();
+    heap.size = 0;
+    const push = (id, t, h, c, prev, move) => {
+      const s = states.at(id, t);
+      if (c > states.price[s] - 1e-12) return;
+      states.price[s] = c;
+      states.prev[s] = prev;
+      states.way[s] = move;
+      heap.push(t + h + c, s);
     };
-    push(home, begin, 0, -1, null);
+    // The pivots out of a cell that can still happen, with their length and what is left after.
+    const ways = new Map();
+    const ahead = (id) => {
+      let list = ways.get(id);
+      if (list) return list;
+      list = [];
+      for (const move of world.pivots(id)) {
+        const h = dist.get(move.to);
+        if (h === undefined || move.support === home || move.stop === home) continue;
+        if (until[move.support] <= begin || until[move.stop] <= begin) continue;
+        if (move.clear.some((c) => c !== home && until[c] === FOREVER && from[c] <= begin))
+          continue;
+        list.push({ move, h, d: length(move.m) });
+      }
+      ways.set(id, list);
+      return list;
+    };
+    push(home, begin, dist.get(home), 0, -1, null);
     let final = -1;
     while (heap.size) {
-      const [, key, id, t, c] = heap.pop();
-      if (done.has(key)) continue;
-      done.add(key);
+      const s = heap.pop();
+      if (states.done[s]) continue;
+      states.done[s] = 1;
+      const id = states.cell[s],
+        t = states.tick[s],
+        c = states.price[s];
       if (++expanded > limit) return stop('Search limit reached', k);
       if (id === target) {
         // Nobody planned earlier may still need this cell to be empty.
         if (!taken(id, t, Infinity)) {
-          final = key;
+          final = s;
           break;
         }
         continue;
       }
-      const waiting = id === home && back.get(key)[1] === null;
+      const waiting = id === home && states.way[s] === null;
       if (waiting) {
-        if (t <= finish + 1) push(id, t + 1, c, key, null);
+        if (t <= finish + 1) push(id, t + 1, dist.get(id), c, s, null);
         if (t > begin && !connected(t, home)) continue;
       } else {
         if (present(id, t, t + 1)) continue;
         if (!taken(id, t, t + 1)) {
           const rest = world.neighbors(id).find((n) => n.face && fixed(n.id, t, t + 1));
-          if (rest) push(id, t + 1, c + 2e-5, key, { wait: true, support: rest.id });
+          if (rest) push(id, t + 1, dist.get(id), c + 2e-5, s, { wait: true, support: rest.id });
         }
       }
-      for (const move of world.pivots(id)) {
-        const end = t + length(move.m);
-        if (move.support === home || move.stop === home) continue;
+      for (const { move, h, d } of ahead(id)) {
+        const end = t + d;
         if (!fixed(move.support, t, end) || !fixed(move.stop, t, end) || taken(id, t, end))
           continue;
-        if (
-          move.clear.some((cell) => (cell !== home && present(cell, t, end)) || taken(cell, t, end))
-        )
-          continue;
+        if (!empty(move.clear, home, t, end)) continue;
         const price = thrift ? thrift * lonely(move.m, t, end - t) : 1e-3 * move.m.up;
-        push(move.to, end, c + 1e-5 * (end - t) + price, key, move);
+        push(move.to, end, h, c + 1e-5 * (end - t) + price, s, move);
       }
     }
     if (final < 0) return stop('No free beat for a module', k);
     const route = [];
-    for (let key = final; key >= 0; key = back.get(key)[0]) route.push(key);
+    for (let s = final; s >= 0; s = states.prev[s]) route.push(s);
     route.reverse();
     let left = -1;
     for (let i = 1; i < route.length; i++) {
-      const move = back.get(route[i])[1];
+      const move = states.way[route[i]];
       if (!move) continue;
-      const t = Math.floor(route[i - 1] / CELLS),
-        end = Math.floor(route[i] / CELLS),
-        id = route[i - 1] % CELLS;
+      const t = states.tick[route[i - 1]],
+        end = states.tick[route[i]],
+        id = states.cell[route[i - 1]];
       if (left < 0) {
         left = t;
         until[home] = t;
       }
       hold(id, t, end);
-      use[move.support] = Math.max(use[move.support] ?? 0, end);
+      use[move.support] = Math.max(use[move.support], end);
       if (move.wait) continue;
-      use[move.stop] = Math.max(use[move.stop] ?? 0, end);
+      use[move.stop] = Math.max(use[move.stop], end);
       for (const cell of move.clear) if (cell !== id) hold(cell, t, end);
       events.push({ job: k, t, d: end - t, from: id, to: move.to, move });
-      if (thrift)
-        for (const [i, x] of effort(move.m, end - t).entries())
-          power[t * fine + i] = (power[t * fine + i] ?? 0) + x;
+      if (!thrift) continue;
+      const list = effort(move.m, end - t);
+      if (end * fine > power.length) power = enlarge(power, end * fine);
+      for (let i = 0; i < list.length; i++) power[t * fine + i] += list[i];
     }
-    const land = Math.floor(final / CELLS);
+    const land = states.tick[final];
     from[target] = land;
-    until[target] = Infinity;
+    until[target] = FOREVER;
     live.add(target);
     live = new Set([...live].filter((id) => until[id] > left));
     release = left;

@@ -1,7 +1,7 @@
 /* The body of the robot: its shapes, the changes between them, and when it tips over. */
 'use strict';
 const L = require('./engine');
-const { W, HOLE } = require('./worlds');
+const { W, HOLE, FREE, RIDE, COME } = require('./worlds');
 const STRIDE = 64;
 
 /* Shapes and changes of shape, with their duration in ticks */
@@ -48,6 +48,25 @@ function swept(lib, step) {
     for (const [x, y] of lib.list[step.from.s].edges[step.edge].sweep)
       cells.add(step.from.p + x + W * y);
   return [...cells];
+}
+/**
+ * What a step needs in each of its ticks: pairs of a cell and the symbols that the cell may
+ * show, one bit for each. On most steps every cell has to stay free. On a ride all ground
+ * under the body moves the same way. The cells that the body is carried onto may be free, or
+ * move along, or it is the raft itself that comes over them.
+ * @returns {[number, number][]}
+ */
+function needs(lib, step) {
+  if (step.kind !== 'ride') return swept(lib, step).map((c) => [c, 1 << FREE]);
+  const from = occupied(lib, step.from),
+    along = 1 << (RIDE + step.way),
+    ahead = along | (1 << FREE) | (1 << (COME + step.way));
+  return [
+    ...from.map((c) => /** @type {[number, number]} */ ([c, along])),
+    ...occupied(lib, step.to)
+      .filter((c) => !from.includes(c))
+      .map((c) => /** @type {[number, number]} */ ([c, ahead])),
+  ];
 }
 /* Ground that does not carry everywhere */
 /**
@@ -111,4 +130,4 @@ function depth(corners, x, y) {
   return least;
 }
 
-module.exports = { library, occupied, swept, stands, hull, depth };
+module.exports = { library, occupied, swept, needs, stands, hull, depth };

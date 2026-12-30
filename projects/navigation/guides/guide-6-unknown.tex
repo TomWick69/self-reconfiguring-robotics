@@ -10,7 +10,7 @@
 \deck{Finding a way from zero, the rhythm of machines, and why this robot is never hit}
 
 \begin{plate}
-\shot{.325}{explorer/grow-1.jpg}{Tick 30. Nearly everything is still gray, which means that nobody has seen it.}\hfill\shot{.325}{explorer/grow-3.jpg}{Tick 120. The robot has passed the presses. Now it studies the rafts on a river.}\hfill\shot{.325}{explorer/grow-6.jpg}{Tick 264. It has arrived, and it has learned what every machine on its way does.}
+\shot{.325}{explorer/grow-1.jpg}{Tick 30. Nearly everything is still gray, which means that nobody has seen it.}\hfill\shot{.325}{explorer/grow-3.jpg}{Tick 120. The robot has passed the presses. Now it studies the rafts on a river.}\hfill\shot{.325}{explorer/grow-6.jpg}{Tick 364. It has arrived, and it has learned what every machine on its way does.}
 \par\vspace{4pt}\captext{Eight modules cross a world without a map. White tiles are proven to be safe. The dashed line is the plan, and the orange outline is the goal.}
 \end{plate}
 
@@ -20,11 +20,12 @@ Imagine that you have to cross a factory hall that you have never been in. You c
 You would probably do this. You stop in front of the first press and watch it for a while. When you know its rhythm, you go, and you go only if you have seen a place behind it where you can stand. This is just what our robot does. In this guide you will see how a machine can do it with simple arithmetic, and why it is then never hit.
 
 \sub{The rules of the game}
-The floor consists of square \emph{tiles}. Time runs in \emph{ticks}. In one tick the robot drives one tile. During a tick a tile does one of three things:
+The floor consists of square \emph{tiles}. Time runs in \emph{ticks}. In one tick the robot drives one tile. During a tick a tile does one of four things:
 \begin{itemize}
 \item It is \textbf{free}. The robot can stand there or drive over it.
 \item It is \textbf{blocked}, because a machine touches it or water covers it.
 \item It \textbf{carries} the robot one tile in some direction, like a belt or a raft.
+\item \textbf{A raft comes over it.} This happens only on water, right in front of a raft that moves. Nobody can stand there yet, but whoever rides on the raft arrives together with it.
 \end{itemize}
 The robot has eight modules, each as large as a tile. All of them look around, up to eight tiles far. The robot can change its shape. A long, thin robot fits through a narrow gap, and a short one is out of a door sooner.
 
@@ -193,6 +194,19 @@ Knowing the next tick is not enough. If you walk into a corridor full of hammers
 
 A safe place is a spot where all tiles under the robot are proven. It does not have to be the goal. It may be the place where the robot came from.
 
+\sub{What does a step need?}
+To wait, to drive and to change its shape, the robot needs every tile that it touches to stay free. That is easy to say. A ride on a belt or on a raft needs more care. There are two lists of tiles.
+\begin{enumerate}
+\item \textbf{Under the robot.} All tiles under its body have to move the same way. If only half of them did, the belt would pull at one half of the robot and not at the other.
+\item \textbf{In front of the robot.} After the ride the body lies one tile farther on. So the new tiles at its front have to let it in. Such a tile may be free. It may also move the same way as the belt. Or it may be water that the raft itself comes over in this very tick.
+\end{enumerate}
+
+\figc{guide-6/ride.pdf}{Three rides to the right. The dashed frame is the place of the robot one tick later. On the left and on the right the ride is allowed, if the robot is certain of what the tiles ahead will do. In the middle a press comes down at the end of the belt. The belt would carry the robot right under it.}
+
+The second list is easy to forget, because everything under the robot looks fine. Our own robot forgot it for a while. You will read more about that later in this section.
+
+\textbf{And the goal?} Being there is no excuse for carelessness. The goal could lie under a machine that nobody has noticed yet. So the robot enters it only if one of two things holds: the goal is proven, or the robot knows a certain way from there to a safe place.
+
 \sub{How does the robot find the way back?}
 It uses the flood again, but \emph{backwards in time}. It starts with all safe places at the last tick. Then it goes back tick by tick and asks: from which states does one certain step lead into the wet set? At the end, the wet set holds exactly the states from which a certain way to safety exists. In the next picture these are the dark squares on the right.
 
@@ -206,7 +220,7 @@ The proof works like a row of dominoes.
 \item \textbf{Nothing gets lost.} While the robot learns, suspects only go out and never come back. So whatever was certain stays certain.
 \item \textbf{Certain is true.} That was the jury with the true rhythm in it.
 \end{enumerate}
-So the robot never steps on a tile that is blocked at that time. This holds for every world in which the machines repeat within 24 ticks, no matter how strange it looks, as long as the eyes and the wheels of the robot do what they should.
+So the robot never uses a tile that does not do what the step needs. This holds for every world in which the machines repeat within 24 ticks, no matter how strange it looks, as long as the eyes and the wheels of the robot do what they should.
 
 \sub{Hope and doubt}
 There is a catch. A robot that plans only with what is certain never leaves the first room, because nothing outside is certain yet. So the robot has two heads.
@@ -229,6 +243,23 @@ The cure is simple. \emph{Stay until you have learned something.} If the robot s
 \textbf{Does every trip end now?} Count what there is to learn about one tile. There are 24 suspects, and each of them can be struck out only once. The suspect 1 has one beat to see, the suspect 2 has two, and the suspect 24 has 24. To add them up, write the sum forwards and below it backwards:
 \[\begin{array}{ccccccc}1&+&2&+\;\cdots\;+&23&+&24\\24&+&23&+\;\cdots\;+&2&+&1\end{array}\]
 Each of the 24 columns adds up to 25. So the two rows together make $24\cdot25=600$, and one of them makes 300. A tile can surprise the robot at most $300+24=324$ times. The floor has 1058 tiles. That is a large number of surprises, but it is not endless. The robot goes on only as long as it can still learn something. So one day there is nothing left to learn. Then it either has a way without any doubt, or there is none and it gives up.
+
+\sub{Before it gives up: when do two doors open together?}
+The flood looks 420 ticks ahead. Is that far enough to say ``there is no way''? Not always. Think of two doors, one right behind the other. The first opens on every third tick and the second on every fourth. When are both open at the same time?
+
+\figc{guide-6/together.pdf}{Two doors in time. Green means open. They are open together at the ticks 0, 12 and 24, so every 12 ticks.}
+
+The first door opens at the ticks 0, 3, 6, 9, 12 and so on, and the second at 0, 4, 8, 12. The first number after 0 that is in both lists is 12. It is the smallest number that both 3 and 4 divide, their \emph{least common multiple}. For two rhythms $p$ and $s$ you can work it out like this:
+\[\text{both begin again together after}\quad\frac{p\cdot s}{d}\quad\text{ticks},\]
+where $d$ is the largest number that divides both. For 3 and 4 we have $d=1$ and $3\cdot4/1=12$. For 6 and 4 we have $d=2$, so it is $6\cdot4/2=12$ as well. Why do we divide by $d$? A round of the first door is a multiple of $p$, and it has to be a multiple of $s$ as well. The part $d$ of $s$ is already in $p$. Only the rest, $s/d$, has to come on top.
+
+Now take a slow pair: the rhythms 23 and 24. They have no common divisor, so they meet only every $23\cdot24=552$ ticks. If their one good moment is at tick 437, a flood that looks 420 ticks ahead does not see it. It says that there is no way, although there is one.
+
+So our robot does one more thing before it gives up. It stays on its safe place and lets the flood run again \emph{in its head}, as if it set out 200 ticks from now. Then 400 ticks from now, then 600, and so on. It goes on until everything that it has seen begins again together, because after that nothing new can happen. If one of these floods reaches the goal, or a place with a view of something new, the robot waits for that moment and then goes.
+
+\textbf{Why every 200 ticks, if a flood sees 400?} Because the floods have to overlap. A way that begins at tick 390 and takes 50 ticks would be cut in half by the first flood. The flood that starts at tick 200 sees all of it. With steps of 200, every way of up to 200 ticks lies completely inside one of the floods.
+
+\textbf{Is this always enough?} With two or three machines it is. But if all rhythms from 1 to 24 are in the game, they begin again together only after 5{,}354{,}228{,}880 ticks. With half a second for a tick, that is 85 years. Nobody wants to wait for that. So the robot stops at 4800 ticks. Then its ``no'' is a very good reason, but not a proof.
 
 \sub{Somebody is standing in the way}
 People have no rhythm. How long should the robot wait for somebody before it takes a longer way around? Let the way around cost $D=10$ ticks.
@@ -299,9 +330,9 @@ For a while our robot did not do what you have just read, although the rule stoo
 
 Now remember that the first part divides by $\nu$. For $w=1$ and $\nu=0.46$ the guess is $2+1/0.46=4.17$, and at first nobody had thought of rounding it. So the note went into a drawer with the label 4.17. The computer did not complain. It simply added a new drawer with this label. But the flood opens only the drawers 0, 1, 2, 3, 4, 5 and so on. \emph{Nobody ever opens drawer 4.17.} The note was never read, and for the flood the tile stayed shut for all 420 ticks that it looks ahead.
 
-\figc{guide-6/drawers.pdf}{The tile on which the person stands, as the plan sees it. Red means shut and green means open. Without rounding, the note lies in a drawer that does not exist for the flood. Rounded up to 5, it is found.}
-
 \textbf{What this did to the robot.} Take the example from above again. The person has stood there for 1 tick, and the way around costs 10. With the guess 5 the robot waits. With the lost note the person looks like a wall, so the robot goes around at once. If there is no way around, it has no plan at all until the person is gone. Its patience is lost, and so is the throw of the dice. How bad is that? It depends on how long the person really stays.
+
+\figc{guide-6/drawers.pdf}{The tile on which the person stands, as the plan sees it. Red means shut and green means open. Without rounding, the note lies in a drawer that does not exist for the flood. Rounded up to 5, it is found.}
 
 \begin{tab}{Ticks that are lost if the person has stood there for 1 tick already, for $\nu=0.46$. The robot with the right guess waits for 3 more ticks and then goes around.}
 \begin{tabular*}{.96\linewidth}{@{\extracolsep{\fill}}lrrrr@{}}\toprule
@@ -357,13 +388,34 @@ At four and five ticks for a step the robot gains three worlds, but at three tic
 
 To sum up: of the 260 worlds of the first test the robot still solves 247, and it is a little faster on average. The gain is modest. The more important thing is that the robot now does what this guide says.
 
-\textbf{A second lost note.} A mistake seldom comes alone, so we looked for others of its kind. We let the program raise an alarm whenever a note went into a drawer that nobody would open any more. There was one more case. If the robot is told to trust a tile after a single quiet tick, a note could go into a drawer that the flood had \emph{already passed}. The label was a whole number, but the note came too late. None of the robots in the tables above does this. It only happens in the test that makes the robot careless on purpose, at the far left of the chart on broken assumptions further below. There it now arrives in 37 of 80 trips instead of 30.
+\textbf{A second lost note.} A mistake seldom comes alone, so we looked for others of its kind. We let the program raise an alarm whenever a note went into a drawer that nobody would open any more. There was one more case. If the robot is told to trust a tile after a single quiet tick, a note could go into a drawer that the flood had \emph{already passed}. The label was a whole number, but the note came too late. None of the robots in the tables above does this. It only happens in the test that makes the robot careless on purpose, at the far left of the chart on broken assumptions further below. There it then arrived in 37 of 80 trips instead of 30.
 
+\sub{Three more mistakes: a belt, a goal and a clock}
+Some time later somebody else went through our program. This time they did not only read it. They built worlds of their own, small and mean ones. They found three more mistakes, and the first one hurts.
+
+\textbf{The belt.} In one of these worlds a belt runs to the right, and at its end stands a press. Our careful robot watched the belt until it knew it by heart. Then it got on and rode straight into the press. In another world it rode head-on against a belt that came the other way. How can that be, if there is a proof that it is never hit?
+
+Look at the middle picture on the ride again. The proof says: \emph{every tile that the step touches} has to be certain. The program had checked only the tiles under the robot, so only the first of the two lists. The proof was right all the time. But a proof speaks about a rule, and the program did not follow this rule.
+
+\textbf{Why had none of our tests found it?} We had sent the robot through more than a thousand worlds. But in all of them the belts end at a wall and the rafts at a pier. There was never anything dangerous behind the end of a belt. We had built these worlds ourselves, with the same picture in our heads as the program. \emph{Whoever makes both the program and its worlds can make the same mistake twice.}
+
+\textbf{The goal.} The robot thought that it was done when it was at the goal, so it did not ask any more questions there. In a world with a door that closes behind it, it slipped through to a goal that it had not watched for a whole round. If a machine had been waiting there, the robot would have been caught.
+
+Our second program should have seen this one, because it asks for a way back. But searching for ways back takes time. To save some, it had asked only at every seventh tick, and never at the very last one. The mistake sat just between these ticks.
+
+\textbf{The clock.} The third mistake is the one with the doors of the rhythms 23 and 24. There the robot itself did well. But the computer that works out what a careful robot \emph{could} do looked only 400 ticks ahead. It said ``impossible'', while the robot walked through the doors.
+
+\textbf{What came out.} All three are repaired, and the rules in this guide are the ones that the program follows now. First we took the old trips through the 520 worlds of our two big tests and gave them to the second program again, which now asks at every tick. None of them breaks the rule. So the old results were right, but this was luck: our worlds simply had no such traps. Then we repeated all trips with the new program. The robot arrives in just as many worlds as before. Some trips take longer now, because the robot asks for more. The trip in the first pictures took 264 ticks before and takes 364 now. In front of the river the robot has to find out not only when the raft comes, but also when it comes over each tile of the water ahead. So it lets an early raft go and takes a later one. Over all worlds this hardly matters. The mean was 305 ticks, and now it is 306.
+
+\room{.12\textheight}
 \textbf{What you can take home.}
 \begin{itemize}
-\item \textbf{A check finds only what it asks for.} The second program asked whether a trip is safe. Nothing asked whether the robot follows its own rule.
-\item \textbf{Turn every knob once.} If a program has a knob, turn it and see whether anything happens. If nothing happens, the knob is not connected. It takes little time, and it would have shown us our mistake early on. Now one of our tests does just this with the dice.
+\item \textbf{A check finds only what it asks for.} The second program asked whether a trip is safe. At first nothing asked whether the robot follows its own rule for waiting.
+\item \textbf{Turn every knob once.} If a program has a knob, turn it and see whether anything happens. If nothing happens, the knob is not connected. It takes little time, and it would have shown us our first mistake early on. Now one of our tests does just this with the dice.
 \item \textbf{Where two parts meet, they have to agree on the form.} Each part of our program was fine on its own. Only one sentence was missing between them: ticks are whole numbers.
+\item \textbf{Let somebody else build the worlds.} They will think of a press at the end of a belt.
+\item \textbf{Test the test.} We now steer the robot by hand into each of these mistakes, one after the other. The second program has to cry out every time. If it stays silent, it is broken.
+\item \textbf{Read the proof next to the program.} Take the proof line by line and look for the place in the program that does what it says. The word \emph{every} is a good one to start with.
 \end{itemize}
 \guide{5} tells more about how we test our programs.
 
@@ -374,8 +426,10 @@ To sum up: of the 260 worlds of the first test the robot still solves 247, and i
 \item The way around costs 30 ticks. The robot uses the simple rule. How many ticks can it lose at most?
 \item Somebody has stood in front of our robot for 3 ticks. The dice gave $\nu=0.5$, and the way around costs 9 ticks. Does the robot wait? And if the person is still there one tick later?
 \item A program has a switch with the name ``be careful''. You try it on and off, and all trips stay exactly the same. What do you make of it?
+\item A belt carries the robot to the right. The tile ahead belongs to another belt that moves up. Is the ride allowed?
+\item Two doors open every 9 and every 12 ticks. Just now both are open. When does this happen again?
 \end{questions}
-\answers{(1) It may stay, because its own tiles are proven. That is always allowed. (2)~A wrong plan costs only time. A wrong step costs the robot. (3)~36 leaves the remainder 12 when divided by 24, and 72 leaves 0 again. So it sees the beats 0 to 4 and 12 to 16, and never the others. (4)~$30+30=60$. (5)~The guess is $2+3/0.5=8$. That is less than 9, so it waits. One tick later the guess is $2+4/0.5=10$, and it goes around. (6)~Either the switch is not connected to anything, or none of these trips needed it. Look for a trip in which it has to make a difference, and try again.}
+\answers{(1) It may stay, because its own tiles are proven. That is always allowed. (2)~A wrong plan costs only time. A wrong step costs the robot. (3)~36 leaves the remainder 12 when divided by 24, and 72 leaves 0 again. So it sees the beats 0 to 4 and 12 to 16, and never the others. (4)~$30+30=60$. (5)~The guess is $2+3/0.5=8$. That is less than 9, so it waits. One tick later the guess is $2+4/0.5=10$, and it goes around. (6)~Either the switch is not connected to anything, or none of these trips needed it. Look for a trip in which it has to make a difference, and try again. (7)~No. The tile ahead is not free, it does not move to the right, and it is no water under a raft. (8)~The largest number that divides 9 and 12 is 3, so it takes $9\cdot12/3=36$ ticks.}
 
 \topic{Four laws that you can work out yourself}
 These laws hold for every careful robot, not only for ours. You need no more than counting.
@@ -451,11 +505,11 @@ Read the first row. Our robot arrived $153+94=247$ times and was never hit. Now 
 On the right nobody is hit. These are worlds without machines, and people step aside. There a careless robot does very well, and care only costs time.
 
 \sub{Could a better robot do more?}
-Hardly, as long as it is careful. The computer can find out what a careful robot could ever learn. Take everything that can be seen from the first room. Mark all states that have a certain way there and a certain way back. Add what can be seen from them, and start again, until nothing new turns up. A careful robot can only ever be in a marked state. So if the goal is not marked in the end, no careful robot can reach it. This is so in 7 of the 260 worlds. Of the other 253 our robot solves 247.
+Hardly, as long as it is careful. The computer can find out what a careful robot could ever learn. Take everything that can be seen from the first room. Mark all states that have a certain way there and a certain way back. Add what can be seen from them, and start again, until nothing new turns up. The computer does this for many different starting times, just as the robot does before it gives up. A careful robot can only ever be in a marked state. So if the goal is not marked in the end, no careful robot can reach it. This is so in 7 of the 260 worlds. Of the other 253 our robot solves 247.
 
 \begin{plate}
-\centering\includegraphics[width=.7\linewidth]{figures/explorer/lost.jpg}\par\vspace{3pt}
-\captext{A lighthouse that no careful robot can pass. Nearly all yellow tiles keep blind beats, as in law 4. The robot looks for a better view. If nobody stops it, it gives up after 5134 ticks.}
+{\centering\includegraphics[width=.7\linewidth]{figures/explorer/lost.jpg}\par}\vspace{3pt}
+\captext{A lighthouse that no careful robot can pass. Nearly all yellow tiles keep blind beats, as in law 4. The robot looks for a better view. If nobody stops it, it gives up after 5110 ticks.}
 \end{plate}
 
 \sub{May you believe it when it gives up?}
@@ -475,10 +529,13 @@ We checked this as well. In 320 worlds with machines the robot was allowed to ru
 \sub{What does it cost?}
 Time. In half of all trips our robot needs more than four times as long as the one that knows everything. Half of the time it stands still and watches.
 
-\figc{explorer/price.pdf}{How many times as long the learning robot takes. The dots are medians: half of the trips took less, half took more. The lines go from the best trip to the worst. An empty dot is the robot that may not change its shape.}
+\begin{plate}
+{\centering\includegraphics[width=.92\linewidth]{figures/explorer/price.pdf}\par}\vspace{3pt}
+\captext{How many times as long the learning robot takes. The dots are medians: half of the trips took less, half took more. The lines go from the best trip to the worst. An empty dot is the robot that may not change its shape.}
+\end{plate}
 
 \sub{How do we know that the program has not cheated?}
-A second program replays every trip. It moves the hammers and rafts smoothly and not in ticks, and looks for contact. It also checks for every step whether the robot could really have known what it claims to have known. It shares only the list of shapes with the first one.
+A second program replays every trip. It moves the hammers and rafts smoothly and not in ticks, and looks for contact. It compares every look of the robot with the machines themselves. It also checks for every step whether the robot could really have known what it claims to have known. And wherever the robot is not in a safe place, it looks for the certain way back. For our robot alone these were 17.5 million looks and 13{,}123 searches. It shares only the list of shapes with the first program.
 
 What do we call a hit? The robot uses a tile while something blocks it. This happened to the two careless robots 268 times. In 241 cases the second program also saw the machine touch the robot. In the other 27 the machine was on the same tile in the same tick, but just missed it.
 
@@ -496,20 +553,20 @@ The proof says: never hit, \emph{if} every machine repeats itself within 24 tick
 
 \figc{explorer/broken.pdf}{Eighty trips for every bar. Left: the robot trusts a quiet tile too early. Right: it expects rhythms that are shorter or longer than those of the machines, which take up to 24 ticks.}
 
-Read the left chart first. A robot that trusts a tile after 4 quiet ticks is hit in half of the worlds. After 12 ticks it is still hit in 7 of 80, and after 20 ticks in one of 80. The last bar is our robot.
+Read the left chart first. A robot that trusts a tile after 4 quiet ticks is hit in half of the worlds. After 12 ticks it is still hit in 8 of 80, and after 20 ticks in one of 80. The last bar is our robot.
 
-Now the right chart. Here the robot believes that the slowest rhythm is shorter or longer than it is. If it expects 28 or 32 ticks, it only needs more time. If it expects too little, it gets into trouble. With 12 ticks it arrives nowhere. In 30 of 80 worlds it is hit, and in the other 50 it gets stuck: a tile does something that no suspect can explain, so the robot starts to learn this tile anew, again and again.
+Now the right chart. Here the robot believes that the slowest rhythm is shorter or longer than it is. If it expects 28 or 32 ticks, it only needs more time. If it expects too little, it gets into trouble. With 12 ticks it arrives nowhere. In 31 of 80 worlds it is hit, and in the other 49 it gets stuck: a tile does something that no suspect can explain, so the robot starts to learn this tile anew, again and again.
 
-We looked at all 165 hits in the right chart. In each of these worlds there was a machine that was slower than the robot believed. In all the trips in which its belief was right, it was not hit a single time. This is just what the proof says.
+We looked at all 182 hits in the right chart. In each of these worlds there was a machine that was slower than the robot believed. In all the trips in which its belief was right, it was not hit a single time. This is just what the proof says.
 
-\tryit{In \cmd{Explorer.html}, open \emph{Setup} and pull \textbf{Trusts quiet ground after} down to 8 ticks. The robot is hit at tick 10. At 10 ticks it gets through and is faster than before, but that was luck. Then pull \textbf{Sight} up to 16. The trip takes 122 ticks instead of 264.}
+\tryit{In \cmd{Explorer.html}, open \emph{Setup} and pull \textbf{Trusts quiet ground after} down to 8 ticks. The robot is hit at tick 10. At 10 ticks it gets through and is faster than before, but that was luck. Then pull \textbf{Sight} up to 16. The trip takes 122 ticks instead of 364.}
 
 \begin{questions}
 \item The robot that avoids everything that ever moved is never hit. Why is it still a poor robot?
 \item A robot trusts quiet tiles after 12 ticks and gets through ten worlds in a row. Is it safe?
 \item Why did we test on other worlds than those that we built the program with?
 \end{questions}
-\answers{(1) It hardly ever arrives. On a river with rafts or a floor under a hammer there is no way that is always free. (2)~No. It was hit in 7 of 80 worlds, so ten good trips in a row are nothing special. Only the proof says something about all worlds. (3)~Otherwise we might have built a program that fits just those worlds, without noticing it.}
+\answers{(1) It hardly ever arrives. On a river with rafts or a floor under a hammer there is no way that is always free. (2)~No. It was hit in 8 of 80 worlds, so ten good trips in a row are nothing special. Only the proof says something about all worlds. (3)~Otherwise we might have built a program that fits just those worlds, without noticing it.}
 
 \topic{What it cannot do yet}
 \begin{itemize}
@@ -543,6 +600,7 @@ Suspect & A rhythm that still fits everything that the robot has seen of a tile.
 Certain & All suspects have seen this beat, and all of them say the same.\\
 Proven & Certain to be free forever. The robot can rest there.\\
 State & Where the robot is and which shape it has.\\
+Ride & One tick on a belt or a raft. The tiles under the robot and the tiles ahead both count.\\
 Errand & A short trip to a place from which the robot can see what it needs to know.\\
 Blind beat & A beat that cannot be seen from any place that the robot may enter.\\
 \end{tabularx}\endgroup\end{plate}
@@ -554,6 +612,7 @@ $t \bmod p$ & The beat of tick $t$ in the rhythm $p$, which is the remainder of 
 $F_{k+1}$ = stay in $F_k$ + step from $F_k$ & The flood. The first $k$ with the goal in $F_k$ is the earliest arrival\\
 $P+p-d$ & So long two rhythms have to agree to agree forever. $d$ is the largest common divisor\\
 24 ticks, 46 ticks & So long a quiet tile and any other tile have to be watched if rhythms go up to 24\\
+$p\cdot s/d$ & After so many ticks two rhythms $p$ and $s$ begin again together. $d$ is the largest common divisor\\
 $v=R/(B+1)$ & Top speed in an unknown hall with sight $R$ and rhythms up to $B$\\
 $d+\ell$ & Ticks that a door $d$ deep has to be open for a body of length $\ell$, and tiles that the robot has to see\\
 $n=w\,(V-d)$ & Modules that pass in one go through a gap $w$ wide that is open for $V$ ticks\\

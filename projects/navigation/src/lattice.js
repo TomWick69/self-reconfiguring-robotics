@@ -620,7 +620,8 @@ function dip(s) {
       foot = (cell) =>
         rest + s.at(cell)[2] - home[2] + Math.min(...s.bodies[cell[3]].points.map((p) => p[2]));
     for (const m of moves) {
-      if (foot(m.support) < EPS || foot(m.stop) < EPS) continue;
+      // Nobody holds a module or takes it in below the floor.
+      if (foot(m.support) < EPS || foot(m.stop) < EPS || foot(m.to) < -EPS) continue;
       let low = Infinity;
       for (const p of points) {
         // The lowest point of an arc is at one end or straight under the hinge.
