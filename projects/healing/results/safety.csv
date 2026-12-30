@@ -301,7 +301,7 @@ corner,The pivot asks for the far cell,59,crash
 corner,The pivot asks for the far cell,60,crash
 pivot,A pivot rests for two ticks,1,false alarm
 pivot,A pivot rests for two ticks,2,false alarm
-pivot,A pivot rests for two ticks,3,carrier
+pivot,A pivot rests for two ticks,3,
 pivot,A pivot rests for two ticks,4,false alarm
 pivot,A pivot rests for two ticks,5,false alarm
 pivot,A pivot rests for two ticks,6,false alarm
@@ -481,7 +481,7 @@ fresh,Only fresh boards count in the agreement,59,false alarm
 fresh,Only fresh boards count in the agreement,60,
 names,Nobody leaves beside a different name,1,
 names,Nobody leaves beside a different name,2,
-names,Nobody leaves beside a different name,3,apart
+names,Nobody leaves beside a different name,3,
 names,Nobody leaves beside a different name,4,
 names,Nobody leaves beside a different name,5,
 names,Nobody leaves beside a different name,6,
@@ -593,7 +593,7 @@ still,Nobody changes its holder during the agreement,51,crash
 still,Nobody changes its holder during the agreement,52,false alarm
 still,Nobody changes its holder during the agreement,53,
 still,Nobody changes its holder during the agreement,54,
-still,Nobody changes its holder during the agreement,55,crash
+still,Nobody changes its holder during the agreement,55,
 still,Nobody changes its holder during the agreement,56,false alarm
 still,Nobody changes its holder during the agreement,57,
 still,Nobody changes its holder during the agreement,58,false alarm

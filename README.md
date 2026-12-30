@@ -35,7 +35,7 @@ Drag to look around, scroll to zoom, and press Space to play or pause. In Morph 
 
 ## Study guides
 
-No earlier knowledge needed. Each guide has pictures, graphs, formulas worked out step by step, things to try in the simulators, and exercises with answers. Guides 1 to 6 have 20 to 25 pages each.
+No earlier knowledge needed. Each guide has pictures, graphs, formulas worked out step by step, things to try in the simulators, and exercises with answers. Guides 1 to 6 have 20 to 28 pages each.
 
 | Guide | What it explains |
 | --- | --- |
@@ -46,8 +46,8 @@ No earlier knowledge needed. Each guide has pictures, graphs, formulas worked ou
 | [4. Forces, balance and energy](projects/navigation/guides/guide-4-energy.pdf) | Grip, slopes, torque, tipping over, and swarms that lift themselves |
 | [5. How we know](projects/navigation/guides/guide-5-evidence.pdf) | How to read graphs, how much of a result is luck, all studies one by one, and seven proofs |
 | [6. A world that it has never seen](projects/navigation/guides/guide-6-unknown.pdf) | Finding a way without a map, among things that move, with every formula worked out step by step |
-| [How a heap of cubes becomes whatever you say](projects/shaping/guides/guide-shaping.pdf) (45 pages) | From a word or a drawing to a plan for every single cube, and how to check it with a program of your own |
-| [A robot without a brain](projects/healing/guides/guide-healing.pdf) (70 pages) | How cubes that know only their neighbors count, vote, build, notice damage and heal |
+| [How a heap of cubes becomes whatever you say](projects/shaping/guides/guide-shaping.pdf) (47 pages) | From a word or a drawing to a plan for every single cube, and how to check it with a program of your own |
+| [A robot without a brain](projects/healing/guides/guide-healing.pdf) (73 pages) | How cubes that know only their neighbors count, vote, build, notice damage and heal |
 
 ## Research papers
 
@@ -57,7 +57,7 @@ No earlier knowledge needed. Each guide has pictures, graphs, formulas worked ou
 | [Which robots can use the same planner?](projects/navigation/papers/robot-families.pdf) | One search works for five kinds of machines. It agreed with an independent solver in all 4,100 cases. |
 | [Five modules, four ways through a gap](projects/navigation/papers/spines.pdf) | With equal batteries, four new designs solved 140 to 148 of 164 maps. A rigid bar solved 134. |
 | [Over, around and through](projects/navigation/papers/crossing.pdf) | The way a module stands decides which obstacles its swarm can cross. Cubes on an edge cross walls, windows and stairs fastest. |
-| [The siphon gait](projects/navigation/papers/siphon.pdf) | Sinking modules can power the rising ones. For 128 modules at a wall, the battery work fell from 24.6 to 6.0 units per module. |
+| [The siphon gait](projects/navigation/papers/siphon.pdf) | Sinking modules can power the rising ones. For 128 modules at a wall, the battery work fell from 27.5 to 6.7 units per module. |
 | [Watch, learn, go](projects/navigation/papers/explorer.pdf) | Without a map, the robot crossed 247 of 260 moving worlds and was never hit. A robot that trusts its first guess was hit in 133 of them. |
 | [Say it, draw it, become it](projects/shaping/papers/shaping.pdf) | Cubes that slide and wrap can reach every shape of the same size, also on a floor that carries nobody. With 512 cubes, moving many at once is 29 times faster than one by one. |
 | [No brain, one robot](projects/healing/papers/healing.pdf) | Without a center, 1,308 of 1,308 damaged robots became whole again. With up to a tenth of all modules dead, 554 of 570 finished completely, and in the other 16 one cube was left hanging. With 40 % of all messages lost, a shape takes about as long as with none. |

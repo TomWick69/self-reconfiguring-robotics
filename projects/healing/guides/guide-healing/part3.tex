@@ -140,6 +140,12 @@ The tree also works in the other direction. The head wants to know how many modu
 
 So it works like a school photo. In the third round of every tick all modules ``freeze'' and note two things: am I at home, and on whom do I hang \emph{right now}? Then the sums run along the holders of this photo, no matter how the tree changes afterwards. In a photo everybody has one place only, so nobody is counted twice. If a number does not arrive before the next photo, it is missing, and the head believes that there is still something to do. This is harmless. Three more photos are taken only every 4, 16 and 64 ticks. They have more time to arrive, for long trees and for bad reception. So the head knows, a little late, how much of the work is done, without ever seeing the shape, and it never believes in more than there is.
 
+\textbf{How long does a photo have to last?} A number climbs one step of the tree in every round. So a photo has to last for at least as many rounds as the longest way in the tree has steps. With 24 rounds of talk and 12 of the handshake a tick has 36 rounds, and 64 ticks have
+\[64\cdot36=2{,}304\ \text{rounds}.\]
+This is enough for every robot with up to 2,048 modules, even if all of them hang on each other in one long chain.
+
+But the number of rounds is a setting. Take only 2 rounds of talk, which is even less than the page allows. Then a tick has 14 rounds, and 64 ticks have only $64\cdot14=896$. Now build a straight line of 1,850 modules. Its head stands in the middle, and each arm is about 925 modules long. The numbers of the last thirty or so on both sides arrive too late, and then the next photo wipes them out, again and again. In a test the head knew of 1,787 modules at home, although all 1,850 of them were. It would never have known that the work was done. A reader of our program found this, not one of our tests. Now the last photo lasts longer if there is little talk: $2{,}048:14\approx146.3$, so 147 ticks, and one more to be safe. A test with exactly this line makes sure that it stays like this.
+
 \tryit{Choose the view of the tree in the Healer and go on round by round. You see the lines from every module to its holder change in every tick. Then look for a module that is about to leave, and watch how the lines behind it turn to somebody else.}
 
 \begin{questions}

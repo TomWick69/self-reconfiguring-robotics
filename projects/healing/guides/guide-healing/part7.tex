@@ -165,6 +165,7 @@ Every drop to zero is a new count. A blow is one reason. It also happens when tw
 \item \textbf{Noise.} As long as at most 40\,\% of all readings fail, one hardly notices it: \val{noise-calm-low} to \val{noise-calm-high} ticks for 64 modules. With 70\,\% it takes \val{noise-ticks-70} ticks. With 80\,\% only \val{noise-solved-80} of 54 robots were ready within 2,560 ticks, and the middle one took \val{noise-ticks-80}. With 90\,\% \val{noise-solved-90-word} robot was. But even then nobody crashed, and there was no false alarm.
 \item \textbf{Walking.} For 48 cells a robot of 64 modules needs \val{walk-always-48-64} ticks per cell as a carpet and \val{walk-never-48-64} if it keeps its shape.
 \item \textbf{The dead.} In \val{dead-runs} robots up to a tenth of the modules died and stayed in the way. In \val{dead-solved} of these lives everybody found a place in a finished shape, and in \val{dead-stranded} \val{dead-stranded-most} module was left hanging on a dead one. In a finished robot mostly nobody has to move.
+\item \textbf{Walls.} We put a wall like a U between a robot and its goal, and \val{walls-solved-of} robots found the way around it, although they did not know the wall. The widest one was 19 cells wide. With 128 modules it made the walk \val{walls-128-factor} times as long.
 \item \textbf{Cut and joined.} \val{meet-runs} robots were cut in two, and the parts were taken away from each other. In \val{meet-whole-of} cases they became one whole robot again, and nobody was lost.
 \end{itemize}
 
@@ -213,6 +214,7 @@ Suppose that a slide takes one second. Then this is less than 64 kilobits per se
 Alarm & A module has noticed that something is missing. It invents a new name, and all count again.\\
 At home & In a place of the shape, and in touch with somebody at home in an earlier place.\\
 Auditor & The second program. It replays the diary and believes nothing.\\
+Bad place & A place that stays empty although somebody cries for one. All treat it like a dead module.\\
 Base & The number of modules for which the present drawing was made. After a small wound it stays the same.\\
 Board & What a module writes for its neighbors. Only they can read it.\\
 Carpet & A flat robot, one module thick, for long ways.\\
@@ -242,9 +244,11 @@ Slide, wrap & The two moves: straight on in one tick, around an edge in two.\\
 Smell & How many ticks it is to the nearest open place.\\
 Tape & All that a module has felt and read. The box test plays it back.\\
 Tick & The time of one slide.\\
+Trapped & A module outside the shape that has found no way to an open place for more than $2n$ ticks. The shape has to come to it.\\
 Traveler & A module on its way. Nobody may hang on it.\\
 Tree & All modules with their holders. It has no rings.\\
 Vote & Everybody says at which of 25 places the shape would keep it at home.\\
+Yard & A piece of floor with dead modules all around. No way leads out.\\
 \end{tabularx}\endgroup\end{plate}
 
 \sub{A last mixed set}
@@ -280,4 +284,4 @@ From easy to hard, and from all sections. The answers are below.
 \end{enumerate}}
 
 \sub{Where to read on}
-All proofs in full, all measurements and the work of others are in \topaper{the paper}. The rules, word for word, are in the file \cmd{RULES.md}, and the program of a module is in \cmd{src/module.js}. It has about \val{lines-module-round} lines. That is all that a module knows.
+All proofs in full, all measurements and the work of others are in \topaper{the paper}. The rules, word for word, are in the file \cmd{RULES.md}, and the program of a module is in \cmd{src/module.js}. It has about \val{lines-module-round} lines. Two small helpers stand beside it: \cmd{src/places.js} for the order of the places, and \cmd{src/floor.js} for the way around the dead. That is all that a module knows.

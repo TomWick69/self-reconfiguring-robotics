@@ -33,6 +33,10 @@ class AuditError extends Error {
   }
 }
 
+/** So many ideas of where one goal is are followed for every wish. Beyond that any place will do. */
+const IDEAS = 256,
+  /** Whoever stands so close to the place of a shape is in its way. */
+  NEAR = 3;
 const add = (a, b) => [a[0] + b[0], a[1] + b[1], a[2] + b[2]],
   less = (a, b) => [a[0] - b[0], a[1] - b[1], a[2] - b[2]],
   far = (a, b) => less(a, b).reduce((sum, x) => sum + Math.abs(x), 0),
@@ -40,11 +44,19 @@ const add = (a, b) => [a[0] + b[0], a[1] + b[1], a[2] + b[2]],
   isCell = (c) => Array.isArray(c) && c.length === 3 && c.every(Number.isSafeInteger);
 
 /**
- * @typedef {{ id: number, cell: number[], move: Move | null, dead: boolean }} Module a module at the current
- *   moment. In the middle of a wrap, `cell` is the corner cell.
+ * @typedef {{ id: number, cell: number[], move: Move | null, dead: boolean, told: number, news: News }} Module a
+ *   module at the current moment. In the middle of a wrap, `cell` is the corner cell. told: the newest wish that it
+ *   knows for sure.
+ * @typedef {{ aims: Map<number, Set<string> | null>, moved: boolean }} News everything that can have reached a module by
+ *   touch: the numbers of all wishes, and for each of them the places at which its goal can be in the mind of the
+ *   module. Text, or "" if there is no goal. Null if there are too many. moved: it has been carried after somebody had
+ *   died, and does not know that. So it can be wrong about where the dead are.
  * @typedef {{ from: number[], to: number[], via: number[] | null, begin: number, end: number,
  *   pivot: number }} Move
  */
+
+/** Whoever has just been switched on has heard nothing. @type {News} */
+const NOTHING = { aims: new Map(), moved: false };
 
 class Auditor {
   /** @param {(shape: any, n: number, base?: number) => number[][] | null} shapeOf the shape maker, or null if it refuses */
@@ -55,6 +67,10 @@ class Auditor {
     /** Who is in which cell at this moment? Cells are written as text. @type {Map<string, Module>} */
     this.cells = new Map();
     this.known = new Set();
+    /** All wishes by their numbers. @type {Map<number, any>} */
+    this.wishes = new Map();
+    /** All cells in which somebody dead has ever been. @type {Map<string, number[]>} */
+    this.graves = new Map();
     this.moment = 0;
     /** The moves of the current tick. @type {{ module: Module, move: Move }[]} */
     this.starts = [];
@@ -72,6 +88,8 @@ class Auditor {
       falls: 0,
       alarms: 0,
       done: 0,
+      /** So many of them stand beside their goal, because somebody dead was in the way. */
+      beside: 0,
       stranded: 0,
       ticks: 0,
       most: 0,
@@ -133,7 +151,7 @@ class Auditor {
       if (cell[2] < 0) this.fail('room', `Module ${id} is put below the floor.`, id);
       if (this.cells.has(key) || booked.has(key))
         this.fail('room', `Module ${id} is put into ${title(cell)}, which is taken.`, id);
-      const module = { id, cell, move: null, dead: false };
+      const module = { id, cell, move: null, dead: false, told: 0, news: NOTHING };
       this.known.add(id);
       this.modules.set(id, module);
       this.cells.set(key, module);
@@ -148,7 +166,8 @@ class Auditor {
     return new Set(moves.map(({ to }) => String(to)));
   }
   wish({ id, version, shape, goal }) {
-    this.find(id, 'A wish');
+    const module = this.find(id, 'A wish');
+    if (module.dead) this.fail('input', `Module ${id} is dead and hears no wish.`, id);
     if (!Number.isSafeInteger(version) || version <= this.version)
       this.fail('input', 'Every wish needs a higher number than the one before.');
     if (shape === null || typeof shape !== 'object') this.fail('input', 'A wish needs a shape.');
@@ -158,6 +177,29 @@ class Auditor {
     )
       this.fail('input', 'The goal of a wish has to be a place on the floor.');
     this.version = version;
+    this.wishes.set(version, shape);
+    module.told = version;
+    const aims = new Map(module.news.aims).set(version, new Set([goal ? String(goal) : '']));
+    module.news = { ...module.news, aims };
+  }
+  /** Whoever touches somebody in this tick can have read all that the other one knows. */
+  spread(pieces) {
+    for (const part of pieces) {
+      const list = new Set(part.map(({ news }) => news));
+      if (list.size < 2) continue;
+      /** @type {News} */
+      const all = { aims: new Map(), moved: [...list].some(({ moved }) => moved) };
+      for (const { aims } of list)
+        for (const [version, goals] of aims) {
+          const known = all.aims.get(version);
+          if (known === undefined) all.aims.set(version, goals);
+          else if (known !== goals) {
+            const both = known && goals && new Set([...known, ...goals]);
+            all.aims.set(version, both && both.size <= IDEAS ? both : null);
+          }
+        }
+      for (const module of part) module.news = all;
+    }
   }
   remove({ ids }) {
     for (const module of this.group(ids, 'A loss')) {
@@ -172,6 +214,7 @@ class Auditor {
       if (module.dead) this.fail('input', `Module ${module.id} dies twice.`, module.id);
       module.dead = true;
       module.move = null;
+      this.graves.set(String(module.cell), module.cell);
       this.numbers.dead++;
     }
   }
@@ -198,6 +241,7 @@ class Auditor {
           module.id,
         );
       this.cells.set(key, module);
+      if (module.dead) this.graves.set(key, module.cell);
     }
   }
   push({ ids, by }) {
@@ -205,6 +249,22 @@ class Auditor {
     if (!isCell(by) || !by.some(Boolean))
       this.fail('input', 'A push needs a direction in whole cells.');
     this.shift(list, by);
+    // Nobody can feel being carried. So whatever these modules know of places is carried along.
+    const moved = new Map();
+    for (const module of list) {
+      const { news } = module;
+      if (!moved.has(news))
+        moved.set(news, {
+          aims: new Map(
+            [...news.aims].map(([version, goals]) => [
+              version,
+              goals && new Set([...goals].map((goal) => goal && String(shifted(goal, by)))),
+            ]),
+          ),
+          moved: news.moved || this.graves.size > 0,
+        });
+      module.news = moved.get(news);
+    }
   }
   fall({ ids, by }) {
     const list = this.group(ids, 'A fall');
@@ -258,13 +318,18 @@ class Auditor {
       this.fail('input', `Module ${id} raises an alarm while it moves.`, id);
     this.numbers.alarms++;
   }
-  done({ ids, shape, dead = [], base = ids.length + dead.length }) {
+  done({ ids, version, dead = [], base = ids.length + dead.length }) {
     const list = this.group(ids, 'A finished piece'),
+      shape = this.wishes.get(version),
       piece = this.pieces().find((part) => part.includes(list[0])),
       pieceSet = piece && new Set(piece);
     if (!pieceSet || pieceSet.size !== list.length || !list.every((module) => pieceSet.has(module)))
       this.fail('shape', 'These modules are not a whole piece.');
     if (list.some(({ move }) => move)) this.fail('shape', 'Somebody still moves.');
+    if (!list.some(({ news }) => news.aims.has(version)))
+      this.fail('wish', `Nobody in this piece can know wish ${version}.`);
+    if (list.some(({ told }) => told > version))
+      this.fail('wish', `Somebody in this piece knows a newer wish than ${version}.`);
     // Dead modules that fill a place of the shape count as filled.
     const filled = dead.length ? this.group(dead, 'A finished piece') : [];
     if (filled.some((module) => !module.dead)) this.fail('shape', 'One of the dead is alive.');
@@ -282,7 +347,78 @@ class Auditor {
       );
     if (list.some(({ cell }) => cell[2] < 0) || Math.min(...list.map(({ cell }) => cell[2])) > 0)
       this.fail('floor', 'The finished piece does not stand on the floor.');
+    this.arrived(
+      list,
+      version,
+      [...list, ...filled].map(({ cell }) => cell),
+    );
+    for (const module of list) module.told = version;
     this.numbers.done++;
+  }
+  /**
+   * Does the finished piece stand at the goal of its wish? If somebody dead was in the way there, it may stand somewhere
+   * else, but not far beyond the outermost of the dead. A module alone cannot move, so it may stand anywhere.
+   */
+  arrived(list, version, cells) {
+    /** @type {Set<string>} */
+    const goals = new Set();
+    for (const { news } of list) {
+      const some = news.aims.get(version);
+      // There are too many ideas of where the goal is.
+      if (some === null) return;
+      for (const goal of some ?? []) goals.add(goal);
+    }
+    if (goals.has('') || list.length === 1) return;
+    // A shape stands where the mean of its cells is, rounded to whole numbers.
+    const middle = [0, 1].map((k) =>
+      Math.round(cells.reduce((sum, cell) => sum + cell[k], 0) / cells.length),
+    );
+    if (goals.has(String(middle))) return;
+    this.numbers.beside++;
+    // Whoever has been carried away does not know any more where the dead are.
+    if (list.some(({ news }) => news.moved)) return;
+    if (![...goals].some((goal) => this.blocked(goal.split(',').map(Number), middle, cells)))
+      this.fail(
+        'goal',
+        `The finished piece stands at ${title(middle)}, not at its goal, and nobody dead was in the way there.`,
+        list[0].id,
+      );
+  }
+  /** Was somebody dead ever in the way of this shape at its goal, or on all ways there? */
+  blocked(goal, middle, cells) {
+    const way = [goal[0] - middle[0], goal[1] - middle[1], 0],
+      there = cells.map((cell) => add(cell, way)),
+      [low, high] = box(there),
+      size = Math.max(...high.map((v, k) => v - low[k])) + 2 * NEAR,
+      graves = [...this.graves.values()],
+      most = Math.max(
+        0,
+        ...graves.flatMap((cell) => [0, 1].map((k) => Math.abs(cell[k] - goal[k]))),
+      ),
+      feet = (list) => list.filter((cell) => !cell[2]);
+    if (!graves.length || Math.max(...way.map(Math.abs)) > most + size) return false;
+    return (
+      graves.some((cell) => cell.every((v, k) => v >= low[k] - NEAR && v <= high[k] + NEAR)) ||
+      feet(there).some((to) => !feet(cells).some((from) => this.joined(from, to)))
+    );
+  }
+  /** Does a way over the floor lead from here to there that passes nobody dead? */
+  joined(from, to) {
+    const [low, high] = box([...this.graves.values()]),
+      /** All cells that one gets to from here, or null if one gets out of the box around the dead. */
+      region = (start) => {
+        const seen = new Map([[String(start), start]]);
+        for (const cell of seen.values()) {
+          if ([0, 1].some((k) => cell[k] < low[k] || cell[k] > high[k])) return null;
+          for (const side of SIDES.slice(0, 4)) {
+            const next = add(cell, side);
+            if (!this.graves.has(String(next))) seen.set(String(next), next);
+          }
+        }
+        return seen;
+      },
+      yard = region(from);
+    return yard ? yard.has(String(to)) : region(to) === null;
   }
   /** A piece says that all of it together does not reach the floor. */
   stranded({ ids }) {
@@ -295,6 +431,14 @@ class Auditor {
       this.fail('floor', 'The stranded piece stands on the floor.');
     if (!list.some((module) => this.touches(module, (other) => other.dead)))
       this.fail('floor', 'The stranded piece hangs on nobody.');
+    // It hangs down as a rope: one below the other, and only the topmost one may be a step beside the others.
+    const [x, y, z] = list.map(({ cell }) => cell).reduce((a, b) => (b[2] < a[2] ? b : a)),
+      own = new Set(list.map(({ cell }) => String(cell)));
+    let high = z;
+    while (own.has(String([x, y, high + 1]))) high++;
+    const rest = list.filter(({ cell }) => cell[0] !== x || cell[1] !== y || cell[2] > high);
+    if (rest.length > 1 || rest.some(({ cell }) => cell[2] < high || far(cell, [x, y, high]) > 1))
+      this.fail('shape', 'The stranded piece could let itself down farther.');
     this.numbers.stranded++;
   }
   /** Does this module touch one that rests and passes the test? */
@@ -432,6 +576,7 @@ class Auditor {
         const module = this.cells.get(String(cell));
         return module && !module.move && !module.dead && !movers.has(module) ? module : null;
       };
+    this.spread(pieces);
     // Who books which cell in this tick?
     /** @type {Map<string, Module>} */
     const booked = new Map();
@@ -465,12 +610,16 @@ class Auditor {
       if (move.via) book(module, move.via, false);
       book(module, move.to, false);
     }
-    // A blow from outside may have brought somebody into the cell that a wrap has left. That does no harm,
-    // but nobody may start a move into it.
+    // A blow from outside may have brought somebody into the cell that a wrap has left. That does no harm, and
+    // whoever is there may go away again. But nobody may start a move into it.
+    /** @type {Map<string, Module>} */
+    const entered = new Map();
+    for (const { module, move } of this.starts)
+      for (const cell of [move.via, move.to]) if (cell) entered.set(String(cell), module);
     for (const module of running) {
       const { from } = /** @type {Move} */ (module.move),
-        other = booked.get(String(from));
-      if (other && movers.has(other))
+        other = entered.get(String(from));
+      if (other)
         this.fail(
           'collision',
           `Module ${other.id} needs ${title(from)}, which module ${module.id} has booked for its wrap.`,
@@ -582,6 +731,16 @@ function goal(shapeOf, shape, n, base) {
   while (s ** 3 < n) s++;
   return Array.from({ length: n }, (_, i) => [i % s, Math.floor(i / s) % s, Math.floor(i / s / s)]);
 }
+/** The corners of the box around some cells. */
+const box = (cells) =>
+  [Math.min, Math.max].map((most) =>
+    cells[0].map((v, k) => cells.reduce((end, cell) => most(end, cell[k]), v)),
+  );
+/** The place of a goal, moved along. */
+const shifted = (goal, by) => {
+  const [x, y] = goal.split(',').map(Number);
+  return [x + by[0], y + by[1]];
+};
 /** The same set of cells for all shapes that differ only by a shift. */
 function pack(cells) {
   const low = [0, 1, 2].map((k) => Math.min(...cells.map((cell) => cell[k])));

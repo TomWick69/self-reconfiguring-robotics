@@ -1,4 +1,4 @@
-"""Drawings that explain how the swarm thinks: names, counting, votes, the heartbeat, the order, the smell, a cut and a carpet.
+"""Drawings that explain how the swarm thinks: names, counting, votes, the heartbeat, the order, the smell, a cut, a carpet and a trap.
 
 python research/sketches.py              every drawing
 python research/sketches.py names cut    only these
@@ -333,7 +333,87 @@ def carpet():
     save(fig, 'carpet')
 
 
-ALL = [names, echo, votes, tree, order, smell, cut, carpet]
+def search(walls, goal, inside=lambda c: True):
+    """The search for a shortest way from (0, 0), as in src/floor.js: always on from the cell with the smallest sum of the
+    steps so far and the straight rest. Gives the sum of every cell that was looked at, and the way."""
+    rest = lambda c: abs(goal[0] - c[0]) + abs(goal[1] - c[1])
+    steps, back, todo, done = {(0, 0): 0}, {}, [(0, 0)], []
+    while todo:
+        # Of equal ones the closest to the goal, then the youngest
+        a = min(reversed(todo), key=lambda c: (steps[c] + rest(c), rest(c)))
+        todo.remove(a)
+        done.append(a)
+        if a == goal:
+            break
+        for x, y in SIDES:
+            b = (a[0] + x, a[1] + y)
+            if b not in walls and inside(b) and steps[a] + 1 < steps.get(b, 99):
+                steps[b], back[b] = steps[a] + 1, a
+                todo.append(b)
+    way = [min(done, key=rest)]
+    while way[0] in back:
+        way.insert(0, back[way[0]])
+    return {c: steps[c] + rest(c) for c in done}, way
+
+
+def trap():
+    """A wall like a U: the straight way ends in the pocket, the search finds the way around, and a closed yard has none."""
+    fig, ax = sheet(-1.75, 27.1, -4.35, 5.2)
+    pocket = {(3, y) for y in range(-1, 2)} | {(2, -1), (2, 1)}
+    ring = {(x, y) for x in range(-2, 4) for y in range(-2, 3) if x in (-2, 3) or y in (-2, 2)}
+    goal = (5, 0)
+
+    def ground(at, x0, x1, y0, y1):
+        for x in range(x0, x1 + 1):
+            for y in range(y0, y1 + 1):
+                squares(ax, [(at + x, y)], color=WHITE, size=1, edge=FAINT, lw=.5)
+
+    def stage(at, walls, title, note):
+        head_line(ax, at - 1.5 if walls is pocket else at - 2.5, 4.55, title, note)
+        squares(ax, [(at + x, y) for x, y in walls], color=INK, size=.9)
+        for x, y in walls:
+            for k in (-1, 1):
+                ax.plot([at + x - .22, at + x + .22], [y - .22 * k, y + .22 * k], color=WHITE, lw=1, zorder=6)
+
+    def ends(at, seen=()):
+        squares(ax, [(at, 0)], color=SWARM, size=.9)
+        squares(ax, [(at + goal[0], goal[1])], color=WHITE, size=.86, edge=HOME, lw=1.6, linestyle=(0, (2.2, 1.6)))
+
+    # The straight way
+    ground(0, -1, 6, -3, 3)
+    stage(0, pocket, 'The straight way', 'ends in the pocket')
+    ends(0)
+    arrow(ax, (.5, 0), (2.42, 0), color=SWARM, lw=1.8)
+    # The numbers of the search
+    at, (sums, way) = 9.4, search(pocket, goal)
+    ground(at, -1, 6, -3, 3)
+    stage(at, pocket, 'The search', 'steps so far plus the straight rest')
+    least = min(sums.values())
+    for c, v in sums.items():
+        if c not in ((0, 0), goal):
+            squares(ax, [(at + c[0], c[1])], color=shade(HOME, [.3, .58, .8][(v - least) // 2]), size=.9)
+    ends(at)
+    for c, v in sums.items():
+        words(ax, at + c[0], c[1] - .03, str(v), color=WHITE if c == (0, 0) else INK, weight='bold' if c in way else 'normal')
+    # A yard without a door
+    at, (sums, way) = 20.4, search(ring, goal)
+    ground(at, -3, 6, -3, 3)
+    stage(at, ring, 'A yard without a door', 'the search ends, and all cells are known')
+    for c in sums:
+        if c != (0, 0):
+            squares(ax, [(at + c[0], c[1])], color=shade(HOME, .58), size=.9)
+    ends(at)
+    last = way[-1]
+    squares(ax, [(at + last[0], last[1])], color=shade(SWARM, .55), size=.9)
+    arrow(ax, (at + .5, 0), (at + last[0] - .3, last[1]), color=SWARM, lw=1.8)
+    for x, color, edge, text in ((-1.5, SWARM, 'none', 'the middle of the robot'), (5.2, INK, 'none', 'a dead module'), (10.1, WHITE, HOME, 'the goal'),
+                                 (13.8, shade(HOME, .45), 'none', 'looked at by the search'), (20.4, shade(SWARM, .55), 'none', 'as close as one gets')):
+        squares(ax, [(x + .3, -4)], color=color, size=.5, edge=edge, lw=1.2 if edge != 'none' else 0)
+        ax.text(x + .75, -4.02, text, fontsize=7.5, va='center')
+    save(fig, 'trap')
+
+
+ALL = [names, echo, votes, tree, order, smell, cut, carpet, trap]
 if __name__ == '__main__':
     for make in ALL:
         if not sys.argv[1:] or make.__name__ in sys.argv[1:]:

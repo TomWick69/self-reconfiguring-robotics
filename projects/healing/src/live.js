@@ -3,8 +3,8 @@
  * It runs in a worker and knows nothing about the page, so Node can test it. */
 'use strict';
 const { makeShape } = require('../../shaping/src/shapes'),
-  { DIR, STEP, CARPETS, HEAP, MOST, drawing, pack } = require('./places'),
-  { HEAD, FAR, habits, drawn } = require('./module'),
+  { DIR, STEP, CARPETS, MOST, poured, drawing, pack } = require('./places'),
+  { HEAD, FAR, habits, drawn, holes } = require('./module'),
   { World } = require('./world'),
   { Auditor } = require('../tests/audit'),
   { Story, modules } = require('./story');
@@ -36,8 +36,6 @@ function named(shape) {
   const name = 'own ' + ++made;
   return Object.defineProperty({ ...shape }, 'toJSON', { value: () => name });
 }
-/** Does this shape flow around the dead, so that every place has its own drawing? */
-const poured = (shape) => CARPETS.includes(shape) || shape === HEAP;
 const role = ({ m }) => {
   if (!m.go) return !m.wish ? code.loose : m.ready ? code.reported : code.counting;
   if (m.up === HEAD) return code.head;
@@ -483,7 +481,8 @@ class Live {
                 plan.hang ? 'rope ' + plan.side : JSON.stringify(plan.shape),
                 plan.hang ? plan.n : plan.size,
                 plan.base,
-                ...(poured(plan.shape) ? plan.holes : []),
+                // Water flows around the dead, so every place has its own drawing.
+                ...(poured(plan.shape) ? holes(plan) : []),
               ].join(' '),
               made: plan,
               /** Whose colors belong to it. */

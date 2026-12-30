@@ -1,6 +1,6 @@
 /* The study: what can a swarm without a brain do, and what does it cost?
  *
- * node research/study.js                everything that is not up to date, three quarters of an hour for all of it on four cores
+ * node research/study.js                everything that is not up to date, about 40 minutes for all of it on four cores
  * node research/study.js pairs noise    only these parts
  * node research/study.js --draft pairs  the same, but into results/draft/, to try something
  *
@@ -8,6 +8,8 @@
  * healing    eleven kinds of damage: when is it noticed, and when is everything whole again?
  * patches    small wounds with and without the rule that keeps the old drawing
  * dead       modules die and stay in the way, up to every fifth
+ * walls      a wall like a U between the robot and its goal
+ * doubts     when is a place among the dead given up, and is it true that nobody gets there?
  * noise      up to 90 % of all readings fail
  * talk       fewer or more rounds of messages in every tick
  * library    all shapes that the shape maker knows
@@ -36,7 +38,7 @@ const fs = require('node:fs'),
 
 const root = path.resolve(__dirname, '..'),
   names =
-    'pairs healing patches dead noise talk library hard walking meeting turnover rules safety rare strict habits letters boxes timeline'.split(
+    'pairs healing patches dead walls doubts noise talk library hard walking meeting turnover rules safety rare strict habits letters boxes timeline'.split(
       ' ',
     ),
   part = (name) => require('./parts/' + name);

@@ -20,7 +20,7 @@ export function createLink(serve) {
   };
   function answer(job) {
     try {
-      settle({ result: local(job), error: null });
+      settle({ result: job.brief ? null : local(job), error: null });
     } catch (error) {
       settle({ result: null, error: error.message });
     }
@@ -66,6 +66,10 @@ export function createLink(serve) {
         if (worker) worker.postMessage(job);
         else setTimeout(() => answer(job), 0);
       }),
+    /** Something that makes later answers faster. Nobody waits for it, so the page itself never does it. */
+    prepare(job) {
+      if (worker) void this.ask({ ...job, brief: true });
+    },
     get busy() {
       return busy > 0;
     },

@@ -4,8 +4,8 @@
  * The world can keep a tape of everything that the modules feel, read and write. This file first checks with
  * the auditor's own copy of the world that every feeling is true and that every board was within reach
  * (RULES.md, sections 4 and 5). Then it puts a fresh copy of every module alone into a box: a bare context
- * without a clock, files or a world. There the module gets nothing but its share of the tape. If it writes
- * the same boards and makes the same moves, nobody has whispered to it. */
+ * without a clock, files or a world. There the module gets nothing but its share of the tape. If it raises the
+ * same alarms, writes the same boards and makes the same moves, nobody has whispered to it. */
 const fs = require('node:fs'),
   path = require('node:path'),
   vm = require('node:vm'),
@@ -42,7 +42,7 @@ function bare(file) {
 }
 
 const plus = (a, b) => a.map((x, k) => x + b[k]),
-  outside = new Set('add wish remove dead push fall done'.split(' '));
+  outside = new Set('add wish remove dead push fall done stranded'.split(' '));
 
 /**
  * @param {{ log: any[], tape: any[], ticks: number, talk: number, seed: number }} life
@@ -54,7 +54,7 @@ function inspect({ log, tape, ticks, talk, seed }, shapeOf, mind) {
     fail = (code, message, id) => auditor.fail(code, message, id),
     /** @type {Map<number, any>} */
     boxes = new Map(),
-    count = { boards: 0, reads: 0, felt: 0, moves: 0 };
+    count = { boards: 0, reads: 0, felt: 0, moves: 0, alarmed: 0 };
   let next = 0,
     boards = [];
   // Entries of one moment that belong together
@@ -71,7 +71,15 @@ function inspect({ log, tape, ticks, talk, seed }, shapeOf, mind) {
     for (const { what, id, version, shape, goal } of take(({ what }) => outside.has(what)))
       if (what === 'wish') {
         if (!boxes.has(id)) boxes.set(id, open(mind, id, seed));
-        boxes.get(id).m.wish = { version, shape, goal };
+        const { m } = boxes.get(id),
+          { cell, move } = auditor.find(id, 'A wish'),
+          // The module does not know its place in the world. It counts from the cell in which its last move has begun.
+          at = move ? move.from : cell;
+        m.wish = {
+          version,
+          shape,
+          goal: goal && [m.x + goal[0] - at[0], m.y + goal[1] - at[1]],
+        };
       }
     for (const id of boxes.keys()) {
       const module = auditor.modules.get(id);
@@ -86,7 +94,9 @@ function inspect({ log, tape, ticks, talk, seed }, shapeOf, mind) {
       /** Who can be read at which face or across which cell? */
       slots = new Map(),
       /** Dead modules from which one gets down to the floor over dead ones alone */
-      down = new Set([...modules.values()].filter(({ dead, cell }) => dead && !cell[2]));
+      down = new Set([...modules.values()].filter(({ dead, cell }) => dead && !cell[2])),
+      /** Who notices at the beginning of this tick that something is missing? @type {number[]} */
+      alarms = [];
     for (const { cell } of down)
       for (const side of SIDES) {
         const next = there(plus(cell, side));
@@ -140,8 +150,19 @@ function inspect({ log, tape, ticks, talk, seed }, shapeOf, mind) {
       eyes.look.set(tale.look);
       eyes.wire.set(tale.wire);
       count.felt++;
+      const { name } = box.m;
       mind.wake(box.m, eyes, t);
+      // Whoever notices that something is missing takes a new name.
+      if (box.m.name !== name) alarms.push(id);
     }
+    const heard = take(({ what }) => what === 'alarm').map(({ id }) => id),
+      wrong = heard.find((id, i) => !alarms.includes(id) || heard.indexOf(id) !== i);
+    if (wrong !== undefined)
+      fail('mind', `Alone in a box, module ${wrong} raises no alarm, or only one.`, wrong);
+    const silent = alarms.find((id) => !heard.includes(id));
+    if (silent !== undefined)
+      fail('mind', `Alone in a box, module ${silent} raises an alarm.`, silent);
+    count.alarmed += alarms.length;
     if (film.rounds.length !== talk + mind.SHAKE)
       fail('input', 'The tape has the wrong number of rounds.');
     film.rounds.forEach(({ read, boards: written }, round) => {
@@ -165,12 +186,10 @@ function inspect({ log, tape, ticks, talk, seed }, shapeOf, mind) {
       boards = written;
     });
     boards = [...boards];
-    const moves = new Map(
-      take(({ what }) => what === 'alarm' || what === 'move').map((entry) => [entry.id, entry]),
-    );
+    const moves = new Map(take(({ what }) => what === 'move').map((entry) => [entry.id, entry]));
     for (const { id, cell } of resting) {
       const { m } = boxes.get(id),
-        entry = moves.get(id)?.what === 'move' ? moves.get(id) : null;
+        entry = moves.get(id) ?? null;
       let way = null;
       if (m.off) {
         const side = plus(cell, SIDES[m.want.e]);

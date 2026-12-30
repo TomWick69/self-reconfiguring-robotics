@@ -149,11 +149,26 @@ const wounds = {
 };
 
 /**
+ * Among the dead: give up a place after some time even if nobody cries, as an earlier version did.
+ * @type {Record<string, { rule: string, change: [string, string][] }>}
+ */
+const doubts = {
+  cry: {
+    rule: 'Give up a place only while somebody cries',
+    change: [['m.bare[f] + Number(m.cry < FAR)', 'm.bare[f] + 1']],
+  },
+};
+
+/**
  * A stricter rule that the program does not have. A module goes only if the heartbeat of this very tick has reached it
  * and all that rest beside it, and the head beats only as long as it feels what it stands on. So whoever goes knows a
  * tree that is younger than the last blow, and nothing ever breaks, not even in the first ticks after a blow. The
  * price: whoever is too far from the head to hear it within one tick cannot go. So that the beat gets around in time,
  * nobody holds it back for more than two rounds here.
+ *
+ * In the tick of the start signal the beat is 0, and so is that of everybody who still waits for the signal. Whoever
+ * waits has heard nothing in this tick. So everybody also needs the signal, and the head feels its foot before it
+ * gives it.
  * @type {Record<string, { rule: string, change: [string, string][] }>}
  */
 const strict = {
@@ -162,7 +177,11 @@ const strict = {
     change: [
       ['  late: 4,', '  late: 2,'],
       ['m.late = Math.min(m.late * 2, 2 * m.plan.n);', 'm.late = habits.late;'],
-      ['dead: lying(sum) }, now);', 'dead: lying(sum), since: now }, now);'],
+      ['head: [m.x, m.y, m.z] }, now);', 'head: [m.x, m.y, m.z], since: now }, now);'],
+      [
+        '    if (sum.n !== m.plan.n) return alarm(m);',
+        '    if (sum.n !== m.plan.n || m.foot < (m.plan.hang ? m.plan.foot : 3)) return alarm(m);',
+      ],
       [
         '  if (m.go && m.plan.hang) {',
         '  if (m.go && !m.plan.hang && m.up === HEAD && m.foot < 3) hurt = true;\n  if (m.go && m.plan.hang) {',
@@ -179,7 +198,7 @@ const strict = {
       ],
       [
         'if (!recent(b, start) || b.name !== m.name || b.up === (f ^ 1)) return false;',
-        'if (!recent(b, start) || b.name !== m.name || b.up === (f ^ 1) || b.heard !== m.beat)\n      return false;',
+        'if (!recent(b, start) || b.name !== m.name || b.up === (f ^ 1) || !b.go || b.heard !== m.beat)\n      return false;',
       ],
     ],
   },
@@ -200,4 +219,4 @@ function load(change) {
   return copy.exports;
 }
 
-module.exports = { safety, helpful, wounds, strict, load };
+module.exports = { safety, helpful, wounds, doubts, strict, load };

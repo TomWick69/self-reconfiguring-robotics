@@ -4,7 +4,8 @@
  * has noted down itself. Nobody in the robot knows more than that, and nobody gives orders.
  * RULES.md explains every step in words. */
 'use strict';
-const { DIR, CARPETS, HEAP, drawing, fit, patches, rope, pack } = require('./places');
+const { DIR, MOST, CARPETS, HEAP, poured, drawing, fit, patches, rope, pack } = require('./places'),
+  { Floor, ring, closest } = require('./floor');
 
 /** What a face can feel: nothing, a module that rests, one that moves, the floor, one that does not answer. */
 const EMPTY = 0,
@@ -28,6 +29,12 @@ const FACES = [0, 1, 2, 3, 4, 5],
    */
   CENSUS = 2,
   PACE = [1, 4, 16, 64],
+  /**
+   * The last note lasts longer if there is little time to talk. A number climbs one level of the tree in every round,
+   * so it needs as many rounds as there can be modules.
+   */
+  pace = (i, talk) =>
+    i + 1 < PACE.length ? PACE[i] : Math.max(PACE[i], Math.ceil(MOST / (talk + SHAKE)) + 1),
   /** A name is one number: first the term, then how well its owner suits as a head, then who it is. */
   TERM = 2 ** 26,
   KEY = 2 ** 16,
@@ -51,7 +58,10 @@ const habits = {
   reach: 3,
   /** A gap beside a module that should have been filled before is closed after this time. */
   gap: 6,
-  /** Among the dead: if nobody comes for a place beside me for so many ticks per module, one cannot get there. */
+  /**
+   * Among the dead: if somebody cries for a way for so many ticks per module, and still nobody comes for a place beside
+   * me, one cannot get there.
+   */
   bare: 2,
   /** A module on which others hang asks them to go after this time. */
   stuck: 24,
@@ -108,8 +118,8 @@ const born = (id, seed) => ({
    * module, which may just hang on us, 0 = nothing of that kind.
    */
   foot: 0,
-  /** Have I tried in vain to get away for a long time? Then the shape has to come to me. */
-  stuck: false,
+  /** I have to go. For how many ticks has no way led from this cell to an open place? The dead can hold me for good. */
+  caught: 0,
   wild: false,
   from: null,
   since: 0,
@@ -201,10 +211,21 @@ class Board {
   counts({ tally }) {
     return PACE.every((_, i) => tally[i] === this.tally[i]);
   }
+  /** Does it say the same in all that somebody reads across an empty cell, apart from distances? */
+  seems(b) {
+    return (
+      this.name === b.name &&
+      this.set === b.set &&
+      this.walk === b.walk &&
+      this.want === b.want &&
+      this.relay === b.relay &&
+      this.give === b.give &&
+      this.yes === b.yes
+    );
+  }
   /** Does it say the same in everything else? When it was written does not matter. */
   same(b) {
     return (
-      this.name === b.name &&
       this.up === b.up &&
       this.beat === b.beat &&
       this.go === b.go &&
@@ -218,18 +239,12 @@ class Board {
       this.counted === b.counted &&
       this.wish === b.wish &&
       this.plan === b.plan &&
-      this.walk === b.walk &&
-      this.set === b.set &&
       this.rank === b.rank &&
       this.drop === b.drop &&
       this.cry === b.cry &&
-      this.want === b.want &&
       this.sure === b.sure &&
       this.kids === b.kids &&
       this.bye === b.bye &&
-      this.yes === b.yes &&
-      this.give === b.give &&
-      this.relay === b.relay &&
       this.got === b.got
     );
   }
@@ -291,6 +306,8 @@ function wake(m, eyes, now) {
     if (m.foot === 3) hurt = torn = true;
     // What the whole robot hangs on does not stand on the floor any more.
     if (m.up === HEAD && m.foot < m.plan.foot) hurt = true;
+    // I have found something better to hold on to than the head has.
+    if (m.foot > m.plan.foot) hurt = true;
   }
   if (torn) m.scar = now;
   if (hurt) alarm(m);
@@ -347,7 +364,7 @@ function think(m, eyes, round, talk, now, old) {
     if (round < talk) settle(m, eyes);
     smell(m, eyes);
     hear(m, eyes);
-    report(m, eyes, round, now);
+    report(m, eyes, round, now, talk);
   }
   if (round === talk) wantAway(m, eyes, now);
   else if (round > talk) agree(m, eyes, round - talk, clock - round + talk, now);
@@ -377,6 +394,16 @@ function alarm(m, last = m.name, wild = false) {
   m.plan = null;
   forget(m, 1);
   m.wild = wild;
+  // Whoever joins me counts from where I am now. So the numbers stay small, however far the robot walks.
+  recount(m, 0, 0, 0);
+}
+/** From now on my cell has these numbers, and so all that I have noted down gets other numbers, too. */
+function recount(m, x, y, z) {
+  const [dx, dy, dz] = [x - m.x, y - m.y, z - m.z];
+  if (!dx && !dy && !dz) return;
+  if (m.dead.length) m.dead = m.dead.map((c) => ({ ...c, x: c.x + dx, y: c.y + dy, z: c.z + dz }));
+  if (m.wish) m.wish = shifted(m.wish, dx, dy);
+  Object.assign(m, { x, y, z });
 }
 /** Nothing that belongs to the old tree counts any more. */
 function forget(m, stage) {
@@ -426,19 +453,15 @@ function listen(m, eyes, round, clock) {
     }
   }
   if (best && best.name > m.name) {
-    const [x, y, z] = [0, 1, 2].map((k) => [best.x, best.y, best.z][k] - DIR[face][k]);
-    if (m.dead.length)
-      m.dead = m.dead.map((c) => ({ ...c, x: c.x + x - m.x, y: c.y + y - m.y, z: c.z + z - m.z }));
+    const [dx, dy, dz] = DIR[face];
+    recount(m, best.x - dx, best.y - dy, best.z - dz);
     m.name = best.name;
     m.up = face;
     m.beat = m.shown = best.beat;
     m.held = 0;
     forget(m, 0);
     // Two parts can have different ideas of where the same goal is. Whoever gives the name decides.
-    if (m.wish)
-      m.wish =
-        best.wish?.version === m.wish.version ? best.wish : shifted(m.wish, x - m.x, y - m.y);
-    [m.x, m.y, m.z] = [x, y, z];
+    if (m.wish && best.wish?.version === m.wish.version) m.wish = best.wish;
     m.plan = best.plan;
     if (m.plan) offer(m);
   } else if (best) {
@@ -488,9 +511,29 @@ function offer(m) {
   m.stage = 1;
 }
 
+/** @type {WeakMap<any, number[][]>} */
+const gaps = new WeakMap();
+/**
+ * The dead modules for which the drawing of a plan leaves room, as seen from its place. The plan names all dead
+ * modules that the robot knows of, so everybody can work this out. Whatever is poured out like water also flows around
+ * the places to which nobody gets.
+ */
+function holes(plan) {
+  let list = gaps.get(plan);
+  if (!list) {
+    const { shape, x, y, z, dead } = plan;
+    list = dead
+      .filter((c) => c.z >= z && (!c.bad || poured(shape)))
+      .map((c) => [c.x - x, c.y - y, c.z - z]);
+    gaps.set(plan, list);
+  }
+  return list;
+}
 /** The drawing that belongs to a plan. */
-const drawn = ({ hang, side, shape, n, size, base, holes }) =>
-  hang ? rope(n, side) : drawing(shape, size, base, holes);
+const drawn = (plan) =>
+  plan.hang
+    ? rope(plan.n, plan.side)
+    : drawing(plan.shape, plan.size, plan.base, plan.dead.length ? holes(plan) : []);
 
 /** Count everybody who hangs on me, and answer the question of the head. */
 function gather(m, eyes, now) {
@@ -506,8 +549,15 @@ function gather(m, eyes, now) {
 function count(m, eyes) {
   // As long as somebody is on the way to me, I cannot know how many we are.
   if (m.due.length) return;
+  for (const f of FACES) {
+    if (eyes.face[f] !== REST) continue;
+    const b = eyes.touch[f];
+    // All that I touch need the same name, and those who hang on me have to answer first.
+    if (!b || b.name !== m.name) return;
+    if (b.up === (f ^ 1) && (!b.ready || b.stage !== m.stage)) return;
+  }
   /** @type {{ n: number, x: number, y: number, low: number[], hook: Hook | null, floor: boolean, old: any,
-   *   dead: any[], scar: number, votes: number[] | null, pleas: number[] | null }} */
+   *   dead: any[], scar: number, votes: number[] | null, pleas: number[] | null, caught: Caught | null }} */
   const sum = {
     n: 1,
     x: m.x,
@@ -520,15 +570,13 @@ function count(m, eyes) {
     scar: m.scar,
     votes: m.ask && vote(m),
     pleas: null,
+    caught: m.caught && m.dead.some((c) => c.on) ? { t: m.caught, x: m.x, y: m.y, z: m.z } : null,
   };
-  if (m.stuck && sum.votes) sum.pleas = sum.votes;
+  if (m.ask && lasting(sum.caught, m.ask.n)) sum.pleas = sum.votes;
   let counted = 0;
   for (const f of FACES) {
-    if (eyes.face[f] !== REST) continue;
     const b = eyes.touch[f];
-    if (!b || b.name !== m.name) return;
-    if (b.up !== (f ^ 1)) continue;
-    if (!b.ready || b.stage !== m.stage) return;
+    if (eyes.face[f] !== REST || b.up !== (f ^ 1)) continue;
     counted |= 1 << f;
     sum.n += b.sum.n;
     sum.x += b.sum.x;
@@ -541,6 +589,7 @@ function count(m, eyes) {
     sum.dead = merged(sum.dead, b.sum.dead);
     if (sum.votes) sum.votes = sum.votes.map((v, i) => v + b.sum.votes[i]);
     if (b.sum.pleas) sum.pleas = b.sum.pleas.map((v, i) => v + (sum.pleas?.[i] ?? 0));
+    if (b.sum.caught && !(sum.caught && sum.caught.t >= b.sum.caught.t)) sum.caught = b.sum.caught;
   }
   Object.assign(m, { sum, counted, ready: true });
 }
@@ -578,6 +627,12 @@ const safer = (a, b) =>
     Number(a.clear) - Number(b.clear) ||
     Math.sign(a.sides.length) - Math.sign(b.sides.length) ||
     b.z - a.z) > 0;
+/**
+ * Somebody who cannot get away from its cell, and for how many ticks.
+ * @typedef {{ t: number, x: number, y: number, z: number }} Caught
+ */
+/** Has somebody been caught for so long that the dead must be holding it? @param {Caught | null} caught */
+const lasting = (caught, n) => caught !== null && caught.t > 2 * n;
 /** Of two old drawings the one for the latest wish counts, and then the larger one. */
 const newer = (a, b) =>
   a !== null &&
@@ -589,32 +644,57 @@ const FIELD = Array.from({ length: 25 }, (_, i) => [(i % 5) - 2, Math.floor(i / 
 );
 /** @type {WeakMap<any, any[]>} */
 const ballots = new WeakMap();
+/** @type {WeakMap<any, Floor>} */
+const floors = new WeakMap();
+/** The floor as the question describes it, seen from the middle that it names. */
+function ground(ask) {
+  const known = floors.get(ask) ?? new Floor([...ask.dead, ...ask.bad]);
+  floors.set(ask, known);
+  return known;
+}
 /**
- * The places that the modules vote on: around the middle, or cell by cell on the way to the goal. A robot
- * that walks badly in its shape, or far, goes there as a flat carpet, to where the foot of the shape shall
- * stand. The rows of the carpet run along the way, so even a robot of two gets everywhere. The last place
+ * Whoever is caught cannot get to the shape, so the shape has to come to it. These are the places closest to the middle
+ * at which its cell belongs to the shape.
+ */
+function rescue(ask) {
+  const [x, y, z] = ask.caught,
+    /** Where the shape can stand, with every cell of its layer in the place of the caught one */
+    places = [ask.n, ask.n + ask.dead.length].flatMap((n) =>
+      drawing(ask.shape, n, ask.base)
+        .cells.filter((cell) => cell[2] === z)
+        .map((cell) => [x - cell[0], y - cell[1]]),
+    ),
+    list = [];
+  places.sort((a, b) => Math.hypot(...a) - Math.hypot(...b) || a[0] - b[0] || a[1] - b[1]);
+  for (const [i, [a, b]] of places.entries()) {
+    if (list.length === FIELD.length) break;
+    if (i && a === places[i - 1][0] && b === places[i - 1][1]) continue;
+    // The dead have changed the drawing.
+    if (built(ask, ask.shape, a, b)?.draw.has(x - a, y - b, z)) list.push([a, b]);
+  }
+  return list;
+}
+/**
+ * The places that the modules vote on: around the middle, or cell by cell on the way to the goal. If somebody is
+ * caught, places that take it in come first. If somebody dead lies on the straight way, it leads around all that the
+ * robot knows of. A robot that walks badly in its shape, or far, goes there as a flat carpet, to where the foot of the
+ * shape shall stand. The rows of the carpet run along the way, so even a robot of two gets everywhere. The last place
  * is the goal then. Every place comes with its drawing, or with none if the dead do not allow it there.
  */
 function ballot(ask) {
   const known = ballots.get(ask);
   if (known) return known;
-  const { shape, n, base, goal, flat } = ask;
-  let list = FIELD.map(([x, y]) => ({ shape, x, y }));
+  const { shape, goal, flat } = ask;
+  let list = [...(ask.caught ? rescue(ask) : []), ...FIELD].map(([x, y]) => ({ shape, x, y }));
   if (goal) {
-    const foot = flat ? drawing(shape, n, base).foot() : [0, 0],
-      way = goal.map((v, k) => v + foot[k]),
-      [dx, dy] = way.map(Math.sign),
-      far = Math.abs(way[0]) + Math.abs(way[1]),
-      /** So many of the first `i` steps go along x. */
-      along = (i) => Math.round((Math.abs(way[0]) * i) / (far || 1));
+    const way = ground(ask).trail(flat ? foothold(ask, goal) : goal),
+      /** Whoever walks in its shape knows of nobody dead, so its way is straight. */
+      last = way.length - 1;
     list = FIELD.map((_, k) => {
-      const i = Math.min(k, far),
-        turned = along(Math.max(i, 1)) === along(Math.max(i, 1) - 1);
-      return {
-        shape: flat ? CARPETS[Number(turned)] : shape,
-        x: dx * along(i),
-        y: dy * (i - along(i)),
-      };
+      const i = Math.min(k, last),
+        [[a], [b]] = last ? [way[Math.max(i, 1) - 1], way[Math.max(i, 1)]] : [[0], [0]];
+      // The rows of the carpet run along the last step.
+      return { shape: flat ? CARPETS[Number(a === b)] : shape, x: way[i][0], y: way[i][1] };
     });
     if (flat) list.push({ shape, x: goal[0], y: goal[1] });
   }
@@ -622,13 +702,26 @@ function ballot(ask) {
   ballots.set(ask, full);
   return full;
 }
+/** Where the foot of the shape stands if the shape stands in this place. */
+function foothold({ shape, n, base }, place) {
+  const foot = drawing(shape, n, base).foot();
+  return place.map((v, k) => v + foot[k]);
+}
 /**
  * The drawing of a shape in this place, as seen from the middle that the question names. Places to which nobody gets,
- * as we have found out, count like those of which one can see it.
+ * as we have found out, count like those of which one can see it. Water flows around them.
  */
 function built({ n, base, dead, bad }, shape, x, y) {
-  const from = ([a, b, c]) => [a - x, b - y, c],
-    made = fit(shape, n, base, dead.length ? dead.map(from) : dead);
+  const from = ([a, b, c]) => [a - x, b - y, c];
+  if (bad.length && poured(shape))
+    return fit(
+      shape,
+      n,
+      base,
+      // In the same order as in the notes
+      [...dead, ...bad].sort((p, q) => pack(p[0], p[1], p[2]) - pack(q[0], q[1], q[2])).map(from),
+    );
+  const made = fit(shape, n, base, dead.length ? dead.map(from) : dead);
   if (!bad.length || !made) return made;
   const more = bad.map(from).filter(([a, b, c]) => made.draw.has(a, b, c));
   return {
@@ -655,7 +748,7 @@ function decide(m, now) {
   if (key(m.name)) {
     // All have joined, and nobody suits better. If more have come since the first count, count again.
     if (sum.n !== m.plan.n) return alarm(m);
-    return begin(m, { ...m.plan, head: [m.x, m.y, m.z], dead: lying(sum) }, now);
+    return begin(m, { ...m.plan, head: [m.x, m.y, m.z] }, now);
   }
   const { hook } = sum,
     hang = !sum.floor && hook !== null,
@@ -674,8 +767,9 @@ function decide(m, now) {
       z: sum.low[2],
       hang,
       foot: hang ? hook.foot : 3,
+      dead: lying(sum),
     };
-  else m.plan = hang ? descent(m) : choice(m.ask, sum);
+  else m.plan = hang ? descent(m) : choice(m.ask, sum, now);
   if (!m.plan) return ask(true);
   m.name = (term(m.name) + 1) * TERM + m.id;
   forget(m, 1);
@@ -692,68 +786,114 @@ const lying = ({ dead, scar }) => dead.filter((c) => c.on && c.t >= scar);
  *   where there is
  */
 function question({ sum, wish, from }, away) {
+  const { n, old, low } = sum,
+    z = low[2],
+    list = lying(sum).filter((c) => c.z >= z);
   // On the way to a goal the next step begins where the last one was meant to end.
-  const { x, y } = from ?? { x: Math.round(sum.x / sum.n), y: Math.round(sum.y / sum.n) };
+  let { x, y } = from ?? { x: Math.round(sum.x / n), y: Math.round(sum.y / n) };
+  if (list.length && (wish.goal || away)) {
+    // The dead can enclose the middle of the robot, with nobody in there. Then the way begins beside this hole.
+    const floor = new Floor(list.map((c) => [c.x, c.y, c.z - z]));
+    [x, y] = floor.entrance([x, y], low.slice(0, 2));
+  }
   const { version, shape, goal: wanted } = shifted(wish, -x, -y),
     goal = wanted ?? (away ? [0, 0] : null),
-    { n, old, low } = sum,
-    z = low[2],
     [dead, bad] = [false, true].map((what) =>
-      lying(sum)
-        .filter((c) => c.z >= z && Boolean(c.bad) === what)
-        .map((c) => [c.x - x, c.y - y, c.z - z]),
+      list.filter((c) => Boolean(c.bad) === what).map((c) => [c.x - x, c.y - y, c.z - z]),
     ),
     // After a small wound the old drawing is still good, but for a few places. The dead can fill some of them.
     base =
       old?.version === version && [n, n + dead.length].some((size) => patches(size, old.base))
         ? old.base
         : n,
-    ask = { version, shape, goal, n, base, dead, bad, x, y, z, flat: goal !== null };
+    { caught } = sum,
+    ask = {
+      version,
+      shape,
+      goal,
+      n,
+      base,
+      dead,
+      bad,
+      x,
+      y,
+      z,
+      flat: goal !== null,
+      /** Who cannot get to the shape, seen from the middle */
+      caught:
+        !goal && dead.length && lasting(caught, n)
+          ? [caught.x - x, caught.y - y, caught.z - z]
+          : null,
+    };
   if (!goal) return ask;
   // If somebody dead lies where the shape shall stand, it stands beside it.
-  if (dead.length) ask.goal = haven(ask, goal);
+  if (list.length) ask.goal = haven(ask, goal);
   ask.flat = from
-    ? CARPETS.includes(from.shape) || from.shape === HEAP
+    ? poured(from.shape)
     : dead.length > 0 || !drawing(shape, n, base).walks || Math.hypot(...goal) >= habits.march;
   return ask;
 }
 const AROUND = Array.from({ length: 81 }, (_, i) => [(i % 9) - 4, Math.floor(i / 9) - 4]).sort(
   (a, b) => Math.hypot(...a) - Math.hypot(...b),
 );
-/** The next place to the goal where the shape can be built among the dead, so that everybody can get in. */
+/**
+ * The next place to the goal to which a way leads, and where the shape can be built among the dead, so that everybody
+ * can get in. If the dead enclose the robot, it has to be in the same yard.
+ */
 function haven(ask, goal) {
-  const at = (/** @type {number[]} */ [x, y]) => [goal[0] + x, goal[1] + y],
-    near = AROUND.find((by) => {
-      const [x, y] = at(by);
-      return built(ask, ask.shape, x, y)?.shut?.size === 0;
-    });
-  if (near) return at(near);
+  const floor = ground(ask),
+    foot = foothold(ask, [0, 0]),
+    yard = floor.yard([0, 0]),
+    /** Does the way lead to the foot of the shape if it stands here? */
+    joined = (/** @type {number[]} */ [x, y]) => floor.joined([0, 0], [x + foot[0], y + foot[1]]),
+    near = AROUND.map(([x, y]) => [goal[0] + x, goal[1] + y]).find(
+      (place) => joined(place) && built(ask, ask.shape, place[0], place[1])?.shut?.size === 0,
+    );
+  if (near) return near;
   // Farther away the shape has to stand by itself, with nobody dead in the box around it.
   const { cells } = drawing(ask.shape, ask.n, ask.base),
+    all = [...ask.dead, ...ask.bad],
     [low, high] = [Math.min, Math.max].map((most, i) =>
       [0, 1].map((k) => most(...cells.map((cell) => cell[k])) + 2 * i - 1),
     ),
-    free = ([x, y]) =>
-      !ask.dead.some((c) => [x, y].every((v, k) => c[k] >= v + low[k] && c[k] <= v + high[k]));
-  for (let far = 1; ; far++) {
-    const ring = [];
-    for (let k = -far; k < far; k++) ring.push([k, -far], [far, k], [-k, far], [-far, -k]);
-    const best = ring.map(at).filter(free);
-    if (best.length) return best.reduce((a, b) => (off(b, goal) < off(a, goal) ? b : a));
+    free = (place) =>
+      !all.some((c) => place.every((v, k) => c[k] >= v + low[k] && c[k] <= v + high[k])),
+    /** Beyond this distance nobody dead is in the way any more. */
+    most = Math.max(
+      ...all.flatMap((c) => goal.map((v, k) => Math.abs(c[k] - v) + high[k] - low[k])),
+    );
+  if (yard) {
+    const list = [...yard.values()].map(([x, y]) => [x - foot[0], y - foot[1]]).filter(free);
+    return list.length ? closest(list, goal) : goal;
   }
+  for (let far = 1; far <= most; far++) {
+    const list = ring(goal, far).filter((place) => free(place) && joined(place));
+    if (list.length) return closest(list, goal);
+  }
+  return goal;
 }
-const off = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1]);
 /** Nobody stands on the floor, but somebody holds on to a dead module. From there we let ourselves down. */
 function descent(m) {
   const { sum, wish } = m,
     { n } = sum,
     { x, y, z, foot, sides } = /** @type {Hook} */ (sum.hook),
     side = sides.length > 1 ? sides[roll(m, sides.length)] : (sides[0] ?? -1);
-  return { hang: true, version: wish.version, n, side, x, y, z: z - n + 1, foot };
+  return {
+    hang: true,
+    version: wish.version,
+    n,
+    side,
+    x,
+    y,
+    z: z - n + 1,
+    foot,
+    dead: lying(sum),
+  };
 }
 /** At least one module has to be there already and stand on the floor. Null if there is no room for the shape. */
-function choice(ask, { votes: all, pleas, low }) {
+function choice(ask, sum, now = 0) {
   const { version, n, x, y, z, goal } = ask,
+    { votes: all, pleas, low } = sum,
     list = ballot(ask),
     end = list[FIELD.length - 1],
     last = list[FIELD.length];
@@ -764,15 +904,18 @@ function choice(ask, { votes: all, pleas, low }) {
     const lack = all.map((v, k) =>
         votes[k] ? (list[k].made?.shut?.size ?? 0) - Math.floor(v / SHUT) : Infinity,
       ),
-      least = Math.min(...lack);
-    votes = votes.map((v, k) => (lack[k] === least ? v : 0));
+      /** Can the shape come to the one who is caught, so that everybody can get in? Then no other place counts. */
+      first = list.length - FIELD.length,
+      comes = lack.slice(0, first).includes(0),
+      least = comes ? 0 : Math.min(...lack.slice(first));
+    votes = votes.map((v, k) => (lack[k] === least && comes === k < first ? v : 0));
     if (least) {
       place = beside(ask, ask.shape, low, true);
       if (!place) return null;
     }
   }
   let i = votes.indexOf(Math.max(...votes));
-  // Whoever cannot get away between the dead decides, as long as the shape can stand there.
+  // Of these places the one that takes in the most of those who are caught, as long as the shape can stand there
   if (pleas) {
     const most = Math.max(...pleas.map((v, k) => (votes[k] ? v % FOOT : 0)));
     if (most) {
@@ -782,7 +925,10 @@ function choice(ask, { votes: all, pleas, low }) {
   }
   let kept = votes[i];
   if (goal) {
-    const close = (!end.x && !end.y) || Math.max(...goal.map(Math.abs)) < 3;
+    // Two cells away can be a long way if a wall is in between.
+    const close =
+      (!end.x && !end.y) ||
+      (Math.max(...goal.map(Math.abs)) < 3 && !(ask.dead.length || ask.bad.length));
     if (last && close && votes[FIELD.length]) i = FIELD.length;
     // The longest step for which a third of the modules can stay
     else
@@ -799,21 +945,39 @@ function choice(ask, { votes: all, pleas, low }) {
     made = place.made ?? { size: n, base: ask.base };
   // A module alone cannot move, so it is done where it is.
   const there =
-    n === 1 || (shape === ask.shape && (!goal || (place.x === goal[0] && place.y === goal[1])));
+      n === 1 || (shape === ask.shape && (!goal || (place.x === goal[0] && place.y === goal[1]))),
+    known = lying(sum),
+    at = [x + place.x, y + place.y, z];
   return {
     shape,
     version,
     n,
     size: made.size,
     base: made.base,
-    holes: ask.dead.length && place.made ? made.draw.dead : NOBODY,
-    x: x + place.x,
-    y: y + place.y,
+    // Nobody has to pass the others any more.
+    dead: there ? still(known, made.draw ?? drawing(shape, n, ask.base), at, now) : known,
+    x: at[0],
+    y: at[1],
     z,
     on: !there,
     kept,
   };
 }
+/**
+ * Whoever has arrived may forget. What nobody has seen for as long as the head believes in a plan only counts if it lies
+ * close to the shape, and a place to which nobody got does not count any more. If something is still in the way,
+ * somebody will notice it again.
+ */
+function still(list, draw, at, now) {
+  if (!list.length) return list;
+  const [low, high] = [Math.min, Math.max].map((most) =>
+      at.map((v, k) => v + draw.cells.reduce((end, cell) => most(end, cell[k]), draw.cells[0][k])),
+    ),
+    near = ({ x, y, z }) => [x, y, z].every((v, k) => v >= low[k] - NEAR && v <= high[k] + NEAR);
+  return list.filter((c) => now - c.t <= habits.doubt * draw.n || (!c.bad && near(c)));
+}
+/** So far around the shape nobody dead is forgotten. */
+const NEAR = 8;
 /**
  * The place where one of the feet of the shape is the lowest module, if possible the one closest to its middle.
  * @param {any} ask @param {any} shape @param {number[]} low @param {boolean} open Must everybody be able to get in?
@@ -821,7 +985,7 @@ function choice(ask, { votes: all, pleas, low }) {
 function beside(ask, shape, low, open) {
   const draw = drawing(shape, ask.n, ask.base),
     put = (foot) => ({ x: low[0] - foot[0] - ask.x, y: low[1] - foot[1] - ask.y });
-  if (!ask.dead.length) return { shape, ...put(draw.foot()), made: null };
+  if (!ask.dead.length && !ask.bad.length) return { shape, ...put(draw.foot()), made: null };
   for (const foot of draw.feet().slice(0, 40)) {
     const { x, y } = put(foot),
       made = built(ask, shape, x, y);
@@ -946,11 +1110,11 @@ function hear(m, eyes) {
  * themselves at the same moment, and everybody tells only the one on whom it hung at that moment. So nobody is counted
  * twice, however often the tree changes, and the head never believes in more than there were.
  */
-function report(m, eyes, round = -1, now = 0) {
+function report(m, eyes, round = -1, now = 0, talk = 0) {
   if (round === CENSUS) {
     const me = Number(m.set && !m.leave),
       note = { t: now, up: m.up, me, n: me };
-    m.tally = m.tally.map((old, i) => (now % PACE[i] ? old : note));
+    m.tally = m.tally.map((old, i) => (now % pace(i, talk) ? old : note));
   }
   for (let i = 0; i < PACE.length; i++) {
     const note = m.tally[i];
@@ -1009,7 +1173,8 @@ function wantAway(m, eyes, now) {
   if (!m.walk && m.dead.length) {
     const never = [];
     for (const f of FACES) {
-      m.bare[f] = m.own[f] ? 0 : m.bare[f] + 1;
+      // It only counts while somebody cries. Otherwise they are just slow, or busy somewhere else.
+      m.bare[f] = m.own[f] ? 0 : m.bare[f] + Number(m.cry < FAR);
       if (m.bare[f] <= habits.bare * m.plan.n) continue;
       const [x, y, z] = toward(m, f);
       never.push({ x, y, z, t: now, on: true, bad: true });
@@ -1031,13 +1196,11 @@ function wantAway(m, eyes, now) {
   m.leave = astray || closes || helps || falls;
   m.drop = false;
   if (!m.leave) {
-    m.stuck = false;
     m.idle = m.lost = 0;
     m.late = habits.late;
     return;
   }
   m.idle++;
-  m.stuck = m.dead.some((c) => c.on) && m.idle > 2 * m.plan.n;
   if (m.walk && m.idle > habits.rest) m.walk = false;
   if (m.busy > now) return;
   if (m.kids) {
@@ -1051,6 +1214,8 @@ function wantAway(m, eyes, now) {
   let list = ways(m, eyes);
   if (closes && !helps && !falls) list = list.filter((way) => way.cost === (way.turn ? 2 : 1));
   m.lost = list.length ? 0 : m.lost + 1;
+  if (list.length) m.caught = 0;
+  else if (astray) m.caught++;
   if (!list.length) return;
   const least = Math.min(...list.map((way) => way.cost));
   // If somebody blocks the short way, wait a little instead of running around.
@@ -1082,8 +1247,9 @@ function watch(m, now) {
     // Nobody knows how long the shaking has to last. A die decides, and also what comes after it.
     if (!roll(m, plan.n)) alarm(m, m.name, !roll(m, 2));
   } else if (plan.on && plan.n - there <= (plan.n - plan.kept) * habits.stride) {
+    const { x, y } = m;
     alarm(m);
-    m.from = plan;
+    m.from = { ...plan, x: plan.x - x, y: plan.y - y };
   } else if (there < plan.n && now - m.since > habits.doubt * plan.n) alarm(m, m.name, !roll(m, 2));
 }
 
@@ -1210,7 +1376,7 @@ function land(m, eyes) {
   // Whoever has left a right place to help must not go straight back.
   m.left = m.walk || !m.rank ? -1 : from;
   m.walk = !m.plan.wild;
-  m.stuck = false;
+  m.caught = 0;
   m.set = m.leave = false;
   m.idle = m.lost = m.heard = m.gap = 0;
   m.bare.fill(0);
@@ -1243,6 +1409,7 @@ module.exports = {
   choice,
   land,
   drawn,
+  holes,
   Board,
   habits,
 };

@@ -898,6 +898,7 @@ const sketch = createSketch({
   parse: parseMesh,
   tint: { picture: paintPicture, mesh: paintMesh, dye },
   size: () => Math.max(LEAST, ...film.shot(film.end).answer.robots.map((r) => r.n)),
+  ready: () => helper.prepare({ do: 'prepare' }),
   preview: (spec, options = { hollow: false }) =>
     helper.ask({
       do: 'shape',

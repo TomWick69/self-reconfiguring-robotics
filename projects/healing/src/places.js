@@ -373,7 +373,9 @@ function block(n) {
 /** The names of the two carpets: with rows along x and along y. */
 const CARPETS = ['carpet along x', 'carpet along y'],
   /** The last resort between dead modules: everybody as close as possible to one cell on the floor. */
-  HEAP = 'heap';
+  HEAP = 'heap',
+  /** Carpets and heaps have no fixed places. They flow around the dead like water, and always have room for all. */
+  poured = (shape) => shape === HEAP || CARPETS.includes(shape);
 /** A carpet is one module thick. No other form gets on so fast. */
 function carpet(n, way) {
   const wide = Math.round(Math.sqrt(n)),
@@ -403,7 +405,12 @@ function drawing(shape, n, base = n, dead = NOBODY) {
   const key =
     JSON.stringify(shape) + ' ' + n + ' ' + base + (dead.length ? ' ' + dead.join(';') : '');
   let draw = drawings.get(key);
-  if (draw) return draw;
+  if (draw) {
+    // The one that nobody has asked for lately has to go first.
+    drawings.delete(key);
+    drawings.set(key, draw);
+    return draw;
+  }
   if (dead.length) draw = around(shape, n, base, dead);
   else {
     let cells = CARPETS.includes(shape) ? carpet(n, CARPETS.indexOf(shape)) : null;
@@ -506,16 +513,18 @@ function fit(shape, n, base, dead) {
   if (!dead.length) return { draw: drawing(shape, n, base), size: n, base };
   // At first all of the dead count as filled places. If they died at home, this is the old drawing. Without an
   // answer from there the search begins once more with none of them.
-  for (const first of CARPETS.includes(shape) ? [n] : [n + dead.length, n])
+  for (const first of poured(shape) ? [n] : [n + dead.length, n])
     for (let size = first, tries = 0; tries < 8; tries++) {
       const old = patches(size, base) ? base : size,
         full = drawing(shape, size, old),
-        inside = CARPETS.includes(shape) ? 0 : dead.filter(([x, y, z]) => full.has(x, y, z)).length;
+        inside = poured(shape) ? 0 : dead.filter(([x, y, z]) => full.has(x, y, z)).length;
       if (size - inside === n) {
         const draw = drawing(shape, size, old, dead);
         draw.possible ??= possible(draw);
         draw.shut ??= shut(draw);
-        if (draw.possible) return { draw, size, base: old, shut: draw.shut };
+        // A heap in a pit between the dead can have no room for all.
+        if (draw.possible && draw.cells.length === n)
+          return { draw, size, base: old, shut: draw.shut };
         break;
       }
       size = n + inside;
@@ -616,6 +625,7 @@ module.exports = {
   MOST,
   CARPETS,
   HEAP,
+  poured,
   drawing,
   fit,
   rope,

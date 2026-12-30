@@ -395,7 +395,9 @@ export function createScene({ tool, moved, dye }) {
     /** The number of the module that is drawn at this place, or -1 for a piece of a blow. */
     drawn = new Int32Array(ALL).fill(-1),
     /** Where the modules of the frame are at this moment, in cells. */
-    spots = new Float32Array(3 * MOST);
+    spots = new Float32Array(3 * MOST),
+    /** What is in the air, five numbers each: its place, whether it fills its cells, and its heat. */
+    solid = new Float32Array(5 * ALL);
   geometry.setAttribute('state', state);
   swarm.instanceColor = new T.InstancedBufferAttribute(new Float32Array(3 * ALL).fill(1), 3);
   swarm.frustumCulled = false;
@@ -585,7 +587,6 @@ export function createScene({ tool, moved, dye }) {
       noticed = glows ? alarmed(film, now) : new Map();
     keep(f);
     b.makeEmpty();
-    air.clear();
     count = lamps = strips = 0;
     if (box)
       cut.around(
@@ -606,7 +607,9 @@ export function createScene({ tool, moved, dye }) {
           scale = Math.max(1e-4, s.size * (small && s.i >= 0 ? SMALL : 1) * left),
           up = s.z + 0.5,
           back = -y,
-          heat = glows || s.i < 0 ? s.heat : 0;
+          heat = glows || s.i < 0 ? s.heat : 0,
+          warm = heat > 0.01 && left >= 0.5,
+          full = s.i < 0 ? scale > 0.5 : !small && left > 0.5;
         matrices.set(tumble(s.spin, scale), 16 * k);
         matrices.set([x, up, back, 1], 16 * k + 12);
         drawn[k] = s.i < 0 || left < 0.5 ? -1 : s.id;
@@ -616,7 +619,6 @@ export function createScene({ tool, moved, dye }) {
           state.array[3 * k + 1] = -1;
           shade.copy(colors.rest).multiplyScalar(0.8);
           shades.set([shade.r, shade.g, shade.b], 3 * k);
-          if (scale > 0.5) air.fill(x, up, back);
         } else {
           const field = fields.get(s.id) ?? 0,
             at = 3 * field;
@@ -634,14 +636,12 @@ export function createScene({ tool, moved, dye }) {
           tints[at + 1] = mix(tints[at + 1], shade.g, quick);
           tints[at + 2] = mix(tints[at + 2], shade.b, quick);
           shades.set(tints.subarray(at, at + 3), 3 * k);
-          if (!small && left > 0.5) air.fill(x, up, back);
           b.expandByPoint(V(x - 0.5, s.z, back - 0.5)).expandByPoint(
             V(x + 0.5, s.z + 1, back + 0.5),
           );
         }
-        if (heat <= 0.01 || left < 0.5) return;
-        air.warm(x, up, back, heat);
-        if (lamps < MOST) halos.at.set([x, up, back, heat], 4 * lamps++);
+        solid.set([x, up, back, full ? 1 : 0, warm ? heat : 0], 5 * k);
+        if (warm && lamps < MOST) halos.at.set([x, up, back, heat], 4 * lamps++);
       },
       streaks
         ? (from, to, old, young, heat) => {
@@ -666,8 +666,17 @@ export function createScene({ tool, moved, dye }) {
     t.attributes.heat.needsUpdate = true;
     halos.mesh.visible = lamps > 0;
     trails.mesh.visible = strips > 0;
-    air.done();
     return answer;
+  }
+  /** Tell the air where everybody is. This has to wait until there is room for all of them. */
+  function breathe() {
+    air.clear();
+    for (let k = 0; k < count; k++) {
+      const [x, y, z, full, heat] = solid.subarray(5 * k, 5 * k + 5);
+      if (full) air.fill(x, y, z);
+      if (heat) air.warm(x, y, z, heat);
+    }
+    air.done();
   }
   /** Who has just felt that a neighbor is gone, and how strongly that still shows. */
   function alarmed(film, now) {
@@ -982,6 +991,7 @@ export function createScene({ tool, moved, dye }) {
     follow(dt);
     reach(goal, false);
     lights(b);
+    breathe();
     changed();
     return answer;
   }

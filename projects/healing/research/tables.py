@@ -305,6 +305,8 @@ def dead():
     put('dead-longest-n', slow[0]['n'])
     put('dead-longest-dead', spell(slow[0]['dead']))
     put('dead-second', slow[1]['ticks'])
+    # The papers tell the story of this robot, which an earlier version never finished.
+    put('dead-mug', next(r['ticks'] for r in rows if (r['shape'], r['n'], r['dead'], r['when'], r['seed']) == ('mug', 192, 19, 'whole', 2)))
     put('dead-shaken', sum(r['shaken'] for r in rows))
     put('dead-broken', sum(r['pieces'] > 1 for r in rows))
     one, tenth = [r for r in rows if r['when'] == 'whole' and r['dead'] == 1], [r for r in rows if r['when'] == 'whole' and r['dead'] > 1]
@@ -324,6 +326,39 @@ def dead():
         part_of(f'hard-{name}-lost', sum(not r['solved'] for r in part), len(part))
     # The texts say this in words.
     assert values['dead-stranded-most'] == 'one' and all(r['solved'] for r in rows) and values['hard-tenth-lost'] == '0'
+
+
+def doubts():
+    """Places that were given up, with and without the question whether somebody cries."""
+    lines = []
+    for (loss, cry), some in sorted(groups(read('doubts'), 'loss', 'cry').items()):
+        name = f"doubts-{'new' if cry else 'old'}-{round(100 * loss)}"
+        given, wrong = (sum(r[key] for r in some) for key in ('given', 'wrong'))
+        lines.append([f'{round(100 * loss)}\\,\\%', 'only while somebody cries' if cry else 'also without a cry', len(some), solved(some),
+                      number(given), number(wrong), short(middle(some, 'ticks'))])
+        put(name + '-lives', len(some))
+        part_of(name + '-solved', solved(some), len(some))
+        part_of(name + '-wrong', wrong, given)
+        put(name + '-given', given)
+        put(name + '-ticks', middle(some, 'ticks'))
+    tabular('TabDoubts', 'llrrrrr', [r'Readings that fail & A place is given up & Lives & Finished & Given up & Could be reached & Ticks\\'], lines)
+
+
+def walls():
+    """The walk around a wall like a U that nobody knows of at the start."""
+    rows, lines = read('walls'), []
+    for (n,), some in sorted(groups(rows, 'n').items()):
+        for (wide,), part in sorted(groups(some, 'wide').items()):
+            lines.append([(r'\addlinespace ' if lines and not wide else '') + (number(n) if not wide else ''), number(wide) if wide else 'no wall', len(part), solved(part),
+                          short(middle(part, 'around')), short(middle(part, 'ticks')), short(high(part, 'ticks')), short(middle(part, 'steps'))])
+            put(f'walls-{int(n)}-{int(wide)}', middle(part, 'ticks'))
+        put(f'walls-{int(n)}-factor', middle([r for r in some if r['wide'] == 19], 'ticks') / middle([r for r in some if not r['wide']], 'ticks'), 1)
+    some = [r for r in rows if r['wide']]
+    put('walls-runs', len(some))
+    part_of('walls-solved', solved(some), len(some))
+    put('walls-most', max(r['ticks'] for r in some))
+    put('walls-off', max(r['off'] for r in rows if r['solved']), 1)
+    tabular('TabWalls', 'rrrrrrrr', [r'$n$ & Width & Runs & Solved & Shortest way & Ticks & 90\% & Steps\\'], lines)
 
 
 def strict():
@@ -630,7 +665,7 @@ BOARD = [
     ('Who I am', 'id stamp', 'own number, number of the round'),
     ('Name', 'name up beat go', 'highest name heard, side of the holder, heartbeat, whether the whole robot has this name'),
     ('Where I am', 'x y z', 'own cell on the common map'),
-    ('Counting', 'stage ready ask sum counted', 'question of the head, answer of the whole branch, votes on up to 26 places'),
+    ('Counting', 'stage ready ask sum counted', 'question of the head, answer of the whole branch, votes on up to 50 places'),
     ('Wish', 'wish', 'number of the newest wish and its flag'),
     ('Plan', 'plan', 'shape, version, count, place, head, how many can stay'),
     ('Work', 'tally walk set rank drop', 'how many were at home at the same moment, traveling, settled, own place, please go'),
@@ -731,7 +766,7 @@ def guide():
 
 def facts():
     """Numbers about the project itself."""
-    for name, file in (('module', 'src/module.js'), ('places', 'src/places.js'), ('world', 'src/world.js'), ('audit', 'tests/audit.js')):
+    for name, file in (('module', 'src/module.js'), ('places', 'src/places.js'), ('floor', 'src/floor.js'), ('world', 'src/world.js'), ('audit', 'tests/audit.js')):
         lines = len((ROOT / file).read_text(encoding='utf8').splitlines())
         put('lines-' + name, lines)
         put(f'lines-{name}-round', round(lines, -2))
@@ -747,7 +782,7 @@ def facts():
     put('test-groups', int(subprocess.run(['node', 'tests/run.js', '--count'], cwd=ROOT, capture_output=True, check=True, text=True).stdout))
 
 
-for make in (pairs, healing, dead, strict, patches, noise, talk, hard, walking, turnover, safety, helpful, habits, letters, board, lives, facts, guide):
+for make in (pairs, healing, dead, doubts, walls, strict, patches, noise, talk, hard, walking, turnover, safety, helpful, habits, letters, board, lives, facts, guide):
     make()
 if sys.argv[1:] == ['show']:
     for name, value in sorted(values.items()):

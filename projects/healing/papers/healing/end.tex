@@ -36,7 +36,7 @@ This is a simulation of rules, and the rules are kinder than the world. The foll
 
 \begin{itemize}
 \item \textbf{No hardware, and no forces in the rules.} We built nothing. For the swarm there is no weight, no friction, no torque and no bending. The latches are ideal, and one module can carry any number of others. The auditor checks that a robot hangs together and has a foot on the floor. It does not check whether the robot would tip over or break. The page can show the load on each module at rest, but no module knows about it or takes care of it.
-\item \textbf{Cubes on a lattice.} All positions are whole numbers, and there are only two moves, a slide and a wrap. The floor is flat and empty except for other robots.
+\item \textbf{Cubes on a lattice.} All positions are whole numbers, and there are only two moves, a slide and a wrap. The floor is flat and empty except for other robots and dead modules.
 \item \textbf{One common beat.} All modules talk in the same rounds and start their moves together. Real modules have clocks that drift. Rounds can be built on top of such clocks, but we have not done it.
 \item \textbf{The same directions.} All modules agree on where up and north are. Robots that are carried are not turned.
 \item \textbf{Unique identities.} Every module has a number that no other module has ever had. Equal modules without numbers would need a different way to choose a head.
@@ -47,6 +47,7 @@ This is a simulation of rules, and the rules are kinder than the world. The foll
 \item \textbf{Dead modules are not carried away.} The latches of a dead module stay closed for good, and nobody can move it. A robot can only build around it or leave it behind. Very small rests that hang on a dead module may never get down to the floor again. This happened in \val{dead-stranded} of \val{dead-runs} lives. If very many are dead, a robot can get stuck between them: when up to a fifth of all modules died in quick succession, \val{hard-lost} of \val{hard-lives} robots were not finished in time (Section~\ref{sec:results}).
 \item \textbf{Pieces fall straight.} A piece that has lost its foot falls down without tipping, and its modules stay together.
 \item \textbf{Being carried is not felt.} A robot that is put somewhere else does not notice it. Its idea of where the goal is moves along with it, and stays wrong until it hears of a newer wish.
+\item \textbf{A robot only knows the dead that it has met.} It finds a shortest way around all dead modules on its list. But it learns of a long wall piece by piece, whenever somebody touches a new part of it, and every time it plans its way anew. So it can walk into a dead end first and out again.
 \item \textbf{A flag makes robots flat first.} A robot that has at least 12 cells to go as the crow flies, or whose shape does not walk well, turns into a flat carpet, walks, and builds the shape at the goal. If a new wish comes while the robot is at its flag, it may turn into a carpet once more, although it could have changed its shape directly. This is correct but slow.
 \end{itemize}
 

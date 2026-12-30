@@ -40,7 +40,7 @@ More keys: `/` field, `Space` play, arrows step, `B` break off a fifth, `X` cut 
 6. **Build.** Open places give off a smell that gets weaker with every step. Loose modules follow it over the others. If only a few modules are missing, the drawing stays as it is and only leaves out the places that matter least.
 7. **Shake hands.** Nobody moves without a promise from those that carry it, and only one module may have an empty cell.
 8. **Raise the alarm.** If a neighbor is suddenly gone, a module invents a higher name. It floods the robot, and everything starts again with counting.
-9. **Live with the dead.** A module that feels somebody who never answers takes this side for a wall. A dead one inside the drawing counts as a filled place. The robot moves around all others, and a flat one flows around them like water.
+9. **Live with the dead.** A module that feels somebody who never answers takes this side for a wall. A dead one inside the drawing counts as a filled place. If somebody alive is caught between them, the shape comes to it. The robot moves around all others, and a flat one flows around them like water.
 10. **Doubt.** If the shape is not finished after a long time, the modules take a new name. A die decides whether they only count again or first shake themselves loose.
 
 [`RULES.md`](RULES.md) has every rule, and [`src/module.js`](src/module.js) is the whole program of a module.
@@ -60,7 +60,7 @@ What is **not** promised: how long it takes, that the way is short, or that a ro
 
 ## Results
 
-19 tables with 17,800 rows. The auditor has replayed every run behind them. All values here are medians.
+21 tables with 18,200 rows. The auditor has replayed every run behind them. All values here are medians.
 
 | Forming a shape | 32 | 64 | 128 | 256 | 512 modules |
 | --- | ---: | ---: | ---: | ---: | ---: |
@@ -82,7 +82,8 @@ All 534 runs reached their shape. The largest sizes have fewer pairs of shapes, 
 
 - **Damage:** 1,308 of 1,308 robots became whole again. Somebody noticed it in the very next tick every time.
 - **Small wounds:** up to one sixteenth of the modules, the drawing stays and is only patched. With 128 modules, losing five costs 55 steps, and losing 13 costs 277.
-- **Dead modules:** 570 robots of 24 to 192 modules had up to a tenth of all modules dead and in the way. In 554 of these lives every living module found its place in a finished shape. In the other 16 one module was left hanging on a dead one, too high to get down. In a finished robot it takes 2 to 5 ticks, and in most cases nobody has to move. The slowest life took 3,489 ticks. With a fifth dead, 13 of 171 robots were not finished in time.
+- **Dead modules:** 570 robots of 24 to 192 modules had up to a tenth of all modules dead and in the way. In 554 of these lives every living module found its place in a finished shape. In the other 16 one module was left hanging on a dead one, too high to get down. In a finished robot it takes 2 to 5 ticks, and in most cases nobody has to move. The slowest life took 271 ticks. With a fifth dead, 11 of 171 robots were not finished in time.
+- **Walls:** 171 robots had a wall of dead modules like a U between them and their flag, 7 to 19 cells wide, and none of them knew of it. All found the way around. With 64 modules the widest wall made it 614 ticks instead of 249.
 - **Lost messages:** with up to 40 % lost, a shape takes 43 to 52 ticks, about as long as without any loss. With 70 % it takes 178. With 80 %, 49 of 54 finished within 2,560 ticks, and with 90 % none.
 - **Shapes:** all 777 shapes of the library work with 64 and with 128 modules.
 - **Cut and joined:** 57 of 57 robots became two whole ones and later one again, and nobody was lost.
@@ -109,7 +110,7 @@ Run `npm ci` in the main folder first. Then, in this folder:
 
 | Place | What is in it |
 | --- | --- |
-| [`src/module.js`](src/module.js), [`src/places.js`](src/places.js) | How a module thinks, and the order of the places in a shape |
+| [`src/module.js`](src/module.js), [`src/places.js`](src/places.js), [`src/floor.js`](src/floor.js) | How a module thinks, the order of the places in a shape, and ways over the floor around the dead |
 | [`src/world.js`](src/world.js) | Moves, falling, breaking off, and the diary |
 | [`src/healer-app.js`](src/healer-app.js), `scene.js`, `film.js`, `live.js`, `mind.js`, `tools.js`, … | The page |
 | [`tests/audit.js`](tests/audit.js) | The auditor, written from part A of `RULES.md` alone |

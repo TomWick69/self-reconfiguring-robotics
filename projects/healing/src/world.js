@@ -12,6 +12,13 @@ const { EMPTY, REST, PASS, WALL, DEAD } = program;
  * something can change. air: the same for distances alone, sum: and for the numbers of those at home. */
 
 const at = (cell) => pack(cell[0], cell[1], cell[2]);
+/**
+ * So far one can put a module or a flag, in cells from the middle of the world. Then no two cells that a robot can reach
+ * or name are more than 8,191 apart, and every one of them has a number of its own for `pack`.
+ */
+const LIMIT = 3000,
+  within = (cell) => cell.every((v) => Math.abs(v) <= LIMIT),
+  edge = () => Error(`The world ends ${LIMIT} cells from its middle.`);
 
 class World {
   /**
@@ -71,6 +78,7 @@ class World {
     if (new Set(keys).size < keys.length || keys.some((key) => this.there(key) || booked.has(key)))
       throw Error('There is no room for the new modules.');
     if (cells.some((cell) => cell[2] < 0)) throw Error('A module cannot be below the floor.');
+    if (!cells.every(within)) throw edge();
     const ids = cells.map((cell, i) => {
       const id = this.next++,
         eyes = {
@@ -112,14 +120,18 @@ class World {
   }
   /** Tell a wish to one module, which passes it on. The goal is a place on the floor. */
   wish(shape, id = this.units[0].id, goal = null) {
-    const { m, cell } = this.units.find((u) => u.id === id);
+    if (goal && !within(goal)) throw edge();
+    const { m, cell, path } = this.units.find((u) => u.id === id),
+      version = ++this.version,
+      // In the middle of a wrap a module still counts from the cell in which the move has begun.
+      way = path ? DIR[m.want.e] : [0, 0];
     m.wish = {
-      version: ++this.version,
+      version,
       shape,
-      goal: goal && [m.x + goal[0] - cell[0], m.y + goal[1] - cell[1]],
+      goal: goal && [0, 1].map((k) => [m.x, m.y][k] + goal[k] - cell[k] + way[k]),
     };
-    this.note('wish', { id, ...m.wish });
-    return this.version;
+    this.note('wish', { id, version, shape, goal: goal && [...goal] });
+    return version;
   }
   /** Who is in this cell, dead or alive? */
   there(key) {
@@ -167,6 +179,7 @@ class World {
       part = this.units.filter((u) => !tornSet.has(u) && own.has(u.path ? u.hold[0] : u.id));
     if (!this.fits(part, [x, y, z], tornSet))
       throw Error('There is no room to move these modules.');
+    if (!part.every(({ cell }) => within([cell[0] + x, cell[1] + y, cell[2] + z]))) throw edge();
     const lost = torn.length ? this.remove(torn.map((u) => u.id)) : [];
     this.shift(part, [x, y, z], 'push');
     return [...lost, ...this.settle()];
@@ -396,10 +409,14 @@ class World {
             ? mind.think(m, eyes, r, talk, time, pair[side])
             : mind.sniff(m, eyes, pair[side], u.air >= r, u.sum >= r);
         if (r < 2) continue;
-        // Whoever can be read can also read.
-        if (full && !board.same(last)) {
+        // Whoever can be read can also read. Most of a board is only read by those who touch it.
+        const seems = !full || board.seems(last);
+        if (!seems || !board.same(last)) {
           u.due = r + 1;
-          for (const k of slots) units[from[k]].due = r + 1;
+          for (const k of slots) if (k < 6 || !seems) units[from[k]].due = r + 1;
+          // The others may still have new distances to read.
+          if (seems && !board.smells(last))
+            for (const k of slots) if (k > 5) units[from[k]].air = r + 1;
         } else {
           if (m.want || m.held > m.shown) u.due = r + 1;
           if (!board.smells(last)) {
@@ -529,14 +546,17 @@ class World {
 
   /* For whoever watches */
 
-  /** Is everybody of this piece where the plan wants it? @param {Unit[]} part */
+  /** Is everybody of this piece where the plan wants it, and does nobody know a newer wish? @param {Unit[]} part */
   ready(part) {
     const { plan } = part[0].m;
     return (
       plan !== null &&
       !plan.on &&
       plan.n === part.length &&
-      part.every((u) => !u.path && u.m.go && u.m.set && u.m.plan.n === plan.n) &&
+      part.every(
+        ({ path, m }) =>
+          !path && m.go && m.set && m.plan.n === plan.n && m.wish?.version === plan.version,
+      ) &&
       this.filled(part[0]) !== null
     );
   }
@@ -580,7 +600,7 @@ class World {
         dead = this.filled(part[0]);
       this.note('done', {
         ids: part.map((u) => u.id),
-        shape: plan.shape,
+        version: plan.version,
         base: plan.base,
         ...(dead?.length && { dead }),
       });
@@ -597,4 +617,4 @@ const sense = ({ id, eyes: { face, swap, look, wire } }) => ({
   wire: [...wire],
 });
 
-module.exports = { World };
+module.exports = { World, LIMIT };

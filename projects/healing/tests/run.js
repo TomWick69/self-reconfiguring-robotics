@@ -9,8 +9,8 @@ const root = resolve(__dirname, '..'),
   python = process.env.PYTHON || 'python',
   split = (n, ...args) => Array.from({ length: n }, (_, i) => [...args, `${i}/${n}`]);
 
-const lives = 'small goals feeding wishes walking large quiet locked'.split(' '),
-  dead = 'one shut traps work thin walk box drawings'.split(' ');
+const lives = 'whisper twice small goals feeding wishes walking large quiet locked'.split(' '),
+  dead = 'one shut traps walls doubt caught work thin walk box drawings'.split(' ');
 /** @type {string[][]} the slow ones first */
 const checks = process.argv.includes('--browser')
   ? ['tools', 'wishes', 'views', 'looks'].map((part) => [python, '-Bu', 'tests/browser.py', part])

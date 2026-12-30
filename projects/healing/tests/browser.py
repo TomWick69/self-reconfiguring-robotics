@@ -539,6 +539,12 @@ with sync_playwright() as pw, tempfile.TemporaryDirectory() as folder:
         # Natural colors, the cut and the load
         p = visit('?n=128&wish=heart&t=8&play=0', t=8)
         whole(p)
+        # The first picture after a jump looks like the second one, also if the robot is larger or smaller than before.
+        assert p.evaluate("""() => {
+          const look = t => { seek(t); return scene.plate({ width: 480, height: 360, span: 24, center: [0, 0, 4] }); };
+          return [0, film.end, 8, film.end - 4, film.end].filter(t => look(t) !== look(t));
+        }""") == []
+        settle(p)
         red = """() => scene.flat().filter(({ at }) => at).length && (async () => {
           const image = new Image();
           image.src = scene.plate({ width: 480, height: 360, span: 16 });

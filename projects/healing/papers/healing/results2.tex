@@ -152,7 +152,7 @@ bits on all boards while a cube turned into a sphere, a chair and a helix with 3
 
 \begin{tab}{Bits on a board, mean and maximum, and bits that changed since the last round. The last two groups have three and six dead modules among 64.}\TabLetters\end{tab}
 
-Every field gets as many bits as it needs for robots of up to 2,048 modules, coordinates of up to 8,191 cells with a sign, identities of 16 bits, and clocks of 32 bits, which run for a hundred million ticks. (In an earlier version of this paper some of these numbers were too small: the height had no sign, the clock would have started again after 1,820 ticks, and we had left out a part of the votes. So all sizes were too low.)
+Every field gets as many bits as it needs for robots of up to 2,048 modules, coordinates of up to 8,191 cells with a sign, identities of 16 bits, and clocks of 32 bits, which run for a hundred million ticks of 36 rounds. The wish itself is not in these numbers. It can be a word or a whole drawing, it has to be sent once to every new neighbor, and after that its number is enough. (In an earlier version of this paper some of these numbers were too small: the height had no sign, the clock would have started again after 1,820 ticks, and we had left out a part of the votes. So all sizes were too low.)
 
 While the modules work, a board has \val{bits-working-low} to \val{bits-working-high} bits on average, or about \val{bytes-working} bytes. While they count it has \val{bits-counting-low} to \val{bits-counting-high} bits, and never
 more than \val{bits-most}. The size hardly grows with the robot. Most of a board stays as it was in the last round. If a module sends only what is new, \val{bits-new-working-low} to \val{bits-new-working-high}
@@ -161,7 +161,7 @@ third of a kilobyte.
 
 The time after the work is a surprise. When the last place is filled, nobody smells anything anymore, but the modules do not know this at once. Each one still believes in the distance that its neighbor tells, and adds one. So the numbers count up in all modules, round by round, until they are so large that they mean ``no way''. In this phase, which the table calls \emph{fading}, a module has even more to report than during the work: \val{bits-new-fading-low} to \val{bits-new-fading-high} bits per round. Only then it gets quiet, and what is left is the heartbeat with \val{bits-new-done-low} to \val{bits-new-done-high} bits.
 
-Dead modules make the boards longer, because everybody has to know where they are. A dead module can stand on one board up to four times: in the question, in the answer of the branch, and twice in the plan. With three and six dead ones among 64 modules, a board gets longer by \val{bits-dead-low} to \val{bits-dead-high} bits for each of them, and the longest board had \val{bits-dead-most} bits. For many dead modules one would want a shorter way to write this.
+Dead modules make the boards longer, because everybody has to know where they are. A dead module can stand on one board up to three times: in the question, in the answer of the branch, and in the plan. With three and six dead ones among 64 modules, a board gets longer by \val{bits-dead-low} to \val{bits-dead-high} bits for each of them, and the longest board had \val{bits-dead-most} bits. For many dead modules one would want a shorter way to write this.
 
 All of this counts only the content. Real messages also need an address, a checksum and a clock, and
 we have not tested any of this on real parts.

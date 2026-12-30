@@ -5,10 +5,12 @@
 const assert = require('node:assert/strict'),
   life = require('../research/life'),
   { inspect, bare } = require('./box'),
-  { CARPETS, Drawing, drawing, fit, holders, pack, rope } = require('../src/places'),
+  { DIR, CARPETS, HEAP, Drawing, drawing, fit, holders, pack, rope } = require('../src/places'),
+  { Floor } = require('../src/floor'),
   { World } = require('../src/world'),
   { choice } = require('../src/module');
-const { build, whole, until, wait, pick, check, median, preset, shapes, shapeOf, middle } = life;
+const { build, whole, until, wait, pick, hurt, check, median, preset, shapes, shapeOf, middle } =
+  life;
 
 const [group = '', share = '0/1'] = process.argv.slice(2),
   [part, parts] = share.split('/').map(Number),
@@ -228,6 +230,8 @@ const groups = {
           votes: list(foot + 10, foot + 10, foot + 8),
           pleas: list(0, foot + 1, foot + 1),
           low: [0, 0, 0],
+          dead: [],
+          scar: -1,
         },
       );
     assert.equal(Math.hypot(plan.x, plan.y), 1, 'the trapped are not heard');
@@ -288,6 +292,34 @@ const groups = {
       `a ring, a pillar, a corner and a closed pocket of dead modules stop nobody: the chair stands after ${ticks} ticks. With one smashed and four dead it takes ${seat.count.steps - steps} steps`,
     );
   },
+  /** The last one of a long line is caught between three dead ones. It cannot come to the shape, so the shape comes. */
+  caught() {
+    const ticks = [];
+    for (const [shape, n, seed] of mine([
+      ['cube', 24, 1],
+      ['cube', 24, 2],
+      ['slab', 24, 1],
+      ['sphere', 48, 1],
+      ['cube', 64, 2],
+    ])) {
+      const around = [
+          [0, 1, 0],
+          [0, -1, 0],
+          [0, 0, 1],
+        ],
+        line = Array.from({ length: n }, (_, i) => [i, 0, 0]),
+        world = build([...around, ...line], null, 0, { seed });
+      wait(world, 3);
+      world.kill([0, 1, 2]);
+      world.wish(preset(shape));
+      ticks.push(until(world, whole, 20 * n));
+      check(world);
+      const [first] = world.units;
+      assert.deepEqual([first.id, ...first.cell], [3, 0, 0, 0], 'it got away');
+      assert(first.m.rank > 0, 'it is not a part of the shape');
+    }
+    say(`${ticks.length} shapes come to a module that is caught, after ${ticks.join(', ')} ticks`);
+  },
   /** Robots walk away from their dead, and around those that lie on the way. */
   walk() {
     const ticks = [];
@@ -309,6 +341,162 @@ const groups = {
       assert(Math.max(...far) < 7, `${id} stops ${far} cells before the goal`);
     }
     say(`${ticks.length} robots walk over a wall of dead modules: median ${median(ticks)} ticks`);
+  },
+  /** Walls of dead modules around the way, around the goal, and around the robot */
+  walls() {
+    // Every way over the floor is as short as one that a plain search finds, and every yard is found.
+    let ways = 0,
+      yards = 0;
+    for (let seed = 1; seed <= 300; seed++) {
+      const { random } = new World({ seed }),
+        die = random.bind(new World({ seed })),
+        size = 5 + Math.floor(die() * 9),
+        free = (x, y) => x * x + y * y > 0 && die() < 0.35,
+        cells = Array.from({ length: size * size }, (_, i) => [
+          (i % size) - (size >> 1),
+          Math.floor(i / size) - (size >> 1),
+          0,
+        ]).filter(([x, y]) => free(x, y)),
+        wall = new Set(cells.map(([x, y]) => x + ' ' + y)),
+        floor = new Floor([...cells, [1, 0, 3]]),
+        /** How far is it to every cell close by? */
+        far = new Map([['0 0', 0]]),
+        list = [[0, 0]];
+      for (const [x, y] of list)
+        for (const [dx, dy] of DIR.slice(0, 4)) {
+          const key = x + dx + ' ' + (y + dy);
+          if (Math.max(Math.abs(x + dx), Math.abs(y + dy)) > size || wall.has(key) || far.has(key))
+            continue;
+          far.set(key, /** @type {number} */ (far.get(x + ' ' + y)) + 1);
+          list.push([x + dx, y + dy]);
+        }
+      const open = far.has(size + ' ' + size);
+      assert.equal(floor.yard([0, 0])?.size, open ? undefined : far.size);
+      yards += Number(!open);
+      for (let k = 0; k < 12; k++) {
+        const goal = [0, 1].map(() => Math.floor(die() * (2 * size + 1)) - size),
+          way = floor.trail(goal),
+          steps = far.get(goal.join(' ')),
+          end = way.at(-1) ?? [];
+        assert.deepEqual(way[0], [0, 0]);
+        way.slice(1).forEach(([x, y], i) => {
+          assert.equal(Math.abs(x - way[i][0]) + Math.abs(y - way[i][1]), 1);
+          assert(
+            !wall.has(x + ' ' + y) || goal.join(' ') === '0 0',
+            'the way leads through a wall',
+          );
+        });
+        assert.equal(floor.joined([0, 0], goal), steps !== undefined);
+        if (steps !== undefined) assert.equal(way.length - 1, steps);
+        else {
+          // There is none. Then it ends as close to the goal as one gets.
+          const least = Math.min(
+            ...list.map(([x, y]) => Math.abs(x - goal[0]) + Math.abs(y - goal[1])),
+          );
+          assert.equal(Math.abs(end[0] - goal[0]) + Math.abs(end[1] - goal[1]), least);
+        }
+        ways++;
+      }
+    }
+    // A wall like a U is open toward the robot. It has to go back first to get around it.
+    const ticks = [];
+    for (const arm of mine([3, 6, 9])) {
+      const world = build('cube', null, 32, { seed: arm }),
+        wall = [];
+      for (let y = -arm; y <= arm; y++) wall.push([11, y, 0]);
+      for (let x = 5; x < 11; x++) wall.push([x, -arm, 0], [x, arm, 0]);
+      world.kill(world.add(wall));
+      world.wish(preset('cube'), 0, [20, 0]);
+      ticks.push(until(world, whole, 1500));
+      check(world);
+      assert.deepEqual(middle(world.units), [20, 0]);
+    }
+    /** The border of a square of cells around a middle */
+    const fence = (x, y, half) =>
+      Array.from({ length: (2 * half + 1) ** 2 }, (_, i) => [
+        x - half + (i % (2 * half + 1)),
+        y - half + Math.floor(i / (2 * half + 1)),
+        0,
+      ]).filter((c) => Math.max(Math.abs(c[0] - x), Math.abs(c[1] - y)) === half);
+    // A wall all around the goal, and one all around the robot: it gets as close as it can, and rests there.
+    for (const inside of [false, true]) {
+      const world = build('chair', null, 27, { seed: 4 }),
+        [x, y] = inside ? middle(world.units) : [18, 3];
+      world.kill(world.add(fence(x, y, 7)));
+      world.wish(preset('cube'), 0, inside ? [18, 3] : [x, y]);
+      until(world, whole, 1500);
+      check(world);
+      const at = middle(world.units),
+        out = Math.max(Math.abs(at[0] - x), Math.abs(at[1] - y));
+      assert(inside ? out <= 5 : out >= 9 && out <= 12, `it stands ${out} cells from the middle`);
+      const { steps } = world.count;
+      wait(world, 100);
+      assert.equal(world.count.steps, steps, 'it finds no rest');
+    }
+    say(
+      `${ways} ways around walls are as short as possible, ${yards} yards are closed. The robot gets around three large walls in ${ticks.join(', ')} ticks`,
+    );
+  },
+  /** Slow is not the same as impossible: hardly any reading arrives, and somebody dead lies beside the robot. */
+  doubt() {
+    const ticks = [];
+    let marks = 0;
+    for (const seed of mine(Array.from({ length: 12 }, (_, i) => i + 1))) {
+      const world = build('helix', 'chair', 24, { seed, loss: 0.8 }),
+        { cell } = /** @type {any} */ (world.units.find((u) => !u.cell[2])),
+        side = DIR.slice(0, 4)
+          .map(([x, y]) => [cell[0] + x, cell[1] + y, 0])
+          .filter(([x, y, z]) => !world.there(pack(x, y, z)));
+      world.kill(world.add(side.slice(0, 1)));
+      ticks.push(
+        until(
+          world,
+          () => {
+            marks += Number(world.units.some((u) => u.m.dead.some((c) => c.bad)));
+            return whole(world);
+          },
+          4000,
+        ),
+      );
+      check(world);
+    }
+    assert.equal(marks, 0, 'a place that one can reach is given up');
+    // The heap of last resort has a place for everybody, however many dead are around.
+    for (let n = 1; n <= 40; n++)
+      for (let k = 1; k < 5; k++) {
+        const dead = DIR.slice(0, 5)
+            .slice(0, k)
+            .map((step) => step.map((v) => v * (1 + (n % 2)))),
+          { draw } = fit(HEAP, n, n, dead);
+        assert.equal(draw.cells.length, n);
+        assert(draw.possible && !dead.some(([x, y, z]) => draw.has(x, y, z)));
+      }
+    const pit = DIR.slice(0, 5).map((step) => [...step]);
+    assert.equal(fit(HEAP, 1, 1, pit)?.draw.cells.length, 1);
+    assert.equal(fit(HEAP, 2, 2, pit), null);
+    // Whoever has walked away and stands somewhere else for a long time forgets the dead far behind.
+    const world = build('cube', 'cube', 27, { seed: 6 });
+    until(world, whole);
+    world.kill([
+      pick(
+        world,
+        world.units.filter((u) => u.m.rank > 1),
+      ).id,
+    ]);
+    world.wish(preset('cube'), world.units[0].id, [40, 0]);
+    wait(world, 40);
+    assert(world.units.every(({ m }) => (m.plan ?? m).dead.length === 1));
+    until(world, whole);
+    wait(world, 8 * 27);
+    hurt(world, 'one');
+    wait(world, 1);
+    until(world, whole);
+    assert(world.units.every((u) => !u.m.plan.dead.length));
+    // It counts from where it is, not from where it was built.
+    assert(world.units.every((u) => Math.abs(u.m.x) < 27));
+    say(
+      `${ticks.length} robots that miss 80 % of all readings give up no place: median ${median(ticks)} ticks. A heap has room for everybody, and what is far away is forgotten`,
+    );
   },
   /** Do the modules know of the dead only what they feel and what the others tell them? */
   box() {

@@ -1,16 +1,16 @@
 /* How much do the modules have to say? The size of a board in bits.
  *
  * Every field gets as many bits as it needs for robots of up to 2,048 modules, with 16-bit identities, coordinates
- * within 8,192 cells of the point from which a robot counts, and clocks that run for a hundred million ticks. A module
- * need not repeat what has not changed: then a mask tells which fields follow. The wish itself, a word or a drawing,
- * is sent once to every new neighbor and only counts with its number here. */
+ * within 8,192 cells of the point from which a robot counts, and clocks that run for a hundred million ticks of 36
+ * rounds. A module need not repeat what has not changed: then a mask tells which fields follow. The wish itself, a word
+ * or a drawing with all that belongs to it, is sent once to every new neighbor and only counts with its number here. */
 'use strict';
 const NAME = 16,
   /** 0 to 2,048 */
   COUNT = 12,
   /** Up to 3 times 2,048 steps, and one more value for "no way" */
   WAY = 13,
-  /** Rounds and ticks */
+  /** Rounds and ticks. With 96 rounds of talk in a tick this lasts for forty million ticks. */
   TIME = 32,
   VERSION = 16,
   /** One coordinate with its sign, and a cell */
@@ -31,8 +31,8 @@ const NAME = 16,
 const sizes = {
   id: NAME,
   stamp: TIME,
-  // Term, suitability and identity
-  name: 26 + 10 + NAME,
+  // Term, suitability and identity: 53 bits, as many as a number in JavaScript holds exactly
+  name: 27 + 10 + NAME,
   up: 3,
   beat: TIME,
   go: 1,
@@ -41,7 +41,8 @@ const sizes = {
   z: AXIS,
   stage: 2,
   ready: 1,
-  // Number of the wish, count, size of the drawing, middle, goal, carpet, the dead, and places to which nobody gets
+  // Number of the wish, count, size of the drawing, middle, goal, carpet, the dead, places to which nobody gets, and
+  // the module that is caught
   ask: (ask) =>
     ask
       ? 1 +
@@ -51,10 +52,11 @@ const sizes = {
         (ask.goal ? 1 + 2 * AXIS : 1) +
         1 +
         many(ask.dead, PLACE) +
-        many(ask.bad, PLACE)
+        many(ask.bad, PLACE) +
+        (ask.caught ? 1 + PLACE : 1)
       : 1,
   // Count, sums, lowest module, a place to let ourselves down from (with its foot and its five sides), floor, old
-  // drawing, last wound, the dead, and votes
+  // drawing, last wound, the dead, votes, and who is caught for how long
   sum: (sum) =>
     sum
       ? 1 +
@@ -67,29 +69,21 @@ const sizes = {
         (sum.scar >= 0 ? 1 + TIME : 1) +
         many(sum.dead, NOTE) +
         votes(sum.votes) +
-        votes(sum.pleas)
+        votes(sum.pleas) +
+        (sum.caught ? 1 + TIME + PLACE : 1)
       : 1,
   counted: 6,
   wish: (wish) => (wish ? 1 + VERSION + (wish.goal ? 1 + 2 * AXIS : 1) : 1),
   // Number of the wish, kind of shape, count, size of the drawing with and without its patches, place, head, how many
-  // can stay, whether there is more to come, shaking or hanging, side and hold of a rope, dead modules around the
-  // place, and all that are known
+  // can stay, whether there is more to come, shaking or hanging, side and hold of a rope, and all dead modules that
+  // are known. Everybody can work out itself for which of them the drawing leaves room
   plan: (plan) =>
     plan
-      ? 1 +
-        VERSION +
-        2 +
-        3 * COUNT +
-        2 * PLACE +
-        COUNT +
-        1 +
-        2 +
-        3 +
-        2 +
-        many(plan.holes, PLACE) +
-        many(plan.dead, NOTE)
+      ? 1 + VERSION + 2 + 3 * COUNT + 2 * PLACE + COUNT + 1 + 2 + 3 + 2 + many(plan.dead, NOTE)
       : 1,
-  // Four notes: is there one, is it the latest one, on whom did I hang, and how many of my branch are at home?
+  // Four notes: is there one, is it the latest one, on whom did I hang, and how many of my branch are at home? Notes are
+  // made at fixed times, and when a board is written, every note on it is the latest one or the one before. The board has
+  // a stamp, so one bit is enough to tell when a note was made
   tally: (tally) => tally.reduce((sum, { t }) => sum + noted(t), 0),
   walk: 1,
   set: 1,

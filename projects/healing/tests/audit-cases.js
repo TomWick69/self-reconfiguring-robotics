@@ -4,7 +4,7 @@
 const assert = require('node:assert/strict'),
   { audit, AuditError } = require('./audit'),
   { inspect, bare } = require('./box'),
-  { build, shapeOf, wait, hurt } = require('../research/life');
+  { build, shapeOf, wait, hurt, until, whole } = require('../research/life');
 
 const add = (cells, t = 0, first = 0) => ({
     t,
@@ -22,7 +22,35 @@ const add = (cells, t = 0, first = 0) => ({
   ]),
   slide = move(0, 3, [0, 0, 1], [1, 0, 1]),
   wrap = move(0, 3, [0, 0, 1], [-1, 0, 0], [-1, 0, 1]),
-  cube = { type: 'preset', id: 'cube' };
+  cube = { type: 'preset', id: 'cube' },
+  /** Module `id` is told a wish, with a goal or without one. */
+  wish = (id = 0, goal = null, { t = 0, version = 1, shape = cube } = {}) => ({
+    t,
+    what: 'wish',
+    id,
+    version,
+    shape,
+    goal,
+  }),
+  /** The first so many modules claim that a wish is fulfilled. */
+  done = (n, { t = 0, version = 1, first = 0, ...more } = {}) => ({
+    t,
+    what: 'done',
+    ids: Array.from({ length: n }, (_, i) => first + i),
+    version,
+    ...more,
+  }),
+  /** A cube of 27 modules. Its middle is at (x, y). */
+  block = (x = 0, y = 0, first = 0) =>
+    add(
+      Array.from({ length: 27 }, (_, i) => [
+        x - 1 + (i % 3),
+        y - 1 + (Math.floor(i / 3) % 3),
+        Math.floor(i / 9),
+      ]),
+      0,
+      first,
+    );
 
 let right = 0,
   wrong = 0;
@@ -103,28 +131,23 @@ passes('a dead module fills a place of the shape', [
     [0, 1, 0],
   ]),
   dead(0, 2),
-  { t: 0, what: 'done', ids: [0, 1], shape: cube, dead: [2] },
+  wish(),
+  done(2, { dead: [2] }),
 ]);
 passes('a finished block', [
   add([
     [0, 0, 0],
     [1, 0, 0],
   ]),
-  { t: 0, what: 'done', ids: [0, 1], shape: cube },
+  wish(),
+  done(2),
 ]);
-passes('a finished cube', [
-  add(shapeOf(cube, 27) ?? []),
-  { t: 2, what: 'done', ids: [...Array(27).keys()], shape: cube },
-]);
+passes('a finished cube', [add(shapeOf(cube, 27) ?? []), wish(), done(27, { t: 2 })]);
 passes(
   'two pieces',
   [row, add([[9, 0, 0]], 1, 9), slide].toSorted((a, b) => a.t - b.t),
 );
-passes('a wish and an alarm', [
-  row,
-  { t: 1, what: 'wish', id: 2, version: 1, shape: cube, goal: [3, 4] },
-  { t: 1, what: 'alarm', id: 2 },
-]);
+passes('a wish and an alarm', [row, wish(2, [3, 4], { t: 1 }), { t: 1, what: 'alarm', id: 2 }]);
 
 /* The form */
 fails('input', 'an unknown kind', [{ t: 0, what: 'jump' }]);
@@ -152,14 +175,8 @@ fails('input', 'something from outside in the middle of a tick', [
   slide,
   { t: 0, what: 'remove', ids: [2] },
 ]);
-fails('input', 'an old wish', [
-  row,
-  ...[2, 2].map((version) => ({ t: 0, what: 'wish', id: 0, version, shape: cube, goal: null })),
-]);
-fails('input', 'a goal in the air', [
-  row,
-  { t: 0, what: 'wish', id: 0, version: 1, shape: cube, goal: [1, 2, 3] },
-]);
+fails('input', 'an old wish', [row, wish(0, null, { version: 2 }), wish(0, null, { version: 2 })]);
+fails('input', 'a goal in the air', [row, wish(0, [1, 2, 3])]);
 fails('input', 'a fall to the side', [row, { t: 0, what: 'fall', ids: [3], by: [1, 0, -1] }]);
 fails('input', 'an alarm on the move', [row, wrap, { t: 1, what: 'alarm', id: 3 }]);
 
@@ -337,12 +354,10 @@ fails('shape', 'one of the dead is alive', [
     [1, 0, 0],
     [0, 1, 0],
   ]),
-  { t: 0, what: 'done', ids: [0, 1], shape: cube, dead: [2] },
+  wish(),
+  done(2, { dead: [2] }),
 ]);
-fails('shape', 'an old drawing that is far too large', [
-  add([...Array(27)].map((_, i) => [i % 3, Math.floor(i / 3) % 3, Math.floor(i / 9)])),
-  { t: 0, what: 'done', ids: [...Array(27).keys()], shape: cube, base: 30 },
-]);
+fails('shape', 'an old drawing that is far too large', [block(), wish(), done(27, { base: 30 })]);
 
 /* Floor and falling */
 fails('floor', 'around a corner below the floor', [
@@ -437,6 +452,35 @@ fails('floor', 'a robot lets go of the dead module that another robot holds', [
   ...tower,
   move(0, 4, [0, 0, 3], [1, 0, 4], [0, 0, 4]),
 ]);
+passes('somebody new in the cell that a wrap has left goes away again', [
+  row,
+  wrap,
+  add([[0, 0, 1]], 1, 9),
+  move(1, 9, [0, 0, 1], [1, 0, 1]),
+]);
+/** A dead column of four, and three modules that let themselves down beside it. */
+const ladder = (cells) => [
+  add([[0, 0, 0], [0, 0, 1], [0, 0, 2], [0, 0, 3], [0, 0, 4], ...cells]),
+  { t: 0, what: 'dead', ids: [0, 1, 2, 3, 4] },
+  { t: 1, what: 'stranded', ids: [5, 6, 7] },
+];
+passes(
+  'a rope that is too short',
+  ladder([
+    [0, 0, 5],
+    [1, 0, 5],
+    [1, 0, 4],
+  ]),
+);
+fails(
+  'shape',
+  'a stranded piece that could let itself down farther',
+  ladder([
+    [0, 0, 5],
+    [1, 0, 5],
+    [2, 0, 5],
+  ]),
+);
 passes('a module that hangs on somebody dead is stranded', [
   add([
     [0, 0, 0],
@@ -464,17 +508,100 @@ fails('shape', 'only half of a stranded piece', [
 /* The shape */
 fails('shape', 'a row is no cube', [
   add([...Array(27)].map((_, i) => [i, 0, 0])),
-  { t: 0, what: 'done', ids: [...Array(27).keys()], shape: cube },
+  wish(),
+  done(27),
 ]);
-fails('shape', 'somebody is missing in the list', [
-  row,
-  { t: 0, what: 'done', ids: [0, 1], shape: cube },
+fails('shape', 'somebody is missing in the list', [row, wish(), done(2)]);
+fails('shape', 'somebody is still on the way', [row, wish(), wrap, done(4, { t: 1 })]);
+
+/* The wish and its goal */
+const heart = { type: 'preset', id: 'heart' },
+  /** Ten cells away, with somebody dead in between. */
+  far = [10, 0];
+passes('a cube at its goal', [block(3, 4), wish(26, [3, 4]), done(27)]);
+passes('the middle of two cells is rounded up', [
+  add([
+    [0, 0, 0],
+    [1, 0, 0],
+  ]),
+  wish(0, [1, 0]),
+  done(2),
 ]);
-fails('shape', 'somebody is still on the way', [
-  row,
-  wrap,
-  { t: 1, what: 'done', ids: [0, 1, 2, 3], shape: cube },
+passes('a module alone cannot get to its goal', [add([[0, 0, 0]]), wish(0, [9, 9]), done(1)]);
+passes('whoever is carried away takes the goal along', [
+  block(),
+  wish(0, [0, 0]),
+  { t: 1, what: 'push', ids: [...Array(27).keys()], by: [5, -2, 0] },
+  done(27, { t: 2 }),
 ]);
+passes('a wish that somebody else has brought along', [
+  block(),
+  add([[2, 0, 0]], 0, 27),
+  wish(27),
+  { t: 1, what: 'push', ids: [27], by: [4, 0, 0] },
+  done(27, { t: 2 }),
+]);
+passes('beside the goal, because somebody dead lies there', [
+  block(7, 0),
+  add([[11, 1, 0]], 0, 27),
+  dead(0, 27),
+  wish(0, far),
+  done(27),
+]);
+passes('in front of the wall around the goal', [
+  block(),
+  add(
+    Array.from({ length: 81 }, (_, i) => [6 + (i % 9), Math.floor(i / 9) - 4, 0]).filter(
+      ([x, y]) => x === 6 || x === 14 || Math.abs(y) === 4,
+    ),
+    0,
+    27,
+  ),
+  dead(0, ...Array.from({ length: 32 }, (_, i) => 27 + i)),
+  wish(0, far),
+  done(27),
+]);
+fails('shape', 'a cube that shall be a heart', [
+  block(),
+  wish(0, null, { shape: heart }),
+  done(27),
+]);
+fails('goal', 'a cube beside its goal', [block(), wish(0, [1, 0]), done(27)]);
+fails('goal', 'a cube beside its goal, and the only one dead lies on the other side', [
+  block(),
+  add([[-14, 0, 0]], 0, 27),
+  dead(0, 27),
+  wish(0, far),
+  done(27),
+]);
+fails('goal', 'far beyond all that is in the way', [
+  block(-40, 0),
+  add([[11, 1, 0]], 0, 27),
+  dead(0, 27),
+  wish(0, far),
+  done(27),
+]);
+fails('goal', 'the other half was carried away, not this one', [
+  block(),
+  block(20, 0, 27),
+  wish(0, [5, 0]),
+  { t: 0, what: 'push', ids: [...Array(27)].map((_, i) => 27 + i), by: [-5, 0, 0] },
+  done(27, { t: 1 }),
+]);
+fails('wish', 'nobody has told a wish', [block(), done(27)]);
+fails('wish', 'a wish that only another robot knows', [
+  block(),
+  block(20, 0, 27),
+  wish(30),
+  done(27, { t: 2 }),
+]);
+fails('wish', 'an old wish, although one of them knows a newer one', [
+  block(),
+  wish(),
+  wish(13, null, { t: 1, version: 2, shape: heart }),
+  done(27, { t: 2 }),
+]);
+fails('input', 'a wish for somebody dead', [row, dead(0, 3), wish(3)]);
 
 /* Tapes */
 const mind = bare(require.resolve('../src/module')),
@@ -537,10 +664,45 @@ tampers('mind', 'a whisper: a letter that did not arrive', ({ tape }) => {
   const film = tape.find(({ rounds }) => rounds[1].read.length > 20);
   film.rounds[1].read.splice(0, film.rounds[1].read.length);
 });
+tampers('mind', 'an alarm that nobody raises', ({ log, tape }) => {
+  const k = log.findIndex(({ what, t }) => what === 'move' && t > 2),
+    { t } = log[k];
+  log.splice(
+    log.findIndex((entry) => entry.t === t),
+    0,
+    { t, what: 'alarm', id: tape[t].felt[0].id },
+  );
+});
+tampers('mind', 'an alarm that is not in the diary', ({ log }) => {
+  log.splice(
+    log.findIndex(({ what }) => what === 'alarm'),
+    1,
+  );
+});
+tampers('mind', 'the same alarm twice', ({ log }) => {
+  const k = log.findIndex(({ what }) => what === 'alarm');
+  log.splice(k, 0, { ...log[k] });
+});
 tampers('mind', 'a move that nobody has decided', ({ log }) => {
   const k = log.findIndex(({ what }) => what === 'move');
   log.splice(k, 1);
 });
+
+/* A stranded piece says so, and time goes on. It hangs at the end of a dead arm, high above the floor. */
+const arm = [...Array.from({ length: 7 }, (_, z) => [0, 0, z]), [1, 0, 6], [2, 0, 6], [3, 0, 6]],
+  stuck = build([...arm, [4, 0, 6], [5, 0, 6], [6, 0, 6]], null, 0, { tape: true });
+stuck.kill(arm.map((_, i) => i));
+stuck.wish(cube, arm.length);
+until(stuck, whole, 60);
+stuck.claim();
+wait(stuck, 4);
+assert(stuck.log.some(({ what, t }) => what === 'stranded' && t < stuck.time));
+const { boards } = inspect(
+  { log: stuck.log, tape: stuck.tape ?? [], ticks: stuck.time, talk: stuck.talk, seed: stuck.seed },
+  shapeOf,
+  mind,
+);
+assert(boards > 500);
 
 console.log(`  ${right} right diaries pass, ${wrong} wrong ones are refused for the right reason`);
 console.log(

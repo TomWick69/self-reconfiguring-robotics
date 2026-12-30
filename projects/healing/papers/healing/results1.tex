@@ -24,7 +24,7 @@ The middle life takes \val{pairs-ticks-32}~ticks with 32~modules, \val{pairs-tic
 
 \textbf{The price of having no brain.} The planner \cmd{parallel} of the earlier study sees all modules at once and needs no messages. We divide the median time of the swarm by the time of the planner, pair by pair. The middle ratio is \val{pairs-middle-32} with 32~modules, \val{pairs-middle-64} with 64 and \val{pairs-middle-128} with 128. The swarm also makes more steps: \val{pairs-walks-32}, \val{pairs-walks-64} and \val{pairs-walks-128}~times as many. For the fewer pairs with 256 and 512~modules the ratio of the times is \val{pairs-middle-256} and \val{pairs-middle-512}. So a robot without a center takes less than twice as long at the median, and up to 512~modules we see no sign that the gap grows with the size.
 
-\figc{pairs}{The \val{pairs-pairs}~pairs with 128~modules, one dot for each pair. On the gray line the swarm and the planner need the same time. The dashed line is the middle ratio.}
+\begin{plate}{\centering\includegraphics[width=.62\linewidth]{figures/pairs}\par}\vspace{3pt}\captext{The \val{pairs-pairs}~pairs with 128~modules, one dot for each pair. On the gray line the swarm and the planner need the same time. The dashed line is the middle ratio.}\end{plate}
 
 The median hides a wide spread. In 80\,\% of the pairs with 128~modules the ratio lies between \val{pairs-middle-128-low} and \val{pairs-middle-128-high}. The worst case is the way from \val{pairs-worst-128-start} to \val{pairs-worst-128-target}: the swarm needs \val{pairs-worst-128-swarm}~ticks where the planner needs \val{pairs-worst-128-plan}, which is \val{pairs-worst-128-ratio}~times as long. The planner gets there with \val{pairs-worst-128-plan-steps}~steps and the swarm makes \val{pairs-worst-128-steps}. The planner can choose which module goes to which place. In the swarm every loose module takes an open place that it can smell, and the order in which places open is fixed. In \val{pairs-faster} cases, all with \val{pairs-faster-least} or more modules, the swarm was faster than the planner. From \val{pairs-close-start} to \val{pairs-close-target} with \val{pairs-close-n}~modules it needed \val{pairs-close-swarm}~ticks and the planner \val{pairs-close-plan}, and from \val{pairs-best-start} to \val{pairs-best-target} with \val{pairs-best-n}~modules it needed \val{pairs-best-swarm}~ticks against \val{pairs-best-plan}. The planner is not optimal, so this is no contradiction.
 
@@ -84,6 +84,18 @@ In \val{dead-one-still} of the \val{dead-one-runs}~lives with one dead module no
 
 \textbf{Too many, too fast.} In the third test all \val{hard-tenth}~lives with a tenth were over within 40~ticks per module, but \val{hard-fifth-lost} of the \val{hard-fifth} with a fifth were not. Then the dead lie between the teeth of a comb, for example, or around a small rest that cannot get out. In \val{hard-stranded} lives of this test one to \val{hard-stranded-most} modules were stranded. We have no proof for robots among the dead, and this test shows why.
 
+\textbf{Places that are given up.} Among the dead a robot gives up a place if nobody gets to it while somebody cries for a way (Section~\ref{sec:mind}). Is it right when it does so? We let one module die beside a robot of 24~modules at the start of its work, and half or 80\,\% of all readings fail. Whenever a place was given up, we looked at the whole world: could one of those who were not at home yet have walked there, if all others had rested?
+
+\begin{tab}{Places that are given up beside a single dead module, for the \val{doubts-new-80-lives}~pairs of shapes with 24~modules. \emph{Could be reached} counts those to which somebody could have walked. Lives that were not over after 40~ticks per module are not finished, and they stand at the end of the row of ticks.}\TabDoubts\end{tab}
+
+An earlier version of the program did not ask whether somebody cries. When 80\,\% of all readings fail, everybody is slow, and this version took slow for impossible. It gave up \val{doubts-old-80-given}~places, and somebody could have walked to \val{doubts-old-80-wrong-of}. Only \val{doubts-old-80-solved-word}~lives were finished in time. With the question the robots give up only \val{doubts-new-80-given}~places, and \val{doubts-new-80-solved-word}~lives are finished. Somebody could have walked to these places, too. So a cry is no proof, but it is a far better sign than a clock.
+
+\textbf{A wall like a U.} Dead modules can also be a trap. We put a wall like a U between a robot and its goal, open toward the robot and six cells deep. Nobody knows of it before somebody touches it. The straight way ends in the pocket, so the robot has to go back first.
+
+\begin{tab}{A walk around a wall like a U, for all 19~shapes. The goal lies ten cells behind the wall. The \emph{shortest way} is that of a single cell that knows the wall. Ticks and steps are medians.}\TabWalls\end{tab}
+
+An earlier version always took the straight way and stayed in the pocket for ever. Now \val{walls-solved-of}~robots arrive. The wall costs time, because the robot learns it only piece by piece, wherever somebody touches it. With 128~modules and the widest wall the walk takes \val{walls-128-19}~ticks, which is \val{walls-128-factor}~times as long as without a wall.
+
 \sub{Cut in two, and one again}
 
 A robot of 96~modules is cut into two halves and one half is carried away, 16~cells to the side. We did this with all 19~shapes and three seeds. Nobody tells the halves what has happened. Each one counts itself, votes for its own places and forms the shape in half the size. After that, both halves get the same goal on the floor.
@@ -117,9 +129,9 @@ For the last test, a robot is asked to stand 30~cells further on. The swarm has 
 
 All 19~shapes arrived exactly at the goal in all four sizes. In \val{walk-free-carpet-of}~lives the swarm chose the carpet by itself. The table gives the times.
 
-\begin{tab}{Ticks for one cell of the way, medians. The upper two groups are the six compact shapes that are told how to walk, the last line shows all 19~shapes with a free choice.}\TabWalking\end{tab}
-
 A robot of 27~modules needs \val{walk-free-30-27-ticks}~ticks, which is \val{walk-free-30-27}~ticks per cell. With 64, 125 and 250~modules it is \val{walk-free-30-64}, \val{walk-free-30-125} and \val{walk-free-30-250}~ticks per cell. This includes lying down and getting up again. Walking is slow, and big robots are slower than small ones. A bigger carpet is also longer, and a module from the back has to travel its whole length. The slowest walk of all was that of \val{walk-slowest-shape} with \val{walk-slowest-n}~modules. It took \val{walk-slowest}~ticks to lie down, travel 30~cells, and get up again.
+
+\begin{tab}{Ticks for one cell of the way, medians. The upper two groups are the six compact shapes that are told how to walk, the last line shows all 19~shapes with a free choice.}\TabWalking\end{tab}
 
 \figc{walking}{Ticks for one cell on ways of 6 to 48~cells, for six compact shapes, as they are and as a carpet.}
 

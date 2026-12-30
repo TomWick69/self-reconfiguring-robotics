@@ -33,10 +33,23 @@ export function serve() {
         const shape = makeShape(job.spec, job.n, job.options);
         return { shape, identity: recognize(job.spec, shape.cells) };
       }
+      // This makes the first question about a drawing a lot faster.
+      case 'prepare':
+        recognition.prepare();
+        return null;
       case 'loads': {
         const { cells, moving } = job,
-          { stress, most, pull, push, robots } = statics.loads(cells, statics.carry(cells, moving));
-        return { stress, most, pull, push, ids: job.ids, tips: robots.some((r) => r.glued) };
+          held = statics.carry(cells, moving),
+          { stress, most, pull, push, robots } = statics.loads(cells, held.weights, held.arms);
+        return {
+          stress,
+          most,
+          // Those on the move pull on whoever holds them, too.
+          pull: Math.max(pull, held.pull),
+          push,
+          ids: job.ids,
+          tips: robots.some((r) => r.glued),
+        };
       }
       default:
         if (!live) throw Error('There is no world yet.');

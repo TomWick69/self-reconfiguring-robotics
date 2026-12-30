@@ -4,7 +4,7 @@ A proof speaks about rules on paper. A program can still contain a slip. This se
 
 \sub{The program}
 
-The program of a module is one file of \val{lines-module} lines, \cmd{src/module.js}. It gets what the six faces feel, the boards that it could read, and a die. It returns a new board and, once per tick, a wish to move. Two smaller files stand beside it. \cmd{src/places.js} (\val{lines-places} lines) turns a wish and a number of modules into an ordered list of places. \cmd{src/world.js} (\val{lines-world} lines) plays the world: it delivers messages or loses them, carries out moves, and lets pieces fall. The program of a module never sees the world. It has no access to its position, to the number of modules, or to anybody whose board is out of its reach.
+The program of a module is one file of \val{lines-module} lines, \cmd{src/module.js}. It gets what the six faces feel, the boards that it could read, and a die. It returns a new board and, once per tick, a wish to move. Three smaller files stand beside it. \cmd{src/places.js} (\val{lines-places} lines) turns a wish and a number of modules into an ordered list of places. \cmd{src/floor.js} (\val{lines-floor} lines) finds ways over the floor around the dead. \cmd{src/world.js} (\val{lines-world} lines) plays the world: it delivers messages or loses them, carries out moves, and lets pieces fall. The program of a module never sees the world. It has no access to its position, to the number of modules, or to anybody whose board is out of its reach.
 
 \sub{An auditor that believes nothing}
 
@@ -26,10 +26,14 @@ Code & What is wrong\\
 & carries it, or one that claims to be stranded and is not\\
 \cmd{fall} & a body falls too far, not far enough, or without a reason\\
 \cmd{shape} & a robot claims to be finished, but it is not the shape or still moves\\
+\cmd{wish} & a robot claims to have fulfilled a wish that it cannot know, or an old one although\\
+& one of its modules was told a newer one\\
+\cmd{goal} & a robot claims to be finished, but it is not at its goal, and nobody dead was in the way\\
 \midrule
 \cmd{sense} & a module has felt something that was not there\\
 \cmd{reach} & a module has read a board that it cannot reach\\
-\cmd{mind} & the same module, alone in a box, writes something else\\
+\cmd{mind} & the same module, alone in a box, raises other alarms, writes something else or makes\\
+& another move\\
 \bottomrule
 \end{tabular}
 \end{tab}
@@ -40,13 +44,13 @@ Every run in Section~\ref{sec:results} was replayed by this auditor. A run that 
 
 The most important claim of this paper is that there is no center. In a simulation this is easy to get wrong, because all modules live in the same memory. One careless line is enough, and a module knows something that nobody has told it.
 
-So we test it. For some lives the world records a \emph{tape} with all that each module has felt and read, and all boards that it has written. The die of a module is a small formula that starts from its identity and one number for the whole life, so a copy can throw the same numbers again. Then we take one module, put a fresh copy of its program into an empty room, and play only its own part of the tape to it. There is no world in this room and no other module. If the copy writes the same boards, round by round, then nobody has whispered to it.
+So we test it. For some lives the world records a \emph{tape} with all that each module has felt and read, and all boards that it has written. The die of a module is a small formula that starts from its identity and one number for the whole life, so a copy can throw the same numbers again. Then we take one module, put a fresh copy of its program into an empty room, and play only its own part of the tape to it. There is no world in this room and no other module. If the copy raises the same alarms, writes the same boards, round by round, and makes the same moves, then nobody has whispered to it.
 
 We did this for all modules of \val{boxes-lives} lives with 30 to 48 modules, with message loss of 0, 20, 40 and 60\,\%. These lives contain \val{boxes-moves} moves. The copies wrote \val{boxes-boards} boards from \val{boxes-reads} readings. All of them were equal to the boards on the tape (\cmd{results/boxes.csv}).
 
 \sub{Does the auditor notice anything?}
 
-An auditor that always says yes would pass all of the tests above. We therefore gave it small diaries that we had written by hand, and tapes of real lives that we had tampered with. All \val{cases-right} correct ones pass. All \val{cases-wrong} wrong ones are refused, and each one for the reason that we had planned. Such tests only find what somebody has thought of. A later review of the project found two blind spots. The first version of the auditor accepted a robot that let go of a dead pillar, as long as another dead module still hung on the robot itself. And small robots that were stranded on a dead module did not appear in the diary at all, so nobody checked them or counted them. Both are closed now, and each one has its own tests.
+An auditor that always says yes would pass all of the tests above. We therefore gave it small diaries that we had written by hand, and tapes of real lives that we had tampered with. All \val{cases-right} correct ones pass. All \val{cases-wrong} wrong ones are refused, and each one for the reason that we had planned. Such tests only find what somebody has thought of. Two later reviews of the project found blind spots. The first version of the auditor accepted a robot that let go of a dead pillar, as long as another dead module still hung on the robot itself. Small robots that were stranded on a dead module did not appear in the diary at all, so nobody checked them or counted them. And for a finished robot the auditor asked only whether it had \emph{some} wished shape. It did not ask whether this robot could know the wish, whether there was a newer one, and whether the shape stood at its goal. Now it follows every wish from the module that was told it from neighbor to neighbor, and it knows for every robot where the goal is. When we closed this gap, the new check found a mistake at once: a goal that was told to a module in the middle of a wrap was off by one cell. All of these gaps are closed now, and each one has its own tests.
 
 We also switched off single rules in the program of the modules and let the damaged swarms live under hard conditions: blows, cuts, and up to 80\,\% lost messages. There are 13 rules that the proofs in Section~\ref{sec:proofs} need for safety. For each of them the test has to find a robot that gets into trouble, and it does so for all 13. The complete program goes through the same lives without any fault of its rules. Now and then a piece breaks in the way that Section~\ref{sec:proofs} describes: a blow has just torn the tree, and the alarm has not reached everybody yet. Section~\ref{sec:results} shows how often each missing rule does harm. If the lines of a rule change, the test cannot find them any more and stops. So a damaged copy can never be the same as the original by mistake.
 
@@ -54,9 +58,10 @@ We also switched off single rules in the program of the modules and let the dama
 
 One command, \cmd{node tests/run.js}, runs \val{test-groups} groups of checks side by side:
 \begin{itemize}
-\item \textbf{Lives.} Small, large and locked robots, pairs of shapes, the shape library, feeding, new wishes in the middle of the work, walking, meeting, healing, and a \emph{war} in which everything happens at once. All of these lives are audited.
-\item \textbf{Dead modules.} One dead module in each of 57 finished robots, up to six in robots of 24 to 96, four that die in the middle of the work, robots that die at their thinnest place, and a wall of dead modules in the way of a walk. Robots that hang on dead pillars, small robots stranded on a dead module, and old notes that are wrong after somebody has been carried away. In eight more lives of 30 modules, with three deaths each, every module of every robot is put into the box as well.
+\item \textbf{Lives.} Small, large and locked robots, pairs of shapes, the shape library, feeding, new wishes in the middle of the work, walking, meeting, healing, and a \emph{war} in which everything happens at once. All of these lives are audited. One of them is a line of 1{,}850~modules that exchange only two messages per tick, and still its head finds out that all are at home.
+\item \textbf{Dead modules.} One dead module in each of 57 finished robots, up to six in robots of 24 to 96, four that die in the middle of the work, robots that die at their thinnest place, and a wall of dead modules in the way of a walk. Walls like a U and closed yards, for which every way that the robot finds is compared with a plain search. Robots that miss 80\,\% of all messages beside a dead module and must not give up any place that one can reach. Long lines whose last module is caught between three dead ones, so that the shape has to come to it. Robots that hang on dead pillars, small robots stranded on a dead module, and old notes that are wrong after somebody has been carried away. In eight more lives of 30 modules, with three deaths each, every module of every robot is put into the box as well.
 \item \textbf{Small bodies.} 320 random bodies of 1 to 40 modules get their shape, and 120 robots reach their goal exactly.
+\item \textbf{Short cuts.} If every message arrives, the simulator does not ask those who have nothing new to read. All 19~shapes live through blows, deaths, a cut and a walk twice, with and without this short cut. Nobody may do or think anything else.
 \item \textbf{Places.} In the order of the places, the earlier ones always hang together, and each new one can be reached from outside.
 \item \textbf{The page.} The built page contains the present program, and its film agrees with the auditor. A second command opens it in a browser and uses its tools.
 \item \textbf{Numbers.} The \val{tables} tables of the study carry checksums of the program that made them. If one line of the program changes, the test says that the tables are out of date.

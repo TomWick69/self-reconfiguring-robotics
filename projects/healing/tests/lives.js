@@ -6,6 +6,8 @@ const assert = require('node:assert/strict'),
   { dice, kinds } = require('../../shaping/research/bodies'),
   locked = require('../../shaping/tests/fixtures/locked.json'),
   life = require('../research/life'),
+  { home, HEAD } = require('../src/module'),
+  { LIMIT } = require('../src/world'),
   { drawing, pack } = require('../src/places');
 const { build, whole, until, wait, pick, hurt, split, check, median, preset, shapes, pairs } = life,
   { middle, ground } = life;
@@ -89,6 +91,16 @@ const groups = {
           );
         assert(stands || n === 1, `${n} modules as ${id} are not at ${goal}`);
       }
+    // The same if the one who is told is just in the middle of a wrap, between two cells.
+    for (let seed = 1; seed <= 6; seed++) {
+      const world = build('cube', 'chair', 40, { seed }),
+        goal = [seed, -3];
+      until(world, () => world.units.some((u) => u.path));
+      world.wish(preset('chair'), world.units.find((u) => u.path)?.id, goal);
+      ticks.push(until(world, whole));
+      check(world);
+      assert.deepEqual(middle(world.units), goal);
+    }
     say(`${ticks.length} robots of 1 to 40 modules stand exactly at their goal`);
   },
   /** Bodies in which every module that one can see holds others. */
@@ -312,6 +324,61 @@ const groups = {
       );
     }
   },
+  /**
+   * If every reading works, the world takes a short cut: it does not ask those who have nothing new to read. Every life
+   * is lived twice here, once without the short cut, and nobody may do or think anything else.
+   */
+  twice() {
+    let moves = 0;
+    for (const [i, id] of mine([...shapes.entries()])) {
+      const live = (short) => {
+        const world = build(shapes[(5 * i + 3) % shapes.length], id, [24, 60, 110][i % 3], {
+          seed: i + 1,
+          talk: [24, 2, 9, 40][i % 4],
+        });
+        if (!short) world.quickly = (list) => world.carefully(list, null);
+        wait(world, 11);
+        hurt(world, ['hole', 'slice', 'head', 'five'][i % 4], 0.15);
+        wait(world, 14);
+        world.kill([pick(world, world.units).id, pick(world, world.units).id]);
+        wait(world, 25);
+        split(world, 4);
+        wait(world, 20);
+        world.wish(preset('chair'), world.units[0].id, [i - 9, 14]);
+        wait(world, 90);
+        const log = world.log.slice();
+        moves += short ? check(world).moves : 0;
+        return {
+          log,
+          reads: world.count.reads,
+          // The drawings are too large to be compared, and everybody makes them from the plan.
+          // Whoever was not asked again has not written the same once more, so its board is older.
+          minds: world.units.map(({ m }) => ({ ...m, draw: null, order: null, stamp: 0 })),
+        };
+      };
+      assert.deepEqual(live(true), live(false));
+    }
+    say(`${moves} moves are the same with and without the short cut of the world`);
+  },
+  /** With two rounds of talk in every tick it takes long until the head of a long line knows that all are at home. */
+  whisper() {
+    const n = 1850,
+      cells = Array.from({ length: n }, (_, i) => [i, 0, 0]),
+      world = build(cells, { type: 'voxels', cells }, n, { talk: 96 });
+    until(world, whole);
+    const since = world.time,
+      head = world.units.find(({ m }) => m.up === HEAD)?.m;
+    world.talk = 2;
+    let most = 0;
+    for (let k = 0; k < 300; k++) {
+      world.tick();
+      // Only what has been counted since then
+      most = Math.max(most, home({ tally: head.tally.filter(({ t }) => t >= since) }));
+    }
+    assert.equal(most, n, 'the numbers do not get through to the head');
+    assert.equal(world.count.steps, 0);
+    say(`the head of a line of ${n} modules knows that all are at home, with two rounds of talk`);
+  },
   /** Two loose heaps that nobody has told a wish do nothing. The world refuses what is impossible. */
   quiet() {
     const world = build(
@@ -328,6 +395,10 @@ const groups = {
     assert.throws(() => world.add([[0, 0, 0]]), /no room/);
     assert.throws(() => world.add([[9, 0, -1]]), /below the floor/);
     assert.throws(() => world.push([0], [1, 0, 0]), /no room/);
+    // The world has an end, so that every cell has a number of its own.
+    assert.throws(() => world.add([[LIMIT + 1, 0, 0]]), /world ends/);
+    assert.throws(() => world.push([2], [0, -LIMIT - 1, 0]), /world ends/);
+    assert.throws(() => world.wish(preset('cube'), 0, [0, LIMIT + 1]), /world ends/);
     // A single module in the air falls down.
     world.add([[8, 8, 5]]);
     assert.deepEqual(world.units.at(-1)?.cell, [8, 8, 0]);
