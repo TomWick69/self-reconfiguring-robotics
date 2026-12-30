@@ -451,10 +451,29 @@ const parts = {
     work({ id, n, hollow }) {
       const { cells } = shape(id, n, hollow),
         { most, pull, push, bend, robots } = loads(cells),
-        [{ glued, margin, floor, grip, slips, loose }] = robots;
-      if (Math.abs(floor - n) > 1e-4 * n) throw Error(id + ': the floor does not carry everything');
+        [{ glued, margin, grip, slips, loose }] = robots,
+        /** The same on ice, where nothing holds the feet to the side */
+        ice = loads(cells, null, null, { ice: true });
+      for (const { floor, rest } of [...robots, ...ice.robots])
+        if (!(Math.abs(floor - n) < 1e-4 * n && rest < 1e-7))
+          throw Error(id + ': the forces are not in balance');
       return [
-        { shape: id, hollow, n, tips: glued, margin, pull, push, bend, most, grip, slips, loose },
+        {
+          shape: id,
+          hollow,
+          n,
+          tips: glued,
+          margin,
+          pull,
+          push,
+          bend,
+          most,
+          grip,
+          slips,
+          loose,
+          icePull: ice.pull,
+          iceMost: ice.most,
+        },
       ];
     },
   },

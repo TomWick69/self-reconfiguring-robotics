@@ -184,12 +184,18 @@ function naive(p, partial = false) {
       check(c[2] >= 0, 'floor');
   let margin = Infinity;
   if (options.support)
-    for (let t = 0; t <= end; t++)
-      for (const now of film.slice(t, t + 2)) {
-        const feet = still(t).filter((c) => c[2] === 0),
+    for (let t = 0; t <= end; t++) {
+      // Each of the modules that move may be early or late, so try all of these cases.
+      const feet = still(t).filter((c) => c[2] === 0),
+        after = film[t + 1] ?? film[t],
+        busy = all.filter((i) => !same(film[t][i], after[i]));
+      for (let early = 0; early < 2 ** busy.length; early++) {
+        const ahead = busy.filter((_, k) => (early >> k) & 1),
+          now = film[t].map((c, i) => (ahead.includes(i) ? after[i] : c)),
           [x, y] = [0, 1].map((k) => sum(now.map((c) => c[k])) / n);
         margin = Math.min(margin, slowMargin(feet, x, y));
       }
+    }
   check(margin > 1e-9, 'balance');
   const text = (list) => list.map(String).sort().join(' '),
     reached = text(film[end]) === text(target);
@@ -322,6 +328,10 @@ const ROW = '0,0,0 1,0,0 2,0,0 3,0,0',
     // Without its leg, module 4, the beam falls. The module on the leg is no foot, although it
     // touches the leg and the leg touches the floor.
     leg: '0,0,0 0,0,1 1,0,1 2,0,1 2,0,0',
+    // The center lies 1 / 17 before the edge x + y = 2. Module 0 can go towards it and module 1 away.
+    race:
+      '0,0,2 2,1,2 0,0,0 1,0,0 0,1,0 0,0,1 1,0,1 0,1,1 1,1,1 2,0,1 2,1,1 ' +
+      '3,0,1 3,1,1 4,0,1 1,2,1 0,2,1 0,3,1',
   };
 /** Every line of a table has a name, a robot with its option, the moves, and what must come out. */
 const rows = (table) =>
@@ -444,10 +454,29 @@ function wrongPlans() {
   return 'plans that break a rule, and some that only just do not';
 }
 
+/* Coordinates may be as large as whole numbers go in a double. The pivot of a wrap must not be
+ * rounded there: a module that rests beside the pivot carries nobody. */
+function farAway() {
+  const shift = (text, x) => cells(text).map((c) => [c[0] + x, c[1], c[2]]),
+    wrap = (way, x) => {
+      const [from, via, to] = shift(way, x);
+      return [{ id: 0, t: 0, from, to, via }];
+    };
+  for (const x of [0, 2 ** 51, 2 ** 52 + 1, 5e15, 5e15 + 1, 9e15, -5e15, -9e15 + 1]) {
+    good('around a module', plan(shift('0,0,0 1,0,0', x), wrap('0,0,0 0,0,1 1,0,1', x)));
+    // The pivot 0,0,1 is empty, but its neighbors on both sides rest.
+    const hook = shift('0,0,0 -1,0,0 -1,0,1 -1,0,2 0,0,2 1,0,2', x);
+    bad('around thin air', plan(hook, wrap('0,0,0 1,0,0 1,0,1', x)), 'support', 0, 0);
+  }
+  return 'wraps at coordinates of up to 9e15';
+}
+
 /* The smallest margin, or the tick in which the robot falls. On the plate the rider pulls the
  * center from 0.9 over 1 to 1.1. Beside it, module 9 is no foot while it moves: 2.5 - 12 / 10. On
  * the crane the center goes from 7 / 7 to 10 / 7 with the feet up to 3 / 2. With one more module
- * out there it comes to 12 / 8, exactly onto the edge, at the end or at the begin of a tick. */
+ * out there it comes to 12 / 8, exactly onto the edge, at the end or at the begin of a tick. In the
+ * race the center would stay at the same distance from the edge if both modules kept the same pace.
+ * But if one is early and the other one late, it reaches the edge in between. */
 const STANDING = `
 a rider on a row          | first stand   | 4@0 0,0,1 > 1,0,1                                       | 0.5
 across a plate            | middle stand  | 9@0 0,1,1 > 1,1,1; 9@1 1,1,1 > 2,1,1                    | 1.4
@@ -465,6 +494,8 @@ levitating without a move | balloon stand |                                     
 a leg that walks away     | leg stand     | 4@0 2,0,0 > 1,0,0                                       | tick 0
 ... one tick later        | leg stand     | 4@1 2,0,0 > 1,0,0                                       | tick 1
 ... if it stays           | leg stand     |                                                         | 0.5
+one goes, one comes       | race stand    | 0@0 0,0,2 > 1,0,2; 1@0 2,1,2 > 2,0,2                    | tick 0
+the first one too early   | race stand    | 0@0 0,0,2 > 1,0,2; 1@1 2,1,2 > 2,0,2                    | tick 0
 `;
 function standing() {
   for (const { name, p, rest } of rows(STANDING)) {
@@ -481,6 +512,10 @@ function standing() {
   const bend = corner + '0,0,1 0,1,1 0,0,2 1,0,2 1,1,2 1,1,3 1,1,4';
   good('around a corner', draft(bend, '4@0 0,1,1 > 1,1,1 > 1,0,1', OPTIONS.stand), {
     margin: 0.9 / Math.SQRT2,
+  });
+  const late = '1@0 2,1,2 > 2,0,2; 0@1 0,0,2 > 1,0,2';
+  good('first away from the edge, then towards it', draft(ROBOTS.race, late, OPTIONS.stand), {
+    margin: 1 / 17 / Math.SQRT2,
   });
   // Beyond a corner of the area the nearest point of its edge is that corner. The center is at
   // (5/6, 5/6), and the corner at (1/2, 1/2).
@@ -973,7 +1008,8 @@ function large() {
 /** @param {{ plans?: number, seed?: number }} [options] */
 function run({ plans = 300, seed = 1 } = {}) {
   const say = (text) => console.log('auditor · ' + text);
-  for (const group of [directions, rightPlans, wrongPlans, standing, malformed, claims]) {
+  const groups = [directions, rightPlans, wrongPlans, farAway, standing, malformed, claims];
+  for (const group of groups) {
     count = 0;
     const text = group();
     say(`${count} ${text}`);

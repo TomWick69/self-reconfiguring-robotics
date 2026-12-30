@@ -129,7 +129,7 @@ def large():
     sizes = [32, 64, 128, 256, 512, 1024, 2048]
     hues = dict(zip(shapes, ('#d95f02', '#0b9a78', '#5a3fd0', '#257de0')))
     fig, axes = plt.subplots(1, 2, figsize=(WIDE, 2.5))
-    fig.subplots_adjust(left=.07, right=.875, top=.9, bottom=.155, wspace=.42)
+    fig.subplots_adjust(left=.065, right=.875, top=.9, bottom=.155, wspace=.56)
     for ax, (key, title, places, by, gap) in zip(axes, (('planMs', 'Time to plan, in seconds', [.01, .1, 1, 10], 1000, .28),
                                                         ('ticks', 'Ticks of the change', [20, 50, 100, 200, 500, 1000, 2000], 1, .17))):
         ax.set_xscale('log')
@@ -140,7 +140,7 @@ def large():
             dots(ax, points, hues[shape], ms=4.2)
             ends.append((names()[shape], points[-1]))
         scale(ax.xaxis, sizes, lambda n, _: f'{n:,.0f}')
-        scale(ax.yaxis, places, lambda y, _: f'{y:g}')
+        scale(ax.yaxis, places, lambda y, _: f'{y:,.0f}' if y >= 1 else f'{y:g}')
         ax.set_xlim(28, 2400)
         ax.set_xlabel('Modules')
         ax.set_title(title, fontsize=8)
@@ -384,38 +384,39 @@ def sketches():
 
 
 def balance():
-    """How far the center of mass stays inside the support area, with and without the rule."""
+    """How far the center of mass stays inside the support area, however fast every module goes, with and without the rule."""
     found = ask("""const { job } = require('./research/study'), { plan } = require('./src/planner'), { footprint, margin } = require('./src/cubes');
         return [false, true].map((support) => {
-          const p = plan({ ...job(['cube', 'bridge'], 64), options: { mode: 'parallel', support } }), cells = p.start.map((c) => c.slice()), busy = new Map(), list = [];
-          const center = () => [0, 1].map((k) => cells.reduce((s, c) => s + c[k], 0) / p.n);
+          const p = plan({ ...job(['cube', 'bridge'], 64), options: { mode: 'parallel', support } }), list = [];
+          let cells = p.start;
           for (let t = 0; t < p.ticks; t++) {
-            for (const m of p.moves) if (m.t === t) busy.set(m.id, m);
-            const hull = footprint(cells.filter((c, i) => !busy.has(i) && c[2] === 0)), before = margin(hull, center());
-            for (const [id, m] of [...busy]) {
-              const half = m.via && t === m.t;
-              cells[id] = (half ? m.via : m.to).slice();
-              if (!half) busy.delete(id);
+            const next = cells.slice(), moving = new Set(), flow = [0, 0, 0, 0];
+            for (const m of p.moves) if (t >= m.t && t < m.t + (m.via ? 2 : 1)) {
+              moving.add(m.id);
+              next[m.id] = m.via && t === m.t ? m.via : m.to;
             }
-            list.push(Math.min(before, margin(hull, center())));
+            const sum = [0, 1].map((k) => cells.reduce((s, c) => s + c[k], 0));
+            next.forEach((c, i) => [0, 1].forEach((k) => c[k] !== cells[i][k] && flow[2 * k + (c[k] < cells[i][k] ? 1 : 0)]++));
+            list.push(margin(footprint(cells.filter((c, i) => !moving.has(i) && c[2] === 0)), p.n, sum, flow));
+            cells = next;
           }
           return list;
         })""")
+    end, low = max(map(len, found)), min(map(min, found))
     fig, ax = plt.subplots(figsize=(WIDE * .42, 1.95))
     fig.subplots_adjust(left=.13, right=.97, top=.83, bottom=.2)
-    ax.axhspan(-3, 0, color=HUES['parallel'], alpha=.09, lw=0)
-    ax.text(54.5, -2.72, 'tips over', ha='right', color=MUTED, fontsize=7.5)
-    for list_, color, label in zip(found, (HUES['parallel'], HUES['overlap']), ('without the rule', 'with the rule')):
-        t = np.arange(len(list_) + 1)
-        ax.stairs(list_, t, color=color, lw=1.5, baseline=None)
+    ax.axhspan(1.3 * low, 0, color=HUES['parallel'], alpha=.09, lw=0)
+    ax.text(.97 * end, 1.2 * low, 'tips over', ha='right', color=MUTED, fontsize=7.5)
+    for list_, color in zip(found, (HUES['parallel'], HUES['overlap'])):
+        ax.stairs(list_, np.arange(len(list_) + 1), color=color, lw=1.5, baseline=None)
     ax.axhline(0, color=INK, lw=.8)
     keys(fig, [('without the rule', HUES['parallel'], '-'), ('with the rule', HUES['overlap'], '-')], loc='upper left', bbox_to_anchor=(.09, 1.03), ncols=2)
-    ax.set_xlim(0, 56)
-    ax.set_ylim(-3, 2.6)
+    ax.set_xlim(0, end)
+    ax.set_ylim(1.3 * low, 2.6)
     ax.set_xlabel('Tick')
     ax.set_ylabel('Margin in cells', labelpad=1)
     worst = int(np.argmin(found[0]))
-    print('worst tick', worst, found[0][worst], 'least with the rule', min(found[1]))
+    print('worst tick', worst, found[0][worst], 'ticks', *map(len, found), 'least with the rule', min(found[1]))
     save(fig, 'balance')
 
 

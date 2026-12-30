@@ -3,7 +3,8 @@
 python small_auditor.py               checks the little plan at the end of this file
 python small_auditor.py session.json  checks every plan in a session that the simulator exported
 
-It knows all rules but two: the floor and the balance. Adding them is an exercise in the guide.
+It knows all rules for the moves but two: the floor and the balance. Adding them is an exercise in the guide.
+What a plan says about itself, such as its number of steps, it does not read.
 """
 import json
 import sys
@@ -40,13 +41,18 @@ def carried(way, rest):
 
 def check(start, target, moves):
     """Replay a plan. A move is (module, first tick, way)."""
+    for name, cells in [('start', start), ('target', target)]:
+        assert len(cells) == len(set(cells)), f'the {name}: a cell is there twice'
+        assert whole(cells), f'the {name}: it is not one piece'
+    for m, t0, way in moves:
+        assert isinstance(t0, int) and t0 >= 0, f'the list: a move of module {m} begins in tick {t0}'
     place = dict(enumerate(start))
     for t in range(max((t0 + len(way) - 1 for _, t0, way in moves), default=0)):
         busy = {}
         for m, t0, way in moves:
             if t0 <= t < t0 + len(way) - 1:
                 assert m not in busy, f'tick {t}: module {m} makes two moves at once'
-                assert way[0] == place[m], f'tick {t}: module {m} is somewhere else'
+                assert way[0] == place.get(m), f'tick {t}: module {m} is somewhere else'
                 busy[m] = way
         rest = [cell for m, cell in place.items() if m not in busy]
         booked = rest + [cell for way in busy.values() for cell in way]

@@ -223,6 +223,10 @@ function createPad(label, hint, changed) {
     get used() {
       return past.length > 0;
     },
+    /** The pen is on the paper. */
+    get busy() {
+      return last !== null;
+    },
     undo() {
       if (!past.length) return;
       put(past.pop());
@@ -301,11 +305,13 @@ async function pixels(file) {
  *   parse: (name: string, data: any, extra: { materials: string[], textures: Record<string, any> }) => any,
  *   tint: { picture: (image: any, mask: any) => any, mesh: (triangles: any, colors: any, up: any) => any,
  *     dye: (spec: any, cells: number[][]) => Uint8Array | null },
- *   size: () => number, preview: (spec: any, options: { hollow: boolean }) => Promise<any>,
- *   done: (result: { name: string, spec: any, hollow?: boolean }) => void,
- * }} options preview builds a shape in the background, done gets the final choice
+ *   size: () => number, ready: () => void,
+ *   preview: (spec: any, options: { hollow: boolean }) => Promise<any>,
+ *   done: (result: { name: string, spec: any, hollow?: boolean, seen?: { n: number, hollow: boolean, identity: any } }) => void,
+ * }} options ready is called when somebody opens the board, preview builds a shape in the background, and done
+ *   gets the final choice
  */
-export function createSketch({ toMask, parse, tint, size, preview, done }) {
+export function createSketch({ toMask, parse, tint, size, ready, preview, done }) {
   const root = document.createElement('div');
   root.className = 'sketch';
   root.innerHTML = layout;
@@ -448,7 +454,6 @@ export function createSketch({ toMask, parse, tint, size, preview, done }) {
     );
     side.axis(pen.mirror ? SIZE / 2 : null);
     front.pen = side.pen = pen;
-    notes(kind === 'file' && model ? model.notes : []);
     clearTimeout(timer);
     // Wait for the next stroke for a moment.
     waiting(true);
@@ -465,15 +470,20 @@ export function createSketch({ toMask, parse, tint, size, preview, done }) {
       }),
     );
   }
+  /** An answer can change the height of the dialog and move the paper, so nobody gets one while drawing. */
+  const drawing = () => front.busy || side.busy;
   /** Build it in the background and tell what it looks like. */
   async function look() {
+    // The end of the stroke asks again.
+    if (drawing()) return;
     const mine = ++ticket,
       spec = recipe(),
       shape = find('.preview');
     clearTimeout(timer);
     /** Show what was found. Until then the last result stays. */
-    const show = (next, text, parts) => {
+    const show = (next, text, parts, hints = []) => {
       result = next;
+      notes([...(kind === 'file' && model ? model.notes : []), ...hints]);
       find('.keep').disabled = !next;
       find('.clean').hidden = !next?.best;
       find('.keep').textContent = !next?.best
@@ -503,8 +513,10 @@ export function createSketch({ toMask, parse, tint, size, preview, done }) {
       const wantHollow =
           (kind === 'file' || ((kind === 'draw' || kind === 'picture') && how !== 'extrude')) &&
           hollow,
-        { shape: built, identity } = await preview(spec, { hollow: wantHollow });
-      if (mine !== ticket) return;
+        n = size(),
+        { shape: built, identity } = await preview(spec, { hollow: wantHollow }),
+        seen = { n, hollow: wantHollow, identity };
+      if (mine !== ticket || drawing()) return;
       const best = identity?.best || null;
       drawCells(shape, built.cells, {
         most: 40,
@@ -513,15 +525,25 @@ export function createSketch({ toMask, parse, tint, size, preview, done }) {
       });
       find('.caption').textContent =
         built.cells.length + ' modules, ' + built.metrics.size.join(' × ');
-      notes([...(kind === 'file' ? model.notes : []), ...built.notes]);
       if (best) {
         const name = document.createElement('b');
         name.textContent = some(best.name);
         find('.clean').textContent = 'Use the clean ' + best.name.toLowerCase();
-        show({ spec, best }, 'Looks like ', [name, ', ' + percent(best.score) + '.']);
-      } else show({ spec, best }, 'The robots do not know this shape, but they can build it.');
+        show(
+          { spec, best, seen },
+          'Looks like ',
+          [name, ', ' + percent(best.score) + '.'],
+          built.notes,
+        );
+      } else
+        show(
+          { spec, best, seen },
+          'The robots do not know this shape, but they can build it.',
+          [],
+          built.notes,
+        );
     } catch (error) {
-      if (mine === ticket) show(null, error.message);
+      if (mine === ticket && !drawing()) show(null, error.message);
     }
   }
 
@@ -634,7 +656,7 @@ export function createSketch({ toMask, parse, tint, size, preview, done }) {
     // The last stroke counts, even if the preview is not that far yet.
     if (root.classList.contains('waiting')) await look();
     if (!result) return;
-    const { spec, best } = result;
+    const { spec, best, seen } = result;
     $('modal').close();
     if (clean) return done({ name: best.name, spec: { type: 'preset', id: best.id } });
     const name =
@@ -645,7 +667,7 @@ export function createSketch({ toMask, parse, tint, size, preview, done }) {
           : spec.name;
     const wantHollow =
       kind === 'file' || ((kind === 'draw' || kind === 'picture') && how !== 'extrude');
-    done({ name, spec: { ...spec, name }, ...(wantHollow ? { hollow } : {}) });
+    done({ name, spec: { ...spec, name }, seen, ...(wantHollow ? { hollow } : {}) });
   }
   find('.keep').onclick = () => finish(false);
   find('.clean').onclick = () => finish(true);
@@ -653,6 +675,7 @@ export function createSketch({ toMask, parse, tint, size, preview, done }) {
   function open(next) {
     kind = next;
     trouble = '';
+    ready();
     dialog('Show them a shape', '');
     $('content').append(root);
     front.ink();

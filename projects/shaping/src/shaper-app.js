@@ -115,6 +115,8 @@ const worker = solver(compute),
   /** Plans the way back while the first one plans the way there. */
   partner = solver(compute),
   bench = solver(compute),
+  /** Looks at drawings while they are made. It keeps in mind what everything looks like. */
+  eye = solver(compute),
   helper = solver(compute),
   /** Works out what the modules carry. */
   scale = solver(compute);
@@ -206,7 +208,7 @@ function stop() {
 /** Nothing was ready yet, so only the start shape is there. */
 function stand() {
   const { start, n } = o,
-    job = { task: 'shape', spec: start.spec, n, options: { hollow: false } };
+    job = { task: 'shape', blind: true, spec: start.spec, n, options: { hollow: false } };
   o.target = start;
   adopt(
     [
@@ -219,8 +221,23 @@ function stand() {
   );
   notice('Canceled.', 4);
 }
-const build = (wish, hollow = false) =>
-  ask({ task: 'shape', spec: wish.spec, n: o.n, options: { hollow } });
+/** What the drawing board has found out about its drawings: how they look, for so many modules. */
+const looks = new WeakMap();
+async function build(wish, hollow = false) {
+  const { spec } = wish,
+    { n } = o,
+    own = looks.get(wish),
+    // A flat drawing looks the same in every size.
+    known = own && (spec.type === 'mask' || (own.n === n && own.hollow === hollow)),
+    { shape, identity } = await ask({
+      task: 'shape',
+      blind: Boolean(known),
+      spec,
+      n,
+      options: { hollow },
+    });
+  return { shape, identity: known ? own.identity : identity };
+}
 
 /** The natural colors of all modules, in the place where they start and in the place where they end. */
 function dyes(from, to, plan) {
@@ -893,7 +910,13 @@ function picture(spec) {
           () =>
             new Promise((next) =>
               helper.start(
-                { task: 'shape', spec, n: 160, options: { hollow: false, metrics: false } },
+                {
+                  task: 'shape',
+                  blind: true,
+                  spec,
+                  n: 160,
+                  options: { hollow: false, metrics: false },
+                },
                 ({ shape }) => next(resolve(thumb(shape.cells))),
                 (message) => next(reject(Error(message))),
                 () => {},
@@ -1043,8 +1066,8 @@ createAsk({
 /** Build a shape in the background, only to look at it. */
 const preview = (spec, options = { hollow: false }) =>
   new Promise((resolve, reject) =>
-    bench.start(
-      { task: 'shape', spec, n: o.n, options },
+    eye.start(
+      { task: 'shape', brief: true, spec, n: o.n, options },
       resolve,
       (message) => reject(Error(message)),
       () => {},
@@ -1055,14 +1078,17 @@ const sketch = createSketch({
   parse: parseMesh,
   tint: { picture: paintPicture, mesh: paintMesh, dye },
   size: () => o.n,
+  ready: () => eye.prepare({ task: 'prepare' }),
   preview,
-  done({ name, spec, hollow = o.hollow && !spoken }) {
+  done({ name, spec, seen, hollow = o.hollow && !spoken }) {
     o.hollow = hollow;
     spoken = false;
     refreshForm();
     // Somebody who brings colors along wants to see them.
     if (spec.paint && $('colors').value === 'motion') $('colors').value = 'natural';
-    become(wishOf(name, spec));
+    const wish = wishOf(name, spec);
+    if (seen) looks.set(wish, seen);
+    become(wish);
   },
 });
 sculptor = createSculptor({
@@ -1071,7 +1097,10 @@ sculptor = createSculptor({
   size: () => o.n,
   present: () => ({ name: current().to.name, cells: current().shape.cells }),
   preview,
-  enter: () => setPlay(false),
+  enter() {
+    setPlay(false);
+    eye.prepare({ task: 'prepare' });
+  },
   leave() {
     scene.load(run.stages);
     draw();

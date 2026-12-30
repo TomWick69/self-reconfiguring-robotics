@@ -261,6 +261,19 @@ A 3D file knows only triangles. It describes a skin. But which cells are \emph{i
 
 Real files often have holes, and a ray that slips through a hole counts wrongly. So the program sends rays in three directions and lets them vote. A cell is inside if at least two of the three say so.
 
+There is a second trap. Many models are put together from parts that stick into each other: a snowman is three balls, and the head sits a little deep in the belly. A ray that starts in the overlap crosses two skins. Two is even, so it would be outside, and the snowman would have a hollow neck. What is needed is a way to count the parts one by one, and to know for each crossing whether the ray comes in or goes out.
+
+For this, every triangle has a front and a back. Walk around its three corners in the order in which the file names them. If you see them pass counterclockwise, you look at the front. In a good file all fronts look outward, like the paint on a house. Then a ray that meets a front goes in, and one that meets a back comes out. Add one for each way in and take one away for each way out, and you know how many parts you are in. Even an empty room fits into this. Its walls are painted on the side of the room, so whoever enters the room meets a back, and the count goes down by one.
+
+But what if somebody has painted the wrong side? This happens in many files, because on the screen one hardly sees it. The program repairs it in two steps.
+\begin{enumerate}
+\item \textbf{Neighbors.} Take two triangles with a common edge from $A$ to $B$. If both fronts look to the same side, one of them runs from $A$ to $B$ and the other one from $B$ to $A$. (Draw a square with one diagonal, walk around both halves counterclockwise, and watch the diagonal.) So if both run the same way, one of the two is painted on the wrong side. The program starts at some triangle, goes from neighbor to neighbor and turns whatever does not fit. In the end the whole part agrees. If it agrees on the wrong side for most of its area, all of it is turned.
+\item \textbf{Parts.} Now each part is painted on one side, but this may still be the inner one. Is it a solid part inside out, or is it a room? A room lies inside other parts completely. So the program takes many points on the skin of the part. If a single one of them sticks out of all others, the part is no room, and it is turned.
+\end{enumerate}
+The words ``many points'' and ``a single one'' matter. The first version asked only one corner. Two boxes that overlap at a corner fooled it: this one corner of the second box lay inside the first one, so the second box became a room and took a bite out of its neighbor. Now the tests throw random boxes into each other, hollow ones and full ones, turn some of them inside out, and compare every voxel with the answer of a formula.
+
+\tryit{Fold a strip of paper into a ring, but give one end half a turn before you glue it. Now try to paint only one side of it. It has only one! This is the M\"obius strip. If a model has such a part, the walk from neighbor to neighbor comes back to where it began and does not agree with itself. The program notices this and counts only odd and even for this part.}
+
 \sub{Where to lay the grid}
 Now there is an ideal shape, and there is a grid. Which cells should be filled? Suppose that a cell is covered to 70\,\%. If it is filled, 30\,\% are too much. If it stays empty, 70\,\% are lost. So fill a cell if at least half of it is covered. Then in every single cell the smaller mistake is made, and all in all the least is wrong.
 
@@ -398,7 +411,11 @@ There is a method that always finds the cheapest pairs and never tries them all.
 \end{itemize}
 Together these are $2+5+5=12$ steps. The method looks for the cheapest \emph{chain of moving over} each time. One can prove that the pairs are the cheapest ones after every single step.
 
-It also gives us something for free that is worth more than the pairs themselves, namely \emph{prices}.
+With three modules this is quick. With two thousand it is not. How does one find the cheapest chain? The latecomer looks at the nearest cell first. If somebody sits there, it asks: where could this one go, and what would that cost? So the search spreads from cell to cell, always on from the one that is cheapest to get to, until it comes to a free one.
+
+Now think of a world of cubes. Very many ways are equally long there, so very many cells are equally near, some of them taken and some of them free. A plain program takes them in the order of its list, and so it asks hundreds of modules where they could go although a free cell is just as near. Our program looks at all cells that are equally near \emph{together}, and its first question is: is one of them free? If yes, it is done, because no chain can be cheaper than this one. The idea is by R. Jonker and A. Volgenant, from 1987. When a cube of 2,048 modules becomes a chair, a latecomer now asks about 60 others and not 600, and all pairs are found in about a tenth of the time. The sum of the steps is the same.
+
+The method also gives us something for free that is worth more than the pairs themselves, namely \emph{prices}.
 
 \sub{Prices}
 Think of a removal firm. Every module gets a price $a$ for leaving, and every open cell a price $b$ for being filled. Two things should be true:
@@ -420,6 +437,8 @@ C & 3 & 3 & 5 & C & 5 & 0 & 0\\\bottomrule
 And now comes the point. Every module goes once, and every cell is filled once. So whatever the pairs are, all six prices are paid exactly once, and they add up to $2+0-2+0+5+7=12$. Therefore
 \[\text{all steps together}=12+\text{all losses together}.\]
 Try it with ``the nearest goes first'': B to X loses 1, C to Y loses 0 and A to Z loses 1. That is $12+1+0+1=14$. It is right.
+
+\textbf{Are these the only prices?} No. You could add 7 to the price of every module and take 7 away from every cell, and both rules would still hold. In question 2 below you do this with a 3. Or you could try $a_A=8$, $a_B=7$, $a_C=5$ with $b_X=-6$, $b_Y=-2$, $b_Z=0$. Check it: the pairs A--X, B--Y and C--Z still cost $2$, $5$ and $5$, and nowhere do two prices add up to more than the way. But now the losses of the other pairs are different ones, so the planner could choose another trip. That would be a pity. If we improve the method that finds the pairs, the plans should stay the same. So we need a rule that says \emph{which} prices to take. Ours is: no cell may have a price above zero, and with this rule all cells are as expensive as possible. Such prices exist only once, and they are the ones that you have just checked.
 
 \sub{Always take the smallest loss}
 Why all this effort? Why not simply take the three cheapest pairs? Because at any moment only a few modules are free to go, and only a few cells can be filled, namely those that touch the robot. The planner has to take what is possible. So it asks: \emph{which of the possible trips has the smallest loss?}
@@ -626,7 +645,15 @@ How far the center of mass is inside the foot is called the \emph{margin}. Here 
 For $h=5$ and $k=2$ this is $1/14$ of a cell. That is little, but it is enough.
 
 \sub{In every tick, and in between}
-While a module moves, the center of mass moves too. And the feet change, since a module on the move carries nothing. So the planner checks every tick, at its beginning and at its end. In between, the center of mass moves on a straight line. The foot has no dents. So if both ends of the line lie inside, everything between them does, too.
+While a module moves, the center of mass moves too. And the feet change, since a module on the move carries nothing. So the planner has to check every tick. At its beginning and at its end this is easy, because then all modules are in cells. But what happens in between?
+
+Suppose that all modules run at the same speed. Then the center of mass moves on a straight line. The foot has no dents. So if both ends of the line lie inside, everything between them does, too. Our first program thought like this, and it was wrong. Nobody has promised that all run at the same speed! One motor starts softly, another one is a little stronger, and a third one gets its signal late.
+
+\textbf{Example.} A robot has 10 modules, and its center of mass is $0.03$ cells away from the right edge of the foot. Now two modules start at the same time. One goes a cell to the right, the other one a cell to the left. If a single module out of 10 goes one cell, the center of mass moves by $\frac1{10}$ of a cell. If both are equally fast, the two shifts cancel, and the center does not move at all. But suppose that the one that goes to the left is late. When the other one has done half of its way, the center has gone $0.5\cdot0.1=0.05$ cells to the right. That is over the edge, and the robot falls.
+
+So now the program asks for more: \emph{the robot has to stand whatever the speeds are.} This sounds like endlessly many cases, but it is easy. In one tick each module that moves goes along one axis. Let $a$ of the $n$ modules go to the right, $b$ to the left, $c$ to the back and $d$ to the front. The center gets farthest to the right if all $a$ have arrived already and none of the $b$ has started. That is $\frac an$. In the same way it gets at most $\frac bn$ to the left, $\frac cn$ to the back and $\frac dn$ to the front. So it always stays in a small rectangle. The foot has no dents. So if the four corners of the rectangle lie inside, everything between them does, too.
+
+In the example $a=b=1$ and $n=10$. The rectangle reaches $0.1$ to the right, but there are only $0.03$. So the program forbids this tick, and one of the two modules has to wait.
 
 \begin{plate}
 \begin{minipage}[t]{.285\linewidth}\vspace{0pt}\includegraphics[width=\linewidth]{figures/balance-falls-24.jpg}\end{minipage}\hfill
@@ -635,7 +662,7 @@ While a module moves, the center of mass moves too. And the feet change, since a
 \captext{A cube becomes a bridge, both times in tick 24. Left without the rule: the beam hangs in the air, and the robot would fall. Middle with the rule: a part of the cube stays behind as a counterweight. Right: the margin in every tick.}
 \end{plate}
 
-Without the rule \val{balance-parallel-falls} of \val{pairs} changes would fall over on the way. With it the planner finds a safe way for all \val{balance-parallel} of them, and \val{balance-parallel-same} times this costs not a single tick. Still, the promise that it always works is gone in general, because a line can fall over.
+Without the rule \val{balance-parallel-falls} of \val{pairs} changes would fall over on the way. With it the planner finds a safe way for all \val{balance-parallel} of them, and \val{balance-parallel-same} times this costs not a single tick. Still, the promise that it always works is gone in general. A long line on the floor does not fall over, but a body can tip while its first modules leave for the line. So the planner tries up to 24 different lines. If none of them works, it gives up and says so.
 
 \tryit{Sculpt a mast of 13 modules with an arm of 3. Switch on \textbf{Floor and balance}. The swarm builds it. Now sculpt a mast of 12 with an arm of 4, and the program tells you why it will not. Do you see it from $k^2$ and $h$?}
 
@@ -643,8 +670,9 @@ Without the rule \val{balance-parallel-falls} of \val{pairs} changes would fall 
 \item How long can the arm be at most if you have 128 modules in all?
 \item A mast has an arm of three modules on both sides. When does it stand?
 \item A square table has five by five modules and stands on four thin legs. Now the lowest module of one leg walks away. Does the table fall?
+\item A robot has 64 modules. In one tick 3 of them go to the right and 1 goes to the left. How far away from the right edge of the foot does the center of mass have to be when the tick begins? And from the left edge?
 \end{questions}
-\answers{1. Ten. The mast then has 118 modules, and $10^2<118$. For eleven the mast would have 117, but $11^2=121$. 2. Always. The two arms balance each other. 3. No, but it is close. From now on the foot is the convex hull of the three remaining $1\times1$ leg squares (a clipped triangle, not just a triangle of points), and the middle of the table lies near its long diagonal edge, about $0.7$ cells inside it.}
+\answers{1. Ten. The mast then has 118 modules, and $10^2<118$. For eleven the mast would have 117, but $11^2=121$. 2. Always. The two arms balance each other. 3. No, but it is close. From now on the foot is the convex hull of the three remaining $1\times1$ leg squares (a clipped triangle, not just a triangle of points), and the middle of the table lies near its long diagonal edge, about $0.7$ cells inside it. 4. More than $\frac3{64}\approx0.047$ cells from the right edge and more than $\frac1{64}\approx0.016$ from the left one. It does not help that the one on the left pulls back, because it may be late.}
 
 \topic{What the joints have to hold}\label{loads}
 Our robot does not fall over any more. But could it break? Think of a table out of toy bricks, with a large top and four thin legs. It does not tip over. But if you lean on it, a leg snaps off, and always at the same place, right below the top. In this section you learn why, and how a computer finds such places for any shape.
@@ -702,7 +730,16 @@ An arm is the worst thing that one can build. Here is the same gap of nine cells
 
 The beam lies on both sides. It hangs through in the middle and bends the other way at its ends, and so it needs only about a sixth of the pull. The arch is better still. In an arch nearly every module just presses on the next one, and pressing is easy: no magnet has to hold anything. This is why people could build bridges from loose stones two thousand years ago.
 
-But an arch has a price, too. Stand with your legs wide apart on a wet floor, and you know it: the feet want to slide outward. An arch pushes to the side with its feet, and somebody has to push back. In a stone bridge the rocks on both banks do this. In our program the floor is \emph{rough}, and a foot that presses on it never slips. How rough does it have to be? Divide the force to the side by the force downward. For the arch in the picture this is \val{arch-grip}. A rubber sole on dry stone reaches about 1, but hard plastic on wood only 0.2 to 0.4. On a smooth table this arch would glide apart. The page tells you this number under \emph{Numbers}, as \emph{Needed friction}.
+But an arch has a price, too. Stand with your legs wide apart on a wet floor, and you know it: the feet want to slide outward. An arch pushes to the side with its feet, and somebody has to push back. In a stone bridge the rocks on both banks do this. In our program the floor is \emph{rough}, and a corner of a foot that presses on it does not slip. How rough does the floor have to be? Divide the force to the side by the force downward. For the arch in the picture this is \val{arch-grip}. A rubber sole on dry stone reaches about 1, but hard plastic on wood only 0.2 to 0.4. The page tells you this number under \emph{Numbers}, as \emph{Needed friction}.
+
+And if the floor is smoother than that? Put the arch on ice. An arch of loose stones glides apart and falls down. Ours does not, because its cubes hold on to each other. But now they have to do alone what the floor did before. The feet move outward a little, the arch opens at its lower side, and the strongest pull goes up from \val{arch-pull} to \val{arch-ice}. That is more than the beam needs. \emph{An arch is only an arch as long as somebody holds its feet.}
+
+\sub{Can a foot also turn on the spot?}
+Yes. Put your shoe flat on the floor and twist it. The floor holds it back, although nobody pushes it to the side. How strong is this hold? Let the shoe press with $P$, spread evenly over its sole. Every little piece of the sole then rubs with its share of $\mu P$, and it does so at some distance $r$ from the middle. The torque of a piece is its force times $r$. If you add up all pieces, you get $\mu P$ times the \emph{mean} distance $\bar r$ of the pieces from the middle. For a square with side 1 this mean is $\bar r=0.383$.
+
+A foot can be pushed and twisted at the same time. The program gives a part of the friction to the push and the rest to the twist. With the push $S$ and the twist $T$ it needs
+\[\mu=\frac{S+T/\bar r}{P}.\]
+Perhaps the floor could do it with a little less, but this much is surely enough. An example: a foot carries 2, is pushed with 0.4 and twisted with 0.2. The push alone needs $0.4/2=0.2$. Together it is $(0.4+0.2/0.383)/2=0.46$, more than twice as much. The first version of our program forgot the twist.
 
 \sub{How to find the forces in any shape}
 A dinosaur is neither an arm nor an arch. There is no formula for it. But there is a rule that is always true: \emph{whatever rests is in balance}. All forces on a module add up to nothing.
@@ -721,7 +758,7 @@ $x_2$ & 0 & 0.5 & 1 & 1.25 & 1.5 & 2\\\bottomrule
 \end{center}
 The simulator does the same with more unknowns. A module can shift in three directions and turn around three axes. That makes six unknowns, so there are 12{,}288 for 2{,}048 modules. And it is less patient. In every round it looks at which direction the error falls fastest, and it first moves whole blocks of modules at once, because news travels only one module per round otherwise. The method is called \emph{conjugate gradients} and is from 1952.
 
-One thing is special: the floor. To the side it holds on to every foot that presses on it. But it can only push and not pull, for our robot is not glued to it. So if a corner of a foot would have to pull, the program lets it go and computes everything again. Sometimes another corner then sinks into the floor and has to come back, and then the first one again, round and round. Our first program ran in such a circle with the mug, and we noticed it only because we ask a simple question after each calculation: \emph{does the floor carry as much as the robot weighs?} It did not. Now every step goes only as far as it brings the robot closer to rest.
+One thing is special: the floor. To the side it holds on to every corner of a foot that presses on it. But it can only push and not pull, for our robot is not glued to it. So if a corner would have to pull, the program lets it go and computes everything again. Sometimes another corner then sinks into the floor and has to come back, and then the first one again, round and round. Our first program ran in such a circle with the mug, and we noticed it only because we ask a simple question after each calculation: \emph{does the floor carry as much as the robot weighs?} It did not. Now the program remembers which corners have pressed in the rounds before. If the same ones come back, it knows that it goes round in a circle. From then on every step goes only as far as it brings the robot closer to rest.
 
 \sub{What it finds}
 \begin{plate}
@@ -787,20 +824,22 @@ fewer steps are claimed than there are & finds that the \emph{metrics} are wrong
 Computers round. In most programming languages $0.1+0.2$ is not quite $0.3$. If the center of mass lies exactly above the edge of the foot, such a tiny error could decide whether a robot stands. So the auditor uses whole numbers only. Take the mast of four modules with an arm of two. The center of mass is at $\frac{1+2}6$, and the edge is at $\frac12$. Is $\frac36<\frac12$? Multiply both sides by 12, and the question is whether $6<6$. It is not, and there is no doubt about it. So the robot falls.
 
 \sub{Write your own auditor}
-You need not trust ours. The one below has about fifty lines of Python, and you can read all of it. Four small parts are enough.
+You need not trust ours. The one below has 55 lines of Python, and you can read all of it. Four small parts are enough.
 \begin{itemize}
 \item \cmd{around} gives the six neighbors of a cell.
 \item \cmd{whole} asks whether some cells are one piece. It starts at the first one, goes to all neighbors and strikes them off a list. If the list is empty in the end, everybody was met.
 \item \cmd{carried} asks whether somebody at rest carries a move. For a slide it looks for two resting modules side by side. For a wrap it needs the pivot. Look at the four cells around an edge. They form a square, and the two diagonals of a square have the same middle. So
 \[\text{from}+\text{to}=\text{corner}+\text{pivot},\qquad\text{and therefore}\qquad\text{pivot}=\text{from}+\text{to}-\text{corner}.\]
-\item \cmd{check} plays the film. In each tick it sorts the modules into those that move and those that rest, writes down all booked cells and asks its questions.
+\item \cmd{check} plays the film. Before it starts, it looks at the first and the last picture: is each of them one piece, and no cell taken twice? And no move may begin before the film does. Then, in each tick, it sorts the modules into those that move and those that rest, writes down all booked cells and asks its questions.
 \end{itemize}
 
-\begin{plate}\lstinputlisting[linerange={12-61}]{small_auditor.py}\end{plate}
+\begin{plate}\lstinputlisting[linerange={13-67}]{small_auditor.py}\end{plate}
 
 \tryit{The program is in the folder \cmd{guides}. Make a plan in the simulator and choose \textbf{Export} in the menu with the three dots. Then type \cmd{python small_auditor.py shaper-heart.json}, with the name of your file. It should say ``All fine.'' Now open the file with a text editor, change a single number somewhere in the moves, and try again.}
 
-Among the tests of this project is one in which the small auditor and the big one judge the same 12{,}000 plans. Two thirds of these are damaged in some place. The two have never disagreed.
+Among the tests of this project is one in which the small auditor and the big one judge the same 16{,}500 plans. Three quarters of these are damaged in some place. The two agree on every single one.
+
+This was not always so. An earlier version of the small auditor went straight to tick 0 and started to ask its questions. A careful reader then wrote a plan in which a module jumps across the room in tick $-1$. The film begins at tick 0, so nobody saw the jump. The same reader gave it a robot in two pieces with no moves at all. Without a move there is no tick, without a tick there is no question, and the answer was ``All fine.'' The big auditor refused both. Why had our test not noticed? Because it never tried such plans: it damaged only the moves, and it never let one begin before tick 0. A test can only find what somebody thought of trying. That is why it is good to let others try, and to add every such surprise to the test. Now it damages the first and the last picture as well, and it shifts moves into the time before the film.
 
 \sub{A true story}
 Does this ever happen, that the auditor says no? It did, while we were writing this very page. We had made the planner several times faster. One of the tricks was to remember things. If a module wants to leave, the planner looks for a way around it that still links its neighbors. Such a search takes time. So it wrote the way down, and as long as all modules on it were still there, it did not search again.
@@ -983,7 +1022,8 @@ File & What is in it & Section\\\midrule
 \cmd{src/presets.js}, \cmd{src/bodies.js}, \cmd{src/drawings.js} & All shapes that have a name & \ref{wish}\\
 \cmd{src/pictures.js}, \cmd{src/meshes.js} & Reading pictures and 3D files & \ref{wish}\\
 \cmd{src/identify.js} & What a drawing looks like & \ref{see}\\
-\cmd{src/planner.js} & The four planners, pairs, prices and doors & \ref{who} to \ref{parallel}\\
+\cmd{src/pairing.js} & The cheapest pairs and their prices & \ref{who}\\
+\cmd{src/planner.js} & The four planners, losses and doors & \ref{who} to \ref{parallel}\\
 \cmd{src/timetable.js} & The timetable and the balance & \ref{parallel}, \ref{feet}\\
 \cmd{src/loads.js} & What the joints have to hold & \ref{loads}\\
 \cmd{tests/audit.js} & The auditor & \ref{audit}\\\bottomrule

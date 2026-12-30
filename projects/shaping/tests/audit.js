@@ -170,7 +170,8 @@ function follow({ floor, start, steps, find }) {
     const end = t + cells.length - 1,
       holds = via
         ? // The pivot is the fourth corner of the square.
-          [[find(from.x + to.x - via.x, from.y + to.y - via.y, from.z + to.z - via.z)]]
+          // In this order no number is larger than a coordinate, so none is rounded.
+          [[find(from.x + (to.x - via.x), from.y + (to.y - via.y), from.z + (to.z - via.z))]]
         : UNITS.filter((b) => b.every((d, i) => !d || !way[i])).map(([x, y, z]) => [
             find(from.x + x, from.y + y, from.z + z),
             find(to.x + x, to.y + y, to.z + z),
@@ -296,29 +297,37 @@ function supportArea(rests, t) {
     ]);
   return { x, y, corners: hull(squares) };
 }
-/** The smaller margin of the two moments of a tick. */
+/**
+ * The smallest margin in a tick, however fast every module goes. One that moves is somewhere between
+ * its cells of the moments t and t + 1, so the center of mass lies in a rectangle. The support area
+ * is convex: if the four corners of the rectangle are inside, so is all of it.
+ */
 function balance(now, t, area) {
   const n = now.length,
-    margins = [t, t + 1].map((moment) => {
-      // In half cells from the first foot, n times the center of mass is whole.
-      let x = 0,
-        y = 0;
-      for (const { begin, cells } of now) {
-        const c = cells[Math.min(moment - begin, cells.length - 1)];
-        x += 2 * (c.x - area.x);
-        y += 2 * (c.y - area.y);
-      }
+    low = { x: 0, y: 0 },
+    high = { x: 0, y: 0 };
+  // In half cells from the first foot, n times the center of mass is whole.
+  for (const { begin, cells } of now) {
+    const [a, b] = [t, t + 1].map((moment) => cells[Math.min(moment - begin, cells.length - 1)]);
+    for (const k of /** @type {const} */ (['x', 'y'])) {
+      low[k] += 2 * (Math.min(a[k], b[k]) - area[k]);
+      high[k] += 2 * (Math.max(a[k], b[k]) - area[k]);
+    }
+  }
+  let least = Infinity;
+  for (const x of new Set([low.x, high.x]))
+    for (const y of new Set([low.y, high.y])) {
       const margin = inset(area.corners, x, y, n) / 2;
       if (!(margin > LEAST_MARGIN))
         fail(
           'balance',
-          `The robot tips over in tick ${t}: at moment ${moment} its center of mass is at ` +
-            `x = ${area.x + x / n / 2}, y = ${area.y + y / n / 2}, and the margin is ${margin}.`,
+          `The robot can tip over in tick ${t}: its center of mass may come to ` +
+            `x = ${area.x + x / n / 2}, y = ${area.y + y / n / 2}, where the margin is ${margin}.`,
           t,
         );
-      return margin;
-    });
-  return Math.min(...margins);
+      least = Math.min(least, margin);
+    }
+  return least;
 }
 
 /**

@@ -3,6 +3,7 @@
  * library has those of its picture, and the shapes that the robots know by heart have a short list of rules. All
  * of them give a color for a place in the box around the shape, so they fit robots of every size. */
 const painted = require('./vendor/hues');
+const { broad } = require('./meshes');
 const { min, max, abs, floor, round, ceil, hypot } = Math;
 
 const NAMES = Object.fromEntries(
@@ -387,16 +388,19 @@ function paintMesh(triangles, colors, up = 'z') {
   const turn = up === 'y' ? (x, y, z) => [x, -z, y] : (x, y, z) => [x, y, z],
     low = [Infinity, Infinity, Infinity],
     high = [-Infinity, -Infinity, -Infinity];
+  // Triangles without a surface have no color either, and they do not belong to the box around the model.
   for (let i = 0; i < triangles.length; i += 3)
-    turn(triangles[i], triangles[i + 1], triangles[i + 2]).forEach((v, k) => {
-      low[k] = min(low[k], v);
-      high[k] = max(high[k], v);
-    });
+    if (broad(triangles, i - (i % 9)))
+      turn(triangles[i], triangles[i + 1], triangles[i + 2]).forEach((v, k) => {
+        low[k] = min(low[k], v);
+        high[k] = max(high[k], v);
+      });
   const span = high.map((v, k) => v - low[k]),
     field = max(...span) / BLOCK || 1,
     size = span.map((v) => max(1, ceil(v / field - 1e-6))),
     sums = tally(size);
   for (let t = 0; 9 * t < triangles.length; t++) {
+    if (!broad(triangles, 9 * t)) continue;
     const [a, b, c] = [0, 3, 6].map((k) =>
         turn(triangles[9 * t + k], triangles[9 * t + k + 1], triangles[9 * t + k + 2]).map(
           (v, axis) => (v - low[axis]) / field,
@@ -410,14 +414,18 @@ function paintMesh(triangles, colors, up = 'z') {
         64,
         max(1, ceil(1.5 * max(hypot(...u), hypot(...v), hypot(...u.map((x, k) => x - v[k]))))),
       ),
-      weight = max(area, 1e-9) / (steps * steps);
+      /** The color in the middle of one of the small triangles. All of them have the same area. */
+      dab = (p, q) => {
+        const at = a.map((x, k) => max(0, min(size[k] - 1, floor(x + p * u[k] + q * v[k])))),
+          color = colors(t, p, q);
+        if (color >= 0)
+          sums.add(at[0] + size[0] * (at[1] + size[1] * at[2]), color, area / (steps * steps));
+      };
+    // Every side is cut into equal parts. This gives small triangles that point one way or the other.
     for (let i = 0; i < steps; i++)
       for (let j = 0; i + j < steps; j++) {
-        const p = (i + 1 / 3) / steps,
-          q = (j + 1 / 3) / steps,
-          at = a.map((x, k) => max(0, min(size[k] - 1, floor(x + p * u[k] + q * v[k]))));
-        const color = colors(t, p, q);
-        if (color >= 0) sums.add(at[0] + size[0] * (at[1] + size[1] * at[2]), color, weight);
+        dab((i + 1 / 3) / steps, (j + 1 / 3) / steps);
+        if (i + j + 1 < steps) dab((i + 2 / 3) / steps, (j + 2 / 3) / steps);
       }
   }
   return worthIt(sums.paint());

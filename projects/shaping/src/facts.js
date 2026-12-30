@@ -197,7 +197,7 @@ export function createFacts({ seek, format }) {
             [
               'Strongest pull',
               weights(rested.pull),
-              'So much the magnets of one side must hold at least, if the sides cannot slide. One weight is that of one module.',
+              'So much the magnets of one side must hold at least, if the sides cannot slide and the floor is rough. One weight is that of one module.',
             ],
             [
               'Largest squeeze',
@@ -214,7 +214,7 @@ export function createFacts({ seek, format }) {
               : [
                   'Needed friction',
                   rested.grip < 0.005 ? 'None' : format(rested.grip, 2),
-                  'So rough must the floor be that no foot slips: the force to the side, divided by the force downward. Rubber on dry stone reaches about 1.',
+                  'So rough must the floor be that no foot slips or turns on the spot. Rubber on dry stone reaches about 1. On a smoother floor some feet slip a little, and the joints may have to hold more.',
                 ],
           ]
         : [['Load', '…', 'Working it out']],

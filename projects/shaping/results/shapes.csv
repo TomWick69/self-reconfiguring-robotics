@@ -670,7 +670,7 @@ lightning,true,128,1,1,0.806498,0,false,0,0,0,false,10x2x18,1
 lightning,false,256,1,1,0.856589,0,false,0,0,0,false,15x2x25,0
 lightning,true,256,1,1,0.856589,0,false,0,0,0,false,15x2x25,1
 lightning,false,512,1,1,0.883013,0,false,0,0,0,false,17x3x29,0
-lightning,true,512,1,1,0.693474,0,true,94,2,0,true,18x3x32,0
+lightning,true,512,1,1,0.830045,0,true,94,2,0,true,18x3x32,0
 drop,false,16,1,1,0.782526,0,false,0,0,0,false,4x1x6,0
 drop,true,16,1,1,0.782526,0,false,0,0,0,false,4x1x6,1
 drop,false,32,1,1,0.861207,0,false,0,0,3,false,5x1x10,0
@@ -802,7 +802,7 @@ note,true,128,1,1,0.84749,0,false,0,0,0,false,12x2x13,1
 note,false,256,1,1,0.847286,0,false,0,0,0,false,17x2x18,0
 note,true,256,1,1,0.847286,0,false,0,0,0,false,17x2x18,1
 note,false,512,0.992188,0.996078,0.899707,4,false,0,0,0,false,24x2x27,1
-note,true,512,0.996094,0.998043,0.693853,2,true,64,3,0,true,21x3x23,1
+note,true,512,0.996094,0.998043,0.852072,2,true,64,3,0,true,21x3x23,1
 sword,false,16,1,1,0.762177,0,false,0,0,12,false,5x1x12,0
 sword,true,16,1,1,0.762177,0,false,0,0,12,false,5x1x12,1
 sword,false,32,1,1,0.841051,0,false,0,0,6,false,8x1x13,0
@@ -814,7 +814,7 @@ sword,true,128,1,1,0.867376,0,false,0,0,0,false,11x2x18,1
 sword,false,256,1,1,0.88733,0,false,0,0,0,false,16x2x26,0
 sword,true,256,1,1,0.88733,0,false,0,0,0,false,16x2x26,1
 sword,false,512,0.996094,0.998043,0.886288,2,false,0,0,0,false,18x3x33,1
-sword,true,512,0.992188,0.996078,0.615544,4,true,120,1,0,true,18x4x31,1
+sword,true,512,0.992188,0.996078,0.786841,4,true,120,1,0,true,18x4x31,1
 hammer,false,16,0.941176,0.969697,0.835454,1,false,0,0,6,false,6x1x7,1
 hammer,true,16,0.941176,0.969697,0.835454,1,false,0,0,6,false,6x1x7,2
 hammer,false,32,0.96875,0.984127,0.880767,1,false,0,0,8,false,8x1x11,1
@@ -1138,7 +1138,7 @@ fork,true,128,1,1,0.808029,0,false,0,0,0,false,8x2x17,1
 fork,false,256,1,1,0.87382,0,false,0,0,0,false,10x2x24,0
 fork,true,256,1,1,0.87382,0,false,0,0,0,false,10x2x24,1
 fork,false,512,0.996094,0.998043,0.877429,2,false,0,0,0,false,12x3x31,1
-fork,true,512,1,1,0.676454,0,true,70,1,0,true,12x3x34,0
+fork,true,512,1,1,0.810056,0,true,70,1,0,true,12x3x34,0
 spoon,false,16,1,1,0.83878,0,false,0,0,4,false,3x1x8,0
 spoon,true,16,1,1,0.83878,0,false,0,0,4,false,3x1x8,1
 spoon,false,32,1,1,0.852584,0,false,0,0,6,false,5x1x12,0
@@ -1150,7 +1150,7 @@ spoon,true,128,1,1,0.890682,0,false,0,0,0,false,8x2x16,1
 spoon,false,256,1,1,0.906588,0,false,0,0,0,false,9x2x24,0
 spoon,true,256,1,1,0.906588,0,false,0,0,0,false,9x2x24,1
 spoon,false,512,1,1,0.932607,0,false,0,0,0,false,14x2x33,0
-spoon,true,512,0.988281,0.994106,0.651872,6,true,118,1,0,true,13x3x30,1
+spoon,true,512,0.988281,0.994106,0.86938,6,true,118,1,0,true,13x3x30,1
 candle,false,16,0.941176,0.969697,0.709256,1,false,0,0,4,false,5x1x6,1
 candle,true,16,0.941176,0.969697,0.709256,1,false,0,0,4,false,5x1x6,2
 candle,false,32,1,1,0.805165,0,false,0,0,7,false,7x1x12,0
@@ -1270,7 +1270,7 @@ pencil,true,128,1,1,0.927879,0,false,0,0,0,false,5x2x17,1
 pencil,false,256,0.992248,0.996109,0.915337,2,false,0,0,0,false,7x2x22,1
 pencil,true,256,0.992248,0.996109,0.915337,2,false,0,0,0,false,7x2x22,2
 pencil,false,512,0.996094,0.998043,0.947141,2,false,0,0,0,false,8x3x28,1
-pencil,true,512,1,1,0.581075,0,true,76,1,0,true,8x3x32,0
+pencil,true,512,1,1,0.798343,0,true,76,1,0,true,8x3x32,0
 laptop,false,16,0.888889,0.941176,0.57022,2,false,0,0,2,false,6x1x5,1
 laptop,true,16,0.888889,0.941176,0.57022,2,false,0,0,2,false,6x1x5,2
 laptop,false,32,0.941176,0.969697,0.828404,2,false,0,0,2,false,8x1x8,1
@@ -1378,7 +1378,7 @@ bed,true,128,1,1,0.951488,0,false,0,0,0,false,20x1x15,1
 bed,false,256,1,1,0.951488,0,false,0,0,0,false,20x2x15,0
 bed,true,256,1,1,0.951488,0,false,0,0,0,false,20x2x15,1
 bed,false,512,1,1,0.927601,0,false,0,0,0,false,27x2x21,0
-bed,true,512,0.996094,0.998043,0.694366,2,true,103,1,0,true,25x3x19,1
+bed,true,512,0.996094,0.998043,0.863872,2,true,103,1,0,true,25x3x19,1
 sofa,false,16,0.9375,0.967742,0.841815,1,false,0,0,2,false,5x1x4,1
 sofa,true,16,0.9375,0.967742,0.841815,1,false,0,0,2,false,5x1x4,2
 sofa,false,32,0.969697,0.984615,0.886849,1,false,0,0,2,false,7x1x6,1
@@ -1486,7 +1486,7 @@ planet,true,128,0.984496,0.992188,0.828223,2,false,0,0,2,false,14x2x9,3
 planet,false,256,1,1,0.87216,0,false,0,0,0,false,21x2x12,0
 planet,true,256,1,1,0.87216,0,false,0,0,0,false,21x2x12,1
 planet,false,512,1,1,0.908211,0,false,0,0,0,false,29x2x18,0
-planet,true,512,0.998047,0.999022,0.636738,1,true,97,1,0,true,26x3x15,1
+planet,true,512,0.998047,0.999022,0.849528,1,true,97,1,0,true,26x3x15,1
 thumb,false,16,1,1,0.745435,0,false,0,0,3,false,5x1x5,0
 thumb,true,16,1,1,0.745435,0,false,0,0,3,false,5x1x5,1
 thumb,false,32,0.969697,0.984615,0.864943,1,false,0,0,4,false,8x1x7,1

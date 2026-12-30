@@ -60,8 +60,11 @@ If it is on, `floor` is on too, and the structure must stand on the floor by its
 - The **feet** of tick `t` are the resting modules with `z = 0`. They touch the floor with their whole lower face, the square from `x - 1/2` to `x + 1/2` and from `y - 1/2` to `y + 1/2`. Modules that move and modules that are higher up are no feet, whatever they touch.
 - The **support area** of tick `t` is the convex hull of the squares of all feet. Without feet there is no support area.
 - The center of mass at a moment is the mean of the cells of all `n` modules at that moment. A module in the middle of a wrap is in its corner cell `w`.
-- The **margin** is the distance from the center of mass, seen from above, to the nearest edge of the support area. It is positive inside, zero on the edge and negative outside.
-- In every tick the margin must be greater than `1e-9`, both at moment `t` and at moment `t + 1`. In between the center of mass moves on a straight line, and the support area is convex, so this covers the whole tick.
+- In between nobody knows how fast each module is. In one tick a module that moves goes from one cell to the next, on a straight line along one axis. If `a`, `b`, `c` and `d` modules go towards +x, -x, +y and -y in this tick, and the center of mass is at `(x, y)` at moment `t`, then it always lies in the rectangle from `x - b/n` to `x + a/n` and from `y - d/n` to `y + c/n`.
+- The **margin** of a point is its distance, seen from above, to the nearest edge of the support area. It is positive inside, zero on the edge and negative outside. The margin of a tick is the smallest one of the four corners of its rectangle. The support area is convex, so no other point of the rectangle is closer to an edge.
+- In every tick the margin must be greater than `1e-9`. So the structure stands at every moment, whether the modules start softly, stop softly or are late.
+
+A robot whose cubes roll around an edge needs a little more room. The center of such a cube swings up to `(sqrt(2) - 1) / 2 = 0.207` cells farther out than the three cells of a wrap. These rules do not describe such robots.
 
 ## 8. A plan
 
@@ -119,6 +122,6 @@ It replays the plan from the start cells and accepts nothing that the plan claim
 | `support` | no resting module carries the move |
 | `backbone` | the backbone is empty or not connected |
 | `floor` | a cell below the floor |
-| `balance` | no feet, or a margin of `1e-9` or less |
+| `balance` | no feet, or a tick with a margin of `1e-9` or less |
 | `target` | the final cells are not the target cells |
 | `metrics` | a number in the plan differs from the replay |

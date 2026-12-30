@@ -10,9 +10,11 @@ const root = resolve(__dirname, '..'),
   thirds = ['0/3', '1/3', '2/3'];
 
 const planner =
-    'lattice ticks input shapes hard lockedBodies pairs memory distances mirrored chain balance'.split(' '),
+    'lattice ticks input shapes hard lockedBodies pairs several memory distances cheapest mirrored chain balance'.split(
+      ' ',
+    ),
   shapes =
-    'grids hollow rounded proportions patched drawings pictures meshes sculptures words refusals'.split(
+    'grids hollow rounded proportions patched drawings pictures meshes broken sculptures words refusals'.split(
       ' ',
     );
 const looks = 'load colors models match files clips'.split(' ');

@@ -302,6 +302,16 @@ with sync_playwright() as pw, tempfile.TemporaryDirectory() as folder:
         # A second drawing from the side.
         p.click('.sketch [data-kind=outlines]')
         assert 'right side' in blank(p)
+        # An answer is due after this click, but nothing may move the paper while the pen is on it.
+        side = p.locator('.pad canvas').nth(1)
+        place = side.bounding_box()
+        p.click('.sketch [data-tool=mirror]')
+        p.mouse.move(place['x'] + place['width'] / 2, place['y'] + place['height'] / 2)
+        p.mouse.down()
+        p.wait_for_timeout(400)
+        p.wait_for_function('!eye.busy')
+        assert side.bounding_box() == place
+        p.mouse.up()
         stroke(p, 1, [(-.2, -.3), (.2, -.3), (.2, .3), (-.2, .3), (-.2, -.3)], 4)
         assert seen(p)
         p.click('.keep')
@@ -704,7 +714,7 @@ with sync_playwright() as pw, tempfile.TemporaryDirectory() as folder:
           for (let t = 0; t < stage.ticks; t++) {
             const { cells, moving } = burden(stage, t);
             if (cells.length + moving.length !== 216) return false;
-            const sum = ShapeKernel.carry(cells, moving).reduce((a, b) => a + b, 0);
+            const sum = ShapeKernel.carry(cells, moving).weights.reduce((a, b) => a + b, 0);
             if (Math.abs(sum - 216) > 1e-6) return false;
           }
           return true;

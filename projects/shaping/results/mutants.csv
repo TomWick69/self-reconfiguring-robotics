@@ -427,548 +427,555 @@ change,line,kind,was,now,outcome
 425,170,operator,+,-,noticed
 426,170,number,1,2,noticed
 427,170,number,1,0,noticed
-428,171,condition,via ? // The pivot is the fourth corner of the square. [[find(from.x + to.x - vi,"[[find(from.x + to.x - via.x, from.y + to.y - via.y, from.z + to.z - via.z)]]",crashes
-429,171,condition,via ? // The pivot is the fourth corner of the square. [[find(from.x + to.x - vi,"UNITS.filter((b) => b.every((d, i) => !d || !way[i])).map(([x, y, z]) => [ find(",noticed
-430,173,operator,-,+,noticed
-431,173,operator,+,-,noticed
-432,173,name,from,to,noticed
-433,173,name,x,y,noticed
-434,173,name,to,from,noticed
-435,173,name,x,y,noticed
-436,173,name,x,y,noticed
-437,173,operator,-,+,noticed
-438,173,operator,+,-,noticed
-439,173,name,from,to,noticed
-440,173,name,y,z,noticed
-441,173,name,to,from,noticed
-442,173,name,y,z,noticed
-443,173,name,y,z,noticed
-444,173,operator,-,+,noticed
-445,173,operator,+,-,noticed
-446,173,name,from,to,noticed
-447,173,name,z,x,noticed
-448,173,name,to,from,noticed
-449,173,name,z,x,noticed
-450,173,name,z,x,noticed
-451,174,call dropped,"UNITS.filter((b) => b.every((d, i) => !d || !way[i]))",UNITS,missed
-452,174,name,b,a,crashes
-453,174,name,every,some,missed
-454,174,operator,||,&&,noticed
-455,174,one side only,!d || !way[i],!d,noticed
-456,174,one side only,!d || !way[i],!way[i],noticed
-457,174,sign dropped,!d,d,noticed
-458,174,sign dropped,!way[i],way[i],noticed
-459,174,name,i,j,crashes
-460,175,operator,+,-,noticed
-461,175,name,from,to,noticed
-462,175,name,x,y,noticed
-463,175,name,x,y,noticed
-464,175,operator,+,-,noticed
-465,175,name,from,to,noticed
-466,175,name,y,z,noticed
-467,175,name,y,z,noticed
-468,175,operator,+,-,noticed
-469,175,name,from,to,noticed
-470,175,name,z,x,noticed
-471,175,name,z,x,noticed
-472,176,operator,+,-,noticed
-473,176,name,to,from,noticed
-474,176,name,x,y,noticed
-475,176,name,x,y,noticed
-476,176,operator,+,-,noticed
-477,176,name,to,from,noticed
-478,176,name,y,z,noticed
-479,176,name,y,z,noticed
-480,176,operator,+,-,noticed
-481,176,name,to,from,noticed
-482,176,name,z,x,noticed
-483,176,name,z,x,noticed
-484,178,statement dropped,rest.end = t;,;,noticed
-485,178,name,end,begin,noticed
-486,179,statement dropped,"path.push( { begin: t, end, cells, holds }, { begin: end, end: Infinity, cells: ",;,crashes
-487,180,name,end,end: begin,crashes
-488,181,name,end,begin,crashes
-489,181,name,to,from,noticed
-490,189,condition,points.length < 2,true,noticed
-491,189,condition,points.length < 2,false,noticed
-492,189,operator,<,<=,missed
-493,189,operator,<,>=,noticed
-494,189,number,2,3,missed
-495,189,number,2,1,noticed
-496,190,operator,-,+,noticed
-497,190,operator,*,+,noticed
-498,190,operator,-,+,noticed
-499,190,name,bx,ax,noticed
-500,190,name,ax,bx,noticed
-501,190,operator,-,+,noticed
-502,190,name,ay,by,noticed
-503,190,operator,*,+,noticed
-504,190,operator,-,+,noticed
-505,190,name,by,ay,noticed
-506,190,name,ay,by,noticed
-507,190,operator,-,+,noticed
-508,190,name,ax,bx,noticed
-509,194,operator,&&,||,crashes
-510,194,one side only,"out.length > 1 && turn(out[out.length - 2], out[out.length - 1], p) <= 0",out.length > 1,noticed
-511,194,one side only,"out.length > 1 && turn(out[out.length - 2], out[out.length - 1], p) <= 0","turn(out[out.length - 2], out[out.length - 1], p) <= 0",crashes
-512,194,operator,>,>=,crashes
-513,194,operator,>,<=,crashes
-514,194,number,1,2,noticed
-515,194,number,1,0,crashes
-516,194,operator,<=,<,noticed
-517,194,operator,<=,>,noticed
-518,194,operator,-,+,crashes
-519,194,number,2,3,crashes
-520,194,number,2,1,noticed
-521,194,operator,-,+,crashes
-522,194,number,1,2,noticed
-523,194,number,1,0,crashes
-524,194,number,0,1,missed
-525,194,statement dropped,out.pop();,;,hangs
-526,195,statement dropped,out.push(p);,;,noticed
-527,197,call dropped,"out.slice(0, -1)",out,noticed
-528,197,number,0,1,noticed
-529,197,sign dropped,-1,1,noticed
-530,197,number,1,2,noticed
-531,197,number,1,0,noticed
-532,199,statement dropped,"points.sort((a, b) => a[0] - b[0] || a[1] - b[1]);",;,noticed
-533,199,operator,||,&&,noticed
-534,199,one side only,a[0] - b[0] || a[1] - b[1],a[0] - b[0],noticed
-535,199,one side only,a[0] - b[0] || a[1] - b[1],a[1] - b[1],noticed
-536,199,operator,-,+,noticed
-537,199,name,a,b,noticed
-538,199,number,0,1,noticed
-539,199,name,b,a,noticed
-540,199,number,0,1,noticed
-541,199,operator,-,+,noticed
-542,199,name,a,b,noticed
-543,199,number,1,2,noticed
-544,199,number,1,0,noticed
-545,199,name,b,a,noticed
-546,199,number,1,2,noticed
-547,199,number,1,0,noticed
-548,200,call dropped,points.reverse(),points,noticed
-549,208,number,1,2,noticed
-550,208,number,1,0,noticed
-551,209,statement dropped,"corners.forEach(([ax, ay], i) => { const [bx, by] = corners[(i + 1) % corners.le",;,noticed
-552,210,operator,%,*,crashes
-553,210,operator,+,-,crashes
-554,210,name,i,j,crashes
-555,210,number,1,2,noticed
-556,210,number,1,0,noticed
-557,211,operator,-,+,noticed
-558,211,name,bx,ax,noticed
-559,211,name,ax,bx,noticed
-560,212,operator,-,+,noticed
-561,212,name,by,ay,noticed
-562,212,name,ay,by,noticed
-563,213,operator,-,+,noticed
-564,213,name,x,y,noticed
-565,213,operator,*,+,noticed
-566,213,name,ax,bx,noticed
-567,214,operator,-,+,noticed
-568,214,name,y,z,crashes
-569,214,operator,*,+,noticed
-570,214,name,ay,by,noticed
-571,215,operator,-,+,noticed
-572,215,operator,*,+,noticed
-573,215,name,ex,ey,noticed
-574,215,name,py,px,noticed
-575,215,operator,*,+,noticed
-576,215,name,ey,ex,noticed
-577,215,name,px,py,noticed
-578,216,operator,+,-,noticed
-579,216,operator,*,+,noticed
-580,216,name,ex,ey,noticed
-581,216,name,px,py,noticed
-582,216,operator,*,+,noticed
-583,216,name,ey,ex,noticed
-584,216,name,py,px,noticed
-585,217,operator,+,-,noticed
-586,217,operator,*,+,noticed
-587,217,name,ex,ey,noticed
-588,217,name,ex,ey,noticed
-589,217,operator,*,+,noticed
-590,217,name,ey,ex,noticed
-591,217,name,ey,ex,noticed
-592,218,condition,cross < 0,true,noticed
-593,218,condition,cross < 0,false,noticed
-594,218,operator,<,<=,missed
-595,218,operator,<,>=,noticed
-596,218,number,0,1,missed
-597,218,statement dropped,side = -1;,;,noticed
-598,218,sign dropped,-1,1,noticed
-599,218,number,1,2,noticed
-600,218,number,1,0,noticed
-601,220,condition,along < 0,true,noticed
-602,220,condition,along < 0,false,noticed
-603,220,operator,<,<=,missed
-604,220,operator,<,>=,noticed
-605,220,number,0,1,missed
-606,220,statement dropped,"near = Math.min(near, Math.hypot(px, py));",;,missed
-607,220,name,min,max,noticed
-608,220,name,px,py,noticed
-609,220,name,py,px,noticed
-610,221,condition,along > n * long,true,noticed
-611,221,condition,along > n * long,false,noticed
-612,221,operator,>,>=,missed
-613,221,operator,>,<=,noticed
-614,221,operator,*,+,noticed
-615,221,statement dropped,"near = Math.min(near, Math.hypot(px - n * ex, py - n * ey));",;,missed
-616,221,name,min,max,noticed
-617,221,operator,-,+,noticed
-618,221,name,px,py,noticed
-619,221,operator,*,+,noticed
-620,221,name,ex,ey,missed
-621,221,operator,-,+,noticed
-622,221,name,py,px,noticed
-623,221,operator,*,+,noticed
-624,221,name,ey,ex,noticed
-625,222,statement dropped,"near = Math.min(near, Math.abs(cross) / Math.sqrt(long));",;,noticed
-626,222,name,min,max,noticed
-627,222,operator,/,*,noticed
-628,224,operator,/,*,noticed
-629,224,operator,*,+,noticed
-630,229,statement dropped,"now.forEach(({ holds, cells: [c] }, id) => { if (holds) return; // This cannot h",;,noticed
-631,229,name,now,before,crashes
-632,230,condition,holds,true,noticed
-633,230,condition,holds,false,noticed
-634,232,condition,rests.has(c),true,noticed
-635,232,condition,rests.has(c),false,missed
-636,232,name,rests,booked,crashes
-637,233,name,rests,booked,missed
-638,234,statement dropped,"fail('collision', `Modules ${other} and ${id} both rest in ${c.name} in tick ${t",;,missed
-639,234,error code,'collision','wrong',missed
-640,236,statement dropped,"rests.set(c, id);",;,noticed
-641,236,name,rests,booked,crashes
-642,238,condition,!rests.size,true,noticed
-643,238,condition,!rests.size,false,noticed
-644,238,sign dropped,!rests.size,rests.size,noticed
-645,238,name,rests,booked,crashes
-646,238,statement dropped,"fail('backbone', `No module rests in tick ${t}, so nothing carries them.`, t);",;,noticed
-647,238,error code,'backbone','wrong',noticed
-648,239,name,rests,booked,crashes
-649,245,statement dropped,"now.forEach((span, id) => span.holds && movers.push([id, span]));",;,noticed
-650,245,name,now,before,crashes
-651,245,operator,&&,||,noticed
-652,245,one side only,"span.holds && movers.push([id, span])",span.holds,noticed
-653,245,one side only,"span.holds && movers.push([id, span])","movers.push([id, span])",noticed
-654,250,condition,rests.has(c),true,noticed
-655,250,condition,rests.has(c),false,noticed
-656,250,name,rests,booked,noticed
-657,250,statement dropped,"stop('clearance', `module ${rests.get(c)} rests there`);",;,noticed
-658,250,error code,'clearance','wrong',noticed
-659,251,condition,booked.has(c),true,noticed
-660,251,condition,booked.has(c),false,noticed
-661,251,name,booked,rests,noticed
-662,251,statement dropped,"stop('collision', `module ${booked.get(c)} moves through it as well`);",;,noticed
-663,251,error code,'collision','wrong',noticed
-664,252,statement dropped,"booked.set(c, id);",;,noticed
-665,252,name,booked,rests,noticed
-666,254,number,0,1,noticed
-667,256,number,0,1,noticed
-668,256,operator,-,+,crashes
-669,256,number,1,2,noticed
-670,256,number,1,0,crashes
-671,257,call dropped,c.near.filter((d) => rests.has(d)),c.near,noticed
-672,257,name,rests,booked,noticed
-673,258,condition,!holds.some((group) => group.every((c) => rests.has(c))),true,noticed
-674,258,condition,!holds.some((group) => group.every((c) => rests.has(c))),false,noticed
-675,258,sign dropped,!holds.some((group) => group.every((c) => rests.has(c))),holds.some((group) => group.every((c) => rests.has(c))),noticed
-676,258,name,some,every,noticed
-677,258,name,every,some,noticed
-678,258,name,rests,booked,noticed
-679,259,statement dropped,"fail( 'support', `Module ${id} goes from ${from.name} to ${to.name} in tick ${t}",;,noticed
-680,260,error code,'support','wrong',noticed
-681,261,operator,+,-,noticed
-682,262,condition,cells.length > 2 ? 'its pivot does not rest.' : 'no two resting modules carry it,'its pivot does not rest.',missed
-683,262,condition,cells.length > 2 ? 'its pivot does not rest.' : 'no two resting modules carry it,'no two resting modules carry it.',missed
-684,262,operator,>,>=,missed
-685,262,operator,>,<=,missed
-686,262,number,2,3,missed
-687,262,number,2,1,missed
-688,266,condition,t === begin,true,noticed
-689,266,condition,t === begin,false,noticed
-690,266,operator,===,!==,noticed
-691,266,name,begin,end,noticed
-692,266,statement dropped,bonds += beside(from);,;,noticed
-693,266,operator,+=,-=,noticed
-694,266,operator,+=,=,noticed
-695,266,name,from,to,noticed
-696,267,condition,t === end - 1,true,noticed
-697,267,condition,t === end - 1,false,noticed
-698,267,operator,===,!==,noticed
-699,267,operator,-,+,noticed
-700,267,name,end,begin,noticed
-701,267,number,1,2,noticed
-702,267,number,1,0,noticed
-703,267,statement dropped,bonds += beside(to);,;,noticed
-704,267,operator,+=,-=,noticed
-705,267,operator,+=,=,noticed
-706,267,name,to,from,noticed
-707,273,name,rests,booked,crashes
-708,274,name,rests,booked,crashes
-709,275,condition,size < rests.size,true,noticed
-710,275,condition,size < rests.size,false,noticed
-711,275,operator,<,<=,noticed
-712,275,operator,<,>=,noticed
-713,275,name,rests,booked,crashes
-714,276,statement dropped,"fail( 'backbone', `The backbone falls apart in tick ${t}: only ${size} of ${rest",;,noticed
-715,277,error code,'backbone','wrong',noticed
-716,278,operator,+,-,noticed
-717,285,call dropped,[...rests.keys()].filter((c) => c.z === 0),[...rests.keys()],noticed
-718,285,name,rests,booked,crashes
-719,285,operator,===,!==,noticed
-720,285,name,z,x,noticed
-721,285,number,0,1,noticed
-722,286,condition,!feet.length,true,noticed
-723,286,condition,!feet.length,false,crashes
-724,286,sign dropped,!feet.length,feet.length,noticed
-725,286,statement dropped,"fail('balance', `No resting module touches the floor in tick ${t}.`, t);",;,crashes
-726,286,error code,'balance','wrong',noticed
-727,287,number,0,1,crashes
-728,290,operator,*,+,noticed
-729,290,number,2,3,noticed
-730,290,number,2,1,noticed
-731,290,operator,-,+,noticed
-732,290,name,x,y,noticed
-733,290,name,x,y,noticed
-734,290,operator,*,+,noticed
-735,290,number,2,3,noticed
-736,290,number,2,1,noticed
-737,290,operator,-,+,noticed
-738,290,name,y,z,noticed
-739,290,name,y,z,crashes
-740,292,operator,-,+,noticed
-741,292,name,i,j,noticed
-742,292,number,1,2,noticed
-743,292,number,1,0,noticed
-744,292,operator,-,+,noticed
-745,292,name,j,i,noticed
-746,292,number,1,2,noticed
-747,292,number,1,0,noticed
-748,293,operator,-,+,noticed
-749,293,name,i,j,noticed
-750,293,number,1,2,noticed
-751,293,number,1,0,noticed
-752,293,operator,+,-,noticed
-753,293,name,j,i,noticed
-754,293,number,1,2,noticed
-755,293,number,1,0,noticed
-756,294,operator,+,-,noticed
-757,294,name,i,j,noticed
-758,294,number,1,2,noticed
-759,294,number,1,0,noticed
-760,294,operator,-,+,noticed
-761,294,name,j,i,noticed
-762,294,number,1,2,noticed
-763,294,number,1,0,noticed
-764,295,operator,+,-,noticed
-765,295,name,i,j,noticed
-766,295,number,1,2,noticed
-767,295,number,1,0,noticed
-768,295,operator,+,-,noticed
-769,295,name,j,i,noticed
-770,295,number,1,2,noticed
-771,295,number,1,0,noticed
-772,297,name,x,x: y,noticed
-773,297,name,y,y: z,crashes
-774,301,name,now,before,crashes
-775,302,operator,+,-,crashes
-776,302,number,1,2,noticed
-777,302,number,1,0,noticed
-778,304,number,0,1,noticed
-779,305,number,0,1,noticed
-780,306,name,now,before,crashes
-781,307,name,min,max,crashes
-782,307,operator,-,+,noticed
-783,307,name,begin,end,crashes
-784,307,operator,-,+,crashes
-785,307,number,1,2,crashes
-786,307,number,1,0,crashes
-787,308,statement dropped,x += 2 * (c.x - area.x);,;,noticed
-788,308,operator,+=,-=,noticed
-789,308,operator,+=,=,noticed
-790,308,name,x,y,noticed
-791,308,operator,*,+,noticed
-792,308,number,2,3,noticed
-793,308,number,2,1,noticed
-794,308,operator,-,+,noticed
-795,308,name,x,y,noticed
-796,308,name,x,y,noticed
-797,309,statement dropped,y += 2 * (c.y - area.y);,;,noticed
-798,309,operator,+=,-=,noticed
-799,309,operator,+=,=,noticed
-800,309,name,y,z,crashes
-801,309,operator,*,+,noticed
-802,309,number,2,3,noticed
-803,309,number,2,1,noticed
-804,309,operator,-,+,noticed
-805,309,name,y,z,noticed
-806,309,name,y,z,noticed
-807,311,operator,/,*,noticed
-808,311,name,x,y,noticed
-809,311,name,y,z,crashes
-810,311,number,2,3,noticed
-811,311,number,2,1,noticed
-812,312,condition,!(margin > LEAST_MARGIN),true,noticed
-813,312,condition,!(margin > LEAST_MARGIN),false,noticed
-814,312,sign dropped,!(margin > LEAST_MARGIN),(margin > LEAST_MARGIN),noticed
-815,312,operator,>,>=,missed
-816,312,operator,>,<=,noticed
-817,313,statement dropped,"fail( 'balance', `The robot tips over in tick ${t}: at moment ${moment} its cent",;,noticed
-818,314,error code,'balance','wrong',noticed
-819,315,operator,+,-,noticed
-820,321,name,min,max,noticed
-821,336,flag,false,true,noticed
-822,340,operator,-,+,crashes
-823,340,number,1,2,crashes
-824,340,number,1,0,crashes
-825,340,number,0,1,crashes
-826,341,name,max,min,noticed
-827,341,operator,-,+,crashes
-828,341,number,1,2,crashes
-829,341,number,1,0,crashes
-830,341,name,begin,end,crashes
-831,341,number,0,1,noticed
-832,342,name,ticks,n,noticed
-833,342,number,0,1,noticed
-834,344,number,0,1,crashes
-835,347,number,0,1,noticed
-836,353,number,0,1,noticed
-837,353,operator,<=,<,noticed
-838,353,operator,<=,>,noticed
-839,353,name,ticks,n,noticed
-840,355,operator,<=,<,hangs
-841,355,operator,<=,>,crashes
-842,355,name,end,begin,crashes
-843,355,statement dropped,current[id]++;,;,hangs
-844,361,operator,||,&&,crashes
-845,361,one side only,"!before || now.some((s, id) => s !== before[id] && !(s.holds && before[id].holds",!before,noticed
-846,361,one side only,"!before || now.some((s, id) => s !== before[id] && !(s.holds && before[id].holds","now.some((s, id) => s !== before[id] && !(s.holds && before[id].holds))",crashes
-847,361,sign dropped,!before,before,crashes
-848,361,name,now,before,noticed
-849,361,name,some,every,noticed
-850,361,operator,&&,||,missed
-851,361,one side only,s !== before[id] && !(s.holds && before[id].holds),s !== before[id],missed
-852,361,one side only,s !== before[id] && !(s.holds && before[id].holds),!(s.holds && before[id].holds),missed
-853,361,operator,!==,===,noticed
-854,361,sign dropped,!(s.holds && before[id].holds),(s.holds && before[id].holds),noticed
-855,361,operator,&&,||,noticed
-856,361,one side only,s.holds && before[id].holds,s.holds,noticed
-857,361,one side only,s.holds && before[id].holds,before[id].holds,noticed
-858,362,condition,fresh,true,missed
-859,362,condition,fresh,false,crashes
-860,362,statement dropped,"rests = resting(now, t);",;,crashes
-861,362,name,rests,booked,crashes
-862,362,name,now,before,crashes
-863,363,statement dropped,"latches += checkMoves(now, t, rests);",;,noticed
-864,363,operator,+=,-=,noticed
-865,363,operator,+=,=,noticed
-866,363,name,now,before,crashes
-867,363,name,rests,booked,crashes
-868,364,condition,fresh,true,missed
-869,364,condition,fresh,false,noticed
-870,365,statement dropped,"checkBackbone(rests, t);",;,noticed
-871,365,name,rests,booked,crashes
-872,366,condition,support,true,noticed
-873,366,condition,support,false,crashes
-874,366,name,support,floor,crashes
-875,366,statement dropped,"area = supportArea(rests, t);",;,crashes
-876,366,name,rests,booked,crashes
-877,368,condition,support,true,crashes
-878,368,condition,support,false,noticed
-879,368,name,support,floor,crashes
-880,368,statement dropped,"margin = Math.min(margin, balance(now, t, area));",;,noticed
-881,368,name,min,max,noticed
-882,368,name,now,before,crashes
-883,369,statement dropped,"backbone = Math.min(backbone, rests.size);",;,noticed
-884,369,name,min,max,noticed
-885,369,name,rests,booked,crashes
-886,370,condition,rests.size < n,true,noticed
-887,370,condition,rests.size < n,false,noticed
-888,370,operator,<,<=,noticed
-889,370,operator,<,>=,noticed
-890,370,name,rests,booked,crashes
-891,370,statement dropped,moving[t++] = n - rests.size;,;,hangs
-892,370,operator,-,+,noticed
-893,370,name,rests,booked,crashes
-894,373,statement dropped,"t = now.reduce((next, { end }) => Math.min(next, end), Infinity);",;,hangs
-895,373,name,now,before,crashes
-896,373,name,min,max,noticed
-897,373,name,end,begin,crashes
-898,374,statement dropped,before = now;,;,missed
-899,374,name,now,before,missed
-900,377,name,target,start,crashes
-901,379,call dropped,target.filter((c) => !filled.has(c)),target,crashes
-902,379,name,target,start,crashes
-903,379,sign dropped,!filled.has(c),filled.has(c),crashes
-904,380,sign dropped,!empty.length,empty.length,crashes
-905,381,condition,!partial && !reached,true,crashes
-906,381,condition,!partial && !reached,false,noticed
-907,381,operator,&&,||,crashes
-908,381,one side only,!partial && !reached,!partial,crashes
-909,381,one side only,!partial && !reached,!reached,noticed
-910,381,sign dropped,!partial,partial,noticed
-911,381,sign dropped,!reached,reached,crashes
-912,382,sign dropped,!goal.has(c),goal.has(c),noticed
-913,383,statement dropped,"fail( 'target', `At the end (tick ${ticks}) the target is not reached. Module ${",;,noticed
-914,384,error code,'target','wrong',noticed
-915,385,operator,+,-,noticed
-916,387,name,ticks,n,noticed
-917,391,condition,!partial && !ok,true,noticed
-918,391,condition,!partial && !ok,false,noticed
-919,391,operator,&&,||,noticed
-920,391,one side only,!partial && !ok,!partial,noticed
-921,391,one side only,!partial && !ok,!ok,noticed
-922,391,sign dropped,!partial,partial,noticed
-923,391,sign dropped,!ok,ok,noticed
-924,391,statement dropped,"fail('target', `The planner itself says that the plan failed: ${reason}`);",;,noticed
-925,391,error code,'target','wrong',noticed
-926,393,call dropped,steps.filter((s) => !s.via),steps,noticed
-927,393,sign dropped,!s.via,s.via,noticed
-928,394,operator,-,+,noticed
-929,394,name,slides,wraps,crashes
-930,396,name,ticks,ticks: n,noticed
-931,397,operator,+,-,noticed
-932,397,name,slides,wraps,noticed
-933,397,operator,*,+,noticed
-934,397,number,2,3,noticed
-935,397,number,2,1,noticed
-936,397,name,wraps,slides,noticed
-937,398,name,slides,slides: wraps,noticed
-938,399,name,wraps,wraps: slides,noticed
-939,400,name,max,min,noticed
-940,400,name,a,b,noticed
-941,400,name,b,a,noticed
-942,400,number,0,1,noticed
-943,401,call dropped,"start.filter((c, id) => goal.has(c) && paths[id].length === 1)",start,noticed
-944,401,name,start,target,noticed
-945,401,operator,&&,||,noticed
-946,401,one side only,goal.has(c) && paths[id].length === 1,goal.has(c),noticed
-947,401,one side only,goal.has(c) && paths[id].length === 1,paths[id].length === 1,noticed
-948,401,operator,===,!==,noticed
-949,401,number,1,2,noticed
-950,401,number,1,0,noticed
-951,403,call dropped,"steps.filter(({ from, to }) => to.z > from.z)",steps,noticed
-952,403,operator,>,>=,noticed
-953,403,operator,>,<=,noticed
-954,403,name,to,from,noticed
-955,403,name,z,x,noticed
-956,403,name,from,to,noticed
-957,403,name,z,x,noticed
-958,407,condition,"!Object.hasOwn(numbers, name)",true,noticed
-959,407,condition,"!Object.hasOwn(numbers, name)",false,missed
-960,407,sign dropped,"!Object.hasOwn(numbers, name)","Object.hasOwn(numbers, name)",noticed
-961,408,statement dropped,"fail('metrics', `The plan claims a number ""${name}"", but RULES.md does not know ",;,missed
-962,408,error code,'metrics','wrong',noticed
-963,409,condition,claim !== numbers[name],true,noticed
-964,409,condition,claim !== numbers[name],false,noticed
-965,409,operator,!==,===,noticed
-966,410,statement dropped,"fail( 'metrics', `The plan claims ${name} = ${typeof claim === 'number' ? claim ",;,noticed
-967,411,error code,'metrics','wrong',noticed
-968,412,operator,+,-,missed
-969,416,condition,support ? margin : null,margin,noticed
-970,416,condition,support ? margin : null,null,noticed
-971,416,name,support,floor,crashes
-972,419,statement dropped,"module.exports = { audit, AuditError };",;,crashes
+428,171,condition,via ? // The pivot is the fourth corner of the square. // In this order no numbe,"[[find(from.x + (to.x - via.x), from.y + (to.y - via.y), from.z + (to.z - via.z)",crashes
+429,171,condition,via ? // The pivot is the fourth corner of the square. // In this order no numbe,"UNITS.filter((b) => b.every((d, i) => !d || !way[i])).map(([x, y, z]) => [ find(",noticed
+430,174,operator,+,-,noticed
+431,174,name,from,to,noticed
+432,174,name,x,y,noticed
+433,174,operator,-,+,noticed
+434,174,name,to,from,noticed
+435,174,name,x,y,noticed
+436,174,name,x,y,noticed
+437,174,operator,+,-,noticed
+438,174,name,from,to,noticed
+439,174,name,y,z,noticed
+440,174,operator,-,+,noticed
+441,174,name,to,from,noticed
+442,174,name,y,z,noticed
+443,174,name,y,z,noticed
+444,174,operator,+,-,noticed
+445,174,name,from,to,noticed
+446,174,name,z,x,noticed
+447,174,operator,-,+,noticed
+448,174,name,to,from,noticed
+449,174,name,z,x,noticed
+450,174,name,z,x,noticed
+451,175,call dropped,"UNITS.filter((b) => b.every((d, i) => !d || !way[i]))",UNITS,missed
+452,175,name,b,a,crashes
+453,175,name,every,some,missed
+454,175,operator,||,&&,noticed
+455,175,one side only,!d || !way[i],!d,noticed
+456,175,one side only,!d || !way[i],!way[i],noticed
+457,175,sign dropped,!d,d,noticed
+458,175,sign dropped,!way[i],way[i],noticed
+459,175,name,i,j,crashes
+460,176,operator,+,-,noticed
+461,176,name,from,to,noticed
+462,176,name,x,y,noticed
+463,176,name,x,y,noticed
+464,176,operator,+,-,noticed
+465,176,name,from,to,noticed
+466,176,name,y,z,noticed
+467,176,name,y,z,noticed
+468,176,operator,+,-,noticed
+469,176,name,from,to,noticed
+470,176,name,z,x,noticed
+471,176,name,z,x,noticed
+472,177,operator,+,-,noticed
+473,177,name,to,from,noticed
+474,177,name,x,y,noticed
+475,177,name,x,y,noticed
+476,177,operator,+,-,noticed
+477,177,name,to,from,noticed
+478,177,name,y,z,noticed
+479,177,name,y,z,noticed
+480,177,operator,+,-,noticed
+481,177,name,to,from,noticed
+482,177,name,z,x,noticed
+483,177,name,z,x,noticed
+484,179,statement dropped,rest.end = t;,;,noticed
+485,179,name,end,begin,noticed
+486,180,statement dropped,"path.push( { begin: t, end, cells, holds }, { begin: end, end: Infinity, cells: ",;,crashes
+487,181,name,end,end: begin,crashes
+488,182,name,end,begin,crashes
+489,182,name,to,from,noticed
+490,190,condition,points.length < 2,true,noticed
+491,190,condition,points.length < 2,false,noticed
+492,190,operator,<,<=,missed
+493,190,operator,<,>=,noticed
+494,190,number,2,3,missed
+495,190,number,2,1,noticed
+496,191,operator,-,+,noticed
+497,191,operator,*,+,noticed
+498,191,operator,-,+,noticed
+499,191,name,bx,ax,noticed
+500,191,name,ax,bx,noticed
+501,191,operator,-,+,noticed
+502,191,name,ay,by,noticed
+503,191,operator,*,+,noticed
+504,191,operator,-,+,noticed
+505,191,name,by,ay,noticed
+506,191,name,ay,by,noticed
+507,191,operator,-,+,noticed
+508,191,name,ax,bx,noticed
+509,195,operator,&&,||,crashes
+510,195,one side only,"out.length > 1 && turn(out[out.length - 2], out[out.length - 1], p) <= 0",out.length > 1,noticed
+511,195,one side only,"out.length > 1 && turn(out[out.length - 2], out[out.length - 1], p) <= 0","turn(out[out.length - 2], out[out.length - 1], p) <= 0",crashes
+512,195,operator,>,>=,crashes
+513,195,operator,>,<=,crashes
+514,195,number,1,2,noticed
+515,195,number,1,0,crashes
+516,195,operator,<=,<,noticed
+517,195,operator,<=,>,noticed
+518,195,operator,-,+,crashes
+519,195,number,2,3,crashes
+520,195,number,2,1,noticed
+521,195,operator,-,+,crashes
+522,195,number,1,2,noticed
+523,195,number,1,0,crashes
+524,195,number,0,1,missed
+525,195,statement dropped,out.pop();,;,hangs
+526,196,statement dropped,out.push(p);,;,noticed
+527,198,call dropped,"out.slice(0, -1)",out,noticed
+528,198,number,0,1,noticed
+529,198,sign dropped,-1,1,noticed
+530,198,number,1,2,noticed
+531,198,number,1,0,noticed
+532,200,statement dropped,"points.sort((a, b) => a[0] - b[0] || a[1] - b[1]);",;,noticed
+533,200,operator,||,&&,noticed
+534,200,one side only,a[0] - b[0] || a[1] - b[1],a[0] - b[0],noticed
+535,200,one side only,a[0] - b[0] || a[1] - b[1],a[1] - b[1],noticed
+536,200,operator,-,+,noticed
+537,200,name,a,b,noticed
+538,200,number,0,1,noticed
+539,200,name,b,a,noticed
+540,200,number,0,1,noticed
+541,200,operator,-,+,noticed
+542,200,name,a,b,noticed
+543,200,number,1,2,noticed
+544,200,number,1,0,noticed
+545,200,name,b,a,noticed
+546,200,number,1,2,noticed
+547,200,number,1,0,noticed
+548,201,call dropped,points.reverse(),points,noticed
+549,209,number,1,2,noticed
+550,209,number,1,0,noticed
+551,210,statement dropped,"corners.forEach(([ax, ay], i) => { const [bx, by] = corners[(i + 1) % corners.le",;,noticed
+552,211,operator,%,*,crashes
+553,211,operator,+,-,crashes
+554,211,name,i,j,crashes
+555,211,number,1,2,noticed
+556,211,number,1,0,noticed
+557,212,operator,-,+,noticed
+558,212,name,bx,ax,noticed
+559,212,name,ax,bx,noticed
+560,213,operator,-,+,noticed
+561,213,name,by,ay,noticed
+562,213,name,ay,by,noticed
+563,214,operator,-,+,noticed
+564,214,name,x,y,noticed
+565,214,operator,*,+,noticed
+566,214,name,ax,bx,noticed
+567,215,operator,-,+,noticed
+568,215,name,y,z,crashes
+569,215,operator,*,+,noticed
+570,215,name,ay,by,noticed
+571,216,operator,-,+,noticed
+572,216,operator,*,+,noticed
+573,216,name,ex,ey,noticed
+574,216,name,py,px,noticed
+575,216,operator,*,+,noticed
+576,216,name,ey,ex,noticed
+577,216,name,px,py,noticed
+578,217,operator,+,-,noticed
+579,217,operator,*,+,noticed
+580,217,name,ex,ey,noticed
+581,217,name,px,py,noticed
+582,217,operator,*,+,noticed
+583,217,name,ey,ex,noticed
+584,217,name,py,px,noticed
+585,218,operator,+,-,noticed
+586,218,operator,*,+,noticed
+587,218,name,ex,ey,noticed
+588,218,name,ex,ey,noticed
+589,218,operator,*,+,noticed
+590,218,name,ey,ex,noticed
+591,218,name,ey,ex,noticed
+592,219,condition,cross < 0,true,noticed
+593,219,condition,cross < 0,false,noticed
+594,219,operator,<,<=,missed
+595,219,operator,<,>=,noticed
+596,219,number,0,1,missed
+597,219,statement dropped,side = -1;,;,noticed
+598,219,sign dropped,-1,1,noticed
+599,219,number,1,2,noticed
+600,219,number,1,0,noticed
+601,221,condition,along < 0,true,noticed
+602,221,condition,along < 0,false,noticed
+603,221,operator,<,<=,missed
+604,221,operator,<,>=,noticed
+605,221,number,0,1,missed
+606,221,statement dropped,"near = Math.min(near, Math.hypot(px, py));",;,missed
+607,221,name,min,max,noticed
+608,221,name,px,py,noticed
+609,221,name,py,px,noticed
+610,222,condition,along > n * long,true,noticed
+611,222,condition,along > n * long,false,noticed
+612,222,operator,>,>=,missed
+613,222,operator,>,<=,noticed
+614,222,operator,*,+,noticed
+615,222,statement dropped,"near = Math.min(near, Math.hypot(px - n * ex, py - n * ey));",;,missed
+616,222,name,min,max,noticed
+617,222,operator,-,+,noticed
+618,222,name,px,py,noticed
+619,222,operator,*,+,noticed
+620,222,name,ex,ey,missed
+621,222,operator,-,+,noticed
+622,222,name,py,px,noticed
+623,222,operator,*,+,noticed
+624,222,name,ey,ex,noticed
+625,223,statement dropped,"near = Math.min(near, Math.abs(cross) / Math.sqrt(long));",;,noticed
+626,223,name,min,max,noticed
+627,223,operator,/,*,noticed
+628,225,operator,/,*,noticed
+629,225,operator,*,+,noticed
+630,230,statement dropped,"now.forEach(({ holds, cells: [c] }, id) => { if (holds) return; // This cannot h",;,noticed
+631,230,name,now,before,crashes
+632,231,condition,holds,true,noticed
+633,231,condition,holds,false,noticed
+634,233,condition,rests.has(c),true,noticed
+635,233,condition,rests.has(c),false,missed
+636,233,name,rests,booked,crashes
+637,234,name,rests,booked,missed
+638,235,statement dropped,"fail('collision', `Modules ${other} and ${id} both rest in ${c.name} in tick ${t",;,missed
+639,235,error code,'collision','wrong',missed
+640,237,statement dropped,"rests.set(c, id);",;,noticed
+641,237,name,rests,booked,crashes
+642,239,condition,!rests.size,true,noticed
+643,239,condition,!rests.size,false,noticed
+644,239,sign dropped,!rests.size,rests.size,noticed
+645,239,name,rests,booked,crashes
+646,239,statement dropped,"fail('backbone', `No module rests in tick ${t}, so nothing carries them.`, t);",;,noticed
+647,239,error code,'backbone','wrong',noticed
+648,240,name,rests,booked,crashes
+649,246,statement dropped,"now.forEach((span, id) => span.holds && movers.push([id, span]));",;,noticed
+650,246,name,now,before,crashes
+651,246,operator,&&,||,noticed
+652,246,one side only,"span.holds && movers.push([id, span])",span.holds,noticed
+653,246,one side only,"span.holds && movers.push([id, span])","movers.push([id, span])",noticed
+654,251,condition,rests.has(c),true,noticed
+655,251,condition,rests.has(c),false,noticed
+656,251,name,rests,booked,noticed
+657,251,statement dropped,"stop('clearance', `module ${rests.get(c)} rests there`);",;,noticed
+658,251,error code,'clearance','wrong',noticed
+659,252,condition,booked.has(c),true,noticed
+660,252,condition,booked.has(c),false,noticed
+661,252,name,booked,rests,noticed
+662,252,statement dropped,"stop('collision', `module ${booked.get(c)} moves through it as well`);",;,noticed
+663,252,error code,'collision','wrong',noticed
+664,253,statement dropped,"booked.set(c, id);",;,noticed
+665,253,name,booked,rests,noticed
+666,255,number,0,1,noticed
+667,257,number,0,1,noticed
+668,257,operator,-,+,crashes
+669,257,number,1,2,noticed
+670,257,number,1,0,crashes
+671,258,call dropped,c.near.filter((d) => rests.has(d)),c.near,noticed
+672,258,name,rests,booked,noticed
+673,259,condition,!holds.some((group) => group.every((c) => rests.has(c))),true,noticed
+674,259,condition,!holds.some((group) => group.every((c) => rests.has(c))),false,noticed
+675,259,sign dropped,!holds.some((group) => group.every((c) => rests.has(c))),holds.some((group) => group.every((c) => rests.has(c))),noticed
+676,259,name,some,every,noticed
+677,259,name,every,some,noticed
+678,259,name,rests,booked,noticed
+679,260,statement dropped,"fail( 'support', `Module ${id} goes from ${from.name} to ${to.name} in tick ${t}",;,noticed
+680,261,error code,'support','wrong',noticed
+681,262,operator,+,-,noticed
+682,263,condition,cells.length > 2 ? 'its pivot does not rest.' : 'no two resting modules carry it,'its pivot does not rest.',missed
+683,263,condition,cells.length > 2 ? 'its pivot does not rest.' : 'no two resting modules carry it,'no two resting modules carry it.',missed
+684,263,operator,>,>=,missed
+685,263,operator,>,<=,missed
+686,263,number,2,3,missed
+687,263,number,2,1,missed
+688,267,condition,t === begin,true,noticed
+689,267,condition,t === begin,false,noticed
+690,267,operator,===,!==,noticed
+691,267,name,begin,end,noticed
+692,267,statement dropped,bonds += beside(from);,;,noticed
+693,267,operator,+=,-=,noticed
+694,267,operator,+=,=,noticed
+695,267,name,from,to,noticed
+696,268,condition,t === end - 1,true,noticed
+697,268,condition,t === end - 1,false,noticed
+698,268,operator,===,!==,noticed
+699,268,operator,-,+,noticed
+700,268,name,end,begin,noticed
+701,268,number,1,2,noticed
+702,268,number,1,0,noticed
+703,268,statement dropped,bonds += beside(to);,;,noticed
+704,268,operator,+=,-=,noticed
+705,268,operator,+=,=,noticed
+706,268,name,to,from,noticed
+707,274,name,rests,booked,crashes
+708,275,name,rests,booked,crashes
+709,276,condition,size < rests.size,true,noticed
+710,276,condition,size < rests.size,false,noticed
+711,276,operator,<,<=,noticed
+712,276,operator,<,>=,noticed
+713,276,name,rests,booked,crashes
+714,277,statement dropped,"fail( 'backbone', `The backbone falls apart in tick ${t}: only ${size} of ${rest",;,noticed
+715,278,error code,'backbone','wrong',noticed
+716,279,operator,+,-,noticed
+717,286,call dropped,[...rests.keys()].filter((c) => c.z === 0),[...rests.keys()],noticed
+718,286,name,rests,booked,crashes
+719,286,operator,===,!==,noticed
+720,286,name,z,x,noticed
+721,286,number,0,1,noticed
+722,287,condition,!feet.length,true,noticed
+723,287,condition,!feet.length,false,crashes
+724,287,sign dropped,!feet.length,feet.length,noticed
+725,287,statement dropped,"fail('balance', `No resting module touches the floor in tick ${t}.`, t);",;,crashes
+726,287,error code,'balance','wrong',noticed
+727,288,number,0,1,crashes
+728,291,operator,*,+,noticed
+729,291,number,2,3,noticed
+730,291,number,2,1,noticed
+731,291,operator,-,+,noticed
+732,291,name,x,y,noticed
+733,291,name,x,y,noticed
+734,291,operator,*,+,noticed
+735,291,number,2,3,noticed
+736,291,number,2,1,noticed
+737,291,operator,-,+,noticed
+738,291,name,y,z,noticed
+739,291,name,y,z,crashes
+740,293,operator,-,+,noticed
+741,293,name,i,j,noticed
+742,293,number,1,2,noticed
+743,293,number,1,0,noticed
+744,293,operator,-,+,noticed
+745,293,name,j,i,noticed
+746,293,number,1,2,noticed
+747,293,number,1,0,noticed
+748,294,operator,-,+,noticed
+749,294,name,i,j,noticed
+750,294,number,1,2,noticed
+751,294,number,1,0,noticed
+752,294,operator,+,-,noticed
+753,294,name,j,i,noticed
+754,294,number,1,2,noticed
+755,294,number,1,0,noticed
+756,295,operator,+,-,noticed
+757,295,name,i,j,noticed
+758,295,number,1,2,noticed
+759,295,number,1,0,noticed
+760,295,operator,-,+,noticed
+761,295,name,j,i,noticed
+762,295,number,1,2,noticed
+763,295,number,1,0,noticed
+764,296,operator,+,-,noticed
+765,296,name,i,j,noticed
+766,296,number,1,2,noticed
+767,296,number,1,0,noticed
+768,296,operator,+,-,noticed
+769,296,name,j,i,noticed
+770,296,number,1,2,noticed
+771,296,number,1,0,noticed
+772,298,name,x,x: y,noticed
+773,298,name,y,y: z,crashes
+774,306,name,now,before,crashes
+775,307,number,0,1,noticed
+776,307,number,0,1,noticed
+777,308,number,0,1,noticed
+778,308,number,0,1,noticed
+779,310,name,now,before,crashes
+780,311,operator,+,-,crashes
+781,311,number,1,2,noticed
+782,311,number,1,0,noticed
+783,311,name,min,max,crashes
+784,311,operator,-,+,noticed
+785,311,name,begin,end,crashes
+786,311,operator,-,+,crashes
+787,311,number,1,2,crashes
+788,311,number,1,0,crashes
+789,313,statement dropped,"low[k] += 2 * (Math.min(a[k], b[k]) - area[k]);",;,noticed
+790,313,operator,+=,-=,noticed
+791,313,operator,+=,=,noticed
+792,313,operator,*,+,noticed
+793,313,number,2,3,noticed
+794,313,number,2,1,noticed
+795,313,operator,-,+,noticed
+796,313,name,min,max,noticed
+797,313,name,a,b,noticed
+798,313,name,b,a,noticed
+799,314,statement dropped,"high[k] += 2 * (Math.max(a[k], b[k]) - area[k]);",;,noticed
+800,314,operator,+=,-=,noticed
+801,314,operator,+=,=,noticed
+802,314,operator,*,+,noticed
+803,314,number,2,3,noticed
+804,314,number,2,1,noticed
+805,314,operator,-,+,noticed
+806,314,name,max,min,noticed
+807,314,name,a,b,noticed
+808,314,name,b,a,noticed
+809,318,name,x,y,noticed
+810,318,name,x,y,noticed
+811,319,name,y,z,noticed
+812,319,name,y,z,noticed
+813,320,operator,/,*,noticed
+814,320,name,x,y,noticed
+815,320,name,y,z,crashes
+816,320,number,2,3,noticed
+817,320,number,2,1,noticed
+818,321,condition,!(margin > LEAST_MARGIN),true,noticed
+819,321,condition,!(margin > LEAST_MARGIN),false,noticed
+820,321,sign dropped,!(margin > LEAST_MARGIN),(margin > LEAST_MARGIN),noticed
+821,321,operator,>,>=,missed
+822,321,operator,>,<=,noticed
+823,322,statement dropped,"fail( 'balance', `The robot can tip over in tick ${t}: its center of mass may co",;,noticed
+824,323,error code,'balance','wrong',noticed
+825,324,operator,+,-,noticed
+826,328,statement dropped,"least = Math.min(least, margin);",;,noticed
+827,328,name,min,max,noticed
+828,345,flag,false,true,noticed
+829,349,operator,-,+,crashes
+830,349,number,1,2,crashes
+831,349,number,1,0,crashes
+832,349,number,0,1,crashes
+833,350,name,max,min,noticed
+834,350,operator,-,+,crashes
+835,350,number,1,2,crashes
+836,350,number,1,0,crashes
+837,350,name,begin,end,crashes
+838,350,number,0,1,noticed
+839,351,name,ticks,n,noticed
+840,351,number,0,1,noticed
+841,353,number,0,1,crashes
+842,356,number,0,1,noticed
+843,362,number,0,1,noticed
+844,362,operator,<=,<,noticed
+845,362,operator,<=,>,noticed
+846,362,name,ticks,n,noticed
+847,364,operator,<=,<,hangs
+848,364,operator,<=,>,crashes
+849,364,name,end,begin,crashes
+850,364,statement dropped,current[id]++;,;,hangs
+851,370,operator,||,&&,crashes
+852,370,one side only,"!before || now.some((s, id) => s !== before[id] && !(s.holds && before[id].holds",!before,noticed
+853,370,one side only,"!before || now.some((s, id) => s !== before[id] && !(s.holds && before[id].holds","now.some((s, id) => s !== before[id] && !(s.holds && before[id].holds))",crashes
+854,370,sign dropped,!before,before,crashes
+855,370,name,now,before,noticed
+856,370,name,some,every,noticed
+857,370,operator,&&,||,missed
+858,370,one side only,s !== before[id] && !(s.holds && before[id].holds),s !== before[id],missed
+859,370,one side only,s !== before[id] && !(s.holds && before[id].holds),!(s.holds && before[id].holds),missed
+860,370,operator,!==,===,noticed
+861,370,sign dropped,!(s.holds && before[id].holds),(s.holds && before[id].holds),noticed
+862,370,operator,&&,||,noticed
+863,370,one side only,s.holds && before[id].holds,s.holds,noticed
+864,370,one side only,s.holds && before[id].holds,before[id].holds,noticed
+865,371,condition,fresh,true,missed
+866,371,condition,fresh,false,crashes
+867,371,statement dropped,"rests = resting(now, t);",;,crashes
+868,371,name,rests,booked,crashes
+869,371,name,now,before,crashes
+870,372,statement dropped,"latches += checkMoves(now, t, rests);",;,noticed
+871,372,operator,+=,-=,noticed
+872,372,operator,+=,=,noticed
+873,372,name,now,before,crashes
+874,372,name,rests,booked,crashes
+875,373,condition,fresh,true,missed
+876,373,condition,fresh,false,noticed
+877,374,statement dropped,"checkBackbone(rests, t);",;,noticed
+878,374,name,rests,booked,crashes
+879,375,condition,support,true,noticed
+880,375,condition,support,false,crashes
+881,375,name,support,floor,crashes
+882,375,statement dropped,"area = supportArea(rests, t);",;,crashes
+883,375,name,rests,booked,crashes
+884,377,condition,support,true,crashes
+885,377,condition,support,false,noticed
+886,377,name,support,floor,crashes
+887,377,statement dropped,"margin = Math.min(margin, balance(now, t, area));",;,noticed
+888,377,name,min,max,noticed
+889,377,name,now,before,crashes
+890,378,statement dropped,"backbone = Math.min(backbone, rests.size);",;,noticed
+891,378,name,min,max,noticed
+892,378,name,rests,booked,crashes
+893,379,condition,rests.size < n,true,noticed
+894,379,condition,rests.size < n,false,noticed
+895,379,operator,<,<=,noticed
+896,379,operator,<,>=,noticed
+897,379,name,rests,booked,crashes
+898,379,statement dropped,moving[t++] = n - rests.size;,;,hangs
+899,379,operator,-,+,noticed
+900,379,name,rests,booked,crashes
+901,382,statement dropped,"t = now.reduce((next, { end }) => Math.min(next, end), Infinity);",;,hangs
+902,382,name,now,before,crashes
+903,382,name,min,max,noticed
+904,382,name,end,begin,crashes
+905,383,statement dropped,before = now;,;,missed
+906,383,name,now,before,missed
+907,386,name,target,start,crashes
+908,388,call dropped,target.filter((c) => !filled.has(c)),target,crashes
+909,388,name,target,start,crashes
+910,388,sign dropped,!filled.has(c),filled.has(c),crashes
+911,389,sign dropped,!empty.length,empty.length,crashes
+912,390,condition,!partial && !reached,true,crashes
+913,390,condition,!partial && !reached,false,noticed
+914,390,operator,&&,||,crashes
+915,390,one side only,!partial && !reached,!partial,crashes
+916,390,one side only,!partial && !reached,!reached,noticed
+917,390,sign dropped,!partial,partial,noticed
+918,390,sign dropped,!reached,reached,crashes
+919,391,sign dropped,!goal.has(c),goal.has(c),noticed
+920,392,statement dropped,"fail( 'target', `At the end (tick ${ticks}) the target is not reached. Module ${",;,noticed
+921,393,error code,'target','wrong',noticed
+922,394,operator,+,-,noticed
+923,396,name,ticks,n,noticed
+924,400,condition,!partial && !ok,true,noticed
+925,400,condition,!partial && !ok,false,noticed
+926,400,operator,&&,||,noticed
+927,400,one side only,!partial && !ok,!partial,noticed
+928,400,one side only,!partial && !ok,!ok,noticed
+929,400,sign dropped,!partial,partial,noticed
+930,400,sign dropped,!ok,ok,noticed
+931,400,statement dropped,"fail('target', `The planner itself says that the plan failed: ${reason}`);",;,noticed
+932,400,error code,'target','wrong',noticed
+933,402,call dropped,steps.filter((s) => !s.via),steps,noticed
+934,402,sign dropped,!s.via,s.via,noticed
+935,403,operator,-,+,noticed
+936,403,name,slides,wraps,crashes
+937,405,name,ticks,ticks: n,noticed
+938,406,operator,+,-,noticed
+939,406,name,slides,wraps,noticed
+940,406,operator,*,+,noticed
+941,406,number,2,3,noticed
+942,406,number,2,1,noticed
+943,406,name,wraps,slides,noticed
+944,407,name,slides,slides: wraps,noticed
+945,408,name,wraps,wraps: slides,noticed
+946,409,name,max,min,noticed
+947,409,name,a,b,noticed
+948,409,name,b,a,noticed
+949,409,number,0,1,noticed
+950,410,call dropped,"start.filter((c, id) => goal.has(c) && paths[id].length === 1)",start,noticed
+951,410,name,start,target,noticed
+952,410,operator,&&,||,noticed
+953,410,one side only,goal.has(c) && paths[id].length === 1,goal.has(c),noticed
+954,410,one side only,goal.has(c) && paths[id].length === 1,paths[id].length === 1,noticed
+955,410,operator,===,!==,noticed
+956,410,number,1,2,noticed
+957,410,number,1,0,noticed
+958,412,call dropped,"steps.filter(({ from, to }) => to.z > from.z)",steps,noticed
+959,412,operator,>,>=,noticed
+960,412,operator,>,<=,noticed
+961,412,name,to,from,noticed
+962,412,name,z,x,noticed
+963,412,name,from,to,noticed
+964,412,name,z,x,noticed
+965,416,condition,"!Object.hasOwn(numbers, name)",true,noticed
+966,416,condition,"!Object.hasOwn(numbers, name)",false,missed
+967,416,sign dropped,"!Object.hasOwn(numbers, name)","Object.hasOwn(numbers, name)",noticed
+968,417,statement dropped,"fail('metrics', `The plan claims a number ""${name}"", but RULES.md does not know ",;,missed
+969,417,error code,'metrics','wrong',noticed
+970,418,condition,claim !== numbers[name],true,noticed
+971,418,condition,claim !== numbers[name],false,noticed
+972,418,operator,!==,===,noticed
+973,419,statement dropped,"fail( 'metrics', `The plan claims ${name} = ${typeof claim === 'number' ? claim ",;,noticed
+974,420,error code,'metrics','wrong',noticed
+975,421,operator,+,-,missed
+976,425,condition,support ? margin : null,margin,noticed
+977,425,condition,support ? margin : null,null,noticed
+978,425,name,support,floor,crashes
+979,428,statement dropped,"module.exports = { audit, AuditError };",;,crashes

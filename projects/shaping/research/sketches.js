@@ -189,19 +189,25 @@ function work({ id, seeds, from = 0 }) {
   };
   const numbers = Array.from({ length: seeds }, (_, k) => from + k + 1);
   if (!id) return [count('nothing', numbers.map(unknown), identifyMask)];
-  const models = numbers.map((k) => {
+  const turned = ([x, y, z], k) =>
+      [
+        [x, y, z],
+        [-y, x, z],
+        [-x, -y, z],
+        [y, -x, z],
+      ][k % 4],
+    /** On its back, on its face and on both sides */
+    lying = ([x, y, z], k) =>
+      [
+        [x, z, -y],
+        [x, -z, y],
+        [z, y, -x],
+        [-z, y, x],
+      ][k % 4],
     // The model stands turned by quarters, as a file from somewhere else may do.
-    const { cells } = makeShape({ type: 'preset', id }, 64 + ((k * 97) % 449));
-    return cells.map(
-      ([x, y, z]) =>
-        [
-          [x, y, z],
-          [-y, x, z],
-          [-x, -y, z],
-          [y, -x, z],
-        ][k % 4],
+    models = numbers.map((k) =>
+      makeShape({ type: 'preset', id }, 64 + ((k * 97) % 449)).cells.map((c) => turned(c, k)),
     );
-  });
   return [
     ...Object.entries(KINDS).map(([kind, options]) =>
       count(
@@ -211,6 +217,12 @@ function work({ id, seeds, from = 0 }) {
       ),
     ),
     count('model', models, identifyCells),
+    // The same models have fallen over.
+    count(
+      'lying',
+      models.map((cells, i) => cells.map((c) => lying(c, i + (i >> 2)))),
+      identifyCells,
+    ),
   ];
 }
 

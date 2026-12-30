@@ -126,14 +126,11 @@ function peel(block, open) {
   inner.fill(0);
   for (let i = 0; i < data.length; i++) {
     if (!data[i]) continue;
+    // Below an open skin the body goes on as it is, so nobody in the lowest layer looks down.
     const bottom = open && floor(i / layer) === block.rim;
     let out = false;
     for (const s of near)
       if (!data[i + s] || (!data[i - s] && !(bottom && s >= layer - w))) out = true;
-    // Below an open skin the body goes on, so the lowest layer looks sideways only.
-    if (bottom && !out)
-      for (const s of [layer - 1, layer + 1, layer - w, layer + w])
-        if (!data[i - s + layer]) out = true;
     if (!out) inner[i] = 1;
   }
   for (let i = 0; i < data.length; i++) if (inner[i]) data[i] = 0;
@@ -952,28 +949,31 @@ function finely(draft, fine = 4) {
           data[i] = 1;
   return { volume: new Volume(size, data), from: [0, 0, under * step], step: [step, step, step] };
 }
+/** The part of an ideal body that is not deeper than one module below the surface. */
+function rind(whole, step) {
+  const { flat, depths, data } = whole,
+    [w, d, h] = whole.size,
+    own = data.slice(),
+    // In front of a flat picture and behind it there is no empty voxel.
+    pad = flat ? 0 : 1,
+    thick = flat ? Math.sqrt(step[0] * step[2]) : Math.cbrt(step[0] * step[1] * step[2]);
+  for (let z = 0, i = 0; z < h; z++)
+    for (let y = 0; y < d; y++)
+      for (let x = 0; x < w; x++, i++)
+        if (depths[x + 1 + (w + 2) * (y + pad + (d + 2 * pad) * (z + 1))] - 0.5 >= thick)
+          own[i] = 0;
+  return new Volume(whole.size, own);
+}
 /** Overlap of the final cells with the ideal shape itself, measured on a much finer grid. */
 function likeness(draft, data) {
   const { block } = draft,
     { from, step, volume: whole } = draft.ideal ? draft.ideal() : finely(draft),
     layers = whole.flat ? block.size[1] : 1,
-    open = draft.solid?.skin === 'open';
-  let volume = whole;
-  if (draft.void?.some(Boolean)) {
-    // The ideal skin is one module thick.
-    const [w, d, h] = whole.size,
-      deep = whole.depths,
-      own = whole.data.slice(),
-      thick = Math.cbrt(step[0] * step[1] * step[2]);
-    for (let z = 0, i = 0; z < h; z++)
-      for (let y = 0; y < d; y++)
-        for (let x = 0; x < w; x++, i++)
-          if (deep[x + 1 + (w + 2) * (y + 1 + (d + 2) * (z + 1))] - 0.5 >= thick) own[i] = 0;
-    volume = new Volume(whole.size, own);
-  }
-  const grid = [block.w, whole.flat ? 1 : block.d, block.h],
+    open = draft.solid?.skin === 'open',
+    grid = [block.w, whole.flat ? 1 : block.d, block.h],
     start = from.map((v, k) => (whole.flat && k === 1 ? 0 : v - block.rim * step[k])),
-    shares = volume.shares(start, step, grid);
+    full = whole.shares(start, step, grid),
+    hollow = draft.void?.some(Boolean) ? rind(whole, step).shares(start, step, grid) : full;
   let both = 0,
     n = 0,
     ideal = 0;
@@ -983,7 +983,11 @@ function likeness(draft, data) {
         const inside =
             (!open || z >= block.rim) &&
             (whole.flat ? y >= block.rim && y < block.rim + layers : true),
-          share = inside ? shares[x + grid[0] * ((whole.flat ? 0 : y) + grid[1] * z)] : 0;
+          // A flat picture that is hollow keeps its front and its back. Only the layers in between are a rim.
+          plate = whole.flat && (y === block.rim || y === block.rim + layers - 1),
+          share = inside
+            ? (plate ? full : hollow)[x + grid[0] * ((whole.flat ? 0 : y) + grid[1] * z)]
+            : 0;
         ideal += share;
         if (data[i]) {
           n++;
@@ -1179,6 +1183,23 @@ function realize(spec, n, o) {
   throw Error('This kind of shape is unknown.');
 }
 /**
+ * The last shape that was built, before anything was changed in it. Whoever looks for the best place among dead modules
+ * asks for many numbers of cells with the same base.
+ * @type {{ spec: any, key: string, made: any, data: Uint8Array } | null}
+ */
+let last = null;
+/** Build a shape, or take the last one if it is the same. */
+function recall(spec, n, o) {
+  const key = [n, o.hollow, o.ground].join();
+  if (last?.spec !== spec || last?.key !== key) {
+    const made = realize(spec, n, o);
+    last = { spec, key, made, data: made.best.draft.block.data.slice() };
+  }
+  const { made, data } = /** @type {NonNullable<typeof last>} */ (last);
+  made.best.draft.block.data.set(data);
+  return { ...made };
+}
+/**
  * Build a shape with exactly n cells. With base it is the shape for that many cells, but with a few of the
  * least visible ones taken away or added until there are n. So it differs from it as little as possible.
  * @param {any} spec @param {number} n
@@ -1190,7 +1211,7 @@ function makeShape(spec, n, options = {}) {
     if (!Number.isInteger(count) || count < LEAST || count > MOST)
       throw Error('Choose a whole number of modules from ' + LEAST + ' to ' + MOST + '.');
   if (!spec || typeof spec !== 'object') throw Error('No shape was given.');
-  let made = realize(spec, o.base, o);
+  let made = recall(spec, o.base, o);
   if (o.base !== n) {
     made.best = patched(made.best, n);
     // There may be no room for so many more cells around it, or too few that can go.

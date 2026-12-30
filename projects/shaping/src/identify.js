@@ -844,29 +844,41 @@ function clear(design, modules) {
   }
   return best;
 }
-/** The round body of a shape with at least so many modules. */
-function plump(own, modules) {
-  for (let k = 3; ; k *= 1.08) {
-    const solid = own.make(k, 1),
-      { data } = points(solid, max(...solid.size));
-    if (data.reduce((a, b) => a + b, 0) >= modules) return solid;
-  }
+/** The round body of a shape with at least so many modules. Both kinds of looks need some of them. */
+const plumps = new Map();
+function plump(id, modules) {
+  const key = id + modules;
+  if (!plumps.has(key))
+    for (let k = 3; ; k *= 1.08) {
+      const solid = rounded[id].make(k, 1),
+        [w, d, h] = solid.size;
+      // A body never fills more than the box around it.
+      if (w * d * h < modules) continue;
+      const { data } = points(solid, max(w, d, h));
+      if (data.reduce((a, b) => a + b, 0) < modules) continue;
+      plumps.set(key, solid);
+      break;
+    }
+  return plumps.get(key);
 }
 /** A solid as a block of points. */
 function points(solid, most) {
   const f = most / max(...solid.size),
     size = solid.size.map((v) => max(1, round(v * f))),
     lo = solid.lo ?? [-solid.size[0] / 2, -solid.size[1] / 2, 0],
+    [xs, ys, zs] = size.map((many, k) =>
+      Float64Array.from({ length: many }, (_, v) => lo[k] + ((v + 0.5) * solid.size[k]) / many),
+    ),
     data = new Uint8Array(size[0] * size[1] * size[2]);
-  for (let z = 0, i = 0; z < size[2]; z++)
-    for (let y = 0; y < size[1]; y++)
-      for (let x = 0; x < size[0]; x++, i++) {
-        const at = [x, y, z].map((v, k) => lo[k] + ((v + 0.5) * solid.size[k]) / size[k]);
-        if (solid.depth(at[0], at[1], at[2]) > 0) data[i] = 1;
-      }
+  let i = 0;
+  for (const z of zs)
+    for (const y of ys) for (const x of xs) data[i++] = solid.depth(x, y, z) > 0 ? 1 : 0;
   return { size, data };
 }
-/** Shadow of a block of points on the plane that a viewer sees: from the front, the right or above. */
+/**
+ * Shadow of a block of points on the plane that a viewer sees: from the front, the right or above. room tells what is
+ * behind it, as logarithms: how deep the block is for its size, and how much of this depth is filled.
+ */
 function shadow({ size: [w, d, h], data }, view) {
   const wide = view === 'side' ? d : w,
     high = view === 'top' ? d : h,
@@ -876,7 +888,14 @@ function shadow({ size: [w, d, h], data }, view) {
       for (let x = 0; x < w; x++, i++)
         if (data[i])
           out[(view === 'side' ? y : x) + wide * (view === 'top' ? d - 1 - y : h - 1 - z)] = 1;
-  return { width: wide, height: high, data: out };
+  const count = (list) => list.reduce((a, b) => a + b, 0),
+    deep = view === 'side' ? w : view === 'top' ? h : d;
+  return {
+    width: wide,
+    height: high,
+    data: out,
+    room: [log(deep / max(wide, high)), log(count(data) / (count(out) * deep))],
+  };
 }
 
 /** Things that people draw from above, and one that they draw from the side as well. */
@@ -907,18 +926,19 @@ function looks() {
     if (!mask.data.includes(1)) return;
     const own = look(mask),
       holes = airy(mask);
-    const play = PLAY[match.id];
-    known.push({ match, cost, play, holes, look: own });
+    const play = PLAY[match.id],
+      { room } = mask;
+    known.push({ match, cost, play, holes, room, look: own });
     const other = { ...own, fine: mirror(own.fine), soft: mirror(own.soft) };
     if (!match.letter && overlap(own.fine, other.fine) < 0.97)
-      known.push({ match, cost: cost + 0.005, play, holes, look: other });
+      known.push({ match, cost: cost + 0.005, play, holes, room, look: other });
   };
   for (const design of list) {
     const match = { id: design.id, name: design.name, spec: { type: 'preset', id: design.id } };
     // Large robots become a round body, which looks a little different from the picture.
     if (rounded[design.id])
       for (const modules of [rounded[design.id].from, 1200]) {
-        const block = points(plump(rounded[design.id], modules), 40);
+        const block = points(plump(design.id, modules), 40);
         for (const view of VIEWS[design.id] ?? ['front']) add(match, shadow(block, view), 0);
       }
     if (design.picture) {
@@ -1136,7 +1156,8 @@ function tilts({ width: w, data }) {
 }
 
 /** Below this score nothing is similar enough. */
-const LIMIT = 0.74;
+const LIMIT = 0.74,
+  SURE = 0.9;
 /** The best few of all scores, each shape once. */
 function ranking(scores, most = 6) {
   const matches = scores
@@ -1144,8 +1165,15 @@ function ranking(scores, most = 6) {
     .slice(0, most);
   return { matches, best: matches.length && matches[0].score >= LIMIT ? matches[0] : null };
 }
-/** Compare a drawing with the outlines of all shapes, letters and digits. */
-function identifyMask(mask) {
+/** A square plate looks like a cube from its broad side, but there is not enough room behind it for one. */
+const cramped = (own, other) =>
+  other ? 0.1 * (max(0, abs(own[0] - other[0]) - 0.3) + max(0, abs(own[1] - other[1]) - 0.1)) : 0;
+/**
+ * Compare a drawing with the outlines of all shapes, letters and digits.
+ * @param {{ width: number, height: number, data: ArrayLike<number> }} mask
+ * @param {number[]} [room] what is behind the drawing, if it is the broad side of a plate, see shadow()
+ */
+function identifyMask(mask, room) {
   if (!mask?.data || mask.data.length !== mask.width * mask.height)
     throw Error('The drawing is damaged.');
   const small = tidy(shrunk(mask)),
@@ -1171,7 +1199,8 @@ function identifyMask(mask) {
     for (const tilt of tilts(picture)) {
       const own = look(picture, tilt);
       for (const other of looks()) {
-        const price = cost + other.cost + holey(holes, other.holes);
+        const price =
+          cost + other.cost + holey(holes, other.holes) + (room ? cramped(room, other.room) : 0);
         first.push({
           picture,
           tilt,
@@ -1290,7 +1319,7 @@ function solids() {
         ...body(cells, (c) => c),
       });
     };
-    if (rounded[design.id]) add(points(plump(rounded[design.id], 1200), 24), false);
+    if (rounded[design.id]) add(points(plump(design.id, 1200), 24), false);
     if (!design.picture) add(points(clear(design, 2500), 24), false);
     else if (design.turn) add(sampleVolume(fromTurning(design.picture(), design.name)), false);
     else if (design.sculpt) add(sampleVolume(fromSculpted(design.picture(), design.name)), false);
@@ -1319,39 +1348,69 @@ for (const up of [0, 1, 2, 3, 4, 5])
       },
     });
   }
-/** What one sees of a thin plate from its broad side, as a picture. null if the cells are no plate. */
-function face(cells) {
+/**
+ * What one sees of a thin plate from its broad side, as pictures in all quarter turns. null if the cells are no plate.
+ * A plate that stands is most likely upright. One that lies on the floor is seen from above, and nobody knows which
+ * side was up.
+ */
+function faces(cells) {
   const span = [0, 1, 2].map((k) => {
       const own = cells.map((c) => c[k]);
       return [min(...own), max(...own)];
     }),
     size = span.map(([low, high]) => high - low + 1),
-    thin = size[0] < size[1] ? 0 : 1,
-    wide = 1 - thin;
-  if (size[thin] > 0.45 * min(size[wide], size[2])) return null;
-  const f = max(1, floor(96 / max(size[wide], size[2]))),
-    mask = {
-      width: size[wide] * f,
-      height: size[2] * f,
-      data: new Uint8Array(size[wide] * size[2] * f * f),
-    };
-  for (const c of cells)
-    for (let v = 0; v < f; v++)
-      for (let u = 0; u < f; u++) {
-        const x = (c[wide] - span[wide][0]) * f + u,
-          y = (span[2][1] - c[2]) * f + v;
-        mask.data[x + mask.width * y] = 1;
-      }
-  return mask;
+    lies = size[2] < min(size[0], size[1]),
+    thin = lies ? 2 : size[0] < size[1] ? 0 : 1,
+    [across, up] = [0, 1, 2].filter((k) => k !== thin);
+  if (size[thin] > 0.45 * min(size[across], size[up])) return null;
+  const f = max(1, floor(96 / max(size[across], size[up]))),
+    /** The plate as a picture. Two of the three axes go to the right and up, perhaps backwards. */
+    draw = (right, high, [a, b], cost) => {
+      const mask = {
+          width: size[right] * f,
+          height: size[high] * f,
+          data: new Uint8Array(size[right] * size[high] * f * f),
+        },
+        from = (c, k, way) => (way > 0 ? c[k] - span[k][0] : span[k][1] - c[k]) * f;
+      for (const c of cells)
+        for (let v = 0; v < f; v++)
+          for (let u = 0; u < f; u++)
+            mask.data[from(c, right, a) + u + mask.width * (from(c, high, -b) + v)] = 1;
+      return { mask, cost };
+    },
+    first = draw(across, up, [1, 1], 0),
+    cost = lies ? 0.01 : 0.04;
+  return {
+    room: [
+      log(size[thin] / max(size[across], size[up])),
+      log((cells.length * f * f) / (first.mask.data.reduce((a, b) => a + b, 0) * size[thin])),
+    ],
+    pictures: [
+      first,
+      draw(up, across, [-1, 1], cost),
+      draw(across, up, [-1, -1], cost),
+      draw(up, across, [1, -1], cost),
+    ],
+  };
 }
 /** Compare a sculpture or a model made of cells with all solids, for all quarter turns. */
 function identifyCells(cells) {
   if (!Array.isArray(cells) || !cells.length) return { matches: [], best: null };
   const scores = new Map(),
     { full, empty } = stuffed(cells),
-    plate = face(cells);
+    plate = faces(cells);
   // The picture on a plate says more than its volume.
-  if (plate) for (const match of identifyMask(plate).matches) scores.set(match.name, match);
+  let best = 0;
+  for (const { mask, cost } of plate?.pictures ?? []) {
+    // Whoever is recognized at once need not be turned.
+    if (best > SURE) break;
+    for (const match of identifyMask(mask, plate.room).matches) {
+      const score = max(0, match.score - cost);
+      best = max(best, score);
+      if (score > (scores.get(match.name)?.score ?? -1))
+        scores.set(match.name, { ...match, score });
+    }
+  }
   for (const { cost, turn } of TURNS) {
     const own = body(full, turn);
     for (const other of solids()) {
@@ -1387,4 +1446,9 @@ function stuffed(cells) {
   return { full: more.length ? cells.concat(more) : cells, empty: more.length };
 }
 
-module.exports = { identifyText, identifyMask, identifyCells, filled, signs };
+/** The first question about a picture or a solid takes a few seconds. Afterwards everything is ready. */
+function prepare() {
+  looks();
+  solids();
+}
+module.exports = { identifyText, identifyMask, identifyCells, prepare, filled, signs };

@@ -4,6 +4,17 @@
  * neighbors in the same array. */
 'use strict';
 
+/** Whole boxes are kept in memory. This many cells fit into any computer, and only thin diagonal shapes need more. */
+const ROOM = 2 ** 24;
+/** The number of cells in a box, if that is not too much. */
+function roomy(w, d, h) {
+  if (w * d * h > ROOM)
+    throw Error(
+      'This would need a box of ' + [w, d, h].join(' × ') + ' cells, and that is too much room.',
+    );
+  return w * d * h;
+}
+
 /** A box of cells from lo to lo + size, plus a rim. The first cell of the array is lo - rim. */
 class Block {
   constructor(lo, size, rim = 2) {
@@ -13,7 +24,7 @@ class Block {
     this.w = size[0] + 2 * rim;
     this.d = size[1] + 2 * rim;
     this.h = size[2] + 2 * rim;
-    this.length = this.w * this.d * this.h;
+    this.length = roomy(this.w, this.d, this.h);
     this.data = new Uint8Array(this.length);
     this.steps = [1, -1, this.w, -this.w, this.w * this.d, -this.w * this.d];
   }
@@ -193,4 +204,4 @@ function voids(cells) {
   return out;
 }
 
-module.exports = { Block, pieces, enclosed, articulation, connected, cutCells, voids };
+module.exports = { roomy, Block, pieces, enclosed, articulation, connected, cutCells, voids };

@@ -5,7 +5,7 @@
  * node tests/looks.js colors     one group */
 'use strict';
 const assert = require('node:assert/strict'),
-  { loads, carry, PULL, SHIFT, BEND, TWIST, FLOOR, EDGE } = require('../src/loads'),
+  { loads, carry, PULL, SHIFT, BEND, TWIST, FLOOR, SIDE, EDGE } = require('../src/loads'),
   { dye, paintPicture, paintMesh, rules, NAMES } = require('../src/hues'),
   { presets, library, makeShape, maskFromImage, parseMesh } = require('../src/shapes'),
   { plan, half, settle, align } = require('../src/planner'),
@@ -40,6 +40,7 @@ function gauss(a, b) {
   }
   return b;
 }
+const minusOf = (a, b) => a.map((v, k) => v - b[k]);
 const cross = (a, b) => [
   a[1] * b[2] - a[2] * b[1],
   a[2] * b[0] - a[0] * b[2],
@@ -72,10 +73,33 @@ function hold(force, [a, b]) {
   return high;
 }
 /**
+ * Friction that is enough for a foot whose corners get these forces. The pressure is spread evenly over a rectangle
+ * around the point on which it acts. A part of the friction holds the push, and the rest the turn around that point.
+ */
+function rub(corners) {
+  const sum = (f) => corners.reduce((s, c) => s + f(c), 0),
+    press = sum((c) => c.up);
+  if (!(press > 0)) return 0;
+  const [x, y] = [0, 1].map((k) => sum((c) => c.up * c.at[k]) / press),
+    turn = abs(sum((c) => (c.at[0] - x) * c.side[1] - (c.at[1] - y) * c.side[0])),
+    [a, b] = [x, y].map((v) => 0.5 - abs(v));
+  let mean = 0;
+  // The middle of every tile of a fine grid
+  for (let i = 0; i < 200; i++)
+    for (let j = 0; j < 200; j++)
+      mean += hypot((a * (i + 0.5)) / 100 - a, (b * (j + 0.5)) / 100 - b) / 40000;
+  return (
+    (hypot(...[0, 1].map((k) => sum((c) => c.side[k]))) + (turn > 1e-9 ? turn / mean : 0)) / press
+  );
+}
+/**
  * The same model, written down as springs between points of rigid cubes and solved with a full matrix. The
  * floor corners that press are found by trying: whoever pulls lets go, whoever sinks in presses again.
+ * @param {number[][]} cells
+ * @param {{ i: number, at: number[], weight: number }[]} [extra] weights at other cells that rigid arms of modules carry
+ * @param {boolean} [ice] nothing holds the feet to the side
  */
-function dense(cells) {
+function dense(cells, extra = [], ice = false) {
   const n = cells.length,
     unit = [0, 1, 2].map((k) => [0, 1, 2].map((i) => +(i === k))),
     /** How far a point of cube i goes along d, for each of its six unknowns. */
@@ -115,14 +139,11 @@ function dense(cells) {
                 [-0.5, 0.5].map((y) => ({
                   k: FLOOR / 4,
                   on: true,
+                  at: [x, y],
                   w: [slide(i, [x, y, -0.5], unit[2])],
+                  sides: [0, 1].map((d) => ({ k: SIDE, w: [slide(i, [x, y, -0.5], unit[d])] })),
                 })),
               ),
-              grip: [
-                { k: 2 * SHIFT, w: [slide(i, [0, 0, -0.5], unit[0])] },
-                { k: 2 * SHIFT, w: [slide(i, [0, 0, -0.5], unit[1])] },
-                { k: 2 * TWIST, w: [spin(i, unit[2])] },
-              ],
             },
           ],
     ),
@@ -133,11 +154,20 @@ function dense(cells) {
       b = Array.from({ length: 6 * n }, (_, k) => (k % 6 === 2 ? -1 : 0)),
       all = [
         ...springs,
-        ...feet.flatMap((f) => [
-          ...f.corners.filter((c) => c.on),
-          ...(f.corners.some((c) => c.on) ? f.grip : []),
-        ]),
+        ...feet.flatMap((f) =>
+          f.corners.flatMap((c) => (c.on ? [c, ...(ice ? [] : c.sides)] : [])),
+        ),
+        // On ice the robot could glide and turn as a whole. A hand at the first cube stops that, and feels nothing.
+        ...(ice
+          ? [slide(0, [0, 0, 0], unit[0]), slide(0, [0, 0, 0], unit[1]), spin(0, unit[2])]
+          : []
+        ).map((w) => ({ k: 1, w: [w] })),
       ];
+    // Every weight that hangs on a module pulls at its own place.
+    for (const { i, at, weight } of extra) {
+      const [, row] = slide(i, minusOf(at, cells[i]), unit[2]);
+      row.forEach((v, k) => (b[6 * i + k] -= weight * v));
+    }
     for (const { k, w } of all)
       for (const [i, u] of w)
         for (const [j, v] of w)
@@ -171,7 +201,20 @@ function dense(cells) {
         my = abs(up[2] + up[3] - up[0] - up[1]) / 2;
       stress[i] = max(stress[i], force + EDGE * (mx + my));
     }
-    return { at, stress };
+    const grip = max(
+      ...feet.map(({ corners }) =>
+        ice
+          ? 0
+          : rub(
+              corners.map((c) => ({
+                at: c.at,
+                up: c.on ? -c.k * stretch(c, x) : 0,
+                side: c.sides.map((s) => (c.on ? s.k * stretch(s, x) : 0)),
+              })),
+            ),
+      ),
+    );
+    return { at, stress, grip };
   }
   return null;
 }
@@ -206,7 +249,10 @@ function load() {
   assert.equal(seen, 6);
   // Random bodies against a full matrix that is built in another way
   let compared = 0,
-    joints = 0;
+    joints = 0,
+    rubbed = 0,
+    slid = 0,
+    carried = 0;
   for (let seed = 1; compared < 40; seed++) {
     const random = dice(seed),
       cells = [[0, 0, 0]],
@@ -240,8 +286,39 @@ function load() {
       joints++;
     }
     fast.stress.forEach((s, i) => close(s, slow.stress[i], 'stress', 1e-5));
+    close(robot.grip, slow.grip, 'the friction that is needed', 1e-3);
+    if (robot.grip > 0.01) rubbed++;
+    // The same on ice
+    const smooth = loads(cells, null, null, { ice: true }),
+      other = dense(cells, [], true);
+    assert(other, 'the slow program found no answer on ice');
+    smooth.stress.forEach((s, i) => close(s, other.stress[i], 'stress on ice', 1e-5));
+    close(smooth.robots[0].grip, 0, 'friction on ice', 1e-5);
+    if (abs(smooth.most - fast.most) > 0.01) slid++;
+    // Somebody who moves hangs at the side of a module or stands on it. The weight acts where that one is.
+    const hung = cells[Math.floor(random() * cells.length)].slice();
+    hung[Math.floor(random() * 3)] += random() < 0.5 ? 1 : -1;
+    if (hung[2] >= 0 && !has.has(hung.join())) {
+      const { weights, arms } = carry(cells, [{ at: hung, to: hung }]),
+        more = loads(cells, weights, arms),
+        holders = cells.flatMap((c, i) => (hypot(...minusOf(c, hung)) === 1 ? [i] : []));
+      if (!more.robots[0].glued) {
+        const other = dense(
+          cells,
+          holders.map((i) => ({ i, at: hung, weight: 1 / holders.length })),
+        );
+        assert(other, 'the slow program found no answer');
+        more.stress.forEach((s, i) => close(s, other.stress[i], 'stress with a mover', 1e-5));
+        close(more.robots[0].grip, other.grip, 'friction with a mover', 1e-3);
+        carried++;
+      }
+    }
     compared++;
   }
+  assert(
+    rubbed > 15 && carried > 15 && slid > 9,
+    `${rubbed} with friction, ${carried} with a mover, ${slid} with other loads on ice`,
+  );
   // Shapes in which it is hard to say which corners of the feet press on the floor. The floor has to carry
   // everything, and no foot pulls.
   for (const [id, n, hollow] of [
@@ -268,6 +345,31 @@ function load() {
   // Weights: a module that carries a moving neighbor
   close(loads(column(3), [1, 1, 2]).most, 4, 'more weight on top');
   assert.deepEqual([loads(column(2), [0, 0]).most, loads(column(2), [0, 0]).pull], [0, 0]);
+  for (const wrong of [[1, NaN], [1, -1], [1], [1, Infinity]])
+    assert.throws(() => loads(column(2), wrong), /weight/);
+  // A module at the side of a column bends it and pulls it to its side: the center of all three lies at x = 1/3.
+  const hanging = carry(column(2), [{ at: [1, 0, 1], to: [1, 0, 0] }]),
+    [bent] = loads(column(2), hanging.weights, hanging.arms).robots;
+  close(bent.margin, 1 / 2 - 1 / 3, 'balance with a module at the side');
+  close(bent.joints[0].turn, 1, 'bending by a module at the side');
+  close(bent.joints[0].force, -2, 'weight of a module at the side');
+  assert.equal(hanging.pull, 1);
+  assert.equal(carry(column(2), [{ at: [0, 0, 2], to: [1, 0, 2] }]).pull, 0);
+  // Two modules that move far out pull this one over, and so they do if they rest there.
+  const hook = [...column(5), [1, 0, 4], [1, 0, 3]],
+    far = [
+      [2, 0, 4],
+      [2, 0, 3],
+    ],
+    pulled = carry(
+      hook,
+      far.map((at) => ({ at, to: at })),
+    );
+  close(
+    loads(hook, pulled.weights, pulled.arms).robots[0].margin,
+    loads([...hook, ...far]).robots[0].margin,
+    'balance of a hook',
+  );
   // A mast with two arms that stand square to each other, three modules long: 9 weights press on the coupling below
   // the third module, and each arm bends it with 1 + 2 + 3. So a magnet of 2 * 6 - 9 is enough.
   const mast2 = [
@@ -310,12 +412,19 @@ function load() {
     ).length;
     const busy = new Set(moving.map(({ id }) => id)),
       rest = now.filter((_, id) => !busy.has(id)),
-      weights = carry(rest, moving);
+      { weights, arms } = carry(rest, moving);
     close(
       weights.reduce((a, b) => a + b, 0),
       64,
       'the weight of all modules in tick ' + t,
     );
+    // And it acts where the modules are.
+    for (const k of [0, 1])
+      close(
+        rest.reduce((s, c, i) => s + weights[i] * (c[k] + arms[2 * i + k]), 0),
+        [...rest, ...moving.map(({ at }) => at)].reduce((s, c) => s + c[k], 0),
+        'the center of mass in tick ' + t,
+      );
     // Whoever holds more than itself touches one of the moving ones, at least with an edge.
     weights.forEach((w, i) =>
       assert(w === 1 || moving.some(({ at }) => hypot(...at.map((v, k) => v - rest[i][k])) < 1.5)),
@@ -484,6 +593,27 @@ function models() {
   const mesh = parseMesh('a.obj', encode(text), { materials: [mtl] }),
     paint = paintMesh(mesh.triangles, mesh.colors, 'z');
   check(build({ type: 'mesh', triangles: mesh.triangles, up: 'z', paint }));
+  // In every field, the color with the most surface wins, however many triangles it is made of. This drawing of a
+  // red and a blue corner in the same field has a green line below, so that a field is one wide.
+  const corner = (at, long) => [at, [at[0] + long, 0, at[2]], [at[0], 0, at[2] + long]].flat(),
+    ground = [0, 0, 0, 28, 0, 0, 0, 0, 0.01],
+    winner = (red, blue, parts) => {
+      const lots = Array.from({ length: parts }, (_, i) =>
+          corner([10.02 + 0.05 * i, 0, 10.02], Math.sqrt((2 * blue) / parts)),
+        ),
+        { size, data } = paintMesh(
+          [ground, corner([10, 0, 10], Math.sqrt(2 * red)), ...lots].flat(),
+          (t) => [0x00ff00, 0xff0000][t] ?? 0x0000ff,
+        );
+      assert.equal(size[0], 28);
+      return data[10 + size[0] * size[1] * 10];
+    };
+  for (const parts of [1, 2, 5, 9])
+    for (const [red, blue] of [
+      [0.4, 0.3],
+      [0.3, 0.4],
+    ])
+      assert.equal(winner(red, blue, parts), red > blue ? 0xff0000 : 0x0000ff, `${parts} parts`);
   // Without the library there are no colors, and the shape is the same.
   const bare = parseMesh('a.obj', encode(text));
   assert(!bare.colors || !paintMesh(bare.triangles, bare.colors));

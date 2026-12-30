@@ -10,6 +10,8 @@ const assert = require('node:assert/strict'),
   path = require('node:path'),
   { presets, library, makeShape, measure, connected, cutCells, voids } = require('../src/shapes'),
   { parseMesh, maskFromImage } = require('../src/shapes'),
+  { fromMesh } = require('../src/meshes'),
+  { Volume, fineness } = require('../src/pictures'),
   { identifyText, identifyMask, identifyCells, signs } = require('../src/identify'),
   { sketch, outline, subjects, unknown, SAME } = require('../research/sketches'),
   { dice, kinds, egg } = require('../research/bodies'),
@@ -261,7 +263,39 @@ function hollow() {
       );
   }
   assert(lines.length > 3);
-  return 'solid or hollow on demand: ' + lines.join(', ');
+  // A plate is a shell of its whole front, its whole back and a rim in between. With exactly as many modules as
+  // this shell needs, nothing is wrong with it.
+  for (const [w, h, d] of [
+    [8, 8, 3],
+    [10, 6, 3],
+    [9, 9, 4],
+    [12, 7, 5],
+  ]) {
+    const mask = blank(10 * w, 10 * h, () => true),
+      n = w * h * d - (w - 2) * (h - 2) * (d - 2),
+      { metrics } = makeShape({ type: 'mask', mask, depth: d }, n, { hollow: true });
+    assert.deepEqual([metrics.size, metrics.isHollow, metrics.iou], [[w, d, h], true, 1]);
+    assert(abs(metrics.likeness - 1) < 1e-9, `likeness of a perfect plate: ${metrics.likeness}`);
+  }
+  // A drawing that hangs upside down or is seen from behind is as easy to build as before.
+  const wedge = blank(
+      120,
+      90,
+      (x, y) => y > 75 - 0.6 * x && !(x > 80 && x < 95 && y > 40 && y < 60),
+    ),
+    turned = (from) => blank(120, 90, (x, y) => wedge.data[from(x, y)]),
+    ways = [wedge, turned((x, y) => x + 120 * (89 - y)), turned((x, y) => 119 - x + 120 * y)];
+  for (const n of [300, 600]) {
+    const all = ways.map((mask) =>
+        makeShape({ type: 'mask', mask, depth: 3 }, n, { hollow: true }),
+      ),
+      [first, ...others] = all.map(({ metrics }) => metrics);
+    assert(first.isHollow && first.likeness > 0.85, `${n}: ${first.likeness}`);
+    // Its place on the grid may be another one, because it stands on the floor in each case.
+    for (const { likeness } of others)
+      assert(abs(likeness - first.likeness) < 0.02, `${n}: ${first.likeness}, turned ${likeness}`);
+  }
+  return 'solid or hollow on demand: ' + lines.join(', ') + ', and plates that are perfect shells';
 }
 
 /* Drawings */
@@ -588,6 +622,179 @@ function meshes() {
   return 'files with quads, polygons, text, bytes, holes, inverted faces and rooms inside';
 }
 
+/** A box between two corners as twelve triangles that face outward. */
+function boxMesh([a, b, c], [d, e, f]) {
+  const p = [a, d].flatMap((x) => [b, e].flatMap((y) => [c, f].map((z) => [x, y, z])));
+  return [
+    [0, 2, 6, 4],
+    [1, 5, 7, 3],
+    [0, 4, 5, 1],
+    [2, 3, 7, 6],
+    [0, 1, 3, 2],
+    [4, 6, 7, 5],
+  ].flatMap(([i, j, k, l]) => [
+    [p[i], p[j], p[k]],
+    [p[i], p[k], p[l]],
+  ]);
+}
+const inverse = ([a, b, c]) => [a, c, b],
+  /** The filled voxels of a model, and the notes. */
+  filled = (list) => {
+    const { volume, notes } = fromMesh(list.flat(2));
+    return { data: Buffer.from(volume.data).toString('latin1'), size: volume.size, notes, volume };
+  };
+/** Files with faces that face the wrong way, in every way that has a clear answer. */
+function broken() {
+  const same = (list, good, what) => {
+      const a = filled(list);
+      assert.deepEqual([a.size, a.data === good.data], [good.size, true], what);
+      return a;
+    },
+    first = boxMesh([0, 0, 0], [2, 2, 2]);
+  // Two boxes that overlap at a corner. Whichever is inside out, and whichever triangle is turned: no cell is lost.
+  for (const other of [boxMesh([1, 1, 1], [3, 3, 3]), boxMesh([-1, -1, 1], [1, 1, 3])]) {
+    const all = [...first, ...other],
+      good = filled(all);
+    assert.deepEqual(good.notes, []);
+    for (const wrong of [
+      [...first, ...other.map(inverse)],
+      [...first.map(inverse), ...other],
+      all.map(inverse),
+      ...all.map((_, k) => all.map((t, i) => (i === k ? inverse(t) : t))),
+    ])
+      assert.match(same(wrong, good, 'two boxes').notes.join(), /wrong way/);
+    // The same file with all sides twice, and with a line that has no surface
+    same([...all, ...all.map(inverse)], good, 'every side twice');
+    same(
+      [
+        ...all,
+        [
+          [0, 0, 0],
+          [9, 9, 9],
+          [20, 20, 20],
+        ],
+      ],
+      good,
+      'a line',
+    );
+  }
+  // Three hundred parts on a plate
+  const many = Array.from({ length: 301 }, (_, i) => {
+      const [x, y] = [1.5 * (i % 20), 1.5 * Math.floor(i / 20)];
+      return boxMesh([x, y, 0], [x + 1, y + 1, 1]);
+    }),
+    plate = boxMesh([-1, -1, 0.5], [31, 24, 1.5]);
+  same(
+    [...many.flat().map(inverse), ...plate],
+    filled([...many.flat(), ...plate]),
+    'a plate with 301 parts',
+  );
+  // The six sides of a box, each a little off, so that no edge fits
+  const apart = boxMesh([0, 0, 0], [8, 6, 5]).map((t, i) =>
+      t.map((c) => c.map((x, k) => x + 1e-3 * ((i >> 1) + k))),
+    ),
+    { volume } = fromMesh(apart.flat(2));
+  assert(
+    volume.data.reduce((a, b) => a + b, 0) > 0.97 * volume.data.length,
+    'a box out of six loose sides is not filled',
+  );
+  // Triangles without a surface are no model.
+  const line = [
+    [
+      [0, 0, 0],
+      [1, 1, 1],
+      [2, 2, 2],
+    ],
+  ];
+  assert.throws(() => filled(line), /no surface/);
+  assert.throws(
+    () => parseMesh('a.obj', 'v 0 0 0\nv 0.1 0.2 0.3\nv 0.3 0.6 0.9\nf 1 2 3'),
+    /no surface/,
+  );
+  // Random boxes, turned in space, with empty rooms in them and boxes in these rooms. A formula knows the answer.
+  const random = dice(12);
+  let rooms = 0,
+    turned = 0,
+    count = 0;
+  for (; count < 24; count++) {
+    /** @type {{ from: number[], to: number[], sign: number, back: boolean }[]} */
+    const scene = [],
+      add = (from, to, sign, back) => scene.push({ from, to, sign, back }),
+      into = ({ from, to }, p) => p.every((x, k) => x > from[k] && x < to[k]),
+      inside = (p, own) =>
+        scene.reduce((sum, b) => sum + (b !== own && into(b, p) ? b.sign : 0), 0) > 0,
+      /** A box in a box, with a wall whose thickness depends on share. */
+      within = ({ from, to }, share) => [
+        from.map((x, k) => x + (to[k] - x) * share),
+        to.map((x, k) => x - (x - from[k]) * share),
+      ];
+    for (let k = 1 + Math.floor(random() * 4); k > 0; k--) {
+      const from = [0, 0, 0].map(() => 8 * random()),
+        back = random() < 0.4;
+      add(
+        from,
+        from.map((x) => x + 2 + 4 * random()),
+        1,
+        back,
+      );
+      const [host] = scene.slice(-1);
+      if (random() < 0.5) continue;
+      add(...within(host, 0.15 + 0.1 * random()), -1, back);
+      rooms++;
+      if (random() < 0.5) add(...within(scene.at(-1), 0.3), 1, back);
+    }
+    // Whoever lies in others completely and faces the other way is a room. So a solid that is inside out sticks out.
+    if (
+      scene.some(
+        (b) =>
+          b.back && b.sign > 0 && boxMesh(b.from, b.to).every((t) => t.every((c) => inside(c, b))),
+      )
+    )
+      continue;
+    const [p, q, r] = [6 * random(), 6 * random(), 6 * random()],
+      spin = (c, i, j, angle) => {
+        const out = c.slice();
+        out[i] = c[i] * cos(angle) - c[j] * sin(angle);
+        out[j] = c[i] * sin(angle) + c[j] * cos(angle);
+        return out;
+      },
+      away = (c) => spin(spin(spin(c, 0, 1, p), 1, 2, q), 0, 2, r),
+      home = (c) => spin(spin(spin(c, 0, 2, -r), 1, 2, -q), 0, 1, -p),
+      list = scene.flatMap(({ from, to, sign, back }) => {
+        const mesh = boxMesh(from, to).map((t) => t.map(away)),
+          wrong = Math.floor(12 * random());
+        // Up to one more triangle of each box faces the wrong way.
+        return mesh.map((t, i) => ((sign < 0 !== back) !== (i === wrong) ? inverse(t) : t));
+      });
+    turned += scene.filter(({ back }) => back).length;
+    const flat = list.flat(2),
+      reach = [0, 1, 2].map((k) => flat.filter((_, i) => i % 3 === k)),
+      low = reach.map((v) => min(...v)),
+      span = reach.map((v, k) => max(...v) - low[k]),
+      fine = fineness(...span),
+      size = span.map((v) => Math.ceil(v * fine - 1e-6)),
+      wanted = new Uint8Array(size[0] * size[1] * size[2]).map((_, i) => {
+        const at = [
+          i % size[0],
+          Math.floor(i / size[0]) % size[1],
+          Math.floor(i / size[0] / size[1]),
+        ];
+        return +inside(
+          home(at.map((v, k) => (v + 0.5 - (size[k] - span[k] * fine) / 2) / fine + low[k])),
+          null,
+        );
+      }),
+      // Empty layers at the border are cut off.
+      good = new Volume(size, wanted).cropped(),
+      { volume } = fromMesh(flat);
+    assert.deepEqual(volume.size, good.size);
+    const wrong = volume.data.reduce((sum, x, i) => sum + (x !== good.data[i] ? 1 : 0), 0);
+    assert(wrong < 0.002 * volume.data.length, `${wrong} voxels of scene ${count} are wrong`);
+  }
+  assert(rooms > 15 && turned > 15);
+  return `${count} scenes of boxes with ${rooms} rooms and ${turned} parts inside out are filled as a formula says`;
+}
+
 /* Sculptures */
 function sculptures() {
   const random = dice(3);
@@ -712,6 +919,7 @@ function recognition(part = 0, of = 1) {
   let clean = 0,
     wobbly = 0,
     models = 0,
+    lying = 0,
     count = 0;
   subjects.forEach((id, i) => {
     if (i % of !== part) return;
@@ -724,12 +932,25 @@ function recognition(part = 0, of = 1) {
       : 0;
     wobbly += right(identifyMask(sketch(id, 77))) ? 1 : 0;
     models += right(identifyCells(cells)) ? 1 : 0;
+    // It falls on its back, on its face or on a side, and somebody turns it on the floor.
+    const fallen = cells.map(
+      ([x, y, z]) =>
+        [
+          [x, z, -y],
+          [z, x, y],
+          [y, z, x],
+          [-x, -z, -y],
+          [z, y, -x],
+        ][i % 5],
+    );
+    lying += right(identifyCells(fallen)) ? 1 : 0;
     count++;
   });
   const share = (x) => round((100 * x) / count);
   assert(clean >= 0.9 * count, 'clean ' + clean + ' of ' + count);
   assert(wobbly >= 0.85 * count, 'wobbly ' + wobbly + ' of ' + count);
   assert(models >= 0.9 * count, 'models ' + models + ' of ' + count);
+  assert(lying >= 0.9 * count, 'lying ' + lying + ' of ' + count);
   for (const id of ['hollow-cube', 'hollow-sphere'])
     assert.equal(identifyCells(makeShape({ type: 'preset', id }, 128).cells).matches[0].id, id);
   // Many shapes are drawn from a picture when they are small and from a round body when they are large. The robots
@@ -800,6 +1021,7 @@ const groups = {
   drawings,
   pictures,
   meshes,
+  broken,
   sculptures,
   words,
   recognition,

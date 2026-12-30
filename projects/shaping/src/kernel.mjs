@@ -23,11 +23,12 @@ function inspect(plan) {
 
 /** The load on every module, without the long lists that only the study needs. */
 function weigh({ cells, moving = [], ids = null }) {
-  const { stress, most, pull, push, robots } = loads(cells, carry(cells, moving));
+  const held = carry(cells, moving),
+    { stress, most, pull, push, robots } = loads(cells, held.weights, held.arms);
   return {
     stress,
     most,
-    pull,
+    pull: Math.max(pull, held.pull),
     push,
     ids,
     grip: Math.max(...robots.map((r) => r.grip)),
@@ -58,8 +59,11 @@ export function compute(job, report) {
     case 'shape': {
       report(0, 'Building the shape');
       const shape = makeShape(job.spec, job.n, job.options);
-      return { shape, identity: recognize(job.spec, shape.cells) };
+      return { shape, identity: job.blind ? null : recognize(job.spec, shape.cells) };
     }
+    // Nobody waits for this. It makes the first question about a drawing a lot faster.
+    case 'prepare':
+      return recognition.prepare();
     // Two workers can plan the two directions at the same time.
     case 'half':
       return planner.half({ ...job, target: aligned(job) }, job.back, report);

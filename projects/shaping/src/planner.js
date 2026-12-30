@@ -24,6 +24,7 @@ const {
     text,
     tick,
   } = require('./cubes'),
+  { assign } = require('./pairing'),
   { Timetable, PAUSE } = require('./timetable');
 
 const modes = {
@@ -32,12 +33,14 @@ const modes = {
     canonical: 'Over a line',
     greedy: 'Nearest first',
   },
-  /** The center of mass has to lie at least this far inside the support area. */
-  steady = 1e-9,
+  /** The center of mass has to stay farther inside the support area than this. RULES.md asks for half as much. */
+  steady = 2e-9,
   /** Price of a tick and of a step in the timetable. */
   prices = { late: 4, step: 1 },
   /** With colors: so many steps farther at most may a module come from if it brings the right color. */
-  detour = 12;
+  detour = 12,
+  /** With balance: so many lines are tried before the planner gives up. */
+  lines = 24;
 
 /**
  * Three numbers for a color, chosen so that their distance is about as large as people see it (OKLab).
@@ -72,72 +75,6 @@ const journal = (clock = 0) => ({
   /** Modules that were moved only to free another one. */
   releases: 0,
 });
-
-/**
- * Cheapest pairs of n sources and n places after Kuhn and Munkres. Returns a price for every source and
- * place. No pair costs less than its two prices together, and the best pairs cost exactly that.
- * @param {number} n
- * @param {ArrayLike<number> | ((i: number, j: number) => number)} cost a function, or a table with one row
- *   for every source
- */
-function assign(n, cost) {
-  const table =
-      typeof cost === 'function'
-        ? Float64Array.from({ length: n * n }, (_, k) => cost(Math.floor(k / n), k % n))
-        : cost,
-    u = new Float64Array(n + 1),
-    v = new Float64Array(n + 1),
-    match = new Int32Array(n + 1),
-    way = new Int32Array(n + 1),
-    least = new Float64Array(n + 1),
-    /** The places that are reached already, in this order, and how far away they were. */
-    line = new Int32Array(n + 1),
-    far = new Float64Array(n + 1),
-    used = new Uint8Array(n + 1);
-  for (let i = 1; i <= n; i++) {
-    least.fill(Infinity);
-    used.fill(0);
-    let j = 0,
-      reached = 0,
-      total = 0;
-    match[0] = i;
-    do {
-      used[j] = 1;
-      line[reached] = j;
-      far[reached++] = total;
-      const row = match[j],
-        at = (row - 1) * n - 1,
-        base = total - u[row];
-      let next = 0,
-        best = Infinity;
-      for (let k = 1; k <= n; k++) {
-        if (used[k]) continue;
-        const all = table[at + k] + base - v[k];
-        if (all < least[k]) {
-          least[k] = all;
-          way[k] = j;
-        }
-        if (least[k] < best) {
-          best = least[k];
-          next = k;
-        }
-      }
-      total = best;
-      j = next;
-    } while (match[j]);
-    for (let k = 0; k < reached; k++) {
-      u[match[line[k]]] += total - far[k];
-      v[line[k]] -= total - far[k];
-    }
-    do {
-      match[j] = match[way[j]];
-      j = way[j];
-    } while (j);
-  }
-  const partner = new Int32Array(n);
-  for (let j = 1; j <= n; j++) partner[match[j] - 1] = j - 1;
-  return { u: u.slice(1), v: v.slice(1), partner };
-}
 
 /* A cell that is about to be filled for good, and the cells around it. Six share a face with it and twelve
  * an edge. If its open sides are linked over the others, filling it cuts nothing off. There are only
@@ -199,6 +136,8 @@ class Builder {
       this.tint = { own, want };
     }
     this.fields = new Map();
+    /** An empty field: -1 where somebody may pass, and Infinity where nobody can. */
+    this.empty = new Float32Array(volume);
     /** Cells that somebody has reached since the present timetable began. Before that they were free. */
     this.fresh = new Uint8Array(volume);
     /** Cells of the goal in order. */
@@ -217,6 +156,7 @@ class Builder {
     this.origin = this.log.clock;
     this.fresh.fill(0);
     this.fields.clear();
+    this.blank = false;
     this.table =
       timed &&
       new Timetable(this.space, this.map, { ...prices, balance: support ? steady : undefined });
@@ -254,20 +194,21 @@ class Builder {
    */
   footing(from) {
     if (!this.options.support) return undefined;
-    const { space, map, count } = this,
+    const { space, count } = this,
       feet = [],
       sum = [0, 0];
     for (const c of this.modules()) {
       if (c === from) continue;
-      const cell = space.cell(c);
-      sum[0] += cell[0];
-      sum[1] += cell[1];
-      if (cell[2] === 0 && map[c] === MODULE) feet.push(cell);
+      const spot = space.spot(c);
+      sum[0] += spot[0];
+      sum[1] += spot[1];
+      // The lowest layer of the box is the wall below the floor.
+      if (spot[2] === 1) feet.push(spot);
     }
-    const hull = footprint(feet);
+    const area = footprint(feet);
     return (c) => {
-      const [x, y] = space.cell(c);
-      return margin(hull, [(sum[0] + x) / count, (sum[1] + y) / count]) > steady;
+      const [x, y] = space.spot(c);
+      return margin(area, count, [sum[0] + x, sum[1] + y]) > steady;
     };
   }
   /** Steps of the shortest walk of a module while all others rest. Infinity if there is none below the limit. */
@@ -501,24 +442,29 @@ class Builder {
       // Along a line there are too many of them to keep. Drop the oldest one first.
       if (this.fields.size * this.space.volume > 4e7)
         this.fields.delete(this.fields.keys().next().value);
-      const { map, kept, fresh, space, stack: queue } = this,
-        { steps } = space;
-      far = new Float32Array(space.volume).fill(Infinity);
-      far[to] = 0;
-      let head = 0,
-        tail = 1;
-      queue[0] = to;
-      while (head < tail) {
-        const c = queue[head++],
-          next = far[c] + 1;
-        for (let i = 0; i < 6; i++) {
-          const q = c + steps[i];
-          if (far[q] === Infinity && (!kept[q] || fresh[q]) && map[q] !== WALL) {
-            far[q] = next;
-            queue[tail++] = q;
-          }
-        }
+      const { map, kept, fresh, empty, stack: queue } = this,
+        [a, b, c, d, e, f] = this.space.steps;
+      // With a timetable nothing changes here as long as it lasts, for whoever gets to a place is no wall.
+      if (!this.blank || !this.table || this.log.careful) {
+        this.blank = true;
+        for (let q = 0; q < empty.length; q++)
+          empty[q] = (kept[q] && !fresh[q]) || map[q] === WALL ? Infinity : -1;
       }
+      far = empty.slice();
+      far[to] = 0;
+      queue[0] = to;
+      for (let head = 0, tail = 1; head < tail; head++) {
+        const q = queue[head],
+          next = far[q] + 1;
+        if (far[q + a] < 0) far[(queue[tail++] = q + a)] = next;
+        if (far[q + b] < 0) far[(queue[tail++] = q + b)] = next;
+        if (far[q + c] < 0) far[(queue[tail++] = q + c)] = next;
+        if (far[q + d] < 0) far[(queue[tail++] = q + d)] = next;
+        if (far[q + e] < 0) far[(queue[tail++] = q + e)] = next;
+        if (far[q + f] < 0) far[(queue[tail++] = q + f)] = next;
+      }
+      // Caves that nobody gets into
+      for (let q = 0; q < far.length; q++) if (far[q] < 0) far[q] = Infinity;
       this.fields.set(to, far);
     }
     return far;
@@ -864,17 +810,25 @@ function careful(b, next) {
  * end of the line. At last p and the first cells of the line follow. Rolling up is the same film
  * played backwards. */
 
-/** Where the line lies, and the way from each of the two bodies to it. */
-function layout(start, goal, { floor, support }) {
-  let best = null;
+/**
+ * Where the line can lie, with the way from each of the two bodies to it. The shortest ways come first. Without
+ * balance the first line always works. With it, a body may tip over while its first modules leave, so there
+ * are several to choose from.
+ */
+function layouts(start, goal, { floor, support }) {
+  const list = [];
   for (const way of directions) {
     const up = way[2] !== 0;
     if ((floor && way[2] < 0) || (support && up)) continue;
     const height = (c) => c[0] * way[0] + c[1] * way[1] + c[2] * way[2],
-      [tops, others] = [start, goal].map((cells) => {
+      ahead = (cells) => {
         const top = Math.max(...cells.map(height));
         return cells.filter((c) => height(c) === top);
-      });
+      },
+      [tops, others] = [start, goal].map((cells) =>
+        // A line that has to stand lies on the floor, where nothing is beyond the last foot, whatever is above it.
+        support ? [...new Set([cells.filter((c) => !c[2]), cells].flatMap(ahead))] : ahead(cells),
+      );
     for (const p of tops)
       for (const q of others) {
         // The line runs right behind p. If it has to stand by itself, it lies on the floor.
@@ -882,12 +836,15 @@ function layout(start, goal, { floor, support }) {
           aside = (c) => c.reduce((sum, x, k) => sum + (way[k] ? 0 : Math.abs(x - axis[k])), 0),
           across = aside(p) + aside(q),
           cost = 2 * across + Math.abs(height(p) - height(q)) + (across ? 4 : 0);
-        if (!best || cost < best.cost) best = { cost, way, height, axis, across, roots: [p, q] };
+        list.push({ cost, way, height, axis, across, roots: [p, q] });
       }
   }
-  const { way, height, axis, across, roots } = best,
-    // It begins at the higher of the two cells, or two layers above if somebody has to step aside.
-    base = Math.max(...roots.map(height)) + (across ? 2 : 0),
+  return list.sort((a, b) => a.cost - b.cost).slice(0, support ? lines : 1);
+}
+/** The cells of both ways to a line, and of the line itself. */
+function pave({ way, height, axis, across, roots }, start) {
+  // It begins at the higher of the two cells, or two layers above if somebody has to step aside.
+  const base = Math.max(...roots.map(height)) + (across ? 2 : 0),
     along = (c, d) => c.map((x, k) => x + d * way[k]),
     first = along(axis, base - height(axis)),
     line = start.map((_, d) => along(first, d));
@@ -920,20 +877,35 @@ function unroll(b, cells, report) {
   }
   return true;
 }
-/** From one shape over a line to the other. */
+/** From one shape over a line to the other. Returns false, and writes down nothing, if no line works. */
 function roll(start, goal, options, log, report) {
-  const ways = layout(start, goal, options),
-    room = [...start, ...goal, ...ways.flat()],
-    body = new Builder(start, goal, { ...options, room }, log),
-    film = journal(),
-    // Both work in the same box, so their cells have the same numbers.
-    other = new Builder(goal, goal, { ...options, room, timed: false }, film),
-    ok =
-      unroll(other, ways[1], (k) => report(k)) &&
+  /** Cells of the goal at which no line can begin, because it would tip over. */
+  const wrong = new Set();
+  for (const plot of layouts(start, goal, options)) {
+    const name = [...plot.way, ...plot.roots[1]].join();
+    if (wrong.has(name)) continue;
+    const ways = pave(plot, start),
+      room = [...start, ...goal, ...ways.flat()],
+      trial = journal(log.clock),
+      body = new Builder(start, goal, { ...options, room }, trial),
+      film = journal(),
+      // Both work in the same box, so their cells have the same numbers.
+      other = new Builder(goal, goal, { ...options, room, timed: false }, film);
+    if (!unroll(other, ways[1], (k) => report(k))) {
+      wrong.add(name);
+      continue;
+    }
+    if (
       unroll(body, ways[0], (k) => report(start.length + k)) &&
-      film.trips.reverse().every(([from, to]) => body.send(to, from));
-  log.releases += film.releases;
-  return ok;
+      film.trips.reverse().every(([from, to]) => body.send(to, from))
+    ) {
+      for (const move of trial.moves) log.moves.push(move);
+      log.clock = trial.clock;
+      log.releases += trial.releases + film.releases;
+      return true;
+    }
+  }
+  return false;
 }
 
 /** One attempt from a start to a goal. Returns what was decided, with a reason if it did not work out. */
@@ -954,13 +926,8 @@ function attempt(mode, start, goal, set, report) {
     if (trouble) log.reason = 'Stuck: ' + open + ' still open, but ' + trouble + '.';
   } else if (!grow(b, report)) {
     // Nothing to grow from, or no way in. Over a line it always works, unless the balance forbids it.
-    const rest = journal(log.clock);
     log.fallback = true;
-    if (roll(b.cells(), goal, set, rest, report)) {
-      log.moves.push(...rest.moves);
-      log.clock = rest.clock;
-      log.releases += rest.releases;
-    } else log.reason = tips;
+    if (!roll(b.cells(), goal, set, log, report)) log.reason = tips;
   }
   return log;
 }
@@ -994,8 +961,11 @@ function flaw(cells, name, floor) {
 }
 /** Whether a shape stands on the floor by itself. */
 function stands(cells) {
-  const center = [0, 1].map((k) => cells.reduce((sum, c) => sum + c[k], 0) / cells.length);
-  return margin(footprint(cells.filter((c) => c[2] === 0)), center) > steady;
+  // Counted from the first cell, all numbers are small and no digit is lost.
+  const [[a, b]] = cells,
+    near = cells.map(([x, y, z]) => [x - a, y - b, z]),
+    sum = [0, 1].map((k) => near.reduce((all, c) => all + c[k], 0));
+  return margin(footprint(near.filter((c) => c[2] === 0)), cells.length, sum) > steady;
 }
 
 /** Which planners also try the way back? */

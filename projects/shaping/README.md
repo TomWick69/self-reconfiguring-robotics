@@ -2,7 +2,7 @@
 
 A swarm of equal cubes becomes whatever you ask for, in the spirit of the microbots in *Big Hero 6*. You type a word, draw, sculpt, or load a picture or a 3D model. The page works out the cells, plans a legal move for every single cube, and shows the change in 3D. A second program that shares no code with the planner replays each plan before it counts as passed.
 
-**[Open Shaper](https://tomwick69.github.io/self-reconfiguring-robotics/shaping/shaper.html)**, or download [`Shaper.html`](Shaper.html) and open it with a double click. It is one file, works offline and sends nothing anywhere. New here? The [study guide](guides/guide-shaping.pdf) (45 pages) explains everything in easy language. The [paper](papers/shaping.pdf) (47 pages) has the proofs, all measurements and the related work.
+**[Open Shaper](https://tomwick69.github.io/self-reconfiguring-robotics/shaping/shaper.html)**, or download [`Shaper.html`](Shaper.html) and open it with a double click. It is one file, works offline and sends nothing anywhere. New here? The [study guide](guides/guide-shaping.pdf) (47 pages) explains everything in easy language. The [paper](papers/shaping.pdf) (49 pages) has the proofs, all measurements and the related work.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="research/figures/page-dark.jpg">
@@ -45,7 +45,7 @@ A module can only **slide** along two resting neighbors (1 tick) or **wrap** aro
 | One by one | `overlap` | Keeps what is in place, pairs modules and cells with prices, never closes a door too early, and plans from both ends. |
 | All at once | `parallel` | The same, with a timetable of all cells and ticks, so that many modules move at the same time. |
 
-**What is proved:** for two or more modules, `canonical`, `overlap` and `parallel` find a plan for every pair of connected shapes of the same size, with or without a floor. This holds for exactly these two moves. **What is not proved:** with **Floor and balance** switched on there is no such promise, and no plan is claimed to be the shortest.
+**What is proved:** for two or more modules, `canonical`, `overlap` and `parallel` find a plan for every pair of connected shapes of the same size, with or without a floor. This holds for exactly these two moves. **What is not proved:** with **Floor and balance** switched on there is no such promise, and no plan is claimed to be the shortest. The rule itself is strict: the robot has to stand at every moment of a tick, also if some modules are faster than others.
 
 ## Results
 
@@ -63,7 +63,7 @@ A module can only **slide** along two resting neighbors (1 tick) or **wrap** aro
 | | 64 | 8 of 13, 310 | 13 of 13, 243 | 13 of 13, 275, **39** | 13 of 13, 5,036 |
 | | 128 | 5 of 13, 1,463 | 13 of 13, 1,284 | 13 of 13, 1,517, **81** | 13 of 13, 19,691 |
 
-If one module moves after the other, a plan takes as many ticks as steps. With 128 modules, moving all at once is 13 times faster at the median, and with 512 modules 29 times. Such a plan is ready after 0.3 to 4 seconds. With 1,024 modules it takes 0.4 to 9 seconds, and with 2,048 modules 4 to 40. The adversarial class has a hollow cube, a hollow sphere, a helix, an hourglass, two combs that reach into each other, and a thin bridge.
+If one module moves after the other, a plan takes as many ticks as steps. With 128 modules, moving all at once is 13 times faster at the median, and with 512 modules 29 times. Such a plan is ready after 0.2 to 3 seconds. With 1,024 modules it takes 0.3 to 7 seconds, and with 2,048 modules 2 to 25. The adversarial class has a hollow cube, a hollow sphere, a helix, an hourglass, two combs that reach into each other, and a thin bridge.
 
 `parallel` and `overlap` also solved every pair they got with 256 and 512 modules, 3,600 random pairs, and two *locked* robots in which every module that can get out holds others. One of them is in [`examples/locked-robot.json`](examples/locked-robot.json). Choose **Import** to watch it open.
 
@@ -78,10 +78,10 @@ Run `npm ci` in the main folder first. Then, in this folder:
 | `npm run build` | Builds `Shaper.html` |
 | `npm test` | Planners, shapes, auditor, types, style and checksums, in about two minutes. Set `PYTHON=python3` if there is no command `python` |
 | `npm run test:browser` | The page in Chrome. Needs `pip install playwright` |
-| `npm run study` | Repeats every experiment, in about 25 minutes, and writes `results/` |
-| `node research/study.js mutants` | Plants 973 mistakes into the auditor and counts which ones are caught |
+| `npm run study` | Repeats every experiment, in about 45 minutes, and writes `results/` |
+| `node research/study.js mutants` | Plants 980 mistakes into the auditor and counts which ones are caught |
 | `python research/locked.py 7 7 6 --floor` | Searches for locked robots. Needs `pip install ortools` |
-| `python guides/small_auditor.py session.json` | An auditor in about fifty lines of Python, for sessions saved with **Export** |
+| `python guides/small_auditor.py session.json` | An auditor in 55 lines of Python, for sessions saved with **Export** |
 | `python research/figures.py`, `drawings.py`, `renders.py`, `screens.py` | Draws the charts, drawings, 3D pictures and screenshots. Needs `pip install matplotlib pillow playwright` |
 | `python research/tables.py`, then `build_docs.py` | Writes the tables and sets the paper and the guide. Needs pdfLaTeX |
 
@@ -91,7 +91,7 @@ Run `npm ci` in the main folder first. Then, in this folder:
 
 | Place | What is in it |
 | --- | --- |
-| [`src/cubes.js`](src/cubes.js), [`src/planner.js`](src/planner.js), [`src/timetable.js`](src/timetable.js) | The lattice, the four planners, the timetable and the balance |
+| [`src/cubes.js`](src/cubes.js), [`src/planner.js`](src/planner.js), [`src/timetable.js`](src/timetable.js), [`src/pairing.js`](src/pairing.js) | The lattice and the balance, the four planners, the timetable, and the cheapest pairs with their prices |
 | [`src/shapes.js`](src/shapes.js), `letters.js`, `pictures.js`, `meshes.js`, `outline.js` | From a wish to exactly *n* cells |
 | [`src/presets.js`](src/presets.js), `bodies.js`, `drawings.js`, `library.js`, `things.js` | All shapes that have a name. [`research/library.py`](research/library.py) makes the outlines of the emoji pictures |
 | [`src/loads.js`](src/loads.js), [`src/hues.js`](src/hues.js) | What the joints have to hold, and natural colors |

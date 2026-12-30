@@ -11,7 +11,7 @@
  * others are done, and then the way is the same as in a plan that moves one module at a time. That
  * is why a trip that works one by one always finds a place in the table. */
 'use strict';
-const { FREE, MODULE, Scout, footprint, margin, tick } = require('./cubes');
+const { FREE, MODULE, STILL, Scout, footprint, margin, tick } = require('./cubes');
 
 /** How a leg of a trip begins if it is neither a slide (-1) nor a wrap (its corner cell). */
 const PAUSE = -2,
@@ -85,8 +85,10 @@ class Timetable {
     this.steps = Int32Array.from(space.steps);
     this.sides = Int32Array.from(space.sides.flat());
     this.stretch();
-    /** Sum of all positions at every moment, to find the center of mass. */
+    /** Sum of all places in the box at every moment, to find the center of mass. */
     this.sums = [this.total(map)];
+    /** How many modules go towards +x, -x, +y and -y in every tick. */
+    this.flows = [];
     this.count = map.reduce((n, x) => n + (x === MODULE ? 1 : 0), 0);
   }
   total(map) {
@@ -94,9 +96,9 @@ class Timetable {
       y = 0;
     for (let c = 0; c < map.length; c++)
       if (map[c] === MODULE) {
-        const cell = this.space.cell(c);
-        x += cell[0];
-        y += cell[1];
+        const spot = this.space.spot(c);
+        x += spot[0];
+        y += spot[1];
       }
     return [x, y];
   }
@@ -436,52 +438,56 @@ class Timetable {
         if (other >= 0) holds[other * room + slot] = 1;
       }
     this.forget(trip);
-    const home = this.space.cell(from);
-    for (const [t, cell] of this.places(trip)) {
-      const [x, y] = this.space.cell(cell),
+    if (this.balance === undefined) return;
+    const list = this.places(trip),
+      [x, y] = this.space.spot(from);
+    for (let t = start; t <= this.end; t++) {
+      const at = list[Math.min(t, end) - start],
+        [u, v] = this.space.spot(at),
         sum = (this.sums[t] ??= this.sums[t - 1].slice());
-      sum[0] += x - home[0];
-      sum[1] += y - home[1];
+      sum[0] += u - x;
+      sum[1] += v - y;
+      if (t >= end) continue;
+      const way = this.steps.indexOf(list[t + 1 - start] - at);
+      if (way >= 0) (this.flows[t] ??= STILL.slice())[way]++;
     }
   }
-  /**
-   * Cells of the module of a trip at every moment from its start to the end of the table.
-   * @returns {Generator<[number, number]>}
-   */
-  *places({ from, to, legs, start, end }) {
-    const at = new Map([[tick(start), from]]);
-    for (const { t, to: b, corner } of legs) {
-      if (corner >= 0) at.set(tick(t + 1), corner);
-      at.set(tick(t + (corner >= 0 ? 2 : 1)), b);
+  /** Cells of the module of a trip at every moment from its start to its end. */
+  places({ from, legs, start, end }) {
+    const list = Array(tick(end - start) + 1);
+    let at = from;
+    for (let t = start, k = 0; t <= end; t++) {
+      // A leg shows at the moment at which it ends. A wrap passes its corner cell one tick earlier.
+      while (k < legs.length && legs[k].t + (legs[k].corner >= 0 ? 2 : 1) <= t) at = legs[k++].to;
+      list[t - start] =
+        k < legs.length && legs[k].corner >= 0 && legs[k].t < t ? legs[k].corner : at;
     }
-    for (let t = start; t <= Math.max(end, this.end); t++) yield [t, at.get(t) ?? to];
+    return list;
   }
   /** First tick in which a trip would tip the structure over, or -1. */
   tips(trip) {
     if (this.balance === undefined) return -1;
-    const { space } = this,
-      home = space.cell(trip.from),
+    const { space, steps } = this,
+      { from, to, start, end } = trip,
+      home = space.spot(from),
       ground = space.size[0] * space.size[1],
-      spots = new Map(this.places(trip)),
-      last = Math.max(trip.end, this.end);
-    for (let t = trip.start; t <= last; t++) {
+      list = this.places(trip),
+      last = Math.max(end, this.end);
+    for (let t = start; t <= last; t++) {
       const slot = this.slot(t),
         feet = [];
       // The lowest layer of the box is the wall below the floor.
       for (let c = ground; c < 2 * ground; c++)
-        if (
-          this.cells[c * this.room + slot] === MODULE
-            ? c !== trip.from
-            : c === trip.to && t >= trip.end
-        )
-          feet.push(space.cell(c));
-      const hull = footprint(feet);
-      for (const moment of [t, t + 1]) {
-        const [x, y] = this.sums[Math.min(moment, this.end)],
-          [u, v] = space.cell(spots.get(Math.min(moment, last)));
-        const center = [(x + u - home[0]) / this.count, (y + v - home[1]) / this.count];
-        if (!(margin(hull, center) > this.balance)) return t;
-      }
+        if (this.cells[c * this.room + slot] === MODULE ? c !== from : c === to && t >= end)
+          feet.push(space.spot(c));
+      const [x, y] = this.sums[Math.min(t, this.end)],
+        at = list[Math.min(t, end) - start],
+        [u, v] = space.spot(at),
+        flow = (this.flows[t] ?? STILL).slice(),
+        way = t < end ? steps.indexOf(list[t + 1 - start] - at) : -1;
+      if (way >= 0) flow[way]++;
+      const inside = margin(footprint(feet), this.count, [x + u - home[0], y + v - home[1]], flow);
+      if (!(inside > this.balance)) return t;
     }
     return -1;
   }

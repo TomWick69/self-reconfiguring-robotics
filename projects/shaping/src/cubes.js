@@ -1,6 +1,7 @@
 /* Cubes on a lattice: where they are, how one of them can move, and what holds the rest together.
  * RULES.md defines every term. All positions are whole numbers, all times are whole ticks. */
 'use strict';
+const { roomy } = require('./grid');
 
 /** The six directions. Opposite ones are neighbors in this list, so i ^ 1 turns around. */
 const directions = [
@@ -49,7 +50,7 @@ class Space {
     if (floor) this.low[2] = Math.max(this.low[2], -1);
     this.size = high.map((x, k) => x + 3 - this.low[k]);
     const [w, d, h] = this.size;
-    this.volume = w * d * h;
+    this.volume = roomy(w, d, h);
     this.steps = directions.map(([x, y, z]) => x + w * (y + d * z));
     /** For every direction the four steps square to it. */
     this.sides = square.map((list) => list.map((j) => this.steps[j]));
@@ -61,11 +62,16 @@ class Space {
     return x - a + w * (y - b + d * (z - c));
   }
   cell(i) {
-    const [a, b, c] = this.low,
-      [w, d] = this.size,
+    const [x, y, z] = this.spot(i),
+      [a, b, c] = this.low;
+    return [x + a, y + b, z + c];
+  }
+  /** The place of a cell in the box. These numbers stay small, wherever the box lies. */
+  spot(i) {
+    const [w, d] = this.size,
       x = i % w,
       y = ((i - x) / w) % d;
-    return [x + a, y + b, (i - x - w * y) / (w * d) + c];
+    return [x, y, (i - x - w * y) / (w * d)];
   }
   /** Whether a cell lies in the box and not in its wall. */
   holds(cell) {
@@ -210,36 +216,57 @@ class Scout {
     return ways !== null;
   }
   /**
-   * The cells of such ways, or null if the neighbors fall apart without this cell.
+   * The cells of such ways, or null if the neighbors fall apart without this cell. A search starts at every neighbor
+   * at the same time. Where two of them meet, there is a way. If one of them ends before that, it was shut in, and
+   * nobody has to look at the rest of the world.
    * @param {number} c
    * @param {(cell: number) => boolean} pass
    * @returns {number[] | null}
    */
   around(c, pass) {
     const { steps, mark, back, queue } = this,
-      round = ++this.round,
-      goals = steps.map((s) => c + s).filter(pass);
-    if (goals.length < 2) return [];
-    let left = goals.length - 1,
-      tail = 1;
-    mark[c] = mark[goals[0]] = round;
-    back[goals[0]] = -1;
-    queue[0] = goals[0];
-    for (let head = 0; head < tail && left; head++) {
-      const at = queue[head];
+      starts = steps.map((s) => c + s).filter(pass),
+      /** Searches that have met belong to the same group. How many cells still wait there? */
+      group = [0, 1, 2, 3, 4, 5],
+      waiting = [1, 1, 1, 1, 1, 1],
+      meetings = [];
+    if (starts.length < 2) return [];
+    // A mark tells which search has been at a cell. Older marks are smaller.
+    const round = (this.round += 8),
+      own = round + 7;
+    mark[c] = own;
+    starts.forEach((start, k) => {
+      mark[start] = round + k;
+      back[start] = -1;
+      queue[k] = start;
+    });
+    let left = starts.length - 1;
+    for (let head = 0, tail = starts.length; left; head++) {
+      const at = queue[head],
+        name = mark[at],
+        mine = group[name - round];
       for (let i = 0; i < 6; i++) {
-        const next = at + steps[i];
-        if (mark[next] === round || !pass(next)) continue;
-        mark[next] = round;
-        back[next] = at;
-        queue[tail++] = next;
-        if (goals.includes(next)) left--;
+        const next = at + steps[i],
+          other = mark[next];
+        if (other < round) {
+          if (!pass(next)) continue;
+          mark[next] = name;
+          back[next] = at;
+          queue[tail++] = next;
+          waiting[mine]++;
+        } else if (other !== own && group[other - round] !== mine) {
+          const old = group[other - round];
+          waiting[mine] += waiting[old];
+          for (let k = 0; k < 6; k++) if (group[k] === old) group[k] = mine;
+          meetings.push(at, next);
+          left--;
+        }
       }
+      if (!--waiting[mine] && left) return null;
     }
-    if (left) return null;
     const list = new Set();
-    for (const goal of goals)
-      for (let at = goal; at >= 0 && !list.has(at); at = back[at]) list.add(at);
+    for (const cell of meetings)
+      for (let at = cell; at >= 0 && !list.has(at); at = back[at]) list.add(at);
     return [...list];
   }
 }
@@ -372,16 +399,26 @@ function connected(cells) {
 
 /* Standing on the floor */
 
-/** Convex hull of the squares under some cells, counterclockwise, in the plane of the floor. */
+/**
+ * The support area: the convex hull of the squares under some feet. Its corners are counted in half
+ * cells from the first foot, counterclockwise, so all of them are whole numbers.
+ * @param {number[][]} feet
+ */
 function footprint(feet) {
-  const points = feet
-    .flatMap(([x, y]) => [
-      [x - 0.5, y - 0.5],
-      [x + 0.5, y - 0.5],
-      [x + 0.5, y + 0.5],
-      [x - 0.5, y + 0.5],
-    ])
-    .sort((a, b) => a[0] - b[0] || a[1] - b[1]);
+  if (!feet.length) return null;
+  const [[x0, y0]] = feet,
+    points = feet
+      .flatMap(([x, y]) => {
+        const a = 2 * (x - x0),
+          b = 2 * (y - y0);
+        return [
+          [a - 1, b - 1],
+          [a + 1, b - 1],
+          [a + 1, b + 1],
+          [a - 1, b + 1],
+        ];
+      })
+      .sort((a, b) => a[0] - b[0] || a[1] - b[1]);
   const half = (list) => {
     const chain = [];
     for (const p of list) {
@@ -395,22 +432,38 @@ function footprint(feet) {
     chain.pop();
     return chain;
   };
-  return feet.length ? [...half(points), ...half([...points].reverse())] : [];
+  return { x0, y0, corners: [...half(points), ...half([...points].reverse())] };
 }
+/** Nobody moves. */
+const STILL = [0, 0, 0, 0];
 /**
- * How far a point lies inside a footprint: negative outside, -Infinity if there are no feet.
- * @param {number[][]} hull
- * @param {number[]} point
+ * How far the center of mass stays inside a support area during a tick: negative outside, -Infinity if
+ * there are no feet. Nobody knows how fast each module is at which moment, so the center can be anywhere
+ * in a small rectangle, and its worst corner counts. Everything is a whole number up to the last division,
+ * so no rounding can turn an edge into a safe place, however far from the origin the robot stands.
+ * @param {ReturnType<typeof footprint>} area
+ * @param {number} n all modules, also those that move
+ * @param {ArrayLike<number>} sum the x of all modules at the begin of the tick added up, and the same for y.
+ *   Both are counted like the cells of the feet
+ * @param {ArrayLike<number>} [flow] how many modules go towards +x, -x, +y and -y in this tick
  */
-function margin(hull, [x, y]) {
-  let least = hull.length ? Infinity : -Infinity;
-  for (let i = 0; i < hull.length; i++) {
-    const [a, b] = hull[i],
-      [c, d] = hull[(i + 1) % hull.length],
-      length = Math.hypot(c - a, d - b);
-    least = Math.min(least, ((c - a) * (y - b) - (d - b) * (x - a)) / length);
+function margin(area, n, sum, flow = STILL) {
+  if (!area) return -Infinity;
+  const { x0, y0, corners } = area,
+    x = 2 * (sum[0] - n * x0),
+    y = 2 * (sum[1] - n * y0);
+  let least = Infinity;
+  for (let i = 0; i < corners.length; i++) {
+    const [a, b] = corners[i],
+      [c, d] = corners[(i + 1) % corners.length],
+      along = c - a,
+      up = d - b,
+      now = along * (y - n * b) - up * (x - n * a),
+      // Whoever moves away from this edge may be late, and whoever moves towards it may be early.
+      risk = Math.min(-up * flow[0], up * flow[1]) + Math.min(along * flow[2], -along * flow[3]);
+    least = Math.min(least, (now + 2 * risk) / Math.hypot(along, up));
   }
-  return least;
+  return least / (2 * n);
 }
 
 /** Stops at once if a time is not a whole tick. Every table of times goes through this. */
@@ -436,5 +489,6 @@ module.exports = {
   connected,
   footprint,
   margin,
+  STILL,
   tick,
 };

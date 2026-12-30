@@ -349,7 +349,7 @@ def stuck():
 def recognition():
     rows = table('recognition')
     lines = []
-    titles = {'filled': 'Filled drawings', 'outline': 'Outlines only', 'rough': 'Rough filled drawings', 'model': '3D models, turned'}
+    titles = {'filled': 'Filled drawings', 'outline': 'Outlines only', 'rough': 'Rough filled drawings', 'model': '3D models, standing', 'lying': '3D models, lying'}
     for kind, title in titles.items():
         own = [r for r in rows if r['kind'] == kind]
         total = {k: sum(r[k] for r in own) for k in ('sketches', 'first', 'among3', 'sure', 'sureAndRight')}
@@ -455,24 +455,40 @@ def loads():
             put(f'loads-{name}-push', median([r['push'] for r in stand]))
             put(f'loads-{name}-stress', median([r['most'] for r in stand]))
             put(f'loads-{name}-holds', 100 * holds / len(stand))
-            grips = sorted(r['grip'] for r in stand)
+            grips, icy = sorted(r['grip'] for r in stand), sorted(r['icePull'] for r in stand)
             slide = [sum(x > limit for x in grips) for limit in (.5, 1)]
+            # A pull of nearly nothing may double without harm.
+            more = sum(r['icePull'] > max(1, 1.1 * r['pull']) for r in stand)
             rough.append([title if n == 64 else '', number(n), len(stand), number(median(grips), 2), number(grips[math.ceil(.9 * len(grips)) - 1], 2), number(grips[-1], 1),
-                          *slide, sum(r['slips'] > 0 for r in stand), number(max(r['loose'] for r in stand), 1)])
+                          *slide, number(median(icy), 1), number(icy[math.ceil(.9 * len(icy)) - 1]), more])
             for key, value in (('median', median(grips)), ('most', grips[-1])):
                 put(f'grip-{name}-{key}', value, 2 if key == 'median' else 1)
             put(f'grip-{name}-half', slide[0])
             put(f'grip-{name}-one', slide[1])
-            put(f'grip-{name}-slips', sum(r['slips'] > 0 for r in stand))
+            put(f'ice-{name}-more', more)
+            put(f'ice-{name}-robots', len(stand))
+            put(f'ice-{name}-pull', median(icy), 1)
         lines.append(r'\addlinespace[3pt]')
         rough.append(r'\addlinespace[3pt]')
     tabular('Loads', 'lrrrrrrr', [r' & & & \multicolumn{2}{c}{Strongest pull} & Largest & Largest & Would hold\\\cmidrule(lr){4-5}',
                                  r' & $n$ & tips over & median & nine of ten & squeeze & stress & with 1\,cm\\'], lines[:-1])
-    tabular('Rough', 'lrrrrrrrrr', [r' & & & \multicolumn{3}{c}{Friction that is needed} & \multicolumn{2}{c}{More than} & \multicolumn{2}{c}{Slipping feet}\\\cmidrule(lr){4-6}\cmidrule(lr){7-8}\cmidrule(l){9-10}',
-                                    r' & $n$ & Robots & median & nine of ten & most & 0.5 & 1 & robots & most weight\\'], rough[:-1])
-    put('arch-grip', ask("""const cells = Array.from({ length: 13 * 8 }, (_, i) => [i % 13 - 2, 0, Math.floor(i / 13)])
-          .filter(([x, , z]) => { const d = Math.hypot(x - 4, z); return d <= 6.6 && d > 4.6; });
-        return require('./src/loads').loads(cells).robots[0].grip;"""), 2)
+    tabular('Rough', 'lrrrrrrrrrr', [r' & & & \multicolumn{3}{c}{Friction that is needed} & \multicolumn{2}{c}{More than} & \multicolumn{3}{c}{Strongest pull on ice}\\\cmidrule(lr){4-6}\cmidrule(lr){7-8}\cmidrule(l){9-11}',
+                                     r' & $n$ & Robots & median & nine of ten & most & 0.5 & 1 & median & nine of ten & more\\'], rough[:-1])
+    stand = [r for r in rows if not r['tips']]
+    put('grip-robots', len(stand))
+    put('grip-slips', sum(r['slips'] > 0 for r in stand))
+    put('grip-loose', max(r['loose'] for r in stand), 1)
+    # The robot that misses the rough floor most, among those with a joint that has to hold something
+    factor, worst = max((r['icePull'] / max(1, r['pull']), r['shape']) for r in stand if r['n'] == 256 and not r['hollow'])
+    put('ice-worst', worst.replace('-', ' '))
+    put('ice-factor', factor, 1)
+    arch = ask("""const cells = Array.from({ length: 13 * 8 }, (_, i) => [i % 13 - 2, 0, Math.floor(i / 13)])
+          .filter(([x, , z]) => { const d = Math.hypot(x - 4, z); return d <= 6.6 && d > 4.6; }),
+          { loads } = require('./src/loads'), rough = loads(cells);
+        return { grip: rough.robots[0].grip, pull: rough.pull, ice: loads(cells, null, null, { ice: true }).pull };""")
+    put('arch-grip', arch['grip'], 2)
+    put('arch-pull', arch['pull'], 1)
+    put('arch-ice', arch['ice'], 1)
     heavy = [r['ms'] / 1000 for r in table('heavy')]
     put('heavy', len(heavy))
     put('heavy-shapes', len({r['shape'] for r in table('heavy')}))
